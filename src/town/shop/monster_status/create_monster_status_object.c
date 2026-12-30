@@ -14,20 +14,20 @@ ObjectNodeHeader *create_monster_status_object(struct ActorRecord *actor, s32 sl
     ShopFirstCallbackObject *status;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     status = NODE_BODY(object);
-    if (object != 0) {
-        if (allocate_monster_status_parts(status, TOWN_STATUS_PART_COUNT) != 0) {
+    if (object != NULL) {
+        if (alloc_monster_status_parts(status, TOWN_STATUS_PART_COUNT) != 0) {
             object->sprite = (struct SpriteFrameState *)&status->display;
             status->display.next = link_monster_status_display_entries(status->parts);
-            initialize_monster_status_object(status, actor, slot_index, x, y, z);
+            init_monster_status_object(status, actor, slot_index, x, y, z);
             object->update_callback = &invoke_object_first_callback;
             register_node(object, &draw_tinted_node_sprites_scratch);
             return object;
         }
         release_null_terminated_entries(status->allocations);
         object->flags |= NODE_REMOVE;
-        object = 0;
+        object = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;

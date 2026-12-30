@@ -8,7 +8,6 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 #include "shared/monster_ids.h"

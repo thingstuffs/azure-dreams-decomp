@@ -20,8 +20,8 @@ void queue_map_markers_with_black_background(MapViewportTransition *transition) 
     SpriteClipFillPacket *fill_packet;
     DR_AREA *area_packet;
 
-    draw_rect.words[0] = RECT_WORD(0x300, 0xC0);
-    draw_rect.words[1] = RECT_WORD(0x40, 0x40);
+    draw_rect.words[0] = RECT_WORD(768, 192);
+    draw_rect.words[1] = RECT_WORD(64, 64);
     draw_buffer = g_game_work.draw_buffer;
     second_buffer = draw_buffer != upper_draw_context;
     ordering_table = &draw_buffer->orderTag[GPU_ORDER_BEFORE_SCENE];

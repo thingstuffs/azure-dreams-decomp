@@ -7,10 +7,8 @@
 #include "main.h"
 #include "engine/text.h"
 
-
 /* Builds status text and assigns it to two or three display nodes. */
-void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
-{
+void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel) {
     char text_buf[0x40];
     char number_buf[0x10];
     s32 mode_one;
@@ -21,6 +19,8 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
     s32 node_count;
     SpritePartTexture *first_buffer;
     SpritePartTexture *text_buffer;
+    s16 line_y;
+    s32 line_x;
 
     mode = panel->mode;
     mode_one = mode == CARD_DETAILS_COPY;
@@ -57,25 +57,20 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
             node_count = 2;
         }
     }
-    {
-        s16 line_y;
-        s32 line_x;
+    entry_index = 0;
+    if (node_count != 0) {
+        line_x = 169;
+        line_y = 272;
+        do {
+            CardChoiceDisplayNode *node;
 
-        entry_index = 0;
-        if (node_count != 0) {
-            line_x = 0xA9;
-            line_y = 0x110;
-            do {
-                CardChoiceDisplayNode *node;
-
-                node = panel->pointers[CARD_DETAIL_TITLE + entry_index];
-                node->draw_commands = panel->text_buffers[entry_index];
-                node->block->fields.x = line_x;
-                node->block->fields.y = line_y;
-                entry_index += 1;
-                line_y += 0x10;
-            } while (entry_index < node_count);
-        }
+            node = panel->pointers[CARD_DETAIL_TITLE + entry_index];
+            node->draw_commands = panel->text_buffers[entry_index];
+            node->block->fields.x = line_x;
+            node->block->fields.y = line_y;
+            entry_index += 1;
+            line_y += 16;
+        } while (entry_index < node_count);
     }
 }
 
@@ -90,8 +85,8 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
     decode_fullwidth_text(panel->text_buffers[CARD_TEXT_TITLE], card_empty_slot_guidance_lines[0], GLYPH_LABEL_STYLE);
     decode_fullwidth_text(panel->text_buffers[CARD_TEXT_FIXED], card_empty_slot_guidance_lines[1], CARD_TEXT_NORMAL);
     entry_index = 0;
-    x = 0xA9;
-    y = 0x110;
+    x = 169;
+    y = 272;
     while (entry_index < 2) {
         entry = panel->pointers[CARD_DETAIL_TITLE + entry_index];
         position = entry->block;
@@ -99,14 +94,13 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
         position->fields.x = x;
         entry_index += 1;
         entry->block->fields.y = y;
-        y += 0x10;
+        y += 16;
     }
 }
 
 /* Show the selected slot's details if it holds a save, else the empty slot guidance, using the default version in
  * modes 0 and 2. */
-void card_boot_refresh_slot_details(CardBootSlotDetails *panel)
-{
+void card_boot_refresh_slot_details(CardBootSlotDetails *panel) {
     CardSaveSlot *entry_table;
     s32 mode;
 

@@ -36,8 +36,8 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = ground_height - 0x20; actor->creature.action_param++;
+        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 32;
+        actor->creature.ground_height = ground_height - 32; actor->creature.action_param++;
     } else {
         actor_flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
@@ -62,7 +62,7 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
     }
 
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {

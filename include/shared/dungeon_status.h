@@ -7,7 +7,7 @@
  * 0x20. It is declared larger than 16 bytes on purpose, as in the original. Field widths and signs follow the
  * accesses, with casts at the few uses that differ. Names claim only what the accesses show. */
 /* Resident dungeon turn/activity work; floor runtime setup clears pending work and active references.
- * Player/actor/trap callbacks balance the activity counters; initialize_dungeon_floor_state resets floor turns. */
+ * Player/actor/trap callbacks balance the activity counters; init_dungeon_floor_state resets floor turns. */
 typedef struct DungeonGlobalStatus {
     /* 0x00 */ short turn_scale; /* turn/movement scale; reset_dungeon_runtime_state sets 0x100 */
     /* 0x02 */ unsigned short flags; /* dungeon activity/control bits; reset to zero on floor runtime initialization */
@@ -80,8 +80,6 @@ enum FloorMonsterLimit {
 };
 
 /* Index mask for DungeonGlobalStatus.monster_spawn_table. */
-enum FloorSpawnIndex {
-    FLOOR_SPAWN_INDEX_MASK = 0xF, /* Select one of the sixteen species and level pairs for the current floor */
-};
+#define FLOOR_SPAWN_INDEX_MASK 0xF /* Select one of the sixteen species and level pairs for the current floor */
 
 #endif

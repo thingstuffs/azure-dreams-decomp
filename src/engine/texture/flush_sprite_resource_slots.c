@@ -5,16 +5,15 @@
 #include "slus/data.h"
 
 /* Dispatches each occupied slot in mode 1 and clears it. */
-void flush_sprite_resource_slots(void)
-{
+void flush_sprite_resource_slots(void) {
     SpriteFrameState **slot = sprite_resource_pointer_slots;
     s32 slots_left;
 
     for (slots_left = 4; slots_left > 0; slots_left--, slot++) {
         SpriteFrameState *sprite = *slot;
-        if (sprite != 0) {
+        if (sprite != NULL) {
             assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, 1);
-            *slot = 0;
+            *slot = NULL;
         }
     }
 }

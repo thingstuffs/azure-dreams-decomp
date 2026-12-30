@@ -15,7 +15,7 @@ void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, Spri
 
     body->action_id = ACTOR_STATE_CARRIED;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     update_mask = TILE_OTHER_SIDE_COUNT_MASK;

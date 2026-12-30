@@ -12,10 +12,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Runs Killer's recoil from a hit: applies the pending HP change, slides Killer along and returns it to its tile; at
  * 0 HP starts its defeat. */
-void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_killer_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 current_y;
     s32 distance_x;
@@ -26,15 +25,15 @@ void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
-        motion->velocity_x.v =
+        position->velocity_x.v =
             -dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             -dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         body->action_phase++;
 
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, killer_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, killer_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -48,17 +47,17 @@ void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v +=
+        position->velocity_x.v +=
             dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 14;
 
         table_index = FACING_DIRECTION(actor->creature.movement_facing);
         y_table = dir_step_y;
-        motion->velocity_y.v +=
+        position->velocity_y.v +=
             y_table[table_index] << 14;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -69,8 +68,8 @@ void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, killer_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, killer_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -79,10 +78,10 @@ void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            distance_x = distance_to_tile_center(sprite->tile_x, motion->x.w.i);
-            current_y = motion->y.w.i;
-            motion->velocity_x.v = (distance_x << 15) / body->action_timer;
-            motion->velocity_y.v =
+            distance_x = distance_to_tile_center(sprite->tile_x, position->x.w.i);
+            current_y = position->y.w.i;
+            position->velocity_x.v = (distance_x << 15) / body->action_timer;
+            position->velocity_y.v =
                 (distance_to_tile_center(sprite->tile_y, current_y) << 15) /
                 body->action_timer;
         }
@@ -90,14 +89,14 @@ void update_killer_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_killer_behavior;
+        body->action_callback.handler = update_killer_turn;
         return;
 
     default:

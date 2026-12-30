@@ -32,9 +32,7 @@ enum PayLineState {
 };
 
 /* PairedIndicators.blink_color sets the line color and controls the brightness of its ends. */
-enum PayLineColor {
-    PAY_LINE_BLACK = 0, /* Draw a black line during the dark part of the blink */
-};
+#define PAY_LINE_BLACK 0 /* Draw a black line during the dark part of the blink */
 
 /* PairedIndicators.pay_line selects the two target heights and the win flag for one line. */
 enum PayLine {

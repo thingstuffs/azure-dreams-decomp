@@ -5,7 +5,6 @@
 #include "town/shop/object.h"
 #include "town/shop/item.h"
 
-
 /* Create an item-menu object, install its update handler and start its display ramp fully open. */
 ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner) {
     ItemMenuObjectNode *object = create_item_menu_child_object(owner);

@@ -2,8 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Cancel any current card operation and return 5 for failure, or return 0 if idle. */
 s32 card_boot_fail_operation(void) {
     s32 status;

@@ -29,7 +29,7 @@
 
 /* Garuda flies off with the actor ahead and lands beside it on a random tile, outside the player's room if there are
  * two or more. After 63 failed tries the actor goes back. */
-void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *carrier) {
+void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectPosition *target_motion;
     s16 saved_x;
     s16 saved_y;
@@ -51,87 +51,87 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     ActorRecord *target_actor;
     s16 angle_or_duration;
 
-    target = actor->tail.scratch.garuda.target;
-    state = actor->action_phase;
+    target = body->tail.scratch.garuda.target;
+    state = body->action_phase;
     target_actor = target;
     target_motion = NODE_HEADER(target)->position;
     target_sprite = NODE_HEADER(target)->sprite;
     switch (state) {
     case GARUDA_ABDUCT_BEGIN:
-        actor->tail.scratch.garuda.saved_handler = target_actor->action_callback.handler;
+        body->tail.scratch.garuda.saved_handler = target_actor->action_callback.handler;
         if (target->creature.state_flags & ACTOR_HOVERING) {
-            actor->action_state_flags |= GARUDA_TARGET_HOVERS;
+            body->action_state_flags |= GARUDA_TARGET_HOVERS;
         } else {
-            actor->action_state_flags &= ~GARUDA_TARGET_HOVERS;
+            body->action_state_flags &= ~GARUDA_TARGET_HOVERS;
         }
         if (target_actor->action_state_flags & ACTION_NO_GRAVITY) {
-            actor->action_state_flags |= GARUDA_TARGET_NO_GRAVITY;
+            body->action_state_flags |= GARUDA_TARGET_NO_GRAVITY;
         } else {
-            actor->action_state_flags &= ~GARUDA_TARGET_NO_GRAVITY;
+            body->action_state_flags &= ~GARUDA_TARGET_NO_GRAVITY;
         }
         if (target_actor->action_state_flags & ACTION_NO_LANDING) {
-            actor->action_state_flags |= GARUDA_TARGET_NO_LANDING;
+            body->action_state_flags |= GARUDA_TARGET_NO_LANDING;
         } else {
-            actor->action_state_flags &= ~GARUDA_TARGET_NO_LANDING;
+            body->action_state_flags &= ~GARUDA_TARGET_NO_LANDING;
         }
-        target_actor->action_callback.handler = 0;
+        target_actor->action_callback.handler = NULL;
         target_flags = target->creature.state_flags;
         target_sprite = NODE_HEADER(target)->sprite;
         update_map_cell_flags_with_item_limit(target_sprite->tile_x, target_sprite->tile_y,
             (target_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (carrier->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        carrier->creature.state_flags &= ~ACTOR_HOVERING;
-        direction = FACING_DIRECTION(carrier->creature.facing);
-        actor->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
+            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
+        direction = FACING_DIRECTION(actor->creature.facing);
+        body->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             if (target_sprite->flags & SPRITE_OFFSCREEN) {
-                actor->action_timer = 0;
-                actor->action_phase = GARUDA_ABDUCT_CARRY_OFF;
+                body->action_timer = 0;
+                body->action_phase = GARUDA_ABDUCT_CARRY_OFF;
                 return;
             }
         }
-        actor->action_timer = 0xC;
-        launch_duration = 0xC;
-        motion->velocity_x.v = (dir_step_x[direction] << 0x16) / launch_duration;
-        motion->velocity_y.v = (dir_step_y[direction] << 0x16) / actor->action_timer;
-        motion->velocity_z.v = 0;
+        body->action_timer = 12;
+        launch_duration = 12;
+        position->velocity_x.v = (dir_step_x[direction] << 22) / launch_duration;
+        position->velocity_y.v = (dir_step_y[direction] << 22) / body->action_timer;
+        position->velocity_z.v = 0;
         target->creature.state_flags &= ~ACTOR_HOVERING;
         target_actor->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
-        SELECT_VIEW_FRAMES(sprite, garuda_abduct_launch_frames, carrier->creature.facing);
-        actor->action_phase++;
+        SELECT_VIEW_FRAMES(sprite, garuda_abduct_launch_frames, actor->creature.facing);
+        body->action_phase++;
     /* fallthrough */
     case GARUDA_ABDUCT_APPROACH:
-        launch_ticks = --actor->action_timer;
+        launch_ticks = --body->action_timer;
         if (launch_ticks == 8) {
-            motion->velocity_z.v =
-                ((target_motion->z.w.i - carrier->creature.ground_height - entity_height_offsets[target->creature.species] + 0x10) << 16) / launch_ticks;
+            position->velocity_z.v =
+                ((target_motion->z.w.i - actor->creature.ground_height - entity_height_offsets[target->creature.species] + 16) << 16) / launch_ticks;
             target_actor->height_offset.parts.high += target->creature.ground_height;
             target->creature.ground_height = 0;
         }
-        if (actor->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->velocity_z.v = WORLD_UNITS(-4);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        position->velocity_z.v = WORLD_UNITS(-4);
         play_sound_if_enabled(AUDIO_LIFT_OFF);
-        actor->action_timer = 0x10;
-        SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, carrier->creature.facing);
-        actor->action_phase++;
+        body->action_timer = 16;
+        SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, actor->creature.facing);
+        body->action_phase++;
         return;
     case GARUDA_ABDUCT_CARRY_OFF:
-        motion->velocity_z.v += WORLD_UNITS(-2);
+        position->velocity_z.v += WORLD_UNITS(-2);
         height_adjust = entity_height_offsets[target->creature.species];
-        target_actor->height_offset.parts.high = (motion->z.w.i + height_adjust) - 0x10;
-        actor->action_timer--;
-        if (actor->action_timer > 0) {
+        target_actor->height_offset.parts.high = (position->z.w.i + height_adjust) - 16;
+        body->action_timer--;
+        if (body->action_timer > 0) {
             if (!(target_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
         saved_x = target_sprite->tile_x;
         attempts = 0x40;
-        reverse_angle = carrier->creature.facing;
+        reverse_angle = actor->creature.facing;
         saved_y = target_sprite->tile_y;
         reverse_angle = (reverse_angle + ANGLE_HALF_TURN) & ANGLE_MASK;
         direction = reverse_angle >> DIRECTION_SHIFT;
@@ -158,97 +158,97 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
             sprite->tile_x = target_sprite->tile_x + dir_step_x[direction];
             sprite->tile_y = target_sprite->tile_y + dir_step_y[direction];
             landing_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                motion->z.w.i - 0x80);
-            carrier->creature.ground_height = landing_height;
+                position->z.w.i - 128);
+            actor->creature.ground_height = landing_height;
             if (landing_height > TERRAIN_NO_FLOOR) {
                 continue;
             }
             target_height = sample_terrain_surface_height(tile_center(target_sprite->tile_x),
                 tile_center(target_sprite->tile_y),
-                motion->z.w.i - 0x80);
+                position->z.w.i - 128);
             target->creature.ground_height = target_height;
             if (target_height > TERRAIN_NO_FLOOR) {
                 continue;
             }
-            if (carrier->creature.ground_height == target_height) {
+            if (actor->creature.ground_height == target_height) {
                 break;
             }
         }
 place_actors:
-        motion->x.v = target_motion->x.v = tile_center(target_sprite->tile_x) << 16;
-        motion->y.v = target_motion->y.v = tile_center(target_sprite->tile_y) << 16;
-        motion->z.v = (target->creature.ground_height - 0x100) << 0x10;
-        target_actor->height_offset.value = actor->height_offset.value;
-        actor->action_timer = 8;
-        motion->velocity_z.v = ((carrier->creature.ground_height << 0x10)
-            - motion->z.v) / actor->action_timer;
-        SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, carrier->creature.facing);
-        refresh_actor_proximity_state(carrier);
+        position->x.v = target_motion->x.v = tile_center(target_sprite->tile_x) << 16;
+        position->y.v = target_motion->y.v = tile_center(target_sprite->tile_y) << 16;
+        position->z.v = (target->creature.ground_height - 0x100) << 16;
+        target_actor->height_offset.value = body->height_offset.value;
+        body->action_timer = 8;
+        position->velocity_z.v = ((actor->creature.ground_height << 16)
+            - position->z.v) / body->action_timer;
+        SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, actor->creature.facing);
+        refresh_actor_proximity_state(actor);
         refresh_actor_proximity_state(target);
-        actor->action_phase++;
+        body->action_phase++;
         return;
     case GARUDA_ABDUCT_DESCEND:
-        target_actor->height_offset.parts.high = actor->height_offset.parts.high + 0x40;
-        if (actor->height_offset.parts.high < 0) {
-            actor->action_timer--;
-            if (actor->action_timer > 0) {
+        target_actor->height_offset.parts.high = body->height_offset.parts.high + 64;
+        if (body->height_offset.parts.high < 0) {
+            body->action_timer--;
+            if (body->action_timer > 0) {
                 return;
             }
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
-        actor->height_offset.value = 0;
+        body->height_offset.value = 0;
         target_actor->height_offset.value = 0;
-        if (actor->action_state_flags & GARUDA_TARGET_HOVERS) {
+        if (body->action_state_flags & GARUDA_TARGET_HOVERS) {
             target->creature.state_flags |= ACTOR_HOVERING;
         }
-        if (!(actor->action_state_flags & GARUDA_TARGET_NO_GRAVITY)) {
+        if (!(body->action_state_flags & GARUDA_TARGET_NO_GRAVITY)) {
             target_actor->action_state_flags &= ~ACTION_NO_GRAVITY;
         }
-        if (!(actor->action_state_flags & GARUDA_TARGET_NO_LANDING)) {
+        if (!(body->action_state_flags & GARUDA_TARGET_NO_LANDING)) {
             target_actor->action_state_flags &= ~ACTION_NO_LANDING;
         }
-        carrier->creature.state_flags |= ACTOR_REFRESH_GROUND;
+        actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         target->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
-        angle_or_duration = carrier->creature.facing;
-        motion->velocity_z.v = 0;
-        actor->action_timer = 8;
+        angle_or_duration = actor->creature.facing;
+        position->velocity_z.v = 0;
+        body->action_timer = 8;
         direction = FACING_DIRECTION(angle_or_duration);
         angle_or_duration = 8;
-        motion->velocity_x.v = -(dir_step_x[direction] << 0x16) / angle_or_duration;
-        motion->velocity_y.v = -(dir_step_y[direction] << 0x16) / actor->action_timer;
+        position->velocity_x.v = -(dir_step_x[direction] << 22) / angle_or_duration;
+        position->velocity_y.v = -(dir_step_y[direction] << 22) / body->action_timer;
         target_motion->velocity_z.v = 0;
-        motion->velocity_z.v = 0;
-        actor->action_phase++;
+        position->velocity_z.v = 0;
+        body->action_phase++;
         return;
     case GARUDA_ABDUCT_RELEASE:
-        actor->action_timer--;
-        if (actor->action_timer > 0) {
+        body->action_timer--;
+        if (body->action_timer > 0) {
             if (!(target_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
-        motion->x.v = tile_center(sprite->tile_x) << 16;
+        position->x.v = tile_center(sprite->tile_x) << 16;
         final_tile_y = sprite->tile_y;
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->y.v = tile_center(final_tile_y) << 16;
-        target_actor->action_callback.handler = actor->tail.scratch.garuda.saved_handler;
-        spend_actor_mp(carrier, MP_POINTS(1));
-        actor->action_callback.handler = dispatch_garuda_actions;
+        position->velocity_x.v = position->velocity_y.v = 0;
+        position->y.v = tile_center(final_tile_y) << 16;
+        target_actor->action_callback.handler = body->tail.scratch.garuda.saved_handler;
+        spend_actor_mp(actor, MP_POINTS(1));
+        body->action_callback.handler = update_garuda_turn;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        advance_status_timers(carrier);
-        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
+        advance_status_timers(actor);
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
-        carrier->creature.state_flags |= ACTOR_HOVERING;
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (carrier->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         set_tile_flags_or_count_occupant(target_sprite->tile_x, target_sprite->tile_y,
             (target->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        SELECT_VIEW_FRAMES(sprite, garuda_action_recover_direction_frames, carrier->creature.facing);
-        carrier->creature.pending_turn_updates = 0;
-        carrier->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        actor->action_phase++;
+        SELECT_VIEW_FRAMES(sprite, garuda_action_recover_direction_frames, actor->creature.facing);
+        actor->creature.pending_turn_updates = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        body->action_phase++;
     /* fallthrough */
     default:
         return;

@@ -4,9 +4,6 @@
 #include "dungeon/effect/rectangle_effect_updated_data.h"
 #include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 
-
-
-
 /* Updates an effect's grayscale intensity and animation frame, marking it finished at the end of its lifetime. */
 void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 age;
@@ -37,17 +34,17 @@ void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *positi
     case ORB_CELL_LOWER_INNER_LEFT:
     case ORB_CELL_LOWER_INNER_RIGHT:
         effect->frame++;
-        effect->parts[0].rect.u0 += 0x10;
+        effect->parts[0].rect.u0 += 16;
         break;
     case ORB_CELL_TOP_RIGHT:
         effect->frame++;
-        effect->parts[0].rect.u0 -= 0x30;
-        effect->parts[0].rect.v0 += 0x20;
+        effect->parts[0].rect.u0 -= 48;
+        effect->parts[0].rect.v0 += 32;
         break;
     case ORB_CELL_LOWER_RIGHT:
         effect->frame = ORB_CELL_TOP_LEFT;
-        effect->parts[0].rect.u0 -= 0x30;
-        effect->parts[0].rect.v0 -= 0x20;
+        effect->parts[0].rect.u0 -= 48;
+        effect->parts[0].rect.v0 -= 32;
         break;
     }
 check_lifetime:

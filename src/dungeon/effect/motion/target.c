@@ -8,12 +8,11 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/motion.h"
 
-
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 
 /* Eases a sprite toward its moving target, advances its animation, and removes it after brightening. */
-void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *visual) {
+void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 current_x;
     s32 current_y;
     s32 current_z;
@@ -46,24 +45,23 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     position->z.v =
         current_z + (delta / 5);
 
-    advance_sprite_animation_and_textures(visual);
-    if (visual->flags & SPRITE_ANIM_DONE) {
-        visual->frame_index = 0;
-        visual->frame_ticks = 0;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        sprite->frame_index = 0;
+        sprite->frame_ticks = 0;
     }
 
-    if (visual->color.c.r >= 0x60) {
+    if (sprite->color.c.r >= 0x60) {
         NODE_MARK_REMOVE(motion);
         return;
     }
 
-    visual->color.word += 0xC0C0C;
+    sprite->color.word += 0xC0C0C;
 }
 
 /* Grows a timed effect for four updates, cycles texture coordinates, and marks it for removal after 15
    ticks. */
-void animate_jittered_effect_strips(DirectionalActorEffectBody *effect)
-{
+void animate_jittered_effect_strips(DirectionalActorEffectBody *effect) {
     s32 state;
     s16 timer;
     s16 counter;
@@ -85,14 +83,14 @@ void animate_jittered_effect_strips(DirectionalActorEffectBody *effect)
                         /* fallthrough */
     case LOBIND_IMPACT_GROW:
         counter = ++effect->frame;
-        effect->z_offset = counter * 0x30;
+        effect->z_offset = counter * 48;
 
         if (effect->frame >= 4) {
             effect->state++;
         }
         break;
     case LOBIND_IMPACT_WAIT_REMOVE:
-        if (timer >= 0xF) {
+        if (timer >= 15) {
             NODE_MARK_REMOVE(effect);
         }
         break;
@@ -102,7 +100,7 @@ void animate_jittered_effect_strips(DirectionalActorEffectBody *effect)
     effect->texture_v = (effect->timer >> 2) << 5;
 }
 
-/* The points that render_linked_jittered_effect_strips projects. */
+/* The points that draw_linked_jittered_effect_strips projects. */
 enum LobindPoint {
     /* Project the corner one tile along Y from the origin and use it for a jittered strip */
     LOBIND_CORNER_ORIGIN = 0, /* The corner at the tile's own coordinates */
@@ -122,7 +120,7 @@ enum LobindStripSize {
 };
 
 /* Projects linked effects as four jittered strips of textured quads and queues them by depth. */
-s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) {
+s32 draw_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) {
     for (;;) {
         SVECTOR world_points[LOBIND_POINT_COUNT];
         s16 depths[8];

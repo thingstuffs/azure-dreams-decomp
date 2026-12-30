@@ -8,7 +8,6 @@
 #include "dungeon/data.h"
 #include "shared/action_log_codes.h"
 
-
 /* Shows the message that a familiar was defeated. Outside playback it also holds the turn until a button is pressed. */
 void announce_familiar_defeat(ActorRecord *actor) {
     signed char *event_flag;

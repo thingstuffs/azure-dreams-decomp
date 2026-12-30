@@ -4,5 +4,4 @@
 #include "common.h"
 #include "dungeon/actor/status.h"
 
-
 #endif

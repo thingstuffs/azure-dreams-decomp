@@ -10,8 +10,7 @@
 #include "shared/monster_ids.h"
 
 /* Return the stride index relative to base, or -1 when it reaches the limit. */
-short get_bounded_stride_index(unsigned int address, unsigned int base, unsigned short stride, unsigned short limit)
-{
+short get_bounded_stride_index(unsigned int address, unsigned int base, unsigned short stride, unsigned short limit) {
     unsigned int index = (address - base) / stride;
     if (index >= limit) {
         return -1;
@@ -20,8 +19,7 @@ short get_bounded_stride_index(unsigned int address, unsigned int base, unsigned
 }
 
 /* Prepare source slot state and copy it into a snapshot with resolved slot indices. */
-void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *actor)
-{
+void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *actor) {
     end_actor_status_effects(actor, STATUS_GO_WILD);
     take_status_slot_value(actor, STATUS_NO_TILE_OCCUPANCY);
     end_actor_status_effects(actor, STATUS_REVERSAL);

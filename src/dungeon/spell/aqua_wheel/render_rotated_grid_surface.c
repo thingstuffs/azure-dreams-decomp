@@ -2,10 +2,9 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
 
-enum { GRID_AXIS_VERTICES = 16 };
+#define GRID_AXIS_VERTICES 16
 
-
-/* The sides of a ring of the grid that render_rotated_grid_surface draws. */
+/* The sides of a ring of the grid that draw_rotated_grid_surface draws. */
 enum GridSide {
     GRID_TOP_ROW = 0, /* Project the ring's top row from left to right */
     GRID_LEFT_COLUMN = 1, /* Project the left column from bottom to top after one quarter turn */
@@ -15,7 +14,7 @@ enum GridSide {
 };
 
 /* Projects a rotated 16-by-16 vertex grid and queues its textured quads for each linked object. */
-s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     DirectionalGridEffectBody *grid;
     GameWork *work = &g_game_work;
     SVECTOR source[GRID_AXIS_VERTICES];
@@ -96,16 +95,16 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPo
                 quad->colorCode = grid->color;
                 SetPolyFT4((struct POLY_FT4 *)quad);
                 SetSemiTrans(quad, GPU_SEMITRANS_ON);
-                quad->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
-                quad->clut = GetClut(0x10, EFFECT_PALETTE_ROW_Y);
+                quad->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 768, 256);
+                quad->clut = GetClut(16, EFFECT_PALETTE_ROW_Y);
                 quad->xy0 = screen[i][side];
                 quad->xy1 = screen[i][side + 1];
                 quad->xy2 = screen[i + 1][side];
                 quad->xy3 = screen[i + 1][side + 1];
-                quad->u0 = quad->u1 = 0xC0;
-                quad->u2 = quad->u3 = 0xDF;
+                quad->u0 = quad->u1 = 192;
+                quad->u2 = quad->u3 = 223;
                 quad->v0 = quad->v2 = 0;
-                quad->v1 = quad->v3 = 0x1F;
+                quad->v1 = quad->v3 = 31;
                 addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], quad);
             }
         }

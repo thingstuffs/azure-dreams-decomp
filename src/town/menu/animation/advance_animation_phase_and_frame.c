@@ -6,11 +6,8 @@
 #include "town/menu/animation.h"
 #include "town/map/display_offset_data.h"
 
-
-
-
 /* Advances the animation phase and frame index, applying the state-one offset transition. */
-void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
+void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
     s32 next_offset;
     s16 offset;
     TownObjectRecord *watched;

@@ -10,15 +10,14 @@
 
 /* Creates a hidden helper at the player's position that sets the player's animation for their facing at its frame 2,
  * then removes itself. */
-void schedule_player_frame_change(void)
-{
+void schedule_player_frame_change(void) {
     ObjectNodeHeader *node;
     s16 *node_params;
     SpriteFrameState *effect;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         node_params = NODE_BODY(node);
         node_params[11] = 0x1E;
         node_params[12] = 0x1E;

@@ -4,15 +4,13 @@
 #include "engine/scene.h"
 #include "slus.h"
 
-
 /* Unlinks every node marked NODE_REMOVE, then returns it to the free list unless it has NODE_KEEP_STORAGE. */
-void remove_marked_active_nodes(void)
-{
+void remove_marked_active_nodes(void) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next;
 
     node = active_node_list_head;
-    if (node != 0) {
+    if (node != NULL) {
         do {
             next = node->next;
             if (node->flags & NODE_REMOVE) {
@@ -23,6 +21,6 @@ void remove_marked_active_nodes(void)
                 }
             }
             node = next;
-        } while (node != 0);
+        } while (node != NULL);
     }
 }

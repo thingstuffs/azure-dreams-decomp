@@ -28,8 +28,7 @@ enum {
     JITTER_GROUP_REGISTER = 1,
     JITTER_GROUP_ANIMATE = 2
 };
-enum { ROTATING_QUAD_EDGES = 2 };
-
+#define ROTATING_QUAD_EDGES 2
 
 /* Values of TwoRowObjectGroupBody.color_phase. */
 enum TwoRowColorPhase {
@@ -48,11 +47,11 @@ void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
     s32 column;
     do {
         for (column = 7; column >= 0; column--) {
-            ObjectNodeHeader *object = allocate_flagged_object_node(NODE_SPRITE);
-            if (object != 0) {
+            ObjectNodeHeader *object = alloc_flagged_object_node(NODE_SPRITE);
+            if (object != NULL) {
                 TwoRowObjectGroupBody *body = NODE_BODY(object);
                 body->color_phase = TWO_ROW_INIT;
-                body->countdown = 0x20;
+                body->countdown = 32;
                 body->row = row;
                 body->angle = (column << DIRECTION_SHIFT) + (row == 0 ? 0x100 : 0);
                 body->origin = *origin;
@@ -64,7 +63,6 @@ void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
         row--;
     } while (row >= 0);
 }
-
 
 /* Build textured quad packets from a linked list and insert them into the ordering table. */
 s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
@@ -113,13 +111,13 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition
 
             u_offset = (tile_index % 4) << 5;
             u_left = u_offset - EFFECT_STRIP_U_ORIGIN;
-            u_right = u_offset - 0x61;
+            u_right = u_offset - 97;
             packet->u0 = packet->u1 = u_left;
             packet->u2 = packet->u3 = u_right;
 
             v_offset = (scratch[0] / 4) << 5;
-            v_top = v_offset + 0x40;
-            v_bottom = v_offset + 0x5F;
+            v_top = v_offset + 64;
+            v_bottom = v_offset + 95;
             packet->v0 = packet->v2 = v_top;
             packet->v1 = packet->v3 = v_bottom;
 
@@ -127,7 +125,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition
         }
 
         link = NODE_HEADER(quad_data)->chain_next;
-        if (link == 0) {
+        if (link == NULL) {
             break;
         }
         quad_data = NODE_BODY(link);
@@ -135,8 +133,6 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition
 
     return 0;
 }
-
-
 
 typedef struct WorkBlock {
     SVECTOR *source_vertices;
@@ -150,7 +146,6 @@ typedef struct WorkBlock {
     u8 pad_1C[4];
     SVECTOR vertices[2];
 } WorkBlock;
-
 
 /* Update the effect vertices, animate their color, and advance the rotation. */
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
@@ -169,14 +164,14 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
 
     work.vertices[0].vx = work.vertices[1].vx = 0;
     if (effect_data->row != 0) {
-        work.vertices[0].vy = 0x30;
-        work.vertices[1].vy = effect_data->countdown + 0x30;
+        work.vertices[0].vy = 48;
+        work.vertices[1].vy = effect_data->countdown + 48;
     } else {
         countdown = effect_data->countdown;
-        work.vertices[1].vy = 0x30;
-        work.vertices[0].vy = (countdown * 2) + 0x40;
+        work.vertices[1].vy = 48;
+        work.vertices[0].vy = (countdown * 2) + 64;
     }
-    work.vertices[0].vz = rsin(((s16)effect_data->countdown - 0x20) << 6) >> 6;
+    work.vertices[0].vz = rsin(((s16)effect_data->countdown - 32) << 6) >> 6;
     work.source_vertices = work.vertices;
     work.vertices[1].vz = 0;
     work.vertex_count = 2;
@@ -254,9 +249,9 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     }
 
     scaled_countdown = effect_data->countdown;
-    scaled_countdown <<= 0x10;
-    color_countdown_or_angle = scaled_countdown >> 0xE;
-    scaled_countdown >>= 0x11;
+    scaled_countdown <<= 16;
+    color_countdown_or_angle = scaled_countdown >> 14;
+    scaled_countdown >>= 17;
     corner_index_or_angle_step = color_countdown_or_angle + scaled_countdown;
     row = effect_data->row;
     color_countdown_or_angle = effect_data->angle;
@@ -275,7 +270,7 @@ void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 ticks_left)
     ScatteredObjectSpawnerBody *body;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = spawn_scattered_timed_objects;
         object->position->x.w.i = source_pos->x.w.i;
@@ -283,15 +278,13 @@ void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 ticks_left)
         body = NODE_BODY(object);
         object->position->z.w.i = source_pos->z.w.i;
         body->ground_height = sample_terrain_surface_height(source_pos->x.w.i, source_pos->y.w.i,
-            source_pos->z.w.i - 0x80);
+            source_pos->z.w.i - 128);
         body->ticks_left = ticks_left;
     }
 }
 
-
 /* Spawns up to 13 scattered objects and marks the owner finished when its timer expires. */
-void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosition *position)
-{
+void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosition *position) {
     s32 remaining;
     SpriteSourceEntry *sprite_entry;
     ObjectNodeHeader *object;
@@ -310,22 +303,22 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     remaining = 12;
     sprite_entry = &secondary_sprite;
     while (remaining >= 0) {
-        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (object != 0) {
+        object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (object != NULL) {
+            s32 offset_roll_b;
+            s32 offset_sum;
+
             object->update_callback = update_timed_effect_animation;
             register_node(object, project_sprite_chain);
             sprite = object->sprite;
             body = NODE_BODY(object);
 
             offset_roll_a = rand();
-            {
-                const s32 offset_roll_b = rand();
-                s32 offset_sum;
-                child_position = object->position;
-                offset_sum = offset_roll_a % 64 + offset_roll_b % 64 - 64;
-                child_position->x.w.i =
-                    position->x.w.i + offset_sum / 2;
-            }
+            offset_roll_b = rand();
+            child_position = object->position;
+            offset_sum = offset_roll_a % 64 + offset_roll_b % 64 - 64;
+            child_position->x.w.i =
+                position->x.w.i + offset_sum / 2;
 
             spread_roll_a = rand();
             spread_roll_b = rand();
@@ -368,11 +361,6 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
 
 }
 
-
-
-
-
-
 /* ScatteredTimedEffectBody.phase controls how a scattered sprite rises and expires. */
 enum ScatterPhase {
     SCATTER_STRETCH = 0, /* Narrow and stretch the sprite until its first countdown ends */
@@ -381,7 +369,7 @@ enum ScatterPhase {
 };
 
 /* Updates a timed effect's animation and motion, marking it for removal when finished. */
-void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 phase;
     s32 end_delay;
     s16 ticks_left;
@@ -391,8 +379,8 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     effect->ticks_left = ticks_left;
     switch (phase) {
     case SCATTER_STRETCH:
-        visual->scale_x -= (rand() & 0xFF) + 0x300;
-        visual->scale_y += (rand() & 0xFF) + 0x200;
+        sprite->scale_x -= (rand() & 0xFF) + 0x300;
+        sprite->scale_y += (rand() & 0xFF) + 0x200;
         if ((s16) effect->ticks_left > 0) {
             break;
         }
@@ -400,9 +388,9 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
         break;
 
     case SCATTER_ACCELERATE_UP:
-        visual->color.word += 0xFFF3F3F4;
-        motion->velocity_z.v -= (rand() & 0xFF) << 0xA;
-        if (motion->z.w.i < effect->spawner_z) {
+        sprite->color.word += 0xFFF3F3F4;
+        position->velocity_z.v -= (rand() & 0xFF) << 10;
+        if (position->z.w.i < effect->spawner_z) {
             end_delay = 4;
             effect->ticks_left = end_delay;
             effect->phase++;
@@ -417,8 +405,8 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     }
 
     if (effect->phase != SCATTER_STRETCH) {
-        motion->z.v += motion->velocity_z.v;
-        advance_sprite_animation_and_textures(visual);
+        position->z.v += position->velocity_z.v;
+        advance_sprite_animation_and_textures(sprite);
     }
 }
 
@@ -436,13 +424,13 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
     ObjectNodeHeader *effect;
 
     group_step = 3;
-    callback = advance_jittered_effect_modes;
+    callback = update_jittered_effect_modes;
     scale = ONE;
     do {
         effects_left = 3;
         do {
-            effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (effect != 0) {
+            effect = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (effect != NULL) {
                 effect->update_callback = callback;
                 visual = effect->sprite;
                 /* BYTES: The facing is stored through the node base. A pointer to the body assigned before this store changes the generated code. */
@@ -476,7 +464,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
 }
 
 /* Jitter the position and advance the effect through its modes and countdown. */
-void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 *frames;
 
     position->x.w.i = body->origin->x.w.i + (rand() % 11) - 5;
@@ -525,8 +513,7 @@ typedef struct {
     VertexTransformRequest request;
 } Transform;
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
-s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     SVECTOR local_vertices[4];
     SVECTOR quad_vertices[4];
     Transform transform;

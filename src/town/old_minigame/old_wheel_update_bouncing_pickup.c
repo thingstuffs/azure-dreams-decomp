@@ -14,20 +14,17 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-static __inline__ void mark_old_wheel_coin_removed(u16 *flags)
-{
+static __inline__ void mark_old_wheel_coin_removed(u16 *flags) {
     *flags |= NODE_REMOVE;
     scene_object_flags |= OBJECT_REMOVE_PENDING;
 }
 
-static __inline__ void retire_wheel_coin(s16 *state)
-{
+static __inline__ void retire_wheel_coin(s16 *state) {
     *state = WHEEL_COIN_RETIRE;
 }
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
-void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *position, SpriteFrameState *sprite) {
     BettingGame *wheel_game;
     s32 place_value;
     s32 digit;
@@ -92,17 +89,17 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
     /* fallthrough */
     case WHEEL_COIN_FALL:
         old_minigame_advance_sprite_animation_and_textures(sprite);
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += WORLD_UNITS(3);
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
+        position->velocity_z.v += WORLD_UNITS(3);
         coin->timer--;
         if (coin->timer > 0) {
             return;
         }
 
-        motion->z.v = WORLD_UNITS(-64);
-        motion->velocity_z.v = ((old_minigame_rand() & 0xff) << 11) - 0x180000;
+        position->z.v = WORLD_UNITS(-64);
+        position->velocity_z.v = ((old_minigame_rand() & 0xff) << 11) - 0x180000;
         coin->timer = (old_minigame_rand() & 0xf) + 30;
         coin->state = WHEEL_COIN_BOUNCE;
         return;
@@ -112,15 +109,15 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         s32 floor;
         s32 z;
         old_minigame_advance_sprite_animation_and_textures(sprite);
-        motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += WORLD_UNITS(3);
-        z = motion->z.v;
+        position->z.v += position->velocity_z.v;
+        position->velocity_z.v += WORLD_UNITS(3);
+        z = position->z.v;
         floor = WORLD_UNITS(-64);
         if (z > floor) {
-            motion->z.v = floor;
-            motion->velocity_z.v = (-motion->velocity_z.v) >> 1;
+            position->z.v = floor;
+            position->velocity_z.v = (-position->velocity_z.v) >> 1;
         }
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -140,12 +137,12 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         sprite->clut = 0;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        motion->z.v = floor;
+        position->z.v = floor;
         return;
     }
 
     case WHEEL_COIN_REST:
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -164,13 +161,12 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         return;
 
     case WHEEL_COIN_BLINK:
-    {
         if ((coin->timer >> 2) & 1) {
             sprite->flags |= SPRITE_HIDDEN;
         } else {
             sprite->flags &= ~SPRITE_HIDDEN;
         }
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -186,7 +182,6 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         }
         retire_wheel_coin(&coin->state);
         return;
-    }
 
     case WHEEL_COIN_RETIRE:
         old_minigame_unlink_scene_list_node(&coin->scene);

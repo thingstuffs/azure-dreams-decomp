@@ -7,17 +7,13 @@
 #include "town/minigame/effect.h"
 #include "town/data.h"
 
-
-
-
 /* Creates a sprite at the given position and applies color-specific settings. */
-void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z)
-{
+void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z) {
     void *source;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (object != NULL) {
         object->update_callback = fade_falling_particle_until_done;
         register_node(object, project_sprite_chain);
         sprite = object->sprite;

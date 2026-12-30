@@ -6,7 +6,7 @@
 [file catalog](../../config/link_graph/files.000.jsonl). Its source
 stands in feature folders under `src/engine/`, with two library routines in
 `src/sdk/`; the [SLUS row index](../../src/slus/INDEX.md) lists them all. For
-example, row `w_8003D5A4` lives in engine/scene as `initialize_hardware_and_game_state`.
+example, row `w_8003D5A4` lives in engine/scene as `init_hardware_and_game_state`.
 
 ## Where to read
 
@@ -16,7 +16,7 @@ example, row `w_8003D5A4` lives in engine/scene as `initialize_hardware_and_game
 | `src/engine/scene/`, `src/engine/resource/`, `src/engine/runtime/` | [`main`](../../src/engine/scene/main.c) holds the scene and frame loops; [`set_scene_phase_callback`](../../src/engine/resource/load_scene_resource_and_clear_views.c) sets the scene callback; [`reset_scene_frame_callback_list`](../../src/engine/runtime/runtime_callbacks.c) empties the frame callback list |
 | `src/engine/cd/cd_command_queue.c` | [`Control_CD`](../../src/engine/cd/cd_command_queue.c) queues CD commands and `service_cd_command_queue` in the same file advances them; the file also defines a part of the state of the queue |
 | Sound library | Sony library code (LIBSPU), taken from the executable as library spans and declared in [`sdk/libspu.h`](../../include/sdk/libspu.h); two of its routines are in a state between two releases and stay in C under `src/sdk/libspu/`: [`_SpuSetAnyVoice`](../../src/sdk/libspu/spu_set_any_voice.c) and [`SpuSetVoiceAttr`](../../src/sdk/libspu/spu_set_voice_attr.c) |
-| `src/engine/scene/`, `src/engine/audio/` | Named resident routines such as [`initialize_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c) and [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) |
+| `src/engine/scene/`, `src/engine/audio/` | Named resident routines such as [`init_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c) and [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) |
 
 These are reading entry points, not a claim that every C file is an original
 historical TU. Use the [layout resolver](../LAYOUT.md#find-the-file-of-a-row) when following an
@@ -24,10 +24,10 @@ old row name.
 
 ## Initialization and one frame
 
-[`initialize_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c)
+[`init_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c)
 initializes video, CD, graphics, audio, controller reply buffers and card
 services; it then sets configuration defaults and draw-buffer pointers.
-[`render_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c)
+[`run_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c)
 submits display/draw environments and the ordering table, services CD/audio,
 runs callbacks, updates buttons, switches buffers, updates objects and performs
 the timing synchronization. Read these functions to connect hardware services
@@ -48,16 +48,16 @@ the scene is in. A phase ends by storing the next routine with
 [`set_scene_phase_callback`](../../src/engine/resource/load_scene_resource_and_clear_views.c). There are two sets of these
 routines. The tower uses the first; the town and the title with its menus use the
 second. They differ mainly in the routine that draws a frame:
-[`render_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c)
-or [`render_object_scene_frame`](../../src/engine/scene/render_object_scene_frame.c).
+[`run_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c)
+or [`run_object_scene_frame`](../../src/engine/scene/render_object_scene_frame.c).
 
 | Phase | Tower | Town and title | What it does |
 | --- | --- | --- | --- |
 | Empty the frame | [`reset_scene_and_begin_resource_loading`](../../src/engine/scene/reset_scene_and_begin_resource_loading.c) | [`reset_scene_and_begin_object_loading`](../../src/engine/scene/reset_scene_and_begin_object_loading.c) | marks the scene as loading; empties the object pool, the frame callbacks and the ordering tables |
 | Empty the work buffer | [`begin_scene_dispatch_resource_loading`](../../src/engine/scene/begin_scene_dispatch_resource_loading.c) | [`begin_object_scene_resource_loading`](../../src/engine/scene/begin_object_scene_resource_loading.c) | puts the write pointer of the scratch buffer back to its start |
 | Load | [`load_scene_dispatch_resources`](../../src/engine/scene/timed_scene_transition.c) | [`load_object_scene_dispatch_resources`](../../src/engine/scene/object_scene_transition.c) | uploads the pictures of the scene, reads its files, runs its setup routines, starts the fade in |
-| Fade in | `render_scene_until_slot_idle` | `render_object_scene_until_slot_idle` | draws frames until the fade is over |
-| Play | `render_scene_until_fade_out_requested` | `render_object_scene_until_fade_out_requested` | draws a frame each turn until another scene is asked for, then starts the fade out, in the tower only if none is running yet |
+| Fade in | `run_scene_until_slot_idle` | `run_object_scene_until_slot_idle` | draws frames until the fade is over |
+| Play | `run_scene_until_fade_out_requested` | `run_object_scene_until_fade_out_requested` | draws a frame each turn until another scene is asked for, then starts the fade out, in the tower only if none is running yet |
 | Fade out | `finish_scene_when_slot_idle` | `finish_object_scene_when_slot_idle` | draws frames until the fade is over, then changes the scene |
 
 The last four routines of each set stand in the file that the row "Load" links to.

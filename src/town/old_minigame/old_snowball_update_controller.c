@@ -17,12 +17,12 @@
 #include "engine/text.h"
 
 enum {
-    SNOWBALL_START_X = 0x420,
-    SNOWBALL_START_Y = 0x460,
-    SNOWBALL_MIN_X = 0x3D0,
-    SNOWBALL_MAX_X = 0x470,
-    SNOWBALL_MIN_Y = 0x450,
-    SNOWBALL_MAX_Y = 0x470,
+    SNOWBALL_START_X = 1056,
+    SNOWBALL_START_Y = 1120,
+    SNOWBALL_MIN_X = 976,
+    SNOWBALL_MAX_X = 1136,
+    SNOWBALL_MIN_Y = 1104,
+    SNOWBALL_MAX_Y = 1136,
 
     SNOWBALL_TWIRL_TICKS = 4,
     SNOWBALL_FLIGHT_TICKS = 16,
@@ -36,8 +36,8 @@ enum {
     SNOWBALL_TARGETS = 8,
     SNOWBALL_HIT_DISTANCE = 32,
 
-    SNOWBALL_SCORE_X = 0x64,
-    SNOWBALL_SCORE_Y = 0xB6,
+    SNOWBALL_SCORE_X = 100,
+    SNOWBALL_SCORE_Y = 182,
     SNOWBALL_COLUMN_WIDTH = 16,
 
     SNOWBALL_HIT_SOUND_CHANGE = 7,
@@ -317,13 +317,9 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         break;
 
     case SNOWBALL_REMOVE:
-    {
-        u16 *node_flags = &NODE_HEADER(sequence)->flags; /* BYTES: Setting the flag through NODE_HEADER compiles to other code. */
-
-        *node_flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(sequence);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;
-    }
     }
 
     /* Clamp the player to the starting area on the very tick that enters PICK_UP and thereafter. */

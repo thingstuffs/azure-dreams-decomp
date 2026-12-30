@@ -4,7 +4,6 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/libcard.h"
 
-
 /* Create or reset the card background object and initialize its callback. */
 void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag) {
     ObjectNodeHeader *base;
@@ -15,7 +14,7 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
 
     if (card_server_find_active_list_node(base) == 0) {
         base = card_server_initialize_scene_object_in_buffer(0, base, 0xC9);
-        if (base == 0) {
+        if (base == NULL) {
             card_server_printf(card_background_assert_format, card_background_assert_filename, 0x17A);
             card_server_exit(1);
         }

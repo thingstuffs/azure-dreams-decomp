@@ -10,9 +10,9 @@ s32 draw_linked_record_chain(OffsetMotionObjectBody *body, ObjectPosition *posit
     for (;;) {
         ObjectNodeHeader *next;
 
-        project_sprite_commands(body, position, sprite, -0x10);
+        project_sprite_commands(body, position, sprite, -16);
         next = NODE_HEADER(body)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             return 0;
         }
         body = NODE_BODY(next);

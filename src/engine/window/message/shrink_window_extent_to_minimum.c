@@ -7,7 +7,7 @@
 
 /* Decreases the node position's integer x by 16, clamping it to 2 and switching handlers below 2. */
 void shrink_window_extent_to_minimum(AttachedMessageWindowBody *window, ObjectPosition *position) {
-    position->x.w.i -= 0x10;
+    position->x.w.i -= 16;
     if (position->x.w.i < 2) {
         position->x.w.i = 2;
         window->handler = &display_speaker_name_plate;

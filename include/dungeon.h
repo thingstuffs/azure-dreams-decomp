@@ -14,7 +14,7 @@ struct ActorMotion;
 s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
 
 /* salaman_turn_and_path_movement.c */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_salaman_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "dungeon/system/reserved_hook.h"
 

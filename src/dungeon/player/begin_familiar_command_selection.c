@@ -12,8 +12,6 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/floor_flags.h"
 
-
-
 /* Start commands for an aware, unlifted familiar, open its status panel and show the player's carry or wait pose. */
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode) {
     s32 target_flags;
@@ -25,23 +23,23 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
     target = player->actor.tail.player.familiars[(s16)target_index];
     saved_mode = action_mode;
     player_actor = &player->actor;
-    if (target != 0) {
+    if (target != NULL) {
         target_flags = target->creature.state_flags;
         if (target_flags & ACTOR_PLAYER_AWARE) {
             if (!(target_flags & ACTOR_LIFTED)) {
                 player->selected_familiar = target;
                 player->actor.action_id = PLAYER_STATE_FAMILIAR_COMMAND;
                 player->actor.action_phase = 0;
-                player->actor.action_callback.handler = 0;
+                player->actor.action_callback.handler = NULL;
                 create_actor_status_panel(target);
                 if ((s16)action_mode == FAMILIAR_COMMAND_FROM_PAD) {
-                    build_hud_button_label_widget(HUD_BUTTON_TRIANGLE, 0xE0, 0x84, HUD_STYLE_FAMILIAR_MENU,
+                    build_hud_button_label_widget(HUD_BUTTON_TRIANGLE, 224, 132, HUD_STYLE_FAMILIAR_MENU,
                                                   HUD_LAYOUT_NORMAL, 0);
-                    build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0x98, HUD_STYLE_FAMILIAR_PARTY,
+                    build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 242, 152, HUD_STYLE_FAMILIAR_PARTY,
                                                   HUD_LAYOUT_NORMAL, 2);
-                    build_hud_button_label_widget(HUD_BUTTON_SQUARE, 0xCE, 0x98, HUD_STYLE_FAMILIAR_RECALL,
+                    build_hud_button_label_widget(HUD_BUTTON_SQUARE, 206, 152, HUD_STYLE_FAMILIAR_RECALL,
                                                   HUD_LAYOUT_MIRRORED, 4);
-                    build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xAC, HUD_STYLE_FAMILIAR_SELECTION,
+                    build_hud_button_label_widget(HUD_BUTTON_CROSS, 224, 172, HUD_STYLE_FAMILIAR_SELECTION,
                                                   HUD_LAYOUT_MIRRORED, 6);
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                 }

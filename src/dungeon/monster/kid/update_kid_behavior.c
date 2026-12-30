@@ -20,7 +20,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/kid_frames.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "shared/actor_action_flags.h"
@@ -58,7 +57,7 @@ static __inline__ void carry_out_kid_action(enum TurnActionCode action,
         begin_actor_spell_action(body, position, sprite,
                                  sprite->frameTable == kid_direction_frames ?
                                      kid_spell_direction_frames : kid_alt_spell_direction_frames,
-                                 update_kid_behavior);
+                                 update_kid_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -69,7 +68,7 @@ static __inline__ void carry_out_kid_action(enum TurnActionCode action,
 }
 
 /* The current pose selects the spell frames. Exhaustion and sleep preserve different poses. */
-void update_kid_behavior(ActorRecord *body, ObjectPosition *position,
+void update_kid_turn(ActorRecord *body, ObjectPosition *position,
                          SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_actor_path);

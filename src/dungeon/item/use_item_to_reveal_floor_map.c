@@ -10,7 +10,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/screen.h"
 
-
 #include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
@@ -27,8 +26,7 @@ struct DroppedObjectMotionBody;
 
 /* Applies an item to the target and removes it when consumed. */
 s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown)
-{
+    struct DroppedObjectMotionBody *thrown) {
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }

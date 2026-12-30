@@ -14,7 +14,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
     GameWork *world_state = &g_game_work;
     ObjectPosition *effect_position;
 
-    effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    effect = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s16 angle_short;
         s32 start_velocity_x;
@@ -57,10 +57,10 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
 }
 
 /* Animates the sprite effect, moves it in X and Y and flags it for removal once the animation loops or ends. */
-void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_directional_sprite_effect(void *object_data, ObjectPosition *position, SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_data);
     }
@@ -70,7 +70,7 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
 void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     switch (object->phase) {
     case 0:
-        object->timer = 0x3C;
+        object->timer = 60;
         object->phase++;
     /* fallthrough */
     case 1:
@@ -94,7 +94,7 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
  * collider. */
 void init_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &update_directional_sprite_loop;
-    object->state_callback = 0;
+    object->state_callback = NULL;
     register_node(NODE_HEADER(object), project_sprite_chain);
     object->creation_argument.script = directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);

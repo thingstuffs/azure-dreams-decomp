@@ -12,18 +12,10 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 
-
-
-
-
-
-
-
 #include "dungeon/player/actor_sprite_sources.h"
 
 /* Follow the source, then brighten and move to the target over ten frames. */
-void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual)
-{
+void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     SpriteFrameState *source;
     ObjectPosition *source_pos;
@@ -46,17 +38,17 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
         if ((source->flags & SPRITE_OFFSCREEN) ||
             get_sprite_attachment_offset(source->source, source, &delta, 0)) {
             source_pos = effect->source_node->position;
-            motion->x.w.i = source_pos->x.w.i;
-            motion->y.w.i = source_pos->y.w.i;
+            position->x.w.i = source_pos->x.w.i;
+            position->y.w.i = source_pos->y.w.i;
             source_z = source_pos->z.w.i;
-            motion->z.w.i = source_z;
+            position->z.w.i = source_z;
 
             if (!(source->flags & SPRITE_OFFSCREEN)) {
-                motion->x.w.i += delta.vx;
-                motion->y.w.i += delta.vy;
-                motion->z.w.i += delta.vz;
+                position->x.w.i += delta.vx;
+                position->y.w.i += delta.vy;
+                position->z.w.i += delta.vz;
             } else {
-                motion->z.w.i = source_z - 0x20;
+                position->z.w.i = source_z - 32;
             }
         }
 
@@ -67,45 +59,45 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
         break;
 
     case 2:
-        brightness = visual->color.c.b + 8;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
+        brightness = sprite->color.c.b + 8;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
 
         target_pos = effect->target_node->position;
-        motion->velocity_x.v = target_pos->x.v;
-        motion->velocity_y.v = target_pos->y.v;
+        position->velocity_x.v = target_pos->x.v;
+        position->velocity_y.v = target_pos->y.v;
 
         player = primary_actor_record;
-        motion->velocity_z.v =
+        position->velocity_z.v =
             (player->creature.ground_height - 0x50) << 16;
 
         if (get_sprite_attachment_offset(
                 actor_direction_sprites[VIEW_DIRECTION(player->creature.facing)],
                 &reference_tile_object,
                 &delta,
-                0) != 0) {
-            motion->velocity_x.v += delta.vx << 16;
-            motion->velocity_y.v += delta.vy << 16;
-            motion->velocity_z.v += delta.vz << 16;
+                0) != NULL) {
+            position->velocity_x.v += delta.vx << 16;
+            position->velocity_y.v += delta.vy << 16;
+            position->velocity_z.v += delta.vz << 16;
         }
 
-        motion->x.v +=
-            (motion->velocity_x.v - motion->x.v) /
+        position->x.v +=
+            (position->velocity_x.v - position->x.v) /
             effect->frames_left;
 
-        motion->y.v +=
-            (motion->velocity_y.v - motion->y.v) /
+        position->y.v +=
+            (position->velocity_y.v - position->y.v) /
             effect->frames_left;
 
         z_offset = rsin(effect->frames_left * 0xAA) << 7;
-        motion->z.v +=
-            (motion->velocity_z.v - motion->z.v) /
+        position->z.v +=
+            (position->velocity_z.v - position->z.v) /
             effect->frames_left - z_offset;
 
         effect->frames_left--;
         if (effect->frames_left <= 0) {
-            motion->x.v = motion->velocity_x.v;
-            motion->y.v = motion->velocity_y.v;
-            motion->z.v = motion->velocity_z.v;
+            position->x.v = position->velocity_x.v;
+            position->y.v = position->velocity_y.v;
+            position->z.v = position->velocity_z.v;
             NODE_MARK_REMOVE(effect);
             return;
         }
@@ -115,5 +107,5 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
         break;
     }
     effect->updates++;
-    visual->angle_z += 0x300;
+    sprite->angle_z += 0x300;
 }

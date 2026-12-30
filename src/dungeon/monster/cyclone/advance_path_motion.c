@@ -9,7 +9,6 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/position.h"
 #include "shared/actor_status_flags.h"
@@ -59,7 +58,7 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         actor->creature.facing = heading;
         body->action_id = ACTOR_STATE_WALK;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         if (g_dungeon_status.flags & TURN_FAST) {
             body->action_timer = 0;

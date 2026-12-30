@@ -4,10 +4,9 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/hud/display_setup.h"
 
-enum { HUD_STYLE_COUNT = 3 };
+#define HUD_STYLE_COUNT 3
 
-static __inline__ void install_menu_display_chain(DungeonMenuSetupBody *menu, s32 use_alt_order)
-{
+static __inline__ void install_menu_display_chain(DungeonMenuSetupBody *menu, s32 use_alt_order) {
     dungeon_menu_object->sprite = (SpriteFrameState *)link_indexed_entry_chain(
         menu->tables.nodes, use_alt_order);
 }
@@ -53,8 +52,7 @@ void step_menu_row_rotation(DungeonMenuSetupBody *menu, s32 unused_coord, s32 un
 }
 
 /* Move toward the indexed position, then apply the pending index once settled. */
-void slide_hud_to_display_position(DungeonMenuSetupBody *menu)
-{
+void slide_hud_to_display_position(DungeonMenuSetupBody *menu) {
     s32 coord;
     s32 delta_x;
     s32 delta_y;
@@ -157,7 +155,7 @@ void update_dungeon_menu_object(DungeonMenuSetupBody *menu) {
     }
     slide_hud_to_display_position(menu);
     final_callback = menu->final_callback;
-    if (final_callback != 0) {
+    if (final_callback != NULL) {
         final_callback(menu);
     }
 }

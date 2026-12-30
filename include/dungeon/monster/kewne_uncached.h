@@ -5,8 +5,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 /* First-floor tutorial flags record lessons queued by location, player actions or inventory and suppress them on
  * later passes. */
 enum KewneExplanation {
@@ -37,11 +35,11 @@ enum KewneTalkState {
 
 struct ObjectNodeHeader;
 
-void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void dispatch_kewne_uncached_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 kewne_uncached_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_uncached_ellipse_attack_strike_direction_frames[8];
@@ -56,9 +54,7 @@ extern u8 kewne_uncached_sleep_direction_frames[];
 extern u8 kewne_uncached_spell_direction_frames[];
 extern u8 kewne_uncached_turn_direction_frames[];
 
-
-
 extern u8 kewne_uncached_idle_direction_frames[16];
-void update_kewne_uncached_parent_motion(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void update_carried_kewne_uncached(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

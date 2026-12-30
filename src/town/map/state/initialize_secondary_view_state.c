@@ -5,11 +5,8 @@
 #include "town/map/object_callbacks_api.h"
 #include "town/data.h"
 
-
-
-
 /* Initialize paired state values and install the two callbacks. */
-void initialize_secondary_view_state(MapSecondaryCallbackState *view_state) {
+void init_secondary_view_state(MapSecondaryCallbackState *view_state) {
     u16 initial_x;
     u16 initial_y;
 
@@ -21,9 +18,9 @@ void initialize_secondary_view_state(MapSecondaryCallbackState *view_state) {
     view_state->target_y = initial_y;
     view_state->saved_y = initial_y;
 
-    g_game_work.view.view_offset.parts.vz = 0x400;
-    view_state->target_z = 0x400;
-    view_state->saved_z = 0x400;
+    g_game_work.view.view_offset.parts.vz = 1024;
+    view_state->target_z = 1024;
+    view_state->saved_z = 1024;
     view_state->update_view_target = choose_view_offset_for_player_state;
     view_state->update_coordinates = update_current_and_saved_coordinates;
 }

@@ -15,8 +15,8 @@ ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, 
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (object != NULL) {
         SettingsOwnerLinkedBody *body = NODE_BODY(object);
 
         object->update_callback = update_callback;

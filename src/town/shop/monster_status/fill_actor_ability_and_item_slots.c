@@ -7,9 +7,7 @@
 #include "town/shop/object.h"
 
 /* fill_actor_ability_and_item_slots shares rows among spells, equipment and a carried item. */
-enum StatusDetailLimit {
-    STATUS_DETAIL_ROWS = 3, /* Stop filling the panel when all its detail rows are in use */
-};
+#define STATUS_DETAIL_ROWS 3 /* Stop filling the panel when all its detail rows are in use */
 
 /* Fill up to three rows with abilities first, then equipment and finally the carried item if space remains. Clear
  * only the icons for unused rows. */
@@ -33,7 +31,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
     spell_rows = slot_count;
     if (has_room) {
         do {
-            if (entries[index] != 0) {
+            if (entries[index] != NULL) {
                 populate_display_row(entries[index], output, slot_count);
                 slot_count++;
             }
@@ -45,6 +43,6 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
         slot_count++;
     }
     for (index = slot_count; index < STATUS_DETAIL_ROWS; index++) {
-        output[index + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = 0;
+        output[index + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = NULL;
     }
 }

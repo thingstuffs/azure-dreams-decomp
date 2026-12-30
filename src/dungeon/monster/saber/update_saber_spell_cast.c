@@ -28,9 +28,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-
-static __inline__ void start_saber_item_animation(SpriteFrameState *sprite)
-{
+static __inline__ void start_saber_item_animation(SpriteFrameState *sprite) {
     u8 effect_group = saber_spell_effect_frames[0];
 
     sprite->frameTable = saber_spell_effect_frames;
@@ -38,14 +36,11 @@ static __inline__ void start_saber_item_animation(SpriteFrameState *sprite)
 }
 
 /* Sprite frame that releases Saber’s charged spell. */
-enum SaberSpellFrame {
-    SABER_SPELL_RELEASE_FRAME = 3, /* Pause on this frame and release the spell, or release at once off screen */
-};
+#define SABER_SPELL_RELEASE_FRAME 3 /* Pause on this frame and release the spell, or release at once off screen */
 
 /* Starts a targeted spell, creates an attached sprite effect and briefly changes the actor's palette, then
  * restores idle. */
-void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpellCastEffectBody *effect_state;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *effect_handle;
@@ -81,7 +76,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -96,7 +91,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -111,7 +106,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target = actor->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
@@ -129,17 +124,17 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 actor->creature.target_tile_y = target_y;
             }
 
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
                 return;
             }
-            body->action_timer = 0x11;
+            body->action_timer = 17;
             body->action_phase++;
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
@@ -161,9 +156,9 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
     /* fallthrough */
     case ACTOR_CHARGED_SPELL_CHARGE:
         body->action_timer--;
-        if (body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            effect_handle = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            if (effect_handle != 0) {
+        if (body->action_timer == 11 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            effect_handle = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            if (effect_handle != NULL) {
                 SpriteFrameState *body_sprite;
                 SpriteFrameState *effect_sprite;
                 ObjectPosition *effect_position;
@@ -171,7 +166,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 effect_state = NODE_BODY(effect_handle);
                 effect_state->ticks_remaining = 9;
                 effect_handle->update_callback = update_timed_effect_depth_against_owner;
-                effect_state->reference_position = motion;
+                effect_state->reference_position = position;
                 effect_state->facing = actor->creature.facing;
                 effect_sprite = effect_handle->sprite;
                 *effect_sprite = *sprite;
@@ -186,10 +181,10 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 body_sprite = action_object->sprite;
                 effect_position = effect_handle->position;
                 if (get_sprite_attachment_offset(
-                        body_sprite->source, body_sprite, &effect_offset, 1) != 0) {
-                    effect_position->x.w.i = motion->x.w.i;
-                    effect_position->y.w.i = motion->y.w.i;
-                    effect_position->z.w.i = motion->z.w.i;
+                        body_sprite->source, body_sprite, &effect_offset, 1) != NULL) {
+                    effect_position->x.w.i = position->x.w.i;
+                    effect_position->y.w.i = position->y.w.i;
+                    effect_position->z.w.i = position->z.w.i;
                     effect_position->x.w.i += effect_offset.vx;
                     effect_position->y.w.i += effect_offset.vy;
                     effect_position->z.w.i += effect_offset.vz;
@@ -197,7 +192,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             }
         }
 
-        if (body->action_timer == 0xB ||
+        if (body->action_timer == 11 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
@@ -216,7 +211,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x14;
+            body->action_timer = 20;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             sprite->flags |= SPRITE_OWN_CLUT;
             body->tail.scratch.saber.saved_clut = sprite->clut;
@@ -226,42 +221,40 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     /* fallthrough */
     case ACTOR_CHARGED_SPELL_FINISH:
-        {
-            if (g_dungeon_status.active_actor == 0) {
-                body->action_timer = 0;
-            }
-            body->action_timer--;
-            if (body->action_timer <= 0) {
-                body->action_timer = 0;
-                sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            }
-            if (body->action_timer == 0x12) {
-                sprite->flags &= ~SPRITE_OWN_CLUT;
-                sprite->clut = body->tail.scratch.saber.saved_clut;
-            }
-            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-                return;
-            }
-
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        if (g_dungeon_status.active_actor == NULL) {
+            body->action_timer = 0;
+        }
+        body->action_timer--;
+        if (body->action_timer <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        }
+        if (body->action_timer == 18) {
             sprite->flags &= ~SPRITE_OWN_CLUT;
             sprite->clut = body->tail.scratch.saber.saved_clut;
-
-            if (sprite->frameTable != saber_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, saber_direction_frames, actor->creature.facing);
-                sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            }
-            if (g_dungeon_status.active_actor != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = saber_behavior_entry;
-            advance_status_timers(actor);
-            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-            actor->creature.pending_turn_updates--;
-            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            return;
+        }
+
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        sprite->flags &= ~SPRITE_OWN_CLUT;
+        sprite->clut = body->tail.scratch.saber.saved_clut;
+
+        if (sprite->frameTable != saber_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, saber_direction_frames, actor->creature.facing);
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        }
+        if (g_dungeon_status.active_actor != NULL) {
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_callback.handler = saber_behavior_entry;
+        advance_status_timers(actor);
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
 }

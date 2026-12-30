@@ -16,16 +16,16 @@ void card_dev_layout_title_entries(CardDevMenu10 *window) {
     resource_index = card_dev_get_remaining_block_summary() >= CARD_SAVE_BLOCKS;
     child->display.draw_commands = func_80051B50(window->title_text, card_dev_title_text_table[resource_index],
                                                  CARD_TEXT_NORMAL);
-    child->display.block->fields.x = 0xF0;
-    child->display.block->fields.y = 0x91;
+    child->display.block->fields.x = 240;
+    child->display.block->fields.y = 145;
 
     child = window->entries[DEV_SLOT_GRAPHIC];
-    child->display.block->fields.x = 0x70;
-    child->display.block->fields.y = 0x10;
+    child->display.block->fields.x = 112;
+    child->display.block->fields.y = 16;
     child->display.draw_commands = &card_dev_title_layout_sprite_commands;
 
     child = window->entries[DEV_SLOT_WIDE_PANEL];
     child->display.draw_commands = window->slot_packets;
-    child->display.block->fields.x = 0xAE;
-    child->display.block->fields.y = 0x18;
+    child->display.block->fields.x = 174;
+    child->display.block->fields.y = 24;
 }

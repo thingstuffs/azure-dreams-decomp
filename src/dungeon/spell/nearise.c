@@ -26,7 +26,7 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_nearise_spell;
+void (*const nearise_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_nearise_spell;
 
 /* SpellEffectHeader.phase of update_nearise_spell. */
 enum TrailStrikePhase {
@@ -44,8 +44,7 @@ enum NeariseParticleState {
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 step_x;
     s32 step_y;
     s32 distance_y;
@@ -98,7 +97,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         }
         target = caster_data->creature.target;
         tiles_ahead = 0;
-        if (target == 0) {
+        if (target == NULL) {
             s32 probe_x;
             s32 probe_y;
 
@@ -148,7 +147,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             offset_x_or_count = 0;
             facing_offset_y_or_count = 3;
             start_ticks = facing_offset_y_or_count;
-            if (caster_data->creature.target != 0) {
+            if (caster_data->creature.target != NULL) {
                 start_ticks = 1;
             }
             owner->ticks_left = start_ticks;
@@ -168,34 +167,34 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         launch_offset = step_y * launch_advance;
         tile_offset = launch_offset_x + TILE_SIZE / 2;
         world_x += tile_offset;
-        motion->x.w.i = world_x;
+        position->x.w.i = world_x;
         origin_y = caster_sprite->tile_y;
-        motion->velocity_x.w.i = step_x << 4;
-        motion->velocity_y.w.i = step_y << 4;
+        position->velocity_x.w.i = step_x << 4;
+        position->velocity_y.w.i = step_y << 4;
         world_y = (origin_y + tile_step_y) << TILE_SHIFT;
         tile_offset = launch_offset + TILE_SIZE / 2;
         world_y += tile_offset;
-        motion->y.w.i = world_y;
+        position->y.w.i = world_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->effect.phase++;
         return;
 
     case TRAIL_STRIKE_ADVANCE:
-        ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            caster_node->position->z.w.i - 0x30);
-        motion->z.w.i = ground_height;
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                            caster_node->position->z.w.i - 48);
+        position->z.w.i = ground_height;
         if (ground_height >= TERRAIN_NO_FLOOR) {
-            motion->z.w.i = caster_node->position->z.w.i;
+            position->z.w.i = caster_node->position->z.w.i;
         }
         list_anchor = &scene_object_list_anchor;
-        obj = allocate_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
-        if (obj != 0) {
+        obj = alloc_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
+        if (obj != NULL) {
             obj->update_callback = delay_and_fade_particle;
             particle_sprite = obj->sprite;
-            obj->position->x.v = motion->x.v;
-            obj->position->y.v = motion->y.v;
+            obj->position->x.v = position->x.v;
+            obj->position->y.v = position->y.v;
             effect_data = NODE_BODY(obj);
-            obj->position->z.v = motion->z.v;
+            obj->position->z.v = position->z.v;
             particle_sprite->scale_x = particle_sprite->scale_y = ONE;
             particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
             particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -212,22 +211,22 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             effect_data->state = NEARISE_WAIT_TO_DRAW;
         }
         if (owner->ticks_left <= 0) {
-            if (caster_data->creature.target != 0) {
+            if (caster_data->creature.target != NULL) {
                 owner->ticks_left = 4;
                 owner->effect.phase++;
                 tile_x = caster_data->creature.target_tile_x;
-                motion->x.w.i = tile_center(tile_x);
+                position->x.w.i = tile_center(tile_x);
                 tile_y = caster_data->creature.target_tile_y;
-                motion->velocity_x.v = motion->velocity_y.v = 0;
-                motion->y.w.i = tile_center(tile_y);
-                obj = allocate_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
-                if (obj != 0) {
+                position->velocity_x.v = position->velocity_y.v = 0;
+                position->y.w.i = tile_center(tile_y);
+                obj = alloc_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
+                if (obj != NULL) {
                     obj->update_callback = delay_and_fade_particle;
                     particle_sprite = obj->sprite;
-                    obj->position->x.v = motion->x.v;
-                    obj->position->y.v = motion->y.v;
+                    obj->position->x.v = position->x.v;
+                    obj->position->y.v = position->y.v;
                     effect_data = NODE_BODY(obj);
-                    obj->position->z.v = motion->z.v;
+                    obj->position->z.v = position->z.v;
                     particle_sprite->scale_x = ONE * 2;
                     particle_sprite->scale_y = ONE * 5 / 2;
                     particle_sprite->tpage_abr = BLEND_ADD;
@@ -247,16 +246,16 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 }
                 offset_x_or_count = 0x3C;
                 while (offset_x_or_count >= 0) {
-                    obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                    if (obj != 0) {
+                    obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                    if (obj != NULL) {
                         particle_sprite = obj->sprite;
                         obj->update_callback = delay_and_fade_particle;
                         obj->position->x.w.i =
-                            motion->x.w.i + (rand() & 0x3F) - 0x20;
+                            position->x.w.i + (rand() & 0x3F) - 0x20;
                         obj->position->y.w.i =
-                            motion->y.w.i + (rand() & 0x3F) - 0x20;
+                            position->y.w.i + (rand() & 0x3F) - 0x20;
                         obj->position->z.w.i =
-                            motion->z.w.i - (rand() & 0x1F);
+                            position->z.w.i - (rand() & 0x1F);
                         particle_sprite->scale_x = particle_sprite->scale_y = ONE / 2;
                         particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
                         particle_sprite->frame_entry = directional_effect_entries;
@@ -286,20 +285,20 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 owner->effect.phase = TRAIL_STRIKE_WAIT_PARTS;
             }
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         return;
 
     case TRAIL_STRIKE_HIT:
         if (timer > 0) {
             return;
         }
-        if (caster_data->creature.target != 0) {
+        if (caster_data->creature.target != NULL) {
             apply_attack_power_and_element_effects(caster_data->creature.target, 0x13,
                           owner->effect.variant, ACTOR_ELEMENT_WATER,
                           caster_data->creature.facing, caster_data, mode);
         }
-        owner->ticks_left = 0x10;
+        owner->ticks_left = 16;
         owner->effect.phase++;
         return;
 
@@ -311,7 +310,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         if (timer > 0) {
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(owner);
     /* fallthrough */
     default:
@@ -323,8 +322,7 @@ struct SpriteFrameState;
 
 /* Shows a spell particle after a delay, moves it with a random pull downward if it has vertical speed, and after its
  * lifetime darkens it until it is removed. */
-void delay_and_fade_particle(ParticleEffect *particle, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void delay_and_fade_particle(ParticleEffect *particle, ObjectPosition *position, SpriteFrameState *sprite) {
 
     particle->owner->particle_flags |= SPELL_PART_ALIVE;
     switch (particle->state) {
@@ -340,11 +338,11 @@ void delay_and_fade_particle(ParticleEffect *particle, ObjectPosition *motion, S
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        if (motion->velocity_z.v != 0) {
-            motion->z.v += motion->velocity_z.v;
-            motion->velocity_z.v += 0x8000 + (rand() & 0xFFF);
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        if (position->velocity_z.v != 0) {
+            position->z.v += position->velocity_z.v;
+            position->velocity_z.v += 0x8000 + (rand() & 0xFFF);
         }
         if (--particle->ticks_until_fade <= 0) {
             if (sprite->color.c.r >= particle->fade_step) {

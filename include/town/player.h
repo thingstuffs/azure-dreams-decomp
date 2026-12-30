@@ -10,7 +10,6 @@ struct ObjectPosition;
 #include "town/player/interaction_updates.h"
 #include "town/player/record.h"
 
-
 struct TownRectangle;
 struct TownObjectRecord;
 
@@ -20,11 +19,10 @@ void start_town_sequence_fade(void);
 /* get_deepest_floor.c */
 s32 get_deepest_floor(void);
 
-
 void launch_player_after_countdown(struct TownPlayerRecord *player, struct ObjectPosition *position);
 void begin_player_upward_motion(struct TownPlayerRecord *player, struct ObjectPosition *position);
 
-void set_no_op_scene_handler(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void set_noop_player_action(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 #include "town/player/action_object.h"
 
@@ -37,7 +35,7 @@ void dispatch_deferred_callback(struct TownPlayerRecord *player, struct ObjectPo
 void dispatch_state_callback_by_mode(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void forward_player_state_update(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void forward_state_callback_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
-void no_op_scene_callback_b(void);
+void noop_player_action(void);
 /* The deferred player action: installed by the item and interaction states, run with the player body,
  * its position and sprite (dispatch_state_callback_by_mode, dispatch_deferred_callback). */
 extern void (*town_player_action_callback)(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -69,13 +67,12 @@ void store_input_angle(struct TownPlayerRecord *player);
 #include "shared/sprite_frame_state.h"
 void stop_player_and_schedule_mode_dispatch(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void resume_player_dispatch_on_timeout(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
-void update_player_fall_until_landing(struct TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_player_fall_until_landing(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void update_ground_timed_action(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "shared/dungeon_moving_views.h"
 struct IntVector3;
 void spawn_radial_objects(struct ObjectPosition *origin, struct IntVector3 *spread, s32 count);
-
 
 void accelerate_toward_input_angle(ObjectPosition *position);
 
@@ -105,18 +102,16 @@ void copy_scene_payload_position(void *output);
 void init_player_motion_bounds(struct TownRectangle **entries);
 u32 view_relative_angle_sector(s32 angle);
 
-
 void start_timed_player_walk_along_x(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 s32 has_pending_building(s32 building_id);
-void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, struct SpriteFrameState *sprite);
-
+void complete_player_action(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void reset_player_motion_and_stand(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void set_player_travel_timing(struct TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void set_player_travel_timing(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void face_player_quarter_turn_on_timeout(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -126,11 +121,9 @@ void start_player_travel_to_target(struct TownPlayerRecord *player, ObjectPositi
 
 void dispatch_actor_interaction_actions(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-
 void update_actor_interaction_actions(struct TownPlayerRecord *self_arg, ObjectPosition *position, SpriteFrameState *sprite);
 
-void run_action_with_idle_fallback(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
-
+void run_action_with_idle_fallback(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void handle_interactions_until_idle_timeout(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 

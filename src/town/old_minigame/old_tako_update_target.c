@@ -13,8 +13,7 @@
 #include "town/scene/motion.h"
 
 /* A target of the older tako game: it comes up, throws its projectile on cue, then sinks and is removed. */
-void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, SpriteFrameState *sprite) {
     TakoMinigameState *controller;
     TakoProjectileBody projectile;
     TakoRoundTiming *round;
@@ -107,7 +106,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
             break;
         }
         if (target->throw_index == TAKO_THROW_RED_TRAIL) {
-            old_tako_create_timed_sound(0x5A);
+            old_tako_create_timed_sound(90);
         }
         position->velocity_z.v = WORLD_UNITS(4);
         target->state = TAKO_TARGET_SINK;
@@ -151,10 +150,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
             break;
         }
         old_minigame_unlink_scene_list_node(&target->scene);
-        {
-            u16 *flags = &NODE_HEADER(target)->flags;
-            *flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(target);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 

@@ -27,10 +27,10 @@ s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, Sprit
         return 0;
     }
     actor->creature.state_flags |= ACTOR_CARRYING;
-    player->carried_or_pushed_object = 0;
+    player->carried_or_pushed_object = NULL;
     player->actor.action_id = PLAYER_STATE_HATCH_EGG;
     player->actor.action_phase = 0;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
     start_camera_tracking_if_near(NODE_HEADER(player), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(player->action_item), 0);
     return 1;

@@ -18,7 +18,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 
-
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -30,9 +29,8 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
 /* Selects Dreamin's movement, attacks, hypnosis (TURN_ACTION_SPECIAL) and spells, and restores its idle frames. */
-void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_dreamin_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 initial_actor_flags;
     s32 actor_flags;
@@ -146,7 +144,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                 player = primary_actor_record;
                 actor->creature.facing = facing_angle;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
+                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, update_dreamin_turn);
                     return;
                 }
                                         /* fallthrough */
@@ -157,7 +155,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             case TURN_ACTION_ABILITY_1:
             case TURN_ACTION_ABILITY_2:
             case TURN_ACTION_ABILITY_3:
-                begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
+                begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, update_dreamin_turn);
                 return;
 
             case TURN_ACTION_UNUSED:

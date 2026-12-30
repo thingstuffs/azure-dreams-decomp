@@ -15,15 +15,12 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/kraken_frames.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
-
-
 
 /* The hop follows the animation, but Kraken tracks the floor even when the sprite has already advanced. */
 #define UPDATE_KRAKEN_HOVER(body, motion, sprite, ground_z) { \
@@ -57,8 +54,7 @@ struct SpriteFrameState;
 }
 
 /* Update actor callbacks, movement, sprite direction, and terrain-relative height. */
-void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor_base = body;
     ActorActionHandler update_callback;
     ActorActionHandler handler;
@@ -74,37 +70,36 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorRecord *actor = body;
         handler = body->action_callback.handler;
-        if (handler == &update_actor_animation_and_dispatch) {
-            handler(actor, motion, sprite, actor);
+        if (handler == &update_kraken_turn) {
+            handler(actor, position, sprite, actor);
             return;
         }
         body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-
     previous_turn_updates = body->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) == 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) == 0) {
         update_callback = body->action_callback.handler;
-        if (update_callback != 0) {
-            update_callback(body, motion, sprite, body);
+        if (update_callback != NULL) {
+            update_callback(body, position, sprite, body);
         }
         ((s32 (**)(void *, void *, void *, void *)) & kraken_action_handlers)
-        [body->action_id](body, motion, sprite, body);
+        [body->action_id](body, position, sprite, body);
         if (previous_turn_updates != body->creature.pending_turn_updates) {
-            try_move_actor_to_valid_position(body, motion, sprite, body);
+            try_move_actor_to_valid_position(body, position, sprite, body);
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         if (!(body->creature.state_flags & ACTOR_HOVERING) &&
             !(body->action_state_flags & ACTION_NO_GRAVITY)) {
-            motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+            position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
             body->fall_ticks++;
         } else {
             body->fall_ticks = 0;
         }
 
-        body->height_offset.value += motion->velocity_z.v;
+        body->height_offset.value += position->velocity_z.v;
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             view_direction = VIEW_DIRECTION(actor_base->creature.facing);
@@ -132,20 +127,20 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             onscreen_actor_flags = actor_base->creature.state_flags & ~ACTOR_GROUNDED;
             actor_base->creature.state_flags = onscreen_actor_flags;
             if (onscreen_actor_flags & ACTOR_HOVERING) {
-                UPDATE_KRAKEN_HOVER(body, motion, sprite, actor_base->creature.ground_height);
+                UPDATE_KRAKEN_HOVER(body, position, sprite, actor_base->creature.ground_height);
             } else {
                 s32 height_adjustment = body->tail.scratch.kraken.height_offset.v;
                 body->tail.scratch.kraken.unk_A8 = 0;
                 body->tail.scratch.kraken.height_offset.v = 0;
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                    floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                    floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                         actor_base->creature.ground_height - HEIGHT_STEP) -
                         actor_base->creature.ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
-                        motion->velocity_z.v = 0;
+                        position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
                     }
                 }
@@ -165,18 +160,18 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 body->tail.scratch.kraken.height_offset.v = 0;
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                    floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                    floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                         actor_base->creature.ground_height - HEIGHT_STEP) -
                         actor_base->creature.ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
-                        motion->velocity_z.v = 0;
+                        position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
                     }
                 }
             } else {
-                UPDATE_KRAKEN_HOVER(body, motion, sprite, actor_base->creature.ground_height);
+                UPDATE_KRAKEN_HOVER(body, position, sprite, actor_base->creature.ground_height);
             }
         }
         actor_flags = actor_base->creature.state_flags;
@@ -190,7 +185,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 actor_base->creature.ground_height = tile_height;
             }
         }
-        motion->z.w.i = body->tail.scratch.kraken.height_offset.w.i +
+        position->z.w.i = body->tail.scratch.kraken.height_offset.w.i +
             (actor_base->creature.ground_height + body->height_offset.parts.high);
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }

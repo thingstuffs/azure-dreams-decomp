@@ -14,13 +14,11 @@
 #include "dungeon/monster/pulunpa_direction_frames.h"
 #include "shared/actor_property_flags.h"
 
-
 /*
  * Converts the direction index to an angle by shifting it left nine bits, returning the signed low
  * halfword.
  */
-static __inline__ s16 scan_angle(s32 direction)
-{
+static __inline__ s16 scan_angle(s32 direction) {
     return direction << 9;
 }
 
@@ -56,7 +54,7 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
         update_actor_status_and_mp(target);
         body->action_id = PULUNPA_STATE_REPLACE_FAMILIAR;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         target_sprite = NODE_HEADER(actor->creature.target)->sprite;
         actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
             target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);

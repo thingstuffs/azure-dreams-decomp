@@ -24,8 +24,8 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offs
     ObjectPosition *y_position;
     ObjectPosition *z_position;
 
-    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (object != NULL) {
         object->update_callback = damp_rise_and_fade_point;
         object->position->x.w.i =
             parent->position->x.w.i;
@@ -38,15 +38,15 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offs
         y_position = object->position;
         y_position->y.w.i += y_offset;
         z_position = object->position;
-        scaled_motion = saved_motion_scale << 0x12;
+        scaled_motion = saved_motion_scale << 18;
         z_position->z.w.i += saved_z_offset;
         motion = object->position;
         object_state = NODE_BODY(object);
         motion->velocity_x.v = motion->velocity_y.v = 0;
         object->position->velocity_z.v =
             (-0x60000 - scaled_motion);
-        object_state->life = 0x14;
-        object_state->initial_life = 0x14;
+        object_state->life = 20;
+        object_state->initial_life = 20;
         register_node(object, queue_projected_points_with_additive_blend);
         object_state->initial.word = color;
         object_state->display.word = color;
@@ -62,13 +62,13 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
     ObjectPosition *origin;
 
     origin = effect->origin_position;
-    if (effect->ticks_remaining >= 0xF) {
+    if (effect->ticks_remaining >= 15) {
         origin_speed_z = origin->velocity_z.v;
-        position->velocity_z.v += (s32) (origin_speed_z + (origin_speed_z >> 0x1F)) >> 1;
+        position->velocity_z.v += (s32) (origin_speed_z + (origin_speed_z >> 31)) >> 1;
     }
-    segment_z = position->velocity_z.w.i + 0x10;
+    segment_z = position->velocity_z.w.i + 16;
     effect->z[0] = effect->z[1] = segment_z;
-    if ((effect->ticks_remaining < 0x13) && !(effect->ticks_remaining & 1)) {
+    if ((effect->ticks_remaining < 19) && !(effect->ticks_remaining & 1)) {
         for (index = 0; index < 4; index++) {
             if (effect->x[index] < 0) {
                 effect->x[index]++;
@@ -84,7 +84,7 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
             }
         }
     }
-    if ((effect->ticks_remaining == 0xF) && (effect->segment_index == 0)) {
+    if ((effect->ticks_remaining == 15) && (effect->segment_index == 0)) {
         index = 0;
         emit_offset = 0;
         do {
@@ -92,7 +92,7 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
 
             color_or_z_step = 0xE0E0E0;
                         /*A*/
-            create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 0x10, (s16) index);
+            create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 16, (s16) index);
             color_or_z_step = -0x40000;
             emit_offset += color_or_z_step;
             index += 1;

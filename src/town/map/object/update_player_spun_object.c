@@ -10,9 +10,6 @@
 #include "town/menu.h"
 #include "shared/direction.h"
 
-
-
-
 /* Deactivate the object when triggered; otherwise update its spin from nearby motion and advance rotation. */
 void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin, LitMeshSprite *mesh) {
     TownSpawnEntry *spawn_entry;
@@ -28,7 +25,7 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
 
     if (classify_object_by_spawn_flags_and_window(object, origin) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);

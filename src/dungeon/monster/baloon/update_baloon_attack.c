@@ -16,7 +16,6 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* ActorRecord.action_phase of the attack. */
 enum BaloonAttackPhase {
     BALOON_ATTACK_SINK = 0, /* wait until it is on the ground; off screen do the damage at once and go to FINISH */
@@ -29,7 +28,7 @@ enum BaloonAttackPhase {
 
 /* Run Baloon's attack: once sunk to the floor it strikes, rises to hover height, spends 1 MP and returns to choosing
  * actions. */
-void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
     state = body->action_phase;
@@ -38,7 +37,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     }
     switch (state) {
     case BALOON_ATTACK_SINK:
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = BALOON_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
@@ -46,7 +45,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
         if (body->height_offset.parts.high !=
-            (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+            (s16)(sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                 actor->creature.ground_height - HEIGHT_STEP) -
                   actor->creature.ground_height)) {
             return;
@@ -102,8 +101,8 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_baloon_turn_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_baloon_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor->creature.state_flags |= ACTOR_HOVERING;

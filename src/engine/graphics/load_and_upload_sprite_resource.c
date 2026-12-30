@@ -5,8 +5,7 @@
 #include "shared/monster_ids.h"
 
 /* Load a sprite bundle, clearing marked slots first for the large Beldo. */
-void load_and_upload_sprite_resource(s16 entity_type)
-{
+void load_and_upload_sprite_resource(s16 entity_type) {
     SpriteBundle *bundle;
 
     if (entity_type == MONSTER_BELDO_LARGE) {

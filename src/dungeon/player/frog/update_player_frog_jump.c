@@ -8,8 +8,7 @@
 
 /* Run the frog form's jump on the spot: wait, jump, and after landing, the animation and pending actions, give
  * control back. */
-void update_player_frog_jump(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_player_frog_jump(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 owner_flags;
     s16 state_ticks;
 
@@ -19,7 +18,7 @@ void update_player_frog_jump(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = WORLD_UNITS(-22);
+        position->velocity_z.v = WORLD_UNITS(-22);
         body->action_timer = 0; body->action_phase++;
         return;
     case FROG_JUMP_AIRBORNE:
@@ -30,7 +29,7 @@ void update_player_frog_jump(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (state_ticks < 4) {
             return;
         }
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         body->action_phase++;
         return;
     case FROG_JUMP_FINISH:

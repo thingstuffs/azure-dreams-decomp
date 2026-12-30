@@ -5,8 +5,7 @@
 
 /* Run the current town progress entry's next step. If none is set, install the fallback object sets and default
  * script. */
-void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
-{
+void run_entry_callback_or_set_buffers(s32 value0, s32 value1) {
     TownResourceContext *context = town_scene_root;
     s32 index = context->entry_index;
     TownProgressEntry *entries = context->event_data;
@@ -14,7 +13,7 @@ void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
 
     entries += index;
     next_step = entries->next_step;
-    if (next_step == 0) {
+    if (next_step == NULL) {
         install_fallback_sets_and_default_script(value0, value1);
         return;
     }

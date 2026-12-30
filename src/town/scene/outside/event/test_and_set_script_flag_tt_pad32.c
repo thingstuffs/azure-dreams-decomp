@@ -4,7 +4,6 @@
 #include "town/player/script_flags.h"
 #include "town/scene/event.h"
 
-
 s32 test_and_set_script_flag_tt_pad32(void) {
     s32 query_result;
 

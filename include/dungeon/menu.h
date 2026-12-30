@@ -51,7 +51,7 @@ typedef struct MapMarkerRevealBody {
     /* 0x2E */ s16 marker_index; /* zero: the creator sets floor flag 0x40000 and the finished marker clears it */
 } MapMarkerRevealBody;
 struct DungeonMenuSetupBody;
-void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
+void noop_hud_dispatch(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
 void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored, u16 fade_in_delay);
@@ -74,10 +74,8 @@ void select_active_and_alternate_catalog_values(struct CatalogDisplay *display);
 void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(struct SpritePartTexture *record, s32 flags);
 
-
 struct SelectionBlinkBody;
 void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite);
-
 
 void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode);
 
@@ -186,10 +184,8 @@ enum HudButtonStyle {
 };
 
 /* Number of preset names per species returned by get_name_entry_preset_name. */
-enum FamiliarPresetCount {
-    /* Include the built-in names before saved names and skip them when saving duplicates */
-    FAMILIAR_PRESET_COUNT = 5,
-};
+/* Include the built-in names before saved names and skip them when saving duplicates */
+#define FAMILIAR_PRESET_COUNT 5
 
 /* The mode argument of draw_hud_number_short and draw_hud_number_tall selects padding. */
 enum HudNumberPadding {

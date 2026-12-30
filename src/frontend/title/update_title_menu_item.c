@@ -28,12 +28,10 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
     }
         break;
     case TITLE_ENTRY_CENTERS:
-    {
         motion->x.w.i += (160 - motion->x.w.i) >> 1;
         effect->ticks--;
         if (effect->ticks <= 0)
             effect->state = TITLE_ENTRY_STANDS;
-    }
         break;
     case TITLE_ENTRY_STANDS:
         motion->x.w.i = 160;
@@ -62,9 +60,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
     }
         break;
     case TITLE_ENTRY_REMOVED:
-    {
         NODE_MARK_REMOVE(effect);
-    }
         break;
     }
 }

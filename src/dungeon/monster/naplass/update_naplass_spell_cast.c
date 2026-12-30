@@ -38,8 +38,7 @@ enum NaplassSpellFrame {
 
 /* Cast Naplass's spell: emit batches of up to ten particles that start ahead and home in on the sprite's attachment
  * point. Then stop and recenter Naplass, resume action selection and advance the status timers. */
-void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = update_shrinking_homing_effect;
     ActorAbility *ability;
     s16 is_combined;
@@ -84,7 +83,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
             }
         } else {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
@@ -98,7 +97,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
             }
         }
         if (ability->id != SPELL_NONE) {
@@ -111,7 +110,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target = actor->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
@@ -132,7 +131,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             origin.vy = position->y.w.i;
             origin.vz = position->z.w.i;
             if (create_actor_spell_effect(actor, ability, is_combined,
-                              &body->action_state_flags) == 0) {
+                              &body->action_state_flags) == NULL) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -144,7 +143,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
@@ -169,7 +168,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         if (sprite->frame_index >= NAPLASS_SPELL_PARTICLE_START && sprite->frame_index <= NAPLASS_SPELL_PARTICLE_END &&
             sprite->frameTable != naplass_direction_frames) {
             if (get_sprite_attachment_offset(
-                    sprite->source, sprite, &attachment, 1) == 0) {
+                    sprite->source, sprite, &attachment, 1) == NULL) {
                 attachment.vx = attachment.vy = attachment.vz = 0;
             }
             body->tail.scratch.naplass.particle_ticks--;
@@ -178,9 +177,8 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 effect_base = &secondary_sprite;
                 for (; index >= 0; index--) {
                     SpriteFrameState *particle_sprite;
-                    particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                    if (particle != 0) {
-
+                    particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                    if (particle != NULL) {
 
                         register_node(particle, project_sprite_chain);
                         particle_sprite = particle->sprite;
@@ -233,7 +231,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         if (sprite->frameTable != naplass_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, naplass_direction_frames, actor->creature.facing);
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

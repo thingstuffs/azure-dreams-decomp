@@ -11,7 +11,6 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
 
-
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/audio_commands.h"
 
@@ -20,7 +19,6 @@ enum {
     ORBIT_CONTROLLER_WAIT = 0x1,
     ORBIT_CONTROLLER_WAIT_REMOVE = 0xFF
 };
-
 
 /* Starts 151 orbiting particles at the center in alternating directions; after waits of 60 and 8 ticks, ends the
  * pending action and removes itself. */
@@ -33,11 +31,11 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
 
     switch (controller->phase) {
     case ORBIT_CONTROLLER_BURST:
-        controller->ticks = 0x3C;
+        controller->ticks = 60;
         controller->phase++;
         play_sound_if_enabled(AUDIO_RADIAL_SWARM);
         for (spawn_index = 0x96; spawn_index >= 0; spawn_index--) {
-            entry = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            entry = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (entry != NULL) {
                 particle = NODE_BODY(entry);
                 entry->update_callback = update_orbiting_effect_particle;

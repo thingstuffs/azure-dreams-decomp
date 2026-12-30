@@ -21,7 +21,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     SpriteFrameState *render_data;
     MessageWindow *message;
 
-    node = initialize_runtime_node_storage(0x11, node_addr, SCENE_NODE_WORDS,
+    node = init_runtime_node_storage(0x11, node_addr, SCENE_NODE_WORDS,
                                            &window_node_list_storage.task.header.next);
     node->update_callback = update_window_overlay;
     register_node(node, draw_linked_sprite_nodes);
@@ -44,7 +44,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     message = &owner->window;
     render_data->color.word = COLOR_NEUTRAL;
     render_data->source = window_overlay_default_render_data;
-    render_data->frame_entry = 0;
+    render_data->frame_entry = NULL;
     render_data->frame_index = 0;
     render_data->frame_ticks = 0;
     overlay->message = message;

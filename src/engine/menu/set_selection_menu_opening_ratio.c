@@ -16,7 +16,7 @@ void set_selection_menu_opening_ratio(MenuDisplayNode *gauge, s32 numerator, s32
     block = gauge->block;
     block->fields.color.c.r = block->fields.color.c.g = block->fields.color.c.b = intensity;
 
-    depth = 0x180 - negative_ratio_128;
+    depth = 384 - negative_ratio_128;
     gauge->block->fields.depth = depth;
 
     rotation_y = 0x400 - ratio_1024;

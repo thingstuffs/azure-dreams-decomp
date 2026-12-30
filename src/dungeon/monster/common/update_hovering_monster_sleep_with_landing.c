@@ -14,7 +14,6 @@
 #include "dungeon/level.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -24,13 +23,12 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/awareness.h"
 
-/* Animates Hikewne falling asleep and waking and takes its sleeping turns, in which it may wake if the player is
- * near, then hands back to its behavior. */
-void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Animates a hovering monster (Hikewne, Beldo) that lands to sleep, and its waking; takes its sleeping turns, in which
+ * it may wake if the player is near, then hands back to its behavior. */
+void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
     case HOVERING_SLEEP_BEGIN:
-    {
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
@@ -39,10 +37,8 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
-    }
 
     case HOVERING_SLEEP_SINK:
-    {
         if (body->height_offset.parts.high != 0) {
             return;
         }
@@ -51,10 +47,8 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         body->action_timer = 0;
         body->action_phase++;
         return;
-    }
 
     case HOVERING_SLEEP_LIE_DOWN:
-    {
         if (body->action_timer++ < 2) {
             return;
         }
@@ -63,10 +57,8 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         body->action_timer = 0;
         body->action_phase++;
         return;
-    }
 
     case HOVERING_SLEEP_WAIT:
-    {
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
             s32 actor_flags;
@@ -76,7 +68,7 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
             }
 
             if ((actor->creature.hp_delta != 0) &&
-                apply_healing_or_begin_recoil(body, position, sprite, 0)) {
+                apply_healing_or_begin_recoil(body, position, sprite, NULL)) {
                 return;
             }
 
@@ -103,7 +95,7 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
                 body->height_offset.parts.high -= body->action_work.parts.high;
                 body->action_work.parts.high = 0;
                 body->action_count = 0;
-                update_hikewne_parent_motion(body, position, sprite, actor);
+                update_carried_hikewne(body, position, sprite, actor);
                 return;
             }
 
@@ -144,11 +136,8 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         body->action_phase++;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
-    }
 
     case HOVERING_SLEEP_WAKE:
-    {
-
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
@@ -158,10 +147,8 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         body->action_timer = 0;
         body->action_phase++;
         return;
-    }
 
     case HOVERING_SLEEP_END:
-    {
         if (body->action_timer++ < 4) {
             return;
         }
@@ -169,10 +156,9 @@ void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPositio
         SELECT_VIEW_FRAMES(sprite, hikewne_reset_direction_frames, actor->creature.facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
-    }
     default:
         return;
     }
 
-    body->action_callback.handler = update_hikewne_actor_behavior;
+    body->action_callback.handler = update_hikewne_turn;
 }

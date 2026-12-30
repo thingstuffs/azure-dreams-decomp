@@ -16,8 +16,7 @@
 
 /* Unicorn takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
  * zero HP. */
-void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_unicorn_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 direction;
     ObjectNodeHeader *owner_node;
@@ -26,15 +25,15 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
-        motion->velocity_x.v =
+        position->velocity_x.v =
             dir_step_x[direction] << 19;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             dir_step_y[direction] << 19;
         body->action_phase++;
 
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, unicorn_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, unicorn_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -48,14 +47,14 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -=
+        position->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y.v -=
+        position->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -66,8 +65,8 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, unicorn_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, unicorn_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -82,21 +81,21 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             s32 current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v =
+            current_x = position->x.w.i - TILE_SIZE / 2;
+            position->velocity_x.v =
                 ((target_x - current_x) << 15) >> 1;
 
             target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
+            current_y = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_y.v =
                 ((target_y - current_y) << 15) >> 1;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {
@@ -112,8 +111,7 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
 /* Fade the defeated Unicorn on screen, distribute experience and update its tile occupancy before unlinking it and
  * marking it for removal. */
-void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
-{
+void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 entity_flags;
     ObjectNodeHeader *owner_node;
     s32 tile_x;
@@ -128,10 +126,10 @@ void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        entity_flags = entity->creature.property_flags;
+        entity_flags = actor->creature.property_flags;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & ACTOR_STAND_IN)) {
-                announce_familiar_defeat(entity);
+                announce_familiar_defeat(actor);
             }
         }
         play_sound_if_enabled(AUDIO_DEFEAT);
@@ -145,7 +143,7 @@ void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
     }
 
-    entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+    actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
     body->action_timer--;
     if (body->action_timer <= 0) {
         if (sprite->color.c.r >= 0x10) {
@@ -164,20 +162,20 @@ void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     }
 
     owner_node = g_dungeon_status.pending_display_owner;
-    if (owner_node == NODE_HEADER(entity)) {
+    if (owner_node == NODE_HEADER(actor)) {
         g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
     }
-    distribute_experience_and_report_gains(entity);
-    detach_record_and_update_slot_state(entity);
+    distribute_experience_and_report_gains(actor);
+    detach_record_and_update_slot_state(actor);
 
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-    unlink_entity_node(entity);
-    NODE_MARK_REMOVE(entity);
+    unlink_entity_node(actor);
+    NODE_MARK_REMOVE(actor);
 
 }

@@ -2,10 +2,6 @@
 #include "town/person.h"
 #include "town/person/motion.h"
 
-
-
-
-
 /* Smooth coordinates toward the adjusted sample, snapping to it when the timer expires. */
 void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords) {
     Fixed1616 sampled_coords[6];

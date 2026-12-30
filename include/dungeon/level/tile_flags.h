@@ -7,7 +7,7 @@
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-s16 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+s16 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* From world x and y, check the tile ahead. Return 0 for a faceless cell, otherwise 1 if blocked or the sampled
  * height exceeds 0x200, else 0. */

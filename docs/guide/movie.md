@@ -16,7 +16,7 @@ The game plays seven movies from the disc. The player is a program of its own,
 | `JO003_WS.STR` | 773 | 320x224 | 28, 29 | 3 | town: script call `town_movie3_call` |
 | `LOP2_WS.STR` | 2,233 | 320x224 | 30 | 3 | after the first movie; the title screen when it is left alone |
 | `KONAMI.STR` | 142 | 320x240 | 31 | 32 | no request found |
-| `LOP1_WS.STR` | 1,500 | 320x192 | 32 | 3 | the title screen when it is left alone; town: `setup_town_scene` |
+| `LOP1_WS.STR` | 1,500 | 320x192 | 32 | 3 | the title screen when it is left alone; town: `load_town_scene` |
 | `TOP_WS.STR` | 95 | 320x224 | 33 | 17 | dungeon, floor 40 |
 
 All have 15 frames a second, ten sectors a frame, and 24-bit colour. The town

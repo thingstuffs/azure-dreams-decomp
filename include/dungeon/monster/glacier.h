@@ -47,29 +47,22 @@ typedef struct CollidingSpriteParticleBody {
  * sprite. */
 extern u8 glacier_direction_frames[];
 
-
-
-
-void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-
+void update_glacier_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
+void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 struct DirectionalEffectBody;
-void advance_particle_with_collision(struct DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_particle_with_collision(struct DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct SpellCastEffectBody;
 
-void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite);

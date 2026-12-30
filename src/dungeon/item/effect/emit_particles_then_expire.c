@@ -12,10 +12,6 @@ struct ObjectNodeHeader;
 #include "sdk/libc.h"
 #include "dungeon/effect/emission_data.h"
 
-
-
-
-
 /* Emit particles around the parent position and retire the emitter when its lifetime expires. */
 void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 particle_index;
@@ -35,15 +31,15 @@ void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *p
         (parent->position->z.w.i +
               emitter->offset_z);
     emitter->age++;
-    if (emitter->age < 0x14) {
+    if (emitter->age < 20) {
         for (particle_index = 0; particle_index < 4; particle_index++) {
-            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, sprite);
                 particle_state = NODE_BODY(particle);
-                particle_state->remaining_ticks = 0xA;
-                particle_state->initial_ticks = 0xA;
-                particle->update_callback = advance_damped_effect_motion;
+                particle_state->remaining_ticks = 10;
+                particle_state->initial_ticks = 10;
+                particle->update_callback = update_damped_effect_motion;
                 particle_motion = particle->position;
                 particle_motion->velocity_x.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;

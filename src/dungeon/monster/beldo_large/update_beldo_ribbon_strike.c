@@ -27,13 +27,13 @@ enum BeldoRibbonAttackPhase {
 
 /* Runs Beldo's ribbon strike: charges, sends the ribbon at the player and sets off their damage reaction, then pauses
  * and returns to turn control. */
-void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 form;
     ActorRecord *primary_actor;
     s16 old_timer;
     switch (body->action_phase) {
     case BELDO_RIBBON_BEGIN:
-        create_layered_sprite_pulse(transform);
+        create_layered_sprite_pulse(position);
         body->action_timer = 5;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_SPELL_CAST);
@@ -51,7 +51,7 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
     case BELDO_RIBBON_STRIKE:
         body->action_timer++;
         if (body->action_timer == 1) {
-            create_eight_part_textured_ribbon(body, transform, sprite, &view_reference_entity);
+            create_eight_part_textured_ribbon(body, position, sprite, &view_reference_entity);
         }
         if (body->action_timer == 2) {
             primary_actor = primary_actor_record;
@@ -59,9 +59,9 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
             primary_actor->creature.movement_facing = primary_actor->creature.facing + ANGLE_HALF_TURN;
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
-            create_player_centered_sequence_effect(body, transform, sprite);
+            create_player_centered_sequence_effect(body, position, sprite);
         }
-        if (body->action_timer == 0xB) {
+        if (body->action_timer == 11) {
             body->action_timer = 0; body->action_phase++;
             return;
         }
@@ -71,8 +71,8 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
         if (!( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         form = body->tail.scratch.beldo_large.pose;
         switch (form) {
         case BELDO_FORM_FIRST:
@@ -104,7 +104,7 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
 
     case BELDO_RIBBON_PAUSE:
         old_timer = body->action_timer++;
-        if (old_timer < 0x50) {
+        if (old_timer < 80) {
             return;
         }
         body->action_timer = 0; body->action_phase++;
@@ -112,8 +112,8 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
 
     case BELDO_RIBBON_FINISH:
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        body->action_callback.handler = update_multi_form_actor_control;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_beldo_large_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;

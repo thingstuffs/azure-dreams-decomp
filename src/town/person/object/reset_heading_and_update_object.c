@@ -1,6 +1,5 @@
 #include "common.h"
 
-
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 

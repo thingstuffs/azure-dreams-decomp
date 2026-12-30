@@ -6,7 +6,6 @@
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/actor/state_ids.h"
 
-
 struct SpriteFrameState;
 
 // Initializes state and configures the context from an eight-way direction lookup.

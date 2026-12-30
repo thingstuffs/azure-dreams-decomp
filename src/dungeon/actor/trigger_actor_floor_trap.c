@@ -3,12 +3,9 @@
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 
-
-
 /* Springs a still hidden trap at the actor's tile, revealing it unless it stays hidden. Returns 1 if none, else the
  * trap's result. */
-s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
-{
+s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor) {
     s16 entry_index;
     DungeonItemEntry *entries;
     DungeonItemEntry *entry;

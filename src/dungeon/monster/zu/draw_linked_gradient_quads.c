@@ -96,11 +96,11 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
             }
             mode = game->draw_buffer->packetCursor;
             game->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);

@@ -5,11 +5,9 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
-
 /* Snowball round score text: keeps the number formatted, shows it after its delay and marks it for removal when the
  * game is finished. */
-void tick_scene_value_text(TextGlyphBody *message)
-{
+void tick_scene_value_text(TextGlyphBody *message) {
     TownCollectionSequence *owner;
 
     owner = message->owner;

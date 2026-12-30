@@ -15,8 +15,6 @@
 #include "engine/scene.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-
-
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
 void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
@@ -30,7 +28,7 @@ void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, Object
     facing = VIEW_DIRECTION(body->facing_angle);
     if (body->direction_index != facing) {
         direction_frames = sprite->frameTable;
-        if (direction_frames != 0) {
+        if (direction_frames != NULL) {
             set_sprite_group_frame(sprite, direction_frames[facing], sprite->frame_index);
         }
         body->direction_index = facing;
@@ -38,7 +36,7 @@ void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, Object
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;
     if (body->ticks_remaining <= 0) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != NULL) {
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;
@@ -54,7 +52,7 @@ void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, Object
             effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;
             source_sprite = NODE_HEADER(body)->sprite;
-            if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &delta, 0) != 0) {
+            if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &delta, 0) != NULL) {
                 effect_pos->x.w.i += delta.vx;
                 effect_pos->y.w.i += delta.vy;
                 effect_pos->z.w.i += delta.vz;

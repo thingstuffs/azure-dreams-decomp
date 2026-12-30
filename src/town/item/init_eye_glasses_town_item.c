@@ -11,7 +11,7 @@
 void init_eye_glasses_town_item(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);
     init_scene_list_node(&object->collider.head, position, &common_object_bounds);
-    initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
+    init_optional_object_state(object, position, sprite, common_object_state_handlers);
     object->item.kind = ITEM_KIND_TOWN_ITEM;
     object->item.subtype = ITEM_EYE_GLASSES;
 }

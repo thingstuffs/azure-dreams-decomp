@@ -3,7 +3,6 @@
 #include "shared/object_flags.h"
 #include "town/map.h"
 
-
 #include "shared/entity.h"
 #include "town/map.h"
 #include "town/scene/object.h"
@@ -34,16 +33,13 @@ enum ToriPhase {
 };
 
 /* TownObjectRecord.tail.bird.sound_played tracks the current bird interaction. */
-enum ToriSoundFlags {
-    TORI_SOUND_PLAYED = 1, /* Play the bird sound once and rearm it when the interaction ends */
-};
+#define TORI_SOUND_PLAYED 1 /* Play the bird sound once and rearm it when the interaction ends */
 
-void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth)
-{
+void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth) {
     s32 *sequence;
     s32 home_dx_or_ground_height;
 
-    sequence = 0;
+    sequence = NULL;
     if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
         if (!(actor->tail.bird.sound_played & TORI_SOUND_PLAYED)) {
             SD_Call(AUDIO_TOWN_BIRD_INTERACTION);
@@ -55,7 +51,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
     switch (actor->phase) {
     case TORI_CHOOSE:
-    {
         motion->z.w.i = query_ground_height(motion);
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
@@ -68,7 +63,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             break;
 
         case TORI_ROLL_HOP:
-        {
             actor->phase = TORI_HOP;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             actor->timer = (rand() & 1) + 2;
@@ -88,10 +82,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                 sprite->flags &= ~SPRITE_FLIP_X;
             }
             break;
-        }
 
         case TORI_ROLL_TAKE_OFF:
-        {
             sequence = tori_takeoff_sprite_entries;
             actor->phase = TORI_TAKE_OFF;
             motion->velocity_x.v = (rand() & 0x1FF) << 8;
@@ -108,20 +100,17 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             }
             motion->velocity_z.v = WORLD_UNITS(-2);
             break;
-        }
 
         /* BUG: the choice is a remainder of 4, so it is never 4: this arm and TORI_PAUSE are never used, and a
          * choice of 3 does nothing. */
         case TORI_ROLL_UNREACHABLE_PAUSE:
             actor->phase = TORI_PAUSE;
-            actor->timer = 0x14;
+            actor->timer = 20;
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
-    }
 
     case TORI_STAND:
-    {
         if (sprite->flags & SPRITE_ANIM_DONE) {
             actor->timer--;
             if (actor->timer <= 0) {
@@ -130,10 +119,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             sequence = tori_standing_sprite_entries;
         }
         break;
-    }
 
     case TORI_HOP:
-    {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += WORLD_UNITS(1);
@@ -150,10 +137,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             }
         }
         break;
-    }
 
     case TORI_TAKE_OFF:
-    {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v -= WORLD_UNITS(1) / 4;
@@ -163,10 +148,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             actor->timer = 3;
         }
         break;
-    }
 
     case TORI_CLIMB:
-    {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -180,7 +163,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             }
         }
         break;
-    }
 
     case TORI_CLIMB_SLOWLY:
     {
@@ -214,7 +196,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     }
 
     case TORI_DESCEND:
-    {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -227,11 +208,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             actor->phase = TORI_LAND;
         }
         break;
-    }
 
     case TORI_LAND:
-    {
-
         motion->x.v += motion->velocity_x.v;
         motion->z.w.i += (query_ground_height(motion) - motion->z.w.i) >> 1;
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -239,17 +217,14 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             actor->phase = TORI_CHOOSE;
         }
         break;
-    }
 
     case TORI_PAUSE:
-    {
         actor->timer--;
         if (actor->timer <= 0) {
             actor->phase = TORI_CHOOSE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         break;
-    }
 
     case TORI_REMOVE:
         unlink_scene_list_node(actor);
@@ -259,7 +234,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     }
 
     advance_sprite_animation_and_textures(sprite);
-    if (sequence != 0) {
+    if (sequence != NULL) {
         select_record_entry_and_value((sprite), (sequence), 0);
     }
 }
@@ -268,7 +243,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
  * interaction script. */
 void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = update_randomized_actor_movement;
-    object->state_callback = 0;
+    object->state_callback = NULL;
     register_node(NODE_HEADER(object), project_sprite_chain);
 
     object->tail.bird.home_x = position->x.v;
@@ -379,24 +354,24 @@ void update_tori_pair_motion(EventToriInBody *pair) {
 
 /* Animate and move the tori child sprite, pick its frames by vertical direction every eighth update, and mark it for
  * removal once its X velocity is zero. */
-void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 tick;
 
     advance_sprite_animation_and_textures(sprite);
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
     tick = (actor->ticks + 1) & 7;
     actor->ticks = tick;
     if (tick == 0) {
-        if (motion->velocity_z.v < 0) {
+        if (position->velocity_z.v < 0) {
             select_record_entry_and_value(sprite, (tori_climb_sprite_entries), 0);
         } else {
             select_record_entry_and_value(sprite, (tori_downward_sprite_entries), 0);
         }
     }
-    if (motion->velocity_x.v == 0) {
+    if (position->velocity_x.v == 0) {
         NODE_MARK_REMOVE(actor);
     }
 }
@@ -417,7 +392,7 @@ s32 event_tori_in(MotionSource *source) {
     source_data = source;
     child_slot = NULL;
     pair_body = NULL;
-    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         pair_body = NODE_BODY(object);
         child_slot = pair_body->child_positions;
@@ -429,7 +404,7 @@ s32 event_tori_in(MotionSource *source) {
     child_handler = update_tori_child_sprite;
     x_step = 0x300000;
     do {
-        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != NULL) {
             s32 motion_base = 0;
             s32 color;
@@ -458,11 +433,11 @@ s32 event_tori_in(MotionSource *source) {
             child_body->origin_z = source_data->position.z.w.i;
             x_offset = x_step + 0x01400000;
             transform->x.v = source_data->position.x.v + x_offset;
-            y_offset = child_index << 0x15;
+            y_offset = child_index << 21;
             transform->y.v = source_data->position.y.v + y_offset;
-            z_offset = (child_index << 0x13) + (-0x800000);
+            z_offset = (child_index << 19) + (-0x800000);
             transform->z.v = source_data->position.z.v + z_offset;
-            transform->velocity_x.v = (motion_base - (child_index << 0x10));
+            transform->velocity_x.v = (motion_base - (child_index << 16));
             render_state->scale_x = render_state->scale_y = ONE;
             render_state->color.word = color;
             select_record_entry_and_value(render_state, tori_downward_sprite_entries, 0);

@@ -28,7 +28,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_sequence_tracks[entry_index].track_finished = TRACK_FINISHED;
         audio_sequence_tracks[entry_index].time_signature = 0;
         audio_sequence_tracks[entry_index].track_start_position = 0;
-        audio_sequence_tracks[entry_index].tick_accumulator = 0x78;
+        audio_sequence_tracks[entry_index].tick_accumulator = 120;
         audio_sequence_tracks[entry_index].delay_remainder = 0;
         audio_sequence_tracks[entry_index].unk_48 = 0;
         audio_sequence_tracks[entry_index].using_running_status = RUNNING_STATUS_UNINITIALIZED;

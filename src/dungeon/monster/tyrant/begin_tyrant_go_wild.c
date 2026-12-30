@@ -30,7 +30,7 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
     actor->creature.movement_queue_state = queue_state & PATH_LENGTH_MASK;
     sprite_alias = sprite;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
-        body_alias->action_callback.handler = 0;
+        body_alias->action_callback.handler = NULL;
         body_alias->action_id = TYRANT_STATE_GO_WILD;
         body_alias->action_phase = 0;
         body_alias->action_timer = 0;

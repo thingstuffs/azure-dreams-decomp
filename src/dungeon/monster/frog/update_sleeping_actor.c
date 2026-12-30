@@ -17,7 +17,6 @@
 #include "dungeon/level.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/motion.h"
 
@@ -25,11 +24,9 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/awareness.h"
 
-
 /* Runs a sleeping actor: it waits through its turns, may wake by chance near the player and returns to normal once
  * the sleep ends. */
-void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
 
     switch (body->action_phase) {
@@ -54,7 +51,7 @@ void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
 
         if ((actor->creature.hp_delta != 0) &&
-            (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
+            (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0)) {
             return;
         }
 
@@ -78,7 +75,7 @@ void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            finish_actor_parent_motion(body, position, sprite, actor);
+            update_carried_actor_until_set_down(body, position, sprite, actor);
             return;
         }
 
@@ -141,5 +138,5 @@ void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFr
     }
 
     actor->creature.state_flags &= ~ACTOR_ASLEEP;
-    body->action_callback.handler = update_idle_actor_turn;
+    body->action_callback.handler = update_frog_turn;
 }

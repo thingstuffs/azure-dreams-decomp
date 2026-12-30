@@ -30,7 +30,7 @@ s32 install_progress_interaction_or_apply(SceneObjectSet *set, s32 index) {
         return 0;
     }
     if (get_script_flag_mask(F_sbs04_pad03) != 0) {
-        set->choices.rows[index].select_response = lookup_entry_with_fallback_e;
+        set->choices.rows[index].select_response = select_fur_shop_response_with_floor_override_e;
         set->choices.rows[index].spawn_entries = follow_up_progress_spawn_entries;
     }
     set_script_flag_bit(set->entry_flag);

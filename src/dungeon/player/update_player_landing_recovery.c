@@ -42,7 +42,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
                 *(s32 *)&saved_held_item = held_item_word;
                 entity->creature.state_flags = entity_flags & ~ACTOR_CARRYING;
             }
-            recovery_ticks = 0xC;
+            recovery_ticks = 12;
             player->actor.action_timer = recovery_ticks;
         } else {
             player->actor.action_timer = 1;

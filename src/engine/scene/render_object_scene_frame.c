@@ -15,8 +15,7 @@
 #include "slus/scene_frame_data.h"
 
 /* Draw the current frame, swap draw buffers, and wait for optional vertical synchronization. */
-void render_object_scene_frame(void)
-{
+void run_object_scene_frame(void) {
     GpuContext *frame;
     GpuContext *next_buffer;
 

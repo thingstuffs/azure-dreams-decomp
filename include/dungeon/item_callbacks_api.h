@@ -20,8 +20,8 @@ struct OrbitingParticleBody;
 struct ObjectPosition;
 struct RadialParticleBurstBody;
 struct SpriteFrameState;
-void update_radial_burst_particle(struct RadialParticleBurstBody *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void animate_orbiting_effect_particle(struct OrbitingParticleBody *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void update_return_magic_ascent(ReturnMagicAscentBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_radial_burst_particle(struct RadialParticleBurstBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void animate_orbiting_effect_particle(struct OrbitingParticleBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_return_magic_ascent(ReturnMagicAscentBody *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

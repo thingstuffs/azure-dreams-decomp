@@ -9,7 +9,6 @@
 
 /* Passes the linked value times 1000 to old_minigame_format_decimal_field_space_padded, then moves the label off the screen. */
 void old_slots_update_bet_label(SlotValueLabel *label) {
-    u16 *flags;
     s16 state;
     u16 shifted_y;
     SlotMachineBody *machine;
@@ -23,7 +22,7 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
         if (machine->state != SLOTS_CLOSE) {
             break;
         }
-        if (label->y >= 0x78) {
+        if (label->y >= 120) {
             label->step_y = 8;
         } else {
             label->step_y = -8;
@@ -34,9 +33,8 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
         label->y += label->step_y;
         label->y += label->step_y >> 2;
         shifted_y = (label->y + 8) & 0xFFFF;
-        if (shifted_y >= 0xF9U) {
-            flags = &NODE_HEADER(label)->flags;
-            *flags |= NODE_REMOVE;
+        if (shifted_y >= 249U) {
+            NODE_SET_REMOVE(label);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

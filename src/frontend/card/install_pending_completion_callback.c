@@ -4,8 +4,6 @@
 #include "frontend/card.h"
 #include "shared/object_node_flags.h"
 
-
-
 /* Once the task this node started is done, continues with the saved callback. */
 void install_pending_completion_callback(CardSaveOperationBody *operation) {
     ObjectNodeHeader *node = NODE_HEADER(operation);

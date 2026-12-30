@@ -7,7 +7,6 @@
 
 struct SceneObjectSet;
 
-
 s32 process_current_cell_and_clear(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_flagged_choice_reserve_unless_pad20(struct SceneObjectSet *set, s32 entry_index);
@@ -34,7 +33,7 @@ s32 process_entry_set_pad36_on_failure(struct SceneObjectSet *set, s32 entry_ind
 
 u8 *get_second_weapon_shop_followup_script(void);
 u8 *get_shared_scene_result(void);
-u8 *lookup_scene_entry_with_kind_overrides(struct SceneObjectSet *set, s32 unused, s32 person_id);
+u8 *select_response_with_aunt_and_uncle_overrides(struct SceneObjectSet *set, s32 unused, s32 person_id);
 s32 apply_scene_entry_values(struct SceneObjectSet *set, s32 entry_index);
 u8 *apply_scene_record_value(struct SceneObjectSet *set, s32 unused, s32 lookup_key);
 void dispatch_scene_entry_table(void);
@@ -48,7 +47,7 @@ s32 store_pair_and_process_entry(struct SceneObjectSet *row, s32 entry_index);
 
 s32 store_pair_and_test_entry_flags(struct SceneObjectSet *set, s32 entry_index);
 
-u8 *lookup_race_track_entry(struct SceneObjectSet *set, s32 unused, s32 person_id);
+u8 *select_race_track_response(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 void release_lshop_entry_and_compact(s32 slot_index);
 

@@ -7,7 +7,6 @@
 #include "engine/window.h"
 #include "slus/data.h"
 
-
 /* Refresh the six cursor textures and select the sprite for the choice. Keep it bright until confirmation, then
  * blink. */
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite) {

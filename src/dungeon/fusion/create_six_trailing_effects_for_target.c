@@ -14,12 +14,8 @@
 #include "dungeon/actor/object.h"
 #include "shared/monster_ids.h"
 
-
-
-
 /* Creates six linked effects at an offset from the origin and initializes their points. */
-void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source_sprite)
-{
+void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source_sprite) {
     SVECTOR offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
     SpritePartTexture *effect_entry;
@@ -35,14 +31,14 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
 
     chain_head = NULL;
     offset.vx = offset.vy = 0;
-    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0) {
-        offset.vz = (0 - entity_height_offsets[MONSTER_PLAYER]) + 0x10;
+    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == NULL) {
+        offset.vz = (0 - entity_height_offsets[MONSTER_PLAYER]) + 16;
     }
     effect_index = 0;
     callback = update_trailing_effect_animation;
     effect_entry = linked_effect_direction_entries;
     while (effect_index < 6) {
-        effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+        effect = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
         if (effect != NULL) {
             effect->update_callback = callback;
             register_node(effect, draw_linked_segment_aligned_quads);
@@ -64,7 +60,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_data->target = (FixedVector3 *)target_pos;
             effect_data->owner = actor;
-            effect_data->timer = 0x20;
+            effect_data->timer = 32;
             effect_data->shade_offset = effect_index;
             do {
                 effect_data->history[point_index].x = effect_pos->x.w.i;

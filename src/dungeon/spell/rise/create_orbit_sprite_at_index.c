@@ -24,9 +24,9 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
     ObjectNodeHeader *effect;
 
     color_index = index;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
-        effect->update_callback = advance_orbit_and_position;
+        effect->update_callback = update_orbit_and_position;
         orbit = NODE_BODY(effect);
         orbit->center_x = origin->x.w.i;
         orbit->center_y = origin->y.w.i;
@@ -50,5 +50,5 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
         position->z.w.i = orbit->center_z - index;
         return effect;
     }
-    return 0;
+    return NULL;
 }

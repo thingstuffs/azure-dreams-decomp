@@ -20,38 +20,38 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
 
     switch (indicators->state) {
     case PAY_LINE_SETUP:
-        indicators->second.vx = 0x410;
-        indicators->first.vx = 0x340;
-        indicators->second.vy = 0x348;
-        indicators->first.vy = 0x348;
-        indicators->second.vz = -0x60;
-        indicators->first.vz = -0x60;
+        indicators->second.vx = 1040;
+        indicators->first.vx = 832;
+        indicators->second.vy = 840;
+        indicators->first.vy = 840;
+        indicators->second.vz = -96;
+        indicators->first.vz = -96;
 
         switch (indicators->pay_line) {
         case PAY_LINE_MIDDLE:
-            indicators->second_target_z = -0x60;
-            indicators->first_target_z = -0x60;
+            indicators->second_target_z = -96;
+            indicators->first_target_z = -96;
             break;
         case PAY_LINE_UPPER:
-            indicators->second_target_z = -0x98;
-            indicators->first_target_z = -0x98;
+            indicators->second_target_z = -152;
+            indicators->first_target_z = -152;
             break;
         case PAY_LINE_LOWER:
-            indicators->second_target_z = -0x30;
-            indicators->first_target_z = -0x30;
+            indicators->second_target_z = -48;
+            indicators->first_target_z = -48;
             break;
         case PAY_LINE_FIRST_HIGH:
-            indicators->first_target_z = -0xB0;
-            indicators->second_target_z = -0x10;
+            indicators->first_target_z = -176;
+            indicators->second_target_z = -16;
             break;
         case PAY_LINE_SECOND_HIGH:
-            indicators->first_target_z = -0x10;
-            indicators->second_target_z = -0xB0;
+            indicators->first_target_z = -16;
+            indicators->second_target_z = -176;
         }
 
         for (child_index = 1; child_index >= 0; child_index--) {
-            child_obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-            if (child_obj != 0) {
+            child_obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+            if (child_obj != NULL) {
                 child_state = NODE_BODY(child_obj);
                 child_obj->update_callback = update_slot_pay_line_indicator_sprite;
                 register_node(child_obj, project_sprite_chain);
@@ -96,10 +96,10 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
         return;
     }
 
-    indicators->first.vz += (-0x60 - indicators->first.vz) >> 1;
-    second_pos = (u16)indicators->second.vz + ((-0x60 - indicators->second.vz) >> 1);
+    indicators->first.vz += (-96 - indicators->first.vz) >> 1;
+    second_pos = (u16)indicators->second.vz + ((-96 - indicators->second.vz) >> 1);
     indicators->second.vz = second_pos;
-    abs_rest_distance = abs(second_pos + 0x60);
+    abs_rest_distance = abs(second_pos + 96);
     if (abs_rest_distance < 2) {
         indicators->flags |= INDICATORS_HIDDEN;
     }

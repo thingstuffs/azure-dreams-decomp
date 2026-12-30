@@ -52,7 +52,7 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
 
         if (entity->creature.species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, item);
-            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
                 place_actor_item(entity, item);
                 return 1;
             }
@@ -64,7 +64,7 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
         position = NODE_HEADER(entity)->position;
         entity->creature.carried_item.flags &= ~ITEM_IN_USE;
         place_item_at_valid_floor_position((u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, position->z.w.i,
-            lookup_item_category_mapped_value(entity->creature.carried_item.kind,
+            get_item_icon(entity->creature.carried_item.kind,
             entity->creature.carried_item.subtype), &entity->creature.carried_item);
         entity->creature.carried_item.subtype = item->subtype;
         entity->creature.carried_item.flags |= ITEM_IN_USE;

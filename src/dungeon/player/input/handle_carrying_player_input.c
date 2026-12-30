@@ -23,7 +23,6 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/familiar_frames.h"
@@ -34,9 +33,7 @@
 #include "dungeon/player/input_steps.h"
 #include "dungeon/level/floor_flags.h"
 
-enum {
-    THROW_RELEASE_TICKS = 6
-};
+#define THROW_RELEASE_TICKS 6
 
 static __inline__ void start_carried_throw(PlayerRecord *player, ObjectPosition *motion,
                                           SpriteFrameState *sprite, ActorRecord *actor) {
@@ -124,7 +121,7 @@ static __inline__ void dispatch_carrying_command(PlayerRecord *player, ObjectPos
     case LOG_ACTION_FREE_OR_RETURN:
         item = select_item_record_pointer(command->payload & LOG_VALUE_MASK);
         if (item->flags & ITEM_IN_USE) {
-            try_begin_familiar_removal(&player->actor, motion, sprite, item);
+            begin_familiar_removal_if_aware(&player->actor, motion, sprite, item);
         } else {
             begin_familiar_summoning(player, motion, sprite, item);
         }
@@ -137,10 +134,10 @@ static __inline__ void dispatch_carrying_command(PlayerRecord *player, ObjectPos
         return;
 
     case LOG_ACTION_MOVE:
-        try_move_carrying_player(player, motion, sprite, actor);
+        move_carrying_player_forward(player, motion, sprite, actor);
         return;
     case LOG_ACTION_PUT_DOWN:
-        try_begin_put_down_carried_object(&player->actor, motion, sprite, actor);
+        begin_put_down_if_space(&player->actor, motion, sprite, actor);
         return;
     case LOG_ACTION_JUMP_OR_THROW:
         start_carried_throw(player, motion, sprite, actor);
@@ -150,13 +147,13 @@ static __inline__ void dispatch_carrying_command(PlayerRecord *player, ObjectPos
     }
 }
 
-static __inline__ void try_step_from_pad(PlayerRecord *player, ObjectPosition *motion,
+static __inline__ void step_from_pad(PlayerRecord *player, ObjectPosition *motion,
                                          SpriteFrameState *sprite, ActorRecord *actor) {
     player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
         actor->creature.facing += generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
     }
-    try_move_carrying_player(player, motion, sprite, actor);
+    move_carrying_player_forward(player, motion, sprite, actor);
 }
 
 /* While carrying, handle pending reactions before taking a command from the log or the pad. */
@@ -303,7 +300,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
                 actor->creature.facing = input_angle;
                 if (!(input->controller.held & PAD_TRIANGLE)
                     && !(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
-                    try_step_from_pad(player, motion, sprite, actor);
+                    step_from_pad(player, motion, sprite, actor);
                     return;
                 }
             }
@@ -323,7 +320,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
                 }
             } else if (buttons & PAD_CROSS) {
                 if (!(buttons & PAD_CIRCLE)) {
-                    try_begin_put_down_carried_object(&player->actor, motion, sprite, actor);
+                    begin_put_down_if_space(&player->actor, motion, sprite, actor);
                     return;
                 }
                 start_carried_throw(player, motion, sprite, actor);

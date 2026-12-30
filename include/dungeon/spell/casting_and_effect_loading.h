@@ -25,8 +25,6 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "sdk/rand.h"
 
-
-
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
 extern u8 active_spell_parameters[];

@@ -13,7 +13,6 @@
 #include "town/map/motion.h"
 #include "script_symbols.h"
 
-
 /* Values of BurstParticleSpawnerObject.state. */
 enum TownBurstState {
     /* Spawn up to eight particles per tick that converge on the origin until Selfi's magic trigger is set */
@@ -24,8 +23,7 @@ enum TownBurstState {
 
 /* Spawns particles that draw in to the origin until F_selfy_magic_trg is set, then spawns a burst outward and
  * retires. */
-void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
-{
+void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin) {
     s32 state;
     s16 timer;
     s32 spawn_index;
@@ -47,8 +45,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         update_callback = update_effect_motion_size_and_brightness;
         gather_frame = town_burst_particle_sprite_sources;
         while (spawn_index >= 0) {
-            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (object != 0) {
+            object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (object != NULL) {
                 object->update_callback = update_callback;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
@@ -93,9 +91,9 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         burst_callback = update_effect_motion_size_and_brightness;
         scatter_frame = town_burst_particle_sprite_sources;
         while (spawn_index >= 0) {
-            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             particle = NODE_BODY(object);
-            if (object != 0) {
+            if (object != NULL) {
                 object->update_callback = burst_callback;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
@@ -122,7 +120,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->scale_x = sprite->scale_y = ONE / 8;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                particle->ticks_left = 0xF;
+                particle->ticks_left = 15;
                 particle->phase = BURST_PARTICLE_SCATTER;
                 sprite->frame_entry = scatter_frame;
                 sprite->source = scatter_frame->source;
@@ -132,7 +130,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             }
             spawn_index--;
         }
-        self->timer = 0x10; self->state++;
+        self->timer = 16; self->state++;
         return;
 
     }

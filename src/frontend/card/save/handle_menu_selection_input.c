@@ -8,12 +8,10 @@
 #include "frontend/card/server_aliases.h"
 #include "shared/audio_commands.h"
 
-
 extern s32 boot_pressed_buttons;
 
 /* Handles menu selection, held-button repeats, and menu exit. */
-void handle_menu_selection_input(CardDevSaveDestinationScreen *screen)
-{
+void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 direction;

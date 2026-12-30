@@ -36,8 +36,7 @@ enum {
 
 /* Casts Barong's spell with randomly colored particles, then recenters Barong and ends the turn once no actor is
  * active. */
-void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     ActorRecord *target;
@@ -70,7 +69,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -85,7 +84,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -104,7 +103,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 spell_id = ability->id;
                 if (spell_definitions[spell_id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -123,10 +122,10 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
                 return;
             }
-            body->action_timer = 0x11;
+            body->action_timer = 17;
 
             SELECT_VIEW_FRAMES(sprite, barong_hold_direction_frames, actor->creature.facing);
             body->action_phase++;
@@ -134,13 +133,13 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_barong_turn_action;
+        body->action_callback.handler = update_barong_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -160,7 +159,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0xF;
+            body->action_timer = 15;
         }
         if (body->action_timer == 8) {
             sprite->frameTable = barong_spell_direction_frames;
@@ -185,8 +184,8 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             s16 color_choice;
             ObjectNodeHeader *particle;
 
-            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (particle == 0) {
+            particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            if (particle == NULL) {
                 continue;
             }
 
@@ -201,16 +200,16 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             particle_position = particle->position;
 
             x_roll = rand();
-            x_base = (u16)motion->x.w.i;
+            x_base = (u16)position->x.w.i;
             x_base -= TILE_SIZE / 2;
             particle_position->x.w.i = x_base + (x_roll & 0x3F);
 
             y_roll = rand();
-            y_base = (u16)motion->y.w.i;
+            y_base = (u16)position->y.w.i;
             y_base -= TILE_SIZE / 2;
             particle_position->y.w.i = y_base + (y_roll & 0x3F);
             particle_position->z.w.i =
-                motion->z.w.i - (rand() & 0x1F) - 0x30;
+                position->z.w.i - (rand() & 0x1F) - 0x30;
 
             particle_sprite = particle->sprite;
 
@@ -246,35 +245,33 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case ACTOR_HELD_SPELL_FINISH:
-        {
-            if (g_dungeon_status.active_actor == 0) {
-                body->action_timer = 0;
-            }
-            body->action_timer--;
-            if (body->action_timer <= 0) {
-                body->action_timer = 0;
-                sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            }
-            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-                return;
-            }
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            if (sprite->frameTable != barong_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, barong_direction_frames, actor->creature.facing);
-                sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            }
-            if (g_dungeon_status.active_actor != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = update_barong_turn_action;
-            advance_status_timers(actor);
-            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-            actor->creature.pending_turn_updates--;
-            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        if (g_dungeon_status.active_actor == NULL) {
+            body->action_timer = 0;
         }
+        body->action_timer--;
+        if (body->action_timer <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        }
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            return;
+        }
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        if (sprite->frameTable != barong_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, barong_direction_frames, actor->creature.facing);
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        }
+        if (g_dungeon_status.active_actor != NULL) {
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_callback.handler = update_barong_turn;
+        advance_status_timers(actor);
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
     }
 }

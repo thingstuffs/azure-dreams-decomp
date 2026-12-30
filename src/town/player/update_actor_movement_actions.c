@@ -39,7 +39,7 @@ void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *pos
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -70,6 +70,6 @@ void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *pos
             return;
         }
     } else if (select_entry_by_input_direction(&town_actor_control.collider) <= DIRECTION_ENTRY_NONE) {
-        initialize_interaction_fallback_action(player, position, sprite);
+        init_interaction_fallback_action(player, position, sprite);
     }
 }

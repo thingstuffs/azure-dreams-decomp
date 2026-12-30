@@ -14,8 +14,7 @@ typedef struct CachedMenuOwnerLink {
 } CachedMenuOwnerLink;
 
 static inline ObjectNodeHeader *remove_menu_and_get_owner(ObjectNodeHeader *node,
-                                                       ObjectNodeHeader *const *owner_slot)
-{
+                                                       ObjectNodeHeader *const *owner_slot) {
     s32 pending = object_flag_block.flags;
     ObjectNodeHeader *owner;
 
@@ -24,7 +23,6 @@ static inline ObjectNodeHeader *remove_menu_and_get_owner(ObjectNodeHeader *node
     object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     return owner;
 }
-
 
 /* The fusion constructor owns the two display nodes and the result node. */
 typedef struct CachedFusionMenu {
@@ -42,7 +40,6 @@ typedef struct CachedItemActionMenu {
     DungeonItemEntry *held_item;
     s32 selected_slot;
 } CachedItemActionMenu;
-
 
 void release_fusion_children(CachedFusionMenu *menu);
 void *ensure_fusion_close(CachedFusionMenu *menu);
@@ -66,12 +63,11 @@ void schedule_action_menu_close(ObjectNodeHeader *node);
 extern char item_action_nothing_found_notice[];
 void show_cached_action_unavailable(void);
 void poll_item_action_confirmation(CachedItemActionMenu *menu);
-void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner);
+void init_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner);
 ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_item_index);
 ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 index);
 void poll_item_action_notice(CachedItemActionMenu *menu);
 ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument);
-
 
 typedef struct CachedStoragePanel {
     FrameState cursor;
@@ -94,19 +90,19 @@ typedef struct CachedStoragePanel {
     CachedMenuRetryResult (*resume)(struct CachedStoragePanel *panel);
 } CachedStoragePanel;
 
-void initialize_storage_parts(CachedStoragePanel *panel);
+void init_storage_parts(CachedStoragePanel *panel);
 void handle_storage_panel_input(CachedStoragePanel *panel);
 void poll_storage_panel_input(CachedStoragePanel *panel);
 void confirm_storage_selection(CachedStoragePanel *panel);
 void cancel_storage_selection(CachedStoragePanel *panel);
 void locate_storage_cursor(CachedStoragePanel *panel);
 struct RECT;
-void initialize_storage_rectangle(PanelRectangleCommands *packet, s32 height_index);
+void init_storage_rectangle(PanelRectangleCommands *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
                                              ItemMenuDisplayPosition *position);
-void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
+void init_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count);
 
@@ -130,7 +126,7 @@ void resume_menu_pair_for_second_item(ObjectNodeHeader *node);
 s32 is_familiar_item(const DungeonItemEntry *item);
 extern char cached_use_on_item_prompt[];
 
-void initialize_menu_pair(CachedItemList *list, s32 position,
+void init_menu_pair(CachedItemList *list, s32 position,
                                  ObjectNodeHeader *owner, s32 mode);
 s32 create_cached_pair_panel(CachedItemList *list);
 s32 reopen_cached_pair_panel(CachedItemList *list);
@@ -138,7 +134,7 @@ s32 reopen_menu_pair(ObjectNodeHeader *node);
 ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner);
 CachedMenuRetryResult try_storage_panel_reopen(CachedStoragePanel *panel);
 CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel);
-void advance_storage_panel_resume(CachedStoragePanel *panel);
+void update_storage_panel_resume(CachedStoragePanel *panel);
 void reopen_display_from_storage_panel(CachedStoragePanel *panel);
 
 #endif

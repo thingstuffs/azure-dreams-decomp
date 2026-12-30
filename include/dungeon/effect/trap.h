@@ -26,7 +26,7 @@ typedef struct BouncingTrapEffectBody {
     s16 impact_z;
 } BouncingTrapEffectBody;
 
-void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Delay, state, and entry index for the monster-den sequence callback. */
 typedef struct ClampEntryAndCreateEffectNodeBody {
@@ -36,7 +36,7 @@ typedef struct ClampEntryAndCreateEffectNodeBody {
     u8 pad_08[0x4];
     s16 entry_index;
 } ClampEntryAndCreateEffectNodeBody;
-void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event);
+void update_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event);
 
 /* The trap callback moves a five by five patch between these two height grids. */
 typedef struct dungeon_long_lived_trap_effect {
@@ -65,9 +65,9 @@ typedef struct TrapOwnedTimedEffectBody {
     u8 pad_04[2];
     s16 ticks;
 } TrapOwnedTimedEffectBody;
-void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
+void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
 void apply_frog_status_after_delay(TrapOwnedTimedEffectBody *body);
-void advance_reversal_trap_view(s16 *transition);
+void update_reversal_trap_view(s16 *transition);
 
 /* Body of each of the five parts of the bomb trap's explosion: its center and four rays, which alone use direction. */
 typedef struct FivePartTargetEffectBody {
@@ -87,7 +87,7 @@ typedef struct FivePartTargetEffectRecord {
     FivePartTargetEffectBody body;
 } FivePartTargetEffectRecord;
 
-void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect);
+void update_bomb_trap_ray_damage(FivePartTargetEffectBody *effect);
 void tick_bomb_trap_duration(FivePartTargetEffectBody *effect);
 
 /* State used by the falling effects installed by spring_prison_trap. */
@@ -100,7 +100,7 @@ typedef struct FourOwnerSpriteEffectsBody {
     u16 frame_count;
 } FourOwnerSpriteEffectsBody;
 
-void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion,
+void update_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *position,
                                  SpriteFrameState *sprite);
 
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */

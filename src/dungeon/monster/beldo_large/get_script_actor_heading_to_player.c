@@ -6,7 +6,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "shared/direction.h"
 
-
 /* Returns the eight-way direction from Beldo's tile to the player's tile. */
 s32 get_script_actor_heading_to_player(void) {
     u16 facing_flags;

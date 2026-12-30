@@ -743,7 +743,7 @@ class Census:
                 if recs:
                     return 'kind:' + kind, recs[0][0], -body
                 return 'kind:' + kind, None, 0
-            if callee.startswith(('allocate', 'initialize_scene_object')):
+            if callee.startswith(('alloc', 'init_scene_object')):
                 return 'alloc:%s' % func, None, 0
             return 'call:%s' % callee.rsplit(':', 1)[-1], None, 0
         if root.startswith('g:'):

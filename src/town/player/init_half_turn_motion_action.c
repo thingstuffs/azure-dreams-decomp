@@ -9,8 +9,6 @@
 #include "town/player/state.h"
 #include "shared/direction.h"
 
-
-
 void init_half_turn_motion_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;

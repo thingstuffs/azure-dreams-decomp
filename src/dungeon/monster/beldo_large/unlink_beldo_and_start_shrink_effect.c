@@ -9,12 +9,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 
-
-
-
 /* Free Beldo's tile, take Beldo out of the actor ring and hand its node to update_beldo_shrink_and_exit. */
-void unlink_beldo_and_start_shrink_effect(void)
-{
+void unlink_beldo_and_start_shrink_effect(void) {
     ObjectNodeHeader *root = beldo_actor_node;
     ActorRecord *entity;
     SpriteFrameState *sprite;

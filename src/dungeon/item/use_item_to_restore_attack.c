@@ -20,7 +20,6 @@
 
 #include "shared/dungeon_floor.h"
 
-
 /* Uses an attack restoring item: sets current attack back to base. The player's use is deferred; a refused item is
  * dropped. */
 s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
@@ -31,7 +30,7 @@ s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 
     }
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, use_type);
-        if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

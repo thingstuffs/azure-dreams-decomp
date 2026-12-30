@@ -4,11 +4,10 @@
 #include "slus/audio_master_level.h"
 #include "engine/audio/bank_table.h"
 
-enum { VOICE_VELOCITY_MASK = 0x7F };
+#define VOICE_VELOCITY_MASK 0x7F
 
 /* Compute voice pan and stereo volumes from channel gains and sound parameters. */
-void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelControl *channel)
-{
+void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelControl *channel) {
     s32 volume;
     SoundSequenceSlot *sequence_slots;
     SoundSequenceSlot *gain_entry;
@@ -43,10 +42,10 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     product = bank->transfer.volume * audio_master_level;
     product *= channel->expression;
     product *= channel->volume;
-    product = (u32)product >> 0xE;
+    product = (u32)product >> 14;
     product *= voice->program_volume;
     scale = product * voice->tone_volume;
-    volume = scale >> 0xE;
+    volume = scale >> 14;
     if (pan_or_right_product >= AUDIO_PAN_CENTER) {
         left_volume = volume;
         right_volume = volume;

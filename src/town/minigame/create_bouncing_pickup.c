@@ -6,16 +6,15 @@
 #include "shared/slus_callbacks.h"
 
 /* Creates a bouncing pickup from copied source and motion data and initializes its sprite. */
-void create_bouncing_pickup(BettingCoin *coin, ObjectPosition *source_motion)
-{
+void create_bouncing_pickup(BettingCoin *coin, ObjectPosition *source_motion) {
     ObjectNodeHeader *allocated;
     BettingCoin *payload;
     SpriteFrameState *part;
     const u8 *interaction_script;
 
     interaction_script = casino_empty_interaction_script;
-    allocated = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (allocated != 0) {
+    allocated = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (allocated != NULL) {
         payload = NODE_BODY(allocated);
         *payload = *coin;
         allocated->update_callback = update_bouncing_pickup;

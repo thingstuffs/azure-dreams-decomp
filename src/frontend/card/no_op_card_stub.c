@@ -3,5 +3,5 @@
 #include "main.h"
 
 /* Returns without performing any work. */
-void no_op_card_stub(void) {
+void noop_card_input_hook(void) {
 }

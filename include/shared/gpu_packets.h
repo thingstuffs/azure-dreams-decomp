@@ -37,7 +37,7 @@ typedef struct PolyFT4 {
 
 /* The ordering table of a frame has GPU_ORDER_COUNT entries. The things of the scene use GPU_ORDER_DEPTH_COUNT of them,
  * from GPU_ORDER_DEPTH_BASE on, by the depth that the projection returns; what lies farther away is not drawn. */
-enum { GPU_ORDER_COUNT = 0x218, GPU_ORDER_DEPTH_BASE = 16, GPU_ORDER_DEPTH_COUNT = 480 };
+enum { GPU_ORDER_COUNT = 536, GPU_ORDER_DEPTH_BASE = 16, GPU_ORDER_DEPTH_COUNT = 480 };
 #define GPU_ORDER_DEPTH_LIMIT 480U /* GPU_ORDER_DEPTH_COUNT for an unsigned comparison, in which a negative depth fails as well */
 
 /* upper_draw_context holds two 0x108D4-byte contexts initialized by init_double_buffered_gpu_environments. Each
@@ -80,13 +80,9 @@ typedef union GpuRectBuffer {
 } GpuRectBuffer;
 
 /* Special index of GpuContext.orderTag for drawing into textures before scene geometry. */
-enum GpuOrderSlot {
-    GPU_ORDER_BEFORE_SCENE = 528, /* Queue drawing area changes and texture passes ahead of the depth-sorted scene */
-};
+#define GPU_ORDER_BEFORE_SCENE 528 /* Queue drawing area changes and texture passes ahead of the depth-sorted scene */
 
 /* Projection depth indexes the scene portion of the GPU ordering table. */
-enum GpuOrderDepth {
-    GPU_ORDER_LAST_DEPTH = 0x1DF, /* Clamp distant primitives to the last valid scene depth */
-};
+#define GPU_ORDER_LAST_DEPTH 479 /* Clamp distant primitives to the last valid scene depth */
 
 #endif

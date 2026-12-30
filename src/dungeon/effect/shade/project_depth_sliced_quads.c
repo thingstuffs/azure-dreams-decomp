@@ -15,8 +15,7 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Project depth-sliced quads and link visible packets into the ordering table. */
-void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
-{
+void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *render_context = &g_game_work;
     POLY_F4 *packet;
@@ -51,7 +50,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
     }
 
     abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
-    if (abs_depth_span >= 0x11) {
+    if (abs_depth_span >= 17) {
         do {
             scratch->vertices[0].vx = (geometry->x[0]);
             scratch->vertices[1].vx = (geometry->x[1]);
@@ -61,12 +60,12 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
             scratch->vertices[1].vy = (geometry->y[1]);
             scratch->vertices[2].vy = (geometry->y[2]);
             scratch->vertices[3].vy = (geometry->y[3]);
-            scratch->vertices[0].vz = depth_edges[2] - 0x10;
-            scratch->vertices[1].vz = depth_edges[3] - 0x10;
+            scratch->vertices[0].vz = depth_edges[2] - 16;
+            scratch->vertices[1].vz = depth_edges[3] - 16;
             scratch->vertices[2].vz = depth_edges[2];
             scratch->vertices[3].vz = depth_edges[3];
-            depth_edges[2] -= 0x10;
-            depth_edges[3] -= 0x10;
+            depth_edges[2] -= 16;
+            depth_edges[3] -= 16;
 
             packet = render_context->draw_buffer->packetCursor;
             render_context->draw_buffer->packetCursor = packet + 1;
@@ -91,7 +90,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                 }
             }
             abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
-        } while (abs_depth_span >= 0x11);
+        } while (abs_depth_span >= 17);
     }
 
     if ((s16)depth_edges[0] != (s16)depth_edges[2]) {

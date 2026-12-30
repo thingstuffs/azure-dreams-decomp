@@ -9,8 +9,7 @@ s32 primitive_pair_primary_color = 0x00586868;
 #include "engine/graphics.h"
 
 /* Fills two line primitives from a coordinate template using their separate colors; returns the next slot. */
-void *fill_primitive_pair(ColorCommand *line, const RECT *rect)
-{
+void *fill_primitive_pair(ColorCommand *line, const RECT *rect) {
     line->color = primitive_pair_primary_color;
     line->code = GPU_LINE_F3;
     line->x = rect->x;

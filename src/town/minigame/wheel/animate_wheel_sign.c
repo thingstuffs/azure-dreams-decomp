@@ -5,8 +5,6 @@
 #include "town/minigame.h"
 #include "town/scene/animation.h"
 
-
-
 /* A sign over the fields of the wheel: comes down, swings, and flies up when the bet is open. */
 void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion) {
     if (sign->game->state == WHEEL_BET) {

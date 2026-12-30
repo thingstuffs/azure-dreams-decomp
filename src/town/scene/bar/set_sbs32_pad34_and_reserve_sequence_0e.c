@@ -6,7 +6,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
 /* Call set_script_flag_sbs32_pad34, reserve town stream 14 and return 0. */
 s32 set_sbs32_pad34_and_reserve_sequence_0e(void) {
     set_script_flag_sbs32_pad34();

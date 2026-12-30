@@ -4,7 +4,6 @@
 #include "town/menu/object.h"
 #include "dungeon/menu.h"
 
-
 /* Swap the two detail panels' handlers and the X positions of parts 8 and 22, then switch slots and refresh the
  * active and alternate values. */
 void swap_catalog_paired_entries(CatalogDisplay *display) {

@@ -7,7 +7,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
 u8 *get_monster_shop_response_with_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result = update_entry_flags_and_get_response(monster_shop_count_zero_response_entries, monster_shop_required_entry_flags, set, person_id);
 

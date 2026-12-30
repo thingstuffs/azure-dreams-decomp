@@ -9,11 +9,11 @@ void release_scripted_actor(void) {
     ActorRecord *actor;
 
     node = ghosh_scripted_actor;
-    if (node != 0) {
+    if (node != NULL) {
         actor = NODE_BODY(node);
         detach_record_and_update_slot_state(actor);
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        ghosh_scripted_actor = 0;
+        ghosh_scripted_actor = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

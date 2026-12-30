@@ -4,13 +4,9 @@
 #include "engine/message/callbacks.h"
 #include "engine/message.h"
 
-
-
-
-
-/* Clears two state fields and sets the next handler to advance_message_on_ready_flag. */
+/* Clears two state fields and sets the next handler to update_message_ready_wait. */
 void wait_for_message_ready_flag(MessageWindow *window) {
     window->choice_selection = 0;
     window->advance_requested = 0;
-    window->message_handler = &advance_message_on_ready_flag;
+    window->message_handler = &update_message_ready_wait;
 }

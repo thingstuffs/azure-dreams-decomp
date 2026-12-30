@@ -15,7 +15,7 @@ void run_person_script_motion(TownObjectRecord *object, struct ObjectPosition *p
     if (is_runtime_script_or_map_change_pending() == 0) {
         dispatch_object_state(object, position, sprite);
         if (&object->collider.head == town_actor_control.collider.head.selected) {
-            town_actor_control.collider.head.selected = 0;
+            town_actor_control.collider.head.selected = NULL;
         }
         return;
     }

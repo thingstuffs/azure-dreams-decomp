@@ -20,8 +20,7 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-static __inline__ void advance_kewne_bob(ActorRecord *actor, SpriteFrameState *sprite)
-{
+static __inline__ void advance_kewne_bob(ActorRecord *actor, SpriteFrameState *sprite) {
     if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
         actor->action_count = 0;
         actor->action_work.height = 0;
@@ -36,8 +35,7 @@ static __inline__ void advance_kewne_bob(ActorRecord *actor, SpriteFrameState *s
 }
 
 /* Update actor callbacks, movement, facing, animation, and ground height. */
-void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 direction_index;
     s16 previous_turn_updates;
     s16 height_offset;
@@ -53,7 +51,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     u32 turn_flags = g_dungeon_status.flags;
     if (turn_flags & TURN_ACTORS_CHOOSE) {
         callback = actor->action_callback.handler;
-        if (callback == dispatch_kewne_actions) {
+        if (callback == update_kewne_turn) {
             callback(actor, position, sprite, actor);
         } else {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -64,7 +62,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     if (refresh_actor_facing_and_lifecycle(actor, position, sprite, actor) != 0) {
         return;
     }
-    if (actor->action_callback.handler != 0) {
+    if (actor->action_callback.handler != NULL) {
         actor->action_callback.handler(actor, position, sprite, actor);
     }
     kewne_callbacks[actor->action_id](actor, position, sprite, actor);

@@ -6,7 +6,7 @@
 #include "town/shop/home_rank.h"
 #include "town/map/resource.h"
 
-enum { HOME_RANK_RESULT_COUNT = 4 };
+#define HOME_RANK_RESULT_COUNT 4
 
 /* Return the candidate if check_event_value_in_list succeeds, otherwise use find_first_enabled_entry_id. */
 s32 choose_valid_entry_or_fallback(s32 candidate) {
@@ -16,8 +16,7 @@ s32 choose_valid_entry_or_fallback(s32 candidate) {
     return find_first_enabled_entry_id();
 }
 
-void initialize_event_selection_state(s32 unused, s32 unused_second)
-{
+void init_event_selection_state(s32 unused, s32 unused_second) {
     town_event_state->entry_index = 0xFF;
     if (count_enabled_town_entries() != 0) {
         town_event_state->selected_entry = reset_event_selection_and_advance();
@@ -54,6 +53,6 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
         return 1;
     }
 
-    initialize_event_selection_state(fallback_first, fallback_second);
+    init_event_selection_state(fallback_first, fallback_second);
     return 0;
 }

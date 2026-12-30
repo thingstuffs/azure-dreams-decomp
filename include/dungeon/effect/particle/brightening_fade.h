@@ -17,7 +17,6 @@ typedef struct BrighteningFadeBody {
     s16 initialized;
 } BrighteningFadeBody;
 
-
 /* A tile fragment carries its texture part and the ticks left in which it fades out. */
 typedef struct BallisticTileFragmentBody {
     /* PAD: Bytes 0x0C-0x4B keep the body layout. Nothing uses them after the node is cleared. */

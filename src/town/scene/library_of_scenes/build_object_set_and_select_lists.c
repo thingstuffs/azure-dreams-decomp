@@ -7,8 +7,7 @@
 /* Build spawns from the object sets and report how many entries they take, list ends included, before grouping
  * visible spawn lists by building. Then report the selection buffer position and the CD header count including the
  * terminator. */
-void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
-{
+void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w) {
     TownSpawnEntry *spawn_cursor;
     TownSpawnEntry *next;
     TownSpawnEntry **list_cursor;
@@ -29,7 +28,7 @@ void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *
         bank = (records[index].flags >> OBJECT_SET_BANK_SHIFT) & 1;
         building = &town_scene_root->banks[bank][group];
         if (building->marked != 0 || bank != 0) {
-            if (records[index].cd_header != 0) {
+            if (records[index].cd_header != NULL) {
                 town_scene_root->object_set_index = index;
                 choice = find_eligible_entry(&records[index]);
                 records[index].flags = (records[index].flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);
@@ -60,19 +59,19 @@ void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *
             building = &town_scene_root->banks[bank][group];
             list_cursor++;
             building->position_entry.entry_list = list_cursor;
-            *list_cursor = 0;
+            *list_cursor = NULL;
             previous_group = group;
         }
-        if (records[index].object_record != 0 && !((records[index].flags >> OBJECT_SET_HIDDEN_SHIFT) & 1)) {
+        if (records[index].object_record != NULL && !((records[index].flags >> OBJECT_SET_HIDDEN_SHIFT) & 1)) {
             *list_cursor++ = records[index].object_record;
-            *list_cursor = 0;
+            *list_cursor = NULL;
         }
     }
 
     town_scene_root->services->assert_printf(object_count_trace_format, object_select_count_expression_label,
         ((u8 *)list_cursor - (u8 *)osel_w) / sizeof(*list_cursor));
 
-    for (cdhd_cnt = 1, header = scene_object_image_data; header->descriptor != 0; header++) {
+    for (cdhd_cnt = 1, header = scene_object_image_data; header->descriptor != NULL; header++) {
         cdhd_cnt++;
     }
     town_scene_root->services->assert_printf(object_count_trace_format, cdhd_count_label, cdhd_cnt);

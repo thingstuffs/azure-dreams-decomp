@@ -8,8 +8,7 @@
 
 /* Moves a rising object by the shared X and Y steps and its own Z speed; from the top of the arc, step_falling_object
  * takes over. */
-void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     s32 *velocity;
     s32 velocity_z;
 

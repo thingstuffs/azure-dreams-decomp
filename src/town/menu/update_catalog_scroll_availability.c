@@ -5,8 +5,7 @@
 
 /* Enable upward scrolling for a nonzero offset and downward scrolling while more text remains below the three
  * visible lines. */
-void update_catalog_scroll_availability(CatalogDisplay *display)
-{
+void update_catalog_scroll_availability(CatalogDisplay *display) {
     unsigned char flags;
 
     if (catalog_scroll_offset != 0) {

@@ -11,7 +11,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/barong.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -19,11 +18,8 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Updates actor behavior, facing, movement, and floor contact. */
-void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     u16 previous_turn_updates;
     u16 view_direction;
@@ -38,8 +34,8 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         ActorActionHandler first_callback;
 
         first_callback = body->action_callback.handler;
-        if (first_callback == update_barong_turn_action) {
-            first_callback(body, motion, sprite, body);
+        if (first_callback == update_barong_turn) {
+            first_callback(body, position, sprite, body);
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
@@ -47,26 +43,26 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
     }
 
     previous_turn_updates = body->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
         return;
     }
 
     if (body->creature.property_flags & ACTOR_EVENT_PENDING) {
         if (body->action_id != BARONG_STATE_REPLACE_ITEM) {
             body->creature.property_flags &= ~ACTOR_EVENT_PENDING;
-            begin_barong_item_replacement(body, motion, sprite, body);
+            begin_barong_item_replacement(body, position, sprite, body);
         }
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
-        callback(body, motion, sprite, actor);
+    if (callback != NULL) {
+        callback(body, position, sprite, actor);
     }
 
-    barong_callbacks[body->action_id](body, motion, sprite, actor);
+    barong_callbacks[body->action_id](body, position, sprite, actor);
 
     if ((s16)previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, actor);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
     sprite_flags = sprite->flags;
@@ -81,7 +77,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
 
         if (body->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite, direction_frames[direction_index],
                               sprite->frame_index);
             }
@@ -108,31 +104,31 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
             (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
 
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
-    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         ground_height = actor->creature.ground_height;
         if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
         } else if (floor_height >= ground_height) {
             body->height_offset.value = 0;
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         } else {
             body->height_offset.parts.high = floor_height - actor->creature.ground_height;
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
@@ -147,7 +143,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
     } else {
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 

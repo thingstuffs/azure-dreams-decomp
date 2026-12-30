@@ -3,7 +3,6 @@
 
 #include "common.h"
 
-
 /* The CD header of a resource: how many bytes to read, and from where. The object sets hold them, the packed resource
  * lists point at them, and the cache installers pass them to read_cd_data_and_wait, which reads through a copy of its own. */
 typedef struct CdReadDescriptor {
@@ -23,8 +22,6 @@ typedef struct CdReadCommand {
 void read_cd_data_and_wait(CdReadDescriptor *source, u8 *buffer);
 
 /* Masks for the two fields of CdReadCommand.sectors_and_destination. */
-enum CdReadFieldMask {
-    CD_READ_SECTOR_MASK = 0xFF800000, /* The sector count, which stands above the destination address */
-};
+#define CD_READ_SECTOR_MASK 0xFF800000 /* The sector count, which stands above the destination address */
 
 #endif

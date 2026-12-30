@@ -10,17 +10,15 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 
-
 /* Spawn two pairs of effects at random offsets around the source. */
-void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 color)
-{
+void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 color) {
     s32 remaining;
     ObjectNodeHeader *effect;
     MotionRecord *body;
     SpriteFrameState *render_data;
     for (remaining = 2; remaining > 0; remaining--) {
-        effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
-        if (effect != 0) {
+        effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
+        if (effect != NULL) {
             effect->update_callback = paired_random_effect_callback;
             register_node(effect, project_sprite_chain);
             body = NODE_BODY(effect);
@@ -40,8 +38,8 @@ void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 co
         }
     }
     for (remaining = 2; remaining > 0; remaining--) {
-        effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
-        if (effect != 0) {
+        effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
+        if (effect != NULL) {
             effect->update_callback = paired_random_effect_callback;
             register_node(effect, queue_linked_visible_rectangle_copies);
             body = NODE_BODY(effect);
@@ -51,8 +49,8 @@ void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 co
                 (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
             effect->position->z.w.i =
                 (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
-            body->copy.width = 0x20;
-            body->copy.height = 0x20;
+            body->copy.width = 32;
+            body->copy.height = 32;
             body->copy.delta_x = 1;
             body->copy.delta_y = 0;
             body->direction = direction;

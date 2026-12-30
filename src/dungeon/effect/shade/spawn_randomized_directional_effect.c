@@ -8,17 +8,14 @@
 #include "sdk/libc.h"
 #include "engine/node.h"
 
-
 #include "engine/node/allocation.h"
-
 
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
 #include "shared/direction.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
-void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value)
-{
+void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value) {
     ObjectPosition *pos_x;
     ObjectPosition *pos_y;
     ObjectPosition *velocity_x;
@@ -27,20 +24,20 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
     DampedFadeBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
-        effect->update_callback = advance_damped_effect_and_expire;
+        effect->update_callback = update_damped_effect_motion_and_fade;
         effect->position->x.w.i =
             parent->position->x.w.i;
         effect->position->y.w.i =
             parent->position->y.w.i;
         effect->position->z.w.i =
-            parent->position->z.w.i - 0x14;
+            parent->position->z.w.i - 20;
         direction = &actor_direction_step_pairs[FACING_DIRECTION(angle)];
         pos_x = effect->position;
-        pos_x->x.w.i += direction->x * 0x10;
+        pos_x->x.w.i += direction->x * 16;
         pos_y = effect->position;
-        pos_y->y.w.i += direction->y * 0x10;
+        pos_y->y.w.i += direction->y * 16;
         effect->sprite->depth_bias = 6;
         effect->position->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;

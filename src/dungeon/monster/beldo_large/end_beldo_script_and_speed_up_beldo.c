@@ -13,8 +13,6 @@ struct ObjectNodeHeader;
 #include "shared/actor_action_flags.h"
 #include "shared/action_log_codes.h"
 
-
-
 /* End scripted playback, clear Beldo's pending action, apply Speed and set his action delay to two. Put both present
  * familiars back before the player in turn order. */
 void end_beldo_script_and_speed_up_beldo(void) {
@@ -32,7 +30,7 @@ void end_beldo_script_and_speed_up_beldo(void) {
     body->tail.scratch.beldo_large.action_delay = 2;
     do {
         familiar = dungeon_player_actor->actor.tail.player.familiars[i];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
         i++;

@@ -7,9 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 
-
-
-
 #include "engine/texture.h"
 #include "dungeon/monster/ghosh.h"
 
@@ -18,7 +15,6 @@
 void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ActorRecord *primary_actor = primary_actor_record;
     SpriteFrameState *reference_sprite = &reference_tile_object;
-
 
     if (reference_sprite->frame_index == 2) {
         u8 *facing_frames = reference_sprite->frameTable;

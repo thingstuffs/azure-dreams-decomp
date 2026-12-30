@@ -12,7 +12,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Move the effect toward its target, pulse its brightness, and handle expiration. */
-void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offsets;
     s16 phase;
     s16 attachment_mode;
@@ -37,8 +37,8 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != 0 && dungeon_player_actor->carried_or_pushed_object != 0) {
-            visual->scale_x = ONE;
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != NULL && dungeon_player_actor->carried_or_pushed_object != NULL) {
+            sprite->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
                 position->x.v +=
@@ -69,7 +69,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
         } else {
             attachment_mode = effect->attachment_mode;
             if (attachment_mode == 0) {
-                visual->scale_x = 0;
+                sprite->scale_x = 0;
             } else if (attachment_mode == 1) {
                 if (effect->pulse == 0) {
                     NODE_MARK_REMOVE(effect);
@@ -80,11 +80,11 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
 
     if (effect->pulse != 0) {
         brightness = (rsin(effect->pulse_phase << 8) >> 6) + 0x80;
-        intensity = visual->color.c.r;
+        intensity = sprite->color.c.r;
         intensity += (brightness - intensity) >> 2;
-        visual->color.c.r = intensity;
-        visual->color.c.g = intensity;
-        visual->color.c.b = intensity;
+        sprite->color.c.r = intensity;
+        sprite->color.c.g = intensity;
+        sprite->color.c.b = intensity;
     }
 
     effect->pulse_phase++;
@@ -93,9 +93,9 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
         expiry_mode = effect->expiry_mode;
         effect->lifetime = 0;
         if (expiry_mode == HELD_EXPIRE_CARRY) {
-            spawn_handle = create_carryable_item_object(effect, position, visual, primary_actor_record, effect->item,
+            spawn_handle = create_carryable_item_object(effect, position, sprite, primary_actor_record, effect->item,
                 -1);
-            if (spawn_handle != 0) {
+            if (spawn_handle != NULL) {
                 entity = &spawn_handle->body;
                 target = dungeon_player_actor;
                 target->carried_or_pushed_object = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by the species, -1 for an item */

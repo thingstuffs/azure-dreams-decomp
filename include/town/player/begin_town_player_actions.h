@@ -9,7 +9,7 @@
 struct TownPlayerRecord;
 struct SpriteFrameState;
 #include "shared/town_handler.h"
-extern void update_movement_and_expire_state(void);
+extern void update_player_jump_wind_up(void);
 #include "shared/audio_commands.h"
 extern u8 *interaction_fallback_direction_frames[];
 extern void dispatch_actor_interaction_with_fallback(void);
@@ -19,7 +19,7 @@ void begin_player_movement_for_three_ticks(struct TownPlayerRecord *player, Obje
 void begin_town_player_jump(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 void begin_six_tick_player_landing(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #include "town/player/action_object.h"
-void initialize_movement_actions(struct TownPlayerRecord *player, s32 setup_arg, struct SpriteFrameState *sprite, s32 setup_extra);
-void initialize_actor_position_interaction_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+#include "town/player/init_movement_action.h"
+void init_actor_position_interaction_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void begin_town_jump_while_carrying(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

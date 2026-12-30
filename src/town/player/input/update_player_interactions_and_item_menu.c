@@ -8,10 +8,6 @@
 #include "shared/entity.h"
 #include "shared/pad_state.h"
 
-
-
-
-
 /* Handle interaction input; if the action did not change and square is held, stop the player and try to open the item
  * menu. */
 void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -25,7 +21,7 @@ void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPo
         (game_work->controller.held & PAD_SQUARE)) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != 0) {
+        if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != NULL) {
             suspend_player_action(player, position, sprite);
         }
     }

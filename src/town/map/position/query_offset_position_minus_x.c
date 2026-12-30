@@ -1,11 +1,8 @@
 #include "town/map/position.h"
 #include "town/map/surface_queries.h"
 
-
-
 /* Evaluate the vector sum and adjust a nonzero result by the entry's integer x component. */
-s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset *entries, s32 entry_index)
-{
+s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset *entries, s32 entry_index) {
     SurfaceQueryScratch sum;
     SurfaceQueryOffset *entry = entries - (-entry_index);
     s16 result;

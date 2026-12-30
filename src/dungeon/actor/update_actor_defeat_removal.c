@@ -14,8 +14,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
@@ -25,11 +23,8 @@
 #include "shared/audio_commands.h"
 #include "shared/item_ids.h"
 
-
-
-
 /* Fades or spirals an entity away, then removes it and updates dungeon state. */
-s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data) {
+s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor) {
     s32 sound_id;
     s32 tile_x;
     s32 tile_y;
@@ -47,7 +42,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     u8 entity_type;
     u8 red;
     u8 green;
-    ActorRecord *entity = entity_data;
+    ActorRecord *entity = actor;
     s32 orbit_lift;
 
     switch (body->action_phase) {
@@ -68,7 +63,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         }
         play_sound_if_enabled(sound_id);
         sprite->color.word = COLOR_NEUTRAL;
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:

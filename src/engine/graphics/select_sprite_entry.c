@@ -23,8 +23,7 @@ void select_record_entry_and_value(void *sprite_alias, void *entry_table, short 
 
 /* Start the sprite on an entry of an animation table: set the frame and its ticks, clear SPRITE_ANIM_DONE and upload
  * its textures. */
-void select_sprite_entry(SpriteFrameState *sprite, s16 table_index, s16 entry_index)
-{
+void select_sprite_entry(SpriteFrameState *sprite, s16 table_index, s16 entry_index) {
     AnimationFrameEntry *frame;
     set_sprite_group_frame(sprite, table_index, entry_index);
     frame = sprite->frame_entry;

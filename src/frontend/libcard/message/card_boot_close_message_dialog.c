@@ -3,7 +3,6 @@
 #include "shared/object_node.h"
 #include "frontend/libcard/message.h"
 
-
 // Optionally flags the linked record, processes the global record, and sets status bits.
 s32 card_boot_close_message_dialog(s32 flagLinkedRecord) {
     CardMessageDialogBody *record = &card_boot_message_dialog_body;

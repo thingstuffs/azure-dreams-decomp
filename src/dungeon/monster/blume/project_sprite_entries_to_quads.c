@@ -6,7 +6,6 @@
 #include "dungeon/monster/blume/fading_motion.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-
 /* Include the last texel, backing up one more when the end crosses the page. */
 #define SET_BLUME_UV_END(extent, start) { \
     (extent) += (start) - 1;              \

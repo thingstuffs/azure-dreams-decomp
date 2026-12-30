@@ -13,7 +13,6 @@
 #include "sdk/rand.h"
 #include "town/map/effect/radial_fading_particles.h"
 
-
 #include "town/data.h"
 
 ObjectNodeHeader *create_randomized_offset_effect(ObjectPosition *source, u32 angle);

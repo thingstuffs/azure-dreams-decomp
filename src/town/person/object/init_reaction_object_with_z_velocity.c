@@ -9,9 +9,9 @@
 
 /* Start the person's reaction: set its entries, clear person_slot_reset_byte, and let it jump up at first with 10
  * units per tick. */
-void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations((object), sprite, person_reaction_object_entries);
     person_slot_reset_byte = 0;
     object->handler = rise_until_apex_then_advance_position;
-    motion->velocity_z.v = WORLD_UNITS(-10);
+    position->velocity_z.v = WORLD_UNITS(-10);
 }

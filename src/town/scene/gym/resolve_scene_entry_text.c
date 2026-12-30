@@ -7,10 +7,8 @@
 #include "town/scene/motion.h"
 #include "town/scene/gym_scene_data.h"
 
-
 /* Look up the gym response. On repeats, substitute alternate text for IDs 16, 41, 42, 45, 52 and 69. */
-u8 *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id) {
     u8 *result;
     ScenePositionEntry *entries = gym_entry_response_entries;
 

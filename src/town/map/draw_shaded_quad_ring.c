@@ -7,8 +7,7 @@
 #include "town/data.h"
 
 /* Draws a closed ring of shaded quads using evenly spaced angular samples. */
-void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position)
-{
+void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position) {
     SpriteLinkedScratch *scratch;
     GpuContext *draw_buffer;
     s32 segment;

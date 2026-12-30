@@ -8,7 +8,7 @@ holds:
 
     # Columns (TAB-separated): addr  old_name  new_name  evidence  [scope]
     0x800160F8  func_800160F8  select_first_choice_response  ...  town:0x51E0F8
-    0x8002407C  func_8002407C  try_halve_actor_attack  ...  dungeon:0x188E87C,dungeon:0x191E87C
+    0x8002407C  func_8002407C  halve_actor_attack_unless_reflected  ...  dungeon:0x188E87C,dungeon:0x191E87C
 
     scope := loc ("," loc)*        loc := container ":0x" HEX        sorted, no spaces
 

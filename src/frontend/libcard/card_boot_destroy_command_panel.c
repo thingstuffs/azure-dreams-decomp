@@ -8,7 +8,7 @@
 void card_boot_destroy_command_panel(ObjectNodeHeader *header) {
     CardCommandPanelBody *panel;
 
-    if (header != 0) {
+    if (header != NULL) {
         panel = NODE_BODY(header);
         card_boot_release_command_panel_text(panel);
         NODE_MARK_REMOVE(panel);

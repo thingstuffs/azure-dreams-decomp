@@ -26,8 +26,7 @@ void trigger_staged_motion_effect(ObjectNodeHeader *object) {
 }
 
 /* Moves a credits cue sprite in an arc and later off the screen, each on a signal, then tells the owner it is done. */
-void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 *status_word;
 
     effect->timer++;
@@ -36,10 +35,10 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
     case STAGED_ARC_IN:
         position->x.v = 0x01C00000 - (((rsin(effect->timer << 4) >> 4) * 3) << 14);
         position->y.v = ((rcos(effect->timer << 4) >> 4) << 13) + 0x900000;
-        if (effect->timer < 0x40) {
+        if (effect->timer < 64) {
             return;
         }
-        position->x.v = WORLD_UNITS(0x100);
+        position->x.v = WORLD_UNITS(256);
         position->y.v = WORLD_UNITS(144);
         position->z.v = WORLD_UNITS(112);
         effect->timer = 0; effect->state++;
@@ -57,7 +56,7 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
     case STAGED_MOVE_OUT:
         position->x.v += WORLD_UNITS(-12);
         position->y.v += WORLD_UNITS(2);
-        if (effect->timer < 0x40) {
+        if (effect->timer < 64) {
             return;
         }
         break;
@@ -66,7 +65,7 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         break;
     }
-    effect->owner->staged_motion_node = 0;
+    effect->owner->staged_motion_node = NULL;
     effect->owner->finished++;
     status_word = &NODE_HEADER(effect)->flags;
     *status_word |= NODE_REMOVE;

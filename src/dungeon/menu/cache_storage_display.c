@@ -39,15 +39,13 @@ const RECT cached_storage_panel_rectangles[] = {
 };
 
 /* Build the draw chain for the eleven storage-display parts. */
-ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries)
-{
+ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries) {
     return build_reverse_indexed_chain(entries, cached_storage_draw_order, STORAGE_PANEL_PART_COUNT);
 }
 
 /* Copy the display defaults and set the storage panel position. */
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
-                                             ItemMenuDisplayPosition *position)
-{
+                                             ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 head;
@@ -63,27 +61,26 @@ void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBl
     position->words.offset_yz = vector->offset_yz;
     links->display = &display->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
     links->display->x = offset;
     links->display->y = offset;
-    links->display->depth = 0x200;
-    links->position->position.offset_y = 0x30;
+    links->display->depth = 512;
+    links->position->position.offset_y = 48;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Collect the extra items and select the active storage row. */
-void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner)
-{
+void init_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner) {
     s32 count;
 
     panel->owner = owner;
     panel->list = NODE_BODY(owner);
     count = 0;
-    if (panel->list->extra_entries[1] != 0) {
+    if (panel->list->extra_entries[1] != NULL) {
         panel->extra_entries[0] = panel->list->extra_entries[1];
         count = 1;
     }
-    if (panel->list->extra_entries[0] != 0) {
+    if (panel->list->extra_entries[0] != NULL) {
         panel->extra_entries[count] = panel->list->extra_entries[0];
         count++;
     }
@@ -96,12 +93,11 @@ void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHead
 }
 
 /* Allocate storage parts and give each one the shared position vector. */
-s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count)
-{
+s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count) {
     s32 ready = 0;
 
     panel->parts = rebuild_pointer_pool(panel->resources, count, 8);
-    if (panel->parts != 0) {
+    if (panel->parts != NULL) {
         panel->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
         panel->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         panel->part_common.words.offset_yz = display_vector_defaults.offset_yz;
@@ -112,8 +108,7 @@ s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count)
 }
 
 /* Flag the two displayed objects for each extra-item row for removal. */
-void release_storage_components(CachedStoragePanel *panel)
-{
+void release_storage_components(CachedStoragePanel *panel) {
     s32 index;
 
     for (index = 0; index < panel->extra_entry_count; index++) {
@@ -123,20 +118,17 @@ void release_storage_components(CachedStoragePanel *panel)
 }
 
 /* Try once to reopen the menu pair and return the result; 0 makes the caller try again. */
-CachedMenuRetryResult try_storage_panel_reopen(CachedStoragePanel *panel)
-{
+CachedMenuRetryResult try_storage_panel_reopen(CachedStoragePanel *panel) {
     return (ObjectNodeHeader *)(long)(reopen_menu_pair(panel->owner));
 }
 
-void advance_storage_panel_resume(CachedStoragePanel *panel)
-{
-    if (panel->resume(panel) != 0) {
+void update_storage_panel_resume(CachedStoragePanel *panel) {
+    if (panel->resume(panel) != NULL) {
         NODE_HEADER(panel)->update_callback = panel->saved_update;
     }
 }
 
-void reopen_display_from_storage_panel(CachedStoragePanel *panel)
-{
+void reopen_display_from_storage_panel(CachedStoragePanel *panel) {
     CachedItemList *list;
     void (*previous_update)();
 
@@ -146,21 +138,19 @@ void reopen_display_from_storage_panel(CachedStoragePanel *panel)
     if (reopen_menu_pair(panel->owner) == 0) {
         panel->resume = try_storage_panel_reopen;
         previous_update = NODE_HEADER(panel)->update_callback;
-        NODE_HEADER(panel)->update_callback = advance_storage_panel_resume;
+        NODE_HEADER(panel)->update_callback = update_storage_panel_resume;
         panel->saved_update = previous_update;
     }
 }
 
 /* Advance the cursor stream and fade the indicator before polling buttons. */
-void handle_storage_panel_input(CachedStoragePanel *panel)
-{
+void handle_storage_panel_input(CachedStoragePanel *panel) {
     advance_timed_tagged_stream(&panel->cursor);
     fade_color_to_gray(panel->parts[STORAGE_PANEL_PREVIOUS_PAGE], 0);
     poll_storage_panel_input(panel);
 }
 
-void locate_storage_cursor(CachedStoragePanel *panel)
-{
+void locate_storage_cursor(CachedStoragePanel *panel) {
     panel->parts[STORAGE_PANEL_CURSOR]->position->x = -56;
     panel->parts[STORAGE_PANEL_CURSOR]->position->y = panel->selected_extra_index * 16 + 8;
     panel->parts[STORAGE_PANEL_SECOND_CURSOR]->position->x = panel->parts[STORAGE_PANEL_CURSOR]->position->x + 56;
@@ -168,14 +158,11 @@ void locate_storage_cursor(CachedStoragePanel *panel)
 }
 
 /* Sentinel for CachedItemList.position when leaving the extra entries. */
-enum CachedListPosition {
-    CACHED_LIST_NO_POSITION = -1, /* No regular entry is selected */
-};
+#define CACHED_LIST_NO_POSITION (-1) /* No regular entry is selected */
 
 /* Handle the storage panel's input: Cross confirms, Circle cancels, the directions move through the extra rows or
  * back to the item pages. */
-void poll_storage_panel_input(CachedStoragePanel *panel)
-{
+void poll_storage_panel_input(CachedStoragePanel *panel) {
     GameWork *input;
     s32 delta;
     s32 selection;
@@ -247,14 +234,12 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
 }
 
 /* Build the panel for the short or tall display and mark its closing command. */
-void initialize_storage_rectangle(PanelRectangleCommands *packet, s32 height_index)
-{
+void init_storage_rectangle(PanelRectangleCommands *packet, s32 height_index) {
     build_panel_rectangle_packets(packet->slots, &cached_storage_panel_rectangles[height_index]);
     packet->slots[PANEL_RECT_END_MODE_SLOT].mode.flags |= DISPLAY_LAST;
 }
 
-void cancel_storage_selection(CachedStoragePanel *panel)
-{
+void cancel_storage_selection(CachedStoragePanel *panel) {
     CachedItemList *list = panel->list;
 
     if (list->selecting_second_item == 0) {
@@ -262,27 +247,25 @@ void cancel_storage_selection(CachedStoragePanel *panel)
     } else {
         list->selecting_second_item = 0;
         selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
-        selected_item_record_alias.subject.item = 0;
+        selected_item_record_alias.subject.item = NULL;
         selected_item_record_alias.request = MENU_REQUEST_NONE;
         refresh_storage_panel(panel);
     }
 }
 
-void refresh_storage_cursor(CachedStoragePanel *panel)
-{
+void refresh_storage_cursor(CachedStoragePanel *panel) {
     if (panel->extra_entry_count != 0) {
         if (panel->list->selecting_second_item == 0) {
-            initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
+            init_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
                                                    &panel->parts[STORAGE_PANEL_CURSOR]->handler);
         } else {
-            panel->cursor.output = 0;
+            panel->cursor.output = NULL;
             panel->parts[STORAGE_PANEL_CURSOR]->handler = cached_fixed_cursor;
         }
     }
 }
 
-void populate_storage_panel_rows(CachedStoragePanel *panel)
-{
+void populate_storage_panel_rows(CachedStoragePanel *panel) {
     s32 index = 0;
 
     if (panel->extra_entry_count > 0) {
@@ -304,25 +287,24 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
     }
 }
 
-/* The height_index argument of initialize_storage_rectangle selects a cached_storage_panel_rectangles entry. */
+/* The height_index argument of init_storage_rectangle selects a cached_storage_panel_rectangles entry. */
 enum StorageRectangle {
     STORAGE_RECT_ONE_ROW = 0, /* Draw the short background for one extra item */
     STORAGE_RECT_TWO_ROWS = 1, /* Draw the tall background for two extra items */
 };
 
 /* Lay out the storage frame and its extra item rows. */
-void initialize_storage_parts(CachedStoragePanel *panel)
-{
+void init_storage_parts(CachedStoragePanel *panel) {
     s32 index;
 
     if (panel->extra_entry_count == 1) {
         panel->parts[STORAGE_PANEL_FRAME]->handler = cached_storage_one_row_frame;
-        initialize_storage_rectangle(&panel->packet, STORAGE_RECT_ONE_ROW);
+        init_storage_rectangle(&panel->packet, STORAGE_RECT_ONE_ROW);
         panel->parts[STORAGE_PANEL_PREVIOUS_PAGE]->position->y = 16;
         panel->parts[STORAGE_PANEL_RECTANGLE]->position->y = 15;
     } else {
         panel->parts[STORAGE_PANEL_FRAME]->handler = cached_storage_two_row_frame;
-        initialize_storage_rectangle(&panel->packet, STORAGE_RECT_TWO_ROWS);
+        init_storage_rectangle(&panel->packet, STORAGE_RECT_TWO_ROWS);
         panel->parts[STORAGE_PANEL_PREVIOUS_PAGE]->position->y = 24;
         panel->parts[STORAGE_PANEL_RECTANGLE]->position->y = 27;
     }
@@ -341,7 +323,7 @@ void initialize_storage_parts(CachedStoragePanel *panel)
             s32 glyph_style;
             const char *text;
 
-            panel->parts[index + STORAGE_PANEL_ICON_BASE]->handler = lookup_item_category_mapped_value(
+            panel->parts[index + STORAGE_PANEL_ICON_BASE]->handler = get_item_icon(
                 panel->extra_entries[index]->kind, panel->extra_entries[index]->subtype);
             text = get_item_label_and_text_style(panel->extra_entries[index], &glyph_style);
             panel->parts[index + STORAGE_PANEL_NAME_BASE]->handler = create_label_glyph_entries(text, glyph_style);
@@ -364,11 +346,10 @@ void initialize_storage_parts(CachedStoragePanel *panel)
     panel->parts[STORAGE_PANEL_PREVIOUS_PAGE]->position->x = -64;
 }
 
-ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner)
-{
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner) {
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedStoragePanel *panel = NODE_BODY(node);
 
         if (prepare_storage_parts(panel, STORAGE_PANEL_PART_COUNT) != 0) {
@@ -380,14 +361,13 @@ ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner)
         }
         release_null_terminated_entries(panel->resources);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
-CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel)
-{
+CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel) {
     CachedItemList *list = panel->list;
 
     panel->enabled = 0;
@@ -396,15 +376,14 @@ CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel)
             panel->selected_extra_index == 0 && panel->list->extra_entries[1] ? PAGED_SOURCE_HELD : PAGED_SOURCE_FLOOR);
 }
 
-void confirm_storage_selection(CachedStoragePanel *panel)
-{
+void confirm_storage_selection(CachedStoragePanel *panel) {
     if (panel->list->selecting_second_item == 0) {
-        if (open_storage_selection_action(panel) == 0) {
+        if (open_storage_selection_action(panel) == NULL) {
             void (*previous_update)();
 
             panel->resume = open_storage_selection_action;
             previous_update = NODE_HEADER(panel)->update_callback;
-            NODE_HEADER(panel)->update_callback = advance_storage_panel_resume;
+            NODE_HEADER(panel)->update_callback = update_storage_panel_resume;
             panel->saved_update = previous_update;
         }
     } else {
@@ -417,9 +396,8 @@ void confirm_storage_selection(CachedStoragePanel *panel)
     }
 }
 
-void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner)
-{
-    initialize_storage_item_selection(panel, owner);
+void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner) {
+    init_storage_item_selection(panel, owner);
     configure_storage_display_blocks(&panel->links, &panel->display, &panel->position);
-    initialize_storage_parts(panel);
+    init_storage_parts(panel);
 }

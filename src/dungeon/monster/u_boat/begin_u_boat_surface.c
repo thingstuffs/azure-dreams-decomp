@@ -6,14 +6,9 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
-
 /* Starts to bring a submerged U-Boat up, or selects ACTOR_STATE_NO_OP while another action holds the dungeon.
  * requested_mode: 0 the surfacing is the whole action, 1 the ordered action follows, 2 a combined action follows. */
-void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
-{
+void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode) {
     s32 mode;
     s32 dungeon_flags;
     ActorRecord *saved_entity = entity;
@@ -34,7 +29,7 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
             return;
         }
         if (dungeon_status->active_actor != entity) {
-            if (dungeon_status->active_actor != 0 || dungeon_status->pending_display_owner != 0 || (dungeon_flags & TURN_PLAYER_STEP)) {
+            if (dungeon_status->active_actor != NULL || dungeon_status->pending_display_owner != NULL || (dungeon_flags & TURN_PLAYER_STEP)) {
                 entity->action_id = ACTOR_STATE_NO_OP;
                 return;
             }
@@ -56,7 +51,7 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
         DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
         dungeon_status->activity_counts.parts.pending_action_count++;
     }
-    entity->action_callback.handler = 0;
+    entity->action_callback.handler = NULL;
     entity->action_id = U_BOAT_STATE_SURFACE;
     entity->action_phase = 0;
     entity->action_timer = 0;

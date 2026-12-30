@@ -10,10 +10,10 @@
 #include "town/player/input.h"
 
 /* Start walking: store the input angle, speed up toward it, select walk frames and set dispatch_actor_input_actions. */
-void initialize_motion_action(TownPlayerRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite) {
+void init_motion_action(TownPlayerRecord *entity, struct ObjectPosition *position, SpriteFrameState *sprite) {
     entity->step_sound_timer = 6;
     store_input_angle(entity);
-    accelerate_toward_input_with_speed_cap(motion);
+    accelerate_toward_input_with_speed_cap(position);
     dispatch_selected_entry_if_nonzero(walk_direction_frames, entity, sprite);
     entity->action_callback = dispatch_actor_input_actions;
 }

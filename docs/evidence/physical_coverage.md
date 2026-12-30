@@ -1340,7 +1340,7 @@ applies. Actual use of these selections and the layout of the remaining
 bank contents need separate evidence.
 
 **Dungeon floor spawn tables.** The census checks the hashes of
-`setup_dungeon_floor_encounters` and `load_floor_spawn_tables` in both
+`choose_floor_layout_and_load_encounters` and `load_floor_spawn_tables` in both
 modules selected by the disc reload descriptors. It also checks the resident
 `pack_tagged_resource_descriptor` used by the loader. The reproduced rule
 selects one sector per ordinary floor from 1 through 39. The check compares

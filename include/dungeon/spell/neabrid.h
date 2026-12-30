@@ -16,6 +16,6 @@
 struct SpriteFrameState;
 #include "engine/scene.h"
 void update_neabrid_spell(TimedSpellBody *, ObjectPosition *);
-void advance_delayed_fading_sprite(DelayParticle *, ObjectPosition *, SpriteFrameState *);
+void update_delayed_fading_sprite(DelayParticle *, ObjectPosition *, SpriteFrameState *);
 void brighten_accelerate_and_fade_effect(DelayParticle *, ObjectPosition *, SpriteFrameState *);
 #endif

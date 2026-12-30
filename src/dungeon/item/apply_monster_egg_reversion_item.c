@@ -18,8 +18,6 @@
 #include "dungeon/player/state.h"
 #include "engine/entity.h"
 
-
-
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"
 
@@ -36,8 +34,7 @@
 
 /* Defer player use. Turn monsters from Dragon through Maximum into eggs and remove them. For other species try to
  * drop the original item at or near the actor. */
-s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
-{
+s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     DungeonItemEntry spawn_data;
     void *text_buffer;
     void *text_end;
@@ -105,7 +102,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
         }
 
         familiar_item = detach_record_and_update_slot_state(entity);
-        if (familiar_item != 0) {
+        if (familiar_item != NULL) {
             entity_index = release_familiar_and_clear_item(familiar_item, 0);
             if (entity_index < TOWN_MONSTER_COUNT) {
                 town_monster_entries = (s32 *)GAME_STATE->town_monster_entries;

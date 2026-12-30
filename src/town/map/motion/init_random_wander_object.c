@@ -10,15 +10,14 @@
 #include "town/map.h"
 #include "town/map/paired_actor_motion_g00645.h"
 
-
 /* Set up a randomly wandering object: its update and draw callbacks, direction 2, collider, sprite and interaction
  * script. */
-void init_random_wander_object(TownObjectRecord *body, ObjectPosition *motion, struct SpriteFrameState *anim) {
+void init_random_wander_object(TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite) {
     NODE_HEADER(body)->update_callback = update_random_idle_wander;
-    body->state_callback = 0;
+    body->state_callback = NULL;
     register_node(NODE_HEADER(body), project_sprite_chain);
     body->tail.wander.direction = 2;
-    init_scene_node_mode_1(&body->collider.head, motion, town_map_actor_bounds);
-    select_record_entry_and_value(anim, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
+    init_scene_node_mode_1(&body->collider.head, position, town_map_actor_bounds);
+    select_record_entry_and_value(sprite, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
     body->creation_argument.script = random_wander_interaction_script_pointer;
 }

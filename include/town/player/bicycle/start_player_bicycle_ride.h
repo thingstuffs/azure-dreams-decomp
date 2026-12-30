@@ -11,7 +11,6 @@ struct SpriteFrameState;
 #include "shared/town_handler.h"
 #include "shared/entity.h"
 
-
 #include "engine/node.h"
 
 extern u8 bicycle_ride_direction_frames[];

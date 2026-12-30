@@ -19,7 +19,7 @@ void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, Objec
     SignedPair16 *direction_table;
 
     if (motion->phase == GHOSH_ITEM_WAIT) {
-        if (motion->phase_timer++ >= 0x38) {
+        if (motion->phase_timer++ >= 56) {
             motion->phase = GHOSH_ITEM_FLY;
             sprite->flags &= ~SPRITE_HIDDEN;
             motion->phase_timer = 0;
@@ -40,14 +40,14 @@ repeat_settling:
             motion->phase_timer = 8;
             break;
         case 2:
-            motion->phase_timer = 0xC;
+            motion->phase_timer = 12;
             break;
         case 3:
-            motion->phase_timer = 0xE;
+            motion->phase_timer = 14;
             break;
         case 4:
         default:
-            motion->phase_timer = 0x10;
+            motion->phase_timer = 16;
             break;
         }
     }
@@ -85,7 +85,7 @@ check_falling:
         }
         position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
             position->z.w.i
-            - 0x20);
+            - 32);
         position->z.w.frac = 0;
 mark_removed:
         NODE_MARK_REMOVE(motion);
@@ -122,7 +122,7 @@ mark_removed:
         motion->velocity_z += motion->acceleration_z;
         move_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_center(motion->tile_x), tile_center(motion->tile_y),
-            move_height) - 0x10) < move_height) {
+            move_height) - 16) < move_height) {
             position->z.w.i = sample_terrain_surface_height(tile_center(motion->tile_x),
                 tile_center(motion->tile_y),
                 position->z.w.i);

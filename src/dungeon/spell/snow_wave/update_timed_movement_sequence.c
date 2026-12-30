@@ -14,11 +14,8 @@ enum {
     LINE_REMOVE = 4
 };
 
-
-
 /* Runs a spell line: turns the player for 8 updates, moves the line's origin for 12, then removes it shortly after. */
-void update_timed_movement_sequence(InterpolatedLineBody *line)
-{
+void update_timed_movement_sequence(InterpolatedLineBody *line) {
     s32 state;
 
     line->spell->child_updates++;

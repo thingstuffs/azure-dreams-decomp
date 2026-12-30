@@ -16,7 +16,7 @@ void spawn_randomized_motion_burst(ObjectPosition *origin) {
     adjustedInput.z.v = origin->z.v - 0x240000;
 
     for (variant = 0; variant < 12; variant++) {
-        if (create_scattered_motion_object(&adjustedInput, variant) == 0) {
+        if (create_scattered_motion_object(&adjustedInput, variant) == NULL) {
             break;
         }
     }
@@ -24,15 +24,14 @@ void spawn_randomized_motion_burst(ObjectPosition *origin) {
 
 /* Creates an object at the origin that will set up scattered motion for the given variant; returns it, or 0 if none
  * could be allocated. */
-void *create_scattered_motion_object(ObjectPosition *origin, s32 variant)
-{
+void *create_scattered_motion_object(ObjectPosition *origin, s32 variant) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     RandomizedEffectMotionBody *body;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
-        return 0;
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
+        return NULL;
     }
     position = object->position;
     position->x.v = origin->x.v;
@@ -40,7 +39,7 @@ void *create_scattered_motion_object(ObjectPosition *origin, s32 variant)
     position->z.v = origin->z.v;
     object->update_callback = invoke_motion_burst_callback;
     body = NODE_BODY(object);
-    body->callback = initialize_scattered_effect_sprite;
+    body->callback = init_scattered_effect_sprite;
     body->variant = variant;
     return object;
 }

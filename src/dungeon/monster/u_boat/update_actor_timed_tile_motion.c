@@ -14,7 +14,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 
-
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/item.h"
 #include "shared/actor_action_flags.h"
@@ -25,8 +24,7 @@
 
 /* Hop U-Boat to the tile centre along a sine arc. When the action timer expires, charge a base 1/16 MP, advance
  * statuses and check for a floor trap. */
-void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
     u16 facing_flags;
     u8 *anim_table_2;
@@ -59,16 +57,16 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             s32 axis_pos;
 
             tile_delta = sprite->tile_x << TILE_SHIFT;
-            axis_pos = motion->x.w.i;
+            axis_pos = position->x.w.i;
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
-            motion->velocity_x.v = (tile_delta << 16) / move_ticks;
+            position->velocity_x.v = (tile_delta << 16) / move_ticks;
 
-            axis_pos = motion->y.w.i;
+            axis_pos = position->y.w.i;
             tile_delta = tile_origin(sprite->tile_y);
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 (tile_delta << 16) / body->tail.scratch.u_boat.ticks;
             body->action_data.height =
                 -rsin(body->tail.scratch.u_boat.ticks * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
@@ -77,7 +75,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         body->height_offset.value += body->action_data.height;
         body->tail.scratch.u_boat.ticks--;
         if (body->tail.scratch.u_boat.ticks < 0) {
-            body->height_offset.parts.high = -0x10;
+            body->height_offset.parts.high = -16;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -89,8 +87,8 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             u8 *anim_table;
 
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             anim_table = uboat_timed_motion_frames_alt;
 
             SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
@@ -104,7 +102,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         if (sprite->frameTable != anim_table) {
             SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             if (body->tail.scratch.u_boat.state == 0) {
-                create_owner_linked_directional_object(body, motion, sprite);
+                create_owner_linked_directional_object(body, position, sprite);
             }
         }
     }
@@ -116,8 +114,8 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 0x10);
     advance_status_timers(actor);
 
@@ -141,6 +139,6 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
     if (check_actor_floor_trap(sprite, actor) <= 0) {
         return;
     }
-    body->action_callback.handler = update_actor_turn_and_action;
+    body->action_callback.handler = update_u_boat_turn;
     on_actor_status_updated(actor);
 }

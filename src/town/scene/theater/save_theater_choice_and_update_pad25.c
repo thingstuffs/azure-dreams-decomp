@@ -4,7 +4,6 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 
-
 #include "town/data.h"
 
 /* Save the theater choice, then clear F_sbs11_pad25 if the set's flag and the theater action flag are both set, else

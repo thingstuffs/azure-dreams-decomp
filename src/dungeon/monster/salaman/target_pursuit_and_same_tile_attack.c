@@ -155,8 +155,7 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
 
 /* Try a same-tile attack. Return -1 to defer, 0 if out of height range, or consume a pending turn update and return
  * 1 when the attack starts. */
-s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr)
-{
+s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr) {
     s32 attack_distance;
     ActorRecord *target_actor;
     ActorRecord *object;
@@ -200,14 +199,14 @@ check_flag_8:
     }
 
     object->action_phase = ACTOR_ATTACK_STEP_ON;
-    object->action_callback.handler = 0;
+    object->action_callback.handler = NULL;
     object->action_id = ACTOR_STATE_ATTACK;
     actor->creature.accuracy = ACCURACY_FULL;
     attack_distance = ATTACK_OWN_TILE;
     actor->creature.attack_bonus = 0;
     actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-    prepare_directional_attack(actor, actor_sprite, actor->creature.facing, attack_distance, 0);
+    prepare_directional_attack(actor, actor_sprite, actor->creature.facing, attack_distance, NULL);
     actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
     actor->creature.pending_turn_updates--;
@@ -230,7 +229,7 @@ s32 choose_target_and_attack_or_step(ActorRecord *actor_arg, ObjectPosition *pos
     actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
     target_entry = actor->creature.target;
     actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
-    if (target_entry != 0) {
+    if (target_entry != NULL) {
         target = NODE_HEADER(target_entry)->sprite;
         actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
         actor->creature.state_flags |= ACTOR_PLAYER_SIDE;

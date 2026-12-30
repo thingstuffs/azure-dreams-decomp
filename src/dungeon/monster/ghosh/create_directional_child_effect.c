@@ -26,10 +26,10 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
     s16 setup_mode;
 
     parent_object = NODE_HEADER(parent_data);
-    effect_object = allocate_list_node(NODE_WITH_ANIMATION, &parent_object->next);
+    effect_object = alloc_list_node(NODE_WITH_ANIMATION, &parent_object->next);
     effect_data = NODE_BODY(effect_object);
     if (effect_object != NULL) {
-        effect_data->action_timer = 0x78;
+        effect_data->action_timer = 120;
         effect_object->update_callback = &sync_u_boat_child_sprite_with_parent;
         effect_data->tail.scratch.ghosh_child.parent = parent_object;
         effect_data->sprite_direction = parent_data->creature.facing;

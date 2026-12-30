@@ -7,8 +7,8 @@
 int sound_get_cd_sector_position(void) {
     unsigned char cd_position[8];
 
-    if (CdSync(CD_SYNC_POLL, 0) == CdlComplete) {
-        CdControl(CdlGetlocL, 0, cd_position);
+    if (CdSync(CD_SYNC_POLL, NULL) == CdlComplete) {
+        CdControl(CdlGetlocL, NULL, cd_position);
     }
     return CdPosToInt(cd_position);
 }

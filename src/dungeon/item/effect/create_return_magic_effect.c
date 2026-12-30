@@ -9,8 +9,8 @@ void *create_return_magic_effect(ActorRecord *actor) {
     ObjectNodeHeader *object;
     ReturnMagicEffectBody *body;
 
-    object = allocate_flagged_object_node(NODE_SPRITE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_SPRITE);
+    if (object != NULL) {
         object->update_callback = update_return_magic_sacrifice;
         body = NODE_BODY(object);
         body->actor = actor;

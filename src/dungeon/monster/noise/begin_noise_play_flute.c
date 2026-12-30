@@ -18,8 +18,8 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = NOISE_STATE_PLAY_FLUTE;
-            body->action_timer = 0xF;
-            body->action_callback.handler = 0;
+            body->action_timer = 15;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, noise_play_flute_direction_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -84,16 +84,16 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         }
         spawn_attempts = 0;
         do {
-            effect_node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            effect_node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             effect_body = NODE_BODY(effect_node);
-            if (effect_node == 0) {
+            if (effect_node == NULL) {
                 continue;
             }
-            effect_body->ticks_remaining = 0x2D;
-            effect_body->secondary_ticks = 0x2D;
+            effect_body->ticks_remaining = 45;
+            effect_body->secondary_ticks = 45;
             effect_node->update_callback = update_effect_visuals_and_lifetime;
             linked_body = actor->creature.target;
-            if (linked_body == 0) {
+            if (linked_body == NULL) {
                 effect_body->reference_position = position;
                 effect_body->use_linked_position = NOISE_ANCHOR_CASTER;
             } else {
@@ -121,10 +121,10 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             spawn_position->y.w.i = anchor_pos->y.w.i;
             anchor_z = anchor_pos->z.w.i;
             spawn_position->z.w.i = anchor_z;
-            if (actor->creature.target == 0) {
+            if (actor->creature.target == NULL) {
                 owner_sprite = owner->sprite;
                 if (get_sprite_attachment_offset(owner_sprite->source,
-                                                           owner_sprite, &delta, 0) != 0) {
+                                                           owner_sprite, &delta, 0) != NULL) {
                     spawn_position->x.w.i += delta.vx;
                     spawn_position->y.w.i += delta.vy;
                     spawn_position->z.w.i += delta.vz;
@@ -146,11 +146,11 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_sprite->depth_bias = effect_depth - anchor_depth - (direction_bias << 1);
                 continue;
             }
-            spawn_position->z.w.i = anchor_z - 0x1E;
+            spawn_position->z.w.i = anchor_z - 30;
             effect_sprite->depth_bias = 4;
 
         } while (++spawn_attempts < 1);
-        body->action_timer = 0x2D;
+        body->action_timer = 45;
         body->action_phase++;
         return;
     case NOISE_FLUTE_HOLD:
@@ -185,12 +185,12 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
     case NOISE_FLUTE_FINISH:
     {
         ActorRecord *target = actor->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             try_apply_magic_bind_scaled(actor, target);
         }
         spend_actor_mp(actor, MP_POINTS(4));
-        body->action_callback.handler = update_noise_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_noise_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;

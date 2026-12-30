@@ -17,15 +17,9 @@
 #include "shared/actor_status_ids.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
-
-
 /* Creates Golem with default frames at golem_direction_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
-    ActorRecord *spawned_actor = 0;
+ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+    ActorRecord *spawned_actor = NULL;
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -36,8 +30,8 @@ ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         spawned_actor = NODE_BODY(object);
         object->update_callback = update_golem_motion_and_facing;
         spawned_actor->creature.species = MONSTER_GOLEM;
@@ -66,10 +60,10 @@ ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             }
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_golem_actor_behavior;
+        actor->action_callback.handler = update_golem_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;

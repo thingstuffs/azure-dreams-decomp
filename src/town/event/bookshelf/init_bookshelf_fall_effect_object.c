@@ -7,7 +7,6 @@
 #include "town/player/object.h"
 #include "town/scene.h"
 
-
 /* Sets up an object at unit scale that runs start_effect_when_bookshelf_fell, with bookshelf_effect_object_bounds as
  * its collider. */
 void init_bookshelf_fall_effect_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -15,7 +14,7 @@ void init_bookshelf_fall_effect_object(TownObjectRecord *object, ObjectPosition 
 
     NODE_HEADER(object)->update_callback = retire_object_on_check_or_callback;
     object->state_callback = &start_effect_when_bookshelf_fell;
-    initialize_and_register_lit_mesh(object, mesh, 0xA);
+    init_and_register_lit_mesh(object, mesh, 0xA);
     init_scene_node_mode_3(&object->collider.head, position, &bookshelf_effect_object_bounds);
     mesh->scale[2] = 0x1000;
     mesh->scale[1] = ONE;

@@ -164,11 +164,11 @@ class Classify(unittest.TestCase):
         uid = 'src/dungeon/a.c:S_80001005_0'
         view = lay([[0, 4, 's', 1, 'unk_00']], 4, 'S_80001004_0', file='src/dungeon/a.c')
         uv = lay([[0, 4, 's', 1, 'unk_00']], 4, 'S_80001005_0', file='src/dungeon/a.c')
-        funcs = [fn('create', casts=[cast(vid, 'c:1:allocate_list_node', 0x20)]),
+        funcs = [fn('create', casts=[cast(vid, 'c:1:alloc_list_node', 0x20)]),
                  fn('g', casts=[cast(uid, 'v:x:1')]),
                  fn('upd')]
         kinds = [{'kind': 'k2', 'callbacks': [{'func': 'upd', 'file': 'src/dungeon/a.c'}]}]
-        installs = [{'func': 'create', 'file': 'src/dungeon/a.c', 'line': 4, 'node': ['c:1:allocate_list_node', 0],
+        installs = [{'func': 'create', 'file': 'src/dungeon/a.c', 'line': 4, 'node': ['c:1:alloc_list_node', 0],
                      'role': 'update', 'cb': 'upd', 'via': 'store'}]
         rows = {r['view']: r for r in self.build(funcs, {vid: view, uid: uv}, kinds, installs).run()}
         self.assertEqual((rows['S_80001004_0']['object'], rows['S_80001004_0']['blocker']), ('kind:k2', 'no_record'))
@@ -252,8 +252,8 @@ class Roots(unittest.TestCase):
                   'creators': [{'func': 'make_a', 'lines': [10]}]},
                  {'kind': 'kb', 'callbacks': [{'func': 'upd_b', 'file': 'src/dungeon/a.c'}],
                   'creators': [{'func': 'make_b', 'lines': [20]}]}]
-        db = runtime_db([('rk1', 'pool', 'allocate_list_node', 'src/dungeon/a.c', 'make_a', 11, '0x2', 292),
-                         ('rk2', 'pool', 'allocate_list_node', 'src/dungeon/a.c', 'make_b', 20, '0x2', 292)],
+        db = runtime_db([('rk1', 'pool', 'alloc_list_node', 'src/dungeon/a.c', 'make_a', 11, '0x2', 292),
+                         ('rk2', 'pool', 'alloc_list_node', 'src/dungeon/a.c', 'make_b', 20, '0x2', 292)],
                         [('src/dungeon/a.c', 'helper', 0, 'rk1+0x20=5'),
                          ('src/dungeon/a.c', 'shared', 0, 'rk1+0x20=5, rk2+0x20=2')])
         c = self.build(funcs, {vid: view, wid: wview, 'include/dungeon/a.h:Body': BODY,

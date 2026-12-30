@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "slus/blinking_cursor_data.h"
 
-
 /* Adjust three cursor textures for the window and select the cursor sprite. Keep it bright until confirmed, then
  * alternate bright and black. */
 void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {

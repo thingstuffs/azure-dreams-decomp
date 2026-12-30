@@ -7,9 +7,9 @@
 
 #include "town/scene/object/active_sets.h"
 
-/* Pass the current object set's flag to the module's flag writer. */
-void set_current_entry_script_flag(void)
-{
+/* Set the script flag of the current object set. 46 of the further places of this source clear the flag
+ * instead. */
+void set_current_entry_script_flag(void) {
     SceneObjectSet *set = &active_object_sets[town_scene_root->object_set_index];
 
     set_script_flag_bit(set->entry_flag);

@@ -24,7 +24,7 @@ s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y) {
 
 /* Read the map entry value at world coordinates converted to tiles. */
 u16 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
-    return read_map_cell_at_tile(world_x / 0x40, world_y / 0x40) & 0xFFFF;
+    return read_map_cell_at_tile(world_x / 64, world_y / 64) & 0xFFFF;
 }
 
 /* Two map pixels stand in one byte, the even one in the low half. */
@@ -41,8 +41,7 @@ enum MapPixelBits {
 
 /* Store the low four bits of nibble at position index modulo nibble_count, two to a byte, even positions in the low
  * half. */
-void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *packed_data)
-{
+void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *packed_data) {
     s32 wrapped_index;
     s32 packed_byte;
 
@@ -73,23 +72,22 @@ void pack_map_row_into_table(s32 entry_index) {
     pack_map_row_nibbles(entry_index, (entry_index << MAP_PACKED_ROW_SHIFT) + town_map_packed_pixels);
 }
 
-/* Uploads town_map_packed_pixels to VRAM (0x360, 0x100), 32 words by 128 lines, only for SCENE_PLACE, map 19.
+/* Uploads town_map_packed_pixels to VRAM (864, 256), 32 words by 128 lines, only for SCENE_PLACE, map 19.
  */
 void upload_packed_town_map(void) {
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 19) {
-        upload_pixel_rectangle(0x360, 0x100, MAP_PACKED_ROW_WORDS, MAP_PACKED_ROWS, town_map_packed_pixels);
+        upload_pixel_rectangle(864, 256, MAP_PACKED_ROW_WORDS, MAP_PACKED_ROWS, town_map_packed_pixels);
     }
 }
 
 /* Packs one row of 128 town map cells (pack_map_row_into_table); after the last row clears town_map_processor and
  * removes the task. */
-void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor)
-{
+void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor) {
     pack_map_row_into_table(processor->row_index);
     processor->row_index++;
     if (processor->row_index >= MAP_PACKED_ROWS) {
         NODE_HEADER(processor)->flags |= NODE_REMOVE;
-        town_map_processor = 0;
+        town_map_processor = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -97,7 +95,7 @@ void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor
 /* Starts the task that packs the town map, one row per update, from row 0.
  */
 void create_map_row_packing_task(void) {
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
     if (node != NULL) {
         TownMapEntryProcessorBody *processor = NODE_BODY(node);
 

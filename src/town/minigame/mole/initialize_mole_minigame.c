@@ -16,11 +16,8 @@
 #include "script_symbols.h"
 #include "engine/text.h"
 
-
-
 /* Initializes shared state and three columns of linked display objects. */
-s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
-{
+s32 create_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3) {
     MoleColumnTexts label_texts;
     MoleColumnTexts value_texts;
     MoleGameController *parent_state;
@@ -43,7 +40,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     load_default_object_palette(7);
     set_packed_2bit_flag(CATALOG_FLAG_MOLE, CATALOG_MARK_AVAILABLE);
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = &update_mole_game_controller;
@@ -56,15 +53,15 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     column = MOLE_COLUMN_REMAINING;
     update_callback = &retire_scene_label_after_completion_flag;
     while (column >= MOLE_COLUMN_HITS) {
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         label = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_callback;
             register_node(object, build_text_glyph_sprites);
-            label->y = 0xB4;
+            label->y = 180;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            label->x = 0x20 + column * 0x58;
+            label->x = 32 + column * 88;
             label->color = COLOR_NEUTRAL;
             label->text = label_texts.texts[column];
             label->owner = parent_state;
@@ -75,15 +72,15 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     column = MOLE_COLUMN_REMAINING;
     update_callback = &refresh_mogura_counter_text;
     while (column >= MOLE_COLUMN_HITS) {
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         label = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_callback;
             register_node(object, build_text_glyph_sprites);
-            label->y = 0xC4;
+            label->y = 196;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            label->x = 0x28 + column * 0x58;
+            label->x = 40 + column * 88;
             label->color = COLOR_NEUTRAL;
             label->text = value_texts.texts[column];
             switch (column) {
@@ -105,7 +102,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     column = MOLE_COLUMN_REMAINING;
     update_callback = &fade_scene_tile_after_completion_flag;
     while (column >= MOLE_COLUMN_HITS) {
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != NULL) {
             MenuLineBody *panel;
             draw_callback = build_menu_line_tile_packets;
@@ -113,10 +110,10 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             object->update_callback = update_callback;
             register_node(object, draw_callback);
             element_flags = panel->panel.flags;
-            panel->panel.y = 0xB0;
-            panel->panel.width = 0x50;
-            panel->panel.height = 0x20;
-            panel->panel.x = 0x1C + column * 0x58;
+            panel->panel.y = 176;
+            panel->panel.width = 80;
+            panel->panel.height = 32;
+            panel->panel.x = 28 + column * 88;
             panel->panel.blend_mode = BLEND_RATE_SUBTRACT;
             panel->panel.color = MINIGAME_PANEL_GRAY;
             panel->owner = parent_state;

@@ -18,7 +18,7 @@ s32 feed_egg_to_monster(ActorRecord *target, DungeonItemEntry *item) {
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         selector_bits = species_feed_gains[target->creature.species];
-        if (feed_actor_restore_mp(target, (selector_bits >> FEED_EGG_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(target, (selector_bits >> FEED_EGG_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

@@ -4,7 +4,7 @@
 #include "town/map/variant_data.h"
 #include "shared/game_state.h"
 
-enum { BUILDING_PAIR_COUNT = 5 };
+#define BUILDING_PAIR_COUNT 5
 
 /* Stores a normalized code in its designated slot, avoiding duplicate code 9 entries. */
 void store_normalized_building_code(s32 code) {

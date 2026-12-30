@@ -21,7 +21,7 @@ typedef struct EncounterScriptStep {
 /* The running encounter script: the script starters set it and the interpreter advances it. */
 extern EncounterScriptStep *encounter_script_cursor;
 
-/* create_multi_form_actor and create_scripted_kewne_actor publish the
+/* spawn_beldo_large and create_scripted_kewne_actor publish the
  * two allocated node headers separately. Their script controls live in the bodies. */
 extern ObjectNodeHeader *beldo_actor_node;
 extern ObjectNodeHeader *beldo_script_node;

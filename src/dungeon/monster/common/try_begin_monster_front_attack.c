@@ -11,7 +11,6 @@
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 
-
 typedef struct Ent Ent;
 #include "dungeon/data.h"
 #include "dungeon/effect/screen.h"
@@ -20,7 +19,7 @@ typedef struct Ent Ent;
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-/* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
+/* Starts the monster's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
 s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
@@ -58,13 +57,13 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = ACTOR_QUICK_ATTACK_WIND_UP;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         direction_table = nyuel_attack_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         return MONSTER_ATTACK_STARTED;
     }
     return MONSTER_ATTACK_DEFERRED;

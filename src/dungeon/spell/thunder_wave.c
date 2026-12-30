@@ -47,25 +47,17 @@ enum {
     THUNDER_SPARK_RESHUFFLE = 1,
     THUNDER_SPARK_REMOVE = 2
 };
-enum { TRAIL_COLUMN_MASK = 3 };
-enum { TRAIL_PROJECTION_SLOTS = 6 };
-enum { THUNDER_SEGMENTS = 4 };
-enum { THUNDER_PALETTE_MASK = 0xF };
+#define TRAIL_COLUMN_MASK 3
+#define TRAIL_PROJECTION_SLOTS 6
+#define THUNDER_SEGMENTS 4
+#define THUNDER_PALETTE_MASK 0xF
 
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
-
-
-
-
-
-
-
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_19c6800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = update_thunder_wave_spell;
-
+void (*const thunder_wave_entry)(FadingProjectileSpellBody *, ObjectPosition *) = update_thunder_wave_spell;
 
 /* spell.phase of the spell. */
 enum JitteredPointsPhase {
@@ -79,8 +71,7 @@ enum JitteredPointsPhase {
 
 /* Scan up to seven tiles ahead of the player. Start the emitter on release, then time the bolt and wind attack. The
  * hit can be skipped if the player is off screen. */
-void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPosition *out_position)
-{
+void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPosition *out_position) {
     ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
     ObjectNodeHeader *node;
@@ -103,7 +94,7 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
     switch (state) {
     case JITTERED_POINTS_BEGIN:
         ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
-        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = NULL;
 
         out_position->x.v = owner_object->position->x.v;
         out_position->y.v = owner_object->position->y.v;
@@ -115,7 +106,7 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
                                    primary_actor_record->creature.facing,
                                    7);
         owner->creature.target = target_body;
-        if (target_body == 0) {
+        if (target_body == NULL) {
             owner->creature.target_tile_x = owner_sprite->tile_x;
             owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
@@ -135,13 +126,13 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
         sequence->wait_ticks = 10;
         player->action_data.halves.high--;
         player->tail.player.attack_spell_id = sequence->spell.spell_id;
-        node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (node != 0) {
+        node = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (node != NULL) {
             if (get_sprite_attachment_offset(owner_object->sprite->source,
-                              owner_object->sprite, &position_offset, 0) == 0) {
+                              owner_object->sprite, &position_offset, 0) == NULL) {
                 position_offset.vx = position_offset.vy = position_offset.vz = 0;
             }
-            node->update_callback = advance_player_attachment_emitter;
+            node->update_callback = update_player_attachment_emitter;
             register_node(node, project_sprite_chain);
             sprite = node->sprite;
 
@@ -189,9 +180,9 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
     case JITTERED_POINTS_HIT:
         timer_left = sequence->wait_ticks;
         if (timer_left == 7) {
-            if (owner->creature.target != 0) {
-                node = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                if (node != 0) {
+            if (owner->creature.target != NULL) {
+                node = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                if (node != NULL) {
                     SpriteTrailBody *trail = NODE_BODY(node);
                     ActorRecord *target_object;
                     node->update_callback = update_jittered_effect_points;
@@ -202,7 +193,7 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
                     trail->tex_width = trail->tex_height = EFFECT_STRIP_CELL_SPAN;
                     trail->target = target_object;
                     trail->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
-                    trail->clut = GetClut(0x60, EFFECT_PALETTE_ROW_Y);
+                    trail->clut = GetClut(96, EFFECT_PALETTE_ROW_Y);
                     trail->color = 0x00404040;
                     trail->owner = sequence;
                 }
@@ -239,7 +230,7 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
             sequence->flags = child_activity & ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_HEADER(sequence)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -248,20 +239,9 @@ void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPositi
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
 /* Flies an emitter to the player, trailing streaks on the way, then removes it; keeps the spell marked as having live
  * parts. */
-void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR attachment_offset;
     s16 phase;
     s32 spawn_index;
@@ -275,24 +255,24 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
     phase = body->stage;
     switch (phase) {
     case TRAIL_EMITTER_START:
-        body->stage_ticks = 0xA;
+        body->stage_ticks = 10;
         body->stage++;
                         /* fall through */
     case TRAIL_EMITTER_FOLLOW_AND_EMIT:
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != NULL) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
-                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xE;
+                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 14;
             position->y.v +=
-                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xE;
+                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 14;
             position->z.v +=
-                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xE;
+                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 14;
             spawn_index = 0;
-            position->z.v -= rsin((body->stage_ticks << 0xB) / 10) << 9;
+            position->z.v -= rsin((body->stage_ticks << 11) / 10) << 9;
             do {
-                effect = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                effect = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 trail = NODE_BODY(effect);
-                if (effect != 0) {
+                if (effect != NULL) {
                     SVECTOR *origin;
 
                     effect->update_callback = update_randomized_intermediate_points;
@@ -318,14 +298,14 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
         }
         break;
     case TRAIL_EMITTER_CATCH_UP:
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != NULL) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
-                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xF;
+                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 15;
             position->y.v +=
-                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xF;
+                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 15;
             position->z.v +=
-                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xF;
+                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 15;
         }
         if (body->stage_ticks <= 0) {
             NODE_MARK_REMOVE(body);
@@ -333,9 +313,6 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
         break;
     }
 }
-
-
-
 
 /* Update the effect's jittered points between endpoints and advance its animation. */
 void update_jittered_effect_points(SpriteTrailBody *effect) {
@@ -350,11 +327,11 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     owner->flags |= SPELL_PART_ALIVE;
     effect->points[4].vx = target->position->x.w.i;
     effect->points[4].vy = target->position->y.w.i;
-    effect->points[4].vz = target->position->z.w.i - 0x20;
+    effect->points[4].vz = target->position->z.w.i - 32;
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;
-    if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != 0) {
+    if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != NULL) {
         effect->points[0].vx += coord_delta.vx;
         effect->points[0].vy += coord_delta.vy;
         effect->points[0].vz += coord_delta.vz;
@@ -399,10 +376,8 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     effect->anim_frame++;
 }
 
-
 /* Emit each chain node's four trail quads into the display list, depth-sorted into the OT. */
-s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     SVECTOR probe_or_half_width;
     s32 otz[TRAIL_PROJECTION_SLOTS];
     DVECTOR sxy[TRAIL_PROJECTION_SLOTS] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
@@ -427,7 +402,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
         }
         probe_or_half_width.vx = trail->points[0].vx;
         probe_or_half_width.vy = trail->points[0].vy;
-        probe_or_half_width.vz = trail->points[0].vz + 0x30;
+        probe_or_half_width.vz = trail->points[0].vz + 48;
         RotTransPers(&probe_or_half_width, (s32 *)&sxy[5], &p, &p);
         probe_or_half_width.vx = 0;
         probe_or_half_width.vz = 0;
@@ -476,7 +451,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
         }
 
         next = NODE_HEADER(body)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             break;
         }
         body = NODE_BODY(next);
@@ -485,18 +460,8 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
     return 0;
 }
 
-
-
-
-
-
-
-
-
-
 /* Jitters a trail's inner points, dims it and changes its frame and palette, then removes it on the third update. */
-void update_randomized_intermediate_points(SpriteTrailBody *self)
-{
+void update_randomized_intermediate_points(SpriteTrailBody *self) {
     s16 point_step[3];
     s32 state;
     s32 point_index;

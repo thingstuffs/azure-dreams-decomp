@@ -18,10 +18,8 @@
 
 /* Turn of a creature Manoeva made: it reacts to hits and pushes, and fades out without MP, asleep, at a level-up or
  * beside a foe. */
-void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
-
 
     if (!(dungeon_status->flags & TURN_ACTORS_MOVE)) {
         if (actor->creature.mp == 0) {
@@ -43,13 +41,13 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
                 body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
                 if ((actor->creature.hp_delta != 0) &&
-                    (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
+                    (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0)) {
                     return;
                 }
 
                 if (actor->creature.state_flags & ACTOR_LIFTED) {
                     begin_carried_actor_state(body, position, sprite, actor);
-                    update_actor_transform_from_parent_callback(body, position, sprite, actor);
+                    update_carried_manoeva_item_disguise(body, position, sprite, actor);
                     return;
                 }
 
@@ -68,11 +66,11 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (has_pending_actor_or_turn_action(0) != 0) {
+            if (has_pending_actor_or_turn_action(NULL) != 0) {
                 return;
             }
             if (find_compatible_adjacent_actor(actor, sprite->tile_x,
-                              sprite->tile_y) != 0) {
+                              sprite->tile_y) != NULL) {
                 body->tail.scratch.manoeva.disguised = 0;
                 begin_actor_fade_out(body, position, sprite, actor);
                 return;

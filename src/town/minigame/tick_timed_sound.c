@@ -5,8 +5,7 @@
 #include "town/minigame.h"
 
 /* Sends sound command 0x603, then, when the timer runs out, sends 0x1603 and marks the object for removal. */
-void tick_timed_sound(TimedSoundObject *object)
-{
+void tick_timed_sound(TimedSoundObject *object) {
     s16 state;
 
     state = object->state;

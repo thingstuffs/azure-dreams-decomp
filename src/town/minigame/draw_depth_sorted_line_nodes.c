@@ -7,10 +7,8 @@
 #include "town/minigame.h"
 #include "town/paired_indicators.h"
 
-
 /* Queue enabled nodes as line primitives with draw modes, sorted by average depth. */
-s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     s32 cue_and_flags[2];
     s32 *gte_flags;
     GameWork *town_state;
@@ -42,13 +40,13 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
                 draw_mode_prim = render_state->packetCursor;
                 render_state->packetCursor = draw_mode_prim + 1;
                 SetDrawMode(draw_mode_prim, 0, GPU_DITHER_OFF,
-                    GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
+                    GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, NULL);
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], draw_mode_prim);
             }
         }
 
         next_link = NODE_HEADER(indicators)->chain_next;
-        if (next_link != 0) {
+        if (next_link != NULL) {
             indicators = NODE_BODY(next_link);
             continue;
         }

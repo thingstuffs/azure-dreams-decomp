@@ -12,14 +12,9 @@
 #include "town/data.h"
 #include "engine/node/registration.h"
 
-
-
-
-
 /* Spawn an offset effect with each horizontal velocity component reversed and independently doubled or tripled.
  * Give it zero or half a unit of downward speed. */
-void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
-{
+void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle) {
     s16 *y_step;
     s16 *x_steps;
     u32 direction;
@@ -30,7 +25,7 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
 
     angle >>= 9;
     direction = angle & 7;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;
@@ -41,9 +36,9 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
         y_step = &dir_step_y[direction];
         motion->x.w.i =
             (radial_source->x.w.i -
-                  (x_steps[direction] * 0x10));
+                  (x_steps[direction] * 16));
         motion->y.w.i =
-            (radial_source->y.w.i - (*y_step * 0x10));
+            (radial_source->y.w.i - (*y_step * 16));
         motion->z.w.i = radial_source->z.w.i;
         motion->velocity_x.v =
             0 - (radial_source->velocity_x.v *
@@ -51,7 +46,7 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
         motion->velocity_y.v =
             0 - (radial_source->velocity_y.v *
                  ((rand() & 1) + 2));
-        motion->velocity_z.v = (~rand() & 1) << 0xF;
+        motion->velocity_z.v = (~rand() & 1) << 15;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = ONE;

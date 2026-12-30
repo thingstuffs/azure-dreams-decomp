@@ -15,8 +15,8 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offse
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         ObjectPosition *position;
 
         obj->update_callback = retire_finished_sprite_effect;

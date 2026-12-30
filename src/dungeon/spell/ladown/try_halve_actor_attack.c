@@ -5,10 +5,9 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/item/message/text.h"
 
-
 /* Unless a mirror catches it, tries to halve the target's current attack and shows a message and popup. A higher
  * level and less luck help. */
-void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source) {
+void halve_actor_attack_unless_reflected(ActorRecord *target, s32 level, ActorRecord *source) {
     s32 random;
     u8 *text_cursor;
     u8 *message_start;

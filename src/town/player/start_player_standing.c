@@ -10,5 +10,5 @@
 void start_player_standing(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
     player->action_callback = &update_standing_player_and_item_menu;
-    player->timer = 0x54;
+    player->timer = 84;
 }

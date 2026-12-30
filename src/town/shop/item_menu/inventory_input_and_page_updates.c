@@ -13,7 +13,7 @@ void refresh_item_menu_page(ItemMenuObject *menu) {
     update_item_menu_page_indicators(menu);
     populate_current_item_menu_page(menu);
     populate_item_menu_page_entries(menu->parts, menu);
-    item_menu_no_op(menu->parts, menu);
+    noop_item_menu_page(menu->parts, menu);
 }
 
 /* Disables the menu and opens the selected entry's display controller in a two-column, five-row layout. */
@@ -22,28 +22,27 @@ ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu) {
     s32 page_slot;
 
     page_slot = menu->menu->position % ITEM_MENU_PAGE_SIZE;
-    x_pos = -0xB4;
+    x_pos = -180;
     if ((page_slot / 5) != 0) {
-        x_pos = 0x28;
+        x_pos = 40;
     }
     menu->enabled = 0;
     return create_item_menu_display_controller(menu->owner, menu->menu->position, x_pos,
-        ((page_slot % 5) * 0x18) - 0x80,
+        ((page_slot % 5) * 24) - 128,
         menu->menu->entries[menu->menu->position]);
 }
 
 /* Store the selected-entry display controller and restore the saved update callback once it exists. */
 void retry_open_item_display(ItemMenuObject *menu) {
     menu->menu->display_controller = open_selected_item_display(menu);
-    if (menu->menu->display_controller != 0) {
+    if (menu->menu->display_controller != NULL) {
         ITEM_MENU_OBJECT_NODE(menu)->header.update_callback = menu->saved_update;
     }
 }
 
 /* Circle closes the menu, Cross opens the selection and Triangle sorts. Move by one row or five entries and refresh
  * on a page change. */
-void update_item_menu_selection(ItemMenuObject *obj)
-{
+void update_item_menu_selection(ItemMenuObject *obj) {
     s32 held_buttons;
     s32 move_step;
     s32 next_position;
@@ -77,7 +76,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
     if (g_game_work.controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
         obj->menu->display_controller = open_selected_item_display(obj);
-        if (obj->menu->display_controller != 0) {
+        if (obj->menu->display_controller != NULL) {
             return;
         }
         obj->saved_update = ITEM_MENU_OBJECT_NODE(obj)->header.update_callback;
@@ -159,8 +158,8 @@ void update_item_menu_frame(ItemMenuObject *entity) {
 }
 
 /* Ramp the display block open over five steps, then install the steady-state update callback. */
-void advance_item_menu_open_ramp(ItemMenuObject *object) {
-    object->links.display->scale_y = (object->open_step << 0xC) / 5;
+void update_item_menu_open_ramp(ItemMenuObject *object) {
+    object->links.display->scale_y = (object->open_step << 12) / 5;
     object->open_step++;
     if (object->open_step < 6) {
     } else {

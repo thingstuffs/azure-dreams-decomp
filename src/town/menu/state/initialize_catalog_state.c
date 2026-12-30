@@ -7,7 +7,7 @@
 
 /* Reset the catalog to its first page and entry, lock the last page unless entry 48 or 49 is available, and lay out
  * the grid. */
-void initialize_catalog_state(CatalogDisplay *display) {
+void init_catalog_state(CatalogDisplay *display) {
     display->transition_frame = 0;
     display->transition_duration = 0;
     display->scroll_blink_timer = 0;
@@ -33,9 +33,9 @@ void initialize_catalog_state(CatalogDisplay *display) {
         display->final_page_locked = 1;
     }
 
-    initialize_catalog_view_records(&display->links, &display->block, &display->vector);
+    init_catalog_view_records(&display->links, &display->block, &display->vector);
     select_active_and_alternate_catalog_values(display);
-    initialize_catalog_slot_records();
+    init_catalog_slot_records();
     layout_catalog_frame();
     layout_catalog_entry_grid();
     refresh_catalog_entry_grid(display);

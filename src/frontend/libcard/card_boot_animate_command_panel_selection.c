@@ -4,8 +4,7 @@
 #include "frontend/libcard/message.h"
 
 /* The next lower value; 0 stays 0. */
-static __inline__ s32 step_down(s32 value)
-{
+static __inline__ s32 step_down(s32 value) {
     if (value != 0) {
         value--;
     }
@@ -13,8 +12,7 @@ static __inline__ s32 step_down(s32 value)
 }
 
 /* Animate the selection marker and entry offsets, then advance the frame counter. */
-void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel)
-{
+void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel) {
     s32 i;
     s32 step;
     s32 start;
@@ -34,10 +32,10 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel)
             ? old_offset + (8 - old_offset) / (panel->animation_frames - panel->animation_tick + 1)
             : step_down(old_offset);
         offset = panel->row_offsets[i];
-        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.x = offset + 0x24;
-        panel->entries[CARD_COMMAND_LABELS + i]->block->fields.x = offset + 0x8F;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.x = offset + 36;
+        panel->entries[CARD_COMMAND_LABELS + i]->block->fields.x = offset + 143;
         panel->entries[CARD_COMMAND_LEFT + i]->block->fields.x = offset + 9;
-        panel->entries[CARD_COMMAND_RIGHT + i]->block->fields.x = offset + 0x42;
+        panel->entries[CARD_COMMAND_RIGHT + i]->block->fields.x = offset + 66;
         panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.r =
             panel->row_offsets[i] * 3 + MENU_ROW_IDLE_RED_GREEN;
         panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.g =

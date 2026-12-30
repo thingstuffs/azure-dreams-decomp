@@ -4,10 +4,8 @@
 #include "common.h"
 #include "town/scene/event.h"
 
-
 /* Selects the stream and sequence of the event; for selector 2 the current state selects the entry. */
-TownEventArgumentPair16 *select_event_data_table(s32 unused, s32 selector)
-{
+TownEventArgumentPair16 *select_event_data_table(s32 unused, s32 selector) {
     TownEventArgumentPair16 *argument_pair;
 
     if (selector == HOME_EVENT_NIKO_MORNING) {

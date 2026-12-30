@@ -43,7 +43,7 @@ void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position
                 }
             }
             if (get_entity_effect_value(&sleeping_actor->creature, STATUS_SLEEP) == 0) {
-                body->action_callback.handler = 0;
+                body->action_callback.handler = NULL;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 body->action_phase += 1;
             } else {

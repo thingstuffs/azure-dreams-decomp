@@ -2,8 +2,7 @@
 #include "engine/graphics.h"
 
 /* Apply an RGB tint in place with 7-bit scaling and saturation, skipping neutral tint, and return the color pointer. */
-void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint)
-{
+void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint) {
     s32 channel_index;
     u8 *color_channel;
     u8 *tint_channel;

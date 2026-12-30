@@ -11,7 +11,7 @@ void load_and_register_sprite_resource(s16 entity_id) {
     mark_sprite_resources_for_purge();
     clear_marked_slot_entries();
     bundle = prepare_uncached_sprite_resource(entity_id);
-    if (bundle != 0) {
+    if (bundle != NULL) {
         drain_cd_command_queue();
         register_and_upload_three_slot_sprite_resource(entity_id, bundle);
     }

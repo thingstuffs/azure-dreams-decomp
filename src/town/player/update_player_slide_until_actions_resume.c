@@ -11,8 +11,6 @@ struct TownPlayerRecord;
 #include "town/shop.h"
 #include "town/map/surface_queries.h"
 
-
-
 /* Keep the player on the ground or start a fall, outside special maps, and call install_actor_interaction_handler
  * when the timer runs out. */
 void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -24,7 +22,7 @@ void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPo
         ground_height = query_capped_surface_height(position, &position_query_scratch);
         if (ground_height - position->z.w.i >= 4) {
             if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-                initialize_action_object(player, position, sprite);
+                init_action_object(player, position, sprite);
                 return;
             }
         } else {

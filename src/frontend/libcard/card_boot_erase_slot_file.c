@@ -3,7 +3,6 @@
 #include "main.h"
 #include "sdk/libetc.h"
 
-
 /* Erase a card file and wait; for indices below 5 also clear the marker and refresh the directory, even on failure.
  * Return 1 on success. */
 s32 card_boot_erase_slot_file(s32 file_index) {

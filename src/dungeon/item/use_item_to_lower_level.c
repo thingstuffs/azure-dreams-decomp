@@ -11,8 +11,6 @@
 #include "dungeon/system.h"
 #include "dungeon/player/state.h"
 
-
-
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -32,7 +30,7 @@ s32 use_item_to_lower_level(ActorRecord *entity, DungeonItemEntry *item, s16 act
         if (feed_actor_restore_mp(
                 entity,
                 (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                0) == 0) {
+                NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

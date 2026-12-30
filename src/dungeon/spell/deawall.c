@@ -36,22 +36,15 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_deawall_spell;
-
+void (*const deawall_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_deawall_spell;
 
 const EffectDirectionOffsets transition_direction_offsets = {{
     {32, 0}, {32, 32}, {0, 32}, {-32, 32}, {-32, 0}, {-32, -32}, {0, -32}, {32, -32}
 }};
 
-
-
-
 #include "dungeon/effect/screen.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-
-
-
 
 #include "dungeon/effect/particle.h"
 #include "engine/graphics.h"
@@ -63,12 +56,11 @@ enum {
     ROTATING_FADE_STRETCH_AND_FADE = 2,
     ROTATING_FADE_REMOVE = 3
 };
-enum { ATTACHED_PARTICLES_QUIET = 0 };
+#define ATTACHED_PARTICLES_QUIET 0
 
 /* Unless a mirror catches it, tries to give the target STATUS_FIRE_PROTECT for a random time; a party member also
  * gets a message. */
-void try_apply_fire_protect_status(ActorRecord *target, s32 variant, ActorRecord *caster)
-{
+void apply_fire_protection_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *caster) {
     void *message_end;
     void *message_start;
 
@@ -97,11 +89,9 @@ void try_apply_fire_protect_status(ActorRecord *target, s32 variant, ActorRecord
     }
 }
 
-
 /* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -143,13 +133,13 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
@@ -163,13 +153,9 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     return 0;
 }
 
-
-
-
 /* Sink when the height sampled from Z + 2 exceeds Z, including when no floor is found below the probe. Dim by eight
  * and remove at zero or below. */
-void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position)
-{
+void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position) {
     attached_particles_alive = 1;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
@@ -182,7 +168,6 @@ void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position)
         NODE_MARK_REMOVE(point);
     }
 }
-
 
 /* Creates a fading point near the parent, at the given offset plus -16 to 15 on each axis; it moves toward the
  * ground. */
@@ -205,14 +190,14 @@ void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 p
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (spawned != 0) {
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (spawned != NULL) {
         spawned->update_callback = fall_and_fade_attached_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
-        bias_x = offset_x - 0x10;
+        bias_x = offset_x - 16;
         position_x += bias_x;
         dest_x->x.w.i = position_x;
 
@@ -220,7 +205,7 @@ void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 p
         position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
-        bias_y = offset_y - 0x10;
+        bias_y = offset_y - 16;
         position_y += bias_y;
         dest_y->y.w.i = position_y;
 
@@ -230,7 +215,7 @@ void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 p
         point = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
-        bias_z = offset_z - 0x10;
+        bias_z = offset_z - 16;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         point->direction = direction;
@@ -240,24 +225,14 @@ void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 p
     }
 }
 
-
-
-
-
-
-
-
-
-
 /* Updates a rotating dungeon effect through delay, contraction, fade, and completion. */
-void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_rotating_contracting_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 fade_angle;
     s16 shrink_angle;
     s16 radius;
     s32 radius_step;
     u8 fade_level;
     s32 first_angle = anim->angle;
-
 
     position->x.v = anim->center_x + (anim->radius * rsin((attached_particles_alive = 1,
         first_angle)) * 0x10);
@@ -280,12 +255,12 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
             anim->angular_step += 8;
         }
         radius = anim->radius;
-        if (radius >= 0x41) {
-            if (radius >= 0x65) {
+        if (radius >= 65) {
+            if (radius >= 101) {
                 radius_step = 3;
-            } else if (radius >= 0x47) {
+            } else if (radius >= 71) {
                 radius_step = 2;
-            } else if (radius >= 0x33) {
+            } else if (radius >= 51) {
                 radius_step = 2;
             } else {
                 radius_step = 1;
@@ -298,7 +273,7 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
             sprite->color.c.b += 4;
             break;
         }
-        anim->timer = 0x28;
+        anim->timer = 40;
         anim->phase++;
         break;
     case ROTATING_FADE_STRETCH_AND_FADE:
@@ -311,7 +286,7 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
             anim->angular_step += 8;
         }
         radius = anim->radius;
-        if (radius >= 0x1B) {
+        if (radius >= 27) {
             anim->radius = radius - 1;
         }
         fade_level = sprite->color.c.r;
@@ -340,7 +315,6 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
 
 }
 
-
 /* Spell phases for DeaWall, which protects the target against wind attacks. */
 enum FireProtectSpellPhase {
     FIRE_PROTECT_BEGIN = 0,
@@ -352,19 +326,17 @@ enum FireProtectSpellPhase {
     FIRE_PROTECT_FINISH = 8, /* wait until no part was updated, then remove */
 };
 
-static __inline__ void toggle_deawall_frame(MovingColorWork *effect_data)
-{
+static __inline__ void toggle_deawall_frame(MovingColorWork *effect_data) {
     if (effect_data->sprite_phase == 0) {
         effect_data->sprite_phase = 1;
-        effect_data->sprite_data.rect.u0 += 0x18;
+        effect_data->sprite_data.rect.u0 += 24;
     } else {
         effect_data->sprite_phase = 0;
-        effect_data->sprite_data.rect.u0 -= 0x18;
+        effect_data->sprite_data.rect.u0 -= 24;
     }
 }
 
-static __inline__ s32 deawall_elapsed_squared(const MovingColorWork *effect)
-{
+static __inline__ s32 deawall_elapsed_squared(const MovingColorWork *effect) {
     s32 elapsed = effect->initial_ticks - effect->flight_ticks;
 
     return elapsed * elapsed;
@@ -411,7 +383,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         struct SpritePartCommand *attachment;
 
         attachment = get_sprite_attachment_vector(owner_sprite->source, owner_sprite, &origin_offset, 0);
-        if (attachment == 0 && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (attachment == NULL && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
@@ -425,7 +397,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             effect_pos->y.w.i += origin_offset.vy;
             effect_pos->z.w.i += origin_offset.vz;
         } else {
-            effect_pos->z.w.i = caster_z - 0x40;
+            effect_pos->z.w.i = caster_z - 64;
         }
 
         if (!(effect_data->flags & MOVING_COLOR_DRAW_REGISTERED)) {
@@ -442,14 +414,14 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         }
 
         target = owner->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             s32 target_tile;
             u32 caster_coord;
             SpriteFrameState *sprite;
             s32 delta;
 
             target_pos = NODE_HEADER(target)->position;
-            effect_data->target_height = target_pos->z.w.i - (entity_height_offsets[target->creature.species] + 0x20);
+            effect_data->target_height = target_pos->z.w.i - (entity_height_offsets[target->creature.species] + 32);
             sprite = NODE_HEADER(owner)->sprite;
             effect_data->next_tile_x = sprite->tile_x + dir_step_x[effect_data->direction];
             effect_data->next_tile_y = sprite->tile_y + dir_step_y[effect_data->direction];
@@ -466,8 +438,8 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             effect_data->flight_ticks = (delta * 2) - 1;
         } else {
             s32 height = (u16)owner->creature.ground_height;
-            effect_data->flight_ticks = 0x20;
-            effect_data->target_height = height - 0x50;
+            effect_data->flight_ticks = 32;
+            effect_data->target_height = height - 80;
         }
 
         effect_pos->velocity_x.v = direction_offsets.entries[effect_data->direction].x << 16;
@@ -483,7 +455,6 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
     }
 
     case FIRE_PROTECT_FLY:
-    {
         for (index = 0; index < 4; index++) {
             s32 random = rand();
             ObjectNodeHeader *spell_node;
@@ -518,7 +489,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
         effect_data->flight_ticks--;
         if (effect_data->flight_ticks <= 0) {
-            if (owner->creature.target != 0) {
+            if (owner->creature.target != NULL) {
                 effect_data->spell.phase = FIRE_PROTECT_RIBBONS;
                 effect_data->timer = 0;
                 target_pos = NODE_HEADER(owner->creature.target)->position;
@@ -541,14 +512,12 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         effect_pos->y.v += effect_pos->velocity_y.v;
         effect_pos->z.v += effect_pos->velocity_z.v;
         break;
-    }
 
     case FIRE_PROTECT_RIBBONS:
-    {
         toggle_deawall_frame(effect_data);
 
-        ribbon_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (ribbon_node != 0) {
+        ribbon_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (ribbon_node != NULL) {
             s16 phase_ticks;
             SpriteFrameState *spawn_display;
             RotatingFadeBody *anim;
@@ -557,13 +526,13 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
             anim = NODE_BODY(ribbon_node);
             phase_ticks = DIRECTION_COUNT - effect_data->timer;
-            anim->radius = 0x80;
+            anim->radius = 128;
             anim->timer = phase_ticks;
             anim->angle = effect_data->timer * ANGLE_STEP;
             target_pos = NODE_HEADER(owner->creature.target)->position;
             anim->center_x = target_pos->x.v;
             anim->center_y = target_pos->y.v;
-            ribbon_node->update_callback = advance_rotating_fading_effect;
+            ribbon_node->update_callback = update_rotating_contracting_effect;
             register_node(ribbon_node, project_sprite_chain);
 
             spawn_display = ribbon_node->sprite;
@@ -593,7 +562,6 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             effect_data->timer = 0;
         }
         break;
-    }
 
     case FIRE_PROTECT_TINT_TARGET:
     {
@@ -646,9 +614,9 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             target_display->color.c.r = target_display->color.c.g = target_display->color.c.b =
                 COLOR_NEUTRAL_LEVEL;
-            try_apply_fire_protect_status(owner->creature.target, effect_data->spell.variant, owner);
+            apply_fire_protection_unless_reflected(owner->creature.target, effect_data->spell.variant, owner);
             effect_data->spell.phase = FIRE_PROTECT_FINISH;
-            effect_data->timer = 0x1E;
+            effect_data->timer = 30;
         }
         break;
     }
@@ -663,7 +631,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             s32 particles_alive = attached_particles_alive;
             effect_data->timer = old_frame;
             if (particles_alive == ATTACHED_PARTICLES_QUIET) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(effect_data);
             } else {
                 attached_particles_alive = ATTACHED_PARTICLES_QUIET;

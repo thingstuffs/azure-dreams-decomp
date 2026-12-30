@@ -4,13 +4,8 @@
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-
-
-
-
 /* Advances the clock of each unfinished sequence track and handles the events whose delay has run out. Returns 0. */
-s32 audio_tick_sequence_tracks(void)
-{
+s32 audio_tick_sequence_tracks(void) {
     unsigned int track_index;
     SequenceTrack *track;
     s32 tick_total;
@@ -28,7 +23,7 @@ s32 audio_tick_sequence_tracks(void)
             tick_total = track->tick_accumulator;
             tick_total += step_or_count;
             track->tick_accumulator = tick_total;
-            if ((unsigned int)tick_total >= 0x100) {
+            if ((unsigned int)tick_total >= 256) {
                 delay_ticks = track->delay_ticks;
                 track->tick_accumulator = tick_total & 0xFF;
                 if (delay_ticks == 0) {

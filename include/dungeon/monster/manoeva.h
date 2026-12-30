@@ -60,29 +60,21 @@ typedef struct TimedColorTransitionState {
 
 void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 attachment_id);
-void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_manoeva_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-
-
-
-
-
-
-
-void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* Callback entry points. */
 void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags);
-void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor);
+void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite);
-
 
 void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -90,18 +82,15 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
 
 ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
-void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, struct ObjectPosition *out_position, struct SpriteFrameState *sprite);
-
+void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
 s32 draw_linked_record_chain(OffsetMotionObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler manoeva_callbacks[];
 
-void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *entity);
-
-
+void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 

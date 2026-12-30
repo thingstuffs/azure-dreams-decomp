@@ -41,7 +41,7 @@ enum DarkWaveFollow {
 
 /* Runs the Dark Wave spell: shoots a copy of the user's sprite, gives the target damage guard as the shot starts and
  * shows a message when it ends. */
-void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner = effect_state->spell.caster;
     EffectDirectionOffsets directions = resolved_item_direction_table;
     ObjectNodeHeader *owner_header = NODE_HEADER(owner);
@@ -65,16 +65,16 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
         effect_state->spell.phase++;
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
-        motion->x.w.i = owner_position->x.w.i;
-        motion->y.w.i = owner_position->y.w.i;
-        motion->z.w.i = owner_position->z.w.i;
+        position->x.w.i = owner_position->x.w.i;
+        position->y.w.i = owner_position->y.w.i;
+        position->z.w.i = owner_position->z.w.i;
         if (*effect_state->spell.context & ACTION_SPELL_RELEASED) {
             effect_state->frame = 0;
             effect_state->spell.phase++;
         }
         break;
     case RESOLVED_EFFECT_SPAWN_COPY:
-        node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+        node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (node != NULL) {
             projectile = NODE_BODY(node);
             projectile->velocity_x = directions.entries[effect_state->direction].x << 16;
@@ -113,9 +113,9 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
             register_node(node, project_sprite_chain);
             SELECT_VIEW_FRAMES(node_sprite, directional_projectile_frame_indices, owner->creature.facing);
             node_position = node->position;
-            node_position->x.v = motion->x.v;
-            node_position->y.v = motion->y.v;
-            node_position->z.v = motion->z.v;
+            node_position->x.v = position->x.v;
+            node_position->y.v = position->y.v;
+            node_position->z.v = position->z.v;
             effect_state->spawned = node;
             effect_state->motion = node_position;
             effect_state->follow_spawned = DARK_WAVE_TRACK_COPY;
@@ -129,9 +129,9 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
             if (node->flags & NODE_REMOVE) {
                 effect_state->follow_spawned = DARK_WAVE_DETACHED;
             } else {
-                motion->x.v = node_position->x.v;
-                motion->y.v = node_position->y.v;
-                motion->z.v = node_position->z.v;
+                position->x.v = node_position->x.v;
+                position->y.v = node_position->y.v;
+                position->z.v = node_position->z.v;
             }
         }
         if (effect_state->complete != 0) {
@@ -152,7 +152,7 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
         if (effect_state->frame > 10) {
             effect_state->frame--;
             if (shaded_effect_update_flag == SHADED_PARTS_IDLE) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(effect_state);
             } else {
                 shaded_effect_update_flag = SHADED_PARTS_IDLE;

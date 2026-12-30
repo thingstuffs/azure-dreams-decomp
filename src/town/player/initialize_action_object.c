@@ -5,9 +5,8 @@
 #include "town.h"
 #include "town/player/object.h"
 
-
 /* Selects action_object_direction_frames and installs update_airborne_object_with_land_effects. */
-void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_airborne_object_with_land_effects;
 }

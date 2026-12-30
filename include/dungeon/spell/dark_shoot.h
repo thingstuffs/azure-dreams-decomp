@@ -1,7 +1,6 @@
 #ifndef DUNGEON_SPELL_DARK_SHOOT_H
 #define DUNGEON_SPELL_DARK_SHOOT_H
 
-
 struct SpriteFrameState;
 struct ObjectPosition;
 #include "dungeon/effect/sprite/directional_entries.h"
@@ -125,7 +124,7 @@ void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_shrink_and_defeat_effect(struct ScalingImpactBody *, ObjectPosition *);
 s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_falling_area_defeat_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 /* One model slot per impact link (include/dungeon/effect/screen/transform_shade_and_queue_model_quads.h). */

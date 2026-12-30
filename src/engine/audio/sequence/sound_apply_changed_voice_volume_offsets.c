@@ -2,10 +2,6 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-
-
-
-
 /* Sets the volumes of each voice whose tremolo offset has changed, adding the offset to left and right. */
 void sound_apply_changed_voice_volume_offsets(void) {
     s32 entry_index;

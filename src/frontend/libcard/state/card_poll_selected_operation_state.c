@@ -4,8 +4,7 @@
 
 /* Handles the running card request: INFO goes to the next stage or fails; LOAD clears the channel's completion flag,
  * returning unformatted. */
-s32 card_poll_selected_operation_state(void)
-{
+s32 card_poll_selected_operation_state(void) {
     s32 operation;
     s32 status;
 

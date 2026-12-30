@@ -8,8 +8,6 @@
 #include "dungeon/actor_callbacks_api.h"
 #include "town/player/record.h"
 
-
-
 /* Throws the carried object along the heading of the player and upwards; from then on update_falling_motion moves it. */
 void throw_carried_object(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *motion) {
     TownPlayerRecord *player = &town_player_record;

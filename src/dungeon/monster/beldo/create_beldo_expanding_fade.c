@@ -13,9 +13,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-
-
-
 /* Creates an effect using the supplied sprite data, transform, and facing. */
 void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *source_transform, SpriteFrameState *sprite_template, ActorRecord *actor) {
     SpriteFrameState *sprite;
@@ -23,7 +20,7 @@ void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *sourc
     BeldoExpandingFadeBody *effect_state;
     ObjectPosition *transform;
 
-    effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;
@@ -36,7 +33,7 @@ void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *sourc
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x50;
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        sprite->offset_y = -0xF;
+        sprite->offset_y = -15;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(effect, project_sprite_chain);
         SELECT_VIEW_FRAMES(sprite, beldo_glow_direction_frames, actor->creature.facing);

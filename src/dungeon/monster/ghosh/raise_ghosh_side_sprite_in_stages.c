@@ -7,11 +7,9 @@
 #include "dungeon/system.h"
 #include "shared/audio_commands.h"
 
-
 /* Once Ghosh's action script 17 is chosen, raises this sprite fast, plays the coin sound, raises it slowly and
  * removes it. */
-void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos, SpriteFrameState *unused_sprite)
-{
+void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *ghosh_node = ghosh_actor_node;
     s32 state = entity->stage;
     u16 initial_state;
@@ -29,7 +27,7 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
         }
         return;
     case 1:
-        pos->z.v += WORLD_UNITS(-8);
+        position->z.v += WORLD_UNITS(-8);
         entity->timer++;
         if (entity->timer >= 11) {
             entity->timer = 0;
@@ -39,12 +37,12 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
         }
         return;
     case 2:
-        pos->z.v += WORLD_UNITS(-2);
+        position->z.v += WORLD_UNITS(-2);
         entity->timer++;
         if (entity->timer >= 20) {
             GhoshSideSpriteBody *side_sprite = NODE_BODY(ghosh_side_sprite_node);
             NODE_HEADER(side_sprite)->flags |= NODE_REMOVE;
-            ghosh_side_sprite_node = 0;
+            ghosh_side_sprite_node = NULL;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
 

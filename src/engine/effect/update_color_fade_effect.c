@@ -9,8 +9,7 @@
 #include "engine/effect/cd_cue_effect_triggers.h"
 
 /* Signal the color fade to start if the node still runs update_color_fade_effect. */
-void trigger_color_fade_effect(ObjectNodeHeader *object)
-{
+void trigger_color_fade_effect(ObjectNodeHeader *object) {
     if (object->update_callback == update_color_fade_effect) {
         CdCueEffectBody *effect = NODE_BODY(object);
 
@@ -19,8 +18,7 @@ void trigger_color_fade_effect(ObjectNodeHeader *object)
 }
 
 /* Fade the color in, hold it, then fade it out and mark the effect complete. */
-void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 timer = effect->timer;
     int next_timer;
     int state = effect->state;
@@ -39,13 +37,13 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
     case 1:
         intensity = sprite->color.c.b + 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-        if (effect->timer < 0x40) {
+        if (effect->timer < 64) {
             return;
         }
         effect->timer = 0; effect->state++;
         return;
     case 2:
-        if ((s16)next_timer < 0x100) {
+        if ((s16)next_timer < 256) {
             return;
         }
         effect->state = state_bits + 1;
@@ -54,7 +52,7 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
     case 3:
         intensity = sprite->color.c.b - 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-        if (effect->timer < 0x40) {
+        if (effect->timer < 64) {
             return;
         }
         break;
@@ -62,11 +60,8 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         break;
     }
-    effect->owner->child3 = 0;
+    effect->owner->child3 = NULL;
     effect->owner->finished += 1;
-    {
-        u16 *flags = &NODE_HEADER(effect)->flags;
-        *flags |= NODE_REMOVE;
-    }
+    NODE_SET_REMOVE(effect);
     object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

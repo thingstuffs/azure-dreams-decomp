@@ -5,6 +5,6 @@
 #include "town.h"
 
 /* Makes the object sets of this scene the active ones. */
-void initialize_scene_entry_data_c(void) {
+void install_weapon_shop_object_sets(void) {
     weapon_shop_active_sets = weapon_shop_object_sets;
 }

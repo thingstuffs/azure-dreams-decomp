@@ -4,11 +4,9 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_ids.h"
 
-
 /* itm_mon_koyaw_set: Stores the item in the given town slot; for a familiar, also copies its monster record there and
  * points the item at it. */
-void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 taken_from_hut)
-{
+void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 taken_from_hut) {
     u8 *entry_base;
     u8 *town_entry_base;
     u8 *game_base;

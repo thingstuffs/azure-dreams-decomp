@@ -15,10 +15,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Creates Beldo and two attached sprites above the player's height, restores sprite scale, and starts its
  * effect. */
-ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_beldo(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *actor = NULL;
     s16 saved_tile_x;
     s16 saved_height;
@@ -30,7 +29,7 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
 
     saved_tile_x = tile_x;
     saved_height = spawn_height;
-    entity = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    entity = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (entity != NULL) {
         actor = NODE_BODY(entity);
         beldo_active_entity = entity;
@@ -44,17 +43,17 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         sprite->tile_y = tile_y;
         sprite->frameTable = beldo_direction_frames;
         actor->action_count = 0;
-        initialize_actor_sprite_and_animation(entity, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(entity, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = &update_beldo_turn_action;
+        actor->action_callback.handler = &update_beldo_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, position, sprite, actor);
         position->z.w.i = view_reference_entity.z.w.i;
-        position->velocity_z.w.i = position->z.w.i - 0x20;
-        position->z.w.i -= 0x190;
+        position->velocity_z.w.i = position->z.w.i - 32;
+        position->z.w.i -= 400;
         saved_scale_x = sprite->scale_x;
         saved_scale_y = sprite->scale_y;
         sprite->scale_x = 0;

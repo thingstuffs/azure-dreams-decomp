@@ -26,10 +26,10 @@ void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, MenuDispla
 
     gauge->block = block;
     gauge->vector = vector;
-    gauge->draw_commands = 0;
+    gauge->draw_commands = NULL;
 
-    gauge->block->fields.x = -0x6C;
-    gauge->block->fields.y = -0x10;
+    gauge->block->fields.x = -108;
+    gauge->block->fields.y = -16;
     gauge->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
     set_selection_menu_opening_ratio(gauge, 0, 1);
 }

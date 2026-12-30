@@ -5,8 +5,7 @@
 #include "town/player.h"
 
 /* Spawns effects near the source with randomized positions and evenly spaced directions. */
-void spawn_directional_effects(ObjectPosition *origin, s32 effect_count)
-{
+void spawn_directional_effects(ObjectPosition *origin, s32 effect_count) {
     ObjectPosition effect;
     s32 angle;
     s32 spawned;

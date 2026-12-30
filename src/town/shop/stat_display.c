@@ -7,18 +7,17 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 
-enum { STATUS_EQUIPMENT_ROWS = 3 };
+#define STATUS_EQUIPMENT_ROWS 3
 
 /* Build the experience gauge with one full marker per two units of progress and a half marker for an odd unit. */
-char *format_gauge_text(char *text, ActorRecord *actor)
-{
+char *format_gauge_text(char *text, ActorRecord *actor) {
     s16 fill;
     u8 format_buf[64];
     s32 i;
 
     memcpy(text, stat_gauge_text_prefix, sizeof(stat_gauge_text_prefix));
     strcat(text, uint_to_dec_str(GLYPH_LABEL_STYLE, format_buf));
-    fill = calc_gauge_fill(actor);
+    fill = compute_gauge_fill(actor);
     for (i = 0; i < fill / 2; i++) {
         strcat(text, stat_gauge_full_unit_marker);
     }
@@ -102,11 +101,11 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
     format_int_space_padded(actor->creature.max_hp, 3, digits);
     strcat(text, digits);
 
-    set_menu_part_text_at(panels[PLAYER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 0x6C, 0x98);
-    set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 0x48,
-                  0xB8);
+    set_menu_part_text_at(panels[PLAYER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 108, 152);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 72,
+                  184);
     set_menu_part_text_at(panels[PLAYER_PANEL_GAUGE],
-                  format_gauge_text(text, actor), GLYPH_BASE_STYLE, 0x48, 0xC0);
+                  format_gauge_text(text, actor), GLYPH_BASE_STYLE, 72, 192);
 }
 
 /* Collect equipped items and the player's additional display item. */
@@ -118,18 +117,18 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *acto
 
     write_ptr = output;
     weapon = actor->creature.weapon;
-    if (weapon != 0) {
+    if (weapon != NULL) {
         write_ptr[0] = weapon;
         write_ptr += 1;
     }
     shield = actor->creature.shield;
-    if (shield != 0) {
+    if (shield != NULL) {
         write_ptr[0] = shield;
         write_ptr += 1;
     }
     if (actor == primary_actor_record) {
         additional_item = ((PlayerRecord *)primary_actor_record)->additional_display_item;
-        if (additional_item != 0) {
+        if (additional_item != NULL) {
             write_ptr[0] = additional_item;
         }
     }
@@ -174,13 +173,13 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &equipment_rows.text_style), equipment_rows.text_style, 0x58, 0xD8 + row_index * 0x10);
-        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(equipment_rows.entries[row_index], equipment_rows.detail_text), GLYPH_BASE_STYLE, 0xA0, 0xD8 + row_index * 0x10);
+        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &equipment_rows.text_style), equipment_rows.text_style, 88, 216 + row_index * 16);
+        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(equipment_rows.entries[row_index], equipment_rows.detail_text), GLYPH_BASE_STYLE, 160, 216 + row_index * 16);
         entry_info = equipment_rows.entries[row_index];
         row_display[PLAYER_PANEL_ITEM_ICONS]->handler =
-            lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
-        row_display[PLAYER_PANEL_ITEM_ICONS]->position->x = -0x30;
+            get_item_icon(entry_info->kind, entry_info->subtype);
+        row_display[PLAYER_PANEL_ITEM_ICONS]->position->x = -48;
         icon = row_display[PLAYER_PANEL_ITEM_ICONS]->position;
-        icon->y = 0x66 + row_index * 0x10;
+        icon->y = 102 + row_index * 16;
     }
 }

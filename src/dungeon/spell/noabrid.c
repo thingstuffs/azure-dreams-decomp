@@ -25,7 +25,7 @@ enum {
 };
 
 /* The module's entry pointer. The state table of its switch comes after it. */
-void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabrid_spell;
+void (*const noabrid_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabrid_spell;
 
 /*
  * Returns the signed 16-bit difference between the target grid coordinate scaled by 64 and the
@@ -78,8 +78,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             particle_index = 12;
             frame_entry = &secondary_sprite;
             while (particle_index >= 0) {
-                spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                if (spawned != 0) {
+                spawned = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                if (spawned != NULL) {
                     void *sprite_source;
                     u16 sprite_flags;
 
@@ -126,7 +126,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             owner->creature.facing,
             get_spell_range(SPELL_NOABRID));
         owner->creature.target = target;
-        if (target == 0) {
+        if (target == NULL) {
             owner->creature.target_tile_x = owner_sprite->tile_x;
             owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
@@ -148,7 +148,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         }
         if (get_sprite_attachment_offset(
             owner_node->sprite->source,
-            owner_node->sprite, &delta, 0) == 0) {
+            owner_node->sprite, &delta, 0) == NULL) {
             delta.vx = delta.vy = delta.vz = 0;
         }
         motion->x.w.i =
@@ -186,12 +186,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         return;
 
     case COLOR_FLASH_SPELL_ARRIVE:
-    {
         effect->wait_ticks--;
         if (effect->wait_ticks > 0) {
             return;
         }
-        if (owner->creature.target == 0) {
+        if (owner->creature.target == NULL) {
             effect->wait_ticks = 8;
             effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
             return;
@@ -199,12 +198,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         effect->wait_ticks = 10;
         effect->spell.phase++;
         return;
-    }
 
     case COLOR_FLASH_SPELL_HIT:
         if ((effect->flags & ~SPELL_PART_ALIVE) == 0) {
-            spawned = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (spawned != 0) {
+            spawned = alloc_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (spawned != NULL) {
                 StagedColorFlashBody *burst_data = NODE_BODY(spawned);
                 spawned->update_callback = update_staged_color_flash_effect;
                 register_node(spawned, draw_layered_vertical_sprite_chain);
@@ -218,7 +216,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             }
         }
         if (effect->wait_ticks == 7 &&
-            owner->creature.target != 0) {
+            owner->creature.target != NULL) {
             apply_attack_power_and_element_effects(
                 owner->creature.target,
                 10,
@@ -229,8 +227,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                 2);
         }
         for (particle_index = 20; particle_index >= 0; particle_index--) {
-            spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (spawned != 0) {
+            spawned = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (spawned != NULL) {
                 void *sprite_source;
                 u16 sprite_flags;
 
@@ -284,7 +282,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             effect->flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
 
         return;
@@ -331,13 +329,11 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
     }
 }
 
-
 /* For each node of the chain, draw an upright animated quad and a jittering glow with a random texture and palette. */
-s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GameWork *work = &g_game_work;
-    u32 u_choices[2] = {0xA0, 0x80};
-    u32 v_choices[2] = {0, 0x20};
+    u32 u_choices[2] = {160, 128};
+    u32 v_choices[2] = {0, 32};
     SVECTOR world_pos;
     SignedPair16 points[2];
     s32 scratch;
@@ -359,7 +355,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         world_pos = effect->position;
         for (i = 0; i < 2; i++) {
             depth = RotTransPers(&world_pos, (s32 *)&points[i], &scratch, &scratch) - 8;
-            world_pos.vz += 0xB0;
+            world_pos.vz += 176;
         }
         height = points[0].y - points[1].y;
 
@@ -387,7 +383,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
             frame = scratch;
             u = (frame & 3) << 5;
             prim->u0 = prim->u2 = u - EFFECT_STRIP_U_ORIGIN;
-            prim->u1 = prim->u3 = u - 0x61;
+            prim->u1 = prim->u3 = u - 97;
             v = scratch >> 2 << 5;
             prim->v2 = prim->v3 = v;
             prim->v0 = prim->v1 = v + EFFECT_STRIP_CELL_SPAN;
@@ -404,8 +400,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         prim->clut = GetClut((rand() & 0xF) << 4, EFFECT_PALETTE_ROW_Y);
         i = rand() & 1;
         prim->u0 = prim->u2 = u_choices[i];
-        prim->u1 = prim->u3 = u_choices[i] + 0x5F;
-        prim->v0 = prim->v1 = v_choices[i] + 0x20;
+        prim->u1 = prim->u3 = u_choices[i] + 95;
+        prim->v0 = prim->v1 = v_choices[i] + 32;
         prim->v2 = prim->v3 = v_choices[i];
         i = rand() % 64 - 0x20;
         i = (i >> 1) + (i >> 2);
@@ -419,7 +415,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], prim);
 
         next = NODE_HEADER(node)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             break;
         }
         node = NODE_BODY(next);
@@ -428,20 +424,20 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
 }
 
 /* Updates effect motion, waits for its timer, then fades its sprite to black. */
-void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
 
     owner->flags |= SPELL_PART_ALIVE;
 
-    z_velocity = motion->velocity_z.v;
+    z_velocity = position->velocity_z.v;
     if (z_velocity != 0) {
         z_velocity -= 0x20000;
     }
-    motion->velocity_z.v = z_velocity;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->velocity_z.v = z_velocity;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
     switch (effect->state) {
     case NOABRID_PARTICLE_DELAY:

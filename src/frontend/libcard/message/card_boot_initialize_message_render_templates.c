@@ -22,10 +22,10 @@ void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity,
 
     entity->display = &block->fields;
     entity->position = vector;
-    entity->draw_commands = 0;
+    entity->draw_commands = NULL;
 
-    entity->display->x = -0xA0;
-    entity->display->y = -0x48;
-    entity->display->depth = 0x200;
+    entity->display->x = -160;
+    entity->display->y = -72;
+    entity->display->depth = 512;
     entity->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

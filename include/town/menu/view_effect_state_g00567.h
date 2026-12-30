@@ -8,7 +8,6 @@
 #include "town/menu/view_state.h"
 #include "sdk/libgte.h"
 
-
 void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner);
 void *create_flickering_triangle(FlickeringTriangleSpawner *spawner);
 

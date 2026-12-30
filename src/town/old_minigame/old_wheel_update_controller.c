@@ -9,7 +9,6 @@
 #include "town/scene/effect.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 #include "town/scene/value_total_data.h"
 #include "shared/direction.h"
 #include "shared/pad_state.h"
@@ -62,12 +61,12 @@ void old_wheel_update_controller(BettingGame *game) {
         do {
             payout.coin.stack_index = 9;
             do {
-                payout.position.y.v = WORLD_UNITS(0x3E0);
+                payout.position.y.v = WORLD_UNITS(992);
                 payout.position.velocity_x.v = payout.position.velocity_y.v
                     = payout.position.velocity_z.v = 0;
-                column_offset = payout.coin.kind << 0x16;
-                payout.position.x.v = WORLD_UNITS(0x520) - column_offset;
-                payout.position.z.v = -(payout.coin.stack_index << 0x13);
+                column_offset = payout.coin.kind << 22;
+                payout.position.x.v = WORLD_UNITS(1312) - column_offset;
+                payout.position.z.v = -(payout.coin.stack_index << 19);
                 old_wheel_create_bouncing_pickup(&payout.coin, &payout.position);
             } while (--payout.coin.stack_index >= 0);
         } while (--payout.coin.kind >= WHEEL_COIN_ONES);
@@ -80,9 +79,9 @@ void old_wheel_update_controller(BettingGame *game) {
                 sprite_data = sign_node->sprite;
                 sign_node->update_callback = old_wheel_update_hovering_sprite;
                 old_minigame_register_node(sign_node, old_minigame_project_sprite_chain);
-                sign_node->position->x.v = (sprite_index << 0x17) + 0x04600000;
-                sign_node->position->y.v = WORLD_UNITS(0x360);
-                sign_node->position->z.v = WORLD_UNITS(-0x200);
+                sign_node->position->x.v = (sprite_index << 23) + 0x04600000;
+                sign_node->position->y.v = WORLD_UNITS(864);
+                sign_node->position->z.v = WORLD_UNITS(-512);
                 sprite_data->scale_y = sprite_scale;
                 sprite_data->scale_x = sprite_scale;
                 sprite_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -99,7 +98,7 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_CHOOSE:
         if (game->selection != WHEEL_NO_FIELD) {
-            number_widget = old_minigame_create_floating_number_widget(0, -0x50, 0x40);
+            number_widget = old_minigame_create_floating_number_widget(NULL, -80, 64);
             odds = WHEEL_SECTORS_PER_HALF / (game->selection + 1);
             betting_round_handle[0] = number_widget;
             game->odds = odds;
@@ -112,7 +111,7 @@ void old_wheel_update_controller(BettingGame *game) {
             }
             wheel->phase = WHEEL_SPIN_SPEEDS_UP;
             wheel->phase_value = 0x10;
-            wheel->stop_ticks = 0x14;
+            wheel->stop_ticks = 20;
             game->timer = 5;
             game->state = WHEEL_BET;
         }
@@ -152,17 +151,17 @@ void old_wheel_update_controller(BettingGame *game) {
     case WHEEL_TWIRL:
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         if (--game->timer <= 0) {
-            game->timer = 0xA;
-            town_motion_state.velocity_x.v = (WORLD_UNITS(0x360) - town_motion_state.x.v) / game->timer;
-            town_motion_state.velocity_y.v = (WORLD_UNITS(0x2A0) - town_motion_state.y.v) / game->timer;
+            game->timer = 10;
+            town_motion_state.velocity_x.v = (WORLD_UNITS(864) - town_motion_state.x.v) / game->timer;
+            town_motion_state.velocity_y.v = (WORLD_UNITS(672) - town_motion_state.y.v) / game->timer;
             game->state = WHEEL_TWIRL_ACROSS;
         }
         break;
     case WHEEL_TWIRL_ACROSS:
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         if (--game->timer <= 0) {
-            town_motion_state.x.v = WORLD_UNITS(0x360);
-            town_motion_state.y.v = WORLD_UNITS(0x2A0);
+            town_motion_state.x.v = WORLD_UNITS(864);
+            town_motion_state.y.v = WORLD_UNITS(672);
             town_motion_state.velocity_z.v = WORLD_UNITS(24);
             town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = 0;
             game->state = WHEEL_TWIRL_LAND;
@@ -278,8 +277,8 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         break;
     case WHEEL_RIDE:
-        town_motion_state.x.v = (old_minigame_rsin(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
-        town_motion_state.y.v = (old_minigame_rcos(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
+        town_motion_state.x.v = (old_minigame_rsin(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(864);
+        town_motion_state.y.v = (old_minigame_rcos(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(864);
         if (--game->frame == 0) {
             old_minigame_set_player_direction_frames(devkit_button_transition_direction_frames);
         }
@@ -287,7 +286,7 @@ void old_wheel_update_controller(BettingGame *game) {
             old_minigame_return_town_player_to_standing();
             if (game->selection == game->result) {
                 wheel->phase = WHEEL_SPIN_WON_BEGIN;
-                game->timer = 0x1E;
+                game->timer = 30;
                 game->state = WHEEL_COUNT;
             } else {
                 game->bet = 0;
@@ -296,14 +295,13 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         break;
     case WHEEL_COUNT:
-    {
         game->bet_units -= 2;
         if (game->bet_units < 0) {
             game->bet_units = 0;
             game->flags |= WHEEL_BET_COUNTED;
         }
         if ((--game->timer <= 0) && (game->flags & WHEEL_BET_COUNTED)) {
-            game->timer = 0xF0;
+            game->timer = 240;
             payout_or_index = game->bet * game->odds / OLD_WHEEL_BET_UNIT;
             ones = payout_or_index % 10;
             tens = (payout_or_index / 10) % 10;
@@ -314,15 +312,15 @@ void old_wheel_update_controller(BettingGame *game) {
             coin_count += tens;
             coin_count += hundreds;
             payout.remaining[WHEEL_COIN_HUNDREDS] = hundreds;
-            if (coin_count < 0xA) {
+            if (coin_count < 10) {
                 if (hundreds > 0) {
                     coin_count += 9;
                     payout.remaining[WHEEL_COIN_HUNDREDS] = hundreds - 1;
-                    payout.remaining[WHEEL_COIN_TENS] = tens + 0xA;
+                    payout.remaining[WHEEL_COIN_TENS] = tens + 10;
                 } else if (tens > 0) {
                     coin_count += 9;
                     payout.remaining[WHEEL_COIN_TENS] = tens - 1;
-                    payout.remaining[WHEEL_COIN_ONES] = ones + 0xA;
+                    payout.remaining[WHEEL_COIN_ONES] = ones + 10;
                 }
             }
             payout_or_index = 0;
@@ -340,10 +338,10 @@ void old_wheel_update_controller(BettingGame *game) {
                             break;
                         }
                     }
-                    payout.position.x.v = WORLD_UNITS(0x360);
+                    payout.position.x.v = WORLD_UNITS(864);
                     coin_angle = (payout_or_index * ANGLE_FULL_TURN) / coin_count;
                     payout_or_index++;
-                    payout.position.y.v = WORLD_UNITS(0x360);
+                    payout.position.y.v = WORLD_UNITS(864);
                     payout.position.z.v = WORLD_UNITS(-128);
                     payout.position.velocity_x.v = old_minigame_rsin(coin_angle) * 0x140;
                     payout.position.velocity_y.v = old_minigame_rcos(coin_angle) * 0x140;
@@ -354,7 +352,6 @@ void old_wheel_update_controller(BettingGame *game) {
             game->state = WHEEL_PAY_OUT;
         }
         break;
-    }
     case WHEEL_PAY_OUT:
         if (--game->timer <= 0) {
             old_minigame_set_advance_inner_value_callback(betting_round_handle[0]);

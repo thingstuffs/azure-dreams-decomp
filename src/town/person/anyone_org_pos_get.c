@@ -13,7 +13,7 @@ void anyone_org_pos_get(s32 actor_id) {
 
     if (actor_id != 0) {
         node = object_index_slots[actor_id].node;
-        if (node != 0) {
+        if (node != NULL) {
             body = NODE_BODY(node);
             controller->script_data.variables[1] = body->origin_x;
             controller->script_data.variables[2] = body->origin_y;

@@ -58,11 +58,11 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
     case VIEWPORT_RESET:
         if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD)) {
             transition->idle_frames++;
-            if (transition->idle_frames == 0x1F) {
+            if (transition->idle_frames == 31) {
                 dungeon_floor_flags |= FLOOR_MAP_BACKDROP;
                 create_fullscreen_grayscale_ramp(0);
-            } else if (transition->idle_frames >= 0x20) {
-                transition->idle_frames = 0x20;
+            } else if (transition->idle_frames >= 32) {
+                transition->idle_frames = 32;
             }
         }
         if (transition->frames_left > 0) {
@@ -71,29 +71,29 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
                 - brightness) / transition->frames_left);
             sprite->scale_y += (ONE * 3 - sprite->scale_y) / transition->frames_left;
             sprite->scale_x = sprite->scale_y;
-            sprite->offset_x += (0x20 - sprite->offset_x) / transition->frames_left;
-            sprite->offset_y += (0x20 - sprite->offset_y) / transition->frames_left;
-            center->x.w.i += (0xA0 - center->x.w.i) / transition->frames_left;
-            center->y.w.i += (0x78 - center->y.w.i) / transition->frames_left;
+            sprite->offset_x += (32 - sprite->offset_x) / transition->frames_left;
+            sprite->offset_y += (32 - sprite->offset_y) / transition->frames_left;
+            center->x.w.i += (160 - center->x.w.i) / transition->frames_left;
+            center->y.w.i += (120 - center->y.w.i) / transition->frames_left;
             transition->view_x += (0 - transition->view_x) / transition->frames_left;
             transition->view_y += (0 - transition->view_y) / transition->frames_left;
-            transition->view_width += (0x140 - transition->view_width) / transition->frames_left;
+            transition->view_width += (320 - transition->view_width) / transition->frames_left;
             transition->view_height += (MAP_VIEW_FULL_HEIGHT - transition->view_height) / transition->frames_left;
         }
         transition->frames_left--;
         if (transition->frames_left <= 0) {
-            center->x.w.i = 0xA0;
-            center->y.w.i = 0x78;
+            center->x.w.i = 160;
+            center->y.w.i = 120;
             sprite->scale_x = sprite->scale_y = ONE * 3;
-            sprite->offset_y = sprite->offset_x = 0x20;
+            sprite->offset_y = sprite->offset_x = 32;
             sprite->color.word = COLOR_NEUTRAL;
-            transition->view_width = 0x140;
+            transition->view_width = 320;
             transition->view_height = MAP_VIEW_FULL_HEIGHT;
             transition->view_x = 0;
             transition->view_y = 0;
             transition->frames_left = 0;
             if (dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD) {
-                transition->frames_left = 0x1E;
+                transition->frames_left = 30;
                 transition->state++;
             } else if (!(input->controller.held & PAD_SELECT)) {
                 transition->frames_left = 4;
@@ -154,7 +154,7 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
         if (!(input->controller.held & PAD_SELECT)) {
             break;
         }
-        if (has_pending_actor_or_turn_action(0) != 0) {
+        if (has_pending_actor_or_turn_action(NULL) != 0) {
             break;
         }
         restore_actor_script_when_unblocked();

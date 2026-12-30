@@ -6,7 +6,7 @@
 
 /* Set the entry's flag if F_selfy_get_tamago is set, then process it; return 1, or call reserve_town_stream_11 and
  * return 0. */
-s32 process_selfy_tamago_entry(SceneObjectSet *set, s32 entry_index) {
+s32 process_selfi_tamago_entry(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_selfy_get_tamago) != 0) {
         set_script_flag_bit(set->entry_flag);
     }

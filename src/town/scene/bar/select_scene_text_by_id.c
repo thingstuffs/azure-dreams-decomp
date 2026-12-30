@@ -8,11 +8,9 @@
 
 #include "town/data.h"
 
-
 /* Returns the bar's text for a person: Barten, Okami and Vivian have one each, three of the hunters get their
  * milestone response, all others the fallback. */
-u8 *select_scene_text_by_id(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
-{
+u8 *select_scene_text_by_id(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
         return scene_choice_text;

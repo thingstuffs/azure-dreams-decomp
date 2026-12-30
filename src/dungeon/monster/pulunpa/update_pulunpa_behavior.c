@@ -24,7 +24,6 @@
 
 #include "dungeon/monster/pulunpa.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
@@ -39,7 +38,7 @@ static __inline__ void set_map(SpriteFrameState *sprite, ActorRecord *actor, u8 
 
 /* Dispatches alternate Pulunpa's movement and target actions, handles turn processing, and restores its
  * idle frames. */
-void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 status_flags;
     s8 room_index;
@@ -62,7 +61,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         if (sprite->frameTable == pulunpa_alternate_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
@@ -89,7 +88,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         }
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            update_pulunpa_parent_motion(body, position, sprite, actor);
+            update_carried_pulunpa(body, position, sprite, actor);
             return;
         }
         if (can_entity_gain_level(actor) != 0) {
@@ -104,7 +103,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         if (sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y) {
-            choose_heading_and_advance_actor(body, position, sprite, actor);
+            choose_pulunpa_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
@@ -113,13 +112,13 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
                     return;
                 }
             }
-            if (select_pulunpa_action(body, position, sprite, 0) == 0) {
+            if (resolve_pulunpa_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->creature.action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_heading_and_advance_actor(body, position, sprite, actor);
+                choose_pulunpa_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -128,7 +127,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             if (try_begin_pulunpa_familiar_replacement(body, position, sprite, actor) != 0) {
                 return;
             }
-            choose_heading_and_advance_actor(body, position, sprite, actor);
+            choose_pulunpa_move(body, position, sprite, actor);
             return;
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
@@ -144,7 +143,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            choose_heading_and_advance_actor(body, position, sprite, actor);
+            choose_pulunpa_move(body, position, sprite, actor);
             return;
         }
     }

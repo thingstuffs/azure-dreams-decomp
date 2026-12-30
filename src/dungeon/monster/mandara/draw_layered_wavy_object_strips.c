@@ -20,8 +20,7 @@ typedef struct {
 #include "town/player/overlay_height_data.h"
 
 /* Adds 80 and four times the layer index to the phase. */
-static __inline__ s32 advance_strip_wave_phase(s32 phase, s32 layer)
-{
+static __inline__ s32 advance_strip_wave_phase(s32 phase, s32 layer) {
     phase += 80;
     return phase + (layer << 2);
 }
@@ -36,10 +35,9 @@ enum MandaraStripLayout {
  * Projects linked objects into four layers of wavy textured strips and queues them at the average depth of their
  * corners. The sum is not cleared between objects, so each depth holds part of the one before.
  */
-s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     RECT bounds;
-    RECT texture = { 0x340, 0x100, 0x40, 0x40 };
+    RECT texture = { 832, 256, 64, 64 };
     SVECTOR vertices[MANDARA_STRIP_CORNERS];
     VertexTransformRequest projection;
     LayeredStripProjectionWork scratch;
@@ -138,7 +136,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                     quad->color = sprite->color;
                     SetPolyFT4(quad);
                     SetSemiTrans(quad, GPU_SEMITRANS_ON);
-                    quad->tpage = GetTPage(TEXTURE_16BIT, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);
+                    quad->tpage = GetTPage(TEXTURE_16BIT, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 832, 256);
                     quad->u0 = quad->u1 = 0;
                     quad->u2 = quad->u3 = texture.w;
                     quad->x0 = bottom - first;

@@ -8,7 +8,7 @@
 #include "engine/resource.h"
 
 /* Initialize nine records and vectors from templates, setting each record's last byte to 4. */
-void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
+void init_nine_records_and_vectors(MenuTableSetup *setup) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -25,12 +25,12 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
 
 /* Point the menu setup at the dungeon menu's blocks, vectors, nodes and record lists, then fill the nine blocks and
  * vectors with defaults. Return 1. */
-s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes) {
+s32 init_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes) {
     setup->blocks = dungeon_menu_element_blocks;
     setup->vectors = dungeon_menu_element_vectors;
     setup->nodes = nodes;
     setup->record_lists = &dungeon_menu_element_record_lists;
-    initialize_nine_records_and_vectors(setup);
+    init_nine_records_and_vectors(setup);
     return 1;
 }
 
@@ -41,14 +41,14 @@ void *create_dungeon_menu_object(void) {
     MenuTableSetup *tables;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
-    if (object != 0) {
+    object = alloc_flagged_object_node(0);
+    if (object != NULL) {
         dungeon_menu_object = object;
-        nodes = allocate_node_body(0x100);
+        nodes = alloc_node_body(0x100);
         menu = NODE_BODY(object);
-        if (nodes != 0) {
+        if (nodes != NULL) {
             tables = &menu->tables;
-            initialize_nine_record_tables(tables, nodes);
+            init_nine_record_tables(tables, nodes);
             menu->cycle_index_ptr = &GAME_STATE->tower_display_style;
             /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
             object->sprite = (SpriteFrameState *)link_menu_nodes_and_copy_vram_block(tables, *menu->cycle_index_ptr);
@@ -58,7 +58,7 @@ void *create_dungeon_menu_object(void) {
             return object;
         }
         object->flags |= NODE_REMOVE;
-        object = 0;
+        object = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;

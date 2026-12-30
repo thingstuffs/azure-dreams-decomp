@@ -3,7 +3,7 @@
 #include "town/map.h"
 #include "dungeon/level/movement_limits.h"
 
-enum { FADE_SCAN_QUARTER_MASK = 0x3FF };
+#define FADE_SCAN_QUARTER_MASK 0x3FF
 
 /* Adds a map cell to the list of see-through cells unless it is listed or 64 are held, and ends the list. */
 void append_valid_key_pair(s32 tile_x, s32 tile_y, u32 unused_cell) {
@@ -161,9 +161,7 @@ void clear_see_through_cells_and_list(void) {
 }
 
 /* The fade scan rotates indices into the eight direction steps. */
-enum FadeScanTurn {
-    FADE_SCAN_HALF_STEPS = 4, /* Reverse the scan direction for the opposite camera angles */
-};
+#define FADE_SCAN_HALF_STEPS 4 /* Reverse the scan direction for the opposite camera angles */
 
 /* Clears the see-through marks, then, unless the view angle is a multiple of a quarter turn, marks anew from the tile
  * of the camera position in direction 0 or 4, by the angle. */

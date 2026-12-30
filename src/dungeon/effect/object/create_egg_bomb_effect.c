@@ -6,7 +6,6 @@
 #include "dungeon/effect/object.h"
 #include "dungeon/effect/egg_bomb.h"
 
-
 /* Starts the egg bomb effect at the actor with a copy of the item and counts a pending action. Returns the object, or
  * NULL. */
 void *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unused_dispatch_mode) {
@@ -15,11 +14,11 @@ void *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unu
     ObjectNodeHeader *object;
     ObjectPosition *dst_coords;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         EggBombBody *body = NODE_BODY(object);
 
-        object->update_callback = &advance_egg_bomb_sequence;
+        object->update_callback = &update_egg_bomb_sequence;
         /* Preserve the single word copy of all four item fields. */
         *(s32 *)&body->item = *(s32 *)item;
         src_coords = NODE_HEADER(actor)->position;

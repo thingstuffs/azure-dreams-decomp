@@ -14,7 +14,7 @@ enum GolemChargePhase {
 };
 
 /* Golem finishes with charge_state set to 1. A special action punches only while the charge lasts. */
-void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 phase;
 
     phase = body->action_phase;
@@ -28,7 +28,7 @@ void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_phase++;
     }
     if (((sprite->frame_index == 5) && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -37,9 +37,9 @@ void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         body->tail.scratch.golem.charge_state = GOLEM_PUNCH_CHARGED;
         actor->creature.property_flags |= ACTOR_CHARGED;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        body->action_callback.handler = update_golem_actor_behavior;
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        body->action_callback.handler = update_golem_turn;
+        g_dungeon_status.active_actor = NULL;
     }
 }

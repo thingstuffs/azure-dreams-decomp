@@ -8,8 +8,6 @@
 #include "dungeon/monster/golem_frames.h"
 #include "shared/pad_state.h"
 
-
-
 /* ActorRecord.action_phase of the pose that goes with PLAYER_STATE_IDLE_POSE. */
 enum GolemIdlePosePhase {
     GOLEM_IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
@@ -18,11 +16,10 @@ enum GolemIdlePosePhase {
 
 /* After Golem's frames end, holds it in its alternate pose until a button is held without Select, then restores its
  * behavior. */
-void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor)
-{
+void update_golem_idle_pose(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+    ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
-    u8 state = entity->action_phase;
+    u8 state = body->action_phase;
 
     switch (state) {
     case GOLEM_IDLE_POSE_WAIT_FRAMES:
@@ -30,7 +27,7 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
             sprite->frameTable = golem_sleep_direction_frames;
             select_sprite_entry(sprite,
                 golem_sleep_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
-            entity->action_phase++;
+            body->action_phase++;
         }
         break;
     case GOLEM_IDLE_POSE_HOLD:
@@ -47,8 +44,8 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
                 golem_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
-            entity->action_callback.handler = update_golem_actor_behavior;
-            entity->action_data.halves.high = 0;
+            body->action_callback.handler = update_golem_turn;
+            body->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
     }

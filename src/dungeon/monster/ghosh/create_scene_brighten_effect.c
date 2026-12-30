@@ -8,15 +8,14 @@
 
 /* Create a zero-sized black sprite at the origin, copy the 12-byte template and register it for tint updates and
  * drawing. */
-void create_scene_brighten_effect(void)
-{
+void create_scene_brighten_effect(void) {
     ObjectNodeHeader *object;
     GhoshBrightenBody *effect;
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (object != NULL) {
         object->update_callback = brighten_scene_tint;
         register_node(object, draw_linked_sprites);
 

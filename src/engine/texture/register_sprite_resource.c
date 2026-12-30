@@ -6,8 +6,7 @@
 #include "engine/scene.h"
 
 /* Register the bundle and type in three consecutive slots, then upload the buffered sprite sheet to VRAM. */
-void *register_and_upload_three_slot_sprite_resource(s32 type_id, SpriteBundle *bundle)
-{
+void *register_and_upload_three_slot_sprite_resource(s32 type_id, SpriteBundle *bundle) {
     s32 clut_id;
     s32 slot_index = get_resource_block_index_from_address(bundle);
 

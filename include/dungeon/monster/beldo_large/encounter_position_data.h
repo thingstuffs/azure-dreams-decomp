@@ -4,7 +4,6 @@
 
 #include "common.h"
 
-
 extern SpritePartTexture encounter_sprite_texture_template;
 
 #endif

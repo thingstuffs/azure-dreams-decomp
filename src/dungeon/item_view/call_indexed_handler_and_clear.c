@@ -8,5 +8,5 @@ void call_indexed_handler_and_clear(ItemViewBody *view) {
     s32 handler_index = view->child_index;
 
     indexed_record_clear_callbacks[handler_index](view->children[handler_index]);
-    NODE_HEADER(view)->update_callback = 0;
+    NODE_HEADER(view)->update_callback = NULL;
 }

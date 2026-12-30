@@ -8,16 +8,9 @@
 #include "shared/direction.h"
 #include "shared/monster_ids.h"
 
-
-
-
-
-
-
 /* On the target tile within height reach, destroy walls and rocks with an impact effect. For other actors, resolve
  * Saber's prepared attack. */
-void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
-{
+void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height) {
     s32 sound;
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     ActorRecord *head = actor;
@@ -66,7 +59,7 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                             position->x.w.i + (offset->x * 32),
                             position->y.w.i +
                                   ((offset->y << 16) >> 11),
-                            position->z.w.i - 0x20,
+                            position->z.w.i - 32,
                             owner->creature.property_flags,
                             angle);
                     } else {

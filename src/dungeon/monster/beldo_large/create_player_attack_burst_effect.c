@@ -19,8 +19,8 @@ void create_player_attack_burst_effect(void) {
     ObjectPosition *position;
     void *position_storage;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION);
+    if (object != NULL) {
         render_state = object->sprite;
         body_storage = object + 1;
         body = body_storage;

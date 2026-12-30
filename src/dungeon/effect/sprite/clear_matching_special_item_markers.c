@@ -13,7 +13,7 @@ void remove_town_kewne_familiars(void) {
     DungeonItemEntry *entry;
     u32 record_index;
 
-    slot_index = 0x3F;
+    slot_index = 63;
     game = GAME_STATE;
     match_byte1 = ITEM_KIND_FAMILIAR;
     match_byte0 = 2;

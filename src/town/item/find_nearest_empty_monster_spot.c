@@ -11,8 +11,7 @@
 
 /* Among monster spots with item kind zero, return the item slot nearest the given position by estimated XY distance.
  * Return -1 if none qualifies. */
-s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position)
-{
+s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position) {
     s32 best_distance = 0x7FFFFFFF;
     s32 count = town_record_capacities[record_set];
     TownRectangle *rectangle = town_script_state_slots[0];

@@ -10,8 +10,7 @@
 #include "town/map.h"
 
 /* Draws randomized white points around each object in the linked chain. */
-s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
-{
+s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s16 angle;
     s32 radius_offset;
     TILE_1 *packet;
@@ -46,17 +45,17 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
 
             x_scale = rsin(angle) >> 4;
             base_radius = object->work_97;
-            radius_offset = (point_index / 8) % 12 + 0x48;
+            radius_offset = (point_index / 8) % 12 + 72;
             scratch->position.vx =
-                coords->x.w.i + ((x_scale * (base_radius + radius_offset)) >> 8);
+                position->x.w.i + ((x_scale * (base_radius + radius_offset)) >> 8);
 
             scratch->position.vy =
-                coords->y.w.i +
+                position->y.w.i +
                 (((rcos(angle) >> 4) *
                   (object->work_97 + radius_offset)) >> 8);
 
             scratch->position.vz =
-                coords->z.w.i -
+                position->z.w.i -
                 (((rsin((point_index % 16) << 6) >> 4) *
                   (object->work_66 + 0x10)) >> 8);
 
@@ -71,11 +70,11 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
         } while (++point_index < 0x180);
 
         next_node = NODE_HEADER(object)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         object = NODE_BODY(next_node);
-        coords = next_node->position;
+        position = next_node->position;
     }
     return 0;
 }

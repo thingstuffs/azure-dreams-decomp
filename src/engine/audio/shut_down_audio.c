@@ -5,8 +5,7 @@
 #include "engine/audio.h"
 
 /* Stops active playback, releases all four channels, and runs audio cleanup. */
-void shut_down_audio(void)
-{
+void shut_down_audio(void) {
     s16 bank_slot;
 
     if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
@@ -24,14 +23,12 @@ void shut_down_audio(void)
 }
 
 /* Returns 0; no call or pointer to it was found. */
-int func_800542A4(void)
-{
+int func_800542A4(void) {
     return 0;
 }
 
 /* Reset all voices and sound slots, then shut down the SPU. */
-void shut_down_spu_audio(void)
-{
+void shut_down_spu_audio(void) {
     audio_reset_all_voices();
     reset_sound_slots();
     SpuQuit();

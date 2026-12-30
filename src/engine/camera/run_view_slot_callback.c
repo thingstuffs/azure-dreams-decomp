@@ -4,17 +4,16 @@
 
 /* Runs the active view slot's callback, first restoring a queued one if the slot is empty. Does nothing if both are
  * empty. */
-void run_view_slot_callback(ViewSlot *active, ViewSlot *queued, s32 slot_selector)
-{
+void run_view_slot_callback(ViewSlot *active, ViewSlot *queued, s32 slot_selector) {
     void (*callback)(ViewSlotWork *work);
 
     while (1) {
         callback = active->callback;
-        if (callback != 0) {
+        if (callback != NULL) {
             callback(&active->work.tracking);
             return;
         }
-        if (queued->callback == 0) {
+        if (queued->callback == NULL) {
             break;
         }
         restore_view_slot(slot_selector);

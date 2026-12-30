@@ -14,7 +14,7 @@ void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollid
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
     object->state_callback = move_item_into_hut_slot;
-    object->timer = 0xA;
+    object->timer = 10;
     if (object->item.kind == ITEM_KIND_FAMILIAR) {
         target_slot = familiar_hut_target_slot;
     } else {

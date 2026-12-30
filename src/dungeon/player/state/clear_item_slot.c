@@ -10,14 +10,13 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Clear the item and compact the inventory list, end carrying or clear the floor selection and update its tile, as
  * appropriate. */
 void clear_item_slot(DungeonItemEntry *item) {
     s16 entry_index;
-    if (item != 0) {
+    if (item != NULL) {
         CLEAR_ITEM_ENTRY(item);
         entry_index = find_table_value_index(item);
         if (entry_index >= 0) {
@@ -26,7 +25,7 @@ void clear_item_slot(DungeonItemEntry *item) {
         }
         if (item == &held_item_record) {
             PlayerRecord *player = dungeon_player_actor;
-            player->carried_or_pushed_object = 0;
+            player->carried_or_pushed_object = NULL;
             player->actor.creature.state_flags &= ~ACTOR_CARRYING;
             return;
         }

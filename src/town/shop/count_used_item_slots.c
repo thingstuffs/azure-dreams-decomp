@@ -8,7 +8,7 @@
 s32 count_used_item_slots(void) {
     s32 i;
 
-    for (i = 0; i < CARRIED_ITEM_COUNT && GAME_STATE->item_list[i] != 0; i++) {
+    for (i = 0; i < CARRIED_ITEM_COUNT && GAME_STATE->item_list[i] != NULL; i++) {
     }
     return i;
 }

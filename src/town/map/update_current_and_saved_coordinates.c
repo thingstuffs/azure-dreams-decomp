@@ -5,8 +5,7 @@
 
 /* When the current coordinates differ from the view, start a nine-tick transition if they were changed since they
  * were saved, else take over the view's. */
-void update_current_and_saved_coordinates(MapSecondaryCallbackState *view_state)
-{
+void update_current_and_saved_coordinates(MapSecondaryCallbackState *view_state) {
     GameWork *reference;
     s32 position_pair;
     u16 coord;

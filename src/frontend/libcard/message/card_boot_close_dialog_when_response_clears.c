@@ -3,7 +3,6 @@
 #include "frontend/libcard/message.h"
 #include "frontend/libcard/message_dialog.h"
 
-
 /* Closes the dialog once *result is zero. */
 void card_boot_close_dialog_when_response_clears(CardMessageDialogBody *dialog) {
     if (*dialog->result == 0) {

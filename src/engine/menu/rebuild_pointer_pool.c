@@ -6,8 +6,7 @@
 #include "shared/item_menu.h"
 
 /* Rebuilds the pointer buffer and links corresponding records from two sub-buffer banks. */
-ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 clear_words)
-{
+ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 clear_words) {
     ItemMenuPart **entries;
     s32 bank;
     struct {
@@ -16,20 +15,20 @@ ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 cle
     } banks;
 
     bzero(buffer_slot[0], clear_words * 4);
-    entries = allocate_node_body(0x104);
+    entries = alloc_node_body(0x104);
     buffer_slot[0] = entries;
     buffer_slot += 1;
-    if (entries != 0) {
-        if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == 0) {
-            entries = 0;
+    if (entries != NULL) {
+        if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == NULL) {
+            entries = NULL;
         } else {
-            for (bank = 0; *buffer_slot != 0; bank++) {
+            for (bank = 0; *buffer_slot != NULL; bank++) {
                 banks.parts[bank] = *buffer_slot++;
             }
-            if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == 0) {
-                entries = 0;
+            if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == NULL) {
+                entries = NULL;
             } else {
-                for (bank = 0; *buffer_slot != 0; bank++) {
+                for (bank = 0; *buffer_slot != NULL; bank++) {
                     banks.positions[bank] = *buffer_slot++;
                 }
                 if (entry_count > 0) {

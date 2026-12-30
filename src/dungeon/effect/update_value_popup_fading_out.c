@@ -13,7 +13,7 @@
 
 /* Moves a value popup along with its actor: it brightens, bounces lower and lower, rests and fades out; it can
  * flash. */
-void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
@@ -36,21 +36,21 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
     }
     anchor = effect->anchor_position;
     if (anchor != NULL) {
-        motion->x.w.i -= effect->anchor_x - anchor->x.w.i;
+        position->x.w.i -= effect->anchor_x - anchor->x.w.i;
         effect->anchor_x = effect->anchor_position->x.w.i;
-        motion->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
+        position->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
         effect->anchor_y = effect->anchor_position->y.w.i;
-        motion->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
+        position->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
         effect->anchor_z = effect->anchor_position->z.w.i;
     }
     switch (effect->phase) {
     case VALUE_POPUP_BEGIN:
-        motion->velocity_z.v = WORLD_UNITS(32);
-        motion->z.w.i -= 0x40;
+        position->velocity_z.v = WORLD_UNITS(32);
+        position->z.w.i -= 64;
         effect->bounce_velocity.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(NODE_HEADER(effect), project_and_draw_sprite_node_chain);
-        effect->phase_ticks = 0x10;
+        effect->phase_ticks = 16;
         effect->phase++;
     /* fallthrough */
     case VALUE_POPUP_FADE_IN:
@@ -85,20 +85,20 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
     default:
         break;
     }
-    motion->z.v += motion->velocity_z.v;
+    position->z.v += position->velocity_z.v;
     effect->frame_count++;
     if (effect->frame_count & 1) {
-        velocity = motion->velocity_z.v;
+        velocity = position->velocity_z.v;
         ticks_velocity_or_color = velocity >> 1;
-        half_speed = velocity >> 0x11;
+        half_speed = velocity >> 17;
         if (half_speed < 0) {
             half_speed = 0 - half_speed;
         }
-        motion->velocity_z.v = ticks_velocity_or_color;
+        position->velocity_z.v = ticks_velocity_or_color;
         if (half_speed < 2) {
             rebound_velocity = 0 - (effect->bounce_velocity.v >> 1);
             effect->bounce_velocity.v = rebound_velocity;
-            motion->velocity_z.v = rebound_velocity;
+            position->velocity_z.v = rebound_velocity;
             rebound_speed = effect->bounce_velocity.w.i;
             if (rebound_speed < 0) {
                 rebound_speed = 0 - rebound_speed;

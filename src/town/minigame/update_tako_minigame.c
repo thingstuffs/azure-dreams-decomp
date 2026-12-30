@@ -22,8 +22,7 @@
 
 /* Runs the Tako game: ten timed volleys with the targets' throws shuffled, then sends the targets away and records a
  * new best score. */
-void update_tako_minigame(TakoMinigameState *minigame)
-{
+void update_tako_minigame(TakoMinigameState *minigame) {
     GameWork *game_work;
     s32 phase;
     s32 loop_index;
@@ -45,7 +44,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
     case TAKO_GAME_BEGIN:
         load_default_object_palette(5);
-        initialize_global_player_object();
+        init_global_player_object();
         minigame->state = TAKO_GAME_WAIT_TARGETS;
         /* Fall through to the camera phase. */
     case TAKO_GAME_WAIT_TARGETS:
@@ -54,12 +53,12 @@ void update_tako_minigame(TakoMinigameState *minigame)
             u16 round_delay;
 
             game_work->view.view_offset.parts.vx +=
-                (-0x80 - game_work->view.view_offset.parts.vx) >> 1;
+                (-128 - game_work->view.view_offset.parts.vx) >> 1;
             first_object = minigame->targets[0];
             if (first_object->body.state != TAKO_TARGET_READY) {
                 break;
             }
-            game_work->view.view_offset.parts.vx = -0x80;
+            game_work->view.view_offset.parts.vx = -128;
             minigame->press_ticks = 0;
             round_delay = tako_target_timing_table[minigame->timing_pattern][minigame->round].delay;
             minigame->state = TAKO_GAME_ROUNDS;
@@ -125,7 +124,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
             target->state = target_wait_state;
         }
         stop_player_and_return_to_standing();
-        initialize_global_player_object();
+        init_global_player_object();
         minigame->timer = 25;
         minigame->state = TAKO_GAME_FADE;
         break;

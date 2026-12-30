@@ -5,8 +5,7 @@
 
 /* If devkit check 2 passes and the stage counter is above 0, clear devkit flag 2 and run the page 2 callback; else
  * set that flag and return the input. */
-s32 run_devkit_page_two_callback_by_stage(s32 entry)
-{
+s32 run_devkit_page_two_callback_by_stage(s32 entry) {
     DevkitPageState *state;
 
     if ((test_page_flag_with_targets_clear(2) != 0) &&

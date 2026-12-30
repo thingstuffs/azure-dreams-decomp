@@ -3,8 +3,7 @@
 #include "town/devkit.h"
 
 /* Call page 2's callback for the first clear flag of its list, or for the end of the list. */
-s32 call_page_2_callback_at_first_clear_flag(void)
-{
+s32 call_page_2_callback_at_first_clear_flag(void) {
     const EntryConditionTable *table;
     EntryConditionValues test_values;
     EntryConditionCallbacks callbacks;

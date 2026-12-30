@@ -19,7 +19,7 @@ void load_and_apply_town_building_tiles(void) {
     s32 slot_index;
     u8 entry_id;
 
-    Control_CD(CdlReadN, town_building_tiles_cd_parameters, 0);
+    Control_CD(CdlReadN, town_building_tiles_cd_parameters, NULL);
     drain_cd_command_queue();
     clear_resident_bitmap_bit(F_funsui_sound);
     for (slot_index = 0; slot_index < TOWN_LOT_MONSTER_HUT; slot_index++) {

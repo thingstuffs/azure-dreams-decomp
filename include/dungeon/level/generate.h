@@ -104,14 +104,14 @@ void compact_generation_regions(void);
 void clear_generation_region_entries(void);
 void append_generation_region_entry(s16 room_index, s16 x, s16 y, s16 kind);
 void place_random_floor_elevators(void);
-void initialize_grid_border_cells(void);
+void init_grid_border_cells(void);
 s16 check_room_connectivity(s16 region_id);
 s16 count_unblocked_cells_in_generation_region(s16 entry_index);
 s16 find_lowest_eligible_surface(s16 rect_index, s16 *out_x, s16 *out_y, s16 check_flags);
 s16 find_unvisited_frontier_cell_in_room(s16 record_id, s16 *out_x, s16 *out_y, s32 search_mode);
 s16 classify_directional_movement(s16 input_x, s16 input_y, s32 current_height, s16 direction);
 void load_dungeon_layout(s16 layout_number);
-s32 setup_dungeon_floor_encounters(void);
+s32 choose_floor_layout_and_load_encounters(void);
 void load_floor_spawn_tables(s16 resource_index);
 void mark_carried_kewne_as_first_visit(void);
 s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 sound_set_index, s16 activate);
@@ -197,9 +197,7 @@ enum FloorStreamMode {
 };
 
 /* Story floor checked for the special layout and the Second Tower entrance. */
-enum StoryFloor {
-    TOWER_SECOND_FLOOR = 2, /* The guided first visit ends here */
-};
+#define TOWER_SECOND_FLOOR 2 /* The guided first visit ends here */
 
 /* Return value of load_dungeon_sound_effect_bank. */
 enum FloorBankResult {
@@ -214,9 +212,7 @@ enum FloorEffectBank {
 };
 
 /* Mask for the random starting height of a room or an empty grid cell. */
-enum RoomHeightMask {
-    ROOM_BASE_HEIGHT_MASK = 0x60, /* Choose one of four starting heights aligned to a floor step */
-};
+#define ROOM_BASE_HEIGHT_MASK 0x60 /* Choose one of four starting heights aligned to a floor step */
 
 /* Corridor links remaining in flags, passed as tiles and room_marks. */
 enum RoomLinkBudget {
@@ -227,9 +223,7 @@ enum RoomLinkBudget {
 };
 
 /* Stride between the two rows of generation_search_side_marks_alias. */
-enum LinkSearchLayout {
-    LINK_SEARCH_SIDE_STRIDE = 4, /* Reserve one mark per possible forward column for each side */
-};
+#define LINK_SEARCH_SIDE_STRIDE 4 /* Reserve one mark per possible forward column for each side */
 
 /* The rnd argument controls bend offsets in both corridor passes. */
 enum CorridorBendMode {
@@ -238,8 +232,6 @@ enum CorridorBendMode {
 };
 
 /* Mask for the random addition to the area-based room feature size. */
-enum RoomFeatureBonus {
-    ROOM_FEATURE_BONUS_MASK = 7, /* Add up to seven to the size roll for a den, trap room or item room */
-};
+#define ROOM_FEATURE_BONUS_MASK 7 /* Add up to seven to the size roll for a den, trap room or item room */
 
 #endif

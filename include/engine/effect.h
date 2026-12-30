@@ -54,9 +54,7 @@ typedef struct CdCueEffectBody {
 } CdCueEffectBody;
 
 /* CdCueEffectBody.visual_index selects a source from fade_effect_visual_table. */
-enum CueFadeVisualCount {
-    CUE_FADE_VISUAL_COUNT = 7, /* Finish after the last visual and wrap intermediate indexes within the table */
-};
+#define CUE_FADE_VISUAL_COUNT 7 /* Finish after the last visual and wrap intermediate indexes within the table */
 
 #include "shared/object_node.h"
 
@@ -74,7 +72,6 @@ typedef struct Controller {
     ObjectNodeHeader *child3; /* colour fade, init_color_fade_effect */
     ObjectNodeHeader *cue_sequence_node; /* the cue sequence node (init_shaded_line_effect_sequence) */
 } Controller;
-
 
 /* Sprite sources the fade-in-out effect cycles through (seven retail pointers), indexed by its entry index. */
 extern void *fade_effect_visual_table[CUE_FADE_VISUAL_COUNT];
@@ -174,7 +171,7 @@ void relocate_resource_type_lists(u8 *data_base, s16 type_index);
 s32 sync_saved_view_vectors(void);
 
 /* initialize_shared_sprite_fade_display.c */
-void initialize_shared_sprite_fade_display(void);
+void init_shared_sprite_fade_display(void);
 
 /* start_selection_menu_opening.c */
 void start_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position, struct MenuDisplayNode *unused_gauge);
@@ -186,7 +183,7 @@ void tick_screen_fade_slots(void);
 void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* update_fade_in_out_effect.c */
-void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *visual);
+void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* run_cd_effects_and_enter_town.c */
 void run_cd_effects_and_enter_town(struct Controller *controller);
@@ -195,7 +192,7 @@ void run_cd_effects_and_enter_town(struct Controller *controller);
 void update_shaded_line_effect(struct ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_sine_motion_effect.c */
-void update_sine_motion_effect(struct SineMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_sine_motion_effect(struct SineMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_staged_motion_effect.c */
 void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
@@ -206,7 +203,7 @@ void init_selection_menu_display(struct MenuSelectionBody *menu, s32 selection);
 void set_selection_menu_context(struct MenuSelectionBody *menu, s32 selection);
 void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge, MenuDisplayBlock *block, StorageVector *vector);
 
-s32 calc_gauge_fill(ActorRecord *actor);
+s32 compute_gauge_fill(ActorRecord *actor);
 
 extern u8 color_fade_visual_data[0x10];
 

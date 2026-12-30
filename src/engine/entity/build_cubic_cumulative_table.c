@@ -3,8 +3,7 @@
 #include "slus/data.h"
 
 /* Build the cumulative cubic experience table with a quadratic correction after index 20. */
-void build_cubic_cumulative_table(void)
-{
+void build_cubic_cumulative_table(void) {
     s32 fixed_value;
     s32 cube_base;
     s32 bonus_base;

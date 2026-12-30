@@ -5,17 +5,12 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/status.h"
 
-
-
-
-
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/spell/casting_and_effect_loading.h"
 
 /* On arrival, pay the normal step cost if surfaced or a base 1/16 MP if submerged. Advance statuses and resume
  * unless a surfaced U-Boat triggers a trap. */
-void finish_u_boat_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg)
-{
+void walk_u_boat_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
     SpriteFrameState *sprite_alias = sprite;
     void *actor = actor_arg;
 
@@ -30,7 +25,7 @@ void finish_u_boat_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFr
             spend_actor_mp(actor, 0x10);
             advance_status_timers(actor);
         }
-        body->action_callback.handler = update_actor_turn_and_action;
+        body->action_callback.handler = update_u_boat_turn;
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {

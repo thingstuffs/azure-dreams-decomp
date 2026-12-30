@@ -12,12 +12,9 @@
 #include "town/menu.h"
 #include "engine/node.h"
 
-
-
 /* Moves the object to its linked object, offset along that one's heading and 32 units above; or retires it, marking
  * its spawn entry inactive, once its spawn flag or the window rules it out. */
-void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *position)
-{
+void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *position) {
     s32 x_offset;
     s32 y_offset;
     TownSpawnEntry *spawn_entry;
@@ -31,7 +28,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
     link_index = link_id & 0xFF;
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -42,7 +39,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
     if (link_index != 0) {
         linked_record = object_index_slots[link_index].node;
         linked_entity = NODE_BODY(linked_record);
-        if (linked_record != 0) {
+        if (linked_record != NULL) {
             linked_position = linked_record->position;
             x_offset = rsin(linked_entity->heading);
             position->x.w.i =
@@ -51,7 +48,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
             y_offset = rcos(linked_entity->heading);
             position->y.w.i =
                 linked_position->y.w.i + (y_offset / 256);
-            position->z.w.i = linked_position->z.w.i - 0x20;
+            position->z.w.i = linked_position->z.w.i - 32;
         }
     }
 }

@@ -21,14 +21,13 @@ enum EditorPart {
     EDITOR_PART_COUNT = 4, /* Allocate, position and link the four parts of the text editor */
 };
 
-/* Sets the x offset of part 1's position to index times eight minus 0x18. */
+/* Sets the x offset of part 1's position to index times eight minus 24. */
 void position_text_editor_cursor(ItemMenuPart **parts, s32 index) {
-    parts[EDITOR_PART_CURSOR]->position->x = (index * 8) - 0x18;
+    parts[EDITOR_PART_CURSOR]->position->x = (index * 8) - 24;
 }
 
 /* Moves the selection by input_value, wrapping at the pair limit of the list. */
-s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
-{
+s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index) {
     return advance_index_with_single_wrap(selection, input_value, text_editor_pair_limits[lookup_index]);
 }
 
@@ -93,8 +92,7 @@ void move_text_editor_selection_back(ObjectNodeHeader *node) {
 }
 
 /* Clears the edited text, rebuilds its glyphs, and moves the selection and the cursor back to the first character. */
-void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
-{
+void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress) {
     TextEditorChild *editor;
 
     editor = NODE_BODY(objectAddress);
@@ -151,31 +149,30 @@ void step_menu_open_animation(TextEditorChild *editor) {
 
 /* Builds the one flat quad of the text editor's variant marker, wider unless the variant is 1, and ends the command
  * list there. */
-ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
+ColorCommand *init_variant_packet(ColorCommand *packet, s32 variant) {
     s32 color;
 
     packet->code = GPU_POLY_F4;
     color = text_editor_variant_marker_color;
-    packet->x = -0x21;
+    packet->x = -33;
     packet->y = 5;
     packet->color = color;
-    packet->width = (variant == 1) ? 0x42 : 0x5A;
-    packet->height = 0x16;
+    packet->width = (variant == 1) ? 66 : 90;
+    packet->height = 22;
     packet->flags = DISPLAY_LAST;
     return packet;
 }
 
 /* Sets the selection marker descriptor's geometry and payload 0x8040F0, preserving flags and setting
    its end bit. */
-void set_descriptor_fields_and_flag(ColorCommand *packet)
-{
+void set_descriptor_fields_and_flag(ColorCommand *packet) {
     s32 color_source;
     s32 color;
 
     color_source = 0x8040F0;
     packet->code = GPU_POLY_F4;
     color = *&color_source;
-    packet->y = 0x18;
+    packet->y = 24;
     packet->width = 7;
     packet->x = 0;
     packet->height = 2;
@@ -211,38 +208,37 @@ void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *lin
 
     links->display = &block->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
 
     links->display->x = -96;
     links->display->y = -112;
-    links->display->depth = 0x200;
+    links->display->depth = 512;
     links->display->scale_y = 0;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /*
  * Binds the indexed window record list and the two embedded markers to parts 0-2, resets the cursor
- * offset, and gives part 3 the text's glyphs at 0x68, 0x88.
+ * offset, and gives part 3 the text's glyphs at 104, 136.
  */
-void initialize_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts)
-{
+void init_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts) {
     parts[EDITOR_PART_WINDOW]->handler = text_editor_window_record_lists[child->list_index];
     parts[EDITOR_PART_CURSOR]->handler = &child->selection_marker;
     position_text_editor_cursor(parts, 0);
     parts[EDITOR_PART_VARIANT]->handler = &child->variant_marker;
     parts[EDITOR_PART_TEXT]->handler = func_8004DC14(child->text, 0);
-    parts[EDITOR_PART_TEXT]->position->x = 0x68;
-    parts[EDITOR_PART_TEXT]->position->y = 0x88;
+    parts[EDITOR_PART_TEXT]->position->x = 104;
+    parts[EDITOR_PART_TEXT]->position->y = 136;
 }
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
-void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
+void init_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
     s32 isType13;
 
     child->item_category = type_code;
     isType13 = type_code == ITEM_KIND_FAMILIAR;
     child->list_index = isType13;
-    initialize_variant_packet(&child->variant_marker, isType13);
+    init_variant_packet(&child->variant_marker, isType13);
     set_descriptor_fields_and_flag(&child->selection_marker);
     child->text = text;
     child->parent = parent;
@@ -252,19 +248,18 @@ void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *pare
 /*
  * Starts the text editor child, sets up its display block and vector and fills its parts.
  */
-void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text) {
-    initialize_text_editor_child(child, parent, type, text);
+void init_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text) {
+    init_text_editor_child(child, parent, type, text);
     copy_display_defaults_to_menu_parts(child, &child->display, &child->block, &child->vector);
-    initialize_text_editor_display_parts(child, child->parts);
+    init_text_editor_display_parts(child, child->parts);
 }
 
 /* Allocates four widget entries and links each to the object's copied default display vector. */
-s32 allocate_text_editor_parts(TextEditorChild *child)
-{
+s32 alloc_text_editor_parts(TextEditorChild *child) {
     DisplayPositionWords *initial_pos;
     s32 success = 0;
 
-    if ((child->parts = func_80048EE4(&child->part_pool, EDITOR_PART_COUNT)) != 0) {
+    if ((child->parts = func_80048EE4(&child->part_pool, EDITOR_PART_COUNT)) != NULL) {
         initial_pos = &display_vector_defaults;
         child->part_vector.words.rotation_xy = initial_pos->rotation_xy;
         child->part_vector.words.rotation_z_offset_x = initial_pos->rotation_z_offset_x;
@@ -280,18 +275,18 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
     ObjectNodeHeader *object;
     TextEditorChild *editor;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     editor = NODE_BODY(object);
-    if (object != 0) {
-        if (allocate_text_editor_parts(editor) != 0) {
+    if (object != NULL) {
+        if (alloc_text_editor_parts(editor) != 0) {
             object->sprite = &editor->display;
             editor->display.next = build_menu_selection_chain(editor->parts);
-            initialize_selection_child_state(editor, parent_object, type_code, text);
+            init_selection_child_state(editor, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
             flag_object_for_removal(editor->part_pool);
             object->flags |= NODE_REMOVE;
-            object = 0;
+            object = NULL;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -303,9 +298,9 @@ void release_menu_part_handle(ItemMenuPart **parts) {
     void *handle;
 
     handle = parts[EDITOR_PART_TEXT]->handler;
-    if (handle != 0) {
+    if (handle != NULL) {
         flag_optional_object_for_removal(handle);
-        parts[EDITOR_PART_TEXT]->handler = 0;
+        parts[EDITOR_PART_TEXT]->handler = NULL;
     }
 }
 
@@ -313,11 +308,10 @@ void release_menu_part_handle(ItemMenuPart **parts) {
  * For a nonnull object, releases the referenced handle and display resource, then sets local and
  * global removal flags.
  */
-void remove_selection_child_object(ObjectNodeHeader *object)
-{
+void remove_selection_child_object(ObjectNodeHeader *object) {
     TextEditorChild *editor;
 
-    if (object != 0) {
+    if (object != NULL) {
         editor = NODE_BODY(object);
         release_menu_part_handle(editor->parts);
         flag_object_for_removal(editor->part_pool);
@@ -328,7 +322,7 @@ void remove_selection_child_object(ObjectNodeHeader *object)
 
 /* Returns 1 if the node exists and its text editor's selection is 0, else 0. */
 u32 is_text_editor_cursor_at_start(ObjectNodeHeader *object) {
-    if (object != 0) {
+    if (object != NULL) {
         TextEditorChild *child = NODE_BODY(object);
 
         if (child->selection == 0) {

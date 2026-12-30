@@ -24,45 +24,41 @@ extern ActorActionHandler zu_callbacks[];
 extern u8 zu_direction_frames[];
 /* This retail bank used the signed-halfword declaration. */
 struct ActorRecord *spawn_zu(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_zu_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite_arg);
-void update_zu_behavior(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void update_zu_turn(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_zu_attack(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void begin_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void begin_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 resolve_zu_turn_choice(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
-void finish_zu_tile_move(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
+void walk_zu_to_tile(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 void update_pushed_monster(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion,struct SpriteFrameState *sprite, ActorRecord *actor);
-void update_zu_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_zu_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_zu_defeat_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_zu_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source, ActorRecord *actor);
-void forward_actor_removal_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source, ActorRecord *actor);
-void update_monster_arrival(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *source, ActorRecord *actor);
-void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_zu_mp_recovery(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
-void update_zu_parent_motion(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_attack(ActorRecord *body, ObjectPosition *position,struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_monster_removal_second(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_monster_arrival(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_zu(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_carried_zu(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 void update_thrown_monster(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *source, ActorRecord *actor);
-void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *source, ActorRecord *actor);
-void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *source, ActorRecord *unused_actor);
+void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *unused_actor);
 struct BankEffectFadeBody;
-void update_zu_effect_fade(struct BankEffectFadeBody *effect, ObjectPosition *position, struct SpriteFrameState *visual);
+void update_zu_effect_fade(struct BankEffectFadeBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct CylindricalEffectWork;
 
-
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation_input, ActorRecord *actor);
+void update_zu_bark(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_blinking_light_beam(struct CylindricalEffectWork *beam);
 extern const u8 zu_action_message_suffix[20];
-
 
 struct ObjectPosition;
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum ZuState {
-    ZU_STATE_BARK = 0x17, /* bark at the actor ahead: unless a bark proof talent stops it, moves a familiar that is not in FAMILIAR_STANDS to the next AI mode, tries to paralyse anyone else */
-};
+#define ZU_STATE_BARK 0x17 /* bark at the actor ahead: unless a bark proof talent stops it, moves a familiar that is not in FAMILIAR_STANDS to the next AI mode, tries to paralyse anyone else */
 
 struct CylindricalEffectWork;
 s32 draw_linked_gradient_quads(struct CylindricalEffectWork *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -77,9 +73,9 @@ enum ZuBarkPhase {
 /* ActorRecord.action_timer counts down through Zu’s bark hold and target scaling. */
 enum ZuBarkTimer {
     ZU_BARK_SCALE_BASE = 0x12, /* Subtract the lowest included timer value to index both scale tables */
-    ZU_BARK_APPLY_AT = 0x14, /* Apply the bark to the target when this many ticks remain */
+    ZU_BARK_APPLY_AT = 20, /* Apply the bark to the target when this many ticks remain */
     ZU_BARK_SCALE_END = 0x17, /* Apply the scale tables only below this exclusive upper bound */
-    ZU_BARK_HOLD_TICKS = 0x1E, /* Start the hold countdown when the bark sounds */
+    ZU_BARK_HOLD_TICKS = 30, /* Start the hold countdown when the bark sounds */
 };
 
 #endif

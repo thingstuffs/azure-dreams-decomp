@@ -12,12 +12,11 @@ typedef struct ItemMenuInput {
     ObjectNodeHeader *owner; /* the node of the item menu; its body is an ItemMenuState */
     struct DungeonItemEntry *callback_arg; /* the selected item passed to the entry callback */
     s32 repeat_ticks; /* held-direction repeat counter */
-    s32 display_config;
+    s32 item_index; /* position of the chosen item in the item menu; stored, not read */
     s32 entry_count;
 } ItemMenuInput;
 
 void release_item_menu_object(ItemMenuState *menu_state);
-
 
 ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner);
 ItemMenuObjectNode *func_800B3924(ObjectNodeHeader *owner);

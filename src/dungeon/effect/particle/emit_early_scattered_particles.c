@@ -8,21 +8,21 @@
 #include "shared/object_node.h"
 
 /* Emit scattered particles during the first 19 ticks and mark the entity expired when its timer ends. */
-void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
+void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 spawn_index;
     ObjectNodeHeader *header;
     EmitterParticleNode *particle;
     ObjectPosition *motion;
 
     header = self->anchor;
-    origin->x.w.i = header->position->x.w.i + self->offset_x;
-    origin->y.w.i = header->position->y.w.i + self->offset_y;
-    origin->z.w.i = header->position->z.w.i + self->offset_z;
+    position->x.w.i = header->position->x.w.i + self->offset_x;
+    position->y.w.i = header->position->y.w.i + self->offset_y;
+    position->z.w.i = header->position->z.w.i + self->offset_z;
     if (++self->age < 20) {
         for (spawn_index = 0; spawn_index < 4; spawn_index++) {
             particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (particle != 0) {
-                func_7010B30C(particle, self, origin, sprite);
+            if (particle != NULL) {
+                func_7010B30C(particle, self, position, sprite);
                 particle->body.remaining_ticks = 10;
                 particle->body.initial_ticks = 10;
                 particle->header.update_callback = D_8010B008;

@@ -8,7 +8,6 @@
 #include "town/shop.h"
 #include "town/scene/active_object_records_g00710.h"
 
-
 /* Prepare the carried item list for the sell menu and open the shop. Save and return sell_shop_grid_handle. */
 struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void) {
     clear_bytes(scene_shop_item_entries, 0x100);

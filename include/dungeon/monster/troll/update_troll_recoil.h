@@ -7,10 +7,8 @@
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
 
-
 #include "dungeon/monster/troll_frames.h"
 
-
-void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void update_troll_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/troll.h"
 #endif

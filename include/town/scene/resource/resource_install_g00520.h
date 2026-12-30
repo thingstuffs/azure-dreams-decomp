@@ -6,11 +6,8 @@
 #include "shared/resident_resources.h"
 #include "town/scene/resource.h"
 
-
-
 #include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
-
 
 CdReadDescriptor *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key);
 s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index);

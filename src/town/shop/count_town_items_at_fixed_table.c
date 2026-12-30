@@ -9,11 +9,11 @@ s32 count_town_items_at_fixed_table(void) {
 
     entry = GAME_STATE->item_list;
     count = 0;
-    if (entry[0] != 0) {
+    if (entry[0] != NULL) {
         do {
             entry++;
             count++;
-        } while (entry[0] != 0);
+        } while (entry[0] != NULL);
     }
     return count;
 }

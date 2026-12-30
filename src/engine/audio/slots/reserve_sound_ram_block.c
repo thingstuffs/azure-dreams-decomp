@@ -5,8 +5,7 @@
 #include "engine/audio/ram_block.h"
 
 /* Register or resize a memory block at the requested address. */
-s32 reserve_sound_ram_block(u32 addr, s32 size)
-{
+s32 reserve_sound_ram_block(u32 addr, s32 size) {
     SoundRamBlock *block;
     SoundRamBlock *next_block;
     s32 slot;

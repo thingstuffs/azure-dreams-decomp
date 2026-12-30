@@ -15,12 +15,12 @@ s32 emit_linked_segment_chain(MenuAnimationPhaseObject *anim, ObjectPosition *po
 
     for (;;) {
         result = emit_bidirectional_angular_segments(anim, position, sprite);
-        if ((result << 0x10) != 0) {
+        if ((result << 16) != 0) {
             return (s16)result;
         }
 
         next = NODE_HEADER(anim)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             return (s16)result;
         }
 
@@ -31,8 +31,7 @@ s32 emit_linked_segment_chain(MenuAnimationPhaseObject *anim, ObjectPosition *po
 }
 
 /* Emits segments in both angular directions and updates the town output pointer. */
-s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SpriteQuadScratch *scratch;
     GameWork *game_work;
     GpuContext *draw_buffer;
@@ -85,7 +84,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         }
         scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
         next_packet = project_visible_textured_strips(object, sprite, scratch, packet_cursor, 0);
-        if (next_packet == 0) {
+        if (next_packet == NULL) {
             break;
         }
         packet_cursor = next_packet;
@@ -110,7 +109,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         }
         scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
         next_packet = project_visible_textured_strips(object, sprite, scratch, packet_cursor, 1);
-        if (next_packet == 0) {
+        if (next_packet == NULL) {
             break;
         }
         packet_cursor = next_packet;
@@ -138,7 +137,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         }
         scratch->vertices[0].vy = scratch->vertices[2].vy = far_y;
         next_packet = project_visible_textured_strips(object, sprite, scratch, packet_cursor, 1);
-        if (next_packet == 0) {
+        if (next_packet == NULL) {
             break;
         }
         packet_cursor = next_packet;
@@ -163,7 +162,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         }
         scratch->vertices[0].vy = scratch->vertices[2].vy = far_y;
         next_packet = project_visible_textured_strips(object, sprite, scratch, packet_cursor, 0);
-        if (next_packet == 0) {
+        if (next_packet == NULL) {
             break;
         }
         packet_cursor = next_packet;
@@ -205,38 +204,38 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
     strip_index = 0;
     offset_z = anim->offset;
     base_shade = anim->base_shade;
-    draw_state->vertices[0].vz = draw_state->vertices[1].vz = offset_z - 0x6200;
-    draw_state->vertices[2].vz = draw_state->vertices[3].vz = offset_z - 0x5400;
+    draw_state->vertices[0].vz = draw_state->vertices[1].vz = offset_z - 25088;
+    draw_state->vertices[2].vz = draw_state->vertices[3].vz = offset_z - 21504;
     do {
-        draw_state->vertices[0].vz += 0xE00;
-        draw_state->vertices[1].vz += 0xE00;
-        draw_state->vertices[2].vz += 0xE00;
-        draw_state->vertices[3].vz += 0xE00;
+        draw_state->vertices[0].vz += 3584;
+        draw_state->vertices[1].vz += 3584;
+        draw_state->vertices[2].vz += 3584;
+        draw_state->vertices[3].vz += 3584;
         if (RotNclip4(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2], &draw_state->vertices[3],
             &draw_state->projected_vertices[0].word, &draw_state->projected_vertices[1].word,
             &draw_state->projected_vertices[2].word, &draw_state->projected_vertices[3].word, &draw_state->depth_cue,
             &draw_state->sort_depth, &draw_state->gte_flag) > 0) {
             any_first_two = 0;
-            if ((u32)((draw_state->projected_vertices[0].point.x + 0x20) & 0xFFFF) < 0x181) {
-                biased_y = draw_state->projected_vertices[0].point.y + 0x20;
-                any_first_two = biased_y < 0x121;
+            if ((u32)((draw_state->projected_vertices[0].point.x + 32) & 0xFFFF) < 385) {
+                biased_y = draw_state->projected_vertices[0].point.y + 32;
+                any_first_two = biased_y < 289;
             }
             corner_visible = 0;
-            if ((u32)((draw_state->projected_vertices[1].point.x + 0x20) & 0xFFFF) < 0x181) {
-                biased_y = draw_state->projected_vertices[1].point.y + 0x20;
-                corner_visible = biased_y < 0x121;
+            if ((u32)((draw_state->projected_vertices[1].point.x + 32) & 0xFFFF) < 385) {
+                biased_y = draw_state->projected_vertices[1].point.y + 32;
+                corner_visible = biased_y < 289;
             }
             third_visible = 0;
             any_first_two |= corner_visible;
-            if ((u32)((draw_state->projected_vertices[2].point.x + 0x20) & 0xFFFF) < 0x181) {
-                biased_y = draw_state->projected_vertices[2].point.y + 0x20;
-                third_visible = biased_y < 0x121;
+            if ((u32)((draw_state->projected_vertices[2].point.x + 32) & 0xFFFF) < 385) {
+                biased_y = draw_state->projected_vertices[2].point.y + 32;
+                third_visible = biased_y < 289;
             }
             corner_visible = 0;
             first_three_visible = any_first_two | third_visible;
-            if ((u32)((draw_state->projected_vertices[3].point.x + 0x20) & 0xFFFF) < 0x181) {
-                biased_y = draw_state->projected_vertices[3].point.y + 0x20;
-                corner_visible = biased_y < 0x121;
+            if ((u32)((draw_state->projected_vertices[3].point.x + 32) & 0xFFFF) < 385) {
+                biased_y = draw_state->projected_vertices[3].point.y + 32;
+                corner_visible = biased_y < 289;
             }
             if ((first_three_visible | corner_visible) != 0) {
                 SpriteQuadPacket *left_quad;
@@ -299,9 +298,9 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
                     draw_state->uv_v_extent = bottom_v;
                     draw_state->uv_u_extent += uv_left;
                     quad->tex0.word = ((uv_top + draw_state->uv_u_start)
-                        | (texture_entry->clut << 0x10));
+                        | (texture_entry->clut << 16));
                     quad->tex1.word = ((draw_state->uv_v_start
-                        + draw_state->uv_u_extent) | ((s16)texture_entry->tpage << 0x10));
+                        + draw_state->uv_u_extent) | ((s16)texture_entry->tpage << 16));
                     quad->tex2.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_start;
                     right_u = (u8)(quad->tex1.bytes.u - 1);
                     quad->tex3.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_extent;
@@ -324,7 +323,7 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
                 draw_mode = (DR_MODE *)prim_buffer;
                 for (half_index = 0; half_index < 2; half_index++) {
                     SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-                                GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0) & 0xFFFF, 0);
+                                GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0) & 0xFFFF, NULL);
                     AddPrim(buckets[half_index], draw_mode++);
                 }
                 prim_buffer = (SpriteQuadPacket *)draw_mode;
@@ -334,7 +333,7 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
         strip_index++;
     } while (strip_index < 0xE);
     if (visible_count == 0) {
-        return 0;
+        return NULL;
     }
     return prim_buffer;
 }
@@ -347,9 +346,9 @@ void create_animated_strip_display(s16 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
-        object->update_callback = advance_animation_phase_and_frame;
+        object->update_callback = update_animation_phase_and_frame;
         register_node(object, emit_linked_segment_chain);
         object->sprite->source = town_strip_display_sources[resource_index];
         sprite = object->sprite;

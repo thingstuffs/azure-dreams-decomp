@@ -11,7 +11,6 @@
 #include "dungeon/monster/baloon.h"
 #include "dungeon/effect.h"
 
-
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
 void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     void *origin_ptr;
@@ -26,11 +25,11 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
 
     origin = origin_ptr;
     x = offset_x;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->lifetime = 0x1E;
-        motion->lifetime_divisor = 0x1E;
+        motion->lifetime = 30;
+        motion->lifetime_divisor = 30;
         effect->update_callback = update_effect_collision_and_lifetime;
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
@@ -47,8 +46,8 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         motion->velocity_x = position->x.v >> 1;
         motion->velocity_y = position->y.v >> 1;
         if (motion->velocity_x == 0) {
-            motion->velocity_x = ((rand() & 0x1F) - 0x10) << 0xF;
-            motion->velocity_y = ((rand() & 0x1F) - 0x10) << 0xF;
+            motion->velocity_x = ((rand() & 0x1F) - 0x10) << 15;
+            motion->velocity_y = ((rand() & 0x1F) - 0x10) << 15;
         }
         motion->acceleration_x = 0 - (motion->velocity_x >> 4);
         motion->acceleration_y = 0 - (motion->velocity_y >> 4);

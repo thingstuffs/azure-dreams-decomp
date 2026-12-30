@@ -7,11 +7,9 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/data.h"
 #include "town/map/town_sound_selection.h"
-
 
 /* Reset the town events and set the default script, preferring a saved one for this entry; calls two services first
  * unless Fp_pool_open is set. */

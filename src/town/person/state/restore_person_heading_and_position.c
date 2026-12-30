@@ -5,7 +5,6 @@
 #include "town/event/motion.h"
 #include "town/event/saved_motion_data.h"
 
-
 /* Gives the person the saved heading and, if there is one, the saved position; when the player is not in
  * update_player_with_orbit_effect_input, the person moves along the heading. */
 void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position) {
@@ -13,7 +12,7 @@ void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRec
     Fixed1616 *saved_position = town_saved_motion_pointer;
 
     object->heading = saved_heading;
-    if (saved_position != 0) {
+    if (saved_position != NULL) {
         position->x.v = saved_position[0].v;
         position->y.v = saved_position[1].v;
         position->z.v = saved_position[2].v;

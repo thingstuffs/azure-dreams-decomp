@@ -20,8 +20,7 @@
 #include "dungeon/level/generation_cell.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
-s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
-{
+s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out) {
     u16 tile;
     s16 areaIndex;
     s16 x;
@@ -64,8 +63,8 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
         }
     }
 
-    if (*x_out >= 1 && *x_out <= 0x3E) {
-        if (*y_out >= 1 && *y_out <= 0x3E) {
+    if (*x_out >= 1 && *x_out <= 62) {
+        if (*y_out >= 1 && *y_out <= 62) {
             result = 0;
             return result;
         }
@@ -76,8 +75,7 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     return result;
 }
 
-static __inline__ void copy_actor_element_flags(ActorRecord *dest, ActorRecord *source)
-{
+static __inline__ void copy_actor_element_flags(ActorRecord *dest, ActorRecord *source) {
     dest->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
     dest->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
     dest->creature.property_flags |= source->creature.property_flags & ACTOR_ELEMENT_MASK;
@@ -86,8 +84,7 @@ static __inline__ void copy_actor_element_flags(ActorRecord *dest, ActorRecord *
 
 /* Replaces a familiar in stages: loads the new monster, carries the state over through a temporary actor and updates
  * the player's familiar, item and town records. Always returns 0. */
-ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity)
-{
+ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity) {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 pending_actions = (s16)status->activity_counts.parts.pending_action_count;
     ActorRecord *action_source;
@@ -97,7 +94,6 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
     ObjectNodeHeader *saved_next_header;
     ObjectNodeHeader *saved_previous_header;
     s32 global_flags;
-    u16 *node_flags;
     ActorRecord *template_recipient;
     s32 load_kind;
     ActorRecord *spawned;
@@ -111,21 +107,21 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
     u8 *frames;
 
     if (pending_actions != 1) {
-        return 0;
+        return NULL;
     }
     if (has_enough_available_nodes(8) == 0) {
-        return 0;
+        return NULL;
     }
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         switch (entity_load_phase) {
         case ENTITY_LOAD_BEGIN:
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
-                return 0;
+                return NULL;
             }
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
-                return 0;
+                return NULL;
             }
             loaded_entity_sprite_resource = queue_cd_resource(entity->creature.species);
             load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_QUEUE);
@@ -140,27 +136,27 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 entity_load_phase++;
                 break;
             }
-            return 0;
+            return NULL;
 
         case ENTITY_LOAD_REPLACE:
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
-                return 0;
+                return NULL;
             }
             actor_sprite = NODE_HEADER(entity)->sprite;
             spawn = load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_WAIT);
             spawned = spawn(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY, actor_sprite->tile_x, actor_sprite->tile_y,
                             entity->creature.ground_height - 0x20);
             if (spawned == NULL) {
-                return 0;
+                return NULL;
             }
             action_source = entity;
             state_dst = spawned;
             saved_next_header = state_dst->creature.next_actor_header;
             saved_previous_header = state_dst->creature.previous_actor_header;
             memcpy(state_dst, entity, ACTOR_STATE_COPY_SIZE);
-            spawned->creature.weapon = 0;
-            spawned->creature.shield = 0;
+            spawned->creature.weapon = NULL;
+            spawned->creature.shield = NULL;
             spawned->creature.next_actor_header = saved_next_header;
             spawned->creature.previous_actor_header = saved_previous_header;
             init_monster_from_stats(spawned, spawned->creature.species);
@@ -169,7 +165,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             actor_sprite = NODE_HEADER(spawned)->sprite;
             actor_sprite->scale_x = actor_sprite->scale_y = ONE;
             copy_actor_element_flags(spawned, entity);
-            apply_actor_template_and_class(template_recipient, spawned->creature.species, 0);
+            apply_actor_template_and_class(template_recipient, spawned->creature.species, NULL);
             copy_entity_record(spawned, &entity->creature);
             spawned->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
 
@@ -193,7 +189,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return NULL;
         default:
-            return 0;
+            return NULL;
         }
     } else {
         switch (entity_load_phase) {
@@ -216,9 +212,9 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
 
         case ENTITY_LOAD_WAIT_FOR_READ:
             if (entity_resource_read_complete == 0) {
-                return 0;
+                return NULL;
             }
-            if (loaded_entity_sprite_resource != 0) {
+            if (loaded_entity_sprite_resource != NULL) {
                 register_and_upload_sprite_resource(entity->creature.species, loaded_entity_sprite_resource);
             }
 
@@ -228,7 +224,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
         case ENTITY_LOAD_REPLACE:
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_FAMILIAR);
             if (resource_slot == NULL) {
-                return 0;
+                return NULL;
             }
             actor_sprite = NODE_HEADER(entity)->sprite;
             spawn = load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_WAIT);
@@ -248,7 +244,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 init_monster_from_stats(replacement, replacement->creature.species);
                 template_recipient = replacement;
                 copy_actor_element_flags(replacement, entity);
-                apply_actor_template_and_class(template_recipient, replacement->creature.species, 0);
+                apply_actor_template_and_class(template_recipient, replacement->creature.species, NULL);
                 copy_entity_record(replacement, &entity->creature);
 
                 if (replacement->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
@@ -268,16 +264,15 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 actor_sprite->flags &= ~SPRITE_FLIP_X;
                 monster_replacement_complete = pending_actions;
                 status->activity_counts.parts.pending_action_count--;
-                node_flags = &NODE_HEADER(entity)->flags;
-                *node_flags |= NODE_REMOVE;
+                NODE_SET_REMOVE(entity);
                 global_flags = object_flag_block.flags;
                 entity->height_offset.value = 0;
                 object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
             }
             break;
         default:
-            return 0;
+            return NULL;
         }
     }
-    return 0;
+    return NULL;
 }

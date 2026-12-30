@@ -7,7 +7,6 @@
 #include "dungeon/monster/manoeva/direction_frames.h"
 #include "dungeon/actor/state_ids.h"
 
-
 struct SpriteFrameState;
 
 // Initializes state and applies a table value selected by the combined indices.

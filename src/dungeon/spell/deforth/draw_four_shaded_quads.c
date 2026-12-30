@@ -8,8 +8,6 @@
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
 
-
-
 #define BLACK_GLOW_CORNER(poly, n) {                                         \
     (poly)->r##n = 0;                                                        \
     (poly)->g##n = 0;                                                        \
@@ -50,8 +48,7 @@
 }
 
 /* Draw the glow, while it grows and shrinks, as four camera-facing quads lit at their shared centre. */
-s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ProjectedQuadScratch *scratch;
     POLY_GT4 *packet;
     DR_MODE *restore_mode;

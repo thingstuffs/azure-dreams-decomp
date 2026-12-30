@@ -4,7 +4,6 @@
 #include "shared/menu_display.h"
 #include "dungeon/hud/display_setup.h"
 
-
 /* When max HP changes, halve it, round down and add one. Cap the result at 64 and set x to its negative. */
 void update_target_offset_from_max_hp(DungeonMenuSetupBody *menu, MenuDisplayNode *node) {
     u8 max_hp;
@@ -16,7 +15,7 @@ void update_target_offset_from_max_hp(DungeonMenuSetupBody *menu, MenuDisplayNod
         if (max_hp < 0x80U) {
             block->fields.x = -max_hp / 2 - 1;
         } else {
-            block->fields.x = -0x40;
+            block->fields.x = -64;
         }
     }
 }

@@ -11,7 +11,7 @@
 
 /* Set up the translucent half-size angel with a gray follower and two animated strips. Copy its position to the view
  * and town position references. */
-void init_angel_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
+void init_angel_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *shared_position;
 
     register_object_slot_with_tables(object, TOWN_PERSON_ANGEL, camera_chase_state_handlers, camera_chase_script_action_handlers,
@@ -19,13 +19,13 @@ void init_angel_person(TownObjectRecord *object, ObjectPosition *position, Sprit
     position->z.v = WORLD_UNITS(-128);
     object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
-    display_state->tpage_abr = 0;
-    display_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+    sprite->tpage_abr = 0;
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     create_gray_sprite_following_owner(NODE_HEADER(object));
     create_animated_strip_display(STRIP_WAVE_ADD);
     create_animated_strip_display(STRIP_WAVE_SUBTRACT);
-    display_state->scale_x = display_state->scale_y = ONE / 2;
-    position->y.v = WORLD_UNITS(0x430);
+    sprite->scale_x = sprite->scale_y = ONE / 2;
+    position->y.v = WORLD_UNITS(1072);
     view_reference_entity.x.v = position->x.v;
     shared_position = &view_reference_entity;
     shared_position->y.v = position->y.v;
@@ -51,36 +51,35 @@ void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, S
 }
 
 /* Clears the motion ID of the person's slot, then runs reset_person_animation_and_script_handler. */
-void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     object_index_slots[obj->slot].motion_id = 0;
     reset_person_animation_and_script_handler(obj, position, sprite);
 }
 
-/* Accelerates the person toward lower Y and upward; on the update after Z reaches -0x800, runs
+/* Accelerates the person toward lower Y and upward; on the update after Z reaches -2048, runs
  * reset_person_animation_and_script_handler instead. */
-void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    if (motion->z.v == WORLD_UNITS(-0x800)) {
-        reset_person_animation_and_script_handler(object, motion, sprite);
+void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    if (position->z.v == WORLD_UNITS(-2048)) {
+        reset_person_animation_and_script_handler(object, position, sprite);
         return;
     }
 
-    motion->velocity_y.v += WORLD_UNITS(-2);
-    motion->velocity_z.v -= WORLD_UNITS(1) / 2;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->velocity_y.v += WORLD_UNITS(-2);
+    position->velocity_z.v -= WORLD_UNITS(1) / 2;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
-    if (motion->velocity_y.v <= (s32)0xFF000000) {
-        motion->velocity_y.v = WORLD_UNITS(-0x100);
+    if (position->velocity_y.v <= (s32)0xFF000000) {
+        position->velocity_y.v = WORLD_UNITS(-256);
     }
-    if (motion->velocity_z.v <= (s32)0xFF000000) {
-        motion->velocity_z.v = WORLD_UNITS(-0x100);
+    if (position->velocity_z.v <= (s32)0xFF000000) {
+        position->velocity_z.v = WORLD_UNITS(-256);
     }
-    if (motion->y.v <= (s32)0xF8000000) {
-        motion->y.v = WORLD_UNITS(-0x800);
+    if (position->y.v <= (s32)0xF8000000) {
+        position->y.v = WORLD_UNITS(-2048);
     }
-    if (motion->z.v <= (s32)0xF8000000) {
-        motion->z.v = WORLD_UNITS(-0x800);
+    if (position->z.v <= (s32)0xF8000000) {
+        position->z.v = WORLD_UNITS(-2048);
     }
 }
 
@@ -93,37 +92,29 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *mo
 }
 
 /* Create a translucent gray sprite that follows its owner. Return the new node or null. */
-void *create_gray_sprite_following_owner(ObjectNodeHeader *owner)
-{
+void *create_gray_sprite_following_owner(ObjectNodeHeader *owner) {
     SpriteFrameState *part;
     ObjectNodeHeader *object;
     GraySpriteUserBody *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object == NULL) {
         return NULL;
     }
 
-    {
-        void *return_object;
-        u16 flags;
-
-        object->update_callback = place_at_owner_sprite_offset;
-        body = NODE_BODY(object);
-        body->owner = owner;
-        part = object->sprite;
-        part->scale_x = part->scale_y = ONE * 3 / 2;
-        part->color.c.r = part->color.c.g = part->color.c.b = 0x4C;
-        part->source = dimmed_sprite_source;
-        part->frame_entry = 0;
-        part->frame_index = 0;
-        part->frame_ticks = 0;
-        part->depth_bias = -0x10;
-        register_node(object, draw_sprites_with_dimmed_copies);
-        return_object = object;
-        flags = part->flags;
-        part->tpage_abr = BLEND_ADD;
-        part->flags = flags | (SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        return return_object;
-    }
+    object->update_callback = place_at_owner_sprite_offset;
+    body = NODE_BODY(object);
+    body->owner = owner;
+    part = object->sprite;
+    part->scale_x = part->scale_y = ONE * 3 / 2;
+    part->color.c.r = part->color.c.g = part->color.c.b = 0x4C;
+    part->source = dimmed_sprite_source;
+    part->frame_entry = NULL;
+    part->frame_index = 0;
+    part->frame_ticks = 0;
+    part->depth_bias = -16;
+    register_node(object, draw_sprites_with_dimmed_copies);
+    part->tpage_abr = BLEND_ADD;
+    part->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+    return object;
 }

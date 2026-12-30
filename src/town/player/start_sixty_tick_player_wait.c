@@ -13,10 +13,10 @@
 /* Stops the town player for 60 ticks in the pose of sixty_tick_target_action_direction_frames, then goes on with the
  * handler of the current mode.
  */
-void start_sixty_tick_player_wait(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+void start_sixty_tick_player_wait(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(sixty_tick_target_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &resume_player_dispatch_on_timeout;
-    player->timer = 0x3C;
-    clear_object_velocity((motion_context));
+    player->timer = 60;
+    clear_object_velocity((position));
 }

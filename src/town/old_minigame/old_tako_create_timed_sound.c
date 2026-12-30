@@ -5,7 +5,6 @@
 #include "town/scene/object.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 /* Schedule sound 0x603 to start on the first update and stop when the supplied countdown expires. */
 void old_tako_create_timed_sound(s16 timer) {
     ObjectNodeHeader *object;

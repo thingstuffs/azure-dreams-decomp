@@ -24,10 +24,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/spell_ids.h"
 
-
-
-
-
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum BaloonSpellPhase {
     BALOON_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
@@ -41,8 +37,7 @@ enum BaloonSpellPhase {
                               * back when no actor is active */
 };
 
-static __inline__ void spawn_baloon_spell_burst(ActorRecord *body, ActorRecord *actor)
-{
+static __inline__ void spawn_baloon_spell_burst(ActorRecord *body, ActorRecord *actor) {
     s16 effect_count;
 
     for (effect_count = 0; effect_count < 3; effect_count++) {
@@ -52,8 +47,7 @@ static __inline__ void spawn_baloon_spell_burst(ActorRecord *body, ActorRecord *
 
 /* Starts a targeted spell, settles to ground height, emits forward and surrounding particles, then
  * restores its hover. */
-void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorAbility *ability;
     s16 is_combined;
     s16 effect_count;
@@ -85,7 +79,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 break;
             case TURN_ACTION_UNUSED:
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -103,7 +97,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -123,7 +117,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 u8 spell_id = ability->id;
                 if (spell_definitions[spell_id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -143,19 +137,19 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
 
             if (create_actor_spell_effect(actor, ability, is_combined,
-                              &body->action_state_flags) == 0) {
+                              &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_phase++;
             return;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            g_dungeon_status.active_actor = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            g_dungeon_status.active_actor = NULL;
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->creature.pending_turn_updates--;
-            body->action_callback.handler = update_baloon_turn_action;
+            body->action_callback.handler = update_baloon_turn;
             actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
@@ -175,7 +169,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
@@ -188,7 +182,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if ((body->height_offset.parts.high -
              (s16)(floor_height - actor->creature.ground_height)) != 0) {
@@ -205,13 +199,13 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         body->action_state_flags |= ACTION_SPELL_RELEASED;
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        body->action_timer = 0x12;
+        body->action_timer = 18;
         body->action_phase++;
         spawn_baloon_spell_burst(body, actor);
         return;
 
     case BALOON_SPELL_BLOW:
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             body->action_timer = 0;
         }
         if (body->action_timer >= 10) {
@@ -252,8 +246,8 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != baloon_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, baloon_direction_frames, actor->creature.facing);
             body->action_count = 0;
@@ -263,11 +257,11 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         }
 
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_baloon_turn_action;
+        body->action_callback.handler = update_baloon_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.pending_turn_updates--;

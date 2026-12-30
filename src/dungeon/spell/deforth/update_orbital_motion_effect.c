@@ -22,7 +22,7 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
     }
     height_offset = ((rcos(tick << 7) >> 4) * motion->orbit_scale) >> 8;
     motion->wave_offset = height_offset;
-    position->z.v = position->velocity_z.v - (height_offset << 0x10);
+    position->z.v = position->velocity_z.v - (height_offset << 16);
     radius_product = (rsin(motion->elapsed_ticks << 7) >> 4) * motion->orbit_scale;
     angle = motion->angle + 0x80;
     motion->angle = angle;

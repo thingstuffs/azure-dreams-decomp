@@ -47,8 +47,7 @@ enum HikewneSpellPhase {
 
 /* Starts a targeted spell, waits for loading, emits directional effects, and restores the actor after
  * either sequence. */
-void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     ActorRecord *target;
@@ -78,7 +77,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -96,7 +95,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -113,7 +112,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
             } else {
                 if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -133,12 +132,12 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_timer = 0;
             body->action_phase++;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             if (ability->id < SPELL_DARK_WAVE || ability->id > SPELL_DARK_WAVE_3) {
                 return;
             }
@@ -149,13 +148,13 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_hikewne_actor_behavior;
+        body->action_callback.handler = update_hikewne_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -193,7 +192,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
 
     case HIKEWNE_SPELL_SWING:
-        create_tracking_fade_sprite(body, motion, sprite, actor);
+        create_tracking_fade_sprite(body, position, sprite, actor);
 
         if (body->action_timer++ < 3) {
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -227,8 +226,8 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_phase++;
         if (sprite->frameTable == hikewne_direction_frames) {
             return;
@@ -239,11 +238,11 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
 
     case HIKEWNE_SPELL_FINISH:
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_hikewne_actor_behavior;
+        body->action_callback.handler = update_hikewne_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.pending_turn_updates--;
@@ -282,7 +281,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
 
     case HIKEWNE_SPELL_ALONE_SWING:
-        create_tracking_fade_sprite(body, motion, sprite, actor);
+        create_tracking_fade_sprite(body, position, sprite, actor);
 
         if (body->action_timer++ < 2 &&
             !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -295,7 +294,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
     case HIKEWNE_SPELL_ALONE_RELEASE:
         sprite->flags |= SPRITE_ANIM_PAUSED;
         if (body->action_timer < 5) {
-            create_tracking_fade_sprite(body, motion, sprite, actor);
+            create_tracking_fade_sprite(body, position, sprite, actor);
         }
 
         if (body->action_timer++ < 10 &&

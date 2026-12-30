@@ -4,10 +4,6 @@
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 
-
-
-
-
 /* Rise each tick, spawn a trail particle every other tick, and mark itself for removal when the countdown ends. */
 #include "dungeon/monster/ghosh.h"
 

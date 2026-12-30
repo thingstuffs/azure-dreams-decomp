@@ -20,7 +20,6 @@
 #include "shared/object_node.h"
 #include "dungeon/player/object.h"
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
@@ -28,7 +27,7 @@
 
 /* Go-up trap: throws its victim upward, then removes it; the player goes up a floor instead, or to the title on a
  * demo floor. */
-void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
+void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
     SpriteFrameState *actor_sprite;
     ObjectPosition *position;
     ActorRecord *actor;

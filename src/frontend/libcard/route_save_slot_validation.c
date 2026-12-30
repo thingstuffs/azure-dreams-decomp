@@ -2,12 +2,10 @@
 #include "frontend/card.h"
 #include "frontend/libcard/interfaces.h"
 
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
 #include "main.h"
-
 
 /* Ask before overwriting an occupied save slot. For an empty slot, start the write with at least three free blocks
  * or handle insufficient space. */

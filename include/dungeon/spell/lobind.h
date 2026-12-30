@@ -15,7 +15,6 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-
 #include "engine/node/registration.h"
 #include "engine/scene.h"
 #include "dungeon/effect/sprite/offset_parent.h"

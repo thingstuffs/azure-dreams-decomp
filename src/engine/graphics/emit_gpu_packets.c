@@ -6,7 +6,6 @@
 #include "slus/data.h"
 #include "slus/display_commands.h"
 
-
 /* Emit GPU packets, link them into the ordering table, and clear the command cursor after the last command. */
 void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_cursor, POLY_FT4 *quad) {
     u32 *packet = &quad->tag;
@@ -25,7 +24,7 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_
     }
 
     if (descriptor.common.flags & DISPLAY_LAST) {
-        output_command = 0;
+        output_command = NULL;
     } else {
         output_command = *command_cursor;
         *command_cursor = output_command + 1;

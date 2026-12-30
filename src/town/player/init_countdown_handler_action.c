@@ -4,8 +4,6 @@
 #include "town.h"
 #include "town/player/position_handlers.h"
 
-
-
 /* Selects countdown_handler_direction_frames and sets invoke_handler_when_countdown_expires with the timer at 1. */
 #include "town/player/action_initializers.h"
 

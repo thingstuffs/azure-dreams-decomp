@@ -19,7 +19,7 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
 
-    task = initialize_runtime_node_storage(0x11, task_buffer, SCENE_NODE_WORDS,
+    task = init_runtime_node_storage(0x11, task_buffer, SCENE_NODE_WORDS,
                                            &window_node_list_storage.task.header.next);
     task->update_callback = update_cursor_callback;
     register_node(task, &draw_linked_sprite_nodes);
@@ -31,11 +31,11 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     init_unit_scale_record(model, window->head.draw.render.model);
     cursor->head.draw.render.model = model;
     model->ordering_depth = 6;
-    cursor->head.draw.render.model->offset.vx = 0x10C;
+    cursor->head.draw.render.model->offset.vx = 268;
     cursor->head.draw.render.model->offset.vy =
         cursor_mode_y_offsets[window->message->controller->window_mode];
-    cursor->head.draw.render.image = 0;
-    cursor->head.draw.render.draw_callback = 0;
+    cursor->head.draw.render.image = NULL;
+    cursor->head.draw.render.draw_callback = NULL;
     prepend_embedded_object_node(owner, &cursor->head);
     render_data->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(render_data, &cursor_sprite_source, 0);

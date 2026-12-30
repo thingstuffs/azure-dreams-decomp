@@ -38,7 +38,6 @@ typedef struct S_8003E2D8 S_8003E2D8;
 #include "dungeon/monster/nyuel.h"
 #include "shared/disc_layout.h"
 
-
 /* Turn Nyuel toward the camera, tint the view, play the overlay and unlink Nyuel. The replacement inherits the
  * facing after the turn. */
 void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -80,7 +79,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         nyuel_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &nyuel_cue_seek_done);
         start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
@@ -107,7 +106,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     {
         s16 effect_index;
 
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }
@@ -143,10 +142,10 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         if (create_status_linked_render_effect(position, nyuel_transition_sprite_source[0], nyuel_transition_vertex_y_offset[0],
-            &monster_replacement_complete) == 0) {
+            &monster_replacement_complete) == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -160,7 +159,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (actor->creature.target == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
         new_actor = actor->creature.target;

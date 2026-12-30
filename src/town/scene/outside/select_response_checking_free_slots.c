@@ -8,7 +8,6 @@
 #include "town/shop.h"
 #include "town/scene/map_entry_responses.h"
 
-
 /* Returns the response for the speaker; Selfi gives the no-free-slots response while the item list is full. */
 u8 *select_response_checking_free_slots(struct SceneObjectSet *request, s32 unused, s32 person_id) {
     ScenePositionEntry *data_base;

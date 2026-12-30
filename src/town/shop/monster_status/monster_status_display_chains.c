@@ -15,10 +15,10 @@ void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **part
 
     tail = link_monster_status_main_entries(parts);
     owner->next = tail;
-    if (tail->next != 0) {
+    if (tail->next != NULL) {
         do {
             tail = tail->next;
-        } while (tail->next != 0);
+        } while (tail->next != NULL);
     }
     tail->next = link_monster_status_display_entries(parts);
 }
@@ -31,5 +31,5 @@ void build_monster_status_display(ShopFirstCallbackObject *status) {
             status->texture);
         return;
     }
-    initialize_display_entry(status->actor, status->parts, status->texture);
+    init_display_entry(status->actor, status->parts, status->texture);
 }

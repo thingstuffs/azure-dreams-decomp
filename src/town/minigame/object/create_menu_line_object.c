@@ -10,8 +10,8 @@
 void create_menu_line_object(TownCollectionPanelUpdate update, const MenuLineBody *template_tile) {
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+    if (object != NULL) {
         MenuLineBody *panel = NODE_BODY(object);
 
         *panel = *template_tile;

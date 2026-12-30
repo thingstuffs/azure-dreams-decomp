@@ -6,8 +6,7 @@
 
 // Does nothing for mode 0, fades the CD sound out fast for mode 1 and else stops it. Returns 1 only when it stopped
 // it.
-s32 fade_or_stop_cd_by_message_mode(s32 mode)
-{
+s32 fade_or_stop_cd_by_message_mode(s32 mode) {
     s32 result = 0;
 
     if (mode == 0) {

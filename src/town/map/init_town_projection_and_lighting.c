@@ -62,11 +62,11 @@ void init_town_projection_and_lighting(void) {
         view_state->color_matrix.m[2][0] = 0x3C0;
     }
     SetBackColor(ambient_red, ambient_green, ambient_blue);
-    SetGeomOffset(0xA0, 0x78);
-    render_data->view.clip_x = -0xBC;
-    render_data->view.clip_y = -0x88;
-    render_data->view.clip_width = 0x172;
-    render_data->view.clip_height = 0x19A;
+    SetGeomOffset(160, 120);
+    render_data->view.clip_x = -188;
+    render_data->view.clip_y = -136;
+    render_data->view.clip_width = 370;
+    render_data->view.clip_height = 410;
     view_state->tint.parts.r = COLOR_NEUTRAL_LEVEL;
     view_state->tint.parts.g = COLOR_NEUTRAL_LEVEL;
     view_state->tint.parts.b = COLOR_NEUTRAL_LEVEL;

@@ -11,10 +11,10 @@ void create_shrinking_white_fade_effect(ObjectPosition *position) {
     LitMeshSprite *mesh;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, position, fade_effect_and_mark_cleanup, 0);
+    object = create_town_effect_object(NULL, position, fade_effect_and_mark_cleanup, NULL);
     if (object != NULL) {
         mesh = (LitMeshSprite *)object->sprite;
-        initialize_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
+        init_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
         mesh->scale[2] = 0x1800;
         mesh->scale[1] = ONE * 3 / 2;
         mesh->scale[0] = ONE * 3 / 2;

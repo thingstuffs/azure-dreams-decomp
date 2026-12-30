@@ -3,8 +3,7 @@
 #include "shared/direction.h"
 
 /* Turn the person's heading on by quarter turns in timed steps; each time it comes back to zero, advance the phase. */
-void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
-{
+void step_heading_turn_sequence_reversed(TownObjectRecord *sequence) {
     switch ((s16)sequence->sequence_step) {
     case PERSON_TURN_START:
         sequence->heading = ANGLE_QUARTER_TURN;

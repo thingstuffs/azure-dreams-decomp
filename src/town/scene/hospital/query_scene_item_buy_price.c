@@ -7,11 +7,9 @@
 #include "town/scene/service/price_threshold_data.h"
 #include "shared/dungeon_item_entries.h"
 
-
 /* Asks the town service for the hospital building's price, keeps it in scene_item_price and returns it to
  * the script. */
-s32 query_scene_item_buy_price(void)
-{
+s32 query_scene_item_buy_price(void) {
     DungeonItemEntry building;
 
     building.kind = ITEM_KIND_BUILDING;

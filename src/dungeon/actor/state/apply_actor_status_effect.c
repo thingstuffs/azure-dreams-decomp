@@ -18,12 +18,6 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-
-
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 #include "shared/monster_ids.h"
@@ -132,7 +126,7 @@ void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;
         while (reset_index >= 0) {
-            *reset_slot = 0;
+            *reset_slot = NULL;
             reset_index -= 1;
             reset_slot -= 1;
         }

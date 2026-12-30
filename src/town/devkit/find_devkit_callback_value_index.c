@@ -2,11 +2,8 @@
 #include "town/devkit/runtime_callback_owner_data.h"
 #include "town/devkit.h"
 
-
-
 /* Return the index of the callback value in the byte table, or its terminator. */
-s32 find_devkit_callback_value_index(void)
-{
+s32 find_devkit_callback_value_index(void) {
     TownLookupList byte_table;
     s32 callback_value;
     s32 index;

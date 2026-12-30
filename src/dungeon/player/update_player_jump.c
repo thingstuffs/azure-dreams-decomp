@@ -20,10 +20,6 @@
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 
-
-
-
-
 /* Advance the entity action through its motion, animation, and linked-child effects. */
 void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 throw_distance;

@@ -3,9 +3,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/status.h"
 
-
-
-
 #include "dungeon/monster/saber.h"
 #include "dungeon/spell/casting_and_effect_loading.h"
 

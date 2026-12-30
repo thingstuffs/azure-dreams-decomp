@@ -14,8 +14,7 @@ enum OrbRampLimit {
  * to 32 entries. Increases trail values by two each update and flags removal when the timer
  * reaches zero.
  */
-void update_timed_value_ramp_effect(OrbChildEffect *effect)
-{
+void update_timed_value_ramp_effect(OrbChildEffect *effect) {
     s32 value_index;
 
     pulsing_orb_part_updated = ORB_PART_UPDATED; effect->ticks--;
@@ -43,16 +42,16 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
     case ORB_CELL_LOWER_INNER_LEFT:
     case ORB_CELL_LOWER_INNER_RIGHT:
         effect->frame++;
-        effect->parts[0].rect.u0 += 0x10;
+        effect->parts[0].rect.u0 += 16;
         break;
     case ORB_CELL_TOP_RIGHT:
         effect->frame++;
-        effect->parts[0].rect.u0 -= 0x30;
-        effect->parts[0].rect.v0 += 0x20;
+        effect->parts[0].rect.u0 -= 48;
+        effect->parts[0].rect.v0 += 32;
         break;
     case ORB_CELL_LOWER_RIGHT:
-        effect->parts[0].rect.u0 -= 0x30;
-        effect->parts[0].rect.v0 -= 0x20;
+        effect->parts[0].rect.u0 -= 48;
+        effect->parts[0].rect.v0 -= 32;
         effect->frame = ORB_CELL_TOP_LEFT;
         break;
     }

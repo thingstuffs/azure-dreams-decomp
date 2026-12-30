@@ -8,10 +8,6 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/data.h"
 
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
@@ -33,7 +29,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
     u8 old_x;
     u8 old_y;
 
-    task = allocate_flagged_object_node(NODE_SPRITE);
+    task = alloc_flagged_object_node(NODE_SPRITE);
     if (task != NULL) {
         create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], familiar_slot,
                                         TELEPORT_RELOCATE);
@@ -47,7 +43,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
-        if (find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
+        if (find_valid_nearby_position(NULL, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
             tile_x = actor_sprite->tile_x;
             source_height = actor->creature.ground_height;
             source_y = actor_sprite->tile_y;
@@ -67,7 +63,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
         actor->creature.ground_height = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = actor;
-        task_data->remaining_ticks = 0x20;
+        task_data->remaining_ticks = 32;
         task_data->tile_x = actor_sprite->tile_x;
         target_actor = task_data->target;
         task_data->tile_y = actor_sprite->tile_y;

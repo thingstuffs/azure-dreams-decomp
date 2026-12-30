@@ -47,11 +47,11 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
         actor->creature.facing += ANGLE_STEP;
         break;
     case PLAYER_EAT_MESSAGE:
-        if (find_flagged_record_by_id(sprite->source, 0) == 0) {
+        if (find_flagged_record_by_id(sprite->source, 0) == NULL) {
             return;
         }
         if (player->pending_item_action == &held_item_record) {
-            player->carried_or_pushed_object = 0;
+            player->carried_or_pushed_object = NULL;
             player->actor.creature.state_flags &= ~ACTOR_CARRYING;
         }
         spawned = create_item_render_object(
@@ -64,9 +64,9 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             position->y.w.i =
                 tile_center(sprite->tile_y);
             position->z.w.i =
-                actor->creature.ground_height - 0x30;
+                actor->creature.ground_height - 48;
             spawned_state = NODE_BODY(spawned);
-            spawned_state->lifetime = 0x1E;
+            spawned_state->lifetime = 30;
             spawned_state->attachment_mode = 2;
             spawned_state->source_sprite = sprite;
             spawned_state->target_position = target_position;
@@ -92,7 +92,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
-        if (player->pending_item_action != 0) {
+        if (player->pending_item_action != NULL) {
             begin_deferred_player_item_effect(&player->actor, target_position, sprite, actor);
             return;
         }

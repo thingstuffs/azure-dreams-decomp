@@ -104,10 +104,10 @@ extern s16 particle_activity;
 extern PackedVec3 staged_particle_sprite_data;
 void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_particle_emitting_projectile(StagedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *render_state);
+void update_particle_emitting_projectile(StagedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_out_point(PointRecord *point);
-void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner);
 void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -137,7 +137,7 @@ typedef struct RandomizedPalettedSpriteBody {
     s32 accel_z;
 } RandomizedPalettedSpriteBody;
 
-void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern SpritePartTexture staged_particle_small_sprite_source;
 extern SpritePartTexture staged_particle_square_sprite_source;

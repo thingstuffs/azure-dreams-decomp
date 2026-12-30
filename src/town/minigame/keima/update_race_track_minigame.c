@@ -81,7 +81,7 @@ static __inline__ void open_race_result_panel(KeimaState *game) {
     panel.phase = 0;
     panel.delay = 8;
     panel.owner = game;
-    func_80021120(&advance_timed_color_fade, &panel);
+    func_80021120(&update_timed_color_fade, &panel);
 }
 
 /* Returns the stored timer in the high half: zero or less once it has run out. */
@@ -329,7 +329,7 @@ void update_race_track_minigame(KeimaState *game) {
         if (timer_angle_or_step <= 0) {
             if (keima_selection_mask != 0) {
                 /* Display town money even if the ticket lost. */
-                race_track_payout_widget = create_floating_number_widget(0, -80, 64);
+                race_track_payout_widget = create_floating_number_widget(NULL, -80, 64);
             }
             next_race_stage(game, KEIMA_GROW_TICKS);
         }

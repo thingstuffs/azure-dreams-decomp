@@ -9,8 +9,6 @@ struct DungeonItemEntry;
 #include "town/shop.h"
 #include "town/shop/item_menu_actions.h"
 
-
-
 #include "town/shop/position.h"
 extern s32 item_menu_page_indicator_flash_color;
 #include "engine/menu.h"

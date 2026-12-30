@@ -11,8 +11,7 @@
 
 #include "town/shop/shop_grid_selection_and_paging.h"
 
-
-void advance_dispatch_when_countdown_expires(GridMenuObject *grid);
+void update_shop_input_delay(GridMenuObject *grid);
 
 typedef struct ShopMenu {
     GridMenuObject grid;

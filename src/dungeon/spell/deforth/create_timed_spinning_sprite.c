@@ -8,21 +8,15 @@
 #include "dungeon/data.h"
 #include "dungeon/effect.h"
 
-
-
-
-
-
 /* Create a quarter-size additive sprite at the origin or return NULL. It spins until its elapsed ticks exceed the
  * owner's duration. */
-void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *origin)
-{
+void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *origin) {
     SpriteFrameState *render;
     ObjectNodeHeader *object;
     OwnerTintedEffectBody *body;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         ObjectNodeHeader *node;
 
@@ -47,5 +41,5 @@ void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *ori
         *position = *origin;
         return object;
     }
-    return 0;
+    return NULL;
 }

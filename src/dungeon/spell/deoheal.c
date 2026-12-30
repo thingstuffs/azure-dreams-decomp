@@ -16,8 +16,8 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/flame/strip_piece.h"
 
-enum { DEOHEAL_CIRCLE_COORDINATE_COUNT = 34 };
-void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_deoheal_spell;
+#define DEOHEAL_CIRCLE_COORDINATE_COUNT 34
+void (*const deoheal_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_deoheal_spell;
 
 /* Unless reflected, heals 8 plus a scaled random amount, a quarter more if bit 2 of the current HP is set; limited
  * to the missing HP, shown and applied. */
@@ -49,15 +49,15 @@ void write_fixed_palette_pixels(void) {
     u16 pixel;
 
     pixel = 0;
-    rect.x = 0x340;
-    rect.y = 0x100;
+    rect.x = 832;
+    rect.y = 256;
     rect.w = 1;
     rect.h = 1;
     LoadImage(&rect, (u32 *)&pixel);
 
     pixel = 0xFC00;
-    rect.x = 0x340;
-    rect.y = 0x180;
+    rect.x = 832;
+    rect.y = 384;
     rect.w = 1;
     rect.h = 1;
     LoadImage(&rect, (u32 *)&pixel);
@@ -78,19 +78,17 @@ void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, Obje
 }
 
 /* Palette column used by the two sprites created for DeOHeal. */
-enum DeohealPalette {
-    DEOHEAL_CLUT_X = 144, /* Give the counter sprite and the height-offset sprite the same palette */
-};
+#define DEOHEAL_CLUT_X 144 /* Give the counter sprite and the height-offset sprite the same palette */
 
 /* Creates a gray sprite at the supplied coordinates and links its update counter to the owner. */
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin) {
-    ObjectNodeHeader *obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    ObjectNodeHeader *obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     OwnerCounterSpriteBody *effect;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *result;
 
-    if (obj != 0) {
+    if (obj != NULL) {
         obj->update_callback = animate_sprite_once_counting_for_owner;
         sprite = obj->sprite;
         effect = NODE_BODY(obj);
@@ -111,25 +109,25 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
         result = obj;
         return result;
     } else {
-        result = 0;
+        result = NULL;
         return result;
     }
 }
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
    animation. */
-void advance_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 angle;
     s16 height_offset;
 
     body->owner->child_updates++;
     height_offset = body->height_offset + body->height_step;
     body->height_offset = height_offset;
-    if (height_offset < -0x80) {
+    if (height_offset < -128) {
         angle = rand() % ANGLE_FULL_TURN;
         position->x.w.i = body->origin_x + ((rsin(angle) * 2) >> 8);
         position->y.w.i = body->origin_y + ((rcos(angle) * 2) >> 8);
-        body->height_offset += 0x80;
+        body->height_offset += 128;
         body->height_step = -6 - (rand() % 5);
     }
     position->z.w.i = body->origin_z + body->height_offset;
@@ -147,9 +145,9 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
     ObjectPosition *position;
     ObjectNodeHeader *node;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
-        node->update_callback = advance_height_offset_and_placement;
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
+        node->update_callback = update_height_offset_and_placement;
         body = NODE_BODY(node);
         body->owner = owner;
         body->height_offset = height_offset;
@@ -177,8 +175,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
 }
 
 /* Projects 16 shaded line segments from scaled points and queues each visible segment with its draw mode. */
-s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase)
-{
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GameWork *work = &g_game_work;
     LINE_G2 *line;
@@ -231,7 +228,7 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
             mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -239,8 +236,7 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
 }
 
 /* Builds a circle lookup table and draws up to eight shaded rings at the saved height offsets. */
-s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 circle[DEOHEAL_CIRCLE_COORDINATE_COUNT];
     s32 *points = circle;
     s32 ring_count;
@@ -252,7 +248,7 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *posit
     }
     ring_count = body->phase_ticks >> 2 > DEOHEAL_RING_COUNT ? DEOHEAL_RING_COUNT : body->phase_ticks >> 2;
     for (i = 0; i < ring_count; i++) {
-        s16 radius = (rsin(((body->timer - i) % 16) << 9) >> 9) + 0x20;
+        s16 radius = (rsin(((body->timer - i) % 16) << 9) >> 9) + 32;
 
         rcos(i << 9);
         queue_shaded_line_segments(body, position, sprite, radius, position->z.w.i - body->ring_heights[i], points,
@@ -263,8 +259,7 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *posit
 
 /* Builds a circle lookup table and draws eight shaded rings with phase-dependent radii and saved
    height offsets. */
-s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 circle[DEOHEAL_CIRCLE_COORDINATE_COUNT];
     s32 *points = circle;
     s32 i;
@@ -274,7 +269,7 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *posit
         circle[i + 17] = rcos((i % RING_SEGMENT_COUNT) << 8) >> 4;
     }
     for (i = 0; i < DEOHEAL_RING_COUNT; i++) {
-        s16 radius = (rsin(((body->timer - i) % 16) << 9) >> 9) + 0x20;
+        s16 radius = (rsin(((body->timer - i) % 16) << 9) >> 9) + 32;
 
         rcos(i << 10);
         queue_shaded_line_segments(body, position, sprite, radius, position->z.w.i - body->ring_heights[i], points,
@@ -285,8 +280,7 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *posit
 
 /* Draws the remaining shaded rings after the current segment index using phase-dependent radii and
    height offsets. */
-s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 circle[DEOHEAL_CIRCLE_COORDINATE_COUNT];
     s32 *points = circle;
     s32 i;
@@ -296,7 +290,7 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *p
         circle[i + 17] = rcos((i % RING_SEGMENT_COUNT) << 8) >> 4;
     }
     for (i = (effect->phase_ticks >> 2) + 1; i < DEOHEAL_RING_COUNT; i++) {
-        s16 radius = (rsin(((effect->timer - i) % 16) << 9) >> 9) + 0x20;
+        s16 radius = (rsin(((effect->timer - i) % 16) << 9) >> 9) + 32;
 
         rcos(i << 9);
         queue_shaded_line_segments(effect, position, sprite, radius, position->z.w.i - effect->ring_heights[i], points,
@@ -323,8 +317,7 @@ enum RadialTargetSpellPhase {
  * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
  * remaining-ring drawer; other states do nothing, and the result is always zero.
  */
-s32 draw_radial_target_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 draw_radial_target_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     switch (body->spell.phase) {
     case RADIAL_TARGET_BEGIN:
     case RADIAL_TARGET_AT_CASTER:
@@ -361,8 +354,7 @@ s32 draw_radial_target_rings(RadialTargetSpellBody *body, ObjectPosition *positi
 
 /* Runs a healing spell: it flies from the caster to the target, forms rings there and restores HP; with no target it
  * just flies ahead. */
-void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, SpriteFrameState *draw_info)
-{
+void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ReachableTileWork flight_work;
     s16 end_tile_y;
     ActorRecord *caster;
@@ -399,30 +391,30 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
             body->ring_heights[index] = 0;
         }
         for (index = 9; index >= 0; index--) {
-            body->effects[index] = 0;
+            body->effects[index] = NULL;
         }
         write_fixed_palette_pixels();
         body->direction = FACING_DIRECTION(caster->creature.facing);
-        draw_info->color.word = COLOR_NEUTRAL;
+        sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case RADIAL_TARGET_AT_CASTER:
         caster_node = NODE_HEADER(caster);
-        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &flight_work.offset, 0) == 0
+        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &flight_work.offset, 0) == NULL
             && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
         source_position = caster_node->position;
-        motion->x.w.i = source_position->x.w.i;
-        motion->y.w.i = source_position->y.w.i;
-        motion->z.w.i = source_position->z.w.i;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += flight_work.offset.vx;
-            motion->y.w.i += flight_work.offset.vy;
-            motion->z.w.i += flight_work.offset.vz;
+            position->x.w.i += flight_work.offset.vx;
+            position->y.w.i += flight_work.offset.vy;
+            position->z.w.i += flight_work.offset.vz;
         } else {
-            motion->z.w.i -= 64;
+            position->z.w.i -= 64;
         }
 
         if (!(body->flags & 1)) {
@@ -434,32 +426,32 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         }
 
         index = 0;
-        if (caster->creature.target != 0) {
+        if (caster->creature.target != NULL) {
             destination = NODE_HEADER(caster->creature.target)->position;
 
-            flight_work.offset.vx = abs(destination->x.w.i - motion->x.w.i);
-            flight_work.offset.vy = abs(destination->y.w.i - motion->y.w.i);
+            flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
+            flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
             if (caster->creature.target->creature.state_flags & ACTOR_HOVERING) {
-                raised_z = motion->z.w.i - 16;
+                raised_z = position->z.w.i - 16;
                 flight_work.offset.vz = abs(destination->z.w.i - raised_z);
             } else {
-                flight_work.offset.vz = abs(destination->z.w.i - motion->z.w.i);
+                flight_work.offset.vz = abs(destination->z.w.i - position->z.w.i);
             }
             SET_DEOHEAL_DURATION(body->duration, flight_work.offset, index);
 
-            motion->velocity_x.w.i =
-                (destination->x.w.i - motion->x.w.i) / body->duration;
-            motion->velocity_y.w.i =
-                (destination->y.w.i - motion->y.w.i) / body->duration;
+            position->velocity_x.w.i =
+                (destination->x.w.i - position->x.w.i) / body->duration;
+            position->velocity_y.w.i =
+                (destination->y.w.i - position->y.w.i) / body->duration;
             if (caster->creature.target->creature.state_flags & ACTOR_HOVERING) {
                 s32 start_z;
-                start_z = motion->z.w.i;
+                start_z = position->z.w.i;
                 start_z -= 16;
-                motion->velocity_z.w.i =
+                position->velocity_z.w.i =
                     (destination->z.w.i - start_z) / body->duration;
             } else {
-                motion->velocity_z.w.i =
-                    (destination->z.w.i - motion->z.w.i) /
+                position->velocity_z.w.i =
+                    (destination->z.w.i - position->z.w.i) /
                     body->duration;
             }
             next_state = (u16)body->spell.phase + 1;
@@ -495,25 +487,25 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         destination->x.w.i = target_x;
         target_y = (end_tile_y << TILE_SHIFT) + ((dir_step_y[body->direction] + 1) << 5);
         destination->y.w.i = target_y;
-        destination->z.w.i = motion->z.w.i + 32;
-        flight_work.offset.vx = abs(destination->x.w.i - motion->x.w.i);
-        flight_work.offset.vy = abs(destination->y.w.i - motion->y.w.i);
-        flight_work.offset.vz = abs(destination->z.w.i - motion->z.w.i);
+        destination->z.w.i = position->z.w.i + 32;
+        flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
+        flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
+        flight_work.offset.vz = abs(destination->z.w.i - position->z.w.i);
 
         SET_DEOHEAL_DURATION(body->duration, flight_work.offset, index);
-        motion->velocity_x.v = (destination->x.v - motion->x.v) / body->duration;
-        motion->velocity_y.v = (destination->y.v - motion->y.v) / body->duration;
-        motion->velocity_z.v = (destination->z.v - motion->z.v) / body->duration;
+        position->velocity_x.v = (destination->x.v - position->x.v) / body->duration;
+        position->velocity_y.v = (destination->y.v - position->y.v) / body->duration;
+        position->velocity_z.v = (destination->z.v - position->z.v) / body->duration;
         body->spell.phase = RADIAL_TARGET_FLY_ASTRAY;
         body->timer = 0;
         body->phase_ticks = 0;
         break;
 
     case RADIAL_TARGET_FLY:
-        motion->x.w.i += motion->velocity_x.w.i;
-        motion->y.w.i += motion->velocity_y.w.i;
-        motion->z.w.i += motion->velocity_z.w.i;
-        create_owner_counter_sprite_effect(body, motion);
+        position->x.w.i += position->velocity_x.w.i;
+        position->y.w.i += position->velocity_y.w.i;
+        position->z.w.i += position->velocity_z.w.i;
+        create_owner_counter_sprite_effect(body, position);
         if (body->timer < body->duration) {
             break;
         }
@@ -531,12 +523,12 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         body->phase_ticks = 0;
         body->spell.phase++;
         destination = NODE_HEADER(caster->creature.target)->position;
-        motion->x.w.i = destination->x.w.i;
-        motion->y.w.i = destination->y.w.i;
+        position->x.w.i = destination->x.w.i;
+        position->y.w.i = destination->y.w.i;
         if (caster->creature.target->creature.state_flags & ACTOR_HOVERING) {
-            motion->z.w.i = destination->z.w.i + 16;
+            position->z.w.i = destination->z.w.i + 16;
         } else {
-            motion->z.w.i = destination->z.w.i;
+            position->z.w.i = destination->z.w.i;
         }
 
         index = DEOHEAL_LAST_RING;
@@ -548,7 +540,7 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         body->ring_heights[0] = 0;
 
         for (index = 9; index >= 0; index--) {
-            body->effects[index] = create_radial_height_offset_effect(body, motion, -index * 25, index);
+            body->effects[index] = create_radial_height_offset_effect(body, position, -index * 25, index);
         }
         body->child_updates = 0;
         return;
@@ -588,10 +580,10 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         body->spell.phase++;
         do {
             cleanup_effect = body->effects[index];
-            if (cleanup_effect != 0) {
+            if (cleanup_effect != NULL) {
                 cleanup_effect->flags |= NODE_REMOVE;
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
-                body->effects[index] = 0;
+                body->effects[index] = NULL;
             }
             index--;
         } while (index >= 0);
@@ -603,15 +595,15 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, S
         if (body->child_updates != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(body);
         break;
 
     case RADIAL_TARGET_FLY_ASTRAY:
-        motion->x.w.i += motion->velocity_x.w.i;
-        motion->y.w.i += motion->velocity_y.w.i;
-        motion->z.w.i += motion->velocity_z.w.i;
-        create_owner_counter_sprite_effect(body, motion);
+        position->x.w.i += position->velocity_x.w.i;
+        position->y.w.i += position->velocity_y.w.i;
+        position->z.w.i += position->velocity_z.w.i;
+        create_owner_counter_sprite_effect(body, position);
         if (body->timer < body->duration) {
             break;
         }

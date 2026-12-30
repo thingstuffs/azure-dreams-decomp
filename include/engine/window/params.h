@@ -31,7 +31,7 @@ typedef struct WindowTextureRect {
 } TEX_RECT;
 
 /* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
- * initialize_town_map_object_state): its first word selects the model, the transform record made by
+ * init_town_map_object_state): its first word selects the model, the transform record made by
  * init_unit_scale_record, and its third word is 0 or the node's extra drawer, which the walker calls with the
  * node body. */
 typedef struct WindowRenderPrefix {

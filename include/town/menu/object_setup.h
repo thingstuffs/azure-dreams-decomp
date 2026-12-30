@@ -6,17 +6,17 @@
 struct SpriteFrameState;
 typedef void (*EmoteObjectCallback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
-void initialize_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-void initialize_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *animation_state);
+void init_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 struct ObjectPosition;
 struct TownObjectRecord;
 
-/* Linked copy of initialize_emote_sprite_and_scene. */
-void initialize_emote_sprite_and_scene(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+/* Linked copy of init_emote_sprite_and_scene. */
+void init_emote_sprite_and_scene(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

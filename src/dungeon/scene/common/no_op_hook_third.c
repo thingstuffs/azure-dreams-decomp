@@ -1,4 +1,4 @@
 #include "common.h"
 #include "dungeon/actor.h"
 
-void no_op_hook_third(void) { }
+void noop_shared_hook(void) { }

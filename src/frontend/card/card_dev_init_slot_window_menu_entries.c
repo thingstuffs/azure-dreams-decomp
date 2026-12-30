@@ -5,8 +5,7 @@
 
 /* Devkit-server build of init_menu_entry_pointers: link each entry to its block and primitive words, copy the
  * primitive and settings defaults. */
-void card_dev_init_slot_window_menu_entries(CardDevMenu10 *menu, s32 entry_count)
-{
+void card_dev_init_slot_window_menu_entries(CardDevMenu10 *menu, s32 entry_count) {
     s32 i;
 
     for (i = 0; i < entry_count; i++) {

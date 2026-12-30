@@ -7,8 +7,7 @@
 #include "shared/direction.h"
 
 /* Sets up the variant's effect sprite and throws it in a random direction, level for the first four variants. */
-void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 tilt_angle;
     s32 scale;
     s32 direction_angle;
@@ -23,12 +22,12 @@ void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectP
     sprite->color.word = COLOR_NEUTRAL;
     sprite->scale_x = ONE;
     sprite->source = randomized_effect_sprite_sources[obj->variant];
-    sprite->frame_entry = 0;
+    sprite->frame_entry = NULL;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
 
     init_entry = randomized_effect_animation_lists[obj->variant];
-    if (init_entry != 0) {
+    if (init_entry != NULL) {
         select_record_entry_and_value(sprite, init_entry, 0);
     }
 
@@ -62,35 +61,35 @@ void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectP
     obj->deceleration_x = position->velocity_x.v / 23;
     obj->deceleration_y = position->velocity_y.v / 23;
     obj->deceleration_z = position->velocity_z.v / 23;
-    obj->ticks_left = 0x18;
-    obj->callback = advance_motion_and_reset_appearance;
+    obj->ticks_left = 24;
+    obj->callback = update_motion_and_reset_appearance;
 
     add_motion_deltas_to_position(position);
     add_motion_deltas_to_position(position);
 }
 
 /* Updates the transform until the countdown expires, then resets appearance and advances state. */
-void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite) {
+void update_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->ticks_left--;
     if (effect->ticks_left < 0) {
-        transform->velocity_x.v = 0;
-        transform->velocity_y.v = 0;
-        transform->velocity_z.v = 0;
+        position->velocity_x.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_z.v = 0;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->callback = decrease_primitive_brightness_and_mark_cleanup;
-        transform->velocity_x.v = 0;
-        transform->velocity_y.v = 0;
-        transform->velocity_z.v =
+        position->velocity_x.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_z.v =
             ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
-    transform->velocity_x.v -= effect->deceleration_x;
-    transform->velocity_y.v -= effect->deceleration_y;
-    transform->velocity_z.v -= effect->deceleration_z;
-    add_motion_deltas_to_position(transform);
-    if (randomized_effect_animation_lists[effect->variant] != 0) {
+    position->velocity_x.v -= effect->deceleration_x;
+    position->velocity_y.v -= effect->deceleration_y;
+    position->velocity_z.v -= effect->deceleration_z;
+    add_motion_deltas_to_position(position);
+    if (randomized_effect_animation_lists[effect->variant] != NULL) {
         advance_sprite_animation_and_textures(sprite);
     }
 }

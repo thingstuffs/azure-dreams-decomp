@@ -3,8 +3,7 @@
 #include "frontend/card.h"
 
 /* The next lower value; 0 stays 0. */
-static __inline__ s32 step_down(s32 value)
-{
+static __inline__ s32 step_down(s32 value) {
     if (value != 0) {
         value--;
     }
@@ -12,8 +11,7 @@ static __inline__ s32 step_down(s32 value)
 }
 
 /* Animate the menu selection marker and each row's horizontal offset and color. */
-void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
-{
+void card_animate_selection_marker_rows(CardDevCommandPanel *panel) {
     s32 i;
     s32 marker_y_offset;
     s32 row_x_step;
@@ -34,10 +32,10 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
             ? (row_x_step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + row_x_step)
             : step_down(old_offset);
         offset = panel->row_offsets[i];
-        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 0x24;
-        panel->entries[CARD_OPTION_LABELS + i]->block->fields.x = offset + 0x8F;
+        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 36;
+        panel->entries[CARD_OPTION_LABELS + i]->block->fields.x = offset + 143;
         panel->entries[CARD_OPTION_LEFT + i]->block->fields.x = offset + 9;
-        panel->entries[CARD_OPTION_RIGHT + i]->block->fields.x = offset + 0x42;
+        panel->entries[CARD_OPTION_RIGHT + i]->block->fields.x = offset + 66;
         panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.color.c.r =
             panel->row_offsets[i] * 3 + MENU_ROW_IDLE_RED_GREEN;
         panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.color.c.g =

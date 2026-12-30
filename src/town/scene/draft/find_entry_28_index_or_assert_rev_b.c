@@ -5,18 +5,10 @@
 #include "shared/town_event_state.h"
 #include "town/scene.h"
 
-
-
-
-
-
-
-
 #include "shared/object_node.h"
 
 /* Returns the entry index for a key, asserting at main.c line 54 if absent. */
-s32 find_event_entry_or_assert(s32 (*entries)[7], s32 target_key)
-{
+s32 find_event_entry_or_assert(s32 (*entries)[7], s32 target_key) {
     s32 entry_index;
 
     for (entry_index = 0; entries[entry_index][2] != 0; entry_index++) {

@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "engine/node/registration.h"
 #include "engine/graphics/sprite_animation.h"
 
-
 /* create_linked_zukan_task.c */
 void *create_linked_zukan_task(struct ObjectNodeHeader *parent);
 

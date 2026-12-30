@@ -8,8 +8,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
-
 /* Clears the two first-visit flags, restores Cherrl's first-visit script unless F_cheril_orei is set, and reserves
  * town stream 0x10. */
 s32 reset_hospital_first_visit_flags(void) {

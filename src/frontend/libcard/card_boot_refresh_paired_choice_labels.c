@@ -6,8 +6,7 @@
 #include "slus.h"
 
 /* Restart enabled cursors and apply the current selection's tints to both label and cursor pairs. */
-void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
-{
+void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice) {
     s32 slot;
     const u8 (*id_table)[2];
     s32 *tints;
@@ -33,8 +32,8 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
         row = id_table - (-choice->selection);
         id = (*row)[slot];
         entry = choice->pointers[id + 2];
-        if (entry->draw_commands != 0) {
-            initialize_scaled_entry_cursor(&choice->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->draw_commands);
+        if (entry->draw_commands != NULL) {
+            init_scaled_entry_cursor(&choice->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->draw_commands);
         }
 
         first_link = choice->pointers[slot];

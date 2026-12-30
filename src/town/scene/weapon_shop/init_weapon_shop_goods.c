@@ -5,7 +5,6 @@
 #include "shared/town_dispatch_data.h"
 #include "shared/item_ids.h"
 
-
 /* Writes the goods record of the weapon shop: the header, two goods and the end mark. */
 TownFlaggedSceneEntryTable *init_weapon_shop_goods(TownFlaggedSceneEntryTable *table) {
     memcpy(&table->entries[0], &weapon_shop_registered_scene_entries_default_header[0], sizeof(table->entries[0]));

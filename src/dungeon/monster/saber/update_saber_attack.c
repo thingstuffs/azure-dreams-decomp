@@ -14,9 +14,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/saber_action_frames.h"
 
-
-
-
 /* ActorRecord.action_phase of the attack. */
 enum SaberAttackPhase {
     SABER_ATTACK_BEGIN = 0, /* start the count; off screen do the damage at once and go to FINISH */
@@ -28,7 +25,7 @@ enum SaberAttackPhase {
 
 /* Runs Saber's attack: winds up, strikes (at once off screen) and holds the pose, then spends 1 MP and returns to its
  * behavior. */
-void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case SABER_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -37,9 +34,9 @@ void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -84,7 +81,7 @@ void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = saber_behavior_entry;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

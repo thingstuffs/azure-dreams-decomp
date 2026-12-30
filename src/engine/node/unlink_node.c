@@ -9,9 +9,9 @@ void unlink_node(ObjectNodeHeader *node) {
 
     draw_prev = node->draw_prev;
     slot = node->draw_prev;
-    if (draw_prev != 0) {
+    if (draw_prev != NULL) {
         next_node = node->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             next_node->draw_prev = draw_prev;
         }
         if (slot >= registered_draw_objects && slot < &registered_draw_objects[DRAW_CALLBACK_COUNT]) {
@@ -19,7 +19,7 @@ void unlink_node(ObjectNodeHeader *node) {
         } else {
             draw_prev->chain_next = next_node;
         }
-        node->chain_next = 0;
-        node->draw_prev = 0;
+        node->chain_next = NULL;
+        node->draw_prev = NULL;
     }
 }

@@ -8,7 +8,7 @@
 
 extern u8 monster_status_chain_indices[];
 
-void initialize_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
+void init_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
 void func_800B640C(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 

@@ -3,7 +3,6 @@
 #include "town/devkit.h"
 #include "town/data.h"
 
-
 /* Store the callback's lookup result for the four bytes 9, 22, 0, 0. */
 void store_callback_result_for_key(void) {
     u8 key[4] = { 9, 22, 0, 0 };

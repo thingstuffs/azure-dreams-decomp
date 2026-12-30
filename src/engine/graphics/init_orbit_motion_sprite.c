@@ -13,11 +13,9 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-
 /* Set up the owner's sine motion sprite at (416, 96, 112) with unit scale and frame zero, and register it for
  * drawing. */
-void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
-{
+void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner) {
     SineMotionBody *effect;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;
@@ -37,7 +35,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner
     register_node(object, draw_linked_sprites);
 
     render_vector = object->position;
-    render_vector->x.v = WORLD_UNITS(0x1A0);
+    render_vector->x.v = WORLD_UNITS(416);
     render_vector->y.v = WORLD_UNITS(96);
     render_vector->z.v = WORLD_UNITS(112);
 }

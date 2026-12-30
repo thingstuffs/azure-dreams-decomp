@@ -8,7 +8,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/menu.h"
 
-
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
@@ -37,7 +36,5 @@ extern struct InputRecord dungeon_entrance_map_change;
 extern DoorTransitionEffect door_transition_state;
 #include "shared/dungeon_floor.h"
 #include "slus.h"
-
-
 
 #endif

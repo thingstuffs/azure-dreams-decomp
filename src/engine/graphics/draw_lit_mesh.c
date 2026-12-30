@@ -12,8 +12,7 @@
 #include "slus.h"
 
 /* Draw each linked mesh from its node position and signed depth bias. */
-int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite *mesh)
-{
+int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite *mesh) {
     void *current = object;
     ObjectNodeHeader *next_node;
 
@@ -21,7 +20,7 @@ int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite
         draw_lit_mesh(current, position, mesh, mesh->depth_bias);
         next_node = NODE_HEADER(current)->chain_next;
         current = NODE_BODY(next_node);
-        if (next_node == 0)
+        if (next_node == NULL)
             break;
         position = next_node->position;
         mesh = (LitMeshSprite *)next_node->sprite;
@@ -31,8 +30,7 @@ int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite
 }
 
 /* Transform, light, and queue visible textured mesh quads for rendering. */
-void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, s16 depth_bias)
-{
+void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, s16 depth_bias) {
     MATRIX view_matrix;
     LitMeshFace *face;
     LitMeshQuadPacket *prim;

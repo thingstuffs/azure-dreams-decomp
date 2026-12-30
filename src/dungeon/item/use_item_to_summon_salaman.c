@@ -17,11 +17,6 @@
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 
-
-
-
-
-
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
@@ -40,7 +35,7 @@ s32 use_item_to_summon_salaman(ActorRecord *actor, DungeonItemEntry *item, s16 a
     }
     if (actor == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
-        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, 0);
+        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, NULL);
         return 0;
     }
     if (!ITEM_TARGET_IS_RESUMED(actor)) {
@@ -54,7 +49,7 @@ s32 use_item_to_summon_salaman(ActorRecord *actor, DungeonItemEntry *item, s16 a
     } else {
         sprite = NODE_HEADER(actor)->sprite;
         if (create_five_point_effect(sprite->tile_x, sprite->tile_y, actor->creature.ground_height,
-            ribbon_sprite_entries, 0x5000, 0x202080, &spawn_salaman_on_player_tile) == 0) {
+            ribbon_sprite_entries, 0x5000, 0x202080, &spawn_salaman_on_player_tile) == NULL) {
             result = 0;
             return result;
         }

@@ -10,11 +10,6 @@
 #include "dungeon/data.h"
 #include "dungeon/effect.h"
 
-
-
-
-
-
 /* Creates an effect with randomized rotation, owner-dependent scale, and copied instance data. */
 ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin) {
     s32 entry_index;
@@ -25,8 +20,8 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
     ObjectPosition *position;
     SpriteSourceEntry *sprite_entries;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         sprite_entries = random_variant_sprite_entries;
         effect->update_callback = update_color_cycling_spinning_sprite;

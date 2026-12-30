@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -29,8 +28,7 @@ struct DroppedObjectMotionBody;
 /* Uses a charging item: adds a charge, up to 99, to the selected ball. A monster eats it instead, and a thrown one
  * attacks. */
 s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown)
-{
+    struct DroppedObjectMotionBody *thrown) {
     DungeonMenuItemSelection *selection;
     void *message;
     void *message_end;
@@ -48,7 +46,7 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *ite
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(
-                target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, 0) == 0) {
+                target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

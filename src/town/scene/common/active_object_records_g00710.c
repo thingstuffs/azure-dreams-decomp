@@ -27,8 +27,7 @@ s32 is_locked_flags_8_or_9_item(DungeonItemEntry *item) {
 
 /* Builds the furniture shop list: a first entry, the music box if F_sbs22_pad36 is set, furniture, gifts and remove
  * all furniture. */
-DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
-{
+DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused) {
     s32 record_count;
     s32 record_id;
     s32 count_through_furniture;

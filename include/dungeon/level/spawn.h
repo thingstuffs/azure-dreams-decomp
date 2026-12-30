@@ -58,10 +58,8 @@ enum FloorItemWeight {
 };
 
 /* Final index of spawn_cumulative_weights after the category scan. */
-enum FloorWeightIndex {
-    /* Stop the category scan here and draw against the grand total in this slot */
-    FLOOR_ITEM_WEIGHT_TOTAL_INDEX = 19,
-};
+/* Stop the category scan here and draw against the grand total in this slot */
+#define FLOOR_ITEM_WEIGHT_TOTAL_INDEX 19
 
 /* The third argument of create_floor_label_sprite. */
 enum FloorLabelTint {

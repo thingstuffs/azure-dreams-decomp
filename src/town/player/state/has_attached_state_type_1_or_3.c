@@ -7,7 +7,7 @@ s32 has_attached_state_type_1_or_3(SceneCollider *collider) {
     SceneCollider *selected;
 
     selected = collider->selected;
-    if (selected == 0) {
+    if (selected == NULL) {
         return 0;
     }
     if ((selected->mode == COLLIDER_SCRIPT) || (selected->mode == COLLIDER_FACE_NO_CARRY)) {

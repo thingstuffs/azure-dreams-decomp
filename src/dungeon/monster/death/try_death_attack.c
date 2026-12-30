@@ -14,11 +14,6 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
-
-
-
-
 /*
  * Starts Death's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy.
@@ -67,12 +62,12 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 4;
         actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         return MONSTER_ATTACK_STARTED;
     }
 

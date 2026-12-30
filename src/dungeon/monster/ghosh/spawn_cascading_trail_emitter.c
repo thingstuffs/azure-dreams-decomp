@@ -10,7 +10,6 @@
 #include "dungeon/system.h"
 #include "engine/node.h"
 
-
 /* Create an effect at the source position and play its sound. */
 void spawn_cascading_trail_emitter(void) {
     SpriteFrameState *sprite;
@@ -21,12 +20,12 @@ void spawn_cascading_trail_emitter(void) {
     ObjectPosition *effect_pos;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         draw_callback = project_sprite_chain;
         effect_params = NODE_BODY(effect);
-        effect_params->remaining_ticks = 0x1E;
-        effect_params->duration = 0x1E;
+        effect_params->remaining_ticks = 30;
+        effect_params->duration = 30;
         effect->update_callback = &update_cascading_trail_emitter;
         register_node(effect, draw_callback);
         sprite = effect->sprite;

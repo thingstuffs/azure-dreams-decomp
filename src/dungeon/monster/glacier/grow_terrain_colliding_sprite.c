@@ -8,9 +8,6 @@
 #include "dungeon/monster/glacier.h"
 #include "shared/object_node.h"
 
-
-
-
 /* Updates effect motion and collision, grows its sprite, and flags expired effects. */
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
@@ -40,7 +37,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
                        position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 0x11;
+            position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {
             effect->contacted_ground = 1;

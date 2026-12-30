@@ -6,8 +6,7 @@
 
 /* Rotate the spot at U-Boat's position. On a normal finish, fade it out at the end of the route, then fade it in
  * and out at the return point. An offscreen stop skips the departure fade. */
-void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner_data;
     ObjectPosition *source_position;
     s16 depth_bias;

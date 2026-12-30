@@ -7,7 +7,6 @@
 #include "town/player/state.h"
 #include "town/scene/cherrl_outing_scene_data.h"
 
-
 /* Clear F_gosh0000 and make cherrl_outing_ghosh_default_script the scene's default script. */
 s32 clear_ghosh_flag_and_set_cherrl_script(void) {
     TownResourceContext *root;

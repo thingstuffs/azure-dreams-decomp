@@ -23,12 +23,10 @@
 #include "shared/audio_commands.h"
 #include "shared/spell_ids.h"
 
-
 struct DroppedObjectMotionBody;
 /* Changes the target's element, updates its slots, and displays the result. */
 s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *unused)
-{
+    struct DroppedObjectMotionBody *unused) {
 
     u8 *message;
     u8 *message_end;
@@ -47,7 +45,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 act
         s32 item_subtype;
 
         show_item_feeding_or_hit_message(target, item, action_type);
-        if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

@@ -8,15 +8,11 @@
 #include "dungeon/level.h"
 #include "dungeon/level/trap_always_works.h"
 
-
 struct ActorRecord;
 /* One floor trap effect: the actor on the trap, the floor object's slot index and
  * the same index in the high half (run_floor_trap_effect).
  * Handlers that read only the actor declare a prefix of this list. */
 typedef s32 (*D_800DF2A8_fn)(struct ActorRecord *actor, s16 slot_index, s32 slot_bits);
-
-
-
 
 #include "dungeon/actor/status.h"
 struct ActorRecord;

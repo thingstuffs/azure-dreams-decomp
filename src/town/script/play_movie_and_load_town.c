@@ -16,8 +16,7 @@
 #include "town/data.h"
 /* Play JO001, enable the display and load town resources. Reserve characters 6 and 3 and request sequence 0 from
  * stream 0x27. */
-void play_movie_and_load_town(void)
-{
+void play_movie_and_load_town(void) {
     CdReadCommand *resource_descriptor;
     play_movie_with_fixed_display_flag(MOVIE_FILE_JO001, 115);
     SetDispMask(1);

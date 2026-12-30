@@ -21,7 +21,7 @@ void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         (try_claim_dungeon_action_slot(actor) == 0) &&
         (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH),
          (try_claim_dungeon_action_slot(actor) == 0))) {
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
 
         if (body->action_state_flags & DREAMIN_HYPNOSIS_CHOSEN) {
@@ -37,7 +37,7 @@ void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         actor->creature.pending_turn_updates--;
 
         if (body->action_id == ACTOR_STATE_ATTACK) {
-            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         }
     }
 }

@@ -9,11 +9,8 @@
 #include "engine/graphics/line_packet.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-
-
 /* Project edge midpoints and queue line and draw-mode packets in the ordering table. */
-void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
-{
+void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
     u32 sprite_code;
@@ -86,7 +83,7 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
 
         mode = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = mode + 1;
-        SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+        SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
 
         addPrim(&scratch->ordering_table[scratch->ot_index], mode);
 

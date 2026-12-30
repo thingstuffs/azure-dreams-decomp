@@ -8,7 +8,6 @@
 #include "slus/animation_tick_data.h"
 #include "slus/saved_volume_scales_data.h"
 
-
 #include "engine/camera.h"
 
 #endif

@@ -15,10 +15,6 @@
 #include "dungeon/level/floor_object_positions.h"
 #include "shared/item_ids.h"
 
-
-
-
-
 /* Draws the map dots for the player, monsters in sight, and known or revealed items, elevators and traps, after any
  * map redraw the floor flags ask for. */
 void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_object) {

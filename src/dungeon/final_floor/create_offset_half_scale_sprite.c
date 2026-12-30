@@ -8,14 +8,12 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-
 #include "dungeon/effect/sprite/shared_entries.h"
 
 #include "dungeon/effect/sprite/node_update_callbacks.h"
 
 /* Returns the union of the supplied flag word and mask. */
-static __inline__ u32 set_flag_bits(u32 flags, u32 mask)
-{
+static __inline__ u32 set_flag_bits(u32 flags, u32 mask) {
     return flags | mask;
 }
 
@@ -29,8 +27,8 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16
     ObjectPosition *position;
     s32 base_z;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = &raise_sprite_until_animation_finishes;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;

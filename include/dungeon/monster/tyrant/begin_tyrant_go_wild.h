@@ -6,7 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 
-
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"

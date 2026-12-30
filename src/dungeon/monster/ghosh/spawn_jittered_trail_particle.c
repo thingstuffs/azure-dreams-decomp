@@ -13,8 +13,7 @@
 
 /* Creates a parent-linked trail particle with mode-specific callbacks and jitter ranges, copying the
  * supplied state values. */
-void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade_steps, s16 mode_in)
-{
+void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade_steps, s16 mode_in) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     void *call_object;
@@ -31,8 +30,8 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
 
     mode_value = mode_in;
     steps = fade_steps;
-    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (object == 0) {
+    object = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (object == NULL) {
         return;
     }
 
@@ -42,7 +41,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
         update_callback = tick_scaled_rgb_fade;
     } else {
         if (mode_index == GHOSH_TRAIL_FALL) {
-            update_callback = advance_ghosh_trail_fade;
+            update_callback = update_ghosh_trail_fade;
         } else {
             update_callback = update_rising_trail_rgb_fade;
         }

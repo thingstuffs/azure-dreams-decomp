@@ -1,15 +1,10 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-
-
-
-
 #include "town/person/object/set_direction_animations.h"
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 #include "town/person/state.h"
-
 
 /* Restore the second set of direction animations, install the script motion handler and clear the slot's active
  * flag. */

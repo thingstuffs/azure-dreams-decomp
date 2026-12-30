@@ -4,7 +4,6 @@
 
 #include "common.h"
 
-
 #include "town/person/object.h"
 
 #include "town/data.h"

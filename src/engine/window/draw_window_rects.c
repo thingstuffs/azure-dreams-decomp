@@ -116,7 +116,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         display = displays[0];
         draw_mode = display->packetCursor;
         display->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0), NULL);
         AddPrim(&displays[0]->orderTag[model->ordering_depth], draw_mode);
     }
 }

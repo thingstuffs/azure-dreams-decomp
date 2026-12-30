@@ -7,8 +7,7 @@
 #include "engine/node.h"
 
 /* Decrement the counter and handle expiry or invoke the callback. */
-void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *unused_position)
-{
+void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *unused_position) {
     TownStateHandler callback;
 
     self->timer--;
@@ -19,7 +18,7 @@ void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *unu
     }
 
     callback = self->state_callback;
-    if (callback != 0) {
+    if (callback != NULL) {
         callback(self);
     }
 }

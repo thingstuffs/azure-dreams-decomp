@@ -10,10 +10,10 @@ void replace_active_table_callbacks(TownObjectRecord *object, ObjectPosition *un
 
     NODE_HEADER(object)->update_callback = run_map_triggers_or_retire;
     p = map_active_callbacks;
-    if (p->callback != 0) {
+    if (p->callback != NULL) {
         do {
             p->callback = trigger_effect_when_in_range;
             p++;
-        } while (p->callback != 0);
+        } while (p->callback != NULL);
     }
 }

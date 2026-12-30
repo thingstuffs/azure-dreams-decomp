@@ -3,8 +3,6 @@
 #include "shared/town_root.h"
 #include "town/scene/money.h"
 
-
-
 void subtract_money(s32 amount) {
     GameState *game;
 

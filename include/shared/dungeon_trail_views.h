@@ -6,7 +6,6 @@
 #include "dungeon/effect/spell_effect.h"
 /* Partial trail-effect and GPU views; offsets and access widths bind to retail. */
 
-
 /* A point of integer coordinates, used for points of effects, trail histories and the corners of town map tiles. */
 typedef struct {
     u16 x; /* integer world X bits of the transformed point */

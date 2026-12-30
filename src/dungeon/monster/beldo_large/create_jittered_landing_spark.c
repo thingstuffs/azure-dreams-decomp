@@ -9,11 +9,9 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "engine/graphics.h"
 
-
 /* Creates a reddish spark falling from 256 units above and about six tiles toward smaller Y from the source, at a
  * random spot around that point. */
-void create_jittered_landing_spark(ObjectNodeHeader *source)
-{
+void create_jittered_landing_spark(ObjectNodeHeader *source) {
     s32 base_x;
     s32 base_y;
     s32 y_jitter;
@@ -25,19 +23,19 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
     ObjectNodeHeader *effect;
     ObjectPosition *effect_transform;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (effect != NULL) {
         effect->update_callback = &update_landing_particle_fade;
         x_jitter = rand() & 0x3F;
-        base_x = (u16)source->position->x.w.i - 0x20;
+        base_x = (u16)source->position->x.w.i - 32;
         effect->position->x.w.i = base_x + x_jitter;
         y_jitter = rand() & 0x3F;
         source_pos = source->position;
-        base_y = (u16)source_pos->y.w.i - 0x180 - 0x20;
+        base_y = (u16)source_pos->y.w.i - 384 - 32;
         effect->position->y.w.i = base_y + y_jitter;
         effect->position->z.w.i =
             (source->position->z.w.i -
-                  0x100);
+                  256);
         effect_transform = effect->position;
         effect_transform->velocity_x.v = effect_transform->velocity_y.v = 0;
         effect->position->velocity_z.v = WORLD_UNITS(32);

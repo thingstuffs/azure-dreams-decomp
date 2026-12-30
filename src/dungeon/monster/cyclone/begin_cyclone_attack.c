@@ -10,7 +10,6 @@
 
 typedef struct Ent Ent;
 
-
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
@@ -26,14 +25,14 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, cyclone_attack_start_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         }
     }
 }

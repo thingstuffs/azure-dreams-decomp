@@ -6,11 +6,8 @@
 #include "slus.h"
 #include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 
-
-
 /* Moves a sprite out in a widening spiral while it darkens, restarting its animation when it ends. */
-void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 angle;
     GameWork *game_work;
 

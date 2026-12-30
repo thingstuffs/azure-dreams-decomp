@@ -9,8 +9,7 @@
 #include "shared/pad_state.h"
 
 /* Moves the choice cursor with Up and Down, wrapping around, and confirms the choice on Cross. */
-void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *runtime;
     u32 pressed_buttons;
     u16 cursor;

@@ -6,5 +6,4 @@
 /* Resident selected town map entry at 0x80082ABC. */
 extern u32 town_map_selection;
 
-
 #endif

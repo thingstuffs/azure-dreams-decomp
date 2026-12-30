@@ -26,7 +26,6 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -36,8 +35,6 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "engine/cd_commands.h"
-
-
 
 /* Recall the current familiar if present, deploy the requested replacement if any, then finish the pose and end the
  * turn. */
@@ -71,7 +68,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         create_familiar_deployment_overlay(&player->actor, position, sprite);
         familiar_removed_during_change = 0;
         sprite->flags |= SPRITE_UPLOAD_ALWAYS;
-        player->actor.action_timer = 0x10;
+        player->actor.action_timer = 16;
         selected_slot = actor->creature.action_param;
         selected_object = player->actor.tail.player.familiars[selected_slot];
         familiar_deployment_slot = selected_slot;
@@ -80,7 +77,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         return;
     case FAMILIAR_CHANGE_RECALL:
         recall_ticks_left = --player->actor.action_timer;
-        if ((recall_ticks_left << 0x10) > 0) {
+        if ((recall_ticks_left << 16) > 0) {
             return;
         }
         if (actor->creature.target != NULL) {
@@ -107,7 +104,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         old_object = actor->creature.target;
         familiar_removed_during_change = 1;
         mark_linked_manoevas_to_leave(old_object);
-        player->actor.tail.player.familiars[familiar_deployment_slot] = 0;
+        player->actor.tail.player.familiars[familiar_deployment_slot] = NULL;
         decrement_monster_entry_count(actor->creature.target->creature.species, MONSTER_SLOT_FAMILIAR);
         unlink_entity_node(actor->creature.target);
         removed_object = actor->creature.target;
@@ -120,11 +117,11 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_LOAD:
-        if (has_pending_dungeon_activity(0) != 0) {
+        if (has_pending_dungeon_activity(NULL) != 0) {
             return;
         }
         load_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
-        if (load_resource != 0) {
+        if (load_resource != NULL) {
             loaded_entity_sprite_resource = begin_sprite_resource_load(selected_item_record_alias.subject.item->subtype, &sprite_resource_completion_flag);
             load_monster_code_module(selected_item_record_alias.subject.item->subtype, load_resource,
                                      MONSTER_MODULE_QUEUE);
@@ -137,14 +134,14 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         if (entity_resource_read_complete == 0) {
             return;
         }
-        if (loaded_entity_sprite_resource != 0) {
+        if (loaded_entity_sprite_resource != NULL) {
             register_and_upload_sprite_resource(selected_item_record_alias.subject.item->subtype, loaded_entity_sprite_resource);
         }
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_CREATE:
         spawn_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
-        if (spawn_resource != 0) {
+        if (spawn_resource != NULL) {
             map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
             new_object = load_monster_code_module(selected_item_record_alias.subject.item->subtype, spawn_resource, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_FAMILIAR,
                 actor->creature.target_tile_x, actor->creature.target_tile_y,
@@ -157,7 +154,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 object_position = NODE_HEADER(new_object)->position;
                 object_position->x.w.i = position->x.w.i;
                 object_position->y.w.i = position->y.w.i;
-                object_position->z.w.i = position->z.w.i - 0x10;
+                object_position->z.w.i = position->z.w.i - 16;
                 init_monster_from_stats(new_object, new_object->creature.species);
                 apply_actor_template_and_class(new_object, new_object->creature.species, selected_item_record_alias.subject.item);
                 new_object->creature.state_flags |= ACTOR_ARRIVE_PENDING;
@@ -182,7 +179,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
             }
         }
-        player->actor.action_timer = 0x10;
+        player->actor.action_timer = 16;
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_HOLD:

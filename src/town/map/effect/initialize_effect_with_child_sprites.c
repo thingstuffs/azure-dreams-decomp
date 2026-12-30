@@ -17,8 +17,7 @@
 
 /* Gives the effect a random angle and creates its parts: four meshes, five spinning sprites at a fixed height and a
  * base mesh. */
-void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused)
-{
+void init_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s32 child_index;
     TownSpawnEntry *spawn_entry;
     s32 particle_y;
@@ -39,8 +38,8 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     active_child_index = parent->work_66 / ANGLE_STEP % MAP_PARTICLE_PART_COUNT;
 
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
-        if (node != 0) {
+        node = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
+        if (node != NULL) {
             node->update_callback = update_angle_driven_offset;
             register_node(node, draw_linked_lit_meshes);
             spawn_entry = parent->spawn_entry;
@@ -72,8 +71,8 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     }
 
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
-        if (node != 0) {
+        node = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
+        if (node != NULL) {
             node->update_callback = spin_object_until_flag_clears;
             register_node(node, draw_linked_sprites_clipped);
             spawn_entry = parent->spawn_entry;
@@ -98,8 +97,8 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     }
 
     child_list = &NODE_HEADER(parent)->next;
-    node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
-    if (node != 0) {
+    node = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
+    if (node != NULL) {
         node->update_callback = spin_object_until_flag_clears;
         register_node(node, draw_linked_sprites_clipped);
         spawn_entry = parent->spawn_entry;
@@ -121,8 +120,8 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         child_pos->y.v = overlay_y;
     }
 
-    node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
-    if (node != 0) {
+    node = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
+    if (node != NULL) {
         node->update_callback = map_particle_child_update_address;
         register_node(node, draw_linked_lit_meshes);
         spawn_entry = parent->spawn_entry;

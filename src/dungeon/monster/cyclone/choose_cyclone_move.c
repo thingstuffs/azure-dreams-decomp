@@ -72,7 +72,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             s32 property_flags;
 
             target_record = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
-            if (target_record != 0) {
+            if (target_record != NULL) {
                 target_sprite = NODE_HEADER(target_record)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     target_sprite->tile_x, target_sprite->tile_y, &body->action_state_flags);
@@ -90,7 +90,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
         }
         else {
-            if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing) != 0) {
+            if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing) != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -136,7 +136,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         else {
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 target_record = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
-                if (target_record != 0) {
+                if (target_record != NULL) {
                     if (target_record->creature.state_flags & ACTOR_PLAYER_SIDE) {
                         if (get_actor_height_difference(target_record, actor) < PATH_STOP_DROP_LIMIT) {
                             if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,

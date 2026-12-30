@@ -1,11 +1,8 @@
 #include "common.h"
 #include "engine/graphics.h"
 
-
-
 /* Draw a zero-terminated sequence of two-byte glyph codes in a horizontal row. */
-void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes)
-{
+void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes) {
     u8 *cursor = glyph_codes;
     s32 column = 0;
     s32 spacing = spacing_index;

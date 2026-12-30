@@ -3,8 +3,7 @@
 #include "sdk/libspu.h"
 
 /* Dispatches a mode-selected command containing two values scaled by 256. */
-void set_spu_cd_or_ext_volume(s32 external_input, s16 left_volume, s16 right_volume)
-{
+void set_spu_cd_or_ext_volume(s32 external_input, s16 left_volume, s16 right_volume) {
     SpuCommonAttr command;
     s32 scaled_left = (left_volume << 16) >> 8;
     s32 scaled_right = (right_volume << 16) >> 8;

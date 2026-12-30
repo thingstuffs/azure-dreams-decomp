@@ -27,7 +27,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
 
     player->actor.action_id = PLAYER_STATE_PICKUP;
     player->actor.action_phase = 0;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
 
     player->actor.action_work.player.input_flags &= ~PLAYER_PICKUP_DUE;
 
@@ -47,7 +47,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         effect_state = NODE_BODY(effect);
         transform->z.w.i = actor->creature.ground_height;
         effect_state->attachment_mode = 1;
-        effect_state->lifetime = 0x1E;
+        effect_state->lifetime = 30;
         effect_state->source_sprite = sprite;
         effect_state->target_position = target_position;
         effect_state->item = &effect_state->item_copy;

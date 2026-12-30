@@ -9,9 +9,6 @@
 #include "town/person_callbacks_api.h"
 #include "shared/disc_layout.h"
 
-
-
-
 /* Play Selfi's disc cue, load the magic animations and clear the motion ID. Run finish_selfi_magic_fade to count
  * down 25 ticks before scaling. */
 void start_selfi_magic_fade(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -20,5 +17,5 @@ void start_selfi_magic_fade(TownObjectRecord *entity, ObjectPosition *unused_pos
     set_direction_animations((entity), sprite, selfi_magic_fade_heading_entries);
     object_index_slots[entity->slot].motion_id = 0;
     entity->handler = finish_selfi_magic_fade;
-    entity->timer = 0x19;
+    entity->timer = 25;
 }

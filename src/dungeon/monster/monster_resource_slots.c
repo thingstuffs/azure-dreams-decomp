@@ -3,14 +3,12 @@
 #include "shared/monster_ids.h"
 #include "engine/texture.h"
 
-enum { BELDO_LARGE_BANK_COUNT = 3 };
-enum { GHOSH_BANK_COUNT = 2 };
-enum { MONSTER_CACHED_SLOTS = 6 };
-
+#define BELDO_LARGE_BANK_COUNT 3
+#define GHOSH_BANK_COUNT 2
+#define MONSTER_CACHED_SLOTS 6
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */
-s16 is_monster_bank_cached(s32 entry_id)
-{
+s16 is_monster_bank_cached(s32 entry_id) {
     s16 match_id = entry_id;
     MonsterResourceSlot *entry = monster_resource_cache_slots;
     s16 index;
@@ -40,7 +38,7 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     MonsterResourceSlot *candidate;
     MonsterResourceSlot *entry;
     slot_id = requested_id;
-    candidate = 0;
+    candidate = NULL;
     saved_type = requested_type;
     slot_type = requested_type;
     short_id = requested_id;
@@ -154,7 +152,7 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
         entry_type = raw_type;
         do {
             if ((entry_type == MONSTER_SLOT_FLOOR || entry_type == MONSTER_SLOT_FAMILIAR) && entry->type != entry_type) {
-                return 0;
+                return NULL;
             }
             if (entry->resource_id == entry_id) {
                 return entry;
@@ -164,7 +162,7 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
             entry++;
         } while (next_index < MONSTER_CACHED_SLOTS);
     }
-    return 0;
+    return NULL;
 }
 
 /* Decrements a matching type-3 entry's count and clears it when exhausted. */

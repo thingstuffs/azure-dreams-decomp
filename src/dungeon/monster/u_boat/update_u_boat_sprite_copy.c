@@ -17,8 +17,7 @@
 /* Keeps the U-Boat copy on its owner's position, facing, tint, scale and palette, and plays it faster during the
  * attack charge. Removes it when the owner changes to frames it does not go with, such as hurt, sleep or dive, turns
  * into a frog or is removed. */
-void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *position_data, SpriteFrameState *sprite)
-{
+void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 sector_check;
     ObjectNodeHeader *owner_node;
     ActorRecord *owner_actor;
@@ -77,9 +76,9 @@ void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *posi
     }
 
     sprite->flags = appearance->flags;
-    position_data->x.w.i = coords->x.w.i;
-    position_data->y.w.i = coords->y.w.i;
-    position_data->z.w.i = coords->z.w.i;
+    position->x.w.i = coords->x.w.i;
+    position->y.w.i = coords->y.w.i;
+    position->z.w.i = coords->z.w.i;
 
     direction_index =
         (game_work->view.camera_rotation.parts.viewAngle + body->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT & DIRECTION_MASK;

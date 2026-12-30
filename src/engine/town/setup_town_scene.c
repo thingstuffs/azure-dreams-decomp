@@ -17,7 +17,7 @@
 #include "ovmovie.h"
 
 /* Synchronize rendering, enable display output, and run runtime setup. */
-void setup_town_scene(void) {
+void load_town_scene(void) {
     VSync(VSYNC_WAIT_NEXT);
     VSync(VSYNC_WAIT_NEXT);
     DrawSync(GPU_SYNC_WAIT);

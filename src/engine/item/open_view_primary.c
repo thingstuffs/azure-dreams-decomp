@@ -9,5 +9,5 @@
 struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item) {
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    return allocate_item_without_data_override(owner, list_index, 1, item);
+    return create_item_view_without_data_override(owner, list_index, 1, item);
 }

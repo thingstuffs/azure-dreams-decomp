@@ -22,11 +22,11 @@ void clear_slot_and_detach_entity(s32 slot_index) {
     slot = &slot_base[slot_index];
     update_map_cell_flags_with_item_limit(slot->x, slot->y, TILE_HAS_OBJECT);
     entity = slot->attached_node;
-    if (entity != 0) {
+    if (entity != NULL) {
         entity_flags = entity->flags;
         global_flags = object_flag_block.flags;
         entity->flags = entity_flags | NODE_REMOVE;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-        slot->attached_node = 0;
+        slot->attached_node = NULL;
     }
 }

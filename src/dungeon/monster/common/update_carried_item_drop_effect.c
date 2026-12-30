@@ -14,7 +14,7 @@ enum PicketDropPhase {
 
 /* Move the dropped item toward Picket's tile for 12 ticks, then try to place it. Off screen, skip the flight and
  * attempt placement on the next update. */
-void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_step;
     s32 velocity_z;
     s32 current_y;
@@ -24,7 +24,7 @@ void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, 
 
     switch (drop->action_phase) {
     case PICKET_DROP_BEGIN:
-        if (visual->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             drop->action_phase = PICKET_DROP_PLACE;
             return;
         }
@@ -34,34 +34,34 @@ void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, 
     /* fallthrough */
     case PICKET_DROP_FALL:
         target_x = tile_origin(drop->tail.scratch.picket_drop.tile_x);
-        current_x = motion->x.w.i - TILE_SIZE / 2;
-        motion->x.w.i += (target_x - current_x) >> 1;
+        current_x = position->x.w.i - TILE_SIZE / 2;
+        position->x.w.i += (target_x - current_x) >> 1;
         y_step = drop->tail.scratch.picket_drop.tile_y;
-        velocity_z = motion->velocity_z.v + 0x30000;
-        next_height = motion->z.v + velocity_z;
-        motion->velocity_z.v = velocity_z;
-        current_y = motion->y.w.i - TILE_SIZE / 2;
+        velocity_z = position->velocity_z.v + 0x30000;
+        next_height = position->z.v + velocity_z;
+        position->velocity_z.v = velocity_z;
+        current_y = position->y.w.i - TILE_SIZE / 2;
         y_step <<= TILE_SHIFT;
-        motion->z.v = next_height;
+        position->z.v = next_height;
         y_step -= current_y;
         y_step >>= 1;
-        motion->y.w.i += y_step;
-        if (visual->scale_x < 0x1000U) {
-            visual->scale_x = visual->scale_y = (visual->scale_y + 0x50);
+        position->y.w.i += y_step;
+        if (sprite->scale_x < 0x1000U) {
+            sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x50);
         }
         drop->action_timer--;
         if (drop->action_timer != 0) {
             return;
         }
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         drop->action_phase++;
         return;
 
     case PICKET_DROP_PLACE:
         place_item_at_valid_floor_position(drop->tail.scratch.picket_drop.tile_x,
                       drop->tail.scratch.picket_drop.tile_y,
-                      motion->z.w.i - 0x20,
-                      visual->source, &drop->creature.carried_item);
+                      position->z.w.i - 32,
+                      sprite->source, &drop->creature.carried_item);
         NODE_MARK_REMOVE(drop);
 
         return;

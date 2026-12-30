@@ -12,7 +12,6 @@ struct SpriteFrameState;
 #include "town/person/position.h"
 #include "town/player/coordinates.h"
 
-
 struct ObjectPosition;
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
@@ -24,14 +23,12 @@ struct ObjectPosition;
 #include "shared/position_query.h"
 #include "shared/tile_object.h"
 
-
-
-void initialize_scene_for_mode(void);
+void spawn_town_player(void);
 void sync_player_swimsuit_sprite_and_run_init(void);
 void set_player_reset_frames(void);
 void plt_init_sleep_set(void);
-void initialize_scene_render_state(void);
-void initialize_scene_render_object(void);
+void spawn_town_player_second(void);
+void spawn_town_player_third(void);
 s32 to_camera_zero_00(void);
 void center_camera_angle_by_player_y(struct ObjectPosition *position);
 #include "town/player.h"
@@ -49,16 +46,10 @@ void center_camera_angle_by_player_y(struct ObjectPosition *position);
 #include "engine/graphics.h"
 #include "town/player/sprite_attachment_overlap_box.h"
 
-
-
 extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
 
 #include "town/data.h"
-
-
-
-
 
 #include "town/system/collision/collider_overlap_tests.h"
 #include "shared/town_handler.h"

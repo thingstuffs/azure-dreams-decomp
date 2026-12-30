@@ -9,7 +9,6 @@
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "script_symbols.h"
 
-
 struct DungeonItemEntry;
 
 extern s16 town_query_group_ids[];

@@ -8,7 +8,6 @@ struct SceneObjectSet;
 
 #include "common.h"
 
-
 /* Callback entry points. */
 struct TownObjectRecord;
 void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, struct SpriteFrameState *sprite);
@@ -22,7 +21,6 @@ void start_player_pick_up_animation(struct TownPlayerRecord *player, struct Obje
 #include "town/player/action_object.h"
 
 void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-
 
 void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
@@ -61,7 +59,7 @@ struct TownFlaggedSceneEntryTable *init_weapon_shop_goods(struct TownFlaggedScen
 
 s32 is_building_in_slot_first_byte(s32 building_id);
 
-void update_actor_movement_with_radial_effects(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_actor_movement_with_radial_effects(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern s32 scene_entry_d_value;
 extern s32 race_course_rescan_requested;
@@ -79,7 +77,7 @@ void create_shrinking_white_fade_effect(struct ObjectPosition *position);
 struct DungeonItemEntry;
 
 /* start_player_short_standing at 0x800AAA58. */
-void initialize_record_with_pointer_and_code(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void start_player_throw_slide(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* retire_object_or_animate_sprite at 0x800A7B14. */
 void finalize_checked_object_or_fallback(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);

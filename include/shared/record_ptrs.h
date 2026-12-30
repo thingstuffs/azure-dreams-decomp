@@ -4,7 +4,7 @@
 /* Each global is a single pointer declared here with its record type. Include the record's header to access its
  * fields.
  *
- * initialize_dungeon_player_and_camera publishes the same node body in two slots.
+ * spawn_dungeon_player_and_init_camera publishes the same node body in two slots.
  * dungeon_player_actor names the whole player. Its first member is the actor
  * at the head of the turn ring. Use &dungeon_player_actor->actor for actor calls.
  * primary_actor_record names that first member. ItemTargetMarkerBody.target

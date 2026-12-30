@@ -48,87 +48,86 @@ enum {
     MANDARA_DODGE_RETURN = 4
 };
 
-
 /* Selects movement, attacks, and spells from actor status, including a timed directional particle
  * sequence. */
-void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 state_flags;
     u16 facing_flags;
     s8 room_index;
     u32 spin_choice_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        self_object->action_id = ACTOR_STATE_NO_OP;
-        advance_stored_entity_path(self_object, motion, sprite, entity);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_stored_entity_path(body, position, sprite, actor);
         return;
     }
 
-    if (entity->creature.mp == 0) {
-        begin_actor_out_of_mp(self_object, motion, sprite, entity);
+    if (actor->creature.mp == 0) {
+        begin_actor_out_of_mp(body, position, sprite, actor);
         if (sprite->frameTable != mandara_sleep_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, mandara_sleep_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, mandara_sleep_direction_frames, actor->creature.facing);
         }
         return;
     }
 
-    if (entity->creature.state_flags & ACTOR_ASLEEP) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
         if (sprite->frameTable == mandara_sleep_direction_frames) {
-            self_object->action_id = ACTOR_STATE_ASLEEP;
-            self_object->action_phase = MANDARA_SLEEP_CHANGE_COLOURS;
-            self_object->action_callback.handler = 0;
-            entity->creature.state_flags &= ~ACTOR_HOVERING;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = MANDARA_SLEEP_CHANGE_COLOURS;
+            body->action_callback.handler = NULL;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(self_object, motion, sprite, mandara_sleep_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, mandara_sleep_direction_frames) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
 
-        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(self_object, motion, sprite, entity);
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (self_object->action_id != ACTOR_STATE_NO_OP) {
+        if (body->action_id != ACTOR_STATE_NO_OP) {
             if (sprite->frameTable != mandara_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, entity->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
             }
-            self_object->action_id = ACTOR_STATE_NO_OP;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        if (entity->creature.property_flags & ACTOR_ATTACK_DODGED) {
-            switch (self_object->tail.scratch.mandara.phase) {
+        if (actor->creature.property_flags & ACTOR_ATTACK_DODGED) {
+            switch (body->tail.scratch.mandara.phase) {
             case MANDARA_DODGE_FACE_ATTACK:
                 if (sprite->frameTable != mandara_dodge_direction_frames) {
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
-                    self_object->tail.scratch.mandara.saved_facing = entity->creature.facing;
-                    entity->creature.facing =
-                        (entity->creature.movement_facing + ANGLE_HALF_TURN) & ANGLE_MASK;
+                    body->tail.scratch.mandara.saved_facing = actor->creature.facing;
+                    actor->creature.facing =
+                        (actor->creature.movement_facing + ANGLE_HALF_TURN) & ANGLE_MASK;
                     sprite->flags &= ~SPRITE_ANIM_DONE;
-                    self_object->action_data.halves.high = 300;
+                    body->action_data.halves.high = 300;
                 }
-                self_object->tail.scratch.mandara.phase++;
+                body->tail.scratch.mandara.phase++;
                 return;
 
             case MANDARA_DODGE_WAIT_FOR_ARRIVAL:
             {
-                u16 timer = --self_object->action_data.halves.high;
+                u16 timer = --body->action_data.halves.high;
                 if ((s16)timer <= 0 ||
-                    entity->creature.hp_delta != 0) {
+                    actor->creature.hp_delta != 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
-                    motion->velocity_x.v = motion->velocity_y.v = 0;
-                    set_record_integer_tile_center(motion,
+                    position->velocity_x.v = position->velocity_y.v = 0;
+                    set_record_integer_tile_center(position,
                         sprite->tile_x, sprite->tile_y);
-                    entity->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
-                    self_object->tail.scratch.mandara.phase = MANDARA_DODGE_FACE_ATTACK;
+                    actor->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
+                    body->tail.scratch.mandara.phase = MANDARA_DODGE_FACE_ATTACK;
                     return;
                 }
-                if (entity->creature.property_flags & ACTOR_ATTACK_ARRIVED) {
-                    self_object->tail.scratch.mandara.phase++;
-                    SELECT_VIEW_FRAMES(sprite, mandara_dodge_direction_frames, entity->creature.facing);
-                    self_object->action_data.halves.high = 0;
+                if (actor->creature.property_flags & ACTOR_ATTACK_ARRIVED) {
+                    body->tail.scratch.mandara.phase++;
+                    SELECT_VIEW_FRAMES(sprite, mandara_dodge_direction_frames, actor->creature.facing);
+                    body->action_data.halves.high = 0;
                     return;
                 }
                 return;
@@ -142,23 +141,23 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 MandaraParticleBody *particle;
                 SpriteFrameState *particle_sprite;
 
-                motion->velocity_x.v =
-                    dir_step_x[entity->creature.movement_facing >> DIRECTION_SHIFT] << 16;
-                motion->velocity_y.v =
-                    dir_step_y[entity->creature.movement_facing >> DIRECTION_SHIFT] << 16;
-                dodge_scale = rsin(self_object->action_data.halves.high << 8);
-                motion->velocity_x.v += motion->velocity_x.v * dodge_scale >> 9;
-                dodge_scale = rsin(self_object->action_data.halves.high << 8);
-                motion->velocity_y.v += motion->velocity_y.v * dodge_scale >> 9;
+                position->velocity_x.v =
+                    dir_step_x[actor->creature.movement_facing >> DIRECTION_SHIFT] << 16;
+                position->velocity_y.v =
+                    dir_step_y[actor->creature.movement_facing >> DIRECTION_SHIFT] << 16;
+                dodge_scale = rsin(body->action_data.halves.high << 8);
+                position->velocity_x.v += position->velocity_x.v * dodge_scale >> 9;
+                dodge_scale = rsin(body->action_data.halves.high << 8);
+                position->velocity_y.v += position->velocity_y.v * dodge_scale >> 9;
 
-                particle_node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                if (particle_node != 0) {
+                particle_node = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                if (particle_node != NULL) {
                     register_node(particle_node, project_sprite_chain);
                     particle_node->update_callback = retire_finished_sprite_effect;
                     particle_sprite = particle_node->sprite;
-                    particle_node->position->x.v = motion->x.v;
-                    particle_node->position->y.v = motion->y.v;
-                    particle_node->position->z.v = motion->z.v;
+                    particle_node->position->x.v = position->x.v;
+                    particle_node->position->y.v = position->y.v;
+                    particle_node->position->z.v = position->z.v;
                     particle_sprite->scale_x = particle_sprite->scale_y = ONE;
                     particle_sprite->tpage_abr = 0;
                     particle_sprite->frame_entry = &secondary_sprite;
@@ -171,12 +170,12 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                     particle->unread_byte = 0;
                 }
 
-                old_timer = self_object->action_data.halves.high++;
+                old_timer = body->action_data.halves.high++;
                 if (old_timer >= 3) {
                     sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                    motion->velocity_x.v = motion->velocity_y.v = 0;
-                    self_object->action_data.halves.high = 4;
-                    self_object->tail.scratch.mandara.phase++;
+                    position->velocity_x.v = position->velocity_y.v = 0;
+                    body->action_data.halves.high = 4;
+                    body->tail.scratch.mandara.phase++;
                     return;
                 }
                 return;
@@ -184,49 +183,47 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
 
             case MANDARA_DODGE_HOLD:
             {
-                u16 timer = --self_object->action_data.halves.high;
+                u16 timer = --body->action_data.halves.high;
                 if ((s16)timer <= 0) {
                     sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                    motion->velocity_x.v = motion->velocity_y.v = 0;
-                    self_object->action_data.halves.high = 3;
-                    self_object->tail.scratch.mandara.phase++;
+                    position->velocity_x.v = position->velocity_y.v = 0;
+                    body->action_data.halves.high = 3;
+                    body->tail.scratch.mandara.phase++;
                     return;
                 }
                 return;
             }
 
             case MANDARA_DODGE_RETURN:
-            {
-                motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) >> 1;
-                motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) >> 1;
-                self_object->action_data.halves.high--;
-                if (self_object->action_data.halves.high <= 0) {
+                position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) >> 1;
+                position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) >> 1;
+                body->action_data.halves.high--;
+                if (body->action_data.halves.high <= 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
-                    motion->velocity_x.v = motion->velocity_y.v = 0;
-                    set_record_integer_tile_center(motion,
+                    position->velocity_x.v = position->velocity_y.v = 0;
+                    set_record_integer_tile_center(position,
                         sprite->tile_x, sprite->tile_y);
-                    entity->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
-                    entity->creature.facing = self_object->tail.scratch.mandara.saved_facing;
-                    SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, entity->creature.facing);
-                    self_object->tail.scratch.mandara.phase = MANDARA_DODGE_FACE_ATTACK;
+                    actor->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
+                    actor->creature.facing = body->tail.scratch.mandara.saved_facing;
+                    SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
+                    body->tail.scratch.mandara.phase = MANDARA_DODGE_FACE_ATTACK;
                     return;
                 }
                 return;
-            }
             default:
                 return;
             }
         } else {
-            self_object->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-            if (entity->creature.hp_delta == 0 ||
-                apply_healing_or_begin_recoil(self_object, motion, sprite, mandara_hurt_direction_frames) == 0) {
-                if (entity->creature.state_flags & ACTOR_LIFTED) {
-                    begin_carried_actor_state(self_object, motion, sprite, entity);
-                    update_carried_monster(self_object, motion, sprite, entity);
+            body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
+            if (actor->creature.hp_delta == 0 ||
+                apply_healing_or_begin_recoil(body, position, sprite, mandara_hurt_direction_frames) == 0) {
+                if (actor->creature.state_flags & ACTOR_LIFTED) {
+                    begin_carried_actor_state(body, position, sprite, actor);
+                    update_carried_monster(body, position, sprite, actor);
                     return;
                 }
-                if (can_entity_gain_level(entity) != 0) {
-                    apply_pending_actor_level_up(self_object, motion, sprite, entity);
+                if (can_entity_gain_level(actor) != 0) {
+                    apply_pending_actor_level_up(body, position, sprite, actor);
                 }
             } else {
                 return;
@@ -237,44 +234,44 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
     room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_index;
 
-    if (entity->creature.pending_turn_updates > 0) {
-        if (entity->creature.state_flags & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(entity);
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_monster_move(self_object, motion, sprite, entity);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
-        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
-                (move_actor_after_in_turn_order(entity,
+                (move_actor_after_in_turn_order(actor,
                     NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
                 return;
             }
-            if (resolve_monster_turn_choice(self_object, motion, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
-            entity->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
-            if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
-                choose_monster_move(self_object, motion, sprite, entity);
+            actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
+            if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
+        switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if ((entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_SPECIAL) {
-                spin_choice_flags = self_object->action_state_flags | MANDARA_SPIN_CHOSEN;
+            if ((actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_SPECIAL) {
+                spin_choice_flags = body->action_state_flags | MANDARA_SPIN_CHOSEN;
             } else {
-                spin_choice_flags = self_object->action_state_flags & ~MANDARA_SPIN_CHOSEN;
+                spin_choice_flags = body->action_state_flags & ~MANDARA_SPIN_CHOSEN;
             }
-            self_object->action_state_flags = spin_choice_flags;
-            if (try_begin_mandara_attack_or_spin(self_object, motion, sprite, entity) != MONSTER_ATTACK_REJECTED) {
+            body->action_state_flags = spin_choice_flags;
+            if (try_mandara_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
-            begin_mandara_attack_or_spin(self_object, motion, sprite, entity);
+            begin_mandara_attack(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:
@@ -287,34 +284,34 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &facing_flags);
-            entity->creature.facing = facing;
+            actor->creature.facing = facing;
             if (primary_actor_record->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(self_object, motion, sprite, mandara_spell_direction_frames, update_mandara_behavior);
+                begin_actor_spell_action(body, position, sprite, mandara_spell_direction_frames, update_mandara_turn);
                 return;
             }
         }
         /* fallthrough */
         case TURN_ACTION_WAIT:
-            update_actor_status_and_mp(entity);
+            update_actor_status_and_mp(actor);
             return;
 
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(self_object, motion, sprite, mandara_spell_direction_frames, update_mandara_behavior);
+            begin_actor_spell_action(body, position, sprite, mandara_spell_direction_frames, update_mandara_turn);
             return;
 
         case TURN_ACTION_UNUSED:
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            choose_monster_move(self_object, motion, sprite, entity);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     }
 
     state_flags =
-        entity->creature.state_flags;
+        actor->creature.state_flags;
     if (!(state_flags & ACTOR_PLAYER_SIDE)) {
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             u32 facing_blockers =
@@ -324,7 +321,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    entity->creature.facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_flags);
@@ -336,7 +333,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         !(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
         if (sprite->frameTable != mandara_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
         }
     }
 

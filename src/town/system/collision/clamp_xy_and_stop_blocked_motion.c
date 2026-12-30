@@ -4,7 +4,6 @@
 #include "town/player/state_fields.h"
 #include "town/player/state.h"
 
-
 /* Keep the position within limits, bounds and edges, zero the X or Y velocity on a side that was hit and return the
  * hit flags. */
 s32 clamp_xy_and_stop_blocked_motion(ObjectPosition *position) {

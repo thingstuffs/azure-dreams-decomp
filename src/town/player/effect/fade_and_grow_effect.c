@@ -4,8 +4,6 @@
 #include "shared/object_node.h"
 #include "town/player/effect.h"
 
-
-
 /* Fade and enlarge the effect, marking it finished when its intensity falls below zero. */
 void fade_and_grow_effect(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 intensity;

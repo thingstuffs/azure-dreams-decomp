@@ -45,11 +45,11 @@ struct ObjectPosition;
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/actor_status_ids.h"
 
-enum { IMPACT_CHANNEL_COUNT = 3 };
-enum { IMPACT_SUBTILE_MASK = 3 };
-enum { IMPACT_LINK_COUNT = 21 };
+#define IMPACT_CHANNEL_COUNT 3
+#define IMPACT_SUBTILE_MASK 3
+#define IMPACT_LINK_COUNT 21
 
-void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = update_dark_shoot_spell;
+void (*const dark_shoot_entry)(ImpactFadeSpell *effect) = update_dark_shoot_spell;
 const ImpactGrid impact_grid_offsets = {{
     {-1,-1}, {0,-1}, {1,-1}, {-1,0}, {0,0}, {1,0}, {-1,1}, {0,1}, {1,1}
 }};
@@ -84,7 +84,7 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
     cells = map_data->cells;
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
-    best_polygon = 0;
+    best_polygon = NULL;
     if (cells[cell_index].kind != CELL_KIND_EMPTY) {
         scratch->query.face_offset = -cells[cell_index].height;
         best_polygon = map_data->cell_faces[cells[cell_index].kind];
@@ -151,8 +151,7 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
 }
 
 /* Adjusts node scale by countdown phase, restoring unity and setting completion flags at the end. */
-void scale_effect_by_phase(ScalingImpactBody *effect)
-{
+void scale_effect_by_phase(ScalingImpactBody *effect) {
     u32 scale_x;
     u32 scale_y;
     s32 ticks_left;
@@ -165,24 +164,24 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
 
     sprite = effect->scale_target->sprite;
 
-    if (ticks_left >= 0x1F) {
+    if (ticks_left >= 31) {
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
         scale_x += 0x88;
         scale_y += 0x88;
         sprite->scale_x = scale_x;
         sprite->scale_y = scale_y;
-    } else if (ticks_left >= 0x19) {
+    } else if (ticks_left >= 25) {
         scale_x = sprite->scale_x - 0x88;
         scale_y = sprite->scale_y - 0x88;
         sprite->scale_x = scale_x;
         sprite->scale_y = scale_y;
-    } else if (ticks_left >= 0x10) {
+    } else if (ticks_left >= 16) {
         scale_x = sprite->scale_x + 0x88;
         scale_y = sprite->scale_y + 0x88;
         sprite->scale_x = scale_x;
         sprite->scale_y = scale_y;
-    } else if (ticks_left >= 0xA) {
+    } else if (ticks_left >= 10) {
         scale_x = sprite->scale_x - 0x88;
         scale_y = sprite->scale_y - 0x88;
         sprite->scale_x = scale_x;
@@ -214,22 +213,20 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
     }
 }
 
-
 /* Creates a hidden controller that makes the target's sprite swell and shrink for 39 updates, then sets it to normal
  * size. */
-void create_target_scale_pulse(ObjectNodeHeader *scale_target, IntVector3 *source_pos)
-{
+void create_target_scale_pulse(ObjectNodeHeader *scale_target, IntVector3 *source_pos) {
     ObjectNodeHeader *object;
     ScalingImpactBody *body;
     ObjectPosition *position;
     SpriteFrameState *appearance;
     u16 render_flags;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         body = NODE_BODY(object);
-        body->ticks_left = 0x27;
-        body->initial_ticks = 0x27;
+        body->ticks_left = 39;
+        body->initial_ticks = 39;
         body->scale_target = scale_target;
         object->update_callback = scale_effect_by_phase;
         register_node(object, project_sprite_chain);
@@ -290,9 +287,8 @@ s32 random_below_limit(s32 limit) {
     return sample;
 }
 
-
 /* Advance effect motion and animation, then mark it finished when its lifetime expires. */
-void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 accel_y;
     s32 accel_z;
 
@@ -304,12 +300,12 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
     effect->velocity_x += effect->accel_x;
     effect->velocity_y += accel_y;
     effect->velocity_z += accel_z;
-    visual->scale_x -= 0xC8;
-    visual->scale_y -= 0xC8;
+    sprite->scale_x -= 0xC8;
+    sprite->scale_y -= 0xC8;
     impact_effect_update_flag = 1;
     effect->anim_ticks++;
     if (!(effect->anim_ticks & 1)) {
-        advance_sprite_animation_and_textures(visual);
+        advance_sprite_animation_and_textures(sprite);
     }
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
@@ -317,18 +313,12 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
     }
 }
 
-
-
-
 /* Impact sprites light one randomly chosen channel at a common intensity. */
-enum ImpactParticleColor {
-    /* Start the selected channel at the same intensity for additive and subtractive sparks */
-    IMPACT_CHANNEL_LEVEL = 0x10,
-};
+/* Start the selected channel at the same intensity for additive and subtractive sparks */
+#define IMPACT_CHANNEL_LEVEL 0x10
 
 /* Shrinks the struck actor to half size while particles close in on it, then sets its HP to 0. */
-void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *origin)
-{
+void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *origin) {
     ActorRecord *actor;
     u16 offset_x;
     s32 accel_x;
@@ -376,15 +366,15 @@ void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *
             sprite->scale_y = ONE / 2;
         }
     }
-    if (effect->ticks_left >= 0xB) {
+    if (effect->ticks_left >= 11) {
         particle_index = 0;
         for (; particle_index < 4; particle_index++) {
-            object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object == NULL) {
                 continue;
             }
             particle_state = NODE_BODY(object);
-            particle_state->ticks_left = 0x14;
+            particle_state->ticks_left = 20;
             object->update_callback = update_impact_particle_slow_shrink;
             register_node(object, project_sprite_chain);
             sprite = object->sprite;
@@ -396,13 +386,13 @@ void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *
             object->position->y.w.i =
                 origin->y.w.i + offset_y;
             object->position->z.w.i =
-                origin->z.w.i + offset_z - 0x10;
-            accel_x = 0 - ((offset_x << 0x10) >> 7);
+                origin->z.w.i + offset_z - 16;
+            accel_x = 0 - ((offset_x << 16) >> 7);
             particle_state->accel_x = accel_x;
             particle_state->accel_y =
-                0 - ((offset_y << 0x10) >> 7);
+                0 - ((offset_y << 16) >> 7);
             particle_state->accel_z =
-                0 - ((offset_z << 0x10) >> 7);
+                0 - ((offset_z << 16) >> 7);
             sprite = object->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
             color_channel = random_below_limit(IMPACT_CHANNEL_COUNT);
@@ -430,14 +420,13 @@ void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *
             g_dungeon_status.pending_display_owner = effect->scale_target;
         }
         object = effect->scale_target;
-        set_or_clear_actor_status_slot(NODE_BODY(object), STATUS_SHRINK_DEFEAT, 0x14);
+        set_or_clear_actor_status_slot(NODE_BODY(object), STATUS_SHRINK_DEFEAT, 20);
         actor->creature.hp = 0;
         actor->creature.hp_delta = -1;
         actor->creature.target = &dungeon_player_actor->actor;
         NODE_MARK_REMOVE(effect);
     }
 }
-
 
 /* Creates a hidden controller that shrinks the target amid particles for 30 updates and then kills it. */
 void create_shrink_and_defeat_effect(ObjectNodeHeader *target, ObjectPosition *position) {
@@ -446,11 +435,11 @@ void create_shrink_and_defeat_effect(ObjectNodeHeader *target, ObjectPosition *p
     ObjectPosition *effect_position;
     SpriteFrameState *render_state;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->ticks_left = 0x1E;
-        effect_state->initial_ticks = 0x1E;
+        effect_state->ticks_left = 30;
+        effect_state->initial_ticks = 30;
         effect_state->scale_target = target;
         effect->update_callback = update_shrink_and_defeat_effect;
         register_node(effect, project_sprite_chain);
@@ -466,8 +455,7 @@ void create_shrink_and_defeat_effect(ObjectNodeHeader *target, ObjectPosition *p
 /* Complete callable clone in selector 72. */
 
 /* Lets an area effect strike every actor except the player again. */
-void clear_struck_flags_except_player(void)
-{
+void clear_struck_flags_except_player(void) {
     ActorRecord *actor;
     ObjectNodeHeader *node;
 
@@ -478,12 +466,8 @@ void clear_struck_flags_except_player(void)
     }
 }
 
-
-
-
 /* Projects a textured quad and adds it to the ordering table when visible. */
-void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
-{
+void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     POLY_GT4 *packet;
     s32 *packet_words;
@@ -591,7 +575,7 @@ s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *positio
     for (;;) {
         project_visible_textured_quad(mesh, position, sprite, 0);
         node = NODE_HEADER(mesh)->chain_next;
-        if (node == 0) {
+        if (node == NULL) {
             return 0;
         }
         mesh = NODE_BODY(node);
@@ -600,7 +584,6 @@ s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *positio
     }
 }
 
-
 /* For ballistic fragments ImpactParticleWork.axis_or_base_x selects the spin axis. */
 enum ImpactSpinAxis {
     IMPACT_SPIN_X = 0, /* Advance the X angle on each ballistic step */
@@ -608,7 +591,7 @@ enum ImpactSpinAxis {
 };
 
 /* Updates motion and rotation and marks the object finished when flagged or expired. */
-void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *render_state) {
+void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 x_step;
     u16 offscreen_flag;
     s16 ticks_left;
@@ -616,13 +599,13 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, 
     impact_effect_update_flag = 1;
     effect->anim_ticks++;
     if (!(effect->anim_ticks & 1)) {
-        advance_sprite_animation_and_textures(render_state);
+        advance_sprite_animation_and_textures(sprite);
     }
     if (effect->axis_or_base_x == IMPACT_SPIN_X) {
-        render_state->angle_x += 0x190;
+        sprite->angle_x += 0x190;
     }
     if (effect->axis_or_base_x == IMPACT_SPIN_Z) {
-        render_state->angle_z += 0x190;
+        sprite->angle_z += 0x190;
     }
     x_step = effect->velocity_x;
     effect->velocity_z += effect->accel_z;
@@ -632,8 +615,8 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, 
     position->x.w.i += x_step >> 16;
     position->y.w.i += effect->velocity_y / 65536;
     position->z.w.i += effect->velocity_z / 65536;
-    offscreen_flag = render_state->flags & SPRITE_OFFSCREEN;
-    render_state->flags = offscreen_flag;
+    offscreen_flag = sprite->flags & SPRITE_OFFSCREEN;
+    sprite->flags = offscreen_flag;
     if ((offscreen_flag != 0) || (ticks_left = effect->ticks_left - 1,
                             effect->ticks_left = ticks_left,
                             ticks_left <= 0)) {
@@ -641,11 +624,9 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, 
     }
 }
 
-
 /* Try four times to spawn a textured fragment with random horizontal offsets, velocity and rotation at the supplied
  * height. */
-void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y, s16 center_z)
-{
+void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y, s16 center_z) {
     s32 saved_x;
     s16 iteration;
     ObjectNodeHeader *particle;
@@ -676,12 +657,12 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
     saved_x = center_x;
     brightness = COLOR_NEUTRAL_LEVEL;
     do {
-        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         particle_work = NODE_BODY(particle);
-        if (particle != 0) {
-            particle_work->ticks_left = 0x78;
+        if (particle != NULL) {
+            particle_work->ticks_left = 120;
             particle_work->axis_or_base_x = rand() & 1;
-            particle->update_callback = advance_rotating_ballistic_particle_and_expire;
+            particle->update_callback = update_rotating_ballistic_particle_and_expire;
             register_node(particle, draw_linked_meshes);
 
             particle_sprite = particle->sprite;
@@ -794,7 +775,6 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
     } while (next_iteration < 4);
 }
 
-
 /* If the floor at a point lies between the two given heights, bursts particles there, shakes the view and plays a
  * sound. */
 void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 raw_upper, s16 lower_bound) {
@@ -826,7 +806,6 @@ void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 ra
     }
 }
 
-
 /* Starts the deadly shrinking effect on each other actor on a tile within the height bounds that is not yet struck,
  * and marks it struck. */
 void shrink_and_defeat_actors_at_tile(ActorRecord *actor, s32 x, s32 y, s16 upper_bound, s16 lower_bound) {
@@ -857,7 +836,6 @@ void shrink_and_defeat_actors_at_tile(ActorRecord *actor, s32 x, s32 y, s16 uppe
     }
 }
 
-
 /* Values of OwnerFollowingWork.state. */
 enum ImpactHeadState {
     IMPACT_HEAD_GROW = 0, /* The head grows and animates for 24 ticks before switching to the wait on tick 25 */
@@ -868,9 +846,7 @@ enum ImpactHeadState {
 };
 
 /* ImpactGrid.points holds a square of tile offsets for the falling strike. */
-enum ImpactGridSize {
-    IMPACT_GRID_SIDE = 3, /* Visit this many tiles per axis and use the same stride between rows */
-};
+#define IMPACT_GRID_SIDE 3 /* Visit this many tiles per axis and use the same stride between rows */
 
 /* OwnerFollowingWork.max_index caps the head animation. */
 enum ImpactFrameLimit {
@@ -880,8 +856,7 @@ enum ImpactFrameLimit {
 
 /* Head of the strike: grows, waits for the player, then moves down hitting actors and floor in 3 by 3 tiles. The
  * other parts copy the one that owns them. */
-void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosition *position, SpriteFrameState *sprite) {
     ImpactGrid offsets;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
@@ -907,7 +882,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
     owner = effect_in->owner;
     primary_actor = primary_actor_record;
 
-    if (owner == 0) {
+    if (owner == NULL) {
         state = (s16)effect_in->state;
         switch (state) {
         case IMPACT_HEAD_GROW:
@@ -918,7 +893,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
             effect_in->anim_ticks = anim_ticks;
             anim_ticks = (s16)anim_ticks;
             effect_in->move_ticks = move_ticks;
-            if (anim_ticks < 0x19) {
+            if (anim_ticks < 25) {
                 scale = anim_ticks << 8;
                 sprite->offset_x = scale;
                 sprite->scale_y = scale;
@@ -968,12 +943,12 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
             pos_x = position->x.w.i;
             biased_x = pos_x - TILE_SIZE / 2;
             if (biased_x < 0) {
-                biased_x = pos_x + 0x1F;
+                biased_x = pos_x + 31;
             }
             pos_y = position->y.w.i;
             biased_y = pos_y - TILE_SIZE / 2;
             if (biased_y < 0) {
-                biased_y = pos_y + 0x1F;
+                biased_y = pos_y + 31;
             }
             base_x = biased_x >> TILE_SHIFT;
             base_y = biased_y >> TILE_SHIFT;
@@ -1000,12 +975,10 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
             } while (++column < IMPACT_GRID_SIDE);
 
             effect_in->move_ticks++;
-            if ((s16)effect_in->move_ticks >= 0x28) {
-                u16 *node_flags = &NODE_HEADER(effect_in)->flags;
-
+            if ((s16)effect_in->move_ticks >= 40) {
                 impact_chain_value_cleared_at_end = 0;
-                impact_chain_head_position = 0;
-                *node_flags |= NODE_REMOVE;
+                impact_chain_head_position = NULL;
+                NODE_SET_REMOVE(effect_in);
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }
@@ -1038,7 +1011,6 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
     }
 }
 
-
 typedef unsigned long uptr;
 
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
@@ -1063,16 +1035,16 @@ ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
         } else {
             insert_link = &scene_object_list_anchor.next;
         }
-        objects[object_index] = allocate_list_node(NODE_WITH_SPRITE, insert_link);
+        objects[object_index] = alloc_list_node(NODE_WITH_SPRITE, insert_link);
         if (objects[object_index] != NULL) {
             objects[object_index]->update_callback = update_falling_area_defeat_effect;
             direction = &direction_offsets.entries[FACING_DIRECTION(angle)];
             x_offset = direction->x;
             position = objects[object_index]->position;
-            position->x.w.i = x + x_offset * 0x80;
+            position->x.w.i = x + x_offset * 128;
             y_offset = direction->y;
-            position->z.w.i = z - 0x90;
-            position->y.w.i = y + y_offset * 0x80;
+            position->z.w.i = z - 144;
+            position->y.w.i = y + y_offset * 128;
             render = objects[object_index]->sprite;
             render->angle_z = angle - ANGLE_QUARTER_TURN;
             render->angle_x = ANGLE_QUARTER_TURN;
@@ -1089,7 +1061,7 @@ ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
                 impact_chain_head_position = position;
             }
             render->offset_x = render->scale_x = render->scale_y = 0;
-            work->move_ticks = 0x3C;
+            work->move_ticks = 60;
             work->spawn_angle = angle;
             work->min_index = 0;
             work->max_index = IMPACT_FULL_LAST_FRAME;
@@ -1163,9 +1135,8 @@ void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index) {
     sprite->frame_entry = &source->entries[entry_index];
 }
 
-
 /* Updates effect motion and visual state, marking the effect inactive when its lifetime expires. */
-void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 accel_y;
     s32 accel_z;
 
@@ -1177,19 +1148,18 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
     effect->velocity_x += effect->accel_x;
     effect->velocity_y += accel_y;
     effect->velocity_z += accel_z;
-    visual->scale_x -= 500;
-    visual->scale_y -= 500;
+    sprite->scale_x -= 500;
+    sprite->scale_y -= 500;
     impact_effect_update_flag = 1;
     effect->anim_ticks++;
     if (!(effect->anim_ticks & 1)) {
-        advance_sprite_animation_and_textures(visual);
+        advance_sprite_animation_and_textures(sprite);
     }
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
-
 
 /* Creates a tinted particle at an offset from the base point that accelerates back toward it. */
 void create_impact_particle_at_offset(
@@ -1200,10 +1170,10 @@ void create_impact_particle_at_offset(
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->ticks_left = 0x14;
+        effect_state->ticks_left = 20;
         effect->update_callback = update_impact_particle_fast_shrink;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
@@ -1217,9 +1187,9 @@ void create_impact_particle_at_offset(
         effect_state->axis_or_base_x = base_x;
         effect_state->base_y = base_y;
         effect_state->base_z = base_z;
-        effect_state->accel_x = 0 - ((offset_x << 0x10) >> 7);
-        effect_state->accel_y = 0 - ((offset_y << 0x10) >> 7);
-        effect_state->accel_z = 0 - ((offset_z << 0x10) >> 7);
+        effect_state->accel_x = 0 - ((offset_x << 16) >> 7);
+        effect_state->accel_y = 0 - ((offset_y << 16) >> 7);
+        effect_state->accel_z = 0 - ((offset_z << 16) >> 7);
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE * 3;
         color_channel = random_below_limit(IMPACT_CHANNEL_COUNT);
@@ -1239,7 +1209,6 @@ void create_impact_particle_at_offset(
     }
 }
 
-
 /* spell.phase of the spell. */
 enum ImpactSpellPhase {
     IMPACT_SPELL_BEGIN = 0,
@@ -1253,8 +1222,7 @@ enum ImpactSpellPhase {
 
 /* Runs an impact spell: once released, gathers particles ahead of the player as the view darkens, then brightens it
  * again and ends the action. */
-void update_dark_shoot_spell(ImpactFadeSpell *effect)
-{
+void update_dark_shoot_spell(ImpactFadeSpell *effect) {
     s32 rect[2];
     SpriteDirectionSteps offsets = impact_direction_steps;
     GameWork *game_work = &g_game_work;
@@ -1264,7 +1232,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
 
     switch (effect->spell.phase) {
     case IMPACT_SPELL_BEGIN:
-        start_camera_tracking_if_near(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 0x400);
+        start_camera_tracking_if_near(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 1024);
         rect_xy = 0x010003A0;
         ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
         rect[0] = rect_xy;
@@ -1274,7 +1242,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
         clear_struck_flags_except_player();
 
         owner = (PlayerRecord *)primary_actor_record;
-        owner->trail_sprite_source = 0;
+        owner->trail_sprite_source = NULL;
         owner->actor.action_timer = 30;
         impact_effect_update_flag = 1;
         effect->unk_2A = 0; effect->spell.phase++;
@@ -1294,14 +1262,13 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
         u16 timer = effect->elapsed_ticks;
         ActorRecord *effect_owner;
         ObjectPosition *position;
-        OctantStep *offset_base;
         u16 facing_angle;
         s16 particle_index;
 
         effect->elapsed_ticks = timer + 1;
-        if ((s16)timer >= 0x52) {
+        if ((s16)timer >= 82) {
             effect_owner = primary_actor_record;
-            effect->ticks_left = 0x21;
+            effect->ticks_left = 33;
             effect_owner->action_data.halves.high--;
             effect_owner->tail.player.attack_spell_id = effect->spell.spell_id;
             facing_angle = primary_actor_record->creature.facing; effect->spell.phase++;
@@ -1310,7 +1277,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
         }
 
         particle_index = 0;
-        if (effect->elapsed_ticks == 0x4A) {
+        if (effect->elapsed_ticks == 74) {
             ObjectPosition *chain_origin = &view_reference_entity;
 
             func_80025CE8(chain_origin->x.w.i,
@@ -1321,7 +1288,6 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
 
         effect->direction = FACING_DIRECTION(primary_actor_record->creature.facing);
         position = &view_reference_entity;
-        offset_base = offsets.entries;
         do {
             s32 offset_x;
             s32 offset_y;
@@ -1333,15 +1299,9 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
 
             create_impact_particle_at_offset(NODE_HEADER(effect), effect->direction,
                           0x00C0C0C0, 0x28, offset_x, offset_y, offset_z,
-                          position->x.w.i + ({
-                              OctantStep *offset = &offset_base[effect->direction];
-                              offset->x;
-                          }) * 128,
-                          position->y.w.i + ({
-                              OctantStep *offset = &offset_base[effect->direction];
-                              (offset->y << 16) >> 9;
-                          }),
-                          position->z.w.i - 0x74);
+                          position->x.w.i + offsets.entries[effect->direction].x * 128,
+                          position->y.w.i + offsets.entries[effect->direction].y * 128,
+                          position->z.w.i - 116);
             particle_index++;
         } while (particle_index < 2);
 
@@ -1368,7 +1328,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
         if (effect->ticks_left > 0) {
             return;
         }
-        reset_timer = 0x3C;
+        reset_timer = 60;
         effect->ticks_left = reset_timer;
         effect->spell.phase++;
         return;
@@ -1410,7 +1370,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
         game_work->view.tint.parts.r = game_work->view.tint.parts.g =
             game_work->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
 
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         reference_tile_object.depth_bias = 0;
         NODE_MARK_REMOVE(effect);

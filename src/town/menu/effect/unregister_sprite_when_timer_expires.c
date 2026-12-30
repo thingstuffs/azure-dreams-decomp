@@ -5,8 +5,6 @@
 #include "town/menu/effect.h"
 #include "engine/node.h"
 
-
-
 /* Decrement the countdown and reset it to ten while changing the handler when it expires. */
 void unregister_sprite_when_timer_expires(TownObjectRecord *object) {
     object->work_90--;

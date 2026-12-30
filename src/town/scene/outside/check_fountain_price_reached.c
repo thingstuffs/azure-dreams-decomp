@@ -7,8 +7,6 @@
 #include "town/scene.h"
 #include "shared/dungeon_item_entries.h"
 
-
-
 /* Returns whether the town progress total has reached the price of the fountain building. */
 s32 check_fountain_price_reached(void) {
     DungeonItemEntry building;

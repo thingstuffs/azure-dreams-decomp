@@ -4,7 +4,6 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Marks the saved slot and, when it is another one, the selected slot, resets the rest and shows the selected slot's
  * details. */
 void card_devkit_refresh_save_slot_pair_highlights(CardSaveOperationBody *menu) {

@@ -17,10 +17,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Advance the actor's hop to its tile and finish the motion when its timer expires. */
-void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_golem_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     u32 actor_flags;
 
@@ -109,7 +107,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = update_golem_actor_behavior;
+        body->action_callback.handler = update_golem_turn;
         on_actor_status_updated(actor);
     }
 }

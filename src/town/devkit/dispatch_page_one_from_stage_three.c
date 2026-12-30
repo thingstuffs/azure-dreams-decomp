@@ -5,8 +5,7 @@
 
 /* If page 1 passes and at least three stages are finished, clear its flag and run its callback. Otherwise set its
  * flag and return the supplied fallback. */
-s32 dispatch_page_one_from_stage_three(s32 fallback_result)
-{
+s32 dispatch_page_one_from_stage_three(s32 fallback_result) {
     DevkitPageState *state;
 
     if ((test_page_flag_with_targets_clear(1) != 0) &&

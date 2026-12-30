@@ -5,7 +5,6 @@
 #include "dungeon/system.h"
 #include "dungeon/item_view/name_entry_menu.h"
 
-
 /* Passes the item view's window node to select_item_window_final_action. */
 void select_item_view_final_action(ObjectNodeHeader *object) {
     ItemViewBody *view = NODE_BODY(object);

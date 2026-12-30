@@ -10,13 +10,13 @@ void style_item_menu_entry_records(ItemMenuTransition *collection) {
     entry_index = 0;
     if (collection->motion.entry_count > 0) {
         do {
-            collection->parts[ITEM_ROW_PANEL + entry_index]->position->x = 0x20;
+            collection->parts[ITEM_ROW_PANEL + entry_index]->position->x = 32;
             collection->parts[ITEM_ROW_PANEL + entry_index]->position->color.c.r = MENU_ROW_IDLE_RED_GREEN;
             collection->parts[ITEM_ROW_PANEL + entry_index]->position->color.c.g = MENU_ROW_IDLE_RED_GREEN;
             collection->parts[ITEM_ROW_PANEL + entry_index]->position->color.c.b = MENU_ROW_IDLE_BLUE;
             collection->parts[ITEM_ROW_LEFT + entry_index]->position->x = 9;
-            collection->parts[ITEM_ROW_MIDDLE + entry_index]->position->x = 0x39;
-            collection->parts[ITEM_ROW_TEXT + entry_index]->position->x = 0x8F;
+            collection->parts[ITEM_ROW_MIDDLE + entry_index]->position->x = 57;
+            collection->parts[ITEM_ROW_TEXT + entry_index]->position->x = 143;
             entry_index += 1;
         } while (entry_index < collection->motion.entry_count);
     }
@@ -43,23 +43,23 @@ void animate_item_menu_cursor_transition(ItemMenuTransition *transition) {
     scaled_progress = transition->motion.row_transition_progress * 0x10;
     cursor_offset = row_delta * scaled_progress / transition->motion.row_transition_duration + 0xA;
     cursor_position = transition->parts[ITEM_ROW_CURSOR]->position;
-    cursor_position->y = start_row * 0x10 + cursor_offset;
+    cursor_position->y = start_row * 16 + cursor_offset;
     slide_offset = (transition->motion.row_transition_progress * 8) / transition->motion.row_transition_duration;
     transition->parts[ITEM_ROW_PANEL + transition->motion.previous_row]->position->x =
-        (0x28 - slide_offset);
+        (40 - slide_offset);
     transition->parts[ITEM_ROW_PANEL + transition->motion.selected_row]->position->x =
-        (slide_offset + 0x20);
+        (slide_offset + 32);
     transition->parts[ITEM_ROW_TEXT + transition->motion.previous_row]->position->x =
-        (0x97 - slide_offset);
+        (151 - slide_offset);
     transition->parts[ITEM_ROW_TEXT + transition->motion.selected_row]->position->x =
-        (slide_offset + 0x8F);
+        (slide_offset + 143);
     transition->parts[ITEM_ROW_LEFT + transition->motion.previous_row]->position->x =
-        (0x11 - slide_offset);
+        (17 - slide_offset);
     transition->parts[ITEM_ROW_LEFT + transition->motion.selected_row]->position->x = slide_offset + 9;
     transition->parts[ITEM_ROW_MIDDLE + transition->motion.previous_row]->position->x =
-        (0x41 - slide_offset);
+        (65 - slide_offset);
     transition->parts[ITEM_ROW_MIDDLE + transition->motion.selected_row]->position->x =
-        (slide_offset + 0x39);
+        (slide_offset + 57);
     start_r_duration = transition->motion.row_transition_duration;
     transition->parts[ITEM_ROW_PANEL + transition->motion.previous_row]->position->color.c.r =
         (((start_r_duration - transition->motion.row_transition_progress) * 0x18) / start_r_duration +

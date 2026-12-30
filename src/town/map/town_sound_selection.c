@@ -111,8 +111,7 @@ void load_town_sound_selection(void) {
 }
 
 /* Apply pending selections, update playback, and save the active state. */
-void apply_town_sound_selection(void)
-{
+void apply_town_sound_selection(void) {
     u16 saved_command;
     u16 saved_stream;
     u16 saved_sequence;

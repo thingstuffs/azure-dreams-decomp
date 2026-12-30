@@ -42,7 +42,7 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
 
 #include "engine/scene.h"
 
-/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_hud_button_label_widget and
+/* Body of the floating number / icon widget (alloc_list_node flags 0x12): build_hud_button_label_widget and
  * build_item_icon_and_name_widget create it, install update_floating_number_widget_fade and register
  * transform_linked_quad_batches, which reads the first three members as its batch head. */
 typedef struct FloatingNumberWidget {
@@ -60,7 +60,7 @@ typedef struct FloatingNumberWidget {
     s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
     s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
     u16 fade_in_delay; /* frames before the fade-in starts */
-    CommandSlot *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
+    CommandSlot *text_buffers[4]; /* text records of the widget (the first from alloc_text_record_buffer); the updater marks each nonzero one for removal */
     SpriteColor tints[6]; /* One tint per slot, starting with the icon when present. */
     CommandSlot *slots[6]; /* Up to five linked entries and the cleared terminating slot. build_item_icon_and_name_widget
                             * marks its two lists of glyphs with COMMAND_SLOT_WITH_NOTICE. */
@@ -77,7 +77,7 @@ void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosi
  * command list that transform_linked_quad_batches walks (QuadBatch.commands points to lists of CommandSlot). */
 extern CommandSlot actor_status_panel_frame_records[];
 
-CommandSlot *allocate_text_record_buffer(void);
+CommandSlot *alloc_text_record_buffer(void);
 void cycle_dungeon_palette_row(EntityPanelObjectBody *body);
 
 #endif

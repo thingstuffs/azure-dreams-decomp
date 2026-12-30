@@ -11,12 +11,10 @@
 /* VRAM rectangle the building texture and palette uploads fill and pass to LoadImage and StoreImage. */
 extern RECT building_upload_rect;
 
-
 typedef struct BuildingSelectionHandlerBody {
     /* 0x00 */ s16 animation_tick;
     /* 0x02 */ s16 selection_kind;
 } BuildingSelectionHandlerBody;
-
 
 /* TownMapFallingObject.state */
 enum TownFallingStreakState {
@@ -63,14 +61,12 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-
 void update_falling_object(TownMapFallingObject *object);
 void update_four_phase_animation(struct TownObjectRecord *object, ObjectPosition *position);
 
 /* Callback entry points. */
-void advance_building_animation_frame(BuildingSelectionHandlerBody *body);
-void advance_building_texture_frame(BuildingSelectionHandlerBody *body);
-
+void update_building_animation_frame(BuildingSelectionHandlerBody *body);
+void update_building_texture_frame(BuildingSelectionHandlerBody *body);
 
 extern u32 building_palette_frame_one[];
 extern u32 building_palette_frame_two[];
@@ -82,7 +78,7 @@ extern u32 building_palette_phase_2[];
 extern u32 building_palette_phase_4[];
 extern u32 building_palette_phase_6[];
 extern SpriteSourceEntry yorozu_pose_return_sprite_source[];
-void advance_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
+void update_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *position, SpriteFrameState *sprite);
 void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 /* Dimensions of building_upload_rect for texture and palette transfers. */
@@ -91,7 +87,7 @@ enum BuildingUploadSize {
     BUILDING_CLUT_COLORS = 16, /* Upload one row of colors for a single palette frame */
     BUILDING_FRAME_ROWS = 32, /* Upload one texture frame from a vertical strip */
     BUILDING_CYCLE_COLORS = 0x40, /* Save four adjacent palettes from the cycling color row */
-    BUILDING_STRIP_ROWS = 0x80, /* Save the four texture frames stacked vertically */
+    BUILDING_STRIP_ROWS = 128, /* Save the four texture frames stacked vertically */
 };
 
 #endif

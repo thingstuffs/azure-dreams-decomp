@@ -15,13 +15,13 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
     s32 count;
     void *result;
 
-    if (list_head != 0) {
-        object = allocate_list_node(0, list_head);
+    if (list_head != NULL) {
+        object = alloc_list_node(0, list_head);
     } else {
-        object = allocate_flagged_object_node(0);
+        object = alloc_flagged_object_node(0);
     }
 
-    if (object != 0) {
+    if (object != NULL) {
         items = GAME_STATE->item_list;
         menu_state = NODE_BODY(object);
         menu_state->entries = items;
@@ -35,16 +35,16 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
         call_message_mode_handler();
         menu_state->menu_object = create_item_menu_child_object(object);
         result = menu_state->menu_object;
-        if (result != 0) {
-            result = create_floating_number_widget(object, 0x48, -0x5C);
+        if (result != NULL) {
+            result = create_floating_number_widget(object, 72, -92);
             menu_state->number_widget = result;
         }
     }
-    if (object == 0 || result != 0) {
+    if (object == NULL || result != NULL) {
         return object;
     }
     release_item_menu_object(menu_state);
-    return 0;
+    return NULL;
 }
 
 /* Marks the menu object for removal, schedules child cleanup, and resumes message and selection handling. */

@@ -12,21 +12,20 @@
 #include "town/player/position/jump_ceiling_probes_and_clamp.h"
 #include "town/player/position.h"
 
-
 /* Steer the jumping player, apply gravity unless blocked above and start the post-jump fall once vertical velocity
  * is nonnegative. */
-void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    update_position_upper_bound(motion);
-    resolve_collision_axis_order(motion);
+void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+    update_position_upper_bound(position);
+    resolve_collision_axis_order(position);
     store_input_angle(actor);
-    accelerate_toward_input_with_speed_cap(motion);
+    accelerate_toward_input_with_speed_cap(position);
     if (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) {
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
-    if (motion->velocity_z.v >= 0) {
-        begin_player_fall_after_jump(actor, motion, sprite);
+    if (position->velocity_z.v >= 0) {
+        begin_player_fall_after_jump(actor, position, sprite);
     }
 }

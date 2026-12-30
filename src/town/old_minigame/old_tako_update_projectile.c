@@ -18,15 +18,13 @@
 #include "town/scene/motion.h"
 #include "town/minigame/effect.h"
 
-
-static __inline__ void mark_tako_shot_for_removal(u16 *node_flags)
-{
+static __inline__ void mark_tako_shot_for_removal(u16 *node_flags) {
     *node_flags |= NODE_REMOVE;
     scene_object_flags |= OBJECT_REMOVE_PENDING;
 }
 
 /* A projectile of the older tako game: runs its modes, counts a hit and updates its sprite. */
-void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_position, SpriteFrameState *sprite) {
+void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *child;
     TakoHitSparkBody *split_body;
     s16 new_scale;
@@ -52,18 +50,18 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
     controller = thrower->parent;
 
     if (thrower->deflect_count == TAKO_BONUS_READY) {
-        if (shot->phase == TAKO_SHOT_FLIGHT && shot_position->x.v < WORLD_UNITS(0x4E0)) {
+        if (shot->phase == TAKO_SHOT_FLIGHT && position->x.v < WORLD_UNITS(1248)) {
             switch (thrower->throw_index) {
             case TAKO_THROW_RED_TRAIL:
                 sprite->color.c.r = COLOR_CHANNEL_MAX;
                 for (count = 3; count >= 0; count--) {
-                    old_tako_create_trail_particle(shot_position);
+                    old_tako_create_trail_particle(position);
                 }
                 break;
             case TAKO_THROW_BRIEF_PARTICLES:
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 for (count = 2; count >= 0; count--) {
-                    old_tako_create_brief_particle(shot_position);
+                    old_tako_create_brief_particle(position);
                 }
                 break;
             case TAKO_THROW_GROW:
@@ -76,7 +74,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
     switch (shot->phase) {
     case TAKO_SHOT_WIND_UP:
-        if (shot->timer == 0x10) {
+        if (shot->timer == 16) {
             thrower->flags |= TAKO_TARGET_THROWING;
         } else {
             thrower->flags &= ~TAKO_TARGET_THROWING;
@@ -93,8 +91,8 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
     case TAKO_SHOT_FLIGHT:
         shot->velocity_x += shot->acceleration_x;
-        shot_position->x.v += shot->velocity_x;
-        if (shot_position->x.v < WORLD_UNITS(0x428)) {
+        position->x.v += shot->velocity_x;
+        if (position->x.v < WORLD_UNITS(1064)) {
             shot->timer = 6;
             reference_color = &devkit_reference_tile_object.color;
             if (reference_color->c.r >= 9U) {
@@ -106,12 +104,12 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
             break;
         }
 
-        delta = town_motion_state.y.v - shot_position->y.v;
+        delta = town_motion_state.y.v - position->y.v;
         delta = abs(delta);
         if (delta > 0x200000) {
             break;
         }
-        if (shot_position->x.v >= WORLD_UNITS(0x440)) {
+        if (position->x.v >= WORLD_UNITS(1088)) {
             break;
         }
         if (shot->flags & TAKO_SHOT_ANSWERED) {
@@ -150,9 +148,9 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
                 old_minigame_register_node(child, old_minigame_project_sprite_chain);
                 child_motion = child->position;
                 child_sprite = child->sprite;
-                child_motion->x.v = shot_position->x.v;
-                child_motion->y.v = shot_position->y.v;
-                child_motion->z.v = shot_position->z.v;
+                child_motion->x.v = position->x.v;
+                child_motion->y.v = position->y.v;
+                child_motion->z.v = position->z.v;
                 split_body = NODE_BODY(child);
                 split_body->drift_x = shot->velocity_x;
                 split_body->target = thrower;
@@ -174,9 +172,9 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
     case TAKO_SHOT_BURST:
         for (count = 7; count >= 0; count--) {
-            x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + shot_position->x.v;
+            x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + position->x.v;
             rnd = old_minigame_rand();
-            old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, x, shot_position->y.v + 0x80000,
+            old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, x, position->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
         }
         shot->timer--;
@@ -187,9 +185,9 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
     case TAKO_SHOT_DEFLECTED:
         thrower->flags |= TAKO_TARGET_DARKEN;
-        rebound_x = shot_position->x.v + shot->velocity_x;
-        shot_position->x.v = rebound_x;
-        if (rebound_x >= WORLD_UNITS(0x560)) {
+        rebound_x = position->x.v + shot->velocity_x;
+        position->x.v = rebound_x;
+        if (rebound_x >= WORLD_UNITS(1376)) {
             shot->timer = 5;
             old_minigame_SD_Call(AUDIO_PUT_DOWN);
             shot->phase = TAKO_SHOT_DEFLECTED_BURST;
@@ -199,9 +197,9 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
     case TAKO_SHOT_DEFLECTED_BURST:
         thrower->flags |= TAKO_TARGET_DARKEN;
         for (count = 7; count >= 0; count--) {
-            burst_x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + WORLD_UNITS(0x560);
+            burst_x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + WORLD_UNITS(1376);
             burst_z = ((old_minigame_rand() & 0x3F) << 16) | 0xFFC00000;
-            old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, burst_x, shot_position->y.v + 0x80000, burst_z);
+            old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, burst_x, position->y.v + 0x80000, burst_z);
         }
 
         shot->timer--;

@@ -5,8 +5,7 @@
 
 /* Frees a sequence slot and restores its full gains, after resetting the sequence tracks and channels that all slots
  * share. */
-void sound_free_sequence_slot(s32 slot_id)
-{
+void sound_free_sequence_slot(s32 slot_id) {
     s16 slot_index;
 
     audio_update_guard = AUDIO_UPDATE_BUSY;

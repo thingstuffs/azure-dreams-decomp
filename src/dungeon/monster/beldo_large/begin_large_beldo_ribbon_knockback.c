@@ -28,7 +28,7 @@ void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unuse
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     pose = body->tail.scratch.beldo_large.pose;
     body->action_id = BELDO_LARGE_STATE_RIBBON_KNOCK_BACK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     body->action_phase = 0;
     switch (pose) {
     case BELDO_FORM_FIRST:

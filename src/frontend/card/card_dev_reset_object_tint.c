@@ -6,6 +6,6 @@
 void card_dev_reset_object_tint(CardDevSlotWindow *window) {
     if (window != NULL) {
         window->body.frame_block.words[0] = 0x606868;
-        window->body.entries[DEV_SLOT_MARKER]->display.draw_commands = 0;
+        window->body.entries[DEV_SLOT_MARKER]->display.draw_commands = NULL;
     }
 }

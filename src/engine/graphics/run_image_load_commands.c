@@ -7,14 +7,12 @@
 
 /* The data of a command stands at a byte offset from the start of the command list: packed bytes, picture words, colours
  * or relocation records. */
-static inline void *image_command_data(CdImageStreamCommand *commands, u32 offset)
-{
+static inline void *image_command_data(CdImageStreamCommand *commands, u32 offset) {
     return (u8 *)commands + offset;
 }
 
 /* Runs a list of image commands: unpacks or copies data, uploads pictures and palettes and relocates addresses. */
-void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch)
-{
+void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch) {
     CdImageStreamCommand *entry = commands;
     u16 next_offset;
     s32 color_index, index_flags_or_relocations, item_count;
@@ -116,7 +114,7 @@ call_tile:
         next_offset = entry->header.next;
         entry = (CdImageStreamCommand *)((u8 *)entry + next_offset);
         if (next_offset == IMAGE_COMMAND_END) {
-            image_load_data_base = 0;
+            image_load_data_base = NULL;
             return;
         }
     }

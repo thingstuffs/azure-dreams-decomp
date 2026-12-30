@@ -5,7 +5,6 @@
 #include "town/player/script_flags.h"
 #include "town/scene/flags.h"
 
-
 /* Toggle Ftt_pad34 and return the data that matches its new state, so that calls alternate. */
 u8 *select_alternating_handler_data(void) {
     if (get_script_flag_mask(Ftt_pad34) != 0) {

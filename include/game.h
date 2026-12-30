@@ -16,9 +16,7 @@ typedef struct ActorAbility {
 } ActorAbility;
 
 /* ActorAbility.effective_level supplies the spell variant and marks casts from magic balls. */
-enum SpellVariant {
-    SPELL_VARIANT_MAGIC_BALL = 0xFF, /* Apply magic ball rules to the cast in place of a learned spell level */
-};
+#define SPELL_VARIANT_MAGIC_BALL 0xFF /* Apply magic ball rules to the cast in place of a learned spell level */
 
 /* ActorAbility arrays in the species template and the live and saved actor share these bounds. */
 enum ActorAbilitySlots {

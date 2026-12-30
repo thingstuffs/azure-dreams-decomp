@@ -38,12 +38,11 @@
 #include "dungeon/monster/turn_handler.h"
 #include "shared/spell_ids.h"
 
-ActorRecord *(*const resource16_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown;
+ActorRecord *(*const clown_spawn_entry)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown;
 
 /* Creates Clown at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
  * side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep. */
-ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -51,10 +50,10 @@ ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     ActorRecord *body;
 
     actor = NULL;
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
-        node->update_callback = update_clown_actor;
+        node->update_callback = update_clown_motion_and_facing;
         actor->creature.species = MONSTER_CLOWN;
         register_node(node, project_sprite_chain);
         position = node->position;
@@ -80,10 +79,10 @@ ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             }
         }
 
-        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = ROUTE_ROOM_NONE;
-        body->action_callback.handler = dispatch_clown_actions;
+        body->action_callback.handler = update_clown_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(body, position, sprite, actor);
@@ -92,8 +91,7 @@ ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 }
 
 /* Runs actor callbacks and updates facing, animation, bobbing height, movement, and terrain contact. */
-void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = entity;
     s16 previous_turn_updates;
     s32 view_dir;
@@ -110,8 +108,8 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         gated_callback = entity->action_callback.handler;
-        if (gated_callback == dispatch_clown_actions) {
-            gated_callback(entity, motion, sprite, entity);
+        if (gated_callback == update_clown_turn) {
+            gated_callback(entity, position, sprite, entity);
         } else {
             entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
@@ -119,29 +117,29 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     }
 
     previous_turn_updates = entity->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, entity) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
     update_callback = entity->action_callback.handler;
-    if (update_callback != 0) {
-        update_callback(entity, motion, sprite, entity);
+    if (update_callback != NULL) {
+        update_callback(entity, position, sprite, entity);
     }
-    clown_callbacks[entity->action_id](entity, motion, sprite, entity);
+    clown_callbacks[entity->action_id](entity, position, sprite, entity);
     if (previous_turn_updates != entity->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(entity, motion, sprite, entity);
+        try_move_actor_to_valid_position(entity, position, sprite, entity);
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (!(entity->creature.state_flags & ACTOR_HOVERING) && !(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-        motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     } else {
         entity->fall_ticks = 0;
     }
-    entity->height_offset.value += motion->velocity_z.v;
+    entity->height_offset.value += position->velocity_z.v;
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -179,7 +177,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 }
             }
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
+                sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
                 hover_limit = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 height_bits = entity->height_offset.parts.high;
@@ -195,13 +193,13 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             entity->action_work.height = 0;
             entity->height_offset.value -= bob_offset;
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                     actor->creature.ground_height - HEIGHT_STEP) -
                         actor->creature.ground_height;
                 if (ground_delta < entity->height_offset.parts.high) {
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -223,13 +221,13 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             entity->action_work.height = 0;
             entity->height_offset.value -= bob_offset;
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                     actor->creature.ground_height - HEIGHT_STEP) -
                         actor->creature.ground_height;
                 if (ground_delta < entity->height_offset.parts.high) {
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -241,7 +239,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 }
             }
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
-                sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
+                sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
                 hover_limit = HOVER_HEIGHT;
                 height_offset = entity->height_offset.parts.high;
                 height_bits = entity->height_offset.parts.high;
@@ -265,7 +263,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         }
     }
 
-    motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high -
                             entity->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
@@ -297,7 +295,7 @@ static __inline__ void carry_out_clown_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 clown_spell_direction_frames, dispatch_clown_actions);
+                                 clown_spell_direction_frames, update_clown_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -308,7 +306,7 @@ static __inline__ void carry_out_clown_action(enum TurnActionCode action,
 }
 
 /* Clown ends the update on a replacement request, before checking the room. */
-void dispatch_clown_actions(ActorRecord *body, ObjectPosition *position,
+void update_clown_turn(ActorRecord *body, ObjectPosition *position,
                             SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_clown_path_step);
@@ -354,7 +352,7 @@ void dispatch_clown_actions(ActorRecord *body, ObjectPosition *position,
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             stop_bob_when_lifted(body);
-            update_clown_parent_motion(body, position, sprite, actor);
+            update_carried_clown(body, position, sprite, actor);
             return;
         }
 
@@ -413,8 +411,8 @@ void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position,
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = ground_height - 0x20; actor->creature.action_param++;
+        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 32;
+        actor->creature.ground_height = ground_height - 32; actor->creature.action_param++;
     } else {
         actor_flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
@@ -439,7 +437,7 @@ void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position,
     }
 
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {
@@ -603,11 +601,11 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = ACTOR_ATTACK_STEP_ON;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, clown_attack_direction_frames, actor->creature.facing);
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         actor->creature.pending_turn_updates--;
         return MONSTER_ATTACK_STARTED;
     }
@@ -622,18 +620,18 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
  * prepares its
  * target and
  * damage state. */
-void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(animation, clown_attack_wind_up_direction_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, clown_attack_wind_up_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -686,12 +684,12 @@ s16 resolve_clown_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
 /* Moves a hovering monster to its tile. On arrival it pays the MP of a step and its status timers run on; unless a
  * floor trap goes off, it goes back to its behavior. In fast turns it is put at hover height at once.
  */
-void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
+void walk_clown_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = dispatch_clown_actions;
+            body->action_callback.handler = update_clown_turn;
             if (g_dungeon_status.flags & TURN_FAST) {
                 body->height_offset.parts.high = HOVER_HEIGHT;
             }
@@ -703,43 +701,43 @@ void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there.
  */
-void finish_clown_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pushed_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.handler = dispatch_clown_actions;
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /* Resolve Clown's strike on count eight or immediately off screen. At the end spend 1 MP, resume action selection
  * and advance status timers. */
-void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor) {
+void update_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_ATTACK_STEP_ON:
         body->action_phase = ACTOR_ATTACK_WIND_UP;
     /* fallthrough */
     case ACTOR_ATTACK_WIND_UP:
-        if (anim->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
-            anim->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
+            sprite->flags |= SPRITE_ANIM_DONE;
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        SELECT_VIEW_FRAMES(anim, clown_attack_wind_up_direction_frames, actor->creature.facing);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        SELECT_VIEW_FRAMES(sprite, clown_attack_wind_up_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         return;
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
-        if ((body->action_timer == 8) || (anim->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
+        if ((body->action_timer == 8) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
     /* fallthrough */
     case ACTOR_ATTACK_FINISH:
-        if (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = dispatch_clown_actions;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_clown_turn;
+            g_dungeon_status.active_actor = NULL;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             advance_status_timers(actor);
         }
@@ -749,12 +747,10 @@ void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 }
 
-enum {
-    CLOWN_SPELL_RELEASE_FRAME = 4
-};
+#define CLOWN_SPELL_RELEASE_FRAME 4
 
 /* Clown releases without pausing the pose. */
-void update_overlay_object_action(ActorRecord *body, ObjectPosition *position,
+void update_clown_spell_cast(ActorRecord *body, ObjectPosition *position,
                                   SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -765,12 +761,12 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_linked_and_advance(body, actor, ability, combined_cast);
+            cast_with_linked_effect_and_advance(body, actor, ability, combined_cast);
             return;
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, dispatch_clown_actions);
+        return_from_empty_spell(body, actor, update_clown_turn);
         return;
     }
 
@@ -797,30 +793,29 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_always_spending(body, actor, dispatch_clown_actions);
+        finish_turn_always_spending(body, actor, update_clown_turn);
         return;
     }
 }
 
 /* The monster takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
  * zero HP. */
-void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
-{
+void update_clown_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_actor_hp_delta(entity);
-        motion->velocity_x.v =
-            -dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 15;
-        motion->velocity_y.v =
-            -dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 15;
+        apply_actor_hp_delta(actor);
+        position->velocity_x.v =
+            -dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
+        position->velocity_y.v =
+            -dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         body->action_phase++;
 
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, clown_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, clown_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -829,15 +824,15 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         timer = RECOIL_WAIT_FOR_ANIMATION;
-        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
 
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -848,9 +843,9 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, clown_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, clown_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -864,14 +859,14 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             s32 offset_coord;
 
             tile_coord = sprite->tile_x << TILE_SHIFT;
-            offset_coord = motion->x.w.i;
+            offset_coord = position->x.w.i;
             offset_coord -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
+            position->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
-            offset_coord = motion->y.w.i;
+            offset_coord = position->y.w.i;
             offset_coord -= TILE_SIZE / 2;
             tile_coord = sprite->tile_y << TILE_SHIFT;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / body->action_timer;
         }
 
@@ -880,14 +875,14 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
-        if (owner_node == NODE_HEADER(entity)) {
+        if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = dispatch_clown_actions;
+        body->action_callback.handler = update_clown_turn;
         return;
 
     default:
@@ -896,39 +891,36 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 }
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
-void remove_defeated_clown(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
-    update_actor_defeat_removal(body, motion, sprite, actor);
+void remove_defeated_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    update_actor_defeat_removal(body, position, sprite, actor);
 }
 
 /* Runs the shared hop and shrink update, then clears action_work.parts.high, a height offset of the Clown. */
-void shrink_hopping_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_clown_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, position, sprite, actor);
     body->action_work.parts.high = 0;
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void advance_clown_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
-    advance_actor_removal(body, motion, sprite, actor);
+void update_clown_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    advance_actor_removal(body, position, sprite, actor);
 }
 
 /*
- * Runs update_actor_hop_and_grow and installs dispatch_clown_actions when it
+ * Runs update_actor_hop_and_grow and installs update_clown_turn when it
  * returns nonzero.
  */
-void finish_clown_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_actor_hop_and_grow(body, motion, sprite, actor)) {
-        body->action_callback.handler = dispatch_clown_actions;
+void update_clown_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_hop_and_grow(body, position, sprite, actor)) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
-static inline void wake_hovering_monster(ActorRecord *actor, SpriteFrameState *sprite, ActorRecord *actor_state)
-{
+static inline void wake_hovering_monster(ActorRecord *actor, SpriteFrameState *sprite, ActorRecord *actor_state) {
     SELECT_VIEW_FRAMES(sprite, clown_wake_direction_frames, actor_state->creature.facing);
     actor_state->creature.state_flags |= ACTOR_HOVERING;
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        actor->action_callback.handler = dispatch_clown_actions;
+        actor->action_callback.handler = update_clown_turn;
         return;
     }
     actor->action_phase++;
@@ -937,87 +929,87 @@ static inline void wake_hovering_monster(ActorRecord *actor, SpriteFrameState *s
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then sets it hovering
  * again and resumes its actions. */
-void update_sleeping_clown(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state) {
+void update_sleeping_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
     u16 height_offset;
     u16 bob_offset;
     DungeonGlobalStatus *dungeon_status;
 
-    switch (actor->action_phase) {
+    switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, clown_sleep_direction_frames, actor_state->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, clown_sleep_direction_frames, actor->creature.facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->action_phase++;
+        body->action_phase++;
         return;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(&actor_state->creature, STATUS_SLEEP) == 0) {
-            wake_hovering_monster(actor, sprite, actor_state);
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
+            wake_hovering_monster(body, sprite, actor);
             return;
         }
         dungeon_status = &g_dungeon_status;
         if (dungeon_status->flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (actor_state->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(actor, position, sprite, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
-        if (actor_state->creature.mp == 0) {
+        if (actor->creature.mp == 0) {
             if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            begin_actor_out_of_mp(actor, position, sprite, actor_state);
+            begin_actor_out_of_mp(body, position, sprite, actor);
             return;
         }
-        if (has_pending_actor_or_turn_action(actor_state) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
-        actor_flags = actor_state->creature.state_flags;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, sprite, actor_state);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (actor_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(actor, position, sprite, actor_state);
-            height_offset = actor->height_offset.parts.high;
-            bob_offset = actor->action_work.parts.high;
-            actor->action_work.parts.high = 0;
-            actor->action_count = 0;
-            actor->height_offset.parts.high = height_offset - bob_offset;
-            update_clown_parent_motion(actor, position, sprite, actor_state);
+            begin_carried_actor_state(body, position, sprite, actor);
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_work.parts.high;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
+            body->height_offset.parts.high = height_offset - bob_offset;
+            update_carried_clown(body, position, sprite, actor);
             return;
         }
-        if (actor_state->creature.pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
-        if (has_pending_actor_or_turn_action(actor_state) != 0) {
-            if (move_actor_after_in_turn_order(actor_state,
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (move_actor_after_in_turn_order(actor,
                     NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
-        update_actor_status_and_mp(actor_state);
-        on_actor_status_updated(actor_state);
-        if (get_entity_effect_value(&actor_state->creature, STATUS_SLEEP) != 0) {
+        update_actor_status_and_mp(actor);
+        on_actor_status_updated(actor);
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
             s8 room_index = sprite->room_index;
 
             if (((room_index == origin->room_index) && (room_index >= 0)) ||
                 (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
                 if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
-                    end_actor_status_effects(actor_state, STATUS_SLEEP);
+                    end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
         }
-        if (get_entity_effect_value(&actor_state->creature, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             return;
         }
-        wake_hovering_monster(actor, sprite, actor_state);
+        wake_hovering_monster(body, sprite, actor);
         return;
 
     case ACTOR_REST_END:
@@ -1026,40 +1018,40 @@ void update_sleeping_clown(ActorRecord *actor, ObjectPosition *position, SpriteF
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        actor->action_callback.handler = dispatch_clown_actions;
+        body->action_callback.handler = update_clown_turn;
         return;
     }
 }
 
 /* Keeps the monster down while its MP is zero, passing its turns, then sets it hovering again, clears the MP-empty
  * flag and resumes its actions. */
-void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
+void wait_clown_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
-    switch (actor->action_phase) {
+    switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
     {
         u8 *direction_anims;
 
-        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = clown_sleep_direction_frames;
-        SELECT_VIEW_FRAMES(animation, direction_anims, entity->creature.facing);
-        actor->action_phase++;
+        SELECT_VIEW_FRAMES(sprite, direction_anims, actor->creature.facing);
+        body->action_phase++;
         return;
     }
     case ACTOR_REST_WAIT:
     {
         u32 entity_flags;
 
-        if (entity->creature.mp != 0) {
+        if (actor->creature.mp != 0) {
 
-            SELECT_VIEW_FRAMES(animation, clown_wake_direction_frames, entity->creature.facing);
-            entity->creature.state_flags |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(sprite, clown_wake_direction_frames, actor->creature.facing);
+            actor->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            actor->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -1067,19 +1059,19 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, Sprit
             return;
         }
 
-        if (entity->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(actor, position, animation, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
 
-        if (has_pending_actor_or_turn_action(entity) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
 
-        entity_flags = entity->creature.state_flags;
+        entity_flags = actor->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, animation, entity);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
@@ -1087,44 +1079,44 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, Sprit
             u16 height_offset;
             u16 bob_offset;
 
-            begin_carried_actor_state(actor, position, animation, entity);
-            height_offset = actor->height_offset.parts.high;
-            bob_offset = actor->action_work.parts.high;
-            actor->action_work.parts.high = 0;
-            actor->action_count = 0;
-            actor->height_offset.parts.high = height_offset - bob_offset;
-            update_clown_parent_motion(actor, position, animation, entity);
+            begin_carried_actor_state(body, position, sprite, actor);
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_work.parts.high;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
+            body->height_offset.parts.high = height_offset - bob_offset;
+            update_carried_clown(body, position, sprite, actor);
             return;
         }
 
-        if (entity->creature.pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
-        if (has_pending_actor_or_turn_action(entity) != 0) {
-            if (move_actor_after_in_turn_order(entity,
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (move_actor_after_in_turn_order(actor,
                     NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
-        update_actor_status_and_mp(entity);
-        on_actor_status_updated(entity);
-        if (entity->creature.mp == 0) {
+        update_actor_status_and_mp(actor);
+        on_actor_status_updated(actor);
+        if (actor->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(animation, clown_wake_direction_frames, entity->creature.facing);
-        entity->creature.state_flags |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, clown_wake_direction_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        actor->action_phase++;
+        body->action_phase++;
     }
         break;
     case ACTOR_REST_END:
-        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            entity->creature.state_flags &= ~ACTOR_MP_EMPTY;
-            actor->action_callback.handler = dispatch_clown_actions;
+            actor->creature.state_flags &= ~ACTOR_MP_EMPTY;
+            body->action_callback.handler = update_clown_turn;
         }
 
         return;
@@ -1135,9 +1127,9 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, Sprit
  * Follows the carrier while the actor is lifted, swapping the alternate frames back if it is awake and has MP. Once
  * set down, resumes clown actions if the floor trap check is positive.
  */
-void update_clown_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_carried_actor(body, motion, sprite, actor) != 0) {
-        if (check_actor_floor_trap(sprite, actor) > 0) body->action_callback.handler = dispatch_clown_actions;
+void update_carried_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) body->action_callback.handler = update_clown_turn;
     } else if (sprite->frameTable == clown_sleep_direction_frames && !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         SELECT_VIEW_FRAMES(sprite, clown_direction_frames, actor->creature.facing);
     }
@@ -1145,65 +1137,64 @@ void update_clown_parent_motion(ActorRecord *body, ObjectPosition *motion, Sprit
 
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there.
  */
-void finish_clown_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_thrown_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.handler = dispatch_clown_actions;
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /*
- * Runs interpolate_actor_to_terrain_tile and installs dispatch_clown_actions
+ * Runs interpolate_actor_to_terrain_tile and installs update_clown_turn
  * when it returns nonzero.
  */
-void finish_clown_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (interpolate_actor_to_terrain_tile(body, motion, sprite, actor)) {
-        body->action_callback.handler = dispatch_clown_actions;
+void settle_clown_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (interpolate_actor_to_terrain_tile(body, position, sprite, actor)) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /*
- * Runs update_actor_random_warp and installs dispatch_clown_actions when it
+ * Runs update_actor_random_warp and installs update_clown_turn when it
  * returns nonzero.
  */
-void update_clown_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_actor_random_warp(body, motion, sprite, actor)) {
-        body->action_callback.handler = dispatch_clown_actions;
+void update_clown_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_random_warp(body, position, sprite, actor)) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /*
- * Runs check_grounded_and_enable_hover and installs dispatch_clown_actions when it
+ * Runs check_grounded_and_enable_hover and installs update_clown_turn when it
  * returns nonzero.
  */
-void finish_clown_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (check_grounded_and_enable_hover(body, motion, sprite, actor)) {
-        body->action_callback.handler = dispatch_clown_actions;
+void finish_clown_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (check_grounded_and_enable_hover(body, position, sprite, actor)) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /*
- * Runs update_actor_fade_in and installs dispatch_clown_actions when it
+ * Runs update_actor_fade_in and installs update_clown_turn when it
  * returns nonzero.
  */
-void finish_clown_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_actor_fade_in(body, motion, sprite)) {
-        body->action_callback.handler = dispatch_clown_actions;
+void update_clown_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_fade_in(body, position, sprite)) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /*
- * Runs resolve_actor_floor_trap_once and installs dispatch_clown_actions when
+ * Runs resolve_actor_floor_trap_once and installs update_clown_turn when
  * it returns positive.
  */
-void finish_clown_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
-        body->action_callback.handler = dispatch_clown_actions;
+void update_clown_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
+        body->action_callback.handler = update_clown_turn;
     }
 }
 
 /* Draws the visible sprites of the linked chain, all with the same vertical vertex offset. */
-s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite) {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
@@ -1216,7 +1207,7 @@ s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPos
         }
 
         next_node = NODE_HEADER(payload)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             return 0;
         }
         payload = NODE_BODY(next_node);
@@ -1253,7 +1244,7 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPositi
         select_record_entry_and_value(sprite, (shared_sprite_entries), 0);
     }
     life = effect->lifetime;
-    if (life < 0xA) {
+    if (life < 10) {
         sprite->color.c.r = (effect->base_red * life) / 9;
         sprite->color.c.g = (effect->base_green * effect->lifetime) / 9;
         sprite->color.c.b = (effect->base_blue * effect->lifetime) / 9;
@@ -1266,20 +1257,19 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPositi
 
 /* Creates a green sprite at an angular offset from the source and installs its expanding spiral animation. */
 void create_clown_spiral_effect(
-    ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 z_offset)
-{
+    ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 z_offset) {
     ObjectNodeHeader *object;
     AngledSourceEffectBody *effect_body;
     SpriteFrameState *display;
     ObjectPosition *transform;
     s16 wrapped_angle;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     wrapped_angle = angle;
     if (object != NULL) {
         effect_body = NODE_BODY(object);
-        effect_body->lifetime = 0x14;
-        effect_body->radius = 0x14;
+        effect_body->lifetime = 20;
+        effect_body->radius = 20;
         effect_body->angle = angle;
         object->update_callback = update_expanding_spiral_effect;
         register_node(object, project_sprite_chain);
@@ -1318,27 +1308,25 @@ void create_clown_spiral_effect(
 
 /* Puts the monster into the replacement state with no turns left; once the choosing is over and no dungeon activity
  * is pending, clears its handler and counts a pending action. */
-void wait_to_begin_clown_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
-{
+void wait_to_begin_clown_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 replacement_action = MONSTER_STATE_REPLACEMENT;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    entity_data->action_callback.handler = wait_to_begin_clown_replacement;
-    entity_data->action_id = replacement_action;
-    entity_data->action_phase = ACTOR_REPLACE_DELAY;
+    body->action_callback.handler = wait_to_begin_clown_replacement;
+    body->action_id = replacement_action;
+    body->action_phase = ACTOR_REPLACE_DELAY;
     actor->creature.pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
-        entity_data->action_callback.handler = 0;
-        entity_data->action_id = replacement_action;
-        entity_data->action_phase = ACTOR_REPLACE_DELAY;
+        body->action_callback.handler = NULL;
+        body->action_id = replacement_action;
+        body->action_phase = ACTOR_REPLACE_DELAY;
         entity_load_phase = ENTITY_LOAD_BEGIN;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     u16 ticks;
 
@@ -1348,7 +1336,7 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(entity));
-            entity->ticks = 0x10;
+            entity->ticks = 16;
             entity->phase++;
         }
 
@@ -1406,7 +1394,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         clown_cue_seek_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &clown_cue_seek_done);
         start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
@@ -1434,7 +1422,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         s16 effect_index;
         s16 spawn_count;
 
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }
@@ -1479,10 +1467,10 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, clown_transition_sprite_source, clown_vertex_y_offset, &monster_replacement_complete) == 0) {
+        if (create_status_linked_render_effect(position, clown_transition_sprite_source, clown_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);

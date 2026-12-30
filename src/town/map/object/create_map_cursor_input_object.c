@@ -7,8 +7,8 @@
 void create_map_cursor_input_object(void) {
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
-    if (object != 0) {
+    object = alloc_flagged_object_node(0);
+    if (object != NULL) {
         object->update_callback = &update_map_cursor_from_input;
     }
 }

@@ -8,11 +8,9 @@
 #include "town/scene/flags.h"
 #include "town/scene/library_scene_data.h"
 
-
 /* Return the first-time library response, setting F_sbs07_pad21, until that flag is set or while the entry's flags
  * are clear; else the shared one. */
-const u8 *select_response_marking_sbs07_pad21(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+const u8 *select_response_marking_sbs07_pad21(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *response_entries = library_request_flag_response_entries;
 
     update_script_flags_by_key(response_entries, set, person_id);

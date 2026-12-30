@@ -17,7 +17,7 @@ struct TurningMeshBody;
 
 /* advance_actor_state_nearby_activation.c */
 struct TownObjectRecord;
-void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void update_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* update_turning_mesh_and_swap_picture.c */
 void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position, struct LitMeshSprite *mesh_sprite);

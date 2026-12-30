@@ -21,8 +21,6 @@ enum MapSelectionOffset {
 };
 
 /* Scene requests add a world coordinate offset to each tile origin. */
-enum MapTileOffset {
-    MAP_TILE_MIDPOINT = 0x20, /* Place the player halfway across a 64-unit tile on each axis */
-};
+#define MAP_TILE_MIDPOINT 0x20 /* Place the player halfway across a 64-unit tile on each axis */
 
 #endif

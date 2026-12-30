@@ -3,7 +3,6 @@
 #include "shared/catalog_text.h"
 #include "town/menu.h"
 
-
 /* Draws two-byte encoded text, advancing horizontally for each available glyph. */
 void draw_cached_catalog_text(u8 *text, s16 start_x, s16 y) {
     s16 x;

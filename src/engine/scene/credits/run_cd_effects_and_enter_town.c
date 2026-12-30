@@ -20,8 +20,7 @@ enum {
 
 /* Time the effects to CD playback and let Cross cancel them before the final wait. Request town entry once all
  * attached effects are accounted for. */
-void run_cd_effects_and_enter_town(Controller *controller)
-{
+void run_cd_effects_and_enter_town(Controller *controller) {
     s32 scene_id;
     s32 spawn_xz;
     s32 spawn_y;
@@ -30,31 +29,31 @@ void run_cd_effects_and_enter_town(Controller *controller)
     controller->timer++;
 
     if (controller->state < CUE_WAIT_CHILDREN && (work->controller.pressed & PAD_CROSS)) {
-        if (controller->staged_motion_node != 0) {
+        if (controller->staged_motion_node != NULL) {
             controller->staged_motion_node->flags |= NODE_REMOVE;
-            controller->staged_motion_node = 0;
+            controller->staged_motion_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child1 != 0) {
+        if (controller->child1 != NULL) {
             controller->child1->flags |= NODE_REMOVE;
-            controller->child1 = 0;
+            controller->child1 = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->fade_in_out_node != 0) {
+        if (controller->fade_in_out_node != NULL) {
             controller->fade_in_out_node->flags |= NODE_REMOVE;
-            controller->fade_in_out_node = 0;
+            controller->fade_in_out_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child3 != 0) {
+        if (controller->child3 != NULL) {
             controller->child3->flags |= NODE_REMOVE;
-            controller->child3 = 0;
+            controller->child3 = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->cue_sequence_node != 0) {
+        if (controller->cue_sequence_node != NULL) {
             mark_group_for_removal(controller->cue_sequence_node);
         }
         SD_Call(AUDIO_FADE_CD_FAST);
@@ -74,7 +73,7 @@ void run_cd_effects_and_enter_town(Controller *controller)
         controller->state++;
         return;
     case CUE_TRIGGER_VISUALS:
-        if (controller->fade_in_out_node != 0) {
+        if (controller->fade_in_out_node != NULL) {
             if (controller->script->tick != controller->timer) {
                 return;
             }
@@ -114,38 +113,35 @@ void run_cd_effects_and_enter_town(Controller *controller)
         runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
         request_scene_state_with_parameters(scene_id, spawn_xz, spawn_y, spawn_xz,
                                             runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
-        {
-            u16 *flags = &NODE_HEADER(controller)->flags;
-            *flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(controller);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
-        if (controller->staged_motion_node != 0) {
+        if (controller->staged_motion_node != NULL) {
             controller->staged_motion_node->flags |= NODE_REMOVE;
-            controller->staged_motion_node = 0;
+            controller->staged_motion_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child1 != 0) {
+        if (controller->child1 != NULL) {
             controller->child1->flags |= NODE_REMOVE;
-            controller->child1 = 0;
+            controller->child1 = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->fade_in_out_node != 0) {
+        if (controller->fade_in_out_node != NULL) {
             controller->fade_in_out_node->flags |= NODE_REMOVE;
-            controller->fade_in_out_node = 0;
+            controller->fade_in_out_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child3 != 0) {
+        if (controller->child3 != NULL) {
             controller->child3->flags |= NODE_REMOVE;
-            controller->child3 = 0;
+            controller->child3 = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->cue_sequence_node != 0) {
+        if (controller->cue_sequence_node != NULL) {
             mark_group_for_removal(controller->cue_sequence_node);
         }
         if (controller->attached != controller->finished) {
@@ -159,9 +155,6 @@ void run_cd_effects_and_enter_town(Controller *controller)
     runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
     request_scene_state_with_parameters(scene_id, spawn_xz, spawn_y, spawn_xz,
                                         runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
-    {
-        u16 *flags = &NODE_HEADER(controller)->flags;
-        *flags |= NODE_REMOVE;
-    }
+    NODE_SET_REMOVE(controller);
     object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

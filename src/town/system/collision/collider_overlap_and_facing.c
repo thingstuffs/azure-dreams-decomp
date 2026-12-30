@@ -7,8 +7,7 @@
  * Adds each box origin to its supplied offset and returns one only when all three inclusive
  * intervals overlap; touching faces count as overlap.
  */
-s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, CollisionBounds *box_b, ObjectPosition *position_b)
-{
+s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, CollisionBounds *box_b, ObjectPosition *position_b) {
     s32 axis_a;
     s32 axis_b;
 
@@ -60,5 +59,5 @@ SceneCollider *find_overlapping_active_node(SceneCollider *origin) {
             }
         } while (1);
     }
-    return 0;
+    return NULL;
 }

@@ -12,7 +12,6 @@ struct ViewSlotWork;
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/motion/variant_effect_with_random_motion.h"
 
-
 /* Difference of two positions, one s32 per axis (the direction-angle helpers' stack delta). */
 typedef struct PositionDelta {
     s32 x;
@@ -61,7 +60,7 @@ void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 
 void create_record_with_effect_callback(void);
 struct ActorRecord;
 void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code, u16 callback_mode);
-void advance_actor_hop_and_dispatch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_item_disguise_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_ground_burst_for_tile(ObjectPosition *origin);
 void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
@@ -70,11 +69,8 @@ void run_indexed_callback_list(s16 list_index);
 void spawn_directed_and_scattered_particles(s32 x, s32 y, s32 z);
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound);
 
-
-
-
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct PointRecord;
 struct ObjectPosition;
@@ -121,7 +117,7 @@ void create_bomb_trap_explosion(u16 x, u16 y, s16 z);
 struct ObjectNodeHeader *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
 void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_mode, u16 paired_segment);
 struct DampedParticleBurstBody;
-void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 struct FloorCollapseWork;
 void update_floor_collapse(struct FloorCollapseWork *collapse);
 void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
@@ -134,12 +130,12 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot);
 void update_target_tracking_and_transition(struct ViewSlotWork *tracker);
 
 struct ActorValuePopupBody;
-void update_value_popup_fading_out(struct ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_value_popup_shrinking_out(struct ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_value_popup_fading_out(struct ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_value_popup_shrinking_out(struct ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct OrbitRingSpell;
 struct ObjectPosition;
-void update_deaheal_spell(struct OrbitRingSpell *spell, struct ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deaheal_spell(struct OrbitRingSpell *spell, struct ObjectPosition *position, SpriteFrameState *sprite);
 /* The callback at 0x80024714 reads only its first argument. */
 struct GrowingTargetRipple;
 s32 draw_rippled_screen_strips(struct GrowingTargetRipple *ripple, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
@@ -152,9 +148,9 @@ extern u8 *value_popup_label_texts[];
 extern SpritePartTexture pulsing_orb_sprite_part;
 
 struct EggBombBody;
-void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite);
+void update_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 s32 choose_random_sign(void);
 
@@ -163,11 +159,11 @@ struct SpriteFrameState;
 void update_lesleep_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* The action table forwards the same actor as the first and last arguments. */
-void advance_actor_removal_callback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_transform_from_parent_callback(void *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void update_monster_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_carried_manoeva_item_disguise(void *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of draw_linked_sprites_with_zero_depth_adjustment. */
-s32 D_80166D14(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+s32 draw_linked_ribbon_center_lines(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* Dungeon setup installs this camera callback in view slot 0. run_view_slot_callback calls it indirectly with the
  * slot's tracking work. This prototype checks the definition and the assignment. */
@@ -196,8 +192,8 @@ enum DungeonEffectPalette {
 
 /* VRAM origin passed to GetTPage for the shared four-bit particle texture page. */
 enum DungeonParticlePage {
-    PARTICLE_PAGE_Y = 0x100, /* Use the vertical origin of the particle texture page */
-    PARTICLE_PAGE_X = 0x2C0, /* Use the horizontal origin of the particle texture page */
+    PARTICLE_PAGE_Y = 256, /* Use the vertical origin of the particle texture page */
+    PARTICLE_PAGE_X = 704, /* Use the horizontal origin of the particle texture page */
 };
 
 /* Origin of the palette row used for cycling and fixed-color effect sprites. */
@@ -213,8 +209,6 @@ enum ActorValuePopupExit {
 };
 
 /* The particle color for poison identifies the status when it takes effect or is cured. */
-enum PoisonParticleColor {
-    POISON_PARTICLE_RGB = 0x802080, /* Tint poison bursts and curing particles purple */
-};
+#define POISON_PARTICLE_RGB 0x802080 /* Tint poison bursts and curing particles purple */
 
 #endif

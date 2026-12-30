@@ -12,15 +12,14 @@
 /* Creates a sprite effect offset from its origin and initializes its return motion. */
 void create_returning_sprite_effect(
     ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration,
-    s16 offset_x, s16 offset_y, s16 offset_z)
-{
+    s16 offset_x, s16 offset_y, s16 offset_z) {
     ObjectNodeHeader *node;
     ReturningSpriteEffect *body;
     SpriteFrameState *sprite;
     u16 sprite_flags;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         node->update_callback = update_shrinking_sprite_effect;
 
         node->position->x.w.i =
@@ -28,7 +27,7 @@ void create_returning_sprite_effect(
         node->position->y.w.i =
             origin->position->y.w.i + offset_y;
         node->position->z.w.i =
-            origin->position->z.w.i + offset_z - 0x14;
+            origin->position->z.w.i + offset_z - 20;
 
         body = NODE_BODY(node);
         body->origin_x = origin->position->x.w.i;

@@ -25,9 +25,9 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 color, s16 lifet
     ObjectPosition *transform;
     s16 jitter;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (effect != 0) {
-        effect->update_callback = advance_damped_effect_and_expire;
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (effect != NULL) {
+        effect->update_callback = update_damped_effect_motion_and_fade;
         jitter = rand() & 7;
         effect->position->x.w.i = jitter_by_three(parent->position->x.w.i, offset_x, jitter);
         jitter = rand() & 7;

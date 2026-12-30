@@ -4,8 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/actor/state.h"
@@ -41,9 +39,7 @@ enum GhoshSelfiCommand {
 };
 
 /* Offset into ghosh_selfi_direction_frames for the overhead burst. */
-enum GhoshSelfiFrameOffset {
-    GHOSH_OVERHEAD_FRAMES_OFFSET = 0x50, /* Select the directional frames for the burst above Selfi */
-};
+#define GHOSH_OVERHEAD_FRAMES_OFFSET 0x50 /* Select the directional frames for the burst above Selfi */
 
 /* Advance the command stream and update the object's direction, animation, and effects. */
 s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -74,7 +70,7 @@ s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, S
     }
 
     stream = ghosh_command_stream;
-    if (stream == 0) {
+    if (stream == NULL) {
         result = 0;
         return result;
     }

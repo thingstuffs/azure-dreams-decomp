@@ -2,8 +2,6 @@
 #include "town/person/state_updates.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 #include "town/person/object_setup.h"
 #include "town/person/state.h"
 #include "town/person/object.h"

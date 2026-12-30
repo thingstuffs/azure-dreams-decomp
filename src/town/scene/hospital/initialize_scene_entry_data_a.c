@@ -5,6 +5,6 @@
 #include "town.h"
 
 /* Makes the object sets of this scene the active ones. */
-void initialize_scene_entry_data_a(void) {
+void install_hospital_object_sets(void) {
     hospital_active_sets = hospital_object_sets;
 }

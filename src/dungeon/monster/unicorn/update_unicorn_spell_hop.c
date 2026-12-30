@@ -21,7 +21,7 @@ enum {
 };
 
 /* Unicorn skips the rise offscreen, but still goes through recovery. */
-void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *position,
+void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position,
                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -32,7 +32,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
+            cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
         }
 

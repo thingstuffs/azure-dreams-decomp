@@ -13,8 +13,8 @@ struct SpriteFrameState;
 
 #include "dungeon/player/object/action_state.h"
 struct ObjectPosition;
-extern void begin_actor_random_warp(struct ActorRecord *entity, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite, struct ActorRecord *entity_state);
+extern void begin_actor_random_warp(struct ActorRecord *body, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-void begin_actor_settle(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+void begin_actor_settle(struct ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 #endif

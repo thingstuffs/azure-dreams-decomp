@@ -12,8 +12,7 @@
 
 /* When the armed Select and Start hold passes the threshold, stop CD playback and wait for it to go idle. Request
  * the title scene, restore volumes and reset game state. */
-int reset_to_title_on_select_start_hold(void)
-{
+int reset_to_title_on_select_start_hold(void) {
     int trigger_flags;
     int held_flags;
     int status_flags;
@@ -48,8 +47,8 @@ int reset_to_title_on_select_start_hold(void)
     if (reset_combo_armed != 0) {
         if (held_flags & PAD_START) {
             reset_combo_hold_ticks += animation_tick_scale;
-            if (reset_combo_hold_ticks >= 0x169) {
-                reset_combo_hold_ticks = 0x168;
+            if (reset_combo_hold_ticks >= 361) {
+                reset_combo_hold_ticks = 360;
             }
         }
         else {

@@ -22,8 +22,7 @@ enum {
     TREMOLO_DEPTH_SHIFT = 7
 };
 
-static __inline__ void refresh_pitch_if_on_channel(SoundVoiceRecord *voice, u8 channel)
-{
+static __inline__ void refresh_pitch_if_on_channel(SoundVoiceRecord *voice, u8 channel) {
     if (voice->channel == channel) {
         audio_update_voice_pitch(voice, FORCE_PITCH_UPDATE);
     }
@@ -31,8 +30,7 @@ static __inline__ void refresh_pitch_if_on_channel(SoundVoiceRecord *voice, u8 c
 
 /* Recompute pitch without the channel vibrato offset for every matching
  * voice, including records whose active flag is clear. */
-static __inline__ void reset_vibrato_pitch(u8 channel, AudioChannelControl *settings)
-{
+static __inline__ void reset_vibrato_pitch(u8 channel, AudioChannelControl *settings) {
     s32 voice_idx = 0;
 
     settings->vibrato_offset = 0;
@@ -46,8 +44,7 @@ static __inline__ void reset_vibrato_pitch(u8 channel, AudioChannelControl *sett
 
 /* A depth command cancels the previous ramp for this effect. */
 static __inline__ void set_note_depth(s32 *target_depth, s32 *depth, u8 *ramp_length,
-                                      u8 *configured, s32 new_depth)
-{
+                                      u8 *configured, s32 new_depth) {
     *target_depth = new_depth;
     *depth = new_depth;
     *ramp_length = 0;
@@ -56,8 +53,7 @@ static __inline__ void set_note_depth(s32 *target_depth, s32 *depth, u8 *ramp_le
 
 /* A zero length or target leaves the old step untouched. Otherwise the minimum step is one. */
 static __inline__ void set_note_ramp(u8 *ramp_length, s32 *depth_step,
-                                     const s32 *target_depth, u32 length)
-{
+                                     const s32 *target_depth, u32 length) {
     *ramp_length = length;
     length &= 0xFF;
     if (length != 0 && *target_depth != 0) {
@@ -69,8 +65,7 @@ static __inline__ void set_note_ramp(u8 *ramp_length, s32 *depth_step,
 }
 
 /* A key can be off while its envelope is still sounding. */
-static __inline__ void release_sustained_voice(s32 voice_idx)
-{
+static __inline__ void release_sustained_voice(s32 voice_idx) {
     s32 key_status;
 
     do {
@@ -83,8 +78,7 @@ static __inline__ void release_sustained_voice(s32 voice_idx)
 
 /* Apply one MIDI control change. New notes inherit channel settings in
  * start_channel_note. Some controls also affect existing voices or the whole sequence. */
-void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 control_value)
-{
+void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 control_value) {
     u8 channel = channel_number;
     u8 control = control_number;
     AudioChannelControl *settings = &audio_channel_controls[channel];
@@ -309,26 +303,22 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 con
 }
 
 /* Return the word at offset 0xC in the selected table entry. */
-int read_audio_channel_control(int unused_0, short entry_index)
-{
+int read_audio_channel_control(int unused_0, short entry_index) {
     return audio_channel_controls[entry_index].volume;
 }
 
 /* Send controller 7 to the selected channel with the low seven bits of the value. */
-void set_audio_channel_volume_control(int unused, short index, int value)
-{
+void set_audio_channel_volume_control(int unused, short index, int value) {
     audio_apply_channel_control(index, MIDI_CONTROL_VOLUME, value & MIDI_7BIT_MASK);
 }
 
 /* Returns the indexed audio_channel_controls word at offset 4. */
-int audio_get_channel_pan(int unused, short index)
-{
+int audio_get_channel_pan(int unused, short index) {
     return audio_channel_controls[index].pan;
 }
 
 /* Send controller 10 to the selected channel with the low seven bits of the value. */
-void set_audio_channel_pan_control(int unused, short index, int value)
-{
+void set_audio_channel_pan_control(int unused, short index, int value) {
     audio_apply_channel_control(index, MIDI_CONTROL_PAN, value & MIDI_7BIT_MASK);
 }
 

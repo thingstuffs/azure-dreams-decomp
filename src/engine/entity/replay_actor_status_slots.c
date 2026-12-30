@@ -4,17 +4,14 @@
 #include "shared/actor_status.h"
 #include "shared/entity.h"
 
-
 #include "shared/sys_flags.h"
 #include "engine/entity.h"
 #include "engine/util.h"
 #include "shared/action_log_codes.h"
 #include "shared/actor_status_ids.h"
 
-
 /* Remove type 0x1B and replay the remaining slots with global flag bit 1 set. */
-void replay_actor_status_slots(ActorRecord *actor)
-{
+void replay_actor_status_slots(ActorRecord *actor) {
     ActorStatusSlot saved_slots[ACTOR_STATUS_SLOT_COUNT];
     s32 initial_type = STATUS_NO_TILE_OCCUPANCY;
     s32 slot_index;

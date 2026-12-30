@@ -11,8 +11,7 @@
 
 /* Projects and draws each sprite of a linked chain that is not hidden; stops early if the frame packet arena
  * overflows. */
-s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite)
-{
+s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite) {
     u8 *node_data = first_data;
     ObjectPosition *coords = first_coords;
     SpriteFrameState *current_sprite = sprite;
@@ -32,7 +31,7 @@ s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_c
         }
 
         next_node = NODE_HEADER(node_data)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             return 0;
         }
         node_data = NODE_BODY(next_node);

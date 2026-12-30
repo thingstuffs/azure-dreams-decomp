@@ -12,11 +12,10 @@ enum {
     HSV_BLUE_TO_MAGENTA = 4,
     HSV_MAGENTA_TO_RED = 5
 };
-enum { HSV_FRACTION_MASK = 0xFF };
+#define HSV_FRACTION_MASK 0xFF
 
 /* Converts hue in six 256-step sectors and byte saturation/value to three RGB bytes; returns the output. */
-SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out)
-{
+SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out) {
     s32 channel_min;
     s32 channel_fall;
     s32 channel_rise;

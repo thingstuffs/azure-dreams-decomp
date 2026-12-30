@@ -6,7 +6,7 @@
 #include "town/map/building_cursor_input.h"
 #include "town/map/event_entry_data.h"
 
-enum { MAP_FULL_PREFIX_COUNT = 3 };
+#define MAP_FULL_PREFIX_COUNT 3
 
 /* Builds a null-terminated entry list for the current map kind and variant. */
 void build_map_variant_entry_list(void) {
@@ -54,5 +54,5 @@ void build_map_variant_entry_list(void) {
         }
         break;
     }
-    town_map_entry_list[count] = 0;
+    town_map_entry_list[count] = NULL;
 }

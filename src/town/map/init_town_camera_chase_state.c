@@ -15,6 +15,6 @@ void init_town_camera_chase_state(TownCameraState *control) {
     dst->z.v = view_reference_entity.z.v;
     dst->y.v = reference_y;
     control->select_target = enable_camera_target_selection;
-    control->override_target = 0;
-    initialize_midpoint_tracking(control);
+    control->override_target = NULL;
+    init_midpoint_tracking(control);
 }

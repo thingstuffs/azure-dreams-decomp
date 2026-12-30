@@ -15,11 +15,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
 /* Allocate Manoeva, set its spawn state and frames and, for an enemy, what it can copy, and try a valid tile. */
-ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ObjectNodeHeader *obj;
     ObjectPosition *position;
@@ -30,14 +27,14 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_y;
     void *body;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         body = obj + 1;
         spawned_actor = body;
-        obj->update_callback = update_manoeva_actor_callbacks_and_floor_motion;
+        obj->update_callback = update_manoeva_motion_and_facing;
         spawned_actor->creature.species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
         position = obj->position;
@@ -69,10 +66,10 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 actor->tail.scratch.manoeva.transform_mode = MANOEVA_COPY_ACTOR_OR_ITEM;
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_manoeva_behavior;
+        actor->action_callback.handler = update_manoeva_turn;
         create_terrain_scaled_actor_effect(obj, &spawned_actor->creature.facing, &actor->action_id,
                                            &actor->action_state_flags);
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);

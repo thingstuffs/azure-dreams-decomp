@@ -6,7 +6,7 @@
 #include "town/shop/position.h"
 
 /* Starts the item menu's cursor and fills its icons, current page, page indicators and page parts. */
-void initialize_item_menu_page(ItemMenuObject *menu) {
+void init_item_menu_page(ItemMenuObject *menu) {
     ItemMenuState *selection;
 
     start_item_menu_cursor(menu);
@@ -14,7 +14,7 @@ void initialize_item_menu_page(ItemMenuObject *menu) {
     populate_current_item_menu_page(menu);
     update_item_menu_page_indicators(menu);
     populate_item_menu_page_entries(menu->parts, menu);
-    item_menu_no_op(menu->parts, menu);
+    noop_item_menu_page(menu->parts, menu);
     selection = menu->menu;
     submit_item_description(selection->entries[selection->position]);
 }

@@ -2,11 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
 /* Poll the card status and keep a filtered copy per channel: bad states count only after more than ten repeats.
  * Return the raw status. */
 s32 card_boot_debounce_card_status_events(void) {

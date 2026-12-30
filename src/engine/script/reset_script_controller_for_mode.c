@@ -6,8 +6,7 @@
 
 /* Recompute row count and height for the current mode, store the given mode, clear the pending script and speaker
  * ID and restore the default cue attenuation. */
-void reset_script_controller_for_mode(ScriptController *controller, s32 mode)
-{
+void reset_script_controller_for_mode(ScriptController *controller, s32 mode) {
     u8 cd_cue_param;
 
     object_render_cancel_switch = 0;
@@ -17,6 +16,6 @@ void reset_script_controller_for_mode(ScriptController *controller, s32 mode)
     controller->speaker_id = 0;
     cd_cue_param = cd_cue_defaults_by_target_slot[0];
     controller->field3D = 0;
-    controller->pending_script = 0;
+    controller->pending_script = NULL;
     controller->cd_cue_param = cd_cue_param;
 }

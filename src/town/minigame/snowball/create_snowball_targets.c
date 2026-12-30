@@ -18,9 +18,9 @@ void create_snowball_targets(TownCollectionSequence *owner) {
     ObjectPosition *position;
 
     for (slot_index = SNOWBALL_LAST_TARGET; slot_index >= 0; slot_index--) {
-        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
         owner->targets[slot_index] = object;
-        if (object != 0) {
+        if (object != NULL) {
             SnowballTargetBody *target = NODE_BODY(object);
 
             object->update_callback = update_snowball_target;

@@ -11,7 +11,6 @@
 
 typedef unsigned long uptr;
 
-
 #include "engine/graphics/select_sprite_entry_api.h"
 struct SpriteFrameState;
 #include "engine/texture.h"

@@ -25,7 +25,6 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
 
-
 /* SpellEffectHeader.phase of the paralysis spell that flies ahead of the caster. */
 enum AimedParalysisPhase {
     AIMED_PARALYSIS_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead,
@@ -41,7 +40,7 @@ enum AimedParalysisPhase {
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
-void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 mode;
     ActorRecord *actor;
     SpriteFrameState *caster_sprite;
@@ -92,27 +91,27 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         }
         index_tiles_or_target_coord = count;
         while (index_tiles_or_target_coord >= 0) {
-            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (particle != 0) {
+            particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (particle != NULL) {
                 s16 sprite_flags;
                 SpriteSourceEntry *tpl;
 
                 register_node(particle, project_sprite_chain);
                 render_data = particle->sprite;
                 particle->update_callback = trail_update;
-                particle->position->x.w.i = motion->x.w.i +
+                particle->position->x.w.i = position->x.w.i +
                                                  (rand() & 0x1ff) - 256;
-                particle->position->y.w.i = motion->y.w.i +
+                particle->position->y.w.i = position->y.w.i +
                                                  (rand() & 0x1ff) - 256;
                 trail_body = NODE_BODY(particle);
-                particle->position->z.w.i = motion->z.w.i +
+                particle->position->z.w.i = position->z.w.i +
                                                   (rand() & 0xf) - 8;
-                trail_body->motion.target_x = motion->x.v;
-                trail_body->motion.target_y = motion->y.v;
-                trail_body->motion.target_z = motion->z.v;
-                trail_body->motion.vel_x = motion->velocity_x.v;
-                trail_body->motion.vel_y = motion->velocity_y.v;
-                trail_body->motion.vel_z = motion->velocity_z.v;
+                trail_body->motion.target_x = position->x.v;
+                trail_body->motion.target_y = position->y.v;
+                trail_body->motion.target_z = position->z.v;
+                trail_body->motion.vel_x = position->velocity_x.v;
+                trail_body->motion.vel_y = position->velocity_y.v;
+                trail_body->motion.vel_z = position->velocity_z.v;
                 trail_body->motion.ticks_left = effect->ticks_left;
 
                 render_data->scale_x = render_data->scale_y = ONE;
@@ -141,14 +140,14 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         s32 tile_y_gap_or_target_coord;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) != 0) {
 
-            if (get_sprite_attachment_offset(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
+            if (get_sprite_attachment_offset(actor_header->sprite->source, actor_header->sprite, &offset, 0) == NULL) {
                 offset.vx = offset.vy = 0;
                 offset.vz = (caster_sprite->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
             target = scan_actor_along_heading(actor, caster_sprite->tile_x, caster_sprite->tile_y, actor->creature.facing,
                                    get_spell_range(SPELL_LOBIND));
             actor->creature.target = target;
-            if (target == 0) {
+            if (target == NULL) {
                 actor->creature.target_tile_x = caster_sprite->tile_x;
                 actor->creature.target_tile_y = caster_sprite->tile_y;
             } else {
@@ -160,9 +159,9 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                 actor->creature.target_tile_x = render_data->tile_x;
                 actor->creature.target_tile_y = render_data->tile_y;
             }
-            motion->x.v = actor_header->position->x.v + (offset.vx << 16);
-            motion->y.v = actor_header->position->y.v + (offset.vy << 16);
-            motion->z.v = actor_header->position->z.v + (offset.vz << 16);
+            position->x.v = actor_header->position->x.v + (offset.vx << 16);
+            position->y.v = actor_header->position->y.v + (offset.vy << 16);
+            position->z.v = actor_header->position->z.v + (offset.vz << 16);
             register_node(NODE_HEADER(effect), project_linked_vertical_point_quads);
             delta_x = actor->creature.target_tile_x;
             delta_y = caster_sprite->tile_x;
@@ -179,7 +178,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             frames = index_tiles_or_target_coord << 2;
             effect->ticks_left = frames;
             tile_y_gap_or_target_coord = actor->creature.target_tile_x;
-            delta_x = motion->x.w.i; /* the place now, then the distance, then the step of one tick */
+            delta_x = position->x.w.i; /* the place now, then the distance, then the step of one tick */
             tile_y_gap_or_target_coord <<= TILE_SHIFT;
             index_tiles_or_target_coord = tile_y_gap_or_target_coord + TILE_SIZE / 2;
             frames = (s16)frames;
@@ -188,17 +187,17 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             velocity_y = actor->creature.target_tile_y;
             velocity_y <<= TILE_SHIFT;
             tile_y_gap_or_target_coord = velocity_y + TILE_SIZE / 2;
-            velocity_y = motion->y.w.i;
+            velocity_y = position->y.w.i;
             phase_count_or_velocity_x = delta_x << 16;
-            motion->velocity_x.v = phase_count_or_velocity_x;
+            position->velocity_x.v = phase_count_or_velocity_x;
             delta_x = effect->ticks_left;
             velocity_y = tile_y_gap_or_target_coord - velocity_y;
             velocity_y /= delta_x;
-            motion->velocity_y.v = velocity_y << 16;
+            position->velocity_y.v = velocity_y << 16;
             sample_x = tile_origin(actor->creature.target_tile_x);
             sample_y = tile_origin(actor->creature.target_tile_y);
             index_tiles_or_target_coord = sample_terrain_surface_height(sample_x, sample_y, actor_header->position->z.w.i - 48) - 192;
-            motion->velocity_z.v = ((index_tiles_or_target_coord - motion->z.w.i) / effect->ticks_left) << 16;
+            position->velocity_z.v = ((index_tiles_or_target_coord - position->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
@@ -208,11 +207,10 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
     }
 
     case AIMED_PARALYSIS_FLY:
-    {
         if (effect->ticks_left >= 0) {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-            motion->z.v += motion->velocity_z.v;
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
+            position->z.v += position->velocity_z.v;
         }
         effect->frame++;
         if (effect->frame >= 8) {
@@ -224,16 +222,15 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             return;
         }
         break;
-    }
 
     case AIMED_PARALYSIS_ARRIVE:
     {
         u16 frame_counter = effect->frame + 1;
         effect->frame = frame_counter;
         if (effect->ticks_left == mode) {
-            if (actor->creature.target != 0) {
-                particle = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                if (particle != 0) {
+            if (actor->creature.target != NULL) {
+                particle = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                if (particle != NULL) {
                     s32 coordinate;
 
                     register_node(particle, directional_particle_node_callback);
@@ -244,14 +241,14 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                     spark->x = coordinate << TILE_SHIFT;
                     coordinate = actor->creature.target_tile_y;
                     spark->y = coordinate << TILE_SHIFT;
-                    spark->z = motion->z.w.i;
+                    spark->z = position->z.w.i;
                     spark->owner = effect;
                     spark->state = LOBIND_IMPACT_INIT;
                 }
             }
         }
         if (effect->ticks_left <= 0) {
-            if (actor->creature.target != 0) {
+            if (actor->creature.target != NULL) {
                 effect->spell.phase = AIMED_PARALYSIS_BEGIN_HIT;
                 return;
             }
@@ -272,7 +269,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
     case AIMED_PARALYSIS_HIT:
         select_target_sprite_scale(actor->creature.target, effect->ticks_left);
         if (effect->ticks_left == 6 && try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WIND, actor) == 0 &&
-            actor->creature.target != 0) {
+            actor->creature.target != NULL) {
             try_apply_paralysis_effect(actor->creature.target,
                                        current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? 255 : 16, 4);
         }
@@ -298,7 +295,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
 
     case AIMED_PARALYSIS_FINISH:
         if (effect->ticks_left < 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(effect);
         }
         break;

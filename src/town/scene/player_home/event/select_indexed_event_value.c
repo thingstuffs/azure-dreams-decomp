@@ -11,8 +11,7 @@
 
 /* Weedy and Wreath get fixed replies. The player uses the selected entry's regular reply. Other speakers share one
  * first reply before switching to regular replies. */
-u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
-{
+u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id) {
     if (person_id == TOWN_PERSON_WEEDY) {
         return scene_mode_event_data;
     }

@@ -23,7 +23,7 @@ void request_scene_or_reload_level_module_a(void) {
             return;
         }
     }
-    Control_CD(CdlReadN, &level_module_read_descriptor_a, 0);
+    Control_CD(CdlReadN, &level_module_read_descriptor_a, NULL);
     drain_cd_command_queue();
 }
 

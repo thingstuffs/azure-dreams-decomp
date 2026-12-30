@@ -9,8 +9,7 @@
 
 /* Returns the result of the entry for the selection, updating its dependent flags and setting the set's flag when all
  * required flags pass. */
-u8 *update_entry_flags_and_get_response(ScenePositionEntry *entries, s16 *required_flags, SceneObjectSet *set, s32 selection)
-{
+u8 *update_entry_flags_and_get_response(ScenePositionEntry *entries, s16 *required_flags, SceneObjectSet *set, s32 selection) {
     s32 entry_index;
     s32 selector;
 

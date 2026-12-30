@@ -26,7 +26,6 @@
 #include "shared/actor_action_flags.h"
 #include "engine/cd_commands.h"
 
-
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum KewneSpellPhase {
     KEWNE_SPELL_CAST = 0, /* start the spell */
@@ -59,7 +58,7 @@ enum KewneSpellChoice {
 
 /* Casts the spell of Kewne's chosen ability, alone or combined, and when the cast ends advances status timers, uses
  * up the turn and hands back to Kewne's behavior. */
-void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 phase;
     s32 spell_and_flag;
@@ -104,7 +103,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             ability = &actor->creature.abilities[0];
             break;
         default:
-            ability = 0;
+            ability = NULL;
             break;
         }
         action_state_flags = body->action_state_flags;
@@ -123,7 +122,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             actor->creature.target_tile_y = target_sprite->tile_y;
         } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
             target = actor->creature.target;
-            if (target != 0) {
+            if (target != NULL) {
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
@@ -136,7 +135,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
         }
 
-        if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+        if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
             return;
         }
         if (combined_cast != 0) {
@@ -169,7 +168,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
             duration_spell_id = get_weapon_spell_id(kewne_spell_id_and_combined_flag & KEWNE_CHOICE_ID_MASK);
-            body->action_timer = kewne_spell_duration_table[duration_spell_id] - 0x10;
+            body->action_timer = kewne_spell_duration_table[duration_spell_id] - 16;
             body->action_phase++;
             return;
         }
@@ -192,7 +191,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base,
                       (audio_base + ((audio_index << 17) >> 16))[0],
                       (audio_base + ((audio_index << 17) >> 16))[1]);
-        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         body->action_phase++;
 
     /* fallthrough */
@@ -218,19 +217,19 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         direction_frames = kewne_direction_frames;
         if (sprite->frameTable != direction_frames) {
             sprite->frameTable = direction_frames;
             direction = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(sprite, kewne_direction_frames[direction], 0);
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = dispatch_kewne_actions;
+        body->action_callback.handler = update_kewne_turn;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

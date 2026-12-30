@@ -45,7 +45,7 @@ s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s
                 query_x = dst_x_bits;
                 query_y = dst_y_bits;
                 dst_room = find_active_room_at_tile(query_x, query_y);
-                if ((src_room << 0x10) == (dst_room << 0x10)) {
+                if ((src_room << 16) == (dst_room << 16)) {
                     return 1;
                 }
                 query_x = signed_src_x;

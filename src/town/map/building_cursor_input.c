@@ -7,16 +7,15 @@
 #include "slus.h"
 #include "dungeon/level/movement_limits.h"
 
-enum { MAP_CURSOR_SECONDARY_COUNT = 33 };
+#define MAP_CURSOR_SECONDARY_COUNT 33
 
 /* Store the selected building and request SCENE_PLACE at the centre of the tile one past the stored one in X and in
  * Y. */
-void select_building_and_request_scene(s32 building_index)
-{
+void select_building_and_request_scene(s32 building_index) {
     town_map_selection_state[MAP_SELECTION_BUILDING] = building_index;
     request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[MAP_SELECTION_X] + 1) << TILE_SHIFT) |
                                         MAP_TILE_MIDPOINT,
-                  ((town_map_selection_state[MAP_SELECTION_Y] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT, -0x100,
+                  ((town_map_selection_state[MAP_SELECTION_Y] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT, -256,
                   runtime_dispatch_state.entry_flags);
 }
 

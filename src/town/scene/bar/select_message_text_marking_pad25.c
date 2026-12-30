@@ -10,10 +10,8 @@
 #include "town/scene.h"
 #include "town/scene/object.h"
 
-
 /* Select event response data, using a fallback when an event handler returns null. */
-u8 *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
-{
+u8 *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
     SquareSceneEntry *barten_entry = set;
 
@@ -21,14 +19,14 @@ u8 *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_inde
     case TOWN_PERSON_BARTEN:
         result = get_bar_message_if_sbs32_pad06(barten_entry, entry_index);
         scene_event_results[0] = result;
-        if (result != 0) {
+        if (result != NULL) {
             return result;
         }
         return bar_address_input_fallback_message;
     case TOWN_PERSON_OKAMI:
         result = select_response_and_set_sbs32_flags();
         scene_event_results[0] = result;
-        if (result != 0) {
+        if (result != NULL) {
             return result;
         }
         set_script_flag_bit(F_sbs32_pad25);

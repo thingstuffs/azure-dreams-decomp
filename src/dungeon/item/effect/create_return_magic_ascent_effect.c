@@ -10,7 +10,6 @@
 #include "dungeon/item/return_magic_sprite_data.h"
 #include "shared/actor_property_flags.h"
 
-
 /* Starts the Return Magic ascent at the source's position, unlinking the source and holding its motion. Returns the
  * effect, or NULL. */
 ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
@@ -21,7 +20,7 @@ ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
     ReturnMagicAscentBody *fade;
     ActorRecord *source_actor;
 
-    entity = allocate_list_node(NODE_SPRITE, &source->next);
+    entity = alloc_list_node(NODE_SPRITE, &source->next);
     if (entity != NULL) {
         unlink_node(source);
         retire_first_tracked_effect_by_owner(source);

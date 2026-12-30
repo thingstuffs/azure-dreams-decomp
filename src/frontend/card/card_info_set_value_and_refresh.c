@@ -8,7 +8,7 @@
 void card_info_set_value_and_refresh(ObjectNodeHeader *object, s32 selected_slot) {
     CardDevSlotDetails *panel;
 
-    if (object != 0) {
+    if (object != NULL) {
         panel = NODE_BODY(object);
         panel->selected_slot = selected_slot;
         card_dev_release_slot_detail_texts(panel);

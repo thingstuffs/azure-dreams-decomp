@@ -19,9 +19,7 @@
 #include "engine/scene/transition_audio_and_timing.h"
 
 /* movie_volume controls both channels during playback and fade-out. */
-enum MovieVolume {
-    MOVIE_INITIAL_VOLUME = 0x7F, /* Start the movie at full positive CD volume before fading both channels */
-};
+#define MOVIE_INITIAL_VOLUME 0x7F /* Start the movie at full positive CD volume before fading both channels */
 
 /* Plays the movie of movie_start_sector and movie_frame_control, then restores both frame buffers. */
 void play_selected_movie_and_restore_display(void) {
@@ -55,11 +53,11 @@ void play_selected_movie_and_restore_display(void) {
     PutDispEnv(&work->draw_buffer->disp);
     DrawSync(GPU_SYNC_WAIT);
     VSync(VSYNC_WAIT_TWO_FIELDS);
-    CdReadyCallback(0);
-    Control_CD(CdlPause, 0, 0);
+    CdReadyCallback(NULL);
+    Control_CD(CdlPause, NULL, NULL);
     drain_cd_command_queue();
-    DecDCToutCallback(0);
-    CdDataCallback(0);
+    DecDCToutCallback(NULL);
+    CdDataCallback(NULL);
     DrawSync(GPU_SYNC_WAIT);
     clear_movie_display_area(movie_uses_full_height);
 
@@ -101,7 +99,7 @@ void start_movie_stream(MovieState *movie, void (*slice_callback)(void)) {
     active_movie->last_frame_reached = 0;
     DecDCToutCallback(slice_callback);
     StSetRing(active_movie->stream_ring[0], MOVIE_RING_SECTORS);
-    StSetStream(movie_rgb24_mode & MOVIE_RGB24, 1, 0xFFFFFFFF, 0, 0);
+    StSetStream(movie_rgb24_mode & MOVIE_RGB24, 1, 0xFFFFFFFF, NULL, NULL);
     start_movie_cd_read(movie);
 }
 
@@ -184,7 +182,7 @@ s32 decode_next_movie_frame(MovieDecoder *decoder) {
     u32 *frame;
     s32 polls_left = MOVIE_POLL_LIMIT;
 
-    while ((frame = get_next_movie_frame(decoder)) == 0) {
+    while ((frame = get_next_movie_frame(decoder)) == NULL) {
         if (--polls_left == 0) return 0;
     }
     /* BYTES: addresses are negative as signed words; comparing with MOVIE_LID_OPENED loads that constant and tests for equality. */
@@ -207,7 +205,7 @@ u32 *get_next_movie_frame(MovieDecoder *decoder) {
     while (StGetNext(&coded_frame, &header)) {
         CdSync(CD_SYNC_POLL, movie_cd_status);
         if (movie_cd_status[0] & CdlStatShellOpen) return MOVIE_LID_OPENED;
-        if (--polls_left == 0) return 0;
+        if (--polls_left == 0) return NULL;
     }
     if (header->frameCount >= movie_stop_frame) active_movie->last_frame_reached = 1;
     movie_frame_number = header->frameCount;
@@ -239,7 +237,7 @@ void wait_for_movie_frame(MovieDecoder *decoder, s32 unused) {
 
 /* Moves the drive to the start of the movie and starts the stream. */
 void start_movie_cd_read(MovieState *movie) {
-    Control_CD(CdlSeekL, (void *)CdPosToInt(&movie->start), 0);
+    Control_CD(CdlSeekL, (void *)CdPosToInt(&movie->start), NULL);
     drain_cd_command_queue();
     while (CdRead2(CdlModeStream | CdlModeSpeed | CdlModeRT) == 0) {
     }

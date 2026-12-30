@@ -8,13 +8,11 @@
 #include "shared/sprite_part_command.h"
 #include "engine/graphics/sprite_packet.h"
 
-
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgte.h"
 
 /* Transform sprite parts into textured quads and add them to the ordering table. */
-void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
-{
+void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth) {
     GpuContext **frame_slot;
     SpriteQuadScratch *scratch;
     SpriteQuadPacket *prim;

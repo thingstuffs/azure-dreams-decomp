@@ -8,16 +8,14 @@
 #include "slus.h"
 #include "dungeon/effect/shade.h"
 
-
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "shared/direction.h"
 #include "dungeon/effect.h"
 
-enum { BURST_PALETTE_COUNT = 4 };
+#define BURST_PALETTE_COUNT 4
 
 /* Creates an effect with a selected appearance, random rotation, and a directional offset. */
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle)
-{
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle) {
     s16 variant;
     s16 offset_angle;
     ObjectNodeHeader *effect;
@@ -27,7 +25,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
     ObjectPosition *position;
 
     offset_angle = angle;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_vertical_drift_effect;
         effect_state = NODE_BODY(effect);
@@ -65,7 +63,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         position = effect->position;
         *position = *origin;
 
-        radius = rand() % 17 + 0x20;
+        radius = rand() % 17 + 32;
         position->x.v += ((rsin(offset_angle) >> 4) * radius) << 8;
         position->y.v += ((rcos(offset_angle) >> 4) * radius) << 8;
         return effect;

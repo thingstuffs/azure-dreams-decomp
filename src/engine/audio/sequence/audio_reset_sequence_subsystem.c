@@ -12,8 +12,7 @@
  *
  * extern decls for callees; sizes/types from asm inspection
  */
-void audio_reset_sequence_subsystem(void)
-{
+void audio_reset_sequence_subsystem(void) {
     SpuInit();
     audio_reset_all_voices();
     reset_sound_slots();

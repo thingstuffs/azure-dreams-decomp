@@ -8,7 +8,6 @@
 #include "sdk/libgpu_types.h"
 #include "engine/cd_commands.h"
 
-
 /* Loads an image and palette into VRAM, then updates the loading state. */
 void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     u32 entry_or_backward;
@@ -26,7 +25,7 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     } else {
         pack_tagged_resource_descriptor(CATALOG_TEXTURE_SECTORS, catalog_texture_buffer, &catalog_texture_request,
                       catalog_texture_resources[display->selected_entry][CATALOG_TEXTURE_SECTOR_INDEX]);
-        Control_CD(CdlReadN, &catalog_texture_request, 0);
+        Control_CD(CdlReadN, &catalog_texture_request, NULL);
         display->texture_load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &display->texture_load_done);
         display->texture_load_phase++;
@@ -36,7 +35,7 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     }
 
     palette_rect.x = 0;
-    palette_rect.y = display->active_detail_slot + 0x1CA;
+    palette_rect.y = display->active_detail_slot + 458;
     palette_rect.w = CATALOG_PALETTE_COLORS;
     palette_rect.h = 1;
     LoadImage(&palette_rect, catalog_texture_buffer);
@@ -45,9 +44,9 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     pixels = catalog_texture_pixels;
     decompress_lz(compressed, pixels);
 
-    image_rect.x = (display->active_detail_slot << 6) + 0x240;
-    image_rect.y = 0x80;
-    image_rect.w = 0x40;
+    image_rect.x = (display->active_detail_slot << 6) + 576;
+    image_rect.y = 128;
+    image_rect.w = 64;
     image_rect.h = CATALOG_TEXTURE_HEIGHT;
     LoadImage(&image_rect, catalog_texture_pixels);
 
@@ -64,5 +63,5 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     }
     display->transition_frame = 1;
     display->texture_load_phase = CATALOG_TEXTURE_REQUEST;
-    display->transition_duration = 0x19;
+    display->transition_duration = 25;
 }

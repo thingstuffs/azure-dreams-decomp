@@ -21,7 +21,7 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy
     SpriteFrameState *source_display;
     ObjectPosition *position;
 
-    object = allocate_list_node(NODE_ANIMATION, &source_node->next);
+    object = alloc_list_node(NODE_ANIMATION, &source_node->next);
     if (object != NULL) {
         object->update_callback = &fade_effect_primitive;
         register_node(object, project_sprite_chain);

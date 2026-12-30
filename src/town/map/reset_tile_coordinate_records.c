@@ -8,7 +8,7 @@
 void reset_tile_coordinate_records(void) {
     ObjectNodeHeader *node;
 
-    node = allocate_flagged_object_node(0);
+    node = alloc_flagged_object_node(0);
     tile_coordinate_records = NODE_BODY(node);
     tile_coordinate_records->tile_x = 0;
     tile_key_pair_count = 0;

@@ -14,8 +14,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-
-
 /* spell.phase of the spell that gives its target HP. */
 enum HealSpellPhase {
     HEAL_SPELL_BEGIN = 0, /* set colour and direction */
@@ -42,8 +40,7 @@ enum HealSpellPhase {
 
 /* Send Deoforth to the target, create a copy after 12 ticks and attempt to heal 49 ticks later. Without a target,
  * fly ahead and skip healing. */
-void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *spell_sprite)
-{
+void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *spell_sprite) {
     ObjectNodeHeader *owner_node;
     ActorRecord *owner;
     s32 dispatch_state;
@@ -69,7 +66,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
     /* fallthrough */
     case HEAL_SPELL_AT_CASTER:
         owner_node = NODE_HEADER(owner);
-        if (get_sprite_attachment_offset(owner_node->sprite->source, owner_node->sprite, &offset, 0) == 0 &&
+        if (get_sprite_attachment_offset(owner_node->sprite->source, owner_node->sprite, &offset, 0) == NULL &&
             !(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -90,9 +87,8 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
 
         if (*action->spell.context & ACTION_SPELL_RELEASED) {
             ObjectPosition *target;
-            if (owner->creature.target != 0) {
+            if (owner->creature.target != NULL) {
                 s32 x_delta;
-
 
                 target = NODE_HEADER(owner->creature.target)->position;
                 offset.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
@@ -198,7 +194,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
 
     case HEAL_SPELL_WAIT_PARTS:
         if (action->child_updates == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(action);
         }
         break;

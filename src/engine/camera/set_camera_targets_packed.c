@@ -5,9 +5,9 @@
 /* Packs the source's high halfwords, preserving NULL, and calls set_camera_targets with a 16-bit value. */
 void set_camera_targets_packed(FixedPosition3D *position, struct Vec3s *target_rotation, u32 duration) {
     s16 high_words[3];
-    s16 *packed_source = 0;
+    s16 *packed_source = NULL;
 
-    if (position != 0) {
+    if (position != NULL) {
         high_words[0] = position->x;
         high_words[1] = position->y;
         high_words[2] = position->z;

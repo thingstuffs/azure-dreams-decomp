@@ -4,8 +4,6 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-
-
 /* Returns whether script variable 14 is not 3. */
 s32 is_player_state_not_3(void) {
     return town_scene_root->position->variables[14] != 3;

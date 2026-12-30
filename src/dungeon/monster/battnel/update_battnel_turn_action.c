@@ -14,8 +14,6 @@
 #include "dungeon.h"
 #include "dungeon/player/object.h"
 
-
-
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
@@ -33,7 +31,7 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/monster/turn_handler.h"
 
-enum { BATTNEL_IDLE_TRANSITION_TICKS = 10 };
+#define BATTNEL_IDLE_TRANSITION_TICKS 10
 
 static __inline__ void carry_out_battnel_action(enum TurnActionCode action,
                                                 ActorRecord *body, ObjectPosition *position,
@@ -60,7 +58,7 @@ static __inline__ void carry_out_battnel_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 battnel_spell_direction_frames, update_battnel_turn_action);
+                                 battnel_spell_direction_frames, update_battnel_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -71,7 +69,7 @@ static __inline__ void carry_out_battnel_action(enum TurnActionCode action,
 }
 
 /* Battnel shows a transition before the idle loop. Only eligible updates count it down. */
-void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position,
+void update_battnel_turn(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);

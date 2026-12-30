@@ -58,7 +58,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
             actor->creature.route_entry_kind = 0;
             sprite->movement_index = 0xFF;
             entries = get_active_room_entries(sprite->room_index);
-            if (entries != 0) {
+            if (entries != NULL) {
                 count = dungeon_rooms[sprite->room_index].entry_count;
                 for (i = 0; i < count; i++) {
                     if (entries[i].x != 0 && abs(sprite->tile_x - entries[i].x) < 2 && abs(sprite->tile_y - entries[i].y) < 2) {
@@ -92,7 +92,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
 
         if ((sprite->tile_x == target_x) && (sprite->tile_y == target_y)) {
             entries = get_active_room_entries(sprite->room_index);
-            if (entries != 0) {
+            if (entries != NULL) {
                 entry_index = g_dungeon_status.turn_counter;
                 if (entry_count = dungeon_rooms[sprite->room_index].entry_count, room_index = sprite->room_index, entry_count > 0) {
                     i = 0;

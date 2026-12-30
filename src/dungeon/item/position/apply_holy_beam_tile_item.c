@@ -28,8 +28,6 @@
 #include "shared/audio_commands.h"
 #include "dungeon/player.h"
 
-
-
 /* Defer player use. Place Holy Light on the target's tile and clear confusion. A thrown hit can bring an eligible
  * monster onto the player's side. */
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 action_type) {
@@ -51,7 +49,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     node = create_central_and_child_effects(sprite->tile_x,
                            sprite->tile_y,
                            body->creature.ground_height, 7, item->subtype);
-    if (node == 0) {
+    if (node == NULL) {
         return 0;
     }
 
@@ -62,7 +60,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
                           body->creature.ground_height, TRAP_ID_HOLY_LIGHT, node);
     entries = dungeon_floor_object_positions;
     placed_effect->slot_index = entry_index;
-    entries[entry_index].sprite_source = 0;
+    entries[entry_index].sprite_source = NULL;
 
     message_start = get_unused_text_buffer();
     text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);

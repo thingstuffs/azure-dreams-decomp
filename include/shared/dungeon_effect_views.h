@@ -8,7 +8,7 @@
 /* Point payload at node +0x20, initialized by the point spawners and passed
  * to their registered PointRecord renderers. Color +08 is copied into the
  * packet; +32 is a signed brightness/movement/fade counter. The spawn
- * parameter +14 is a signed halfword (a direction index in advance_scattered_directional_particle).
+ * parameter +14 is a signed halfword (a direction index in update_scattered_directional_particle).
  * The position is reached through the node's position pointer, apart from this payload. */
 /* Colored point-effect payload at pooled node +0x20; point spawners allocate it with flags 0x211. The creators named
  * below, create_random_jitter_child among them, seed its color and its motion and fade parameters. */
@@ -26,15 +26,13 @@ typedef struct PointRecord {
     u8 pad_00[8];
     u32 color; /* packed RGB/command word copied to the point tile before channel scaling */
     u8 pad_0C[8];
-    s16 direction; /* spawner parameter; used as the direction-table index by advance_scattered_directional_particle */
+    s16 direction; /* spawner parameter; used as the direction-table index by update_scattered_directional_particle */
     u8 pad_16[0x1C];
     s16 brightness; /* brightness/motion/lifetime parameter; point renderers scale by /128 or /256 depending on the callback */
 } PointRecord;
 
 /* PointRecord.color sets the base tint of falling spell trails. */
-enum PointTrailColor {
-    POINT_TRAIL_BLUE = 0x00E02020, /* Tint the falling points blue before scaling their brightness */
-};
+#define POINT_TRAIL_BLUE 0x00E02020 /* Tint the falling points blue before scaling their brightness */
 /* spawn_falling_quad_point installs the countdown callback and the
  * scaled point renderer on this pooled node body. The renderer multiplies
  * each color channel by scale / scale_max. */
@@ -57,6 +55,5 @@ typedef struct PointPacket {
     SpriteColor color;
     s32 xy;
 } PointPacket;
-
 
 #endif

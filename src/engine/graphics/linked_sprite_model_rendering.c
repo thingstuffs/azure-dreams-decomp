@@ -16,14 +16,11 @@
 /* Shared display-cancellation state; retail initializes it to zero. */
 s32 object_render_cancel_switch = 0;
 
-
 /* Stores the supplied object_render_cancel_switch and returns the stored value. */
-s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
-{
+s32 obj_disp23_cancel_sw_set(s32 cancel_switch) {
     object_render_cancel_switch = cancel_switch;
     return cancel_switch;
 }
-
 
 /* Save the world transform for children before composing the view. */
 #define SET_LINKED_VIEW(model, work_area, world, view, offset_ptr) { \
@@ -120,7 +117,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
         scratch->scale.vy = model->scale.vy;
         scratch->scale.vz = model->scale.vz;
 
-        if (model->parent == 0) {
+        if (model->parent == NULL) {
             scratch->translation.vx = transform->x.w.i;
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;
@@ -269,7 +266,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
         }
 
         game_work->draw_buffer->packetCursor = scratch->packet_cursor;
-        if (callback != 0) {
+        if (callback != NULL) {
             callback(node);
         }
         scratch->packet_cursor = game_work->draw_buffer->packetCursor;

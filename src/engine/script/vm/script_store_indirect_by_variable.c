@@ -2,7 +2,6 @@
 #include "engine/script.h"
 #include "engine/script/vm.h"
 
-
 /* Opcode 0x50: Store variable v[source] through entry [v[index]] of the pointer table at the inline address.
  * Only the first byte of that entry is read as the store address, unlike the load opcode 0x4F which assembles
  * all four; no shipped script uses this opcode. */

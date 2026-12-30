@@ -19,20 +19,17 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "dungeon/player/actor_sprite_sources.h"
 
-static __inline__ u16 segment_angle_bits(u16 raw_angle)
-{
+static __inline__ u16 segment_angle_bits(u16 raw_angle) {
     return (raw_angle & ANGLE_HALF_TURN) ? (raw_angle | 0xF800) : (raw_angle & ANGLE_HALF_TURN_MASK);
 }
 
 /* Across the half-turn boundary keep the current angle's upper four bits. */
-static __inline__ s16 match_segment_turn(s16 current, s16 goal)
-{
+static __inline__ s16 match_segment_turn(s16 current, s16 goal) {
     return (current & 0xF000) | (goal & ANGLE_MASK);
 }
 
 /* The drawer uses the velocity fields as the other end of the segment. */
-static __inline__ void follow_segment_tip(FollowingColorEffect *state, ObjectPosition *pos)
-{
+static __inline__ void follow_segment_tip(FollowingColorEffect *state, ObjectPosition *pos) {
     if (state->frame & 1) {
         pos->velocity_x.v += (pos->x.v - pos->velocity_x.v) >> 2;
         pos->velocity_y.v += (pos->y.v - pos->velocity_y.v) >> 2;
@@ -41,7 +38,7 @@ static __inline__ void follow_segment_tip(FollowingColorEffect *state, ObjectPos
 }
 
 /* Lead the head of the trail back to the player, start the rings below it and fade each following segment in turn. */
-void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosition *pos, SpriteFrameState *sprite) {
+void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     VECTOR delta;
     Vec3s angles_or_target;
@@ -63,7 +60,7 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
     /* fallthrough */
     case SEGMENT_MOVE:
         node = body->node;
-        if (node == 0) {
+        if (node == NULL) {
             s16 chase_phase = body->chase_phase;
 
             if (chase_phase == TRAIL_STEER) {
@@ -71,9 +68,9 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
                 s16 goal_x, goal_y, current_z;
 
                 compute_direction_angles_between_points(
-                    pos->x.w.i,
-                    pos->y.w.i,
-                    pos->z.w.i,
+                    position->x.w.i,
+                    position->y.w.i,
+                    position->z.w.i,
                     body->target_x,
                     body->target_y,
                     body->target_z,
@@ -107,9 +104,9 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
                 body->rotation.vz += (angles_or_target.z - body->rotation.vz) >> 2;
 
                 build_offset_transform(&body->rotation, body->speed, &delta);
-                pos->x.v += delta.vx;
-                pos->y.v += delta.vy;
-                pos->z.v += delta.vz;
+                position->x.v += delta.vx;
+                position->y.v += delta.vy;
+                position->z.v += delta.vz;
 
                 body->speed = TRAIL_SPEED;
                 body->steps--;
@@ -137,16 +134,16 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
                 }
             } else if (chase_phase == TRAIL_RETURN) {
                 if (body->steps > 0) {
-                    pos->x.w.i += (body->target_x - pos->x.w.i) / body->steps;
-                    pos->y.w.i += (body->target_y - pos->y.w.i) / body->steps;
-                    pos->z.w.i += (body->target_z - pos->z.w.i) / body->steps;
+                    position->x.w.i += (body->target_x - position->x.w.i) / body->steps;
+                    position->y.w.i += (body->target_y - position->y.w.i) / body->steps;
+                    position->z.w.i += (body->target_z - position->z.w.i) / body->steps;
                 }
                 body->steps--;
                 if (body->steps <= 0) {
                     body->steps = 0;
-                    pos->x.w.i = body->target_x;
-                    pos->y.w.i = body->target_y;
-                    pos->z.w.i = body->target_z;
+                    position->x.w.i = body->target_x;
+                    position->y.w.i = body->target_y;
+                    position->z.w.i = body->target_z;
                     if (create_ring_object_group(
                             body->target_x,
                             body->target_y,
@@ -164,7 +161,7 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
                     }
                 }
             }
-            follow_segment_tip(body, pos);
+            follow_segment_tip(body, position);
             return;
         }
         if (node->flags & NODE_REMOVE) {
@@ -173,11 +170,11 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
         }
         node = body->node;
         target = node->position;
-        pos->x.v += (target->x.v - pos->x.v) >> 2;
-        pos->y.v += (target->y.v - pos->y.v) >> 2;
-        pos->z.v += (target->z.v - pos->z.v) >> 2;
+        position->x.v += (target->x.v - position->x.v) >> 2;
+        position->y.v += (target->y.v - position->y.v) >> 2;
+        position->z.v += (target->z.v - position->z.v) >> 2;
 
-        follow_segment_tip(body, pos);
+        follow_segment_tip(body, position);
 
         node = body->node;
         node_sprite = node->sprite;
@@ -195,7 +192,7 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
         }
         return;
     case SEGMENT_FADE:
-        follow_segment_tip(body, pos);
+        follow_segment_tip(body, position);
         fade = sprite->color.c.r;
         fade -= fade / body->steps;
         sprite->color.c.r = fade;

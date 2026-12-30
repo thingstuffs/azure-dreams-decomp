@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-
 #include "town/data.h"
 
 /* Saves the theater choice; unless its flags are both set, forwards it if Frg_vivian_fine (returns 1), else sets

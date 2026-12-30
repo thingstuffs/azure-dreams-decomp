@@ -6,8 +6,7 @@
 
 /* Builds a closed outline from a screen rectangle, with a rotated square as fallback. */
 void build_screen_outline(
-    GameView *view, SVECTOR *points, s32 depth)
-{
+    GameView *view, SVECTOR *points, s32 depth) {
     SVECTOR corners[4];
     SVECTOR transformed_corners[4];
     s32 camera_origin[2];

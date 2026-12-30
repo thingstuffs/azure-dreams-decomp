@@ -13,11 +13,9 @@
 #include "engine/entity.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Turns the actor into a frog, saving a monster's species and update routine. The player instead lets go of what is
  * carried. */
-void *turn_actor_into_frog(ActorRecord *body)
-{
+void *turn_actor_into_frog(ActorRecord *body) {
     SpriteFrameState *sprite;
     PlayerRecord *player;
     void *entity_arg;
@@ -53,19 +51,19 @@ void *turn_actor_into_frog(ActorRecord *body)
         bzero(&object->action_callback, 0x24);
 
         object->tail.scratch.frog.saved_callback = node->update_callback;
-        node->update_callback = update_actor_movement_and_contact;
+        node->update_callback = update_frog_motion_and_facing;
         *(u32 *)&node->update_callback &= ~NODE_CALLBACK_RUNS;
         object->tail.scratch.frog.saved_species = body->creature.species;
         body->creature.species = MONSTER_FROG;
         object->action_id = ACTOR_STATE_NONE;
         object->route_room = ROUTE_ROOM_NONE;
-        object->action_callback.handler = update_idle_actor_turn;
+        object->action_callback.handler = update_frog_turn;
         sprite->frameTable = actor_action_frames;
 
         view_sector = (g_game_work.view.camera_rotation.parts.viewAngle + body->creature.facing + ANGLE_STEP / 2) >> 7;
         select_record_entry_and_value(sprite,
                       actor_action_frames[(view_sector >> 2) & DIRECTION_MASK], 0);
-        object->action_work.parts.ticks = 0x14;
+        object->action_work.parts.ticks = 20;
         sprite->flags |= SPRITE_OFFSCREEN;
         sprite->clut = 0;
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));

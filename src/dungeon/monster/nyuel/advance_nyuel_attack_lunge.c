@@ -31,14 +31,14 @@ enum NyuelAttackPhase {
 
 /* Advance Nyuel's lunge attack: dash ahead, strike, return to the tile, then spend a base 1 MP and hand back to
  * Nyuel's behavior. */
-void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_nyuel_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 move_ticks;
     s16 settle_ticks;
 
     switch (body->action_phase) {
     case NYUEL_ATTACK_LAUNCH:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = NYUEL_ATTACK_SETTLE;
             body->action_timer = 0;
@@ -46,13 +46,13 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 0x14);
-        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 0x14);
+        position->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 20);
+        position->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 20);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_LUNGE:
-        motion->velocity_x.v >>= 1;
-        motion->velocity_y.v >>= 1;
+        position->velocity_x.v >>= 1;
+        position->velocity_y.v >>= 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -60,8 +60,8 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
         return;
     case NYUEL_ATTACK_WIND_UP:
-        motion->velocity_x.v >>= 1;
-        motion->velocity_y.v >>= 1;
+        position->velocity_x.v >>= 1;
+        position->velocity_y.v >>= 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -98,13 +98,13 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 glide_current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - current_x) << 0x10) / move_ticks;
+            current_x = position->x.w.i - TILE_SIZE / 2;
+            position->velocity_x.v = ((target_x - current_x) << 16) / move_ticks;
             glide_target_y = tile_origin(sprite->tile_y);
-            glide_current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((glide_target_y - glide_current_y) << 0x10) / body->action_timer;
+            glide_current_y = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_y.v = ((glide_target_y - glide_current_y) << 16) / body->action_timer;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -121,23 +121,23 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - current_x) << 0x10) / settle_ticks;
+            current_x = position->x.w.i - TILE_SIZE / 2;
+            position->velocity_x.v = ((target_x - current_x) << 16) / settle_ticks;
             target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((target_y - current_y) << 0x10) / body->action_timer;
+            current_y = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_y.v = ((target_y - current_y) << 16) / body->action_timer;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_nyuel_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_nyuel_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
         return;

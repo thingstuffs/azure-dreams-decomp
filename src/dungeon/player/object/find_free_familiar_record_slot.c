@@ -3,10 +3,8 @@
 #include "dungeon/player/object.h"
 #include "shared/game_state.h"
 
-
 /* Return the index of the first unused entry, or -1 if all entries are occupied. */
-s32 find_free_familiar_record_slot(void)
-{
+s32 find_free_familiar_record_slot(void) {
     FamiliarRecord *entry;
     s32 index;
     s32 result;

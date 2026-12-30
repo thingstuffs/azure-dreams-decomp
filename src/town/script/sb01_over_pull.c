@@ -4,7 +4,6 @@
 #include "town/scene.h"
 #include "engine/graphics/image_commands.h"
 
-
 /* Save both scene image rectangles, waiting for each VRAM transfer. */
 void sb01_over_pull(void) {
     StoreImage(&scene_image_rect_0, IMAGE_LOAD_WORDS);

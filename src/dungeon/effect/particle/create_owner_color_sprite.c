@@ -8,15 +8,14 @@
 #include "dungeon/effect.h"
 
 /* Creates an effect of the given color at the source, with a lifetime of 55. */
-void create_owner_color_sprite(ObjectNodeHeader *source, u32 color)
-{
+void create_owner_color_sprite(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
-    if (effect != 0) {
+    if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = spawn_odd_tick_emitter_effects;
         effect->body.anchor = source;

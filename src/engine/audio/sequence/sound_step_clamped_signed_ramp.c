@@ -1,8 +1,6 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
 
-
-
 /* While a channel has portamento on, steps its pitch slide up or down and stops it at the slide's span. */
 void sound_step_clamped_signed_ramp(AudioChannelControl *channel) {
     s32 next_offset;

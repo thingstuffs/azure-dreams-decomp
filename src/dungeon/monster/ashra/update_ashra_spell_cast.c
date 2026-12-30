@@ -21,7 +21,7 @@ void update_ashra_spell_cast(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
+            cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
         }
 

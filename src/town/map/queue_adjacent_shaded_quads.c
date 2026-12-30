@@ -8,8 +8,7 @@
 #include "town/map/effect.h"
 
 /* Queue each of two adjoining shaded quads if any of its corners is on the screen or just off it. */
-void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
-{
+void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip) {
     POLY_G4 *poly;
     DR_MODE *tpage;
     GameWork *render_state_ptr = &g_game_work;
@@ -54,7 +53,7 @@ void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
-        SetDrawMode(tpage, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+        SetDrawMode(tpage, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
         AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 
@@ -98,7 +97,7 @@ void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
-        SetDrawMode(tpage, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+        SetDrawMode(tpage, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
         AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 }

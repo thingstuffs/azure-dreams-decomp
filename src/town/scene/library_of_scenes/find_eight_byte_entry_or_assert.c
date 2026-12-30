@@ -13,17 +13,17 @@ s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
     TownServiceTable *callbacks;
 
     entry_index = 0;
-    if (entries[0].result != 0) {
+    if (entries[0].result != NULL) {
         while (1) {
             if (entries[entry_index].id == entry_id) {
                 break;
             }
             entry_index += 1;
-            if (entries[entry_index].result == 0) {
+            if (entries[entry_index].result == NULL) {
                 break;
             }
         }
-        if (entries[entry_index].result != 0) {
+        if (entries[entry_index].result != NULL) {
             return entry_index;
         }
     }

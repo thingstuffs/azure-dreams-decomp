@@ -29,7 +29,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-enum { SPELL_ELEMENT_COUNT = 3 };
+#define SPELL_ELEMENT_COUNT 3
 
 #define INIT_IFRIT_IMPACT(state, ticks, image, node, caster) { \
     (state)->color_step = 0; \
@@ -41,9 +41,7 @@ enum { SPELL_ELEMENT_COUNT = 3 };
 }
 
 /* The sprite frame that cues spell release for Ifrit. */
-enum IfritSpellFrame {
-    IFRIT_SPELL_RELEASE_FRAME = 3, /* Pause the pose, release the spell and start visible impact sparks */
-};
+#define IFRIT_SPELL_RELEASE_FRAME 3 /* Pause the pose, release the spell and start visible impact sparks */
 
 /* Initial values of action_timer during the Ifrit spell release. */
 enum IfritSpellTimer {
@@ -53,8 +51,7 @@ enum IfritSpellTimer {
 
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
  * restores idle. */
-void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR pos;
     SVECTOR delta;
     s16 combined_cast;
@@ -92,7 +89,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -107,7 +104,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -121,7 +118,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 actor->creature.target_tile_y = target_or_effect_sprite->tile_y;
             } else {
                 if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                    if (actor->creature.target != 0) {
+                    if (actor->creature.target != NULL) {
                         target_or_effect_sprite = NODE_HEADER(actor->creature.target)->sprite;
                         actor->creature.target_tile_x = target_or_effect_sprite->tile_x;
                         actor->creature.target_tile_y = target_or_effect_sprite->tile_y;
@@ -137,10 +134,10 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 }
             }
 
-            pos.vx = motion->x.w.i;
-            pos.vy = motion->y.w.i;
-            pos.vz = motion->z.w.i;
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != 0) {
+            pos.vx = position->x.w.i;
+            pos.vy = position->y.w.i;
+            pos.vz = position->z.w.i;
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != NULL) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(AUDIO_SPELL_CAST);
                 create_two_row_object_group(&pos, (ability->id - 1) % SPELL_ELEMENT_COUNT);
@@ -149,9 +146,9 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             }
             return;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            g_dungeon_status.active_actor = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            g_dungeon_status.active_actor = NULL;
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->creature.pending_turn_updates--;
@@ -169,7 +166,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
-        if (get_sprite_attachment_offset(sprite->source, sprite, &delta, 0) == 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &delta, 0) == NULL) {
             delta.vx = delta.vy = delta.vz = 0;
         }
         if ((sprite->frame_index == IFRIT_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
@@ -180,17 +177,17 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 cast_state_flags = body->action_state_flags;
                 body->action_state_flags = cast_state_flags | IFRIT_IMPACT_SPARKS;
-                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-                if (effect != 0) {
+                effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+                if (effect != NULL) {
                     register_node(effect, project_sprite_chain);
                     effect_state = NODE_BODY(effect);
                     effect->update_callback = tick_object_motion_and_expire;
                     effect->position->x.w.i =
-                        motion->x.w.i + delta.vx;
+                        position->x.w.i + delta.vx;
                     effect->position->y.w.i =
-                        motion->y.w.i + delta.vy;
+                        position->y.w.i + delta.vy;
                     effect->position->z.w.i =
-                        motion->z.w.i + delta.vz;
+                        position->z.w.i + delta.vz;
                     INIT_IFRIT_IMPACT(effect_state, 4, target_or_effect_sprite, effect, sprite);
                     target_or_effect_sprite->clut = sprite->clut;
                     target_or_effect_sprite->color.word = sprite->color.word;
@@ -207,16 +204,16 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
         if (body->action_state_flags & IFRIT_IMPACT_SPARKS) {
             for (particle_index = 7; particle_index >= 0; particle_index--) {
-                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-                if (effect != 0) {
+                effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+                if (effect != NULL) {
                     register_node(effect, project_sprite_chain);
                     effect->update_callback = tick_object_motion_and_expire;
                     effect->position->x.w.i =
-                        motion->x.w.i + delta.vx + (rand() & 0xF) - 8;
+                        position->x.w.i + delta.vx + (rand() & 0xF) - 8;
                     effect->position->y.w.i =
-                        motion->y.w.i + delta.vy + (rand() & 0xF) - 8;
+                        position->y.w.i + delta.vy + (rand() & 0xF) - 8;
                     effect->position->z.w.i =
-                        motion->z.w.i + delta.vz + (rand() & 0xF) - 8;
+                        position->z.w.i + delta.vz + (rand() & 0xF) - 8;
                     effect->position->velocity_x.v =
                         ((rand() & 0xFF) - 0x80) << 11;
                     effect->position->velocity_y.v =
@@ -245,12 +242,12 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != ifrit_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, ifrit_direction_frames, actor->creature.facing);
         }
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->action_callback.handler = dispatch_monster_actions_without_special;

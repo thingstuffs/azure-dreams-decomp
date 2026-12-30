@@ -15,7 +15,6 @@ struct LitMeshSprite;
 #include "shared/town_object.h"
 extern struct CollisionBounds town_lit_mesh_collision_bounds[];
 
-
 #include "town/map/object.h"
 void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *sprite);
 

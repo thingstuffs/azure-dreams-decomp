@@ -11,8 +11,7 @@
 
 /* Return 1 on Frg_vivian_fine. While F_sbs32_pad31 is clear, set it and the default script; once it is set, return 1
  * on a passed entry check. Otherwise reserve town stream 15 and return 0. */
-s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index)
-{
+s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index) {
     TownServiceTable *services;
     s32 sequence_id;
 

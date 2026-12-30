@@ -15,7 +15,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/hikewne_frames.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/item.h"
@@ -55,7 +54,7 @@ static __inline__ void carry_out_hikewne_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 NULL, update_hikewne_actor_behavior);
+                                 NULL, update_hikewne_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -66,7 +65,7 @@ static __inline__ void carry_out_hikewne_action(enum TurnActionCode action,
 }
 
 /* Both specials use the attack path. A spell keeps the current frames until its handler changes them. */
-void update_hikewne_actor_behavior(ActorRecord *body, ObjectPosition *position,
+void update_hikewne_turn(ActorRecord *body, ObjectPosition *position,
                                    SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_along_queued_path);
@@ -113,7 +112,7 @@ void update_hikewne_actor_behavior(ActorRecord *body, ObjectPosition *position,
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             stop_bob_when_lifted(body);
-            update_hikewne_parent_motion(body, position, sprite, actor);
+            update_carried_hikewne(body, position, sprite, actor);
             return;
         }
 

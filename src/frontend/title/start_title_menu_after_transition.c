@@ -10,7 +10,7 @@ void start_title_menu_after_transition(void *body) {
     ObjectNodeHeader *object;
 
     object = NODE_HEADER(body);
-    if (create_resource_transition_for_descriptor_check(object) != 0) {
+    if (create_resource_transition_for_descriptor_check(object) != NULL) {
         object->update_callback = create_title_menu_when_task_done;
     }
 }

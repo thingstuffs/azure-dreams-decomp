@@ -19,7 +19,7 @@ class ViewMatchTests(unittest.TestCase):
 
     def test_creator_evidence_is_attached_to_view_only(self):
         data = {'kinds': [{'kind': 'example', 'views': ['src/a.c:S_12345678_0'],
-                           'creators': [{'alloc': 'allocate_list_node'}],
+                           'creators': [{'alloc': 'alloc_list_node'}],
                            'callbacks': [{'func': 'tick'}], 'extent': 8}]}
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'kinds.json'

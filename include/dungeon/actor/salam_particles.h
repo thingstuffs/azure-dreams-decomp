@@ -15,6 +15,6 @@ typedef struct SalamParticleBody {
 } SalamParticleBody;
 
 void spawn_salam_particles(ObjectNodeHeader *parent, s16 facing, s32 color);
-extern void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion);
+extern void update_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion);
 
 #endif

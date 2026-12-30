@@ -29,7 +29,7 @@ void update_actor_with_interaction_state(TownPlayerRecord *player, ObjectPositio
     ground_height = query_capped_surface_height(position, slope_vector);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {

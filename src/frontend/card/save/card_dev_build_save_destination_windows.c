@@ -6,8 +6,7 @@
 
 /* Build one of five save destination windows per call, including empty slots. On a header read failure, show a
  * notice and switch callbacks. After the fifth window, the next call installs the highlight handler. */
-void card_dev_build_save_destination_windows(CardDevSaveDestinationScreen *screen)
-{
+void card_dev_build_save_destination_windows(CardDevSaveDestinationScreen *screen) {
     s32 index;
 
     index = screen->window_count;

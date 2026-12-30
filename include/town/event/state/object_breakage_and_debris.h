@@ -18,7 +18,6 @@
 #include "slus.h"
 #include "town/menu/window.h"
 
-
 /* One part's pair in randomized_effect_part_callbacks: the node update callback and the body's secondary
  * callback, both passed to create_town_effect_object. */
 typedef struct EffectPartCallbacks {
@@ -28,6 +27,6 @@ typedef struct EffectPartCallbacks {
 
 extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
-void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void init_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

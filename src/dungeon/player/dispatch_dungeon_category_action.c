@@ -9,8 +9,6 @@
 #include "dungeon/level.h"
 #include "dungeon/effect/object.h"
 
-
-
 /* Handle egg bombs and floor traps directly. Otherwise count a pending action and call the item's kind and subtype
  * handler. */
 s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item, s16 dispatch_mode,
@@ -49,7 +47,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item,
     handler = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
         ((handler_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
     if (handler_tag != 0) {
-        bank_selector_no_op(handler_tag - 1);
+        noop_bank_selector(handler_tag - 1);
     }
     if (dispatch_mode != ITEM_ACTION_ON_FAMILIAR) {
         if (selected_item_record_alias.secondary_item == NULL) {

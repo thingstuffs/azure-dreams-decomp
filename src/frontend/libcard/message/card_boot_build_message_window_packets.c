@@ -5,8 +5,7 @@
 #include "frontend/libcard/message_dialog.h"
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
-void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDialogBody *layout)
-{
+void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDialogBody *layout) {
     u8 corner_flags[4];
     s32 i;
     u32 width;

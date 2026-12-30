@@ -8,10 +8,8 @@
 #include "shared/game_work.h"
 #include "town/player/overlay_height_data.h"
 
-
 /* Draw a fading fullscreen overlay and advance its frame counter. */
-s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
-{
+s16 draw_screen_fade_decreasing_intensity(TransitionSlot *fade) {
     GameWork *render_state;
     DR_MODE *tpage_pkt;
     POLY_F4 *poly;
@@ -27,7 +25,7 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = (fade->blend_mode == 0) ? BLEND_RATE_SUBTRACT : BLEND_RATE_ADD;
-    SetDrawMode(tpage_pkt, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0), 0);
+    SetDrawMode(tpage_pkt, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0), NULL);
     if (fade->elapsed_frames == 0) {
         color = COLOR_WHITE;
     } else {

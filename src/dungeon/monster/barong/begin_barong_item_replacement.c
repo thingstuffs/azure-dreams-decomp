@@ -9,14 +9,11 @@
 #include "dungeon/monster/barong.h"
 #include "dungeon/data.h"
 
-
-
 /*
  * Copies Barong's turn counts into shared state and starts a directional action when the scaled
  * count and dungeon flags allow.
  */
-void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor)
-{
+void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *probe_actor;
     s32 direction;
     u8 *direction_table;
@@ -33,13 +30,13 @@ void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_pos
         if (!(dungeon_status->flags & TURN_ACTORS_CHOOSE)) {
             direction_table = barong_action_23_direction_frames;
             body->action_id = BARONG_STATE_REPLACE_ITEM;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
             body->action_timer = 0;
 
-            animation->frameTable = direction_table;
+            sprite->frameTable = direction_table;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            select_sprite_entry(animation, direction_table[direction & DIRECTION_MASK], 0);
+            select_sprite_entry(sprite, direction_table[direction & DIRECTION_MASK], 0);
             advance_status_timers(actor);
             actor->creature.pending_turn_updates -= 1;
             dungeon_status->activity_counts.parts.pending_action_count += 1;

@@ -5,5 +5,4 @@
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
-
 #endif

@@ -14,9 +14,8 @@
 #include "slus.h"
 #include "shared/pad_state.h"
 
-DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
-{
-    DungeonItemEntry *found = 0;
+DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor) {
+    DungeonItemEntry *found = NULL;
     s32 slot = 0;
 
     do {
@@ -26,7 +25,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
             for (index = 0; index < CARRIED_ITEM_COUNT; index++) {
                 DungeonItemEntry *item = GAME_STATE->item_list[index];
 
-                if (item != 0 && item->kind == ITEM_KIND_FAMILIAR
+                if (item != NULL && item->kind == ITEM_KIND_FAMILIAR
                     && (item->flags & FAMILIAR_RECORD_MASK) == slot) {
                     found = item;
                     break;
@@ -39,8 +38,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
     return found;
 }
 
-ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt)
-{
+ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt) {
     s32 index = prompt->selected_actor_index;
     s32 y = (index % 5) * 24 - 128;
     DungeonItemEntry *item = find_familiar_assignment_item(prompt->actors[index]);
@@ -49,11 +47,10 @@ ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt)
                                                   0, -180, y, item, prompt->assignment_slot);
 }
 
-s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors)
-{
+s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors) {
     s32 count = 0;
 
-    while (*items != 0) {
+    while (*items != NULL) {
         if ((*items)->kind == ITEM_KIND_FAMILIAR) {
             count++;
             *actors = get_familiar_item_actor(*items);
@@ -64,8 +61,7 @@ s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors)
     return count;
 }
 
-void move_familiar_prompt_selection(CachedFamiliarPrompt *prompt, s32 index)
-{
+void move_familiar_prompt_selection(CachedFamiliarPrompt *prompt, s32 index) {
     if (index != prompt->selected_actor_index && prompt->actor_count != 0) {
         s32 page;
 
@@ -85,16 +81,14 @@ void move_familiar_prompt_selection(CachedFamiliarPrompt *prompt, s32 index)
     }
 }
 
-void retry_familiar_assignment(CachedFamiliarPrompt *prompt)
-{
-    if (begin_familiar_assignment(prompt) != 0) {
+void retry_familiar_assignment(CachedFamiliarPrompt *prompt) {
+    if (begin_familiar_assignment(prompt) != NULL) {
         NODE_HEADER(prompt)->update_callback = prompt->previous_update;
     }
 }
 
-void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
-                                             ActorRecord *actor)
-{
+void init_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
+                                             ActorRecord *actor) {
     s32 count;
 
     prompt->available_slot_mask = get_familiar_menu_state_mask();
@@ -107,17 +101,16 @@ void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNode
         prompt->last_page = (prompt->actor_count - 1) / 5;
 
     }
-    initialize_familiar_cursor_shape(&prompt->packets->cursor);
+    init_familiar_cursor_shape(&prompt->packets->cursor);
     build_familiar_backdrop(&prompt->packets->backdrop);
     set_item_panel_height(prompt->packets, 0);
     prompt->assignment_slot = select_familiar_assignment_slot(prompt->actors[prompt->selected_actor_index],
                                                                     COLLAR_SLOT_RED, prompt->available_slot_mask);
     prompt->owner = owner;
-    NODE_HEADER(prompt)->update_callback = advance_familiar_prompt_opening;
+    NODE_HEADER(prompt)->update_callback = update_familiar_prompt_opening;
 }
 
-void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
-{
+void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt) {
     GameWork *work = &g_game_work;
     s32 direction = 0;
     s32 index;
@@ -129,7 +122,7 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
         } else if (work->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             if (prompt->actor_count != 0) {
-                if (begin_familiar_assignment(prompt) == 0) {
+                if (begin_familiar_assignment(prompt) == NULL) {
                     void (*previous)() = NODE_HEADER(prompt)->update_callback;
 
                     NODE_HEADER(prompt)->update_callback = retry_familiar_assignment;
@@ -201,9 +194,8 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
     }
 }
 
-s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors)
-{
-    if (get_cached_player_familiar(slot) != 0) {
+s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors) {
+    if (get_cached_player_familiar(slot) != NULL) {
         s32 index;
 
         for (index = 0; index < count; index++) {

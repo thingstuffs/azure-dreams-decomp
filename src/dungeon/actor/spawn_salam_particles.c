@@ -24,9 +24,9 @@ void spawn_salam_particles(ObjectNodeHeader *parent, s16 facing, s32 color) {
 
     remaining = 2;
     do {
-        particle = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
+        particle = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
         if (particle != NULL) {
-            particle->update_callback = &advance_particle_motion_with_floor_collision;
+            particle->update_callback = &update_particle_motion_with_floor_collision;
             register_node(particle, project_sprite_chain);
             motion = particle->position;
             motion->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;

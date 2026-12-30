@@ -9,8 +9,7 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
-void bank_selector_no_op(s32 selector);
+void noop_bank_selector(s32 selector);
 s32 find_first_free_map_entry(void);
 s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
     u32 source_height, s32 height_offset);
@@ -25,18 +24,15 @@ void build_dungeon_floor(void);
 struct TrackedSpriteEffect;
 s32 draw_sprite_shadows(struct TrackedSpriteEffect *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-
 void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 shadow_z, s32 depth_bias);
 
-void run_actor_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
+void update_frog_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, struct ObjectNodeHeader *attached_node);
 
 void advance_actor_turn_fraction(struct ActorRecord *entity);
 void advance_non_party_turn_fractions(struct ObjectNodeHeader *first_node);
 void advance_party_turn_fractions(struct ObjectNodeHeader *first_node);
-
 
 s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ignores_luck);
 void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
@@ -45,7 +41,7 @@ s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor);
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 
 void clear_slot_and_detach_entity(s32 slot_index);
-s32 render_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 draw_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void insert_node_before_primary_actor(ObjectNodeHeader *node);
@@ -67,8 +63,11 @@ void clear_dungeon_room_flags(void);
 
 /* Floor generation state shared by the generator (generate.c) and the spawner (spawn.c). */
 /* floor_loaded_content_flags: a list of a floor that comes from the disc ended with FLOOR_LIST_COMPLETE, not with 0 */
-#define FLOOR_ITEMS_COMPLETE 2 /* nothing is added to the items of the list */
-#define FLOOR_OBJECTS_COMPLETE 8 /* the same for traps and other objects */
+enum FloorContentFlags {
+    FLOOR_ITEMS_COMPLETE = 0x2, /* nothing is added to the items of the list */
+    FLOOR_OBJECTS_COMPLETE = 0x8, /* the same for traps and other objects */
+};
+
 #define FLOOR_LIST_COMPLETE 99
 extern s32 floor_loaded_content_flags[];
 extern u8 floor_species_pool[];
@@ -103,10 +102,8 @@ enum OverlapResult {
 };
 
 /* The max_steps argument limits the tile probes in measure_distance_and_check_barong_catch. */
-enum PlayerThrowRange {
-    /* Probe this many tiles for an obstacle, occupant or Barong catch during a player throw */
-    PLAYER_THROW_SCAN_TILES = 8,
-};
+/* Probe this many tiles for an obstacle, occupant or Barong catch during a player throw */
+#define PLAYER_THROW_SCAN_TILES 8
 
 /* run_floor_trap_effect copies its final argument to trap_ignores_luck. */
 enum TrapTriggerMode {

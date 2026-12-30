@@ -7,8 +7,7 @@
 
 /* Returns 0 unless ACTOR_BASE_PLAYER_SIDE is set; else the class of the elements shared with the species' stats, or
  * of the actor's first element: 1 fire, 2 water, 3 wind. */
-s32 get_entity_class(ActorRecord *actor)
-{
+s32 get_entity_class(ActorRecord *actor) {
     s32 property_flags = actor->creature.property_flags;
     s32 class_id = 0;
 

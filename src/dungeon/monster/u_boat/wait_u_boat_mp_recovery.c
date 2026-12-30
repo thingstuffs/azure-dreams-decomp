@@ -13,8 +13,6 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
-
-
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
@@ -43,7 +41,7 @@ void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
@@ -68,7 +66,7 @@ void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
             body->action_work.parts.high = 0;
             body->action_count = 0;
             body->height_offset.parts.high = height_offset - bob_offset;
-            update_u_boat_parent_motion(body, position, sprite, actor);
+            update_carried_u_boat(body, position, sprite, actor);
             return;
         }
         if (actor->creature.pending_turn_updates == 0) {
@@ -98,7 +96,7 @@ void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_MP_EMPTY;
-        body->action_callback.handler = update_actor_turn_and_action;
+        body->action_callback.handler = update_u_boat_turn;
 
         return;
     }

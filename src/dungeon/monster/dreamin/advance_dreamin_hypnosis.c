@@ -31,8 +31,7 @@ enum DreaminHypnosisPhase {
 /* Dreamin's hypnosis: shows its message, looks for a target ahead and plays the frames, then spends MP, ends the action
  * and tries to put the target to sleep.
  */
-void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_dreamin_hypnosis(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *message;
     void *cursor;
     void *target;
@@ -51,15 +50,15 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         SELECT_VIEW_FRAMES(sprite, dreamin_hypnosis_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);
         body->action_phase++;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         return;
     case DREAMIN_HYPNOSIS_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, MP_POINTS(12));
-        body->action_callback.handler = dispatch_dreamin_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_dreamin_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -67,7 +66,7 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
             actor_update_node_cursor = NODE_HEADER(actor);
         }
         target = actor->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             try_apply_sleep_effect(target, SLEEP_CHANCE_SPELL, 0x10);
         }
         break;

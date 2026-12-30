@@ -8,20 +8,10 @@
 #include "engine/scene.h"
 #include "shared/sprite_frame_state.h"
 
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 
-
-
-
-
-
-
-
-
 /* Updates the effect's position, then brightens and fades its color. */
-void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 phase;
     u16 phase_value;
     ObjectPosition *base_position;
@@ -35,11 +25,11 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
         source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
             if (get_sprite_attachment_offset(source->source, source,
-                              &effect->attachment_offset, 0) != 0) {
+                              &effect->attachment_offset, 0) != NULL) {
                 effect->offset_ready = 1;
             } else if (source->flags & SPRITE_OFFSCREEN) {
                 effect->offset_ready = 1;
-                effect->attachment_offset.vz = -0x40;
+                effect->attachment_offset.vz = -64;
             }
             if (effect->offset_ready == 0) {
                 return;
@@ -53,7 +43,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             base_position->y.w.i + effect->attachment_offset.vy;
         position->z.w.i =
             base_position->z.w.i + effect->attachment_offset.vz;
-        if (create_linked_effect_segments(position) != 0) {
+        if (create_linked_effect_segments(position) != NULL) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase++;
             return;

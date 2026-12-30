@@ -71,7 +71,7 @@ static __inline__ void carry_out_baloon_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 baloon_attack_frames, update_baloon_turn_action);
+                                 baloon_attack_frames, update_baloon_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -82,7 +82,7 @@ static __inline__ void carry_out_baloon_action(enum TurnActionCode action,
 }
 
 /* Carrying the player up requires awareness. A scripted boundary blocks teleportation. */
-void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position,
+void update_baloon_turn(ActorRecord *body, ObjectPosition *position,
                                SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_baloon_along_path);

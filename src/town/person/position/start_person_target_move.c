@@ -25,13 +25,13 @@ void start_person_target_move(TownObjectRecord *object, ObjectPosition *position
     if (speed == -0x80) {
         position->x.v = object->target_x << 16;
         position->y.v = object->target_y << 16;
-        position->z.w.i -= 0x40;
+        position->z.w.i -= 64;
         position->z.w.i = query_ground_height(position);
         reset_person_animation_and_script_handler(object, position, sprite);
     } else if (speed > 0) {
-        object->timer = (timer << 4) / (speed + 0x10);
+        object->timer = (timer << 4) / (speed + 16);
     } else if (speed < 0) {
         magnitude = abs(speed);
-        object->timer = timer * (magnitude + 0x10) / 16;
+        object->timer = timer * (magnitude + 16) / 16;
     }
 }

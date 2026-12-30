@@ -16,6 +16,4 @@ struct TownObjectRecord;
 #include "town/menu/window.h"
 struct ObjectNodeHeader;
 
-
-
 #endif

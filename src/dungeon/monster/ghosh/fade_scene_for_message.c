@@ -9,10 +9,6 @@
 #include "dungeon/monster/ghosh/fade_message.h"
 #include "dungeon/system.h"
 
-
-
-
-
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/item/message/buffer.h"
@@ -22,8 +18,6 @@ enum {
     GHOSH_BANNER_HOLD = 1,
     GHOSH_BANNER_RESTORE = 2
 };
-
-
 
 /* Dims the view, shows Ghosh's fight banner for a while, brightens back to neutral, then releases the pending action
  * and removes itself. */
@@ -64,7 +58,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused
 
     case GHOSH_BANNER_HOLD:
         frames = effect->timer++;
-        if (frames < 0x3C) {
+        if (frames < 60) {
             return;
         }
         effect->timer = 0;

@@ -4,7 +4,6 @@
 #include "town/shop.h"
 #include "shared/game_state.h"
 
-
 /* The size of the monster hut that stands, 0 to 4; 5 when there is none. */
 s32 get_monster_hut_size_index(void) {
     u8 entries[6] = {
@@ -15,7 +14,6 @@ s32 get_monster_hut_size_index(void) {
     s32 target;
 
     first_entry = entries[0];
-
 
     target = GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_CURRENT];
     index = 0;

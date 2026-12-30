@@ -13,8 +13,6 @@ void dispatch_audio_command(s32 code);
 void dispatch_audio_mix_action(s32 action);
 
 /* pop_audio_queue returns a command word or the empty queue marker. */
-enum AudioQueueResult {
-    AUDIO_QUEUE_EMPTY = 0, /* End the current drain when no command remains */
-};
+#define AUDIO_QUEUE_EMPTY 0 /* End the current drain when no command remains */
 
 #endif

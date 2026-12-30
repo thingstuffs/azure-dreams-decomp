@@ -11,7 +11,6 @@
 #include "shared/town_event_buffer.h"
 #include "town/scene.h"
 
-
 #include "modules/town_ovl_3ef1c8.h"
 extern DungeonItemEntry fur_shop_event_list_seed_record;
 extern DungeonItemEntry sell_list_header;

@@ -24,7 +24,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
-
 /* pulsing_bolt_effect_updated is set by the spell and its child callbacks while they run; the spell is removed once
  * it stays clear. */
 #include "dungeon/effect.h"
@@ -33,7 +32,7 @@
 #include "dungeon/actor/effect.h"
 #include "shared/audio_commands.h"
 
-void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
+void (*const lesleep_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_lesleep_spell;
 
 void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -66,8 +65,8 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         pulsing_bolt_ellipse_parameters.outer_color.c.r = 0;
         pulsing_bolt_ellipse_parameters.outer_color.c.g = 0;
         pulsing_bolt_ellipse_parameters.outer_color.c.b = 0;
-        rect.words[0] = RECT_WORD(0x340, 0x140);
-        rect.words[1] = RECT_WORD(0x40, 0x40);
+        rect.words[0] = RECT_WORD(832, 320);
+        rect.words[1] = RECT_WORD(64, 64);
         draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
@@ -163,7 +162,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
                 position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species];
-                burst_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                burst_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (burst_node) {
                     burst = NODE_BODY(burst_node);
                     burst->ticks_left = 120;
@@ -218,7 +217,6 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                 int sleep_duration = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = SLEEP_CHANCE_SPELL;
 
-
                 if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) {
                     chance = SLEEP_CHANCE_MAGIC_BALL;
                 }
@@ -250,7 +248,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         if ((s16)++spell->timer > 30) {
             spell->timer--;
             if (!pulsing_bolt_effect_updated) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(spell);
             } else {
                 pulsing_bolt_effect_updated = 0;

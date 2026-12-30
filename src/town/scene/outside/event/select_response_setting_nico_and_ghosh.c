@@ -8,7 +8,6 @@
 #include "town/scene.h"
 #include "town/scene/map_entry_responses.h"
 
-
 /* Set F_05_niko_and_gosh, update the selected Nico and Ghosh entry's dependent flags and return its response. Set the
  * scene entry flag if the active dispatch requirements pass.
  */

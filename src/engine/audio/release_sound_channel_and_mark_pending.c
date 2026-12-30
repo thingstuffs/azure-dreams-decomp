@@ -5,8 +5,7 @@
 #include "engine/audio/data.h"
 
 /* Stop a playing sequence for bank zero, release the selected bank and mark it for loading. */
-void release_sound_channel_and_mark_pending(s16 bank_slot)
-{
+void release_sound_channel_and_mark_pending(s16 bank_slot) {
     if (bank_slot == AUDIO_BANK_SEQUENCE && (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING)) {
         handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
     }

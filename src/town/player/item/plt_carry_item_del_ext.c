@@ -24,16 +24,16 @@ void plt_carry_item_del_ext(void) {
     sprite = player_node->sprite;
     saved_object = player->carried_object;
 
-    if (get_linked_carry_item_data(player_alias, position, sprite) != 0) {
+    if (get_linked_carry_item_data(player_alias, position, sprite) != NULL) {
         TownObjectRecord *linked_object;
 
         save_player_pose_and_schedule_mode_dispatch(player, position, sprite);
         do {
             linked_object = player->carried_object;
         } while (0);
-        if (linked_object != 0 && (linked_object->collider.head.mode == COLLIDER_ITEM || linked_object->item.kind == ITEM_KIND_TOWN_ITEM)) {
+        if (linked_object != NULL && (linked_object->collider.head.mode == COLLIDER_ITEM || linked_object->item.kind == ITEM_KIND_TOWN_ITEM)) {
             saved_object->state_callback = unlink_and_remove_scene_object;
-            player->carried_object = 0;
+            player->carried_object = NULL;
         }
     }
 }

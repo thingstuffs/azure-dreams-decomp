@@ -7,7 +7,7 @@
 void script_wait_loop_counter(MessageWindow *window) {
     u8 loop_count = --window->loop_counter;
     if ((s8)loop_count >= 0) {
-        window->message_handler = 0;
+        window->message_handler = NULL;
         window->cursor--;
     }
 }

@@ -7,10 +7,8 @@
 #include "dungeon/hud/display_setup.h"
 #include "shared/direction.h"
 
-enum { ANGLE_QUADRANT_MASK = 3 };
-enum { HUD_TURN_LABEL_STYLE = 6 };
-
-
+#define ANGLE_QUADRANT_MASK 3
+#define HUD_TURN_LABEL_STYLE 6
 
 enum DisplayTurnStage {
     DISPLAY_TURN_FIRST_QUARTER = 0,
@@ -19,9 +17,7 @@ enum DisplayTurnStage {
 };
 
 /* Index of the turning label in the parallel HUD node and block tables. */
-enum HudTurnNode {
-    HUD_TURN_LABEL_NODE = 8, /* Center the temporary label and turn it with the HP display */
-};
+#define HUD_TURN_LABEL_NODE 8 /* Center the temporary label and turn it with the HP display */
 
 /* Turns the HP panel over to show a label, holds it for 16 ticks and turns it back. While the HP side shows, redraws
  * the numbers that have changed. */
@@ -66,7 +62,7 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
         /* fallthrough */
         case DISPLAY_TURN_SECOND_QUARTER:
             if (((node->vector->position.rotation_x >> ANGLE_QUADRANT_SHIFT) & ANGLE_QUADRANT_MASK) == 2) {
-                transition->turn_delay = 0x10;
+                transition->turn_delay = 16;
                 transition->turn_stage++;
             }
             break;
@@ -85,15 +81,15 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 copy_cached_hud_rectangle_to_fixed_position();
                 layout = transition->tables.blocks;
                 label_length = strlen(transition->label_text);
-                layout[HUD_TURN_LABEL_NODE].fields.x = ((3 - (label_length / 2)) * 6) + 0xA4;
+                layout[HUD_TURN_LABEL_NODE].fields.x = ((3 - (label_length / 2)) * 6) + 164;
                 transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands = create_label_glyph_entries(transition->label_text, HUD_TURN_LABEL_STYLE);
-                if (transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands == 0) {
+                if (transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands == NULL) {
                     return;
                 }
                 transition->label_pending = 0;
             } else {
                 flag_optional_object_for_removal(transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands);
-                transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands = 0;
+                transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands = NULL;
                 transition->cached_hp = 0;
                 transition->cached_max_hp = 0;
                 copy_menu_vram_block();
@@ -140,11 +136,11 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
     if (transition->label_shown == 0) {
         hp = primary_actor_record->creature.hp;
         if (hp != transition->cached_hp) {
-            draw_hud_number_tall(hp, transition->cached_hp, 3, 0x1CA, 0x19C, HUD_NUMBER_PAD_ZERO);
+            draw_hud_number_tall(hp, transition->cached_hp, 3, 458, 412, HUD_NUMBER_PAD_ZERO);
         }
         max_hp = primary_actor_record->creature.max_hp;
         if (max_hp != transition->cached_max_hp) {
-            draw_hud_number_short(max_hp, transition->cached_max_hp, 3, 0x1DA, 0x1A4, HUD_NUMBER_PAD_ZERO);
+            draw_hud_number_short(max_hp, transition->cached_max_hp, 3, 474, 420, HUD_NUMBER_PAD_ZERO);
         }
     }
 }

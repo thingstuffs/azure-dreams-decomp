@@ -4,8 +4,6 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-
-
 /* Moves the scene position 0x20 along X. */
 void advance_scene_position_x(void) {
     ScriptVariableBlock *position;

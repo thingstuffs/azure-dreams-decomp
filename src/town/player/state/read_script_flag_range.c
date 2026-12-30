@@ -2,7 +2,6 @@
 #include "town/player/script_flags.h"
 #include "town/player/state.h"
 
-
 /* Builds a bitmask of nonzero query results for consecutive indices. */
 s32 read_script_flag_range(s32 start_index, s32 count) {
     s32 offset;

@@ -19,12 +19,6 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/picket_movement_data.h"
 
-
-
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor.h"
@@ -32,14 +26,13 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/room_count_data.h"
 
-enum { PICKET_STEAL_DEPART_GROUP = 0x37 };
+#define PICKET_STEAL_DEPART_GROUP 0x37
 enum PicketAppearStep {
     PICKET_APPEAR_FIRST_STEP = 0, /* Start the full reappearance after choosing a destination */
     PICKET_APPEAR_SOUND_STEP = 4, /* Play the teleport sound at the midpoint of the stretch */
     PICKET_APPEAR_LAST_STEP = 7, /* Skip to the last scale entry for a Picket on the player side */
     PICKET_APPEAR_STEP_COUNT = 8, /* Finish once all reappearance scales have been shown */
 };
-
 
 /* ActorRecord.action_phase of the theft. */
 enum PicketStealPhase {
@@ -55,8 +48,7 @@ enum PicketStealPhase {
 
 /* Animates Picket's dash and retreat, selects a new valid tile when allowed, then restores sprite scale
  * and spends MP. */
-void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_picket_steal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 start_x;
     s32 start_y;
     s32 y_step;
@@ -76,8 +68,8 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         SELECT_VIEW_FRAMES(sprite, picket_dash_direction_frames, actor->creature.facing);
-        motion->velocity_x.v = (x_step << 19) + (x_step << 18);
-        motion->velocity_y.v = (y_step << 19) + (y_step << 18);
+        position->velocity_x.v = (x_step << 19) + (x_step << 18);
+        position->velocity_y.v = (y_step << 19) + (y_step << 18);
         body->action_timer = 4;
         play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         body->action_phase++;
@@ -89,14 +81,14 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        position->velocity_x.v = position->velocity_y.v = 0;
         frame_slot = &sprite->frameTable;
         *frame_slot = picket_steal_direction_frames;
         select_sprite_entry(sprite,
             picket_steal_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         body->action_timer = 0;
-        motion->velocity_x.v = (-x_step) << 18;
-        motion->velocity_y.v = (-y_step) << 18;
+        position->velocity_x.v = (-x_step) << 18;
+        position->velocity_y.v = (-y_step) << 18;
         body->action_phase++;
         return;
 
@@ -104,7 +96,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        position->velocity_x.v = position->velocity_y.v = 0;
         SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             body->action_timer = PICKET_APPEAR_LAST_STEP;
@@ -160,7 +152,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 continue;
             }
             value = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                motion->z.w.i - 0x80);
+                position->z.w.i - 128);
             has_floor = value <= TERRAIN_NO_FLOOR;
             if (has_floor) {
                 body->action_phase++;
@@ -186,7 +178,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             refresh_actor_proximity_state(actor);
             height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                motion->z.w.i - 0x80);
+                position->z.w.i - 128);
             actor->creature.ground_height = height;
             sprite->frameTable = picket_direction_frames;
             spend_actor_mp(actor, MP_POINTS(2));
@@ -195,9 +187,9 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
                 (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = sprite->scale_y = ONE;
-            body->action_callback.handler = update_picket_behavior;
+            body->action_callback.handler = update_picket_turn;
             advance_status_timers(actor);
             actor->creature.pending_turn_updates = 0;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

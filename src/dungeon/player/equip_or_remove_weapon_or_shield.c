@@ -24,7 +24,7 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
     u8 attack_bonus;
 
     selected_item = item;
-    message_start = 0;
+    message_start = NULL;
     had_equipped = 0;
     if (selected_item != NULL) {
         if (selected_item->kind == ITEM_KIND_SWORD && selected_item->subtype >= ITEM_TROLL_SWORD) {
@@ -123,8 +123,7 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
 
 /* Equips a shield, or takes off the worn one if given nothing or that same shield, unless it is cursed; shows
  * messages and sets the defense bonus. */
-void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item)
-{
+void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item) {
     DungeonItemEntry *item;
     DungeonItemEntry *equipped_item;
     s32 item_flags;
@@ -137,16 +136,16 @@ void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item
     item = requested_item;
     equipped = 0;
 
-    if (item != 0) {
+    if (item != NULL) {
         item = register_item_object_in_free_slot(item, equip_bag_full_lead_text, equip_bag_full_suffix_text,
                                                  BAG_SUPPRESS_SUCCESS_MESSAGE);
-        if (item == 0) {
+        if (item == NULL) {
             return;
         }
     }
 
     equipped_item = actor->creature.shield;
-    if (equipped_item != 0) {
+    if (equipped_item != NULL) {
         item_flags = equipped_item->flags;
         if (item_flags & ITEM_CURSED) {
             play_sound_if_enabled(AUDIO_CURSE);
@@ -160,13 +159,13 @@ void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item
         }
         equipped_item->flags = item_flags & ~ITEM_IN_USE;
         if (equipped_item == item) {
-            item = 0;
+            item = NULL;
         }
         equipped = 1;
     }
 
     had_equipped = equipped;
-    if (item != 0) {
+    if (item != NULL) {
         item->flags &= ~ITEM_UNIDENTIFIED;
         item_id = item->subtype;
         message_start = get_unused_text_buffer();

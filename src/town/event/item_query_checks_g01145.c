@@ -33,8 +33,7 @@ s32 test_selected_resident_flag(s32 table_index) {
 
 /* Tests Fp_niko_kenkatyu for type 0, Fp_far_kenkatyu for type 2 and the absence of F_sbs07_pad03 for type 3. Returns
  * zero for all other types. */
-s32 test_person_item_response_flag(s32 check_type)
-{
+s32 test_person_item_response_flag(s32 check_type) {
     switch (check_type) {
     case 0:
         return test_resident_bitmap_bit(Fp_niko_kenkatyu);
@@ -161,7 +160,7 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
                     special_result = takoyaki_item_response;
                     return special_result;
                 }
-                return 0;
+                return NULL;
             } else {
                 column = ITEM_COLUMN_OTHER;
             }
@@ -173,7 +172,7 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
         table_slot = table_index + tables;
         return (table_slot[0] + (row_index * 4))[column];
     }
-    return 0;
+    return NULL;
 }
 
 /* Adds one to the speaker's query count, which stops at three. */
@@ -202,28 +201,27 @@ s32 test_fur_kenkatyu(void) {
 
 /* Returns the first active-list node that runs the given update routine, or NULL. Nodes flagged NODE_SKIP_CALLBACK
  * are passed over. */
-void *find_active_node_by_update_callback(void (*update_callback)())
-{
+void *find_active_node_by_update_callback(void (*update_callback)()) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next;
     void *result;
 
     node = active_node_list_head;
-    result = 0;
-    while (node != 0) {
+    result = NULL;
+    while (node != NULL) {
         next = node->next;
         if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK) && node->update_callback == update_callback) {
             return node;
         }
         node = next;
-        result = 0;
+        result = NULL;
     }
     return result;
 }
 
 /* Detach a carried mode 4 object or town item and schedule its removal. For the Music Box, call
  * retry_sound_sequence_when_ready first. */
-void delete_carry_item_and_retry_sound(void) {
+void remove_carry_item_and_retry_sound(void) {
     TownPlayerRecord *player;
     ObjectNodeHeader *node;
     TownObjectRecord *carried;
@@ -231,7 +229,7 @@ void delete_carry_item_and_retry_sound(void) {
     player = &town_player_record;
     node = NODE_HEADER(player);
     if ((get_linked_carry_item_data(player, node->position,
-                       node->sprite) != 0) &&
+                       node->sprite) != NULL) &&
         ((carried = player->carried_object) != NULL) &&
         (carried->item.kind == ITEM_KIND_TOWN_ITEM) && (carried->item.subtype == ITEM_MUSIC_BOX)) {
         retry_sound_sequence_when_ready();
@@ -246,7 +244,7 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
     s32 person_id;
     void *update;
 
-    if ((person_collider != 0) && (object != 0)) {
+    if ((person_collider != NULL) && (object != NULL)) {
         if (((object->collider.head.mode == COLLIDER_ITEM) ||
              (object->item.kind != ITEM_KIND_NONE)) &&
             ((update = NODE_HEADER(person_collider)->update_callback,
@@ -267,11 +265,11 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
                 return carried_object_response_script;
             }
             group_response_text_slot[0] = get_person_item_response_text(person_id, &object->item);
-            if (group_response_text_slot[0] == 0) {
-                return 0;
+            if (group_response_text_slot[0] == NULL) {
+                return NULL;
             }
             return carried_object_response_script;
         }
     }
-    return 0;
+    return NULL;
 }

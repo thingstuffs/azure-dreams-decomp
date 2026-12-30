@@ -10,12 +10,9 @@
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
 
-
-
 /* Lowers the actor's attack by one, with a chance of `chance` in its luck value (always for 0xFF), and shows a message.
  * An attack of 1 stays, and is_actor_attack_loss_proof protects. Returns 1 when the attack was lowered. */
-s32 roll_actor_attack_loss(ActorRecord *actor, s16 chance)
-{
+s32 roll_actor_attack_loss(ActorRecord *actor, s16 chance) {
     s32 passed;
     s32 always_chance;
     ActorRecord *affected_actor;

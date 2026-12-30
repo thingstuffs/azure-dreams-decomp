@@ -12,8 +12,7 @@
 
 /* Reset scene nodes, frame callbacks, packet storage and ordering tables. Enable the display and schedule scene
  * resource loading. */
-void reset_scene_and_begin_resource_loading(void)
-{
+void reset_scene_and_begin_resource_loading(void) {
     GpuContext *frame_data;
 
     runtime_dispatch_state.status_flags |= SCENE_IS_LOADING;

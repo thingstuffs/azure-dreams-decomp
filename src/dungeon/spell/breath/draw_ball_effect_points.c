@@ -10,8 +10,7 @@
 #include "sdk/libgte.h"
 
 /* Mark the Breath particle chain active and queue its in-range points as brightness-scaled additive pixels. */
-s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position)
-{
+s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position) {
     PointRecord *point;
     ObjectPosition *position;
     GameWork *render_state;
@@ -61,11 +60,11 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             next_point = NODE_BODY(next_node);
             point = next_point;
             position = next_node->position;

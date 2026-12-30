@@ -5,7 +5,6 @@
 #include "engine/window/choice_info.h"
 #include "shared/pad_state.h"
 
-
 /* Count down a timed choice: on expiry record choice_count and remove the cursor; else Circle picks the last entry,
  * Cross the first. */
 void update_menu_choice_timed(WindowOverlayBody *overlay) {

@@ -87,31 +87,31 @@ extern u8 flame_image_load_done[];
 extern u8 flame_cue_seek_done[];
 extern ObjectNodeHeader *flame_transition_object;
 struct ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_flame_motion_and_facing(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-void dispatch_flame_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_motion_and_facing(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_flame_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
 void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 resolve_flame_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
-void finish_flame_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_flame_attack(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
-void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_flame_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_flame_defeat(ActorRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *entity);
-void update_flame_hop_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_flame_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void grow_hopping_flame(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_sleeping_flame(ActorRecord *in_actor, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_entity);
-void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *anim, ActorRecord *actor);
-void update_flame_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_flame_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void walk_flame_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_pushed_flame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_attack(ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_flame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_flame_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_carried_flame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_thrown_flame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void settle_flame_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *position);
-void advance_randomized_motion_and_complete(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite);
+void update_jittered_shaded_point(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite);
 void spawn_jittered_shaded_point(
     ObjectNodeHeader *source_obj,
     s16 direction,
@@ -125,17 +125,19 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 s32 project_textured_quad_chain(FlameStripPiece *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
 void create_sixteen_segment_ring(ActorRecord *actor, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite);
-void wait_to_begin_flame_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void wait_to_begin_flame_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_flame_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_flame_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_flame_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_flame_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 /* ActorRecord.action_state_flags of this monster. */
-/* A cast attempt requests the cast clip for both sprites, even if the spell needs a retry. */
-#define FLAME_CAST_CLIP_DUE 0x1000
-#define FLAME_CLIPS_REPEAT 0x2000 /* set until defeat: a new clip starts when one ends */
-#define FLAME_SLEEP_FORM 0x4000 /* asleep and faded once; cleared on waking */
-#define FLAME_SLEEP_HIDDEN 0x8000 /* asleep, between two clips */
+enum FlameStateFlags {
+    /* A cast attempt requests the cast clip for both sprites, even if the spell needs a retry. */
+    FLAME_CAST_CLIP_DUE = 0x1000,
+    FLAME_CLIPS_REPEAT = 0x2000, /* set until defeat: a new clip starts when one ends */
+    FLAME_SLEEP_FORM = 0x4000, /* asleep and faded once; cleared on waking */
+    FLAME_SLEEP_HIDDEN = 0x8000, /* asleep, between two clips */
+};
 
 /* The child_index of spawn_flame. */
 enum FlameChildIndex {

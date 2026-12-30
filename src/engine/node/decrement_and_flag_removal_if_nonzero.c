@@ -4,14 +4,10 @@
 #include "engine/scene/removal_counter.h"
 #include "engine/util.h"
 
-
 /* If the decremented count is nonzero, request removal both on the node and globally. */
-void decrement_and_flag_removal_if_nonzero(void *body, NodeRemovalCounter *counter)
-{
-    u16 *flags = &NODE_HEADER(body)->flags;
-
+void decrement_and_flag_removal_if_nonzero(void *body, NodeRemovalCounter *counter) {
     if (--counter->count != 0) {
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(body);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

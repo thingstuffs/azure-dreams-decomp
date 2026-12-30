@@ -8,8 +8,6 @@
 #include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
 
-
-
 /* Stop the player, select reset frames and schedule dispatch by mode. Clear slot one's motion ID and active flag. */
 void stop_player_reset_frames_and_clear_slot_one(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));

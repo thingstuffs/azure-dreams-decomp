@@ -36,8 +36,7 @@ typedef struct TintedSpriteWork {
 } TintedSpriteWork;
 
 /* Transform and tint sprites from node lists, then link their packets into the ordering table. */
-void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
-{
+void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node) {
     TintedSpriteWork work_buf;
     s32 packet_count;
     TintedSpriteWork *work;
@@ -64,7 +63,7 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
     for (;;) {
         ObjectNodeHeader *next_parent;
 
-        if (node != 0) {
+        if (node != NULL) {
             s32 trans_z;
 
             work->parent_vector.rotation_xy = node->vector->words.rotation_xy;
@@ -87,11 +86,11 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
 
             for (;;) {
                 node = node->next;
-                if (node == 0) {
+                if (node == NULL) {
                     break;
                 }
                 cmd = node->draw_commands;
-                if (cmd == 0) {
+                if (cmd == NULL) {
                     continue;
                 }
                 work->block.words[0] = node->block->words[0];
@@ -209,7 +208,7 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
         }
 
         next_parent = NODE_HEADER(parent)->chain_next;
-        if (next_parent == 0) {
+        if (next_parent == NULL) {
             break;
         }
         parent = NODE_BODY(next_parent);

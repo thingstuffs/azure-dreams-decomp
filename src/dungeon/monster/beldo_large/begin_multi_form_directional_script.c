@@ -16,11 +16,9 @@
 #include "shared/direction.h"
 #include "dungeon/monster/ghosh.h"
 
-
 /* Start Beldo's scripted playback with the scripts for its direction: turn it to the player, block the menu and take
  * familiars out of the actor ring. */
-void begin_multi_form_directional_script(void)
-{
+void begin_multi_form_directional_script(void) {
     GameState *game = GAME_STATE;
     ActorRecord *script_actor = NODE_BODY(beldo_actor_node);
     ObjectNodeHeader *node;
@@ -50,7 +48,7 @@ void begin_multi_form_directional_script(void)
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
 
-        if (familiar != 0) {
+        if (familiar != NULL) {
             ObjectNodeHeader *familiar_node;
 
             clear_actor_action_markers(familiar);

@@ -11,6 +11,4 @@ typedef struct MovingHeight {
     s16 target_height;
 } MovingHeight;
 
-
-
 #endif

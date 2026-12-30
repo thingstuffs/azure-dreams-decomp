@@ -51,14 +51,14 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 ac
     } else {
         message_start = get_unused_text_buffer();
         message_end = message_start;
-        if ((dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED] != 0) ||
-            (dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_BLUE] != 0)) {
+        if ((dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED] != NULL) ||
+            (dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_BLUE] != NULL)) {
             if (has_enough_available_nodes(4) == 0) {
                 return 0;
             }
             for (slot = 0; slot < 2; slot++) {
                 slot_entry = dungeon_player_actor->actor.tail.player.familiars[slot];
-                if (slot_entry != 0) {
+                if (slot_entry != NULL) {
                     teleport_familiar_near_player(slot_entry, slot);
                 }
             }

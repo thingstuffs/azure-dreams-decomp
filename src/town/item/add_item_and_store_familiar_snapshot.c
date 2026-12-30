@@ -4,7 +4,6 @@
 #include "town/shop.h"
 #include "shared/item_ids.h"
 
-
 /* Puts a copy of the item into the item list at entry_index and ends the list after it; a familiar also gets
  * town_slot_snapshot saved. */
 void add_item_and_store_familiar_snapshot(s32 entry_index, const DungeonItemEntry *item) {
@@ -24,5 +23,5 @@ void add_item_and_store_familiar_snapshot(s32 entry_index, const DungeonItemEntr
         record->flags = (record->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | data_slot;
     }
     GAME_STATE->item_list[entry_index] = record;
-    GAME_STATE->item_list[entry_index + 1] = 0;
+    GAME_STATE->item_list[entry_index + 1] = NULL;
 }

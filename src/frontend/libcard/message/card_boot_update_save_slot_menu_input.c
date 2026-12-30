@@ -3,8 +3,6 @@
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 
-
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
@@ -15,10 +13,8 @@
 #include "main.h"
 #include "shared/pad_state.h"
 
-
 /* Handles menu navigation with button repeat and dispatches the selected action. */
-void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
-{
+void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu) {
     s32 held_buttons;
     s32 direction;
     s32 card_status;
@@ -69,7 +65,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
     }
 
     card_status = card_boot_debounce_card_status_events();
-    no_op_card_stub();
+    noop_card_input_hook();
     if (card_status == CARD_STATUS_PENDING) {
         return;
     }

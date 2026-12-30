@@ -10,8 +10,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/data.h"
@@ -54,7 +52,7 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
         body->action_id = PICKET_STATE_STEAL;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
         SELECT_VIEW_FRAMES(sprite, picket_steal_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;

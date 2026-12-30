@@ -5,8 +5,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Offsets the texture page and palette words of unprocessed kind-2 part chains and marks them processed. */
-void offset_sprite_part_chains(SpritePartList *entries, u16 flagged_tpage_offset, u16 clut_offset, u16 tpage_offset)
-{
+void offset_sprite_part_chains(SpritePartList *entries, u16 flagged_tpage_offset, u16 clut_offset, u16 tpage_offset) {
     AnimationFrameEntry *entry;
     SpritePartCommand *part;
 

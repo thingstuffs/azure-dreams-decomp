@@ -20,7 +20,7 @@
 #include "shared/monster_ids.h"
 #include "engine/text.h"
 
-enum { KEIMA_GRID_MESH_COUNT = 8 };
+#define KEIMA_GRID_MESH_COUNT 8
 
 typedef struct {
     s16 h0;
@@ -36,18 +36,15 @@ typedef struct {
     s32 pad18[4];
 } Init40;
 
-
 /* Race starting grid objects use the same row spacing and row count. */
-enum KeimaGridLayout {
-    KEIMA_GRID_ROWS = 4, /* Place each column of starting meshes and sprites across the four lane rows */
-};
+#define KEIMA_GRID_ROWS 4 /* Place each column of starting meshes and sprites across the four lane rows */
 
 /* Start the race with runner markers, time displays including the best time, course graphics and three
  * path-following racers. */
 s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     LitMeshSprite *grid_mesh;
     ObjectNodeHeader *new_obj;
-    KeimaState *owner = 0;
+    KeimaState *owner = NULL;
     TownPlayerRecord *player;
     KeimaExitState widget_init;
     Init40 panel_init;
@@ -65,10 +62,10 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     set_resident_bit(F_sbs10_pad22);
     set_packed_2bit_flag(MONSTER_NYUEL, CATALOG_MARK_AVAILABLE);
 
-    obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         owner = NODE_BODY(obj);
-        owner->timer = 0x2D;
+        owner->timer = 45;
         obj->update_callback = update_race_track_minigame;
     }
     player = NODE_BODY(&scene_object_list_anchor);
@@ -96,7 +93,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         func_80021120(update_race_track_marker, &panel_init);
     }
 
-    widget_init.x = 0x14;
+    widget_init.x = 20;
     widget_init.blend_mode = BLEND_RATE_ADD_QUARTER;
     widget_init.flags = 0;
     widget_init.clut = GLYPH_BASE_CLUT;
@@ -104,12 +101,12 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     widget_init.phase = 0;
     widget_init.owner = owner;
     for (index = 4; index >= 0; index--) {
-        widget_init.y = index * 0xC + 0x14;
+        widget_init.y = index * 12 + 20;
         widget_init.text = time_labels.labels[index];
         func_8002108C(remove_completed_race_track_object, &widget_init);
     }
 
-    widget_init.x = 0x3C;
+    widget_init.x = 60;
     best_time = &GAME_STATE->keima_best_time;
     if (*best_time == 0) {
         *best_time = 0x258;
@@ -119,15 +116,15 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
-        widget_init.y = index * 0xC + 0x14;
+        widget_init.y = index * 12 + 20;
         widget_init.text = text_buffer->chars;
         widget_init.time = &owner->times[index];
         func_8002108C(format_race_track_time_text, &widget_init);
     }
 
     for (index = 7; index >= 0; index--) {
-        obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        if (obj != 0) {
+        obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        if (obj != NULL) {
             register_node(obj, draw_linked_lit_meshes);
             grid_mesh = (LitMeshSprite *)obj->sprite;
             obj->update_callback = keima_sprite_callback;
@@ -136,8 +133,8 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             grid_mesh->scale[1] = ONE;
             grid_mesh->scale[2] = ONE;
             grid_mesh->mesh_index = mesh_indices[index];
-            obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(0xFE0);
-            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(0x3E0);
+            obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(4064);
+            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(992);
             obj->position->z.v = 0;
             display_body = NODE_BODY(obj);
             display_body->owner = owner;
@@ -145,8 +142,8 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     }
 
     for (index = 3; index >= 0; index--) {
-        obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        if (obj != 0) {
+        obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        if (obj != NULL) {
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
             obj->update_callback = keima_sprite_callback;
@@ -154,8 +151,8 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             sprite->color.word = COLOR_NEUTRAL;
             select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
             sprite->clut = -CLUT_ROWS(1);
-            obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(0xFD0);
-            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(0x410);
+            obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(4048);
+            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(1040);
             obj->position->z.v = WORLD_UNITS(-160);
             display_body = NODE_BODY(obj);
             display_body->owner = owner;
@@ -163,15 +160,15 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     }
 
     for (index = 2; index >= 0; index--) {
-        new_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+        new_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
         owner->node[index] = (KeimaPathActorNode *)new_obj;
         obj = new_obj;
-        if (obj != 0) {
+        if (obj != NULL) {
             obj->update_callback = update_path_following_actor;
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
-            obj->position->x.v = WORLD_UNITS(0x1000);
-            obj->position->y.v = (index << 22) + WORLD_UNITS(0x420);
+            obj->position->x.v = WORLD_UNITS(4096);
+            obj->position->y.v = (index << 22) + WORLD_UNITS(1056);
             racer = NODE_BODY(obj);
             obj->position->z.w.i = query_ground_height(obj->position);
             sprite->scale_x = sprite->scale_y = ONE;
@@ -185,13 +182,13 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         }
     }
 
-    obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         obj->update_callback = update_keima_view_actor_facing_and_frames;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        obj->position->x.v = WORLD_UNITS(0x1000);
-        obj->position->y.v = WORLD_UNITS(0x3E0);
+        obj->position->x.v = WORLD_UNITS(4096);
+        obj->position->y.v = WORLD_UNITS(992);
         racer = NODE_BODY(obj);
         obj->position->z.w.i = query_ground_height(obj->position);
         sprite->scale_x = sprite->scale_y = ONE;

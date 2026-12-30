@@ -6,21 +6,21 @@
 
 /* Keep an indicator sprite in step with its source: hidden or shown, its color, and one of the source's two
  * positions. */
-void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state) {
+void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *sprite) {
     PairedIndicators *source;
 
     source = indicator->source;
 
     if (source->flags & INDICATORS_HIDDEN) {
-        render_state->flags |= SPRITE_HIDDEN;
+        sprite->flags |= SPRITE_HIDDEN;
     } else {
-        render_state->flags &= ~SPRITE_HIDDEN;
+        sprite->flags &= ~SPRITE_HIDDEN;
     }
 
     if (source->blink_color != PAY_LINE_BLACK) {
-        render_state->color.word = COLOR_NEUTRAL;
+        sprite->color.word = COLOR_NEUTRAL;
     } else {
-        render_state->color.word = COLOR_WHITE;
+        sprite->color.word = COLOR_WHITE;
     }
 
     if (indicator->use_first != 0) {

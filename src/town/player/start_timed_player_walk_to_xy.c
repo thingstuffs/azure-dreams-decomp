@@ -9,10 +9,6 @@
 #include "town/player/object.h"
 #include "shared/direction.h"
 
-
-
-
-
 /* Sends the player walking to X and Y: sets the facing, walk frames and callbacks, with a timer of 16. */
 void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y) {
     TownPlayerRecord *entity = &town_player_record;
@@ -26,5 +22,5 @@ void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y) {
     entity->facing = facing & ANGLE_MASK;
     entity->target_x = x;
     entity->target_y = y;
-    entity->timer = 0x10;
+    entity->timer = 16;
 }

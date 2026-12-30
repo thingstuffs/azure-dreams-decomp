@@ -8,8 +8,7 @@
 
 /* Picks one of the set love flags of Selfi, Fur, Mia and Nico at random, sets a flag for the pick and returns its
  * index 0 to 3, or -1 if none is set. */
-s32 pick_available_love_option(void)
-{
+s32 pick_available_love_option(void) {
     s32 available[4];
     s32 count;
     s32 choice;

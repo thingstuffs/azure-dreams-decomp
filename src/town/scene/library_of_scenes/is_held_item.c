@@ -4,7 +4,6 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-
 /* Whether the item in the hands of the player has this kind and id. */
 s32 is_held_item(s32 item_kind, s32 item_id) {
     const DungeonItemEntry *item;

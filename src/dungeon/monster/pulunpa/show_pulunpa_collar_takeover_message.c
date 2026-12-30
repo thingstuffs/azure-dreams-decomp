@@ -8,8 +8,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/pulunpa_action_data.h"
-void show_pulunpa_collar_takeover_message(ActorRecord *actor)
-{
+void show_pulunpa_collar_takeover_message(ActorRecord *actor) {
     void *text_arg;
     void *message;
     u8 *cursor;

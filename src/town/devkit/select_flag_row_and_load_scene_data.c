@@ -4,7 +4,6 @@
 #include "town/devkit/state.h"
 #include "town/devkit/flag_test_imports.h"
 
-
 #include "shared/object_node.h"
 #include "town/data.h"
 

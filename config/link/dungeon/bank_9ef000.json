@@ -221,7 +221,7 @@
       "bindings": {
         "0x80170E54": "0x8016AE54"
       },
-      "evidence": "DUNGEON +0x9f1b2c calls the same resident step as finish_dragon_hop_and_grow. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
+      "evidence": "DUNGEON +0x9f1b2c calls the same resident step as update_dragon_arrival. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
     },
     {
       "row": "dungeon/func_809D1B58",
@@ -265,7 +265,7 @@
       "bindings": {
         "0x80170E54": "0x8016AE54"
       },
-      "evidence": "DUNGEON +0x9f2368 calls the same resident step as finish_dragon_terrain_move. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
+      "evidence": "DUNGEON +0x9f2368 calls the same resident step as settle_dragon_on_free_tile. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
     },
     {
       "row": "dungeon/func_809D2394",
@@ -289,7 +289,7 @@
       "bindings": {
         "0x80170E54": "0x8016AE54"
       },
-      "evidence": "DUNGEON +0x9f23d8 calls the same resident step as finish_dragon_fade_in. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
+      "evidence": "DUNGEON +0x9f23d8 calls the same resident step as update_dragon_fade_in. The callback store installs the Dragon dispatcher at +9ef654. Its body and relocated operands match the home with the bank address shift."
     },
     {
       "row": "dungeon/func_809D2404",

@@ -5,7 +5,6 @@
 #include "frontend/card/server_imports.h"
 #include "engine/text.h"
 
-
 /* Put the four row label texts of the devkit command panel into its labels. */
 void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
     u8 **labels;

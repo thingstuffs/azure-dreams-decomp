@@ -8,7 +8,6 @@
 #include "engine/script.h"
 #include "town/scene/resource/resource_install_g00520.h"
 
-
 /* Copies byte_count / 4 words backward, starting at source + byte_count and destination + byte_count. */
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count) {
     s32 *dest_word = (s32 *)(dest_addr + byte_count);
@@ -94,7 +93,7 @@ void move_resource_to_front(s32 entry_index) {
 CdReadDescriptor *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key) {
     PackedResourceEntry *entry;
 
-    for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != 0; entry++) {
+    for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != NULL; entry++) {
         if (flag_bit == ((entry->packed_key >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK) &&
             high_key == ((entry->packed_key & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT) &&
             low_key == ((entry->packed_key & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT)) {
@@ -105,8 +104,7 @@ CdReadDescriptor *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s3
 }
 
 /* Makes room at the front of the resource cache, records the entry's key and size there, and reads its data from CD. */
-s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index)
-{
+s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index) {
     s32 alloc_size;
     s32 available;
     s32 index;
@@ -117,7 +115,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_
 
     index = start_index;
     descriptor = find_packed_resource_descriptor(kind, group, id);
-    if (descriptor == 0) {
+    if (descriptor == NULL) {
         return 0;
     }
 
@@ -182,7 +180,7 @@ void run_town_object_script(SceneCollider *collider) {
     u16 data_offset;
 
     spawn_entry = object->spawn_entry;
-    if ((spawn_entry != 0) && (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
+    if ((spawn_entry != NULL) && (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
         town_resource_context.slot = object->slot;
         bank = (spawn_entry->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
@@ -209,7 +207,7 @@ void run_town_object_script(SceneCollider *collider) {
 void ensure_packed_resource_list(PackedResourceEntry *entries) {
     u32 packed_fields;
 
-    if (entries->descriptor != 0) {
+    if (entries->descriptor != NULL) {
         do {
             packed_fields = entries->packed_key;
             ensure_resource_at_front(
@@ -218,6 +216,6 @@ void ensure_packed_resource_list(PackedResourceEntry *entries) {
                 (packed_fields & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT
                 );
             entries++;
-        } while (entries->descriptor != 0);
+        } while (entries->descriptor != NULL);
     }
 }

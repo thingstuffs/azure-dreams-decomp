@@ -23,40 +23,40 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
 
     switch (hud->state) {
     case PAY_LINE_SETUP:
-        hud->second.vx = 0x410;
-        hud->first.vx = 0x340;
-        hud->second.vy = 0x348;
-        hud->first.vy = 0x348;
-        hud->second.vz = -0x60;
-        hud->first.vz = -0x60;
+        hud->second.vx = 1040;
+        hud->first.vx = 832;
+        hud->second.vy = 840;
+        hud->first.vy = 840;
+        hud->second.vz = -96;
+        hud->first.vz = -96;
 
         init_kind = hud->pay_line;
         switch (init_kind) {
         case PAY_LINE_MIDDLE:
-            target_z = -0x60;
+            target_z = -96;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
         case PAY_LINE_UPPER:
-            target_z = -0x98;
+            target_z = -152;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
         case PAY_LINE_LOWER:
-            target_z = -0x30;
+            target_z = -48;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
         case PAY_LINE_FIRST_HIGH:
-            target_z = -0xB0;
+            target_z = -176;
             hud->first_target_z = target_z;
-            target_z = -0x10;
+            target_z = -16;
             hud->second_target_z = target_z;
             break;
         case PAY_LINE_SECOND_HIGH:
-            target_z = -0x10;
+            target_z = -16;
             hud->first_target_z = target_z;
-            target_z = -0xB0;
+            target_z = -176;
             hud->second_target_z = target_z;
         }
 
@@ -109,11 +109,11 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
         s32 first_z, second_z;
         first_z = hud->first.vz;
         second_z = hud->second.vz;
-        first_z += (-0x60 - first_z) >> 1;
-        second_z += (-0x60 - second_z) >> 1;
+        first_z += (-96 - first_z) >> 1;
+        second_z += (-96 - second_z) >> 1;
         hud->first.vz = first_z;
         hud->second.vz = second_z;
-        if (abs(hud->second.vz + 0x60) < 2) {
+        if (abs(hud->second.vz + 96) < 2) {
             hud->flags |= INDICATORS_HIDDEN;
         }
     }

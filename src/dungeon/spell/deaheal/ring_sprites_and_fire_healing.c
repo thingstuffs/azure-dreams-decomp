@@ -45,9 +45,7 @@ void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition
 }
 
 /* Orbit ring sprites share the same private palette coordinates. */
-enum OrbitRingPalette {
-    ORBIT_RING_CLUT_X = 112, /* Select the palette column for the ring sprites */
-};
+#define ORBIT_RING_CLUT_X 112 /* Select the palette column for the ring sprites */
 
 /* Create a half-size gray sprite at the supplied position and save its ring spell owner. Each update marks the spell
  * busy and picks a random rotation. */
@@ -57,8 +55,8 @@ ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, O
     SpriteFrameState *render_data;
     ObjectPosition *coords;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         obj->update_callback = animate_randomly_rotated_sprite;
         render_data = obj->sprite;
         owner_slot = NODE_BODY(obj);
@@ -75,11 +73,11 @@ ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, O
         coords->z.w.i = source_coords->z.w.i;
         return obj;
     }
-    return 0;
+    return NULL;
 }
 
 /* Animates the sprite and counts it in the busy member of the spell that create_black_animated_sprite stored. */
-void advance_counted_sprite_animation(OrbitRingSpell **owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_counted_sprite_animation(OrbitRingSpell **owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     OrbitRingSpell *spell = *owner;
 
     spell->busy++;
@@ -94,10 +92,10 @@ ObjectNodeHeader *create_black_animated_sprite(struct OrbitRingSpell *owner, Obj
     OrbitRingSpell **owner_slot;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         render_state = object->sprite;
-        object->update_callback = advance_counted_sprite_animation;
+        object->update_callback = update_counted_sprite_animation;
         owner_slot = NODE_BODY(object);
         *owner_slot = owner;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
@@ -127,13 +125,13 @@ void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition
     spell->busy++;
     height_offset = ring->height + ring->height_step;
     ring->height = height_offset;
-    if (height_offset < -0x80) {
+    if (height_offset < -128) {
         random_value = rand();
         roll_copy = random_value;
         angle = (random_value % ANGLE_FULL_TURN);
         position->x.w.i = ring->center_x + ((rsin(angle) * 2) >> 8);
         position->y.w.i = ring->center_y + ((rcos(angle) * 2) >> 8);
-        ring->height += 0x80;
+        ring->height += 128;
         ring->height_step = -6 - (rand() % 5);
     }
     position->z.w.i = ring->base_z + ring->height;
@@ -157,7 +155,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
     ObjectPosition *position;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = cycle_sprite_height_and_position;
         effect_data = NODE_BODY(effect);
@@ -166,14 +164,14 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         effect_data->height_step = -6 - (rand() % 5);
         effect_data->center_x = origin->x.w.i;
         effect_data->center_y = origin->y.w.i;
-        effect_data->base_z = origin->z.w.i + 0x20;
+        effect_data->base_z = origin->z.w.i + 32;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x60;
         sprite->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
-        shifted_frame = frame_index << 0x10;
-        select_record_entry_and_value(sprite, &fading_sprite_entries, (shifted_frame >> 0x10) % 5);
+        shifted_frame = frame_index << 16;
+        select_record_entry_and_value(sprite, &fading_sprite_entries, (shifted_frame >> 16) % 5);
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
         position = effect->position;
@@ -187,7 +185,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         position->z.w.i = height;
         return result;
     }
-    result = 0;
+    result = NULL;
     return result;
 }
 
@@ -210,7 +208,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
     ObjectNodeHeader *object;
     OrbitRingSpell **owner_slot;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         s32 unused_rng;
 
@@ -234,5 +232,5 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         position->z.w.i = spawn_position->z.w.i;
         return object;
     }
-    return 0;
+    return NULL;
 }

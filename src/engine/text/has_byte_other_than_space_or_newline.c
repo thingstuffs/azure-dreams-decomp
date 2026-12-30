@@ -1,8 +1,7 @@
 #include "common.h"
 #include "engine/text.h"
 
-s32 has_byte_other_than_space_or_newline(u8 *text)
-{
+s32 has_byte_other_than_space_or_newline(u8 *text) {
     s32 has_content = 0;
     s32 character;
     s32 space;

@@ -30,7 +30,6 @@ extern TownCameraCallback saved_camera_callbacks[2];
 extern ObjectPosition town_position_reference_state; /* the player position the camera follows, with its velocity */
 extern ObjectPosition camera_chase_override_target;
 
-
 extern IntVector3 *town_view_triplet_source;
 
 #endif

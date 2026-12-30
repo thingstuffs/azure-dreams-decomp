@@ -5,7 +5,6 @@
 
 #include "town/person/object/set_direction_animations.h"
 
-
 /* When the timer ends, shows actor_state_switch_heading_entries for five ticks, then the usual setup. */
 void start_short_animation_on_timeout(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     actor->timer--;

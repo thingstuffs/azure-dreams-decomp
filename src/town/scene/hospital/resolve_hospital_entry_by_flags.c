@@ -4,7 +4,6 @@
 #include "town/scene.h"
 #include "town/scene/clinic_scene_data.h"
 
-
 u8 *resolve_hospital_entry_by_flags(SceneObjectSet *set, s32 unused, s32 selection) {
     if (get_script_flag_mask(F_shospital_first)) {
         if (get_script_flag_mask(F_shospital_build)) {

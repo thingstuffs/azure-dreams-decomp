@@ -5,10 +5,8 @@
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/manoeva/offset_motion_object.h"
 
-
 /* Advance motion and rotation, update facing, and flag the object when its timer expires. */
-void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 facing_test;
     s32 facing;
     s32 accel_x;
@@ -16,16 +14,16 @@ void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition 
     s32 next_velocity_y;
     s32 velocity_x;
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    velocity_x = motion->velocity_x.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    velocity_x = position->velocity_x.v;
     accel_x = velocity_x >> 5;
-    velocity_y = motion->velocity_y.v;
+    velocity_y = position->velocity_y.v;
     next_velocity_y = velocity_y;
-    motion->velocity_x.v = velocity_x + accel_x;
+    position->velocity_x.v = velocity_x + accel_x;
     next_velocity_y += next_velocity_y >> 5;
-    motion->velocity_y.v = next_velocity_y;
+    position->velocity_y.v = next_velocity_y;
     object->remaining_ticks--;
     if (object->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(object);

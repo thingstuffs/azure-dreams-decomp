@@ -9,7 +9,7 @@
 /* Save the choice, schedule a 17-tick wait, mark the cursor confirmed and play the confirmation sound. */
 void confirm_timed_menu_choice(WindowOverlayBody *overlay) {
     overlay->message->choice_selection = overlay->head.child_state[WINDOW_CHOICE_CURSOR];
-    overlay->countdown = 0x11;
+    overlay->countdown = 17;
     overlay->handler = &wait_menu_confirm_countdown;
     overlay->head.child_state[WINDOW_CHOICE_CURSOR] |= WINDOW_CURSOR_CONFIRMED;
     SD_Call(AUDIO_MENU_CONFIRM);

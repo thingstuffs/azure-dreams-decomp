@@ -11,8 +11,7 @@
 
 /* Draw Poison's eight lines, which end on a circle around the target. All tips travel there together, then the
  * tails follow. */
-s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_sprite)
-{
+s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_sprite) {
     GameWork *work = &g_game_work;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *packet;

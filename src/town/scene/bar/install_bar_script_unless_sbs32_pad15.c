@@ -7,8 +7,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
-
 /* Sets F_sbs32_pad34. Returns 1 if F_sbs32_pad15 is set; else sets the bar's default script, reserves town stream 0xF
  * and returns 0. */
 s32 install_bar_script_unless_sbs32_pad15(void) {

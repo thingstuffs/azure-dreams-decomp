@@ -15,9 +15,9 @@ void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_in
 
     for (; slot < ITEM_MENU_PAGE_SIZE && record_index < page_info->count; slot++, record_index++) {
         record = record_table[record_index];
-        part_table[slot]->handler = lookup_item_category_mapped_value(record->kind, record->subtype);
+        part_table[slot]->handler = get_item_icon(record->kind, record->subtype);
     }
     for (; slot < ITEM_MENU_PAGE_SIZE; slot++) {
-        part_table[slot]->handler = 0;
+        part_table[slot]->handler = NULL;
     }
 }

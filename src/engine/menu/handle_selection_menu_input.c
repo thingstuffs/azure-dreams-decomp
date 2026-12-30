@@ -8,10 +8,8 @@
 #include "engine/effect.h"
 #include "shared/pad_state.h"
 
-
 /* Handles object state changes and directional index updates from global input flags. */
-void handle_selection_menu_input(MenuSelectionBody *obj)
-{
+void handle_selection_menu_input(MenuSelectionBody *obj) {
     s32 action_flags;
     s32 direction;
 

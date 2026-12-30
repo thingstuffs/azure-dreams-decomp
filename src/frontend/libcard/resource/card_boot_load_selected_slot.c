@@ -21,7 +21,7 @@ void card_boot_load_selected_slot(CardSlotMenuState *menu) {
         card_boot_show_load_failure_notice(owner);
         next_callback = card_boot_restore_saved_selection_callback;
     } else {
-        no_op_card_hook(CARD_SAVE_IMAGE);
+        noop_card_save_hook(CARD_SAVE_IMAGE);
         next_callback = card_boot_finish_slot_load_and_change_scene;
     }
     NODE_HEADER(menu)->update_callback = next_callback;

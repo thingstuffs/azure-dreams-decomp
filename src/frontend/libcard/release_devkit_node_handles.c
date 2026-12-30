@@ -11,7 +11,7 @@
 void release_devkit_node_handles(ObjectNodeHeader *node) {
     CardChooserBody *menu;
 
-    if (node == 0) {
+    if (node == NULL) {
         card_server_printf(card_memory_assert_format, card_memory_assert_filename, 0x183);
         card_server_exit(1);
     }

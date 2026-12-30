@@ -4,6 +4,4 @@ struct ObjectPosition;
 
 #include "common.h"
 
-
-
 #endif

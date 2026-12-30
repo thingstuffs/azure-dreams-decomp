@@ -3,6 +3,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-void set_fur_kenkatyu_flag(void) {
+void set_script_flag_fur_kenkatyu(void) {
     set_script_flag_bit(Fp_far_kenkatyu);
 }

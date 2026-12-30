@@ -27,7 +27,7 @@ void set_sbs11_flags_and_change_map(void);
 void init_object_set_runtime_pointers(void);
 void set_selected_row_from_object_lookup(void);
 void store_selected_dish_in_script_var(void);
-void set_sbs32_pad12_flag(void);
+void set_script_flag_sbs32_pad12(void);
 void set_script_flag_sbs07_pad24(void);
 void set_script_flag_sbs32_pad11(void);
 void set_speech_balloon_preset_b(void);

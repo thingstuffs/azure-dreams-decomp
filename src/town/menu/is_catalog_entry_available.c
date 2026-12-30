@@ -3,7 +3,6 @@
 #include "shared/game_state.h"
 #include "town/menu/catalog_cursor_data.h"
 
-
 /* Return the low bit of the packed two-bit flag selected by the lookup table. */
 u8 is_catalog_entry_available(u8 index) {
     u8 flag_index;

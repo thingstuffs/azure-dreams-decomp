@@ -16,8 +16,7 @@ enum {
 };
 
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
-void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *source;
     SpriteFrameState *owner_sprite;
     s16 duration;
@@ -61,22 +60,20 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
         }
         return;
     case GHOSH_TRACK_FOLLOW:
-    {
-        if (ghosh_scripted_actor == 0) {
+        if (ghosh_scripted_actor == NULL) {
             effect->phase = current_mode + 1;
-            effect->phase_duration = 0x14;
-            effect->phase_ticks = 0x14;
+            effect->phase_duration = 20;
+            effect->phase_ticks = 20;
         }
         if (owner_sprite->frameTable == ghosh_uboat_surface_direction_frames) {
-            effect->phase_duration = 0x14;
-            effect->phase_ticks = 0x14;
+            effect->phase_duration = 20;
+            effect->phase_ticks = 20;
             effect->phase++;
         }
         position->x.v = source->x.v;
         position->y.v = source->y.v;
         position->z.v = source->z.v;
         return;
-    }
     case GHOSH_TRACK_FADE:
         fade_out_tick = effect->phase_ticks - 1;
         fade_out_level = ((fade_out_tick << 16) >> 9) / effect->phase_duration;

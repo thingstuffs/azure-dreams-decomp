@@ -11,8 +11,7 @@
 
 /* Transform and emit linked batches of quad primitives into the rendering buffer. */
 s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPosition *initial_position,
-                                  SpriteFrameState *sprite)
-{
+                                  SpriteFrameState *sprite) {
     QuadBatch *batch = initial_batch;
     ObjectPosition *position = initial_position;
     SpriteFrameState *batch_sprite = sprite;
@@ -45,8 +44,8 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
         if (depth < GPU_ORDER_DEPTH_LIMIT) {
             scratch->order.word = depth * 4 + (u32)scratch->ordering_table;
-            scratch->screen_origin.point.x -= 0xA0;
-            scratch->screen_origin.point.y -= 0x78;
+            scratch->screen_origin.point.x -= 160;
+            scratch->screen_origin.point.y -= 120;
             PushMatrix();
 
             scratch->rotation.vx = batch_sprite->angle_x;
@@ -64,7 +63,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             SetRotMatrix(&scratch->transform);
 
             primitive = *primitive_list;
-            while (primitive != 0) {
+            while (primitive != NULL) {
                 scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
                     scratch->vertices[3].vz = 0;
 
@@ -142,13 +141,13 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                     packet = submit_textured_quad(scratch->order.bucket, batch_sprite,
                                                   &primitive, packet);
                     multiply_rgb_tint_saturated(&packet[-1].color.c.r, tint);
-                    if (primitive == 0) {
+                    if (primitive == NULL) {
                         tint++;
                     }
                 } else {
                     packet = emit_gpu_packets(scratch->order.bucket, batch_sprite, &primitive, packet);
                 }
-                if (primitive == 0) {
+                if (primitive == NULL) {
                     primitive_list++;
                     primitive = *primitive_list;
                 }
@@ -157,7 +156,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
         }
 
         next_batch = NODE_HEADER(batch)->chain_next;
-        if (next_batch == 0) {
+        if (next_batch == NULL) {
             break;
         }
         batch = NODE_BODY(next_batch);
@@ -200,7 +199,7 @@ POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
     command = *command_cursor;
     packet++;
     if ((s8)command->common.flags < 0) {
-        *command_cursor = 0;
+        *command_cursor = NULL;
     } else {
         *command_cursor = command + 1;
     }

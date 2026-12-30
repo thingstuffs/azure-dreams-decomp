@@ -21,11 +21,11 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
     position->z.w.i = parent->position->z.w.i + emitter->offset_z;
     if (++emitter->age < 20) {
         particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (particle != 0) {
+        if (particle != NULL) {
             func_7010BD54(particle, emitter, position, sprite);
             particle_coords = particle->header.position;
-            particle->body.remaining_ticks = 0x14;
-            particle->body.initial_ticks = 0x14;
+            particle->body.remaining_ticks = 20;
+            particle->body.initial_ticks = 20;
             particle->header.update_callback = D_8010BA44;
             particle_coords->x.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
             particle_coords->y.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);

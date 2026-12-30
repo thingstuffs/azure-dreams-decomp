@@ -8,8 +8,7 @@
 #include "frontend/card/server_aliases.h"
 
 /* Selects the next callback based on the operation result and clears the operation's progress_dialog_active field. */
-void card_dev_load_selected_save(CardSaveOperationBody *operation)
-{
+void card_dev_load_selected_save(CardSaveOperationBody *operation) {
     void (*next_callback)();
     ObjectNodeHeader *object_base;
     s32 operation_result;
@@ -21,7 +20,7 @@ void card_dev_load_selected_save(CardSaveOperationBody *operation)
         card_dev_show_load_failure_notice(object_base);
         next_callback = install_pending_completion_callback;
     } else {
-        card_dev_no_op_save(CARD_DEV_SAVE_WORK);
+        noop_card_dev_save(CARD_DEV_SAVE_WORK);
         next_callback = card_dev_start_loaded_game_scene;
     }
     (NODE_HEADER(operation))->update_callback = next_callback;

@@ -4,8 +4,7 @@
 
 /* Draw a line to the target, then queue the half-scale mesh rotated about Y and the full-scale mesh rotated about X
  * there. */
-void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position)
-{
+void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position) {
     s32 half_scale;
     s32 full_scale;
 
@@ -27,8 +26,7 @@ void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *
 }
 
 /* Adds the supplied offset to position X and returns the previously read rotation angle. */
-static inline s32 add_x_and_get_angle(Fixed1616 position[3], s32 x_offset, Fixed1616 *rotation)
-{
+static inline s32 add_x_and_get_angle(Fixed1616 position[3], s32 x_offset, Fixed1616 *rotation) {
     s32 angle = rotation->w.i;
     position[0].v += x_offset;
     return angle;
@@ -36,8 +34,7 @@ static inline s32 add_x_and_get_angle(Fixed1616 position[3], s32 x_offset, Fixed
 
 /* Update the orbit point from the angle and radius and draw a randomly colored line to the origin. Queue the
  * half-scale and full-scale line meshes using the offset point and origin. */
-void update_orbit_and_draw_effects(ObjectPosition *origin)
-{
+void update_orbit_and_draw_effects(ObjectPosition *origin) {
     s32 angle;
 
     town_motion_x_phase += town_motion_x_step;

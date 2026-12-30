@@ -5,11 +5,10 @@
 #include "town/menu/catalog_cursor_data.h"
 #include "town/menu/catalog.h"
 
-enum { CATALOG_GRID_PART_COUNT = 0x46 };
+#define CATALOG_GRID_PART_COUNT 0x46
 
 /* Lay out the catalog grid: its five fixed parts, sixteen entries in two columns of eight and the cursor. */
-void layout_catalog_entry_grid(void)
-{
+void layout_catalog_entry_grid(void) {
     ItemMenuPart **node_slots;
     ItemMenuPart **group_slots;
     ItemMenuPart **entry_slots;
@@ -35,7 +34,7 @@ void layout_catalog_entry_grid(void)
     ItemMenuPart **group_slot;
 
     object_index = CATALOG_GRID_BASE;
-    initialize_catalog_entry_packets();
+    init_catalog_entry_packets();
     initial_index = 0;
     node_slots = catalog_display_node_slots;
     initial_slot = &node_slots[CATALOG_GRID_BASE];
@@ -65,19 +64,19 @@ initial_loop:
         object->handler = group_data;
         object = *group_slot;
         column_offset <<= 7;
-        object->position->x = column_offset + 0x38;
-        row_offset = (initial_index & CATALOG_ROW_MASK) * 0x12;
-        (*group_slot)->position->y = row_offset + 0x2C;
+        object->position->x = column_offset + 56;
+        row_offset = (initial_index & CATALOG_ROW_MASK) * 18;
+        (*group_slot)->position->y = row_offset + 44;
         group_slot += 1;
-        (*group_slot)->position->x = column_offset + 0x3E;
+        (*group_slot)->position->x = column_offset + 62;
         object_index += CATALOG_NUMBER_PARTS;
         object = *group_slot;
-        digit_y = row_offset + 0x30;
+        digit_y = row_offset + 48;
         position = object->position;
         group_slot += 1;
         position->y = digit_y;
         group_data += 1;
-        (*group_slot)->position->x = column_offset + 0x44;
+        (*group_slot)->position->x = column_offset + 68;
         initial_index += 1;
         (*group_slot)->position->y = digit_y;
         group_slot += 1;
@@ -93,14 +92,14 @@ initial_loop:
         initial_index += 1;
         (*entry_slot)->handler = entry_data;
         entry_data += 1;
-        (*entry_slot)->position->x = (column << 7) + 0x54;
-        (*entry_slot)->position->y = row * 0x12 + 0x30;
+        (*entry_slot)->position->x = (column << 7) + 84;
+        (*entry_slot)->position->y = row * 18 + 48;
         entry_slot += 1;
     }
 
     initial_index = 0;
-    offset_x = 0x10;
-    offset_y = 0xE0;
+    offset_x = 16;
+    offset_y = 224;
     display_slots = catalog_display_node_slots;
     display_slot = &display_slots[CATALOG_GRID_BASE];
     display_slots[CATALOG_CURSOR_PART]->handler = catalog_cursor_commands;

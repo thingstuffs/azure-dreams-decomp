@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "shared/town_building_ids.h"
 
-
 /* If a lot has a finished library, calls func_80016CD8 first; then returns apply_choice_flag_if_entry_flagged's result for the
  * choice. */
 s32 apply_flagged_choice_after_library_step(SceneObjectSet *set, s32 entry_index) {

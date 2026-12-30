@@ -12,8 +12,6 @@ typedef struct CatalogDetailImageList {
 extern CatalogDetailImageList catalog_detail_texts[];
 
 /* The detail text window limits how many catalog lines are visible at once. */
-enum CatalogTextWindow {
-    CATALOG_VISIBLE_LINES = 3, /* Scroll only until the last three lines fit in the window */
-};
+#define CATALOG_VISIBLE_LINES 3 /* Scroll only until the last three lines fit in the window */
 
 #endif

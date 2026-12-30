@@ -9,8 +9,7 @@ void clear_card_server_initialized_flag(void) {
 }
 
 /* Create a resource transition using callback 0. */
-struct ObjectNodeHeader *create_resource_transition_for_descriptor_check(struct ObjectNodeHeader *object)
-{
+struct ObjectNodeHeader *create_resource_transition_for_descriptor_check(struct ObjectNodeHeader *object) {
     return scene_create_resource_transition(object, 0);
 }
 
@@ -20,7 +19,6 @@ struct ObjectNodeHeader *create_resource_transition_card(struct ObjectNodeHeader
 }
 
 /* Return a resource transition using callback 2. */
-struct ObjectNodeHeader *create_resource_transition_task(struct ObjectNodeHeader *owner)
-{
+struct ObjectNodeHeader *create_resource_transition_task(struct ObjectNodeHeader *owner) {
     return scene_create_resource_transition(owner, 2);
 }

@@ -7,8 +7,7 @@
 /* Build one of the menu backdrop's two corner glows (update_menu_backdrop_variant shows this one or the
  * mirrored list of build_menu_backdrop_corner_glow_mirrored): a shaded quarter-ellipse fan, then the additive draw-mode
  * command that ends the list.  Returns the next command slot. */
-CommandSlot *build_menu_backdrop_corner_glow(CommandSlot *slot)
-{
+CommandSlot *build_menu_backdrop_corner_glow(CommandSlot *slot) {
     s32 center_color;
     s32 edge_color;
 

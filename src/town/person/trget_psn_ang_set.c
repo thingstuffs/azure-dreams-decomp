@@ -9,11 +9,9 @@
 #include "slus/data.h"
 #include "town/person/person_object_lifecycle.h"
 
-
 /* trget_psn_ang_set: turn the object in a slot to a table direction; a person also reloads its normal animations, the
  * player only turns. */
-void trget_psn_ang_set(s32 object_slot, s32 angle_index)
-{
+void trget_psn_ang_set(s32 object_slot, s32 angle_index) {
     ObjectIndexSlot *table;
     s32 object_index;
     void (*update_callback)();
@@ -26,7 +24,7 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
     table = object_index_slots;
     object_index = (s8)object_slot;
     object = table[object_index].node;
-    if (object != 0) {
+    if (object != NULL) {
         angle = town_facing_angles[(s8)angle_index];
         entry = object;
         object_data = NODE_BODY(object);

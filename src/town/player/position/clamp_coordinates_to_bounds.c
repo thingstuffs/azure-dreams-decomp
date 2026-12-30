@@ -3,8 +3,7 @@
 #include "town/data.h"
 
 /* Clamps coordinates to the configured bounds and returns flags for the crossed edges. */
-s32 clamp_coordinates_to_bounds(s32 *x_ptr, s32 *y_ptr)
-{
+s32 clamp_coordinates_to_bounds(s32 *x_ptr, s32 *y_ptr) {
     s32 x;
     s32 y;
     s32 x_bound;

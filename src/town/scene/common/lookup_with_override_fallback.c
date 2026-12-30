@@ -7,7 +7,7 @@
 #include "town/scene/event_lookup_data.h"
 
 /* Return the speaker's scene response, or scene_override_fallback_response once the entry's flag is set. */
-u8 *lookup_with_override_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *select_response_with_override_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *result;
 
     result = update_entry_flags_and_get_response(scene_override_fallback_response_entries, active_scene_dispatch_required_flags, set, selection);

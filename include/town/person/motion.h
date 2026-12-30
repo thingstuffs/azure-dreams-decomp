@@ -11,21 +11,20 @@ struct TownObjectRecord;
 #include "shared/dungeon_delay_views.h"
 #include "shared/entity.h"
 
-
 /* advance_bounded_roaming_motion.c */
-void advance_bounded_roaming_motion(struct TownObjectRecord *entity, ObjectPosition *motion_state, struct SpriteFrameState *sprite);
+void update_bounded_roaming_motion(struct TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_bouncing_fall.c */
-void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* rise_person_until_jump_apex.c */
-void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* advance_reaction_motion_to_limit.c */
-void advance_reaction_motion_to_limit(struct TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_reaction_motion_to_limit(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* advance_vertical_motion_and_bounce.c */
-void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* start_jump_after_delay.c */
 void start_jump_after_delay(struct TownObjectRecord *object, ObjectPosition *motion);
@@ -34,7 +33,7 @@ void start_jump_after_delay(struct TownObjectRecord *object, ObjectPosition *mot
 u32 get_facing_sector(s32 angle);
 
 /* initialize_object_animation_and_facing.c */
-void initialize_object_animation_and_facing(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_object_animation_and_facing(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -59,11 +58,10 @@ void update_person_jump_at_speed_10(TownObjectRecord *jump_state, struct ObjectP
 void update_jump_motion(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
 /* update_spin_vertical_motion_and_bounces.c */
-void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_turning_motion_and_timer.c */
 void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
-
 
 extern TownAnimationSource halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
@@ -72,8 +70,8 @@ extern s32 bounce_launch_z_velocities[];
 void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
 /* Walks a person on within its roaming range; at the edge it stops and starts a random wait. */
-void advance_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* advance_reaction_rise.c */
-void advance_reaction_rise(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_reaction_rise(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

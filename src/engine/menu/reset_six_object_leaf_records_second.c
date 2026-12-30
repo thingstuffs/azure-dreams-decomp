@@ -7,15 +7,13 @@
 #include "shared/item_ids.h"
 
 /* Return the display template for a menu row count from the global table. */
-void *get_menu_count_template(int count)
-{
+void *get_menu_count_template(int count) {
     return menu_count_template_table[count];
 }
 
 /* Sets the draw commands of the selection menu's rows and cursors and places the rows at their starting positions and
  * turns. */
-void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection)
-{
+void init_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection) {
     s32 i;
     MenuDisplayNode *variant_entry;
     u8 *variant_data;
@@ -43,7 +41,7 @@ void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuS
     widgets->rows[SELECTION_COUNT_ROW]->block->fields.y = 0;
     for (i = SELECTION_SECONDARY_ENTRY; i < SELECTION_SECONDARY_ENTRY + 6; i++) {
         widgets->rows[i]->draw_commands = body->secondary_draw_commands;
-        widgets->rows[i]->block->fields.y = (i - SELECTION_SECONDARY_ENTRY) * 0x10 - 0x28;
+        widgets->rows[i]->block->fields.y = (i - SELECTION_SECONDARY_ENTRY) * 16 - 40;
         widgets->rows[i]->vector->position.rotation_y = (i - SELECTION_SECONDARY_ENTRY) * 0xC4;
     }
     for (i = SELECTION_FIRST_ENTRY; i < SELECTION_FIRST_ENTRY + 5; i++) {

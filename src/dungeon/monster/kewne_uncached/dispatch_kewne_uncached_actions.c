@@ -21,7 +21,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/kewne.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/actor/state_ids.h"
@@ -36,7 +35,7 @@ static __inline__ void carry_out_kewne_uncached_action(enum TurnActionCode actio
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
         if (try_kewne_attack(body, position, sprite, actor) == KEWNE_ATTACK_NONE) {
-            start_kewne_attack_action(body, position, sprite, actor);
+            begin_kewne_attack(body, position, sprite, actor);
         }
         return;
 
@@ -57,7 +56,7 @@ static __inline__ void carry_out_kewne_uncached_action(enum TurnActionCode actio
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
                                  kewne_uncached_spell_direction_frames,
-                                 dispatch_kewne_uncached_actions);
+                                 update_kewne_uncached_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -68,7 +67,7 @@ static __inline__ void carry_out_kewne_uncached_action(enum TurnActionCode actio
 }
 
 /* Unlike Kewne's own handler, no idle charge on the player's side. */
-void dispatch_kewne_uncached_actions(ActorRecord *body, ObjectPosition *position,
+void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position,
                                   SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);
@@ -124,7 +123,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *body, ObjectPosition *position
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             stop_bob_when_lifted(body);
-            update_kewne_uncached_parent_motion(body, position, sprite, actor);
+            update_carried_kewne_uncached(body, position, sprite, actor);
             return;
         }
 

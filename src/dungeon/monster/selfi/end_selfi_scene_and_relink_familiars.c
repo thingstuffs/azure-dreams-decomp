@@ -13,8 +13,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/monster/beldo.h"
 
-
-
 /* End the script with Selfi: clear Selfi's pending action, the player's protection from death and the playback flags,
  * and put familiars back in the actor ring. */
 void end_selfi_scene_and_relink_familiars(void) {
@@ -36,7 +34,7 @@ void end_selfi_scene_and_relink_familiars(void) {
 
     for (i = 0; i < 2; i++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[i];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }

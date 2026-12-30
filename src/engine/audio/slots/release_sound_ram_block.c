@@ -7,8 +7,7 @@
  * Removes the first matching address from audio_ram_blocks, shifts subsequent records through the
  * zero terminator, and sorts the remaining entries.
  */
-void release_sound_ram_block(u32 addr)
-{
+void release_sound_ram_block(u32 addr) {
     s32 i;
 
     for (i = 0; i < SOUND_RAM_BLOCK_COUNT; i++) {

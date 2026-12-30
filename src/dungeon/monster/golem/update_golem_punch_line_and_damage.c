@@ -25,19 +25,18 @@ typedef struct LocalWork {
  * Moves a line effect to a tile or actor, applies damage at an actor target, then draws its
  * accelerating return.
  */
-void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *effect_sprite)
-{
+void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SpriteFrameState *owner_sprite;
     LocalWork line_geometry;
 
     effect->phase_ticks++;
-    advance_sprite_animation_and_textures(effect_sprite);
+    advance_sprite_animation_and_textures(sprite);
 
     line_geometry.base = *effect->owner_position;
     line_geometry.offset.vx = line_geometry.offset.vy = line_geometry.offset.vz = 0;
     owner_sprite = effect->owner_sprite;
     if ((owner_sprite->flags & ~SPRITE_ANIM_DONE) == 0 &&
-        get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &line_geometry.offset, GOLEM_LINE_ATTACHMENT) != 0) {
+        get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &line_geometry.offset, GOLEM_LINE_ATTACHMENT) != NULL) {
         line_geometry.base.x.w.i += line_geometry.offset.vx;
         line_geometry.base.y.w.i += line_geometry.offset.vy;
         line_geometry.base.z.w.i += line_geometry.offset.vz;

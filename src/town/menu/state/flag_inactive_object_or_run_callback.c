@@ -11,7 +11,7 @@ void flag_inactive_object_or_run_callback(DoorDisplayBody *door, ObjectPosition 
     TownSpawnEntry *spawn_entry;
 
     spawn_entry = door->spawn_entry;
-    if (spawn_entry != 0) {
+    if (spawn_entry != NULL) {
         if (spawn_entry->active == 0) {
             NODE_MARK_REMOVE(door);
             return;

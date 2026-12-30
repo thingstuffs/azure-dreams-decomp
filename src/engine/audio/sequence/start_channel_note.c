@@ -11,8 +11,7 @@
 extern s32 D_80073734_late[4] __asm__("D_80073734");  /* D_80073734_late is a second declaration of D_80073734, made because the voice loops do not match without it. */
 
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
-void start_channel_note(u8 channel_id, s16 note, u8 velocity)
-{
+void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
     u8 tone_pan;
     u8 vibrato_configured;
     s32 stack_pad[6];

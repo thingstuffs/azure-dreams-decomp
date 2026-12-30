@@ -8,12 +8,8 @@
 #include "dungeon/monster/flame/strip_piece.h"
 #include "sdk/libgte.h"
 
-
-
-
 /* Creates a 16-segment cylindrical effect at the supplied position. */
-void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite)
-{
+void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     s16 segment;
     void (*callback)(RingSegmentBody *, ObjectPosition *, SpriteFrameState *);
     s32 blend_or_color;
@@ -33,8 +29,8 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
         s32 lifetime;
         s32 trig_value;
 
-        entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
-        if (entity == 0) {
+        entity = alloc_flagged_object_node(NODE_WITH_SPRITE);
+        if (entity == NULL) {
             continue;
         }
 

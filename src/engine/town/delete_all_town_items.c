@@ -6,14 +6,13 @@
 #include "town/menu/window.h"
 #include "town/shop.h"
 
-
 /* Delete the first town item repeatedly until the list is empty. */
-void delete_all_town_items(void) {
-    if (GAME_STATE->item_list[0] != 0) {
+void remove_all_town_items(void) {
+    if (GAME_STATE->item_list[0] != NULL) {
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];
 
         do {
             del_t_item_w_ptr(*entry_slot);
-        } while (*entry_slot != 0);
+        } while (*entry_slot != NULL);
     }
 }

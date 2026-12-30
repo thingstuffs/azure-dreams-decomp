@@ -12,7 +12,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -28,14 +27,14 @@ struct SpriteFrameState;
         (actor)->action_data.height += rsin(bob_tick * 0xAA) << 5;                   \
     }                                                                                \
     if (!((actor)->action_state_flags & ACTION_NO_GRAVITY)) {                        \
-        s32 height_adjust = -0x18;                                                   \
+        s32 height_adjust = -24;                                                   \
         s32 height_offset = (actor)->height_offset.parts.high;                       \
         u16 height_bits = (actor)->height_offset.parts.high;                         \
         if (height_adjust < height_offset) {                                         \
             height_adjust = height_bits - HOVER_STEP;                                \
             (actor)->height_offset.parts.high = height_adjust;                       \
         } else {                                                                     \
-            height_adjust = height_offset < -0x20;                                   \
+            height_adjust = height_offset < -32;                                   \
             if (height_adjust) {                                                     \
                 height_adjust = height_bits + HOVER_STEP;                            \
                 (actor)->height_offset.parts.high = height_adjust;                   \
@@ -46,8 +45,7 @@ struct SpriteFrameState;
 
 /* Runs Cyclone's callbacks, updates table-dependent sprite mirroring and idle bobbing, and resolves ground
  * contact. */
-void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *subject = body;
     s16 direction;
     s16 previous_turn_updates;
@@ -61,7 +59,7 @@ void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFra
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         special_callback = body->action_callback.handler;
-        if (special_callback == dispatch_cyclone_actions) {
+        if (special_callback == update_cyclone_turn) {
             special_callback((body), position, sprite, (body));
             return;
         }
@@ -81,7 +79,7 @@ void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFra
         direction = VIEW_DIRECTION(body->creature.facing);
 
         if (body->sprite_direction != direction) {
-            if (sprite->frameTable != 0) {
+            if (sprite->frameTable != NULL) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite, facing_frames[direction], sprite->frame_index);
             }
@@ -112,7 +110,7 @@ void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFra
     }
 
     dispatch_callback = body->action_callback.handler;
-    if (dispatch_callback != 0) {
+    if (dispatch_callback != NULL) {
         dispatch_callback(body, position, sprite, subject);
     }
     cyclone_callbacks[body->action_id](body, position, sprite, subject);

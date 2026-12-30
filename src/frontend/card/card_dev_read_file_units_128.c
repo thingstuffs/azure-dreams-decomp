@@ -2,7 +2,6 @@
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Reads a file range in 128-byte units and returns whether the full read succeeded. */
 s32 card_dev_read_file_units_128(const char *file_path, void *buffer, s32 unit_count, s32 unit_offset) {
     s32 fd;

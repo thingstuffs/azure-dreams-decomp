@@ -59,7 +59,7 @@ static __inline__ void carry_out_barong_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 barong_spell_direction_frames, update_barong_turn_action);
+                                 barong_spell_direction_frames, update_barong_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -70,7 +70,7 @@ static __inline__ void carry_out_barong_action(enum TurnActionCode action,
 }
 
 /* Barong can replace a carried item. Its carried pose differs from its idle pose. */
-void update_barong_turn_action(ActorRecord *body, ObjectPosition *position,
+void update_barong_turn(ActorRecord *body, ObjectPosition *position,
                                SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);

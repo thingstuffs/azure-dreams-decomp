@@ -16,5 +16,5 @@ void begin_player_wait_then_jump(TownPlayerRecord *player, ObjectPosition *posit
     dispatch_selected_entry_if_nonzero(player_reset_direction_frames, player, sprite);
     player->sub_callback = &tick_countdown_and_initialize_object;
     town_action_reset_byte[0] = 0;
-    player->timer = 0x18;
+    player->timer = 24;
 }

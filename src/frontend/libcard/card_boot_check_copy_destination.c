@@ -7,12 +7,9 @@
 #include "frontend/libcard/message.h"
 #include "main.h"
 
-
-
 /* Starts the copy if the destination slot is empty and at least three blocks remain; else shows the no space or
  * overwrite protected notice. */
-void card_boot_check_copy_destination(CardSlotMenuState *menu)
-{
+void card_boot_check_copy_destination(CardSlotMenuState *menu) {
     void *header_context;
     s32 table_index;
     s32 free_blocks;
@@ -22,7 +19,7 @@ void card_boot_check_copy_destination(CardSlotMenuState *menu)
 
     if (card_save_slot_metadata[table_index].marker == 0) {
         free_blocks = card_boot_get_remaining_block_summary();
-        header_context = 0;
+        header_context = NULL;
         header_context = NODE_HEADER(menu);
         if (free_blocks < CARD_SAVE_BLOCKS) {
             menu->saved_callback = card_boot_resume_menu_after_slot_refresh;

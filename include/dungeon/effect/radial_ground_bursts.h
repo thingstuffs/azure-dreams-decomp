@@ -11,7 +11,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-
 #include "dungeon/effect/sprite/directional_entries.h"
 
 void spawn_randomized_radial_burst(ObjectPosition *origin);

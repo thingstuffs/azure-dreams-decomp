@@ -7,7 +7,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
 #include "dungeon/player/item.h"
 #include "dungeon/system.h"
 #include "dungeon/actor/status.h"
@@ -16,8 +15,6 @@
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
 #include "shared/audio_commands.h"
-
-
 
 /* Defer the player's use, drop a refused item and otherwise try to put the target to sleep. Play the sleep sound on
  * success. */
@@ -31,7 +28,7 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
         show_item_feeding_or_hit_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity,
                           (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                          0) == 0) {
+                          NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

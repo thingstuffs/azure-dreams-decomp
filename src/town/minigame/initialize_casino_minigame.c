@@ -15,9 +15,8 @@
 
 /* Builds the wheel of fortune: its controller, the wheel and the three fields to bet on, then backs up a palette
  * row. Returns 0. */
-s32 initialize_casino_minigame(void)
-{
-    BettingGame *bet_effect = 0;
+s32 create_casino_minigame(void) {
+    BettingGame *bet_effect = NULL;
     RECT rect = { 112, 449, 48, 1 };
     const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
@@ -29,20 +28,20 @@ s32 initialize_casino_minigame(void)
 
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
-    initialize_minigame_display(casino_banner_glyph_buffer);
+    create_minigame_display(casino_banner_glyph_buffer);
     set_resident_bit(F_t_attack_enable);
 
-    node = allocate_flagged_object_node(NODE_SPRITE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_SPRITE);
+    if (node != NULL) {
         bet_effect = NODE_BODY(node);
         node->update_callback = update_wheel_betting_round;
     }
 
-    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    node = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     /* BUG: Nothing here asks whether bet_effect was allocated. With the node pool exhausted, retail stores through
      * the null bet_effect here; the low 64 KB is mapped on the console, so the store does not fault. */
     bet_effect->center = node;
-    if (node != 0) {
+    if (node != NULL) {
         wheel = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         position = node->position;
@@ -60,12 +59,12 @@ s32 initialize_casino_minigame(void)
         mesh->rotation[0] = 0;
         mesh->rotation[1] = 0;
         mesh->rotation[2] = 0;
-        mesh->frame_entry = 0;
+        mesh->frame_entry = NULL;
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
         mesh->color.word = COLOR_NEUTRAL;
-        position->x.v = WORLD_UNITS(0x360);
-        position->y.v = WORLD_UNITS(0x360);
+        position->x.v = WORLD_UNITS(864);
+        position->y.v = WORLD_UNITS(864);
         position->z.v = 0;
         wheel->target = *position;
         wheel->interaction_script = interaction_script;
@@ -73,9 +72,9 @@ s32 initialize_casino_minigame(void)
     }
 
     for (index = WHEEL_FIELD_TWOFOLD; index >= WHEEL_FIELD_SIXFOLD; index--) {
-        node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        node = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         bet_effect->panels[index] = node;
-        if (node != 0) {
+        if (node != NULL) {
             register_node(node, draw_linked_lit_meshes);
             panel = NODE_BODY(node);
             position = node->position;
@@ -89,7 +88,7 @@ s32 initialize_casino_minigame(void)
             mesh->rotation[0] = 0;
             mesh->rotation[1] = 0;
             mesh->rotation[2] = 0;
-            mesh->frame_entry = 0;
+            mesh->frame_entry = NULL;
             mesh->frame_index = 0;
             mesh->frame_ticks = 0;
             mesh->scale[0] = ONE;
@@ -98,16 +97,16 @@ s32 initialize_casino_minigame(void)
             mesh->color.word = COLOR_NEUTRAL;
             mesh->mesh_index = casino_field_mesh_ids[panel->index];
             position->x.v = (index << 23) + 0x04600000;
-            position->y.v = WORLD_UNITS(0x360);
+            position->y.v = WORLD_UNITS(864);
             position->z.v = 0;
             panel->interaction_script = interaction_script;
             init_scene_node_mode_3(&panel->scene, position, casino_field_bounds);
         }
     }
 
-    rect.x = 0x70;
-    rect.y = 0x1C1;
-    rect.w = 0x30;
+    rect.x = 112;
+    rect.y = 449;
+    rect.w = 48;
     rect.h = 1;
     StoreImage(&rect, casino_palette_row_backup);
     DrawSync(GPU_SYNC_WAIT);

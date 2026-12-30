@@ -8,7 +8,7 @@ struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
 
 /* One item action, selected by the entry's kind - 1 (row) and subtype - 1 (column).
- * target: the actor the item acts on. advance_category_action_callback re-enters
+ * target: the actor the item acts on. update_category_action re-enters
  *   the handler with ITEM_TARGET_RESUMED of its context actor (dungeon/item.h), so that a handler's
  *   `target == &dungeon_player_actor->actor` deferral test fails the second time.
  * item: the item entry being used.

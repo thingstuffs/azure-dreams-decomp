@@ -10,11 +10,8 @@
 #include "slus.h"
 #include "sdk/rand.h"
 
-
-
 /* Spawn and initialize an effect at a random offset from the source position. */
-void spawn_rising_trail_emitter(void)
-{
+void spawn_rising_trail_emitter(void) {
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
     ObjectPosition *source_pos;
@@ -22,11 +19,11 @@ void spawn_rising_trail_emitter(void)
     GhoshTrailEmitterBody *effect_state;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->remaining_ticks = 0x1E;
-        effect_state->duration = 0x1E;
+        effect_state->remaining_ticks = 30;
+        effect_state->duration = 30;
         effect->update_callback = &update_rising_trail_emitter;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;

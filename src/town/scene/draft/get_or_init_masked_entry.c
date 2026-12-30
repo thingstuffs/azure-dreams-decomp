@@ -4,7 +4,6 @@
 #include "town/scene.h"
 #include "town/scene/object.h"
 
-
 /* Finds the packed resource entry for the set's key; if it is new, fills in the key and the set's CD read header and
  * ends the list after it. */
 PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *set) {
@@ -20,7 +19,7 @@ PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, Flag
         set->cd_header->byte_count = (set->data - scene_cd_header_offset_base) + 4;
         cd_header = set->cd_header;
         entry->packed_key = entry_key;
-        entry[1].descriptor = 0;
+        entry[1].descriptor = NULL;
         entry->descriptor = cd_header;
     }
     return result;

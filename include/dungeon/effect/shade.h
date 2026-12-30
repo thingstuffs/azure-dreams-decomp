@@ -10,20 +10,19 @@ struct RadialColorEffectBody;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 void apply_large_random_wind_hp_gain(ActorRecord *target, int variant, ActorRecord *source);
-void try_apply_wind_mirror_status(ActorRecord *target, s32 variant, ActorRecord *source);
+void apply_wind_mirror_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *source);
 struct TimedParticleEmitter;
 void create_owner_color_sprite(struct ObjectNodeHeader *source, u32 color);
 void create_colored_source_effect(struct ObjectNodeHeader *source, u32 color);
 
-
 struct FadingMotionParticleBody;
-void advance_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Callback entry points. */
 struct RotatingFadeQuadBody;
 struct RadialEffectSegmentBody;
 int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void advance_damped_effect_and_expire(struct DampedFadeBody *effect, ObjectPosition *motion);
+void update_damped_effect_motion_and_fade(struct DampedFadeBody *effect, ObjectPosition *motion);
 
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *actor);
 
@@ -41,7 +40,7 @@ typedef struct OwnerFacingEffectBody {
     ObjectNodeHeader *owner;
 } OwnerFacingEffectBody;
 
-void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *position_data, SpriteFrameState *sprite);
+void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value);
 
@@ -63,14 +62,14 @@ typedef struct AttachedEffectBody {
 } AttachedEffectBody;
 
 struct ResolvedItemProjectile;
-void create_attached_effect(struct ResolvedItemProjectile *projectile, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
+void create_attached_effect(struct ResolvedItemProjectile *projectile, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
 #include "sdk/libgte_matrix.h"
 
 /* Body of the 0x212 particle a TimedParticleEmitter spawns. The initializer (init_fading_particle_from_emitter here,
- * initialize_emitter_colored_particle in the head bank) saves the emitter and copies its color; the damped, jittering and
+ * init_emitter_colored_particle in the head bank) saves the emitter and copies its color; the damped, jittering and
  * centered updates fade that color by remaining_ticks / initial_ticks. Some emitters set angle, radius and origin for
  * particles that orbit it, others give the particle its own sprite command (command). */
 typedef struct FadingMotionParticleBody {
@@ -96,7 +95,7 @@ void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, Ob
 void emit_particles_then_expire(struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
-s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *render_state);
+s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void *create_effect_object_groups(s16 x, s16 y, s16 z);
 s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
@@ -157,20 +156,19 @@ typedef struct VerticalDriftBody {
 } VerticalDriftBody;
 
 void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle);
-void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
 struct ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
 
 struct GradientLineParticleBody;
-void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual);
-
+void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
 s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *motion, SpriteFrameState *visual);
-void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *visual);
+void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_fading_intensity_effect(MotionCopyQuadBody *obj);
 
 #endif

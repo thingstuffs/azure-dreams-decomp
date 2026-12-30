@@ -33,8 +33,7 @@
 
 /* Runs a round of the casino wheel: the field, the bet in steps of 100 up to 10,000, the jump onto the wheel and the
  * prize. Circle at the bet gives the money back. */
-void update_wheel_betting_round(BettingGame *game)
-{
+void update_wheel_betting_round(BettingGame *game) {
     GameWork *controls;
     TownPlayerRecord *player;
     BettingWheel *wheel;
@@ -76,18 +75,17 @@ void update_wheel_betting_round(BettingGame *game)
             payout.coin.stack_index = 9;
             coin = &payout.coin;
             do {
-                {
-                    s32 row_depth;
-                    s32 grid_x;
-                    grid_x = payout.coin.kind;
-                    row_depth = 0x03E00000;
-                    payout.position.y.v = row_depth;
-                    payout.position.velocity_x.v = payout.position.velocity_y.v =
-                        payout.position.velocity_z.v = 0;
-                    payout.position.x.v = grid_origin_x - (grid_x << 22);
-                    payout.position.z.v = -(payout.coin.stack_index << 19);
-                    create_bouncing_pickup(coin, &payout.position);
-                }
+                s32 row_depth;
+                s32 grid_x;
+
+                grid_x = payout.coin.kind;
+                row_depth = 0x03E00000;
+                payout.position.y.v = row_depth;
+                payout.position.velocity_x.v = payout.position.velocity_y.v =
+                    payout.position.velocity_z.v = 0;
+                payout.position.x.v = grid_origin_x - (grid_x << 22);
+                payout.position.z.v = -(payout.coin.stack_index << 19);
+                create_bouncing_pickup(coin, &payout.position);
                 if (--payout.coin.stack_index < 0)
                     break;
                 coin = &payout.coin;
@@ -95,16 +93,16 @@ void update_wheel_betting_round(BettingGame *game)
         } while (--payout.coin.kind >= WHEEL_COIN_ONES);
 
         for (column = 2; column >= 0; column--) {
-            object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            if (object != 0) {
+            object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            if (object != NULL) {
                 column_sprite = object->sprite;
                 object->update_callback = animate_wheel_sign;
                 sign = NODE_BODY(object);
                 register_node(object, project_sprite_chain);
                 object->position->x.v =
                     (column << 23) + 0x04600000;
-                object->position->y.v = WORLD_UNITS(0x360);
-                object->position->z.v = WORLD_UNITS(-0x200);
+                object->position->y.v = WORLD_UNITS(864);
+                object->position->z.v = WORLD_UNITS(-512);
                 column_sprite->scale_x =
                     column_sprite->scale_y = ONE;
                 column_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -127,7 +125,7 @@ void update_wheel_betting_round(BettingGame *game)
             break;
         }
         SD_Call(AUDIO_PLACE_BET);
-        display_object = create_floating_number_widget(0, -80, 64);
+        display_object = create_floating_number_widget(NULL, -80, 64);
         payout_scale = WHEEL_SECTORS_PER_HALF / (game->selection + 1);
         betting_display_object = display_object;
         game->odds = payout_scale;
@@ -205,26 +203,24 @@ void update_wheel_betting_round(BettingGame *game)
         if (--game->timer <= 0) {
             game->timer = 10;
             motion = &view_reference_entity;
-            motion->velocity_x.v = (WORLD_UNITS(0x360) - motion->x.v) / game->timer;
-            motion->velocity_y.v = (WORLD_UNITS(0x2A0) - motion->y.v) / game->timer;
+            motion->velocity_x.v = (WORLD_UNITS(864) - motion->x.v) / game->timer;
+            motion->velocity_y.v = (WORLD_UNITS(672) - motion->y.v) / game->timer;
             game->state = WHEEL_TWIRL_ACROSS;
         }
         break;
     }
 
     case WHEEL_TWIRL_ACROSS:
-    {
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         game->timer--;
         if (game->timer <= 0) {
-            view_reference_entity.x.v = WORLD_UNITS(0x360);
-            view_reference_entity.y.v = WORLD_UNITS(0x2A0);
+            view_reference_entity.x.v = WORLD_UNITS(864);
+            view_reference_entity.y.v = WORLD_UNITS(672);
             view_reference_entity.velocity_x.v = view_reference_entity.velocity_y.v = 0;
             view_reference_entity.velocity_z.v = WORLD_UNITS(24);
             game->state = WHEEL_TWIRL_LAND;
         }
         break;
-    }
 
     case WHEEL_TWIRL_LAND:
     {
@@ -236,7 +232,7 @@ void update_wheel_betting_round(BettingGame *game)
         if (motion->z.v < (s32)0xFF000000 || angle != 0) {
             break;
         }
-        motion->z.v = WORLD_UNITS(-0x100);
+        motion->z.v = WORLD_UNITS(-256);
         game->state = WHEEL_READY;
         start_player_standing(player, motion, &reference_tile_object);
         stop_scene_player_and_defer_action_setup();
@@ -281,15 +277,9 @@ void update_wheel_betting_round(BettingGame *game)
             break;
         case 20:
             SD_Call(AUDIO_LANDING);
-            {
-                s32 y_speed = 0x18000;
-                u8 **animation = standing_direction_frames;
-                ObjectPosition *player_position;
-                player_position = &view_reference_entity;
-                player_position->velocity_z.v = WORLD_UNITS(-12);
-                player_position->velocity_y.v = y_speed;
-                set_player_direction_frames(animation);
-            }
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-12);
+            view_reference_entity.velocity_y.v = 0x18000;
+            set_player_direction_frames(standing_direction_frames);
             break;
         case 25:
         case 41:
@@ -304,14 +294,9 @@ void update_wheel_betting_round(BettingGame *game)
             break;
         case 36:
             SD_Call(AUDIO_LANDING);
-            {
-                u8 **animation = standing_direction_frames;
-                ObjectPosition *player_position;
-                player_position = &view_reference_entity;
-                player_position->velocity_z.v = WORLD_UNITS(-8);
-                player_position->velocity_y.v = WORLD_UNITS(2);
-                set_player_direction_frames(animation);
-            }
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-8);
+            view_reference_entity.velocity_y.v = WORLD_UNITS(2);
+            set_player_direction_frames(standing_direction_frames);
             break;
         case 48:
             SD_Call(AUDIO_LANDING);
@@ -328,15 +313,10 @@ void update_wheel_betting_round(BettingGame *game)
         if (wheel->phase != WHEEL_SPIN_PICK_SECTOR) {
             break;
         }
-        {
-            u8 **animation = standing_direction_frames;
-            ObjectPosition *player_position;
-            player_position = &view_reference_entity;
-            player_position->velocity_z.v = WORLD_UNITS(-5);
-            player_position->velocity_y.v = 0;
-            player_position->z.v = WORLD_UNITS(-64);
-            set_player_direction_frames(animation);
-        }
+        view_reference_entity.velocity_z.v = WORLD_UNITS(-5);
+        view_reference_entity.velocity_y.v = 0;
+        view_reference_entity.z.v = WORLD_UNITS(-64);
+        set_player_direction_frames(standing_direction_frames);
         game->frame = 0;
         game->state = WHEEL_HOP;
         break;
@@ -378,15 +358,10 @@ void update_wheel_betting_round(BettingGame *game)
         if (game->frame != 28) {
             break;
         }
-        {
-            u8 **animation = standing_direction_frames;
-            ObjectPosition *player_position;
-            wheel->phase = WHEEL_SPIN_SLOWS_DOWN;
-            player_position = &view_reference_entity;
-            player_position->velocity_z.v = 0;
-            player_position->z.v = WORLD_UNITS(-64);
-            set_player_direction_frames(animation);
-        }
+        wheel->phase = WHEEL_SPIN_SLOWS_DOWN;
+        view_reference_entity.velocity_z.v = 0;
+        view_reference_entity.z.v = WORLD_UNITS(-64);
+        set_player_direction_frames(standing_direction_frames);
         game->frame = 3;
         game->state = WHEEL_RIDE;
         break;
@@ -446,7 +421,7 @@ void update_wheel_betting_round(BettingGame *game)
         }
 
         payout_or_coin_index = (game->bet * game->odds) / 100;
-        game->timer = 0xF0;
+        game->timer = 240;
         payout_tens = payout_or_coin_index / 10;
         ones_digit = payout_or_coin_index % 10;
         payout.remaining[WHEEL_COIN_ONES] = ones_digit;
@@ -499,7 +474,6 @@ void update_wheel_betting_round(BettingGame *game)
     }
 
     case WHEEL_PAY_OUT:
-    {
         game->timer--;
         if (game->timer > 0) {
             break;
@@ -508,7 +482,6 @@ void update_wheel_betting_round(BettingGame *game)
         game->state = WHEEL_RESET;
         game->flags |= WHEEL_ROUND_OVER;
         break;
-    }
 
     case WHEEL_GIVE_BACK:
     {

@@ -12,7 +12,7 @@ void anyone_org_ang_get(s32 actor_id) {
 
     if (actor_id != 0) {
         node = object_index_slots[actor_id].node;
-        if (node != 0) {
+        if (node != NULL) {
             TownObjectRecord *body = NODE_BODY(node);
             controller->script_data.variables[0] = map_angle_to_cardinal_direction(body->origin_heading);
         }

@@ -8,8 +8,7 @@
 
 /* Plays the trigger's sound when the player is inside its rectangle and its flag is set (mode 0) or clear (else),
  * then waits until the player has left. */
-void play_trigger_sound_when_player_near(map_trigger_record *trigger)
-{
+void play_trigger_sound_when_player_near(map_trigger_record *trigger) {
     s16 x_distance;
     s16 y_distance;
 

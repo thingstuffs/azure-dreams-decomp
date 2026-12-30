@@ -8,7 +8,7 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/monster/block/expand_shrink_effect.h"
 
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
  * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;
@@ -66,11 +66,8 @@ enum RadialSegmentIndex {
     RADIAL_SEGMENT_COUNT = 8, /* Create a quad for each octant around the band */
 };
 
-
-
-
 #include "shared/tile_object.h"
-void choose_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void choose_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* RadialBandSegment.phase. */
 enum RadialBandPhase {
@@ -80,9 +77,7 @@ enum RadialBandPhase {
 };
 
 /* TimedPrimitiveFade saves the starting brightness of the gray sprites in Block's burst. */
-enum BlockBurstColor {
-    BLOCK_BURST_GRAY = 0x30, /* Start every channel of the sprite and its saved fade color at the same gray level */
-};
+#define BLOCK_BURST_GRAY 0x30 /* Start every channel of the sprite and its saved fade color at the same gray level */
 
 /* The band index selects the radius and height of each row of radial quads. */
 enum RadialBand {
@@ -93,9 +88,7 @@ enum RadialBand {
 };
 
 /* The creation index determines RadialBandSegment.fade_in_delay. */
-enum RadialCreationOrder {
-    /* Start the last segment first and delay earlier segments by their distance from the end */
-    RADIAL_LAST_CREATION_INDEX = 0x17,
-};
+/* Start the last segment first and delay earlier segments by their distance from the end */
+#define RADIAL_LAST_CREATION_INDEX 23
 
 #endif

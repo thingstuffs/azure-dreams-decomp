@@ -8,8 +8,7 @@
 
 /* Maps the swords ITEM_TROLL_SWORD and ITEM_BOW_GUN of MONSTER_TROLL entities
  * to global codes 0xF and 0xA. */
-void set_troll_spawn_variant_code(ActorRecord *entity)
-{
+void set_troll_spawn_variant_code(ActorRecord *entity) {
     if (entity->creature.species == MONSTER_TROLL) {
         u8 carried_subtype = entity->creature.carried_item.subtype;
         if (carried_subtype == ITEM_TROLL_SWORD) {

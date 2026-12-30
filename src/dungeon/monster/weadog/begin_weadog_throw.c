@@ -10,16 +10,16 @@
 
 /* Starts Weadog's meat throw if the action slot can be claimed: enters the throw state, advances status timers and
  * counts one turn down. */
-void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
-    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        if (try_claim_dungeon_action_slot(entity) == 0) {
-            body->action_callback.handler = 0;
+void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_callback.handler = NULL;
             body->action_id = WEADOG_STATE_THROW_MEAT;
             body->action_phase = 0;
-            advance_status_timers(entity);
-            entity->creature.pending_turn_updates--;
+            advance_status_timers(actor);
+            actor->creature.pending_turn_updates--;
             body->action_timer = 0;
         }
     }

@@ -58,8 +58,8 @@ typedef struct CdCueSequenceBody {
 /* Each cue text slot occupies matching rows in two VRAM columns. */
 enum CueTextLayout {
     CUE_TEXT_ROWS = 16, /* Reserve this many scanlines per cue for clearing, drawing and revealing the text */
-    CUE_TEXT_LEFT_X = 0x380, /* Draw the first string here and copy the revealed rows into this column */
-    CUE_TEXT_RIGHT_X = 0x3C0, /* Draw the replacement text in this column before revealing it row by row */
+    CUE_TEXT_LEFT_X = 896, /* Draw the first string here and copy the revealed rows into this column */
+    CUE_TEXT_RIGHT_X = 960, /* Draw the replacement text in this column before revealing it row by row */
 };
 
 #endif

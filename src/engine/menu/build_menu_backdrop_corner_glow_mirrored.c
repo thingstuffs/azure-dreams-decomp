@@ -6,8 +6,7 @@
 
 /* Build the menu backdrop's other corner glow: build_menu_backdrop_corner_glow's quarter-ellipse fan mirrored in x
  * (flag 1), then the additive draw-mode command that ends the list.  Returns the next command slot. */
-CommandSlot *build_menu_backdrop_corner_glow_mirrored(CommandSlot *slot)
-{
+CommandSlot *build_menu_backdrop_corner_glow_mirrored(CommandSlot *slot) {
     s32 center_color, extent, edge_color;
 
     /* The mirrored corner preset stores centre colour, extent and edge colour in three adjacent words. */

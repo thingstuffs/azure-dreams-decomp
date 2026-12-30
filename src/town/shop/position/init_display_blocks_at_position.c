@@ -24,10 +24,10 @@ void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block
 
     part->position = &block->fields;
     part->vector = display_position;
-    part->handler = 0;
+    part->handler = NULL;
 
     part->position->order = MENU_DISPLAY_ORDER_DEFAULT;
-    part->position->x = x + 0x80;
+    part->position->x = x + 128;
     part->position->y = y;
-    part->position->depth = 0x200;
+    part->position->depth = 512;
 }

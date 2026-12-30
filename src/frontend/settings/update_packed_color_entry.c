@@ -3,7 +3,6 @@
 #include "shared/object_node.h"
 #include "frontend/settings.h"
 
-
 /* Packs three capped source components, copies an attribute, and propagates the high-bit flag. */
 void update_packed_color_entry(MainTitleValueEntry *destination) {
     SettingsScreenBody *source;

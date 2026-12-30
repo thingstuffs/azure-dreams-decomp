@@ -9,10 +9,8 @@
 #include "shared/monster_ids.h"
 #include "shared/direction.h"
 
-
 /* Keeps both sprite scales at normal size and removes the effect when its countdown ends. */
-void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 remaining_ticks;
 
     body->timer -= 1;
@@ -28,16 +26,14 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition
 /* Removes the mirrored sprite on its first update and reports that a part is still alive. */
 
 void remove_mirrored_sprite(MirroredSpriteBody *body) {
-    u16 *flags = &NODE_HEADER(body)->flags;
-
     particle_update_flag = 1;
-    *flags |= NODE_REMOVE;
+    NODE_SET_REMOVE(body);
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
 /* Bobs and pulses a stand-in sprite while the target is hidden, then shows the target again; for wall and rock
  * monsters it is removed at once. */
-void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual) {
+void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *target;
     SpriteFrameState *linked_visual;
     s16 ticks_left;
@@ -59,18 +55,18 @@ void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPo
     }
     target = body->target;
     linked_visual = NODE_HEADER(target)->sprite;
-    visual->flags &= ~SPRITE_HIDDEN;
+    sprite->flags &= ~SPRITE_HIDDEN;
     linked_visual->flags |= SPRITE_HIDDEN;
 
     ticks_left = body->timer;
-    if (ticks_left < 0x3C) {
-        visual->color.c.b = (((0x3C - ticks_left) << 6) / 60) + 0x40;
-        visual->color.c.g = (((0x3C - body->timer) << 6) / 60) + 0x40;
-        visual->color.c.r = (((0x3C - body->timer) << 6) / 60) + 0x40;
+    if (ticks_left < 60) {
+        sprite->color.c.b = (((60 - ticks_left) << 6) / 60) + 0x40;
+        sprite->color.c.g = (((60 - body->timer) << 6) / 60) + 0x40;
+        sprite->color.c.r = (((60 - body->timer) << 6) / 60) + 0x40;
     } else {
-        visual->color.c.b = (((ticks_left - 0x3C) << 6) / 60) + 0x40;
-        visual->color.c.g = (((body->timer - 0x3C) << 6) / 60) + 0x40;
-        visual->color.c.r = (((body->timer - 0x3C) << 6) / 60) + 0x40;
+        sprite->color.c.b = (((ticks_left - 60) << 6) / 60) + 0x40;
+        sprite->color.c.g = (((body->timer - 60) << 6) / 60) + 0x40;
+        sprite->color.c.r = (((body->timer - 60) << 6) / 60) + 0x40;
     }
 
     if (body->timer <= 0) {
@@ -92,7 +88,7 @@ enum TiledFadePhase {
 
 /* Inverts a texture mask, then keeps drawing its two child sprites into texture memory while this sprite fades in,
  * holds and fades out. */
-void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *position, SpriteFrameState *render_state) {
+void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     RECT moving_rect;
     RECT tile_rect;
     s16 draw_pos[2];
@@ -115,11 +111,11 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     switch (effect->phase) {
     case TILED_FADE_INVERT_MASK:
         tile_col = 0;
-        column_x = 0x340;
+        column_x = 832;
         while (tile_col < FADE_TILE_COLUMNS) {
             for (tile_row = 0; tile_row < FADE_TILE_ROWS; tile_row++) {
-                tile_rect.x = tile_col * FADE_TILE_WIDTH + 0x340;
-                tile_rect.y = tile_row * FADE_TILE_HEIGHT + 0x154;
+                tile_rect.x = tile_col * FADE_TILE_WIDTH + 832;
+                tile_rect.y = tile_row * FADE_TILE_HEIGHT + 340;
                 tile_rect.w = FADE_TILE_WIDTH;
                 tile_rect.h = FADE_TILE_HEIGHT;
                 StoreImage(&tile_rect, (u32 *)tiled_fade_pixels);
@@ -144,14 +140,14 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         }
 
         effect->phase++;
-        render_state->flags &= ~SPRITE_HIDDEN;
+        sprite->flags &= ~SPRITE_HIDDEN;
 
     /* fallthrough */
     case TILED_FADE_DRAW:
-        tile_rect.x = 0x340;
-        tile_rect.y = 0x100;
-        tile_rect.w = 0x60;
-        tile_rect.h = 0x54;
+        tile_rect.x = 832;
+        tile_rect.y = 256;
+        tile_rect.w = 96;
+        tile_rect.h = 84;
         draw_pos[0] = 0x370;
         draw_pos[1] = 0x148;
         draw_transformed_sprite_with_clip_rect(effect->still_child, &tile_rect, draw_pos, CLIP_KEEP_BACKGROUND,
@@ -162,18 +158,18 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         draw_transformed_sprite_with_clip_rect(effect->animated_child, &moving_rect, draw_pos, CLIP_CLEAR_BACKGROUND,
                                                CLIP_SET_PRIORITY);
 
-        if (effect->timer < 0x15) {
-            render_state->color.c.b = (effect->timer << 7) / 20;
-            render_state->color.c.g = (effect->timer << 7) / 20;
-            render_state->color.c.r = (effect->timer << 7) / 20;
+        if (effect->timer < 21) {
+            sprite->color.c.b = (effect->timer << 7) / 20;
+            sprite->color.c.g = (effect->timer << 7) / 20;
+            sprite->color.c.r = (effect->timer << 7) / 20;
         }
-        if (effect->timer >= 0x51) {
-            render_state->color.c.b = ((0x64 - effect->timer) << 7) / 20;
-            render_state->color.c.g = ((0x64 - effect->timer) << 7) / 20;
-            render_state->color.c.r = ((0x64 - effect->timer) << 7) / 20;
+        if (effect->timer >= 81) {
+            sprite->color.c.b = ((100 - effect->timer) << 7) / 20;
+            sprite->color.c.g = ((100 - effect->timer) << 7) / 20;
+            sprite->color.c.r = ((100 - effect->timer) << 7) / 20;
         }
 
-        if (++effect->timer >= 0x65) {
+        if (++effect->timer >= 101) {
             effect->timer = 0;
             effect->phase++;
             effect->spawner->fade_done = 1;
@@ -183,21 +179,20 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     }
 
     if (effect->target->creature.species >= MONSTER_WALL_OF_FIRE && effect->target->creature.species <= MONSTER_ROCK) {
-        render_state->flags |= SPRITE_HIDDEN;
+        sprite->flags |= SPRITE_HIDDEN;
     }
 }
 
 /* Creates a half-scale sprite linked to the owner and target, copying its color and mirroring its
    rotation. */
-void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite)
-{
+void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
     ObjectNodeHeader *node;
     MirroredSpriteBody *body;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         body = NODE_BODY(node);
         body->actor = spell->caster;
         body->target = spell->caster->creature.target;

@@ -11,7 +11,7 @@ struct ShopPanelCommands;
 
 extern const RECT shop_panel_rect_spec;
 
-void initialize_shop_display_records(union CommandSlot *slot, const RECT *rect);
+void init_shop_display_records(union CommandSlot *slot, const RECT *rect);
 void build_shop_panel_records(struct ShopPanelCommands *panel);
 
 #endif

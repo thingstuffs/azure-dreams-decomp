@@ -24,8 +24,7 @@
  * F_s34_sero_quickstart at 5. Nico's dad has a first script.
  */
 u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
-                                      s32 person_id)
-{
+                                      s32 person_id) {
     void *default_response;
     ScenePositionEntry *event_table;
 

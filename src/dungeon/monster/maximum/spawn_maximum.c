@@ -16,8 +16,7 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Allocate Maximum, set its spawn state and frames, and try a valid tile. */
-ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ObjectNodeHeader *obj;
     ObjectPosition *position;
@@ -31,11 +30,11 @@ ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_y;
     void *body;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         body = obj + 1;
         spawned_actor = body;
         obj->update_callback = update_entity_facing_motion_and_ground;
@@ -69,7 +68,7 @@ ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_without_special;

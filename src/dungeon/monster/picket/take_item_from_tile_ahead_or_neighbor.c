@@ -17,8 +17,7 @@
 /* Takes the floor item ahead, or one from the actor ahead; theft protection guards only the player's items. Returns the
  * item taken, or 0.
  */
-DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
-{
+DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction = FACING_DIRECTION(actor->creature.facing);
     s16 ground_index;
     ActorRecord *target;
@@ -38,7 +37,7 @@ DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite
     if (target != NULL) {
         if (target == &dungeon_player_actor->actor) {
             if (has_item_theft_protection(target, target) != 0) {
-                return 0;
+                return NULL;
             }
             for (i = 0, count_or_index = 0; i < CARRIED_ITEM_COUNT; i++) {
                 if (GAME_STATE->item_list[i] != NULL) {
@@ -46,14 +45,14 @@ DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite
                 }
             }
             if ((s16)count_or_index == 0) {
-                return 0;
+                return NULL;
             }
             count_or_index = (s16)((generate_random_value() & 0xFFFF) % (s16)count_or_index);
             if (GAME_STATE->items[count_or_index].kind == ITEM_KIND_NONE || GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
-                return 0;
+                return NULL;
             }
             if (GAME_STATE->items[count_or_index].flags & ITEM_IN_USE) {
-                return 0;
+                return NULL;
             }
             item = &GAME_STATE->items[count_or_index];
             *(s32 *)&picket_item_result = *(s32 *)item;
@@ -61,14 +60,14 @@ DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite
             return &picket_item_result;
         }
         if (target->creature.carried_item.kind == ITEM_KIND_NONE) {
-            return 0;
+            return NULL;
         }
         if (target->creature.carried_item.flags & ITEM_IN_USE) {
-            return 0;
+            return NULL;
         }
         *(s32 *)&picket_item_result = *(s32 *)&target->creature.carried_item;
         CLEAR_ITEM_ENTRY(&target->creature.carried_item);
         return &picket_item_result;
     }
-    return 0;
+    return NULL;
 }

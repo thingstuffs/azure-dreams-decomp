@@ -13,6 +13,6 @@
 void init_tick_countdown_record(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     player->sub_callback = &resume_player_dispatch_on_timeout;
-    player->timer = 0x10;
+    player->timer = 16;
     clear_object_velocity(position);
 }

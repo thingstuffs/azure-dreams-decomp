@@ -12,7 +12,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/hikewne_frames.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -41,8 +40,7 @@ enum HikewneIdleHalf {
 };
 
 static __inline__ void apply_hikewne_motion(ActorRecord *body, ObjectPosition *motion,
-                                            const ActorRecord *actor)
-{
+                                            const ActorRecord *actor) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
@@ -58,8 +56,7 @@ static __inline__ void apply_hikewne_motion(ActorRecord *body, ObjectPosition *m
 }
 
 static __inline__ void update_visible_hikewne_sprite(ActorRecord *body, SpriteFrameState *sprite,
-                                                     ActorRecord *actor)
-{
+                                                     ActorRecord *actor) {
     s16 sprite_direction = VIEW_DIRECTION(actor->creature.facing);
 
     /* Keep the current animation frame when the view direction changes. */
@@ -89,8 +86,7 @@ static __inline__ void update_visible_hikewne_sprite(ActorRecord *body, SpriteFr
     actor->creature.state_flags &= ~ACTOR_HOVERING;
 }
 
-static __inline__ void update_offscreen_hikewne_sprite(SpriteFrameState *sprite)
-{
+static __inline__ void update_offscreen_hikewne_sprite(SpriteFrameState *sprite) {
     /* Signal completion off screen unless the animation is paused. */
     if (sprite->flags & SPRITE_ANIM_PAUSED) {
         sprite->flags &= ~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
@@ -100,16 +96,14 @@ static __inline__ void update_offscreen_hikewne_sprite(SpriteFrameState *sprite)
 }
 
 /* While Hikewne does not hover, move any remaining 16.16 bob into the offset and clear it. */
-static __inline__ void fold_hikewne_bob(ActorRecord *body)
-{
+static __inline__ void fold_hikewne_bob(ActorRecord *body) {
     body->height_offset.value -= body->action_work.height;
     body->action_count = 0;
     body->action_work.height = 0;
 }
 
 static __inline__ void resolve_hikewne_landing(ActorRecord *body, ObjectPosition *motion,
-                                               ActorRecord *actor)
-{
+                                               ActorRecord *actor) {
     s16 ground_delta;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
@@ -129,8 +123,7 @@ static __inline__ void resolve_hikewne_landing(ActorRecord *body, ObjectPosition
 }
 
 static __inline__ void step_hikewne_idle(ActorRecord *body, SpriteFrameState *sprite,
-                                         const ActorRecord *actor, enum HikewneIdleHalf half)
-{
+                                         const ActorRecord *actor, enum HikewneIdleHalf half) {
     enum { LAST_TICK_OF_FRAME = 1 };
     s32 bob_angle;
 
@@ -150,8 +143,7 @@ static __inline__ void step_hikewne_idle(ActorRecord *body, SpriteFrameState *sp
     }
 }
 
-static __inline__ void adjust_hikewne_hover(ActorRecord *body)
-{
+static __inline__ void adjust_hikewne_hover(ActorRecord *body) {
     s32 lower_edge = HOVER_HEIGHT;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
@@ -166,13 +158,12 @@ static __inline__ void adjust_hikewne_hover(ActorRecord *body)
     }
 }
 
-static __inline__ void update_hikewne_height(ActorRecord *body, ObjectPosition *motion,
-                                             SpriteFrameState *sprite, ActorRecord *actor)
-{
+static __inline__ void update_hikewne_height(ActorRecord *body, ObjectPosition *position,
+                                             SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.state_flags &= ~ACTOR_GROUNDED;
     if (!(actor->creature.state_flags & ACTOR_HOVERING)) {
         fold_hikewne_bob(body);
-        resolve_hikewne_landing(body, motion, actor);
+        resolve_hikewne_landing(body, position, actor);
         return;
     }
 
@@ -188,8 +179,7 @@ static __inline__ void update_hikewne_height(ActorRecord *body, ObjectPosition *
 }
 
 static __inline__ void refresh_hikewne_ground(ActorRecord *body, const SpriteFrameState *sprite,
-                                              ActorRecord *actor)
-{
+                                              ActorRecord *actor) {
     s16 new_ground;
 
     if (!(actor->creature.state_flags & ACTOR_REFRESH_GROUND)) {
@@ -211,18 +201,18 @@ static __inline__ void refresh_hikewne_ground(ActorRecord *body, const SpriteFra
  * handler, alternates the two bobbing idle animations and resolves ground contact. As in ActorActionHandler, one
  * record supplies both the action body and the actor whose turn count, status, facing and ground height the handlers
  * use. */
-void update_entity_movement_and_ground(ActorRecord *body, ObjectPosition *motion,
-                                                SpriteFrameState *sprite)
-{
+void update_hikewne_motion_and_facing(ActorRecord *body, ObjectPosition *position,
+                                                SpriteFrameState *sprite) {
     ActorRecord *actor = body;
+    s16 previous_turn_updates;
 
     /* During move selection run Hikewne's turn handler if it is installed. During another action only close
      * the choice: the queued path stays. */
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler handler = body->action_callback.handler;
 
-        if (handler == update_hikewne_actor_behavior) {
-            handler(body, motion, sprite, actor);
+        if (handler == update_hikewne_turn) {
+            handler(body, position, sprite, actor);
         } else {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
@@ -230,37 +220,34 @@ void update_entity_movement_and_ground(ActorRecord *body, ObjectPosition *motion
     }
 
     /* The lifecycle check can change the handler. The handler can select a new action. */
-    {
-        s16 previous_turn_updates = actor->creature.pending_turn_updates;
+    previous_turn_updates = actor->creature.pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, actor) != 0) {
+        return;
+    }
+    if (body->action_callback.handler != NULL) {
+        body->action_callback.handler(body, position, sprite, actor);
+    }
+    hikewne_behavior_handlers[body->action_id](body, position, sprite, actor);
 
-        if (refresh_actor_facing_and_lifecycle(body, motion, sprite, actor) != 0) {
-            return;
-        }
-        if (body->action_callback.handler != 0) {
-            body->action_callback.handler(body, motion, sprite, actor);
-        }
-        hikewne_behavior_handlers[body->action_id](body, motion, sprite, actor);
-
-        if (previous_turn_updates != actor->creature.pending_turn_updates) {
-            try_move_actor_to_valid_position(body, motion, sprite, actor);
-        }
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
-    apply_hikewne_motion(body, motion, actor);
+    apply_hikewne_motion(body, position, actor);
 
     /* The visible sprite update can cancel hovering before the height check. */
     /* BYTES: The height call stands in both branches because the original code has it twice. */
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         update_visible_hikewne_sprite(body, sprite, actor);
-        update_hikewne_height(body, motion, sprite, actor);
+        update_hikewne_height(body, position, sprite, actor);
     } else {
         update_offscreen_hikewne_sprite(sprite);
-        update_hikewne_height(body, motion, sprite, actor);
+        update_hikewne_height(body, position, sprite, actor);
     }
 
     /* Refresh the floor if requested, then subtract the bob to get world Z. */
     refresh_hikewne_ground(body, sprite, actor);
-    motion->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
                     body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

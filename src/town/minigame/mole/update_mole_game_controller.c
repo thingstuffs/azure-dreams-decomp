@@ -15,8 +15,6 @@
 #include "town/minigame/object.h"
 #include "town/data.h"
 
-
-
 #include "slus.h"
 #include "main/data.h"
 #include "town/scene/flags.h"
@@ -25,24 +23,23 @@
 #include "engine/text.h"
 
 #define CREATE_MOLE_BACKDROP(node, line, left, span) { \
-    (node) = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next); \
-    if ((node) != 0) { \
+    (node) = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next); \
+    if ((node) != NULL) { \
         (line) = NODE_BODY((node)); \
         (node)->update_callback = raise_object_flag_when_timer_expires; \
         register_node((node), build_menu_line_tile_packets); \
         (line)->panel.x = (left); \
-        (line)->panel.y = 0x74; \
+        (line)->panel.y = 116; \
         (line)->panel.width = (span); \
-        (line)->panel.height = 0x10; \
+        (line)->panel.height = 16; \
         (line)->panel.color = MOLE_NOTICE_BACKGROUND; \
-        (line)->timer = 0x96; \
+        (line)->timer = 150; \
         (line)->panel.flags |= MENU_LINE_SEMI_TRANS; \
     } \
 }
 
 /* Speed up mole spawns as more surface, show survival or finish labels and check the score for a new record. */
-void update_mole_game_controller(MoleGameController *controller)
-{
+void update_mole_game_controller(MoleGameController *controller) {
     ObjectNodeHeader *object;
     TextGlyphBody *label;
     MenuLineBody *backdrop;
@@ -59,8 +56,8 @@ void update_mole_game_controller(MoleGameController *controller)
         spawn_interval = 16;
     }
 
-    if (view_reference_entity.y.v > WORLD_UNITS(0x320)) {
-        view_reference_entity.y.v = WORLD_UNITS(0x320);
+    if (view_reference_entity.y.v > WORLD_UNITS(800)) {
+        view_reference_entity.y.v = WORLD_UNITS(800);
     }
 
     switch (controller->state) {
@@ -75,21 +72,21 @@ void update_mole_game_controller(MoleGameController *controller)
                     controller->spawns_left--;
                 }
 
-                object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-                if (object != 0) {
+                object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+                if (object != NULL) {
                     u16 hole;
                     MoleActorBody *actor = NODE_BODY(object);
                     object->update_callback = update_actor_movement_animation_collision;
                     register_node(object, project_sprite_chain);
                     mole_sprite = object->sprite;
-                    object->position->x.v = WORLD_UNITS(0x320);
-                    object->position->y.v = WORLD_UNITS(0x2E0);
+                    object->position->x.v = WORLD_UNITS(800);
+                    object->position->y.v = WORLD_UNITS(736);
                     object->position->z.v = WORLD_UNITS(-4);
                     hole = controller->hole_index;
                     actor->controller = controller;
                     actor->hole = hole;
                     mole_sprite->scale_x = mole_sprite->scale_y = ONE;
-                    mole_sprite->depth_bias = -0x100;
+                    mole_sprite->depth_bias = -256;
                     select_record_entry_and_value(mole_sprite, spawn_controller_actor_frames, 0);
                     mole_sprite->color.word = COLOR_NEUTRAL;
                 }
@@ -108,41 +105,41 @@ void update_mole_game_controller(MoleGameController *controller)
             break;
         }
 
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
-        if (object != 0) {
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        if (object != NULL) {
             label = NODE_BODY(object);
             object->update_callback = count_down_then_remove_glyph;
             register_node(object, build_text_glyph_sprites);
-            label->x = 0x7C;
-            label->y = 0x78;
+            label->x = 124;
+            label->y = 120;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->color = COLOR_NEUTRAL;
             label->text = finish_text;
-            label->timer = 0x96;
+            label->timer = 150;
         }
 
-        CREATE_MOLE_BACKDROP(object, backdrop, 0x74, 0x58);
-        controller->timer = 0x96;
+        CREATE_MOLE_BACKDROP(object, backdrop, 116, 88);
+        controller->timer = 150;
         controller->state = MOLE_GAME_END;
         break;
 
     case MOLE_GAME_BEGIN_SURVIVAL:
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
-        if (object != 0) {
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        if (object != NULL) {
             label = NODE_BODY(object);
             object->update_callback = count_down_then_remove_glyph;
             register_node(object, build_text_glyph_sprites);
-            label->x = 0x80;
-            label->y = 0x78;
+            label->x = 128;
+            label->y = 120;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->text = spawn_survival_label;
             label->color = COLOR_NEUTRAL;
-            label->timer = 0x96;
+            label->timer = 150;
         }
 
-        CREATE_MOLE_BACKDROP(object, backdrop, 0x78, 0x50);
+        CREATE_MOLE_BACKDROP(object, backdrop, 120, 80);
         controller->state = MOLE_GAME_WAIT_SURVIVAL;
-        controller->timer = 0x64;
+        controller->timer = 100;
         break;
 
     case MOLE_GAME_WAIT_SURVIVAL:
@@ -156,7 +153,7 @@ void update_mole_game_controller(MoleGameController *controller)
 
     case MOLE_GAME_END:
         controller->timer--;
-        if (controller->timer == 0x50) {
+        if (controller->timer == 80) {
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
         }
         if (controller->timer >= 0) {

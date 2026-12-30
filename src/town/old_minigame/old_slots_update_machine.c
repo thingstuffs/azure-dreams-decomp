@@ -17,8 +17,7 @@
 /* Turn the newly allocated node into a collectible coin. */
 static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *machine,
                                      ObjectPosition *position, s16 *coin_counts,
-                                     const u8 *interaction_script)
-{
+                                     const u8 *interaction_script) {
     SlotPayoutBody *payout_body;
     SpriteFrameState *coin_sprite;
 
@@ -57,15 +56,23 @@ static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *m
 
 /* Take a bet, score the stopped reels and release the winnings as pickups.
  * Circle starts the spin and stops one reel per press. Cross cancels the bet. */
-void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position)
-{
+void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position) {
     DevkitGameWork *input = &devkit_game_work;
     const u8 *interaction_script = devkit_slot_machine_empty_interaction_script;
+    /* BYTES: A bare grid cuts the stack offsets of the same cells by 88 bytes. */
+    struct MatrixFrame {
+        s32 pad[22];
+        s32 values[SLOTS_REELS][SLOTS_ROWS];
+    } matrix_frame;
 
     /* BYTES: Splitting these locals by phase puts the same values in different registers. */
     s32 index_or_payout;
     s32 row_or_digit_sum;
     ObjectNodeHeader *jackpot_or_coin;
+    u16 *bet;
+    s16 *ticks;
+    s16 *state;
+    s16 *digits;
 
     switch (machine->state) {
     case SLOTS_RESET:
@@ -82,20 +89,18 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         if (old_minigame_test_three_axis_box_overlap(&devkit_slot_machine_trigger_bounds, position) == 0) {
             return;
         }
-        slot_machine_bet_effect[0] = old_minigame_create_floating_number_widget(0, -80, 64);
+        slot_machine_bet_effect[0] = old_minigame_create_floating_number_widget(NULL, -80, 64);
         devkit_player_record.facing = 0;
         old_minigame_stop_scene_player_and_defer_action_setup();
         scene_value_total -= SLOTS_CREDIT;
-        {
-            /* BYTES: Direct stores set the same fields but move the initial debit. */
-            u16 *bet = &machine->bet;
-            s16 *ticks = &machine->ticks;
-            s16 *state = &machine->state;
+        /* BYTES: Direct stores set the same fields but move the initial debit. */
+        bet = &machine->bet;
+        ticks = &machine->ticks;
+        state = &machine->state;
 
-            *bet = SLOTS_MIN_BET;
-            *ticks = SLOTS_REPEAT_DELAY;
-            *state = SLOTS_BET;
-        }
+        *bet = SLOTS_MIN_BET;
+        *ticks = SLOTS_REPEAT_DELAY;
+        *state = SLOTS_BET;
         return;
 
     case SLOTS_BET:
@@ -104,25 +109,22 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         if (((input->pressed_buttons & PAD_UP) ||
              ((input->buttons & PAD_UP) && machine->ticks <= 0)) &&
             machine->bet < SLOTS_MAX_BET) {
-            u16 *bet;
+            u32 *balance;
 
             if (scene_value_total < SLOTS_CREDIT) {
                 return;
             }
             bet = &machine->bet;
             ++*bet;
-            {
-                u32 *balance = &scene_value_total;
-                scene_value_total = *balance - SLOTS_CREDIT;
-            }
+            /* BYTES: Read straight from the total, the code differs. */
+            balance = &scene_value_total;
+            scene_value_total = *balance - SLOTS_CREDIT;
             return;
         }
 
         if (((input->pressed_buttons & PAD_DOWN) ||
              ((input->buttons & PAD_DOWN) && machine->ticks <= 0)) &&
             machine->bet > SLOTS_MIN_BET) {
-            u16 *bet;
-
             scene_value_total += SLOTS_CREDIT;
             bet = &machine->bet;
             (*bet)--;
@@ -186,44 +188,36 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
         machine->payout = 0;
 
-        {
-            /* BYTES: A bare grid cuts the stack offsets of the same cells by 88 bytes. */
-            struct MatrixFrame {
-                s32 pad[22];
-                s32 values[SLOTS_REELS][SLOTS_ROWS];
-            } matrix_frame;
-
-            /* Read the three rows that count from each circular strip. */
-            for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
-                for (row_or_digit_sum = SLOTS_ROWS - 1; row_or_digit_sum >= 0; row_or_digit_sum--) {
-                    matrix_frame.values[index_or_payout][row_or_digit_sum] =
-                        slot_machine_symbol_strips[index_or_payout]
-                            [(row_or_digit_sum + machine->reels[index_or_payout]->body.strip_position) %
-                             SLOTS_STRIP_LENGTH];
-                }
+        /* Read the three rows that count from each circular strip. */
+        for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
+            for (row_or_digit_sum = SLOTS_ROWS - 1; row_or_digit_sum >= 0; row_or_digit_sum--) {
+                matrix_frame.values[index_or_payout][row_or_digit_sum] =
+                    slot_machine_symbol_strips[index_or_payout]
+                        [(row_or_digit_sum + machine->reels[index_or_payout]->body.strip_position) %
+                         SLOTS_STRIP_LENGTH];
             }
+        }
 
-            /* Each credit adds a group of lines. All wins pay at the full bet. */
-            for (index_or_payout = 0; index_or_payout < machine->bet; index_or_payout++) {
-                const s16 *payouts = slot_machine_payout_multipliers;
+        /* Each credit adds a group of lines. All wins pay at the full bet. */
+        for (index_or_payout = 0; index_or_payout < machine->bet; index_or_payout++) {
+            const s16 *payouts = slot_machine_payout_multipliers;
 
-                switch (index_or_payout) {
-                case SLOTS_CENTER_ROW:
-                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_MIDDLE, 1);
-                    break;
+            switch (index_or_payout) {
+            case SLOTS_CENTER_ROW:
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_MIDDLE, 1);
+                break;
 
-                case SLOTS_OUTER_ROWS:
-                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_0, 0);
-                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_2, 2);
-                    break;
+            case SLOTS_OUTER_ROWS:
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_0, 0);
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_2, 2);
+                break;
 
-                case SLOTS_DIAGONALS:
-                    score_slot_diagonal(machine, payouts, matrix_frame.values,
-                                        SLOTS_LINE_DIAGONAL_0, 0, 1, 2);
-                    score_slot_diagonal(machine, payouts, matrix_frame.values,
-                                        SLOTS_LINE_DIAGONAL_2, 2, 1, 0);
-                    break;
-                }
+            case SLOTS_DIAGONALS:
+                score_slot_diagonal(machine, payouts, matrix_frame.values,
+                                    SLOTS_LINE_DIAGONAL_0, 0, 1, 2);
+                score_slot_diagonal(machine, payouts, matrix_frame.values,
+                                    SLOTS_LINE_DIAGONAL_2, 2, 1, 0);
+                break;
             }
         }
 
@@ -243,20 +237,17 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
 
         /* The three low digits count coins worth 1, 10 and 100 credits. */
-        {
-            s16 *digits = slot_machine_payout_digits;
+        digits = slot_machine_payout_digits;
+        index_or_payout = machine->payout / SLOTS_CREDIT;
 
-            index_or_payout = machine->payout / SLOTS_CREDIT;
+        digits[SLOTS_ONES] = index_or_payout % 10;
+        row_or_digit_sum = digits[SLOTS_ONES];
+        digits[SLOTS_TENS] = index_or_payout / 10 % 10;
+        row_or_digit_sum += digits[SLOTS_TENS];
+        digits[SLOTS_HUNDREDS] = index_or_payout / 100 % 10;
+        row_or_digit_sum += digits[SLOTS_HUNDREDS];
 
-            digits[SLOTS_ONES] = index_or_payout % 10;
-            row_or_digit_sum = digits[SLOTS_ONES];
-            digits[SLOTS_TENS] = index_or_payout / 10 % 10;
-            row_or_digit_sum += digits[SLOTS_TENS];
-            digits[SLOTS_HUNDREDS] = index_or_payout / 100 % 10;
-            row_or_digit_sum += digits[SLOTS_HUNDREDS];
-
-            make_slot_change(digits, row_or_digit_sum);
-        }
+        change_slot_coins(digits, row_or_digit_sum);
         machine->ticks = 0;
         machine->state = SLOTS_PAY_OUT;
         return;

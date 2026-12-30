@@ -15,8 +15,6 @@
 #include "engine/entity.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -29,7 +27,7 @@
 
 /* Runs large Beldo's sleep: lies down, gets a chance to wake on turns taken near the player, then returns to
  * multi-form control. */
-void update_sleeping_large_beldo(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *actor_sprite;
 
     DungeonGlobalStatus *dungeon_status;
@@ -76,7 +74,7 @@ void update_sleeping_large_beldo(ActorRecord *body, ObjectPosition *position, Sp
                 return;
             }
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, position, actor_sprite, 0) != 0) {
+                if (apply_healing_or_begin_recoil(body, position, actor_sprite, NULL) != 0) {
                     return;
                 }
             }
@@ -97,7 +95,7 @@ void update_sleeping_large_beldo(ActorRecord *body, ObjectPosition *position, Sp
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, actor_sprite, actor);
-                update_multi_form_actor_movement(body, position, actor_sprite, actor);
+                update_carried_beldo_large(body, position, actor_sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {
@@ -152,6 +150,6 @@ void update_sleeping_large_beldo(ActorRecord *body, ObjectPosition *position, Sp
     default:
         return;
     }
-    resume_handler = &update_multi_form_actor_control;
+    resume_handler = &update_beldo_large_turn;
     body->action_callback.handler = resume_handler;
 }

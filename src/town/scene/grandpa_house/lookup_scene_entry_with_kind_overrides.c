@@ -7,9 +7,8 @@
 #include "town/scene/entry_flag_queries.h"
 #include "town/scene/flags/variant_45_data.h"
 
-
 /* Looks up the grandpa house response for the person; Aunt and Uncle get their own if the entry's clear flag is set. */
-u8 *lookup_scene_entry_with_kind_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_response_with_aunt_and_uncle_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry;
 
     entry = update_entry_flags_and_get_response(grandpa_house_kind_override_response_entries, grandpa_house_required_entry_flags, set, person_id);

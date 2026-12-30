@@ -5,6 +5,4 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
 
-
-
 #endif

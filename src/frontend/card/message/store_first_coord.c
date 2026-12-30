@@ -5,26 +5,24 @@
 #include "frontend/card/message_display.h"
 #include "frontend/card/server_menu.h"
 
-/* Sets the linked record X halfword to twice column_tripled minus half the object width plus 0xA2. */
+/* Sets the linked record X halfword to twice column_tripled minus half the object width plus 162. */
 static __inline__ void store_first_coord(
     CardChoiceDisplayNode *node,
     CardDevDialogDisplay *dialog,
     u32 column_tripled
     ) {
     node->block->fields.x =
-        (column_tripled << 1) - (dialog->width / 2) + 0xA2;
+        (column_tripled << 1) - (dialog->width / 2) + 162;
 }
 
-/* Sets the linked record Y halfword to row times 0x11 minus half the object height plus 0x7A. */
-static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDialogDisplay *dialog, s32 row)
-{
+/* Sets the linked record Y halfword to row times 17 minus half the object height plus 122. */
+static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDialogDisplay *dialog, s32 row) {
     node->block->fields.y =
-        ((row * 0x11) - (dialog->height / 2) + 0x7A);
+        ((row * 17) - (dialog->height / 2) + 122);
 }
 
 /* Position and size the highlight bar and restyle the word's glyphs in the text row. */
-void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph)
-{
+void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph) {
     u32 column_tripled;
     ColorCommand *highlight_command;
     CardChoiceDisplayNode *record;

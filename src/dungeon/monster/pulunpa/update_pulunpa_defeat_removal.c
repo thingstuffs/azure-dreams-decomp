@@ -5,6 +5,6 @@
 #include "dungeon/monster/pulunpa.h"
 
 /* Pass Pulunpa's defeat update to the shared actor removal routine and return its result. */
-s32 update_pulunpa_defeat_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_data) {
-    return update_actor_defeat_removal(body, position, sprite, entity_data);
+s32 remove_defeated_pulunpa(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    return update_actor_defeat_removal(body, position, sprite, actor);
 }

@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
 /* Stores the current progress entry's dish row and charge as the selected dish and scene charge, and returns the
  * charge. */
 s32 cache_selected_entry_charge(void) {

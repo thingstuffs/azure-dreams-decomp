@@ -6,7 +6,7 @@
 #include "town/data.h"
 
 /* Initialize four object slots with shared or embedded data and paired offsets. */
-void initialize_item_menu_object_slots(ItemMenuObject *object) {
+void init_item_menu_object_slots(ItemMenuObject *object) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
@@ -14,7 +14,7 @@ void initialize_item_menu_object_slots(ItemMenuObject *object) {
         object->parts[slot_index]->position->x = slot_index << 7;
     }
 
-    initialize_item_menu_panel_rectangle(&object->panel);
+    init_item_menu_panel_rectangle(&object->panel);
 
     for (slot_index = ITEM_PART_LEFT_PANEL; slot_index < ITEM_PART_PANELS_END; slot_index++) {
         object->parts[slot_index]->handler = &object->panel;
@@ -26,5 +26,5 @@ void initialize_item_menu_object_slots(ItemMenuObject *object) {
     layout_item_menu_lower_item_columns(object->parts);
     position_item_menu_side_indicators(object->parts);
     layout_item_menu_lower_pair_columns(object->parts);
-    initialize_item_menu_page(object);
+    init_item_menu_page(object);
 }

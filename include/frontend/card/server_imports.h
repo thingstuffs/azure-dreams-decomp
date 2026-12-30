@@ -81,7 +81,7 @@ struct CardDevSaveDestinationNode;
 /* Its result is stored in the SME frame entry's next link, like the card_server_build_reverse_indexed_chain callers' results. */
 struct MenuDisplayNode *card_dev_bind_info_template(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
-void func_80407688(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner);
+void card_dev_init_slot_pair_panel(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner);
 struct FrameState;
 s32 card_server_advance_timed_tagged_stream(struct FrameState *cursor); /* 0x8004DCCC */
 struct FrameNode;

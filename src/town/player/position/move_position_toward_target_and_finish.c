@@ -3,7 +3,6 @@
 #include "town/player/object.h"
 #include "town/player/position.h"
 
-
 /* Move the position toward its target until the countdown expires, then finish the move. */
 void move_position_toward_target_and_finish(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;

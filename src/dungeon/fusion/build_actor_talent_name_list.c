@@ -5,8 +5,7 @@
 #include "shared/actor_property_flags.h"
 /* List the actor's recognised talents under the heading, inserting the separator between names and starting each on
  * a new line. Return the original fallback pointer if none match. */
-void *build_actor_talent_name_list(ActorRecord *actor, u8 *list_dst)
-{
+void *build_actor_talent_name_list(ActorRecord *actor, u8 *list_dst) {
     u8 *write_pos;
     s16 count;
     u8 *result;

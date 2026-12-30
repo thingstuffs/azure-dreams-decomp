@@ -13,8 +13,7 @@ struct MovingCollider;
 #include "town/shop/storage_menu.h"
 #include "shared/item_menu.h"
 
-
-void initialize_item_menu_request_state(ItemMenuObject *object, ObjectNodeHeader *owner);
+void init_item_menu_request_state(ItemMenuObject *object, ObjectNodeHeader *owner);
 
 s32 count_town_items(void);
 void arrange_ten_objects_in_columns(ItemMenuPart **objects);
@@ -25,7 +24,6 @@ struct ItemMenuObject;
 struct ShopWindow;
 struct ShopWindowWidgets;
 
-
 /* Shop, inventory, storage and monster status menu operations. */
 s32 is_in_monster_hut_map(void);
 
@@ -35,7 +33,7 @@ struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_
 s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
-void advance_five_step_fixed_point_ramp(ItemMenuObject *menu);
+void update_five_step_fixed_point_ramp(ItemMenuObject *menu);
 void *format_ability_level_text(s32 ability_level, u8 *outputBuffer);
 void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor);
 void close_twin_shop(ObjectNodeHeader *shop);
@@ -70,7 +68,7 @@ void update_current_shop_page(struct ShopWindow *list);
 
 struct FloatingNumberWidgetBody;
 void ease_value_and_remove_node(struct FloatingNumberWidgetBody *widget);
-void initialize_alternate_storage_cursors(AlternateStorageOwner *record);
+void init_alternate_storage_cursors(AlternateStorageOwner *record);
 
 struct ObjectPosition;
 struct TownObjectRecord;
@@ -78,12 +76,12 @@ struct SpriteFrameState;
 void move_item_to_player_and_try_pickup(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void collide_until_timeout_then_retarget(struct TownObjectRecord *object, struct MovingCollider *collider, struct ObjectPosition *position, s32 sprite);
 
-void advance_item_menu_object_animation(struct ItemMenuTransition *transition);
+void update_item_menu_object_animation(struct ItemMenuTransition *transition);
 u8 *clear_bytes(void *data, s32 length);
 void add_item_and_store_familiar_snapshot(s32 entry_index, const struct DungeonItemEntry *item);
 void format_and_display_entity_stats(struct ActorRecord *actor, ItemMenuPart **panels);
-void initialize_storage_cursor(struct StorageOwner *storage);
-void initialize_storage_display_links(struct ItemMenuDisplayLinks *links, union MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+void init_storage_cursor(struct StorageOwner *storage);
+void init_storage_display_links(struct ItemMenuDisplayLinks *links, union MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 ItemMenuPart *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
 s32 set_hut_slot_target(s32 entryIndex);
@@ -97,7 +95,7 @@ void position_storage_menu_cursors(ObjectNodeHeader *node);
 struct ShopMenu;
 struct ItemMenuInputObject;
 void close_item_move_menu(struct ItemMenuInputObject *menu);
-void setup_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
+void init_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
 s32 get_item_list_capacity(s32 mode);
 void close_shop(struct ShopMenu *shop);
 void fade_menu_side_indicators(struct ItemMenuObject *menu);
@@ -141,13 +139,11 @@ char *format_gauge_text(char *text, ActorRecord *actor);
 
 void spawn_queued_item_object(struct ObjectPosition *position);
 
-void destroy_monster_status_object(struct ObjectNodeHeader *object);
+void remove_monster_status_object(struct ObjectNodeHeader *object);
 
 void release_storage_item_menu(struct ObjectNodeHeader *object);
 
-
 ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y, DungeonItemEntry *item);
-
 
 struct ShopFirstCallbackObject;
 s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
@@ -162,8 +158,6 @@ void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snap
 s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count);
 
 /* collect_selected_record_values writes into an equipment pointer array supplied by each caller. */
-enum StatusEquipmentCapacity {
-    STATUS_EQUIPMENT_CAPACITY = 3, /* Allow a weapon, a shield and the player’s additional display item */
-};
+#define STATUS_EQUIPMENT_CAPACITY 3 /* Allow a weapon, a shield and the player’s additional display item */
 
 #endif

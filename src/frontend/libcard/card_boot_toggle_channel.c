@@ -2,8 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Waits for both card channels and requests information for the alternate channel. */
 void card_boot_toggle_channel(void) {
     s32 card_channel;

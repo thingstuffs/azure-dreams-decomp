@@ -3,8 +3,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Waits for both card channels and requests information for the selected channel. */
 void card_boot_recheck_selected_channel(void) {
     card_boot_drain_software_events();

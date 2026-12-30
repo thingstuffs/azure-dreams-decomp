@@ -8,8 +8,7 @@
 /* Move the effect by one step of its velocity on each call. */
 /* Clamps the effect's speed on all three axes and steers it toward stored coordinates, reducing
  * acceleration near the target. */
-void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s32 target_delta;
     position->x.v += motion->velocity_x;
     position->y.v += motion->velocity_y;
@@ -97,8 +96,7 @@ enum WeadogPointState {
 };
 
 /* Advance the effect, then move and fade it until its timer expires. */
-void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s32 state;
 
     state = effect->state;
@@ -108,8 +106,8 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         steer_effect_toward_target(effect, position, sprite);
         steer_effect_toward_target(effect, position, sprite);
         if (effect->timer == 0) {
-            effect->timer = 0x10;
-            effect->fade_length = 0x10;
+            effect->timer = 16;
+            effect->fade_length = 16;
             effect->state++;
         }
         effect->draw_color = effect->color;
@@ -143,8 +141,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
 /* Creates an offset effect, advances it ten steps, and assigns a random color. */
 void create_random_color_offset_effect(
     ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 timer,
-    s16 offset_x, s16 offset_y, s16 offset_z)
-{
+    s16 offset_x, s16 offset_y, s16 offset_z) {
     SVECTOR source_offset;
     s16 step;
     s32 color_high;
@@ -153,7 +150,7 @@ void create_random_color_offset_effect(
     ObjectNodeHeader *effect;
     SteeringEffectWork *point;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = update_weadog_steered_fading_effect;
 
@@ -165,7 +162,7 @@ void create_random_color_offset_effect(
             parent->position->z.w.i + offset_z;
 
         source_data = parent->sprite;
-        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != NULL) {
             effect->position->x.w.i += source_offset.vx;
             effect->position->y.w.i += source_offset.vy;
             effect->position->z.w.i += source_offset.vz;
@@ -177,7 +174,7 @@ void create_random_color_offset_effect(
         point->target_z.w.i = parent->position->z.w.i;
 
         source_data = parent->sprite;
-        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != NULL) {
             point->target_x.w.i += source_offset.vx;
             point->target_y.w.i += source_offset.vy;
             point->target_z.w.i += source_offset.vz;

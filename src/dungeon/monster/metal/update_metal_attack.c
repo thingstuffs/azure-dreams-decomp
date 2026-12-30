@@ -13,12 +13,9 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
 /* Run Metal's attack: wind up, swing and strike (at once off screen), then spend 1 MP and return to its action
  * dispatch. */
-void update_metal_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_metal_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_TIMED_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -27,9 +24,9 @@ void update_metal_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -74,7 +71,7 @@ void update_metal_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = dispatch_monster_actions_without_special;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

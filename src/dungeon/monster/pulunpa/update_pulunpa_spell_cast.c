@@ -21,7 +21,7 @@ void update_pulunpa_spell_cast(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_linked_and_advance(body, actor, ability, combined_cast);
+            cast_with_linked_effect_and_advance(body, actor, ability, combined_cast);
             return;
         }
 

@@ -18,6 +18,6 @@ s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *position,
         return 1;
     }
 
-    initialize_object_handlers(object, position, sprite);
+    init_object_handlers(object, position, sprite);
     return 1;
 }

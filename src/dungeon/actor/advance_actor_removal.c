@@ -33,8 +33,6 @@ struct DungeonItemEntry;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 
-
-
 /* ActorRecord.action_phase of the removal of an actor. */
 enum ActorRemovalPhase {
     ACTOR_REMOVAL_WAIT = 0, /* wait until no other action runs (a split body does not wait) */
@@ -45,7 +43,7 @@ enum ActorRemovalPhase {
 };
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
-s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *actor) {
+s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *familiar;
     s32 tile_mask;
     s16 store_familiar_slot;
@@ -69,26 +67,23 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     property_flags = actor->creature.property_flags;
     if (property_flags & ACTOR_STAND_IN) {
         actor->creature.property_flags = property_flags | ACTOR_LEAVE_AFTER_FADE;
-        begin_actor_fade_out(body, position, visual, actor);
+        begin_actor_fade_out(body, position, sprite, actor);
         return 0;
     }
 
     removal_phase = body->action_phase;
     switch (removal_phase) {
     case ACTOR_REMOVAL_WAIT:
-    {
-
         if (actor->creature.town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
             if (has_active_actor_or_pending_action(actor) != 0) {
                 break;
             }
         } else {
-            dungeon_player_actor->pending_item_action = 0;
+            dungeon_player_actor->pending_item_action = NULL;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase = ACTOR_REMOVAL_BEGIN;
         break;
-    }
 
     case ACTOR_REMOVAL_BEGIN:
         if (actor->creature.state_flags & ACTOR_LIFTED) {
@@ -101,28 +96,28 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = ACTOR_REMOVAL_STORE;
             break;
         }
-        if (visual->clut == 0) {
-            visual->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+        if (sprite->clut == 0) {
+            sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         }
-        visual->tpage_abr = BLEND_ADD;
-        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        body->action_timer = 0x10;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        body->action_timer = 16;
         actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         body->action_phase++;
         break;
 
     case ACTOR_REMOVAL_FADE:
-        visual->color.c.r -=
-            visual->color.c.r / body->action_timer;
-        visual->color.c.g -=
-            visual->color.c.g / body->action_timer;
-        visual->color.c.b -=
-            visual->color.c.b / body->action_timer;
-        visual->scale_x += (ONE / 4 - visual->scale_x) / body->action_timer;
-        visual->scale_y += (ONE / 4 - visual->scale_y) / body->action_timer;
+        sprite->color.c.r -=
+            sprite->color.c.r / body->action_timer;
+        sprite->color.c.g -=
+            sprite->color.c.g / body->action_timer;
+        sprite->color.c.b -=
+            sprite->color.c.b / body->action_timer;
+        sprite->scale_x += (ONE / 4 - sprite->scale_x) / body->action_timer;
+        sprite->scale_y += (ONE / 4 - sprite->scale_y) / body->action_timer;
         body->action_timer--;
         if ((body->action_timer > 0) &&
-            !(visual->flags & SPRITE_OFFSCREEN)) {
+            !(sprite->flags & SPRITE_OFFSCREEN)) {
             return 0;
         }
         message_start = get_unused_text_buffer();
@@ -146,8 +141,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         fade_familiar_slot = find_player_familiar_slot(actor);
         if (fade_familiar_slot >= 0) {
 
-            dungeon_player_actor->actor.tail.player.familiars[fade_familiar_slot] = 0;
-            dungeon_player_actor->familiar_items[fade_familiar_slot] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[fade_familiar_slot] = NULL;
+            dungeon_player_actor->familiar_items[fade_familiar_slot] = NULL;
         }
         if (dungeon_player_actor->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
@@ -163,8 +158,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             state_flags = actor->creature.state_flags;
-            tile_x = visual->tile_x;
-            tile_y = visual->tile_y;
+            tile_x = sprite->tile_x;
+            tile_y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
@@ -178,7 +173,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         NODE_MARK_REMOVE(actor);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         if (g_dungeon_status.active_actor == actor) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
         }
         return 0;
 
@@ -201,8 +196,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         store_familiar_slot = find_player_familiar_slot(actor);
         if (store_familiar_slot >= 0) {
 
-            dungeon_player_actor->actor.tail.player.familiars[store_familiar_slot] = 0;
-            dungeon_player_actor->familiar_items[store_familiar_slot] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[store_familiar_slot] = NULL;
+            dungeon_player_actor->familiar_items[store_familiar_slot] = NULL;
         }
         store_record_index =
             dungeon_player_actor->pending_item_action->flags & FAMILIAR_RECORD_MASK;
@@ -213,8 +208,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         clear_item_slot(dungeon_player_actor->pending_item_action);
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             state_flags = actor->creature.state_flags;
-            tile_x = visual->tile_x;
-            tile_y = visual->tile_y;
+            tile_x = sprite->tile_x;
+            tile_y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;

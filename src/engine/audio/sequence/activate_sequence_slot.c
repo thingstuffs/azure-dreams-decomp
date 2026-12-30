@@ -6,8 +6,7 @@
 #include "slus/data.h"
 
 /* Gives the active sequence voices their volumes back and marks the slot as playing. */
-void activate_sequence_slot(s16 slot_index)
-{
+void activate_sequence_slot(s16 slot_index) {
     SpuVoiceAttr request;
     s32 voice_index;
 

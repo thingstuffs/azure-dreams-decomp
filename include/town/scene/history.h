@@ -25,7 +25,6 @@ extern char history_vertex_x_label[];
 void prepend_entry_to_group_history(s32 entry_index);
 HistoryVertex *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant);
 
-
 extern Lookup group_history_slots[][3];
 
 #endif

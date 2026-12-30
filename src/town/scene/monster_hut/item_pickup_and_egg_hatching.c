@@ -23,7 +23,7 @@ void bob_item_and_check_player_action(TownObjectRecord *entity, SceneCollider *c
 
     previous_pos = motion->z.v;
     motion->z.v = entity->tail.item.rest_height + (rsin(entity->timer) << 6) + (-0x40000);
-    entity->timer += 0x40;
+    entity->timer += 64;
     motion->velocity_z.v = (motion->z.v - previous_pos);
     if (town_actor_control.collider.head.selected == collider) {
         if (town_player_record.action_callback == slow_player_then_open_pending_item_menu) {
@@ -90,8 +90,7 @@ void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCol
  * Stops the item and starts it bobbing 32 units up at a random phase; its slot becomes 0x58 for an egg, 0x59
  * otherwise.
  */
-void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     s32 egg_kind;
     collider->head.mode = COLLIDER_SCRIPT;
     collider->head.active = 1;
@@ -113,8 +112,7 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
 
 /* Start the item's move to the player: turn its collider off and, for a familiar, copy its town record into
  * town_slot_snapshot. */
-void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *collider, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite)
-{
+void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *collider, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     u8 item_kind;
     void *callback;
 
@@ -137,15 +135,15 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
 DungeonItemEntry *get_target_itemp(void) {
     TownObjectRecord *target_object = (TownObjectRecord *)town_actor_control.collider.head.selected;
 
-    if (target_object != 0) {
+    if (target_object != NULL) {
         s32 collider_mode = COLLIDER_ITEM;
 
         if (target_object->collider.head.mode == collider_mode) {
             return &target_object->item;
         }
-        return 0;
+        return NULL;
     }
-    return 0;
+    return NULL;
 }
 
 /*
@@ -157,7 +155,7 @@ void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *coll
 
     position->z.v = object->tail.item.rest_height
         + (rsin(object->timer) << 7);
-    object->timer += 0x40;
+    object->timer += 64;
     selected = town_actor_control.collider.head.selected;
     if ((selected == collider) && (town_player_record.action_callback == approach_move_target_until_timeout)) {
         spawn_randomized_motion_burst(position);
@@ -175,7 +173,7 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *col
     s32 scale_x_wave;
     s32 scale_y_wave;
 
-    position->z.v = entity->tail.item.rest_height + (((scale_random_by_limit(0x10) & 0xFFFF) - 8) << 0x10);
+    position->z.v = entity->tail.item.rest_height + (((scale_random_by_limit(0x10) & 0xFFFF) - 8) << 16);
     scale_x_wave = rsin(entity->timer * 0x199);
     sprite->scale_x = (scale_x_wave / 4) + ONE;
     scale_y_wave = rsin(entity->timer * 0x199);
@@ -209,7 +207,7 @@ void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollide
     memset(&town_actor_scratch, 0, 0x54);
     init_monster_from_stats(&town_actor_scratch, entity->item.subtype);
     record_index = slot_index;
-    apply_actor_template_and_direction(&town_actor_scratch, entity->item.subtype, 0);
+    apply_actor_template_and_direction(&town_actor_scratch, entity->item.subtype, NULL);
     build_entity_slot_snapshot(&town_slot_snapshot, &town_actor_scratch);
     snapshots = GAME_STATE->town_monsters;
     snapshots[record_index] = town_slot_snapshot;
@@ -226,5 +224,5 @@ void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollide
     set_packed_2bit_flag(entity->item.subtype, CATALOG_MARK_REGISTERED);
     set_familiar_sprite_by_subtype_and_flags(entity, sprite, entity->item.subtype, property_flags);
     entity->state_callback = &jitter_and_pulse_entity_scale;
-    entity->timer = 0xA;
+    entity->timer = 10;
 }

@@ -25,7 +25,7 @@ s32 draw_linked_segment_aligned_quads(void *first_body, struct ObjectPosition *p
     for (;;) {
         draw_mesh_quads_with_orientation_mode(body, position, sprite, sprite->depth_bias, MESH_ALIGN_TO_SEGMENT);
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);
@@ -44,7 +44,7 @@ s32 draw_linked_oriented_mesh_quads(void *first_body, struct ObjectPosition *pos
     for (;;) {
         draw_mesh_quads_with_orientation_mode(body, position, sprite, sprite->depth_bias, mode);
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);
@@ -54,11 +54,10 @@ s32 draw_linked_oriented_mesh_quads(void *first_body, struct ObjectPosition *pos
     return 0;
 }
 
-enum { MESH_HALF_STEP = ANGLE_STEP / 2 };
+#define MESH_HALF_STEP (ANGLE_STEP / 2)
 
 static __inline__ s32 project_mesh_endpoint(OrientedMeshScratch *scratch, PackedScreenPoint *screen,
-                                            const Fixed1616 *x, const Fixed1616 *y, const Fixed1616 *z)
-{
+                                            const Fixed1616 *x, const Fixed1616 *y, const Fixed1616 *z) {
     scratch->endpoint.vx = x->w.i;
     scratch->endpoint.vy = y->w.i;
     scratch->endpoint.vz = z->w.i;
@@ -66,8 +65,7 @@ static __inline__ s32 project_mesh_endpoint(OrientedMeshScratch *scratch, Packed
 }
 
 static __inline__ void project_mesh_segment(OrientedMeshScratch *scratch, const ObjectPosition *endpoints,
-                                            s16 depth_bias)
-{
+                                            s16 depth_bias) {
     s32 end_depth;
 
     /* These effects store the second point in the velocity fields. */
@@ -85,8 +83,7 @@ static __inline__ void project_mesh_segment(OrientedMeshScratch *scratch, const 
 }
 
 static __inline__ void set_mesh_transform(OrientedMeshScratch *scratch, const SpriteFrameState *sprite,
-                                          const GameWork *work, s16 orient_mode)
-{
+                                          const GameWork *work, s16 orient_mode) {
     s32 rotation_z;
 
     /* The GTE adds this offset again when it projects the corners. */
@@ -126,20 +123,17 @@ static __inline__ void set_mesh_transform(OrientedMeshScratch *scratch, const Sp
     SetRotMatrix(&scratch->composed_matrix);
 }
 
-static __inline__ void set_mesh_columns(OrientedMeshScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_mesh_columns(OrientedMeshScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vx = scratch->vertices[2].vx = first;
     scratch->vertices[1].vx = scratch->vertices[3].vx = second;
 }
 
-static __inline__ void set_mesh_rows(OrientedMeshScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_mesh_rows(OrientedMeshScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vy = scratch->vertices[1].vy = first;
     scratch->vertices[2].vy = scratch->vertices[3].vy = second;
 }
 
-static __inline__ void build_mesh_vertices(OrientedMeshScratch *scratch, const SpritePartCommand *part)
-{
+static __inline__ void build_mesh_vertices(OrientedMeshScratch *scratch, const SpritePartCommand *part) {
     s16 x_edge;
     s16 y_edge;
 
@@ -166,8 +160,7 @@ static __inline__ void build_mesh_vertices(OrientedMeshScratch *scratch, const S
     }
 }
 
-static __inline__ void offset_mesh_rows(SpriteQuadPacket *quad, const OrientedMeshScratch *scratch)
-{
+static __inline__ void offset_mesh_rows(SpriteQuadPacket *quad, const OrientedMeshScratch *scratch) {
     /* Corners 0 and 1 follow the smaller screen Y. The end wins a tie. */
     if (scratch->start.parts.y < scratch->end.parts.y) {
         quad->xy0.parts.x += scratch->start.parts.x;
@@ -190,8 +183,7 @@ static __inline__ void offset_mesh_rows(SpriteQuadPacket *quad, const OrientedMe
     }
 }
 
-static __inline__ void offset_mesh_columns(SpriteQuadPacket *quad, const OrientedMeshScratch *scratch)
-{
+static __inline__ void offset_mesh_columns(SpriteQuadPacket *quad, const OrientedMeshScratch *scratch) {
     /* Anchor corners 0 and 2 at the start, 1 and 3 at the end. */
     quad->xy2.parts.x += scratch->start.parts.x;
     quad->xy2.parts.y += scratch->start.parts.y;
@@ -204,8 +196,7 @@ static __inline__ void offset_mesh_columns(SpriteQuadPacket *quad, const Oriente
 }
 
 static __inline__ void project_mesh_quad(SpriteQuadPacket *quad, OrientedMeshScratch *scratch,
-                                         s16 orient_mode)
-{
+                                         s16 orient_mode) {
     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
                   &scratch->vertices[2], &scratch->vertices[3],
                   &quad->xy0.word, &quad->xy1.word, &quad->xy2.word, &quad->xy3.word,
@@ -219,8 +210,7 @@ static __inline__ void project_mesh_quad(SpriteQuadPacket *quad, OrientedMeshScr
 }
 
 static __inline__ void fill_mesh_packet(SpriteQuadPacket *quad, OrientedMeshScratch *scratch,
-                                        SpriteFrameState *sprite, const SpritePartCommand *part)
-{
+                                        SpriteFrameState *sprite, const SpritePartCommand *part) {
     /* Reuse the size slots for inclusive ends. A final U of 256 adds one to V at corner 1
      * and sets the low bit of V at corner 3. */
     mesh_extent_to_last_texel(&scratch->uv_u_extent, scratch->uv_u_start);
@@ -274,8 +264,7 @@ static __inline__ void fill_mesh_packet(SpriteQuadPacket *quad, OrientedMeshScra
 /* Stretch a sprite between two projected points, anchoring columns along the segment
  * or rows in screen Y order. */
 void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite,
-                                           s16 depth_bias, s16 orient_mode)
-{
+                                           s16 depth_bias, s16 orient_mode) {
     GameWork *work = &g_game_work;
     GpuContext *draw_context = work->draw_buffer;
     SpriteQuadPacket *packet_next;

@@ -15,8 +15,7 @@ enum {
 };
 
 /* Advances a timed color fade and sets completion flags when it finishes. */
-void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual)
-{
+void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual) {
     s16 ticks_left;
 
     ticks_left = fade_state->timer - 1;
@@ -57,8 +56,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
 }
 
 /* Advance a timed state sequence, decrease its value, and set completion flags. */
-void decay_timed_display_object(TimedDisplayDecayBody *body)
-{
+void decay_timed_display_object(TimedDisplayDecayBody *body) {
     s32 state;
     s16 timer;
     s32 color;
@@ -95,8 +93,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
 
 /* Creates the town map banner: the text, moved sideways by position_offset, a fixed graphic and a translucent panel,
  * which later fade. */
-void create_fading_text_banner(const char *text, s32 position_offset)
-{
+void create_fading_text_banner(const char *text, s32 position_offset) {
     TownBannerPositions layout = { { 233, 184 }, { 160, 48 } };
     ObjectNodeHeader *display_obj;
     TimedDisplayDecayBody *display_data;
@@ -107,17 +104,17 @@ void create_fading_text_banner(const char *text, s32 position_offset)
                   &decode_fullwidth_text(banner_decoded_glyph_buffer, text, GLYPH_BASE_STYLE)->part);
     create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
-    display_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
-    if (display_obj != 0) {
+    display_obj = alloc_flagged_object_node(NODE_PLAIN_SPRITE);
+    if (display_obj != NULL) {
         display_obj->update_callback = decay_timed_display_object;
         display_data = NODE_BODY(display_obj);
         register_node(display_obj, build_menu_line_tile_packets);
-        display_data->panel.x = 0x64;
-        display_data->panel.y = 0x34;
-        display_data->panel.width = 0x7C;
-        display_data->panel.height = 0x18;
+        display_data->panel.x = 100;
+        display_data->panel.y = 52;
+        display_data->panel.width = 124;
+        display_data->panel.height = 24;
         display_data->panel.flags = MENU_LINE_SEMI_TRANS;
         display_data->panel.color = 0x402020;
-        display_data->timer = 0x1E;
+        display_data->timer = 30;
     }
 }

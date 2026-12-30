@@ -33,7 +33,7 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
 
 /* Launches Manoeva's split: a copy flies to a free tile to become another Manoeva. Not if its target is the player
  * holding the Vital Sword, or at 32 monsters. */
-void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
+void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     Vec3s world_offset;
     Vec3s local_offset;
     s16 target_height;
@@ -54,7 +54,7 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     target_y = target_x = 0;
     if (actor->creature.target == &dungeon_player_actor->actor) {
         target_weapon = actor->creature.target->creature.weapon;
-        if (target_weapon != 0) {
+        if (target_weapon != NULL) {
             if (target_weapon->kind == ITEM_KIND_SWORD && target_weapon->subtype == ITEM_VITAL_SWORD) {
                 return;
             }
@@ -88,8 +88,8 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
         target_y = source_sprite->tile_y + (u16)dir_step_y[direction];
     }
 
-    object = allocate_list_node(NODE_ANIMATION, &NODE_HEADER(body)->next);
-    if (object == 0) {
+    object = alloc_list_node(NODE_ANIMATION, &NODE_HEADER(body)->next);
+    if (object == NULL) {
         return;
     }
 

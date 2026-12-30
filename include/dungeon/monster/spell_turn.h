@@ -27,9 +27,7 @@
 #include "dungeon/monster/turn_handler.h"
 #include "sdk/libgte_matrix.h"
 
-enum {
-    SPELL_POSE_END_FLAGS = SPRITE_ANIM_DONE | SPRITE_OFFSCREEN
-};
+#define SPELL_POSE_END_FLAGS (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)
 
 /* Only ordinary ability actions select slots 0 through 2. ID zero marks an empty slot.
  * The effect uses both the ID and the effective level. */
@@ -38,7 +36,7 @@ static __inline__ ActorAbility *spell_slot(ActorRecord *actor, s32 action) {
     case TURN_ACTION_ABILITY_3: return &actor->creature.abilities[2];
     case TURN_ACTION_ABILITY_2: return &actor->creature.abilities[1];
     case TURN_ACTION_ABILITY_1: return &actor->creature.abilities[0];
-    default:                    return 0;
+    default:                    return NULL;
     }
 }
 
@@ -63,7 +61,7 @@ static __inline__ ActorAbility *spell_slot(ActorRecord *actor, s32 action) {
             (ability) = &(actor)->creature.abilities[0];                                          \
             break;                                                                       \
         default:                                                                         \
-            (ability) = 0;                                                               \
+            (ability) = NULL;                                                               \
             break;                                                                       \
         }                                                                                \
     } else {                                                                             \
@@ -98,7 +96,7 @@ static __inline__ void aim_spell(ActorRecord *body, ActorRecord *actor, SpriteFr
         copy_target_tile(actor, target_sprite);
     } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
         /* A missing target leaves the previous tile untouched. */
-        if (actor->creature.target == 0) {
+        if (actor->creature.target == NULL) {
             return;
         }
         target_sprite = NODE_HEADER(actor->creature.target)->sprite;
@@ -120,7 +118,7 @@ static __inline__ void copy_unused_spell_origin(ObjectPosition *position) {
 /* Stay in CAST if allocation fails or the spell code is still loading. */
 static __inline__ s32 try_start_spell_effect(ActorRecord *body, ActorRecord *actor,
                                              ActorAbility *ability, s16 combined) {
-    return create_actor_spell_effect(actor, ability, combined, &body->action_state_flags) != 0;
+    return create_actor_spell_effect(actor, ability, combined, &body->action_state_flags) != NULL;
 }
 
 static __inline__ void start_pose_with_sound(SpriteFrameState *sprite) {
@@ -130,7 +128,7 @@ static __inline__ void start_pose_with_sound(SpriteFrameState *sprite) {
 
 /* Go to the next phase only if the effect starts. The linked effect requests the cast
  * sound only if its node is allocated. */
-static __inline__ void try_cast_linked_and_advance(ActorRecord *body, ActorRecord *actor,
+static __inline__ void cast_with_linked_effect_and_advance(ActorRecord *body, ActorRecord *actor,
                                                    ActorAbility *ability, s16 combined) {
     if (!try_start_spell_effect(body, actor, ability, combined)) {
         return;
@@ -145,7 +143,7 @@ static __inline__ void show_spell_rows(SVECTOR *origin, ActorAbility *ability) {
 }
 
 /* Go to the next phase only if the effect starts, else try again on the next tick. */
-static __inline__ void try_cast_with_rows_and_advance(ActorRecord *body, ObjectPosition *position,
+static __inline__ void cast_with_rows_and_advance(ActorRecord *body, ObjectPosition *position,
                                                       SpriteFrameState *sprite, ActorRecord *actor,
                                                       ActorAbility *ability, s16 combined) {
     SVECTOR cast_origin;
@@ -178,7 +176,7 @@ static __inline__ void clear_target_tile_and_action(ActorRecord *actor) {
 static __inline__ void spend_empty_spell_turn(ObjectPosition *position, SpriteFrameState *sprite,
                                               ActorRecord *actor) {
     stop_at_tile_center(position, sprite);
-    g_dungeon_status.active_actor = 0;
+    g_dungeon_status.active_actor = NULL;
     primary_actor_record->action_data.halves.high--;
     advance_status_timers(actor);
     actor->creature.pending_turn_updates--;
@@ -261,7 +259,7 @@ static __inline__ s16 roll_spell_particle_duration(void) {
 
 /* An actor, node, effect or scene can hold the action slot. */
 static __inline__ s32 action_slot_occupied(void) {
-    return g_dungeon_status.active_actor != 0;
+    return g_dungeon_status.active_actor != NULL;
 }
 
 /* The effect can finish before the hold expires. */

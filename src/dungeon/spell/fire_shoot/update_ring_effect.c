@@ -7,8 +7,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
 
-
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 /* Values of FollowingColorBlendEffectBody.stage. */
@@ -48,7 +46,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
         position->z.w.i += (body->target_z - position->z.w.i) / body->stage_ticks;
         body->stage_ticks--;
         if (body->stage_ticks <= 0) {
-            body->stage_ticks = 0x10;
+            body->stage_ticks = 16;
             sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
             if (body->radius_scale != 0) {
@@ -61,13 +59,13 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     case RING_SPAWN:
         if (body->ring_index == 0) {
             if (create_linked_object_chain(body->spawn_x, body->spawn_y,
-                body->spawn_z, dungeon_player_actor->actor.creature.facing) == 0) {
+                body->spawn_z, dungeon_player_actor->actor.creature.facing) == NULL) {
                 break;
             }
             spawn_screen_copy_ring(body->spawn_x, body->spawn_y,
                 body->spawn_z);
         }
-        body->stage_ticks = 0x10;
+        body->stage_ticks = 16;
         body->stage++;
         break;
     case RING_FADE:
@@ -91,7 +89,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     }
     next_tex_v = ring_sprite_command[9] + 1;
     ring_sprite_command[9] = next_tex_v;
-    if (next_tex_v >= 0x20) {
+    if (next_tex_v >= 32) {
         ring_sprite_command[9] = 0;
     }
 }

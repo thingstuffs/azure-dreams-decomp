@@ -9,7 +9,6 @@
 
 #include "town/scene/event_buffer_data.h"
 
-
 /* Pick the bath or the other default script by the entry's toggle byte, flip the toggle and clear flags 0x7E and
  * F_act_sun. */
 void toggle_active_scene_event(void) {

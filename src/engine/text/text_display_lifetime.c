@@ -9,8 +9,7 @@ void noop_release_notification(SpritePartTexture *glyphs) {
 }
 
 /* Release a glyph list that a menu part draws, when there is one. */
-void flag_optional_object_for_removal(SpritePartTexture *glyphs)
-{
+void flag_optional_object_for_removal(SpritePartTexture *glyphs) {
     if (glyphs != NULL) {
         flag_object_for_removal(glyphs);
     }
@@ -18,7 +17,7 @@ void flag_optional_object_for_removal(SpritePartTexture *glyphs)
 
 /* Mark the node of this body for removal, if there is a body. */
 void flag_optional_object_for_removal_b(unsigned short *object) {
-    if (object != 0) {
+    if (object != NULL) {
         flag_object_for_removal(object);
     }
 }

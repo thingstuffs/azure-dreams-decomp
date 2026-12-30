@@ -8,7 +8,6 @@
 #include "town/person/object_setup.h"
 #include "town/scene/list_setup.h"
 
-
 /* Clear the motion ID, apply the normal setup, then take the person out of the scene and mark it for removal. */
 void update_then_remove_town_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object_index_slots[object->slot].motion_id = 0;

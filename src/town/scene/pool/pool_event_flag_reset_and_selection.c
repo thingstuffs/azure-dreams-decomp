@@ -35,8 +35,7 @@ void clear_pool_event_flags(void) {
 
 /* Steps the event pool cursor and clears the pool flags; if the pool events are clear, sets the next matching rule's
  * event flag. */
-void advance_town_events_and_dispatch_entry(void)
-{
+void advance_town_events_and_dispatch_entry(void) {
     TownEntry *event_entry;
     TownProgressEntry *event_state;
     s32 checked_count;

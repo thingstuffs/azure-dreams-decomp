@@ -9,7 +9,7 @@
 
 /* Sets up the white points effect: its four-phase update, random point drawing, starting values and a Z of -96
  * units. */
-void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void init_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *objectHeader;
 
     objectHeader = NODE_HEADER(object);

@@ -4,8 +4,6 @@
 #include "main.h"
 #include "sdk/memory.h"
 
-
-
 /* Copies the save image's slot header into the slot's metadata and marks the slot occupied. */
 void card_boot_cache_save_header(s32 entry_index, CardSaveImage *source) {
     const u8 *header = source->slot_header;

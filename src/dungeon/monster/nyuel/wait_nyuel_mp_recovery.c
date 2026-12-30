@@ -12,7 +12,6 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -51,7 +50,7 @@ void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             }
 
             if ((actor->creature.hp_delta != 0) &&
-                apply_healing_or_begin_recoil(body, position, sprite, 0)) {
+                apply_healing_or_begin_recoil(body, position, sprite, NULL)) {
                 return;
             }
 
@@ -96,7 +95,7 @@ void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, wake_frames[direction & DIRECTION_MASK], 0);
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
-        body->action_callback.handler = update_nyuel_behavior;
+        body->action_callback.handler = update_nyuel_turn;
         break;
     default:
         return;

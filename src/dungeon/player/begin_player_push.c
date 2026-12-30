@@ -11,8 +11,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
@@ -34,7 +32,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
     sprite->frameTable = player_push_frames;
     player->actor.action_id = PLAYER_STATE_PUSH;
     player->actor.action_phase = PLAYER_PUSH_IN_VAIN;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
 
     if (move_state != STEP_BLOCKED) {
         direction_index = FACING_DIRECTION(actor->creature.facing);
@@ -44,7 +42,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
         next_y = sprite->tile_y + (u16)*y_step;
         target = find_eligible_actor_at_tile_and_height(actor, next_x & 0xFFFF, next_y & 0xFFFF,
                                actor->creature.ground_height);
-        if (target != 0) {
+        if (target != NULL) {
             if (can_push_adjacent_actor(actor, target, next_x, next_y,
                                actor->creature.ground_height) != 0) {
                 player->carried_or_pushed_object = target;
@@ -56,7 +54,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
                               sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
                 actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
-                g_dungeon_status.movement_frames_left = 0x20;
+                g_dungeon_status.movement_frames_left = 32;
                 g_dungeon_status.flags |= TURN_PLAYER_STEP;
                 player->actor.action_phase = PLAYER_PUSH_LEAN;
                 sprite->frameTable = player_push_start_frames;

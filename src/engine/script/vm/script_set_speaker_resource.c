@@ -4,15 +4,14 @@
 #include "engine/script/vm.h"
 
 /* Opcode 0x1C: Set the given speaker's current display resource. */
-void script_set_speaker_resource(MessageWindow *parser)
-{
+void script_set_speaker_resource(MessageWindow *parser) {
     u8 entry_key;
     SpeakerSoundEntry *entry;
 
     entry_key = parser->cursor[0];
     parser->cursor++;
     entry = find_speaker_resource_state(entry_key);
-    if (entry != 0) {
+    if (entry != NULL) {
         entry->current = parser->cursor[0];
     }
     parser->cursor++;

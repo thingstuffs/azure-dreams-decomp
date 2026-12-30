@@ -6,14 +6,11 @@
 #include "town/minigame/object.h"
 #include "main/data.h"
 
-
-
 /* Creates a text object from an update callback and a 48-byte initialization block. */
-void create_text_sprite_object(TownCollectionTextUpdate update_callback, TextGlyphBody *init_data)
-{
+void create_text_sprite_object(TownCollectionTextUpdate update_callback, TextGlyphBody *init_data) {
     ObjectNodeHeader *obj;
 
-    obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+    obj = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (obj != NULL) {
         TextGlyphBody *label = NODE_BODY(obj);
 

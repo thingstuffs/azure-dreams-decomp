@@ -7,15 +7,11 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/golem_frames.h"
 
-
-
-
 /*
  * Keeps an effect sprite at its source, offset by the followed frame's attachment point, while that frame is from
  * golem_charged_direction_frames, playing it, hiding it for a while and replaying it; else removes it.
  */
-void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offsets;
     SpriteFrameState *source_sprite;
     s32 frames;
@@ -37,7 +33,7 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
     offset_id = GOLEM_EFFECT_ATTACHMENT;
     source_commands = source_sprite->source;
     if (get_sprite_attachment_offset(source_commands, source_sprite,
-                      &offsets, offset_id) != 0) {
+                      &offsets, offset_id) != NULL) {
         position->x.w.i += offsets.vx;
         position->y.w.i += offsets.vy;
         position->z.w.i += offsets.vz;
@@ -61,7 +57,7 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
         break;
     case 1:
         signed_ticks = (s16)frames;
-        if (signed_ticks < 0x40) {
+        if (signed_ticks < 64) {
             return;
         }
         sprite->flags &= ~SPRITE_HIDDEN;

@@ -3,12 +3,10 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "shared/spell_ids.h"
 
-enum {
-    BELDO_LARGE_SPELL_RELEASE_TICKS = 8
-};
+#define BELDO_LARGE_SPELL_RELEASE_TICKS 8
 
 /* The current form determines which facing frames to restore. */
-void update_large_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
+void update_beldo_large_spell_cast(ActorRecord *body, ObjectPosition *position,
                                    SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -28,7 +26,7 @@ void update_large_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_multi_form_actor_control);
+        return_from_empty_spell(body, actor, update_beldo_large_turn);
         return;
     }
 
@@ -81,7 +79,7 @@ void update_large_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
             return;
         }
         /* Always spends an update, here before the target tile is cleared. */
-        return_to_turn_handler(body, actor, update_multi_form_actor_control);
+        return_to_turn_handler(body, actor, update_beldo_large_turn);
         actor->creature.pending_turn_updates--;
         clear_order_and_fade_cd(actor);
         return;

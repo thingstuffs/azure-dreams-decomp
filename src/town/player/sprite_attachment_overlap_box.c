@@ -11,26 +11,25 @@
 /* For listed player actions, places the attachment box at the sprite's attachment; one of those actions also needs a
  * listed sub-action. Clears the box when nothing matches or there is no attachment.
  */
-void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void **key_cursor;
     void **match_cursor;
     void *entry_key;
 
     key_cursor = fallback_position_action_callbacks;
-    if (*key_cursor != 0) {
+    if (*key_cursor != NULL) {
         do {
             entry_key = player->action_callback;
             if (entry_key == *key_cursor) {
                 if (entry_key == invoke_object_state_callback) {
                     match_cursor = fallback_position_sub_callbacks;
-                    if (*match_cursor != 0) {
+                    if (*match_cursor != NULL) {
                         do {
                             if (player->sub_callback == *match_cursor++) {
                                 set_overlap_origin_from_sprite_attachment(player, position, sprite);
                                 return;
                             }
-                        } while (*match_cursor != 0);
+                        } while (*match_cursor != NULL);
                     }
                 } else {
                     set_overlap_origin_from_sprite_attachment(player, position, sprite);
@@ -38,14 +37,14 @@ void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPos
                 }
             }
             key_cursor++;
-        } while (*key_cursor != 0);
+        } while (*key_cursor != NULL);
     }
     clear_town_overlap_origin();
 }
 
 /* Clears active_attachment_box. */
 void clear_town_overlap_origin(void) {
-    active_attachment_box = 0;
+    active_attachment_box = NULL;
 }
 
 /*
@@ -61,8 +60,8 @@ void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectP
     s32 height;
 
     attachment = find_flagged_record_by_id(
-        lookup_entry_by_byte_index(sprite, player->direction_frames, 4), 0);
-    if (attachment != 0) {
+        get_direction_frame_commands(sprite, player->direction_frames, 4), 0);
+    if (attachment != NULL) {
         angle = ((u16)player->facing - 3 * ANGLE_QUARTER_TURN) & ANGLE_MASK;
         x = (attachment->offset_x * rcos(angle)) << 5;
         y = (-attachment->offset_x * rsin(angle)) << 5;
@@ -74,11 +73,11 @@ void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectP
         attachment_overlap_box.z = town_fallback_origin.z + position->z.v + height;
         return;
     }
-    active_attachment_box = 0;
+    active_attachment_box = NULL;
 }
 
 /* Passes an indexed byte and the object's signed field to get_sprite_frame_commands. */
-SpritePartCommand *lookup_entry_by_byte_index(SpriteFrameState *sprite, u8 *direction_frames, s32 index) {
+SpritePartCommand *get_direction_frame_commands(SpriteFrameState *sprite, u8 *direction_frames, s32 index) {
     return get_sprite_frame_commands(sprite, direction_frames[index], sprite->frame_index, 0);
 }
 

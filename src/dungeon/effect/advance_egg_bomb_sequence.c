@@ -18,7 +18,6 @@
 #include "dungeon/system.h"
 #include "engine/entity.h"
 
-
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
@@ -27,11 +26,8 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_action_flags.h"
 
-
-
-
 /* Spawns and levels the egg bomb monster, then advances its activation and cleanup. */
-void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 spawn_x;
     s16 spawn_y;
     s32 held_x;
@@ -49,7 +45,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     game_work = &g_game_work;
     switch (egg_bomb->phase) {
     case 0:
-        if (find_valid_nearby_position(0, (u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, &spawn_x, &spawn_y) == 0) {
+        if (find_valid_nearby_position(NULL, (u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, &spawn_x, &spawn_y) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;
@@ -74,7 +70,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             set_packed_2bit_flag(monster->creature.species, CATALOG_MARK_AVAILABLE);
             unmark_selected_item(egg_bomb);
             init_monster_from_stats(monster, monster->creature.species);
-            apply_actor_template_and_class(monster, monster->creature.species, 0);
+            apply_actor_template_and_class(monster, monster->creature.species, NULL);
             monster->creature.town_monster_slot = TOWN_MONSTER_EGG_BOMB;
             body = monster;
             actor = body;
@@ -110,7 +106,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             display_text_with_fullwidth_adjustment(message_start);
             summoned_actor = monster;
             player = &dungeon_player_actor->actor;
-            egg_bomb->frames_left = 0x10;
+            egg_bomb->frames_left = 16;
             move_actor_after_in_turn_order(summoned_actor, player);
             egg_bomb->phase++;
         }
@@ -131,7 +127,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             g_dungeon_status.flags |= TURN_COUNT_DUE;
             action_target = monster->creature.target;
             monster->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
-            if (action_target != 0) {
+            if (action_target != NULL) {
                 action_id = choose_usable_ability_or_attack(monster, action_target, &facing, TURN_PREFER_ABILITY);
                 monster->creature.facing = facing;
                 if (action_id >= 0) {
@@ -139,7 +135,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 }
             }
         }
-        dungeon_player_actor->pending_item_action = 0;
+        dungeon_player_actor->pending_item_action = NULL;
         monster->creature.state_flags |= ACTOR_LEAVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;

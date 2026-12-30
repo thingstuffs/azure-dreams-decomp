@@ -21,7 +21,7 @@ def site(root, off, w=2, s='s', view=''):
 
 
 def alloc(cid):
-    return {'line': 1, 'callee': 'allocate_list_node', 'res': cid, 'args': [None, None], 'consts': [1, None]}
+    return {'line': 1, 'callee': 'alloc_list_node', 'res': cid, 'args': [None, None], 'consts': [1, None]}
 
 
 def store(root, off, rhs, text='x'):
@@ -42,7 +42,7 @@ class LinkTests(unittest.TestCase):
             return {k['kind']: k for k in data['kinds']}, data['summary']
 
     def test_creator_store_and_chain_make_one_kind(self):
-        c = 'c:1:allocate_list_node'
+        c = 'c:1:alloc_list_node'
         creator = fn('make_thing', calls=[alloc(c)],
                      stores=[store(c, 0x10, ['fn:thing_a', 0], 'object->update_callback')],
                      sites=[site(c, 0x20, view='src/town/a.c:S_80001000_0')])
@@ -58,7 +58,7 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(kind['conflicts'], [])
 
     def test_wrapper_parameter_carries_the_callback(self):
-        c = 'c:2:allocate_list_node'
+        c = 'c:2:alloc_list_node'
         wrapper = fn('spawn', params=2, calls=[alloc(c)], returns=[[c, 0]],
                      stores=[store(c, 0x10, ['p:spawn:0', 0], 'object->update_callback')])
         caller = fn('caller', calls=[{'line': 3, 'callee': 'spawn', 'res': 'c:3:spawn',
@@ -77,7 +77,7 @@ class LinkTests(unittest.TestCase):
         b = fn('int_user', stores=[store('p:int_user:0', -0x10, ['fn:generic', 0])],
                sites=[site('p:int_user:0', 4, w=4, s='s')])
         g = fn('generic', sites=[])
-        c1, c2 = 'c:4:allocate_list_node', 'c:5:allocate_list_node'
+        c1, c2 = 'c:4:alloc_list_node', 'c:5:alloc_list_node'
         mk = fn('mk', calls=[alloc(c1), alloc(c2)],
                 stores=[store(c1, 0x10, ['fn:pointer_user', 0]), store(c2, 0x10, ['fn:int_user', 0])])
         kinds, summary = self.run_report([a, b, g, mk])
@@ -93,7 +93,7 @@ class LinkTests(unittest.TestCase):
         t = fn('mark_owner', file=travel, stores=[store('p:mark_owner:0', -0x10, ['fn:travel_next', 0])],
                sites=[site('p:mark_owner:0', 4, w=4, s='s')])
         nxt = fn('travel_next', file=travel, sites=[site('p:travel_next:0', 4, w=4, s='s')])
-        c1, c2 = 'c:6:allocate_list_node', 'c:7:allocate_list_node'
+        c1, c2 = 'c:6:alloc_list_node', 'c:7:alloc_list_node'
         mk_m = fn('make_motion', file=motion, calls=[alloc(c1)], stores=[store(c1, 0x10, ['fn:mark_owner', 0])])
         mk_t = fn('make_travel', file=travel, calls=[alloc(c2)], stores=[store(c2, 0x10, ['fn:mark_owner', 0])])
         kinds, summary = self.run_report([m, t, nxt, mk_m, mk_t])

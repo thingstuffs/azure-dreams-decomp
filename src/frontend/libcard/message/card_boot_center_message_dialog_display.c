@@ -9,7 +9,7 @@ void card_boot_center_message_dialog_display(CardMessageDialogBody *dialog) {
     CardChoiceDisplayNode *window_entry;
 
     window_entry = dialog->entries[5];
-    window_entry->block->fields.x = 0xA0;
-    window_entry->block->fields.y = 0x78;
+    window_entry->block->fields.x = 160;
+    window_entry->block->fields.y = 120;
     window_entry->draw_commands = dialog->window_packets;
 }

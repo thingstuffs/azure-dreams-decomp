@@ -18,7 +18,7 @@ void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context
     ItemViewBody *view;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     if (object != NULL) {
         view = NODE_BODY(object);
         view->owner = owner;
@@ -27,13 +27,13 @@ void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context
         view->view_mode = view_mode;
         view->item_index = item->subtype;
         set_item_data_from_lookup(view, item, item_text);
-        object->update_callback = 0;
+        object->update_callback = NULL;
         if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
             clear_dungeon_menu_flag();
         }
-        view->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_labels[0]);
-        view->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1, item_panel_labels[1]);
-        view->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1, item_panel_labels[2]);
+        view->panels[0] = create_animated_menu_panel(8, 236, 100, 236, 100, 80, 1, item_panel_labels[0]);
+        view->panels[1] = create_animated_menu_panel(4, 236, 100, 236, 116, 80, 1, item_panel_labels[1]);
+        view->panels[2] = create_animated_menu_panel(0x10, 236, 100, 236, 132, 80, 1, item_panel_labels[2]);
         view->children[ITEM_VIEW_WINDOW] = create_item_window(object, view->item_category, view->item_text);
         view->children[ITEM_VIEW_MENU] = create_menu_child_object(object, view->item_category);
         view->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, view->item_category, view->item_text);

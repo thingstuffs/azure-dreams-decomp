@@ -9,8 +9,6 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/beldo_large.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -22,7 +20,7 @@
 
 /* Keep large Beldo down while its MP is zero, still handling pushes, lifts and turns, then return to multi-form
  * control. */
-void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *sprite_alias;   /* UNRESOLVED C shape (pin): removing it changes the whole function shape; the source shape that makes it unnecessary has not been found */
 
     u8 *expected_table;
@@ -70,7 +68,7 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, sprite_alias, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite_alias, NULL) != 0) {
                 return;
             }
         }
@@ -84,7 +82,7 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         }
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite_alias, actor);
-            update_multi_form_actor_movement(body, position, sprite_alias, actor);
+            update_carried_beldo_large(body, position, sprite_alias, actor);
             return;
         }
         if (actor->creature.pending_turn_updates == 0) {
@@ -111,7 +109,7 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         sprite_alias = sprite;
         if (sprite_alias->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = update_multi_form_actor_control;
+            body->action_callback.handler = update_beldo_large_turn;
         }
         return;
     }

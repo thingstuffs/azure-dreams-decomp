@@ -8,10 +8,8 @@
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Rounds the sampled or fallback height up to a 64-unit boundary relative to the cell height. */
-s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
-{
+s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y) {
     MapGrid *grid_info;
     GameView *view;
     DungeonGenerationCell *cell_table;
@@ -27,7 +25,7 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].height;
     height = sample_terrain_surface_height(view->camera_position.vx,
         view->camera_position.vy,
-        view->camera_position.vz - 0x20);
+        view->camera_position.vz - 32);
     if (height <= TERRAIN_NO_FLOOR) {
         biased_height = height + 0x3F;
     } else {

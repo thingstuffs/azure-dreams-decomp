@@ -32,21 +32,19 @@ enum HpBarCommand {
 };
 
 /* The town player layout puts the HP bar in the elements array. */
-enum TownPlayerPart {
-    TOWN_PLAYER_HP_BAR = 2, /* Draw the current and maximum HP bars below the player picture */
-};
+#define TOWN_PLAYER_HP_BAR 2 /* Draw the current and maximum HP bars below the player picture */
 
 /* Places the status display's three parts, gives them their sprites and sets the HP bar from the actor's HP and
  * maximum HP. */
 void *layout_status_parts_with_hp_bar(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *texture) {
-    elements[STATUS_PART_SHARED_SPRITE]->position->x = -0x38;
+    elements[STATUS_PART_SHARED_SPRITE]->position->x = -56;
     elements[STATUS_PART_SHARED_SPRITE]->position->y = 8;
     elements[STATUS_PART_SHARED_SPRITE]->handler = status_display_shared_sprite_commands;
-    elements[STATUS_PART_PICTURE]->position->x = -0x38;
+    elements[STATUS_PART_PICTURE]->position->x = -56;
     elements[STATUS_PART_PICTURE]->position->y = 8;
     elements[STATUS_PART_PICTURE]->handler = texture;
-    elements[TOWN_PLAYER_HP_BAR]->position->x = -0x18;
-    elements[TOWN_PLAYER_HP_BAR]->position->y = 0x30;
+    elements[TOWN_PLAYER_HP_BAR]->position->x = -24;
+    elements[TOWN_PLAYER_HP_BAR]->position->y = 48;
     elements[TOWN_PLAYER_HP_BAR]->handler = hp_bar_sprite_commands;
     set_hp_bar_fill_width(&hp_bar_sprite_commands[HP_BAR_CURRENT], actor->creature.hp);
     set_hp_bar_fill_width(&hp_bar_sprite_commands[HP_BAR_MAXIMUM], actor->creature.max_hp);

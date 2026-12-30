@@ -10,8 +10,7 @@
 
 /* Waits for the card status: Cross switches card and returns to menu input, a status goes to its handler, a running
  * load shows the wait notice once. */
-void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser)
-{
+void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser) {
     s32 state_index;
     void (*next_callback)(CardChooserBody *);
 

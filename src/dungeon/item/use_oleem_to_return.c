@@ -24,7 +24,6 @@
 #include "shared/monster_ids.h"
 #include "script_symbols.h"
 
-
 /* Uses an Oleem: deferred for the player; a monster of the species Dragon to Maximum starts return magic (barred to
  * party ones on floor 40 of the story dungeon before the ending). */
 s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
@@ -47,7 +46,7 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
                 clear_item_slot(item);
                 return 1;
             }
-            if (create_return_magic_effect(entity) != 0) {
+            if (create_return_magic_effect(entity) != NULL) {
                 DungeonGlobalStatus *dungeon_status;
                 clear_item_slot(item);
                 dungeon_status = &g_dungeon_status;
@@ -66,7 +65,7 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         return 1;
     }
     if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
-        if (create_return_magic_effect(entity) != 0) {
+        if (create_return_magic_effect(entity) != NULL) {
             DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
             dungeon_status->activity_counts.parts.pending_action_count--;
             return 1;

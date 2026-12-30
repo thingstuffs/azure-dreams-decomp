@@ -13,7 +13,6 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 
-
 struct SpriteFrameState;
 
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -26,7 +25,7 @@ struct SpriteFrameState;
 
 /* Steer Mandara to the tile centre over the remaining ticks. At timeout, pay the step cost, advance statuses and
  * check for a trap. */
-void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
@@ -38,7 +37,7 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
         }
         SELECT_VIEW_FRAMES(sprite, mandara_hop_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = WORLD_UNITS(-18);
+        position->velocity_z.v = WORLD_UNITS(-18);
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_phase++;
@@ -54,16 +53,16 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
             s32 current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
+            current_x = position->x.w.i - TILE_SIZE / 2;
 
-            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            position->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
+            current_y = position->y.w.i - TILE_SIZE / 2;
 
-            motion->velocity_y.v = ((target_y - current_y) << 16) /
+            position->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
-            body->action_work.height += motion->velocity_z.v;
-            motion->velocity_z.v += WORLD_UNITS(4);
+            body->action_work.height += position->velocity_z.v;
+            position->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->action_work.height;
         if (body->action_timer < 2) {
@@ -77,8 +76,8 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, mandara_landing_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
@@ -89,8 +88,8 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
 
     body->action_timer--;
     if (body->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
@@ -113,7 +112,7 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_mandara_behavior;
+            body->action_callback.handler = update_mandara_turn;
             on_actor_status_updated(actor);
         }
     }

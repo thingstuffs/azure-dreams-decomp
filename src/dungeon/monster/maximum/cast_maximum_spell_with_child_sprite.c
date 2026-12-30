@@ -16,7 +16,7 @@ enum {
 };
 
 /* Maximum adds a translucent child sprite above the caster. */
-void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *position,
+void update_maximum_spell_cast(ActorRecord *body, ObjectPosition *position,
                                           SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
     SentinelSpriteNode *child_effect;
@@ -38,14 +38,14 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *pos
             body->action_phase++;
 
             /* Allocation failure skips only the child. The spell has already started. */
-            child_effect = (SentinelSpriteNode *)allocate_list_node(
+            child_effect = (SentinelSpriteNode *)alloc_list_node(
                 NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             body->action_work.effect_node = child_effect;
             if (child_effect == NULL) {
                 return;
             }
             register_node(&child_effect->header, project_sprite_chain);
-            child_effect->header.update_callback = advance_sprite_removing_on_sentinel;
+            child_effect->header.update_callback = update_sprite_removing_on_sentinel;
             child_effect->header.position->x.v = position->x.v;
             child_effect->header.position->y.v = position->y.v;
             child_effect->header.position->z.v =

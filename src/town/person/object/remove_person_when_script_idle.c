@@ -5,7 +5,6 @@
 #include "shared/object_flags.h"
 #include "town/scene/list_setup.h"
 
-
 /* Unlink the person and request removal when no script or map change is pending. */
 void remove_person_when_script_idle(TownObjectRecord *object) {
     if (is_runtime_script_or_map_change_pending() == 0) {

@@ -9,10 +9,8 @@
 #include "engine/text.h"
 #include "main/data.h"
 
-enum { CARD_BOOT_ICON_COUNT = 8 };
-enum { BOOT_TOWER_COUNT_DIGITS = 3 };
-
-
+#define CARD_BOOT_ICON_COUNT 8
+#define BOOT_TOWER_COUNT_DIGITS 3
 
 /* The boot detail panel limits the displayed hours and tower visits to three digits. */
 enum BootDetailFieldLimit {
@@ -56,15 +54,15 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     title_glyphs = panel->text_buffers[CARD_TEXT_TITLE];
     decode_fullwidth_text(title_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = title_glyphs;
-    assetSlot->block->fields.x = 0xA8;
-    assetSlot->block->fields.y = 0x110;
+    assetSlot->block->fields.x = 168;
+    assetSlot->block->fields.y = 272;
     assetSlot = panel->pointers[CARD_DETAIL_FIXED_TEXT];
     strcpy(textBuffer, card_boot_saved_slot_detail_blank_text);
     blank_glyphs = panel->text_buffers[CARD_TEXT_FIXED];
     decode_fullwidth_text(blank_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = blank_glyphs;
-    assetSlot->block->fields.x = 0xA0;
-    assetSlot->block->fields.y = 0x110;
+    assetSlot->block->fields.x = 160;
+    assetSlot->block->fields.y = 272;
     recordBase = card_save_slot_metadata;
     if (recordBase[panel->selected_slot].saved_mode.parts.dungeon_save_marker != 0) {
         number_text = &card_slot_detail_number_affixes;
@@ -76,8 +74,8 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         floor_glyphs = panel->text_buffers[CARD_TEXT_FLOOR];
         decode_fullwidth_text(floor_glyphs, textBuffer, GLYPH_LABEL_STYLE);
         assetSlot->draw_commands = floor_glyphs;
-        assetSlot->block->fields.x = 0xB8;
-        assetSlot->block->fields.y = 0x140;
+        assetSlot->block->fields.x = 184;
+        assetSlot->block->fields.y = 320;
     }
     assetSlot = panel->pointers[CARD_DETAIL_MONEY];
     format_int_space_padded(recordBase[panel->selected_slot].saved_money, CARD_MONEY_DIGITS, textBuffer);
@@ -85,8 +83,8 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     money_glyphs = panel->text_buffers[CARD_TEXT_MONEY];
     build_positioned_text_glyphs(money_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = money_glyphs;
-    assetSlot->block->fields.x = 0x148;
-    assetSlot->block->fields.y = 0x110;
+    assetSlot->block->fields.x = 328;
+    assetSlot->block->fields.y = 272;
     total_seconds = (recordBase + panel->selected_slot)->play_frames / 60;
     assetSlot = panel->pointers[CARD_DETAIL_PLAY_TIME];
     hours = total_seconds / 3600;
@@ -97,17 +95,17 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     format_int_space_padded(capped_hours, 3, textBuffer);
     strcat(textBuffer, card_play_time_separator_text);
     totalMinutes = total_seconds / 60;
-    format_int_zero_padded(totalMinutes - (hours * 0x3C), 2, numberBuffer);
+    format_int_zero_padded(totalMinutes - (hours * 60), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     strcat(textBuffer, card_play_time_separator_text);
-    format_int_zero_padded(total_seconds - (totalMinutes * 0x3C), 2, numberBuffer);
+    format_int_zero_padded(total_seconds - (totalMinutes * 60), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
     time_glyphs = panel->text_buffers[CARD_TEXT_PLAY_TIME];
     build_positioned_text_glyphs(time_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = time_glyphs;
-    assetSlot->block->fields.x = 0x150;
-    assetSlot->block->fields.y = 0x120;
+    assetSlot->block->fields.x = 336;
+    assetSlot->block->fields.y = 288;
     tower_entry_count = recordBase[panel->selected_slot].tower_entry_count;
     assetSlot = panel->pointers[CARD_DETAIL_TOWER_COUNT];
     capped_count = BOOT_DETAIL_FIELD_MAX;
@@ -119,8 +117,8 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     entry_count_glyphs = panel->text_buffers[CARD_TEXT_TOWER_COUNT];
     build_positioned_text_glyphs(entry_count_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = entry_count_glyphs;
-    assetSlot->block->fields.x = 0x100;
-    assetSlot->block->fields.y = 0x120;
+    assetSlot->block->fields.x = 256;
+    assetSlot->block->fields.y = 288;
     assetSlot = panel->pointers[CARD_DETAIL_FOOTER];
     format_int_space_padded(recordBase[panel->selected_slot].saved_building_total, 2, textBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
@@ -130,12 +128,12 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     slot_records = recordBase;
     icon_table = card_slot_detail_icon_words;
     first_icon_bit = 1;
-    icon_y = 0xB0;
-    icon_x = 0x34;
+    icon_y = 176;
+    icon_x = 52;
     icon_cursor = icon_table;
     assetSlot->draw_commands = building_glyphs;
-    assetSlot->block->fields.x = 0x188;
-    assetSlot->block->fields.y = 0x130;
+    assetSlot->block->fields.x = 392;
+    assetSlot->block->fields.y = 304;
     do {
         assetSlot = panel->pointers[CARD_DETAIL_FIRST_ICON + icon_index];
         if (slot_records[panel->selected_slot].icon_flags & (first_icon_bit << icon_index)) {
@@ -148,6 +146,6 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         assetSlot->draw_commands = icon;
         assetSlot->block->fields.x = icon_x;
         assetSlot->block->fields.y = icon_y;
-        icon_x += 0x10;
+        icon_x += 16;
     } while (icon_index < CARD_BOOT_ICON_COUNT);
 }

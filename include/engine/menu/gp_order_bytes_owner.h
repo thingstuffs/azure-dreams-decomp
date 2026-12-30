@@ -5,6 +5,4 @@
 #include "shared/menu_display.h"
 #include "engine/menu/animated_panel.h"
 
-
-
 #endif

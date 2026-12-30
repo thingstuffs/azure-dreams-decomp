@@ -8,13 +8,11 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-
 #include "town/data.h"
 
 /* Returns the casino response for the speaker, with flag-gated overrides for Kikka, Romi and Vivian; for Vivian,
  * clears F_sbs43_pad14 while the entry's flag is not set. */
-u8 *select_casino_response_by_person(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_casino_response_by_person(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry_data;
 
     entry_data = update_entry_flags_and_get_response(casino_override_response_entries, casino_override_required_entry_flags, set, person_id);

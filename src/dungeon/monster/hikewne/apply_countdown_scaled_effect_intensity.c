@@ -22,26 +22,25 @@ void apply_countdown_scaled_effect_intensity(HikewneExpandingFadeBody *effect, O
 }
 
 /* Follows the source position while growing and fading the sprite, then removes it when the timer expires. */
-void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state)
-{
+void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ticks_left;
     s32 brightness;
     u16 scale;
     ObjectPosition *source_transform;
 
     source_transform = effect->source_position;
-    transform->x.w.i = source_transform->x.w.i;
-    transform->y.w.i = source_transform->y.w.i;
-    transform->z.w.i = source_transform->z.w.i;
+    position->x.w.i = source_transform->x.w.i;
+    position->y.w.i = source_transform->y.w.i;
+    position->z.w.i = source_transform->z.w.i;
 
-    scale = render_state->scale_y + 0x320;
-    render_state->scale_x = render_state->scale_y = scale;
+    scale = sprite->scale_y + 0x320;
+    sprite->scale_x = sprite->scale_y = scale;
 
     ticks_left = effect->ticks_left - 1;
     brightness = ticks_left * 0x50 / effect->duration;
     effect->ticks_left = ticks_left;
-    render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
-    advance_sprite_animation_and_textures(render_state);
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+    advance_sprite_animation_and_textures(sprite);
 
     if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
@@ -55,7 +54,7 @@ void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *sourc
     HikewneExpandingFadeBody *effect_state;
     ObjectPosition *effect_pos;
 
-    effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_left = 7;
@@ -68,7 +67,7 @@ void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *sourc
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x50;
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        sprite->offset_y = -0xF;
+        sprite->offset_y = -15;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(effect, project_sprite_chain);
         SELECT_VIEW_FRAMES(sprite, hikewne_tracking_fade_direction_frames, actor->creature.facing);

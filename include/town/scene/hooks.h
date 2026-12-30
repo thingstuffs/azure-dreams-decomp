@@ -77,13 +77,11 @@ u8 *get_shared_entry_buffer_y(void);
 /* get_scene_shop_price_total.c */
 s32 get_scene_shop_price_total(void);
 
-
 /* has_carried_item.c */
 s32 has_carried_item(s32 item_kind, s32 item_id);
 
 /* no_op_callback.c */
-void no_op_callback_d(void);
-
+void noop_script_callback(void);
 
 /* point_shared_buffer_at_data.c */
 void point_shared_buffer_at_data(void);
@@ -125,7 +123,7 @@ void install_scene_capture_object_sets(void);
 void set_script_flag_db3(void);
 
 /* shared_script_no_op.c */
-void shared_script_no_op(void);
+void noop_shared_script_call(void);
 
 void set_saved_choice_entry_flag(void);
 

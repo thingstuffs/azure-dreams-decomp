@@ -30,9 +30,7 @@ typedef struct MenuLinePanel {
 } MenuLinePanel;
 
 /* MenuLinePanel.color sets the tint behind minigame text. */
-enum MinigamePanelColor {
-    MINIGAME_PANEL_GRAY = 0x00404040, /* Gray of the subtractive panel behind the text of a minigame */
-};
+#define MINIGAME_PANEL_GRAY 0x00404040 /* Gray of the subtractive panel behind the text of a minigame */
 
 enum MenuLineFlags {
     MENU_LINE_SEMI_TRANS = 0x1, /* the tile is blended with what lies behind it */
@@ -117,7 +115,7 @@ struct ObjectNodeHeader *create_animated_selection_menu_owner(struct ObjectNodeH
 struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
 
 /* destroy_animated_selection_menu_owner.c */
-void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_owner);
+void remove_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_owner);
 
 /* find_resolved_selection_menu_index.c */
 s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id);
@@ -141,10 +139,10 @@ void *init_paired_packet_records(struct ColorCommand *line, const RECT *rect);
 void init_packet_pair_and_gradient(struct OutlinedGradientCommands *commands, const RECT *rect);
 
 /* initialize_menu_backdrop_display_nodes.c */
-void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count);
+void init_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count);
 
 /* initialize_menu_backdrop_layout.c */
-void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struct ObjectNodeHeader *owner);
+void init_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struct ObjectNodeHeader *owner);
 
 /* layout_menu_backdrop_display_entries.c */
 void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host);
@@ -163,16 +161,16 @@ struct SpritePartTexture *find_panel_style_commands(s32 flags);
 s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 
 /* lookup_item_category_mapped_value.c */
-void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
+void *get_item_icon(s32 category_index, s32 record_index);
 /* item_effect_descriptor (0x8006E240): the fixed sprite command source of item kind 0x12, used where
- * lookup_item_category_mapped_value would supply a category icon. */
+ * get_item_icon would supply a category icon. */
 extern SpritePartCommand item_effect_descriptor[];
 
 /* reset_menu_row_positions_and_colors.c */
 void reset_menu_row_positions_and_colors(MenuSelectionWidgets *widgets);
 
 /* reset_six_object_leaf_records_second.c */
-void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
+void init_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
 
 /* run_state_callback_and_restore.c */
 s32 run_state_callback_and_restore(MenuSelectionBody *menu);

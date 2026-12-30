@@ -45,8 +45,8 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     SpriteLinkedScratch *scratch;
 
     texture_window.x = texture_window.y = 0;
-    texture_window.w = 0x80;
-    texture_window.h = 0x80;
+    texture_window.w = 128;
+    texture_window.h = 128;
 
     draw_buffer = g_game_work.draw_buffer;
 
@@ -58,26 +58,26 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF,
         effect->texture_x & 0xFF80, effect->texture_y);
     textured_quad->tpage = texture_page;
-    textured_quad->clut = GetClut(0, 0x1EF);
+    textured_quad->clut = GetClut(0, 495);
 
     texture_x = effect->texture_x;
     scratch = LINKED_SPRITE_SCRATCH;
-    left_u = (s16)(texture_x % 0x80);
+    left_u = (s16)(texture_x % 128);
     left_u /= 2;
     textured_quad->u0 = textured_quad->u2 = left_u;
 
     texture_x = effect->texture_x;
-    page_x = texture_x % 0x80;
+    page_x = texture_x % 128;
     right_u = (page_x / 2) + (effect->texture_width & 0xFF);
     textured_quad->u1 = textured_quad->u3 = right_u;
 
     source_y = effect->texture_y;
-    top_v = source_y % 0x100;
+    top_v = source_y % 256;
     textured_quad->v0 = textured_quad->v1 = top_v;
 
     texture_y = effect->texture_y;
 
-    bottom_v = (texture_y % 0x100) + (effect->texture_height & 0xFF);
+    bottom_v = (texture_y % 256) + (effect->texture_height & 0xFF);
     textured_quad->v2 = textured_quad->v3 = bottom_v;
 
     copy_position_to_vertex(&scratch->vertices[0], &position->x);
@@ -92,7 +92,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     depth_cue = &scratch->depth_cue;
     transform_flags = &scratch->gte_flag;
 
-    quad_y = scratch->vertices[3].vy - 0x30;
+    quad_y = scratch->vertices[3].vy - 48;
     vertex2 = &scratch->vertices[2];
     scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertices[2].vy =
         scratch->vertices[3].vy = quad_y;
@@ -152,7 +152,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], textured_quad);
 

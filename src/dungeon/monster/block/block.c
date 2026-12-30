@@ -47,8 +47,7 @@ void (*const block_update_entry)(ActorRecord *, ObjectPosition *, SpriteFrameSta
 
 /* Makes the sprite ready to draw at the given position: additive, neutral gray and full size. The body keeps its
  * owner. */
-void init_additive_gray_sprite(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords)
-{
+void init_additive_gray_sprite(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords) {
     SpriteFrameState *part;
     ObjectPosition *copy;
     ExpandShrinkEffectBody *body;
@@ -71,43 +70,41 @@ void init_additive_gray_sprite(ObjectNodeHeader *object, ActorRecord *owner, Obj
     part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
 }
 
-
 /* Expands and brightens the rotating effect, then shrinks and fades it until its timer expires. */
 void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
                                ObjectPosition *unused_position,
-                               SpriteFrameState *visual)
-{
+                               SpriteFrameState *sprite) {
     s32 fade_brightness;
     u8 brightness;
 
     switch (effect->phase) {
     case BLOCK_SPELL_GROW_AND_BRIGHTEN:
-        visual->scale_x += 0x258;
-        visual->scale_y += 0x258;
-        brightness = visual->color.c.b + 0xC;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
-        if (visual->scale_x < 0x1770) {
+        sprite->scale_x += 0x258;
+        sprite->scale_y += 0x258;
+        brightness = sprite->color.c.b + 0xC;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+        if (sprite->scale_x < 0x1770) {
             break;
         }
         effect->phase++;
         break;
     case BLOCK_SPELL_FLASH:
-        visual->tpage_abr = BLEND_ADD;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = BLOCK_SPELL_FLASH_LEVEL;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = BLOCK_SPELL_FLASH_LEVEL;
         effect->phase++;
         break;
     case BLOCK_SPELL_SHRINK_AND_FADE:
-        visual->tpage_abr = BLEND_ADD_QUARTER;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         effect->timer--;
-        visual->scale_x -= 0x190;
-        visual->scale_y -= 0x190;
+        sprite->scale_x -= 0x190;
+        sprite->scale_y -= 0x190;
         fade_brightness = (effect->timer << 7) /
                    effect->duration;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = fade_brightness;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_brightness;
         break;
     }
 
-    visual->angle_z += 0x190;
+    sprite->angle_z += 0x190;
     if (effect->timer <= 0) {
         NODE_MARK_REMOVE(effect);
     }
@@ -115,8 +112,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
 
 /* Creates a Block actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     s32 property_flags;
     s32 state_flags;
@@ -126,9 +122,9 @@ ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         void *direction_frames;
 
         spawned_actor = NODE_BODY(object);
@@ -168,18 +164,17 @@ ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             sprite->frameTable = block_sleep_direction_frames;
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = dispatch_actor_turn_and_motion;
+        actor->action_callback.handler = update_block_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;
 }
 
 /* Runs actor callbacks and updates facing, animation, movement, and ground contact. */
-void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = entity;
     s32 direction;
     s16 flip_direction;
@@ -194,29 +189,28 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         ActorActionHandler early_callback;
 
         early_callback = entity->action_callback.handler;
-        if (early_callback == dispatch_actor_turn_and_motion) {
-            early_callback(entity, motion, sprite, entity);
+        if (early_callback == update_block_turn) {
+            early_callback(entity, position, sprite, entity);
         } else {
             entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
         return;
     }
 
-
     previous_turn_updates = entity->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, entity) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
     callback = entity->action_callback.handler;
-    if (callback != 0) {
-        callback(entity, motion, sprite, entity);
+    if (callback != NULL) {
+        callback(entity, position, sprite, entity);
     }
 
-    block_callbacks[entity->action_id](entity, motion, sprite, entity);
+    block_callbacks[entity->action_id](entity, position, sprite, entity);
 
     if (previous_turn_updates != entity->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(entity, motion, sprite, entity);
+        try_move_actor_to_valid_position(entity, position, sprite, entity);
     }
 
     sprite_flags = sprite->flags;
@@ -227,7 +221,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 
         if (entity->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite, direction_frames[direction_index], sprite->frame_index);
             }
             entity->sprite_direction = direction;
@@ -256,20 +250,20 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         }
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (entity->action_state_flags & ACTION_NO_GRAVITY) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
 
-    entity->height_offset.value += motion->velocity_z.v;
+    entity->height_offset.value += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
@@ -282,7 +276,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
                     entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
                 }
 
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             }
@@ -301,26 +295,25 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }
 
-
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
-void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_block_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     u8 *frames;
     s8 room;
     s32 actor_flags;
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_stored_path(body, motion, sprite, actor);
+        advance_actor_stored_path(body, position, sprite, actor);
         return;
     }
     if (actor->creature.mp == 0) {
-        begin_actor_out_of_mp(body, motion, sprite, actor);
+        begin_actor_out_of_mp(body, position, sprite, actor);
         if (sprite->frameTable == block_sleep_direction_frames) return;
         SELECT_VIEW_FRAMES(sprite, block_reset_direction_frames, actor->creature.facing);
         return;
@@ -329,15 +322,15 @@ void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, S
         if (sprite->frameTable == block_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(body, motion, sprite, block_reset_direction_frames) != 0) return;
+        if (try_begin_actor_sleep(body, position, sprite, block_reset_direction_frames) != 0) return;
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, motion, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (body->action_id != ACTOR_STATE_NO_OP) {
@@ -345,14 +338,14 @@ void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, S
             body->action_id = ACTOR_STATE_NO_OP;
         }
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (actor->creature.hp_delta != 0 && apply_healing_or_begin_recoil(body, motion, sprite, block_hurt_direction_frames) != 0) return;
+        if (actor->creature.hp_delta != 0 && apply_healing_or_begin_recoil(body, position, sprite, block_hurt_direction_frames) != 0) return;
         if (actor->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(body, motion, sprite, actor);
-            update_block_parent_motion(body, motion, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
+            update_carried_block(body, position, sprite, actor);
             return;
         }
-        if (can_entity_gain_level(actor) != 0 && apply_pending_actor_level_up(body, motion, sprite, actor) != 0)
-            begin_block_replacement(body, motion, sprite, actor);
+        if (can_entity_gain_level(actor) != 0 && apply_pending_actor_level_up(body, position, sprite, actor) != 0)
+            begin_block_replacement(body, position, sprite, actor);
     }
     room = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room;
@@ -362,30 +355,30 @@ void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, S
             return;
         }
         if (sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y) {
-            choose_monster_move(body, motion, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         if (!action_pending(actor)) {
             if ((!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
                  move_actor_after_in_turn_order(actor,
                      NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0)
-                && resolve_block_turn_choice(body, motion, sprite, 0) != 0) {
+                && resolve_block_turn_choice(body, position, sprite, 0) != 0) {
                 actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
                 if (!action_pending(actor)) {
-                    choose_monster_move(body, motion, sprite, actor);
+                    choose_monster_move(body, position, sprite, actor);
                     return;
                 }
             } else return;
         }
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK: case TURN_ACTION_SPECIAL:
-            if (try_begin_adjacent_actor_attack(body, motion, sprite, actor) == MONSTER_ATTACK_REJECTED)
-                begin_unchecked_directional_attack(body, motion, sprite, actor);
+            if (try_begin_adjacent_actor_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED)
+                begin_unchecked_directional_attack(body, position, sprite, actor);
             return;
         case TURN_ACTION_COMBINED_1: case TURN_ACTION_COMBINED_2: case TURN_ACTION_COMBINED_3:
             actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             if (primary_actor_record->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, motion, sprite, block_spell_direction_frames, dispatch_actor_turn_and_motion);
+                begin_actor_spell_action(body, position, sprite, block_spell_direction_frames, update_block_turn);
                 return;
             }
          /* Without an attack of the player the combined action waits, as TURN_ACTION_WAIT does. */
@@ -393,10 +386,10 @@ void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, S
             update_actor_status_and_mp(actor);
             return;
         case TURN_ACTION_ABILITY_1: case TURN_ACTION_ABILITY_2: case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, motion, sprite, block_spell_direction_frames, dispatch_actor_turn_and_motion);
+            begin_actor_spell_action(body, position, sprite, block_spell_direction_frames, update_block_turn);
             return;
         default:
-            choose_monster_move(body, motion, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     }
@@ -485,7 +478,7 @@ void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         }
     }
 
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
@@ -616,15 +609,14 @@ void choose_monster_move(ActorRecord *body, ObjectPosition *position,
     }
 }
 
-
 /*
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, and selects the camera-relative eight-way sprite entry
  * from block_hop_start_direction_frames.
  */
-void begin_block_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity) {
+void begin_block_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = ACTOR_HOP_TAKE_OFF;
-    SELECT_VIEW_FRAMES(render_state, block_hop_start_direction_frames, entity->creature.facing);
+    SELECT_VIEW_FRAMES(sprite, block_hop_start_direction_frames, actor->creature.facing);
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
@@ -662,12 +654,12 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, block_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         return MONSTER_ATTACK_STARTED;
     }
     return MONSTER_ATTACK_DEFERRED;
@@ -675,19 +667,19 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
 
 /* Claims an action slot, enters the attack state with the normal facing frames, and prepares the target
  * and damage. */
-void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        if (try_claim_dungeon_action_slot(entity) == 0) {
+void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(render_state, block_direction_frames, entity->creature.facing);
-            entity->creature.pending_turn_updates--;
-            prepare_directional_attack(entity, render_state, entity->creature.facing, ATTACK_ADJACENT_TILE, 0);
-            entity->creature.accuracy = ACCURACY_NORMAL;
-            entity->creature.attack_bonus = 0;
+            SELECT_VIEW_FRAMES(sprite, block_direction_frames, actor->creature.facing);
+            actor->creature.pending_turn_updates--;
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
         }
     }
 }
@@ -738,12 +730,12 @@ s16 resolve_block_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
 /* When the tile movement finishes, spends MP and advances status timers; unless a floor trap goes off, resumes the turn
  * actions and zeroes the height offset.
  */
-void finish_actor_step_and_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if (update_actor_movement_to_tile(body, position, render_state, entity) != 0) {
-        spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
-        advance_status_timers(entity);
-        if (check_actor_floor_trap(render_state, entity) > 0) {
-            body->action_callback.handler = dispatch_actor_turn_and_motion;
+void walk_block_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
+        spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
+        advance_status_timers(actor);
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = update_block_turn;
             body->height_offset.value = 0;
         }
     }
@@ -751,7 +743,7 @@ void finish_actor_step_and_status(ActorRecord *body, ObjectPosition *position, S
 
 /* Interpolates movement and height to the destination tile, emits landing effects, spends MP, and checks
  * traps. */
-void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_block_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 move_frames;
     s16 height_frame;
@@ -775,53 +767,53 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase++;
         body->action_data.halves.high = sample_terrain_surface_height(tile_center(sprite->tile_x),
             tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
-        body->tail.scratch.block.saved_height = motion->z.w.i;
+        body->tail.scratch.block.saved_height = position->z.w.i;
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         move_frames = body->action_count;
         body->height_offset.value -= body->action_work.height;
         if (move_frames != 0) {
             velocity_x = sprite->tile_x;
-            coord_or_frames = motion->x.w.i;
+            coord_or_frames = position->x.w.i;
             velocity_x <<= TILE_SHIFT;
             coord_or_frames -= TILE_SIZE / 2;
-            velocity_x = ((velocity_x - coord_or_frames) << 0x10) / move_frames;
-            coord_or_frames = motion->y.w.i;
-            motion->velocity_x.v = velocity_x;
+            velocity_x = ((velocity_x - coord_or_frames) << 16) / move_frames;
+            coord_or_frames = position->y.w.i;
+            position->velocity_x.v = velocity_x;
             velocity_y = sprite->tile_y;
             coord_or_frames -= TILE_SIZE / 2;
             velocity_y <<= TILE_SHIFT;
             velocity_y -= coord_or_frames;
             coord_or_frames = body->action_count;
-            velocity_y = (velocity_y << 0x10) / coord_or_frames;
-            motion->velocity_y.v = velocity_y;
+            velocity_y = (velocity_y << 16) / coord_or_frames;
+            position->velocity_y.v = velocity_y;
             if (body->action_data.halves.low == MOVE_UP) {
                 body->action_work.height = (0 - rsin(body->action_count * 0x155))
                     << 9;
                 body->height_offset.value += body->action_work.height;
             } else {
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 height_frame = body->action_count;
                 switch (height_frame) {
                 case 6:
                     body->height_offset.value = -0x20000 - ((body->action_data.halves.high
-                        - body->tail.scratch.block.saved_height) << 0x10);
+                        - body->tail.scratch.block.saved_height) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case HOP_FRAMES:
                     body->height_offset.value = 0 - ((body->action_data.halves.high
-                        - body->tail.scratch.block.saved_height) << 0x10);
+                        - body->tail.scratch.block.saved_height) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case 4:
                     scaled_height_delta = (body->action_data.halves.high
                         - body->tail.scratch.block.saved_height) * 3;
-                    body->height_offset.value = 0 - ((scaled_height_delta / 4) << 0x10);
+                    body->height_offset.value = 0 - ((scaled_height_delta / 4) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case 3:
                     body->height_offset.value = 0 - ((((body->action_data.halves.high
-                        - body->tail.scratch.block.saved_height) * 2) / 5) << 0x10);
+                        - body->tail.scratch.block.saved_height) * 2) / 5) << 16);
                     break;
                 default:
                     body->height_offset.value = 0;
@@ -840,11 +832,11 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, block_landing_direction_frames, actor->creature.facing);
             start_camera_shake(4, 8);
-            spawn_ground_burst_for_tile(motion);
+            spawn_ground_burst_for_tile(position);
             body->action_phase = ACTOR_HOP_RECOVER;
         }
         break;
@@ -853,8 +845,8 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
     }
     body->action_timer--;
     if (body->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -873,7 +865,7 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
             }
         }
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = dispatch_actor_turn_and_motion;
+            body->action_callback.handler = update_block_turn;
             on_actor_status_updated(actor);
         }
     }
@@ -881,15 +873,15 @@ void update_tile_movement_and_height(ActorRecord *body, ObjectPosition *motion, 
 
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there.
  */
-void finish_linked_motion_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if ((update_linked_actor_motion(body, position, render_state, entity) != 0) && (check_actor_floor_trap(render_state, entity) > 0)) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void update_pushed_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
 /* Time Block's strike sound and damage with the attack animation, resolving the hit immediately off screen. Apply
  * the attack's MP cost and resume turn handling when the animation ends or Block is off screen. */
-void update_block_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_block_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_ATTACK_STEP_ON:
         body->action_phase = ACTOR_ATTACK_WIND_UP;
@@ -902,7 +894,7 @@ void update_block_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, block_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0; body->action_phase++;
         return;
@@ -926,8 +918,8 @@ void update_block_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = dispatch_actor_turn_and_motion;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_block_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
@@ -965,7 +957,7 @@ void update_block_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, dispatch_actor_turn_and_motion);
+        return_from_empty_spell(body, actor, update_block_turn);
         return;
     }
 
@@ -977,8 +969,8 @@ void update_block_spell_cast(ActorRecord *body, ObjectPosition *position,
             return;
         }
         resume_pose_and_advance(body, sprite);
-        cast_flash_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (cast_flash_node != 0) {
+        cast_flash_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (cast_flash_node != NULL) {
             ExpandShrinkEffectBody *effect_body;
             ObjectPosition *effect_position;
             SpriteFrameState *effect_sprite;
@@ -1026,40 +1018,40 @@ void update_block_spell_cast(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_always_spending(body, actor, dispatch_actor_turn_and_motion);
+        finish_turn_always_spending(body, actor, update_block_turn);
         return;
     }
 }
 
 /* Applies Block's HP change and plays its recoil in place with ground bursts and a camera shake; at zero HP starts
  * the defeat, else recenters it and resumes its turns. */
-void update_block_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_block_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 wait_ticks;
     ActorActionHandler next_handler;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_IN_PLACE_HIT:
-        apply_actor_hp_delta(entity);
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        spawn_ground_burst_for_tile(motion);
-        spawn_ground_burst_for_tile(motion);
-        spawn_ground_burst_for_tile(motion);
-        spawn_ground_burst_for_tile(motion);
+        apply_actor_hp_delta(actor);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        spawn_ground_burst_for_tile(position);
+        spawn_ground_burst_for_tile(position);
+        spawn_ground_burst_for_tile(position);
+        spawn_ground_burst_for_tile(position);
         start_camera_shake(4, 6);
         body->action_phase++;
-        if (entity->creature.hp != 0) {
+        if (actor->creature.hp != 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->action_timer = 0;
                 body->action_phase = ACTOR_RECOIL_IN_PLACE_SETTLE;
                 return;
             }
             wait_ticks = RECOIL_WAIT_FOR_ANIMATION;
-            if (entity->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))
+            if (actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))
                 wait_ticks = ACTOR_RECOIL_FALLBACK_TICKS;
             body->action_timer = wait_ticks;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, block_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, block_defeat_direction_frames);
             return;
         }
     /* fallthrough */
@@ -1072,9 +1064,9 @@ void update_block_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         if (body->action_timer != RECOIL_WAIT_DONE)
             return;
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, block_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, block_defeat_direction_frames);
             return;
         }
         start_camera_shake(1, 1);
@@ -1085,39 +1077,39 @@ void update_block_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_timer--;
         if (body->action_timer > 0)
             return;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        next_handler = dispatch_actor_turn_and_motion;
+        next_handler = update_block_turn;
         body->action_callback.handler = next_handler;
         return;
     }
 }
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
-void remove_defeated_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    update_actor_defeat_removal(body, position, render_state, entity);
+void remove_defeated_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    update_actor_defeat_removal(body, position, sprite, actor);
 }
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void shrink_hopping_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    update_actor_hop_and_shrink(body, position, render_state, entity);
+void update_block_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    update_actor_hop_and_shrink(body, position, sprite, actor);
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void advance_block_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    advance_actor_removal(body, position, render_state, entity);
+void update_block_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    advance_actor_removal(body, position, sprite, actor);
 }
 
 /*
- * Runs update_actor_hop_and_grow and installs dispatch_actor_turn_and_motion when it returns
+ * Runs update_actor_hop_and_grow and installs update_block_turn when it returns
  * nonzero.
  */
-void resume_actor_after_growth(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if (update_actor_hop_and_grow(body, position, render_state, entity) != 0) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void update_block_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_hop_and_grow(body, position, sprite, actor) != 0) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
@@ -1145,7 +1137,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
                 return;
             }
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                     return;
                 }
             }
@@ -1166,7 +1158,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                update_block_parent_motion(body, position, sprite, actor);
+                update_carried_block(body, position, sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {
@@ -1198,7 +1190,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
 
             SELECT_VIEW_FRAMES(sprite, block_status_frames, actor->creature.facing);
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = dispatch_actor_turn_and_motion;
+                body->action_callback.handler = update_block_turn;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1208,7 +1200,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         SELECT_VIEW_FRAMES(sprite, block_status_frames, actor->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = dispatch_actor_turn_and_motion;
+            body->action_callback.handler = update_block_turn;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1222,7 +1214,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+        body->action_callback.handler = update_block_turn;
 
         return;
     }
@@ -1230,7 +1222,7 @@ void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFr
 
 /* Handles HP changes and status updates while Block waits for MP. Once MP returns, switches to the status frames and
  * resumes turn processing when the animation ends or Block is offscreen. */
-void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+void wait_block_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 entity_flags;
     s32 direction;
     DungeonGlobalStatus *dungeon_status;
@@ -1242,17 +1234,17 @@ void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, Spri
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = block_sleep_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, block_sleep_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
 
     case ACTOR_REST_WAIT:
-        if (entity->creature.mp != 0) {
+        if (actor->creature.mp != 0) {
             DungeonGlobalStatus *activity_status;
 
             sprite->frameTable = block_status_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             select_sprite_entry(sprite, block_status_frames[direction & DIRECTION_MASK], 0);
             activity_status = &g_dungeon_status;
             activity_status->activity_counts.parts.pending_action_count++;
@@ -1263,42 +1255,42 @@ void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, Spri
             if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (entity->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (actor->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                     return;
                 }
             }
-            if (has_pending_actor_or_turn_action(entity) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
-            entity_flags = entity->creature.state_flags;
+            entity_flags = actor->creature.state_flags;
             if (entity_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(body, position, sprite, entity);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
             if (entity_flags & ACTOR_LIFTED) {
-                begin_carried_actor_state(body, position, sprite, entity);
-                update_block_parent_motion(body, position, sprite, entity);
+                begin_carried_actor_state(body, position, sprite, actor);
+                update_carried_block(body, position, sprite, actor);
                 return;
             }
-            if (entity->creature.pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
-            if (has_pending_actor_or_turn_action(entity) != 0) {
-                if (move_actor_after_in_turn_order(entity,
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (move_actor_after_in_turn_order(actor,
                         NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
-                update_actor_status_and_mp(entity);
+                update_actor_status_and_mp(actor);
             } else {
-                update_actor_status_and_mp(entity);
+                update_actor_status_and_mp(actor);
             }
-            on_actor_status_updated(entity);
-            if (entity->creature.mp == 0) {
+            on_actor_status_updated(actor);
+            if (actor->creature.mp == 0) {
                 return;
             }
             sprite->frameTable = block_status_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             select_sprite_entry(sprite, block_status_frames[direction & DIRECTION_MASK], 0);
             dungeon_status->activity_counts.parts.pending_action_count++;
         }
@@ -1311,7 +1303,7 @@ void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+        body->action_callback.handler = update_block_turn;
 
         return;
     default:
@@ -1323,10 +1315,10 @@ void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, Spri
  * Follows the carrier while the actor is lifted, swapping the alternate frames back if it is awake and has MP. Once
  * set down, resumes its turn actions if the floor trap check is positive.
  */
-void update_block_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_carried_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = dispatch_actor_turn_and_motion;
+            body->action_callback.handler = update_block_turn;
         }
     } else if ((sprite->frameTable == block_sleep_direction_frames) && !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         SELECT_VIEW_FRAMES(sprite, block_move_direction_frames, actor->creature.facing);
@@ -1335,42 +1327,41 @@ void update_block_parent_motion(ActorRecord *body, ObjectPosition *position, Spr
 
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there.
  */
-void finish_actor_throw_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if ((update_thrown_actor_travel(body, position, render_state, entity) != 0) && (check_actor_floor_trap(render_state, entity) > 0)) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void update_thrown_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
 /*
- * Runs interpolate_actor_to_terrain_tile and installs dispatch_actor_turn_and_motion when it
+ * Runs interpolate_actor_to_terrain_tile and installs update_block_turn when it
  * returns nonzero.
  */
-void finish_block_terrain_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if (interpolate_actor_to_terrain_tile(body, position, render_state, entity) != 0) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void settle_block_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (interpolate_actor_to_terrain_tile(body, position, sprite, actor) != 0) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
 /*
- * Runs update_actor_random_warp and installs dispatch_actor_turn_and_motion when it returns
+ * Runs update_actor_random_warp and installs update_block_turn when it returns
  * nonzero.
  */
-void update_block_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if (update_actor_random_warp(body, position, render_state, entity) != 0) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void update_block_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_random_warp(body, position, sprite, actor) != 0) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
-/* Runs update_actor_fade_in and installs dispatch_actor_turn_and_motion when it returns nonzero. */
-void resume_actor_after_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
-    if (update_actor_fade_in(body, position, render_state) != 0) {
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+/* Runs update_actor_fade_in and installs update_block_turn when it returns nonzero. */
+void update_block_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_fade_in(body, position, sprite) != 0) {
+        body->action_callback.handler = update_block_turn;
     }
 }
 
 /* Rotates the primitive, scales its color by remaining lifetime, and flags it for removal on timeout. */
-void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     sprite->angle_z += 0x320;
     sprite->color.c.r =
         (effect->red * effect->ticks) / 5;
@@ -1390,15 +1381,14 @@ void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unu
 
 /* Creates a small gray fading sprite 40 units above the source position, with the supplied scale and
  * a random rotation. */
-void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale)
-{
+void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale) {
     ObjectNodeHeader * effect;
     TimedPrimitiveFade *fade;
     SpriteFrameState *effect_sprite;
     ObjectPosition *effect_pos;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         fade = NODE_BODY(effect);
         fade->ticks = 5;
         effect->update_callback = fade_timed_primitive_effect;
@@ -1409,7 +1399,7 @@ void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectP
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;
         effect_pos->y.w.i = source_pos->y.w.i;
-        effect_pos->z.w.i = source_pos->z.w.i - 0x28;
+        effect_pos->z.w.i = source_pos->z.w.i - 40;
         effect_sprite = effect->sprite;
         effect_sprite->depth_bias = 6;
         effect_sprite->scale_x = effect_sprite->scale_y = scale;
@@ -1426,8 +1416,7 @@ void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectP
 }
 
 /* Projects an effect quad, checks its screen bounds and depth, and queues visible shaded polygons. */
-void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
-{
+void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     GpuContext *render_state;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -1464,7 +1453,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
     texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
-    SetDrawMode(mode, 0, GPU_DITHER_OFF, texture_page, 0);
+    SetDrawMode(mode, 0, GPU_DITHER_OFF, texture_page, NULL);
 
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
@@ -1522,7 +1511,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
             texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(mode, 0, GPU_DITHER_OFF, texture_page, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, texture_page, NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -1537,7 +1526,7 @@ s32 project_linked_effect_quads(RadialBandSegment *segment, ObjectPosition *posi
         project_visible_effect_quad(segment, position, sprite, 0);
         next = NODE_HEADER(segment)->chain_next;
         segment = NODE_BODY(next);
-        if (next == 0) break;
+        if (next == NULL) break;
         position = next->position;
         sprite = next->sprite;
     }
@@ -1546,8 +1535,7 @@ s32 project_linked_effect_quads(RadialBandSegment *segment, ObjectPosition *posi
 
 /* Updates one band segment: fades it in, flashes segments 3 to 0 in turn, then drifts and fades it. Segment 0 also
  * throws seven gray sprites. */
-void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 red;
     s16 burst_index;
     s16 age;
@@ -1571,7 +1559,7 @@ void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *positi
                     effect->vertex_colors[2].c.b = effect->vertex_colors[3].c.b = blue;
             }
         }
-        if (effect->age >= 0x22) {
+        if (effect->age >= 34) {
             effect->phase++;
         }
         break;
@@ -1604,7 +1592,7 @@ void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *positi
             }
         }
 
-        if (effect->ticks_left < 0x0C) {
+        if (effect->ticks_left < 12) {
             effect->phase++;
             effect->velocity_x = (effect->vertices[0].x + effect->vertices[3].x) << 15;
             effect->velocity_y = (effect->vertices[0].y + effect->vertices[3].y) << 15;
@@ -1658,21 +1646,21 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
             ObjectNodeHeader *effect;
 
             if (band == RADIAL_BAND_BASE) {
-                start_radius = 0x18;
+                start_radius = 24;
             }
 
             last_band = RADIAL_BAND_CAP;
             if (band == RADIAL_BAND_WALL) {
-                start_radius = 0x18;
-                end_radius = 0x18;
+                start_radius = 24;
+                end_radius = 24;
             }
             if (band == last_band) {
                 start_radius = 0;
-                end_radius = 0x18;
+                end_radius = 24;
             }
 
-            effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
-            if (effect != 0) {
+            effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
+            if (effect != NULL) {
                 s32 shade_offset = band * 0x10;
                 s32 trig_value;
                 s32 product;
@@ -1688,7 +1676,7 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
 
                 body = NODE_BODY(effect);
 
-                body->ticks_left = 0x42;
+                body->ticks_left = 66;
                 max_delay = RADIAL_LAST_CREATION_INDEX;
                 body->age = 0;
                 body->segment = segment;
@@ -1765,17 +1753,17 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                 start_z = end_z;
 
                 if (band == RADIAL_BAND_BASE) {
-                    start_z = -0x14;
+                    start_z = -20;
                 }
 
                 last_band_index = RADIAL_BAND_CAP;
                 if (band == RADIAL_BAND_WALL) {
-                    start_z = -0x2E;
-                    end_z = -0x14;
+                    start_z = -46;
+                    end_z = -20;
                 }
                 if (band == last_band_index) {
-                    start_z = -0x42;
-                    end_z = -0x2E;
+                    start_z = -66;
+                    end_z = -46;
                 }
                 body->vertices[0].z = body->vertices[1].z = start_z;
                 body->vertices[2].z = body->vertices[3].z = end_z;
@@ -1788,13 +1776,13 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
 
 /* Puts the monster into the replacement state with no turns left; once the choosing is over and no dungeon activity
  * is pending, clears its handler and counts a pending action. */
-void begin_block_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity) {
-    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
+void begin_block_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     body->action_callback.handler = begin_block_replacement;
     body->action_id = MONSTER_STATE_REPLACEMENT;
     body->action_phase = ACTOR_REPLACE_DELAY;
-    entity->creature.pending_turn_updates = 0;
-    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(entity) == 0)) {
+    actor->creature.pending_turn_updates = 0;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         body->action_callback.handler = NULL;
         body->action_id = MONSTER_STATE_REPLACEMENT;
         body->action_phase = ACTOR_REPLACE_DELAY;
@@ -1805,8 +1793,7 @@ void begin_block_replacement(ActorRecord *body, ObjectPosition *unused_position,
 
 /* When the animation ends or the sprite is off screen, unlinks it, restores the view tint over 16 updates and
  * removes the effect. */
-void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
 
     if (task->phase == MONSTER_TINT_PLAY_OVERLAY) {
@@ -1814,7 +1801,7 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(task));
-            task->ticks = 0x10;
+            task->ticks = 16;
             task->phase++;
             return;
         }
@@ -1873,7 +1860,7 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         block_cue_seek_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &block_cue_seek_done);
         start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         create_radial_effect_bands(body, position, sprite);
     /* fallthrough */
@@ -1901,7 +1888,7 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     {
         s16 effect_index;
 
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }
@@ -1936,10 +1923,10 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, block_transition_sprite_source, block_fade_vertex_y_offset, &monster_replacement_complete) == 0) {
+        if (create_status_linked_render_effect(position, block_transition_sprite_source, block_fade_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -1952,7 +1939,7 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (actor->creature.target == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
         new_actor = actor->creature.target;
@@ -1975,19 +1962,19 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
 }
 
 /*
- * Runs resolve_actor_floor_trap_once and installs dispatch_actor_turn_and_motion when it returns
+ * Runs resolve_actor_floor_trap_once and installs update_block_turn when it returns
  * positive.
  */
-void resume_actor_after_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    if (resolve_actor_floor_trap_once(body, position, sprite, entity) > TRAP_RESULT_PENDING)
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void update_block_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING)
+        body->action_callback.handler = update_block_turn;
 }
 
 /*
- * Runs check_grounded_and_enable_hover and installs dispatch_actor_turn_and_motion when it returns
+ * Runs check_grounded_and_enable_hover and installs update_block_turn when it returns
  * nonzero.
  */
-void resume_actor_after_action_flag(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    if (check_grounded_and_enable_hover(body, position, sprite, entity) != 0)
-        body->action_callback.handler = dispatch_actor_turn_and_motion;
+void resume_actor_after_action_flag(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (check_grounded_and_enable_hover(body, position, sprite, actor) != 0)
+        body->action_callback.handler = update_block_turn;
 }

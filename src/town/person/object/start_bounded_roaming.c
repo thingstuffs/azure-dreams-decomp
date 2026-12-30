@@ -10,5 +10,5 @@
 
 void start_bounded_roaming(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, primary_reaction_entries);
-    object->state_callback = advance_bounded_roaming_motion;
+    object->state_callback = update_bounded_roaming_motion;
 }

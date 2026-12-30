@@ -3,8 +3,7 @@
 #include "sdk/libc.h"
 
 /* Returns twice the signed 16-bit base plus 0-8, randomly negated and truncated to 16 bits. */
-s32 randomize_signed_offset(s32 base)
-{
+s32 randomize_signed_offset(s32 base) {
     s32 random_roll;
     s16 result;
     s32 offset;

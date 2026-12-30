@@ -29,7 +29,7 @@ struct ObjectNodeHeader;
 
 /* Creates a wall monster on a tile, on the player's side if the kind is 1. It starts as a Wall of Ice; the caller
  * gives it its species. Returns its actor record, or NULL. */
-void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
+void *spawn_wall_of_storm(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *graphics;
     ObjectPosition *position;
@@ -43,7 +43,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
     actor = NULL;
     saved_x = tile_x;
     saved_y = tile_y;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_WALL_OF_ICE;
@@ -51,7 +51,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
-        register_node(object, &render_visible_sprite_chain);
+        register_node(object, &draw_visible_sprite_chain);
         position = object->position;
         position->z.w.i = height;
         graphics = object->sprite;
@@ -64,8 +64,8 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
         graphics->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         graphics->tpage_abr |= BLEND_ADD;
         graphics->flags |= SPRITE_OWN_CLUT;
-        object->update_callback = &dispatch_actor_actions_and_integrate_gravity;
-        actor->action_callback.handler = &advance_actor_status_turn_second;
+        object->update_callback = &update_wall_of_storm;
+        actor->action_callback.handler = &update_wall_of_storm_turn;
         graphics->room_index = find_active_room_at_tile(graphics->tile_x, graphics->tile_y);
         set_record_integer_tile_center(position, graphics->tile_x, graphics->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);

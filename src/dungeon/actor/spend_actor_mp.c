@@ -10,9 +10,6 @@
 #include "dungeon/actor.h"
 #include "shared/dungeon_floor.h"
 
-
-
-
 /* For positive signed species IDs, apply drain modifiers and clamp 8.8 MP. On the first visit keep both Kewne forms
  * at 1 MP if exhausted. Otherwise cancel carrying if lifted and count a new transition to zero MP as pending. */
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {

@@ -6,7 +6,6 @@
 
 void noop_user_data_object(void);
 
-
 struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

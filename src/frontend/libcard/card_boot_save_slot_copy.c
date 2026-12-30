@@ -8,10 +8,8 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-
 /* Write the title and icon for the selected slot into the same save image. */
-void initialize_save_description(struct CardSaveImage *save, s32 record_index)
-{
+void init_save_description(struct CardSaveImage *save, s32 record_index) {
     card_boot_build_save_description(save, record_index);
     card_boot_store_save_icon_clut_and_frames(save, record_index);
 }
@@ -23,9 +21,9 @@ void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
     s32 window_index;
 
     if (card_boot_load_save_and_clear_marker(menu->copy_source_slot, CARD_SAVE_IMAGE, 0) != 0) {
-        initialize_save_description(CARD_SAVE_IMAGE, menu->selected_slot);
+        init_save_description(CARD_SAVE_IMAGE, menu->selected_slot);
         if (card_boot_write_save_via_temporary_path(menu->selected_slot, CARD_SAVE_IMAGE) != 0) {
-            no_op_card_hook(CARD_SAVE_IMAGE);
+            noop_card_save_hook(CARD_SAVE_IMAGE);
             card_boot_refresh_directory_summary();
             for (window_index = 0; window_index < CARD_SLOT_COUNT; window_index++) {
                 window = menu->slots[window_index];

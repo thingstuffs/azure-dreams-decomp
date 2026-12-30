@@ -18,19 +18,19 @@ ObjectNodeHeader *create_randomized_offset_effect(ObjectPosition *source, u32 an
 
     angle >>= DIRECTION_SHIFT;
     direction = angle & DIRECTION_MASK;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_params = NODE_BODY(effect);
         motion = effect->position;
         appearance = effect->sprite;
         effect->update_callback = update_person_effect_fade;
         register_node(effect, project_sprite_chain);
-        motion->x.w.i = source->x.w.i - dir_step_x[direction] * 0x10;
-        motion->y.w.i = source->y.w.i - dir_step_y[direction] * 0x10;
+        motion->x.w.i = source->x.w.i - dir_step_x[direction] * 16;
+        motion->y.w.i = source->y.w.i - dir_step_y[direction] * 16;
         motion->z.w.i = source->z.w.i;
         motion->velocity_x.v = -(source->velocity_x.v * ((rand() & 1) + 2)) / 16;
         motion->velocity_y.v = -(source->velocity_y.v * ((rand() & 1) + 2)) / 16;
-        motion->velocity_z.v = (~rand() & 1) << 0xF;
+        motion->velocity_z.v = (~rand() & 1) << 15;
         select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_CHANNEL_MAX;
         appearance->scale_x = appearance->scale_y = ONE;
@@ -78,7 +78,7 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
             velocity_y <<= 5;
             record.velocity_y.v = velocity_y;
             object = create_randomized_offset_effect(record_ptr, (s16)angle);
-            if (object != 0) {
+            if (object != NULL) {
                 launch_speed = rsin(angle) << 5;
                 if (launch_speed < 0) {
                     launch_speed = -launch_speed;

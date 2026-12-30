@@ -6,7 +6,7 @@
 
 Verified by reading
 [`build_cubic_cumulative_table`](../../../src/engine/entity/build_cubic_cumulative_table.c),
-[`lookup_level_experience_threshold`](../../../src/engine/entity/lookup_level_experience_threshold.c)
+[`get_level_experience_threshold`](../../../src/engine/entity/lookup_level_experience_threshold.c)
 and [`can_entity_gain_level`](../../../src/dungeon/player/object/can_entity_gain_level.c).
 The threshold array `T = entity_level_thresholds` is generated at runtime:
 

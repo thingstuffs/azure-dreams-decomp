@@ -4,8 +4,7 @@
 #include "engine/graphics.h"
 
 /* Copies all three words of display_vector_defaults into each object vector. */
-void apply_display_vector_defaults(ItemMenuPart **objects, s32 object_count)
-{
+void apply_display_vector_defaults(ItemMenuPart **objects, s32 object_count) {
     s32 object_index;
 
     for (object_index = 0; object_index < object_count; object_index++, objects++) {

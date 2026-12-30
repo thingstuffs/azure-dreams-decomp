@@ -24,8 +24,7 @@ enum SineMotionPhase {
 };
 
 /* Triggers the node's sine motion effect, if it runs one: a waiting one starts, a shown one leaves. */
-void trigger_sine_motion_effect(ObjectNodeHeader *node)
-{
+void trigger_sine_motion_effect(ObjectNodeHeader *node) {
     if (node->update_callback == update_sine_motion_effect) {
         SineMotionBody *effect = NODE_BODY(node);
 
@@ -33,15 +32,13 @@ void trigger_sine_motion_effect(ObjectNodeHeader *node)
     }
 }
 
-static __inline__ void advance_sine_phase(SineMotionBody *effect)
-{
+static __inline__ void advance_sine_phase(SineMotionBody *effect) {
     effect->timer = 0;
     effect->state++;
 }
 
 /* Always test the cue after the normal transition for this tick. */
-static __inline__ void check_exit_cue(SineMotionBody *effect)
-{
+static __inline__ void check_exit_cue(SineMotionBody *effect) {
     if (effect->trigger != CUE_SIGNAL_CLEAR) {
         effect->trigger = CUE_SIGNAL_CLEAR;
         effect->timer = 0;
@@ -51,8 +48,7 @@ static __inline__ void check_exit_cue(SineMotionBody *effect)
 
 /* Accelerate by half the error, rounding towards zero on either side of centre. */
 static __inline__ void swing_axis(Fixed1616 *position, Fixed1616 *velocity,
-                                  s32 center_offset, s32 target_offset)
-{
+                                  s32 center_offset, s32 target_offset) {
     s32 displacement = position->v + center_offset;
     s32 acceleration = (target_offset - displacement) / 2;
     s32 speed = velocity->v + acceleration;
@@ -62,8 +58,7 @@ static __inline__ void swing_axis(Fixed1616 *position, Fixed1616 *velocity,
 }
 
 /* Flag the departing sprite for the next object list cleanup. */
-static __inline__ void request_sine_removal(u16 *node_flags)
-{
+static __inline__ void request_sine_removal(u16 *node_flags) {
     *node_flags |= NODE_REMOVE;
     object_removal_flags |= OBJECT_REMOVE_PENDING;
 }
@@ -71,9 +66,8 @@ static __inline__ void request_sine_removal(u16 *node_flags)
 /* Advances a triggered sprite through curved and oscillating motion, then detaches it from its parent. */
 void update_sine_motion_effect(
     SineMotionBody *effect,
-    ObjectPosition *motion,
-    SpriteFrameState *sprite)
-{
+    ObjectPosition *position,
+    SpriteFrameState *sprite) {
     effect->timer++;
     advance_sprite_animation_and_textures(sprite);
 
@@ -85,23 +79,23 @@ void update_sine_motion_effect(
         }
         return;
     case SINE_MOTION_DELAY:
-        if (effect->timer >= 0x60) {
+        if (effect->timer >= 96) {
             advance_sine_phase(effect);
         }
         return;
     case SINE_MOTION_FLY_IN:
-        motion->x.v = WORLD_UNITS(416) - ((rsin(effect->timer << 4) >> 4) << 16);
-        motion->y.v = ((rcos(effect->timer << 4) >> 4) << 14) + WORLD_UNITS(32);
-        if (effect->timer >= 0x40) {
+        position->x.v = WORLD_UNITS(416) - ((rsin(effect->timer << 4) >> 4) << 16);
+        position->y.v = ((rcos(effect->timer << 4) >> 4) << 14) + WORLD_UNITS(32);
+        if (effect->timer >= 64) {
             advance_sine_phase(effect);
         }
         return;
     case SINE_MOTION_TURN:
-        motion->x.v = WORLD_UNITS(192) - ((rcos(effect->timer << 5) >> 4) << 13);
-        motion->y.v = ((rsin(effect->timer << 5) >> 4) << 12) + WORLD_UNITS(32);
-        if (effect->timer >= 0x20) {
-            motion->z.v = WORLD_UNITS(128);
-            effect->wait = (rand() % 64) + 0x20;
+        position->x.v = WORLD_UNITS(192) - ((rcos(effect->timer << 5) >> 4) << 13);
+        position->y.v = ((rsin(effect->timer << 5) >> 4) << 12) + WORLD_UNITS(32);
+        if (effect->timer >= 32) {
+            position->z.v = WORLD_UNITS(128);
+            effect->wait = (rand() % 64) + 32;
             advance_sine_phase(effect);
         }
         return;
@@ -112,24 +106,24 @@ void update_sine_motion_effect(
         check_exit_cue(effect);
         return;
     case SINE_MOTION_SWING_OUT:
-        swing_axis(&motion->x, &motion->velocity_x, -WORLD_UNITS(216),
-            ((rcos((effect->timer + 0x100) << 3) >> 4) * 3) << 11);
-        swing_axis(&motion->y, &motion->velocity_y, -WORLD_UNITS(44),
+        swing_axis(&position->x, &position->velocity_x, -WORLD_UNITS(216),
+            ((rcos((effect->timer + 256) << 3) >> 4) * 3) << 11);
+        swing_axis(&position->y, &position->velocity_y, -WORLD_UNITS(44),
             (rcos(effect->timer << 3) >> 4) << 10);
 
-        if (effect->timer >= 0x100) {
+        if (effect->timer >= 256) {
             advance_sine_phase(effect);
         }
         check_exit_cue(effect);
         return;
     case SINE_MOTION_SWING_BACK:
-        swing_axis(&motion->x, &motion->velocity_x, -WORLD_UNITS(216),
+        swing_axis(&position->x, &position->velocity_x, -WORLD_UNITS(216),
             ((rcos(effect->timer << 4) >> 4) * 3) << 11);
-        swing_axis(&motion->y, &motion->velocity_y, -WORLD_UNITS(44),
-            (rcos((effect->timer + 0x80) << 4) >> 4) << 10);
+        swing_axis(&position->y, &position->velocity_y, -WORLD_UNITS(44),
+            (rcos((effect->timer + 128) << 4) >> 4) << 10);
 
-        if (effect->timer >= 0x80) {
-            effect->wait = (rand() % 64) + 0x20;
+        if (effect->timer >= 128) {
+            effect->wait = (rand() % 64) + 32;
             effect->timer = 0;
             effect->state = SINE_MOTION_REST;
         }
@@ -137,9 +131,9 @@ void update_sine_motion_effect(
         check_exit_cue(effect);
         return;
     case SINE_MOTION_LEAVE:
-        motion->x.v += WORLD_UNITS(-12);
-        motion->y.v += WORLD_UNITS(2);
-        if (effect->timer < 0x40) {
+        position->x.v += WORLD_UNITS(-12);
+        position->y.v += WORLD_UNITS(2);
+        if (effect->timer < 64) {
             return;
         }
         break;
@@ -147,7 +141,7 @@ void update_sine_motion_effect(
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
     }
 
-    effect->parent->child1 = 0;
+    effect->parent->child1 = NULL;
     effect->parent->finished++;
     request_sine_removal(&NODE_HEADER(effect)->flags);
 }

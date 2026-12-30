@@ -13,7 +13,7 @@ void update_fade_manager(FadeManagerBody *fade, ObjectPosition *position, Sprite
     void (*callback)(FadeManagerBody *, ObjectPosition *, SpriteFrameState *) = fade->step;
 
     game_work = &g_game_work;
-    if (callback != 0) {
+    if (callback != NULL) {
         callback(fade, position, sprite);
         if ((NODE_HEADER(fade)->flags & NODE_REMOVE) != 0) {
             return;

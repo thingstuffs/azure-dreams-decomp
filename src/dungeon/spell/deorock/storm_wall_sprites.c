@@ -25,10 +25,10 @@ ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, Ob
     SpriteFrameState *display;
     ObjectPosition *input_copy;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         arc = NODE_BODY(object);
-        object->update_callback = advance_arcing_effect_motion;
+        object->update_callback = update_arcing_effect_motion;
         arc->owner = owner;
         arc->elapsed = 0;
         arc->duration = duration;
@@ -48,13 +48,12 @@ ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, Ob
         arc->base_z = random_or_height;
         return object;
     }
-    return 0;
+    return NULL;
 }
 
 /* Advances sprite animation and three timed stages of grayscale brightening and horizontal or vertical
    growth. */
-void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 scale_or_tick;
     s32 next_scale_y;
 
@@ -128,20 +127,17 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
 }
 
 /* The initial frame index is chosen from wall_of_storm_sprite_sources. */
-enum WallOfStormFrameCount {
-    WALL_OF_STORM_START_FRAMES = 16, /* Choose a random starting frame for the growing wall sprite */
-};
+#define WALL_OF_STORM_START_FRAMES 16 /* Choose a random starting frame for the growing wall sprite */
 
 /* Creates an initially black, zero-scale sprite with copied motion and a random starting animation frame. */
-ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform)
-{
+ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     TransformGrowthSpriteBody *growth;
     ObjectPosition *object_transform;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         growth = NODE_BODY(object);
         object->update_callback = &update_brightening_growth_effect;
         growth->owner = owner;
@@ -164,5 +160,5 @@ ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectP
         *object_transform = *transform;
         return object;
     }
-    return 0;
+    return NULL;
 }

@@ -6,9 +6,10 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/level.h"
 
-/* Resume update_actor_turn_with_hp_decay once the floor trap is resolved. */
-void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Once the floor trap is resolved, the turn callback takes over: that of the volcano rock here, that of Beldo in the
+ * places of its banks. */
+void update_actor_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
-        body->action_callback.handler = update_actor_turn_with_hp_decay;
+        body->action_callback.handler = update_volcano_rock_turn;
     }
 }

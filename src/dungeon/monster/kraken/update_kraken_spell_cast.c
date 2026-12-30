@@ -38,7 +38,7 @@ void update_kraken_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_actor_animation_and_dispatch);
+        return_from_empty_spell(body, actor, update_kraken_turn);
         return;
     }
 
@@ -74,7 +74,7 @@ void update_kraken_spell_cast(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, update_actor_animation_and_dispatch);
+        finish_turn_spending_if_left(body, sprite, actor, update_kraken_turn);
         return;
     }
 }

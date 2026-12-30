@@ -11,7 +11,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -22,11 +21,8 @@ struct SpriteFrameState;
 #include "dungeon/level/movement_limits.h"
 #include "dungeon.h"
 
-
-
 /* Updates object callbacks, motion, sprite direction, and height. */
-void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 state_flags;
     u32 update_flags = g_dungeon_status.flags;
     ActorRecord *actor = body;
@@ -43,8 +39,8 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 
     if (update_flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = body->action_callback.handler;
-        if (early_callback == dispatch_actor_behavior_state) {
-            early_callback(body, motion, sprite, body);
+        if (early_callback == update_salaman_turn) {
+            early_callback(body, position, sprite, body);
             return;
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -52,15 +48,15 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         return;
     }
 
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
         return;
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
-        callback(body, motion, sprite, body);
+    if (callback != NULL) {
+        callback(body, position, sprite, body);
     }
-    actor_facing_callbacks[body->action_id](body, motion, sprite, body);
+    actor_facing_callbacks[body->action_id](body, position, sprite, body);
 
     if (body->tail.scratch.salaman.fade_complete == 0) {
         sprite->color.c.r += 4;
@@ -71,9 +67,9 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    body->height_offset.value += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    body->height_offset.value += position->velocity_z.v;
 
     part_flags = sprite->flags;
     sprite_offscreen = part_flags & SPRITE_OFFSCREEN;
@@ -116,7 +112,7 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 s32 lower_edge = HOVER_HEIGHT;
                 s16 height;
-                sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                     actor->creature.ground_height - HEIGHT_STEP);
                 height = body->height_offset.parts.high;
                 if (lower_edge < height) {
@@ -132,7 +128,7 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             body->action_work.height = 0;
             body->height_offset.value -= height_adjustment;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                target_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                     actor->creature.ground_height - HEIGHT_STEP) -
                     actor->creature.ground_height;
                 old_height = body->height_offset.parts.high;
@@ -168,7 +164,7 @@ void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
     }
 
-    motion->z.w.i = actor->creature.ground_height +
+    position->z.w.i = actor->creature.ground_height +
         body->height_offset.parts.high - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

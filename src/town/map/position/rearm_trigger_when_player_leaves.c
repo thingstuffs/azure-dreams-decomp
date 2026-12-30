@@ -7,8 +7,7 @@
 
 /* Once the player is past either reset distance, sends the trigger's sound command with bit 0x1000 set and arms the
  * trigger again. */
-void rearm_trigger_when_player_leaves(map_trigger_record *trigger)
-{
+void rearm_trigger_when_player_leaves(map_trigger_record *trigger) {
     s32 x_offset;
     s32 y_offset;
     s16 x_distance;

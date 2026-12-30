@@ -14,14 +14,14 @@ void copy_vertex_xyz(struct SVECTOR *dst, const struct SVECTOR *src);
 struct ItemMenuObject;
 
 struct ShopWindow;
-s32 allocate_shop_window_widgets(struct ShopWindow *, s32);
+s32 alloc_shop_window_widgets(struct ShopWindow *, s32);
 
 /* Shared town object, menu, catalog and effect routines. */
 struct ObjectPosition;
 struct IntVector3;
 s32 classify_object_by_spawn_flags_and_window(struct TownObjectRecord *object, struct ObjectPosition *position);
 
-void initialize_and_register_lit_mesh(struct TownObjectRecord *body, struct LitMeshSprite *mesh, s32 mesh_index);
+void init_and_register_lit_mesh(struct TownObjectRecord *body, struct LitMeshSprite *mesh, s32 mesh_index);
 
 void create_item_category_effect(s32 index, s32 kind);
 
@@ -51,23 +51,23 @@ struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItem
 s16 *get_cached_catalog_glyph(u16 char_code);
 struct CardDevSlotDetails;
 struct ObjectNodeHeader;
-void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void init_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_3);
 u8 is_catalog_entry_available(u8 index);
-void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void noop_door_transition_hook(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 s32 store_target_item_amount_and_subtype_word(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object, struct IntVector3 *origin, SpriteFrameState *sprite);
+void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object, struct IntVector3 *origin, SpriteFrameState *sprite);
 void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect);
 void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade);
-void initialize_catalog_entry_packets(void);
-void initialize_catalog_glyph_cache(void);
+void init_catalog_entry_packets(void);
+void init_catalog_glyph_cache(void);
 void layout_catalog_entry_grid(void);
 void bind_catalog_detail_parts_facing_front(void);
 
 struct CatalogDisplay;
 void register_sprite_when_timer_expires(TownObjectRecord *object);
-void initialize_catalog_slot_records(void);
+void init_catalog_slot_records(void);
 void run_record_handler_if_active(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void update_catalog_scroll_availability(struct CatalogDisplay *display);
 void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

@@ -15,14 +15,14 @@
 
 /* Move to tile center over the remaining frames, then check for a ground item and resume carrying input if the
  * check returns positive. */
-void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
+void update_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     if (g_dungeon_status.flags & TURN_FAST) {
         g_dungeon_status.movement_frames_left = 0;
     }
     if (g_dungeon_status.movement_frames_left != 0) {
-        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 0x10)
+        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 16)
             - motion->x.v) / g_dungeon_status.movement_frames_left;
-        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 0x10)
+        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 16)
             - motion->y.v) / g_dungeon_status.movement_frames_left;
     }
     if ((actor->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) && (g_dungeon_status.movement_frames_left == 6)) {

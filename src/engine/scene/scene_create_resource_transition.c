@@ -9,14 +9,13 @@
 #include "shared/object_node_flags.h"
 
 /* Clears the owner flag and allocates and initializes a callback node with its context. */
-ObjectNodeHeader *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callback_index)
-{
+ObjectNodeHeader *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callback_index) {
     ObjectNodeHeader *node;
     ResourceTransitionBody *body;
 
     owner->flags &= ~NODE_TASK_DONE;
-    node = allocate_flagged_object_node(0);
-    if (node != 0) {
+    node = alloc_flagged_object_node(0);
+    if (node != NULL) {
         body = NODE_BODY(node);
         body->callback_index = callback_index;
         body->owner = owner;

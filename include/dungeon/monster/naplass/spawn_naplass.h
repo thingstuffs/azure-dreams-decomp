@@ -15,5 +15,4 @@
 #include "dungeon/system/random.h"
 struct ObjectNodeHeader;
 
-
 #endif

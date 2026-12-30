@@ -5,10 +5,10 @@
 #include "slus.h"
 
 /* Advance the rising sprite until its animation finishes. */
-void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     body->owner->child_updates++;
     body->age++;
-    motion->z.v += WORLD_UNITS(-10);
+    position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);

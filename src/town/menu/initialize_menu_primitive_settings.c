@@ -3,7 +3,7 @@
 #include "frontend/card/menu_defaults.h"
 
 /* Copies the default primitive settings and places the menu primitive at (-160, -120) with depth 512. */
-void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings) {
+void init_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings) {
     s32 rotation_xy;
     primitive->words[0] = menu_primitive_defaults[0];
     rotation_xy = menu_settings_defaults[0];
@@ -15,7 +15,7 @@ void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock 
     settings->words.offset_yz = menu_settings_defaults[2];
     node->block = primitive;
     node->vector = settings;
-    node->draw_commands = 0;
+    node->draw_commands = NULL;
     node->block->fields.x = -160;
     node->block->fields.y = -120;
     node->block->fields.depth = 512;

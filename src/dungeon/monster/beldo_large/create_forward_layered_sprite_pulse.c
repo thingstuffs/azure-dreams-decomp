@@ -10,17 +10,11 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-
-
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 #include "shared/direction.h"
 
-
-
-
 /* Creates sixteen flickering pulses of growing size at one spot in front of Beldo, above the floor. */
-void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state)
-{
+void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state) {
     PackedDirectionOffsets direction_offsets;
     s32 effect_index;
     SpriteFrameState *layer_sprite;
@@ -35,11 +29,11 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
     source_state = NODE_BODY(beldo_actor_node);
     source_pos = beldo_actor_node->position;
     for (effect_index = 0; effect_index < SPRITE_PULSE_LAYERS; effect_index++) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
-            effect_state->ticks_remaining = 0xE;
-            effect_state->total_ticks = 0xE;
+            effect_state->ticks_remaining = 14;
+            effect_state->total_ticks = 14;
             effect->update_callback = update_flickering_layer_sprite;
             register_node(effect, project_sprite_chain);
             layer_sprite = effect->sprite;
@@ -49,8 +43,8 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
             effect_pos->z.v = source_pos->z.v - 0x320000;
-            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].x * 0x14;
-            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].y * 0x14;
+            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].x * 20;
+            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].y * 20;
             sprite = effect->sprite;
             sprite->scale_x = effect_index * 0x200 + 0x1C00;
             sprite->scale_y = effect_index * 0x200 + 0x1400;

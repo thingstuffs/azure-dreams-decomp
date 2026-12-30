@@ -11,12 +11,9 @@ struct TownPlayerRecord;
 #include "town/map/door/entry_and_transitions.h"
 #include "shared/direction.h"
 
-
-
 /* Stop the player, turn them to the heading in standing frames, set up the motion action callback and call
  * player_block_value_script. */
-void face_player_heading_and_run_script(s32 heading)
-{
+void face_player_heading_and_run_script(s32 heading) {
     TownPlayerRecord *player;
     ObjectNodeHeader *header;
     struct SpriteFrameState *sprite;
@@ -29,6 +26,6 @@ void face_player_heading_and_run_script(s32 heading)
     clear_object_velocity(position);
     player->facing = heading & ANGLE_MASK;
     dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
-    init_motion_action_callback(player, position, sprite);
+    save_player_pose_and_stop(player, position, sprite);
     call_script(player_block_value_script);
 }

@@ -9,8 +9,7 @@
 #include "town/player/action_initializers.h"
 #include "town/player/position.h"
 
-
-/* Counts down a player action: selects the expiry frames while the timer is 0 and calls init_actor_action_state when
+/* Counts down a player action: selects the expiry frames while the timer is 0 and calls start_town_leap_attack when
  * it runs out. */
 void invoke_handler_when_countdown_expires(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     resolve_collision_axis_order((position));
@@ -19,6 +18,6 @@ void invoke_handler_when_countdown_expires(TownPlayerRecord *player, ObjectPosit
     }
     player->timer--;
     if (player->timer <= 0) {
-        init_actor_action_state(player, position, sprite);
+        start_town_leap_attack(player, position, sprite);
     }
 }

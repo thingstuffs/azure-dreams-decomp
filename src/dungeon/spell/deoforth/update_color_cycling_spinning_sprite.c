@@ -6,11 +6,8 @@
 #include "dungeon/effect/shade.h"
 #include "slus.h"
 
-
-
-
 /* Advance effect motion, color, rotation, and size, and flag lifetime expiration. */
-void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *motion_data, SpriteFrameState *sprite) {
+void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 size;
     s32 color_step;
     s32 color_index;
@@ -33,15 +30,15 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, Obje
     if (color_index < 0) {
         quarter_bias = color_index + 3;
     }
-    half_color = (s32) (color_index + ((u32) (color_step << 0x10) >> 0x1F)) >> 1;
+    half_color = (s32) (color_index + ((u32) (color_step << 16) >> 31)) >> 1;
     sprite->color.c.r = (quarter_bias >> 2) << 7;
-    sprite->color.c.g = (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9;
-    sprite->color.c.b = ((color_index - (half_color * 2)) << 0x10) >> 9;
+    sprite->color.c.g = (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 16) >> 31)) >> 1) * 2)) << 16) >> 9;
+    sprite->color.c.b = ((color_index - (half_color * 2)) << 16) >> 9;
     size = (0x1400 / effect->lifetime) * effect->elapsed_ticks;
     sprite->scale_x = sprite->scale_y = size;
-    motion_data->x.v += motion_data->velocity_x.v;
-    motion_data->y.v += motion_data->velocity_y.v;
-    motion_data->z.v += motion_data->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
     if (effect->elapsed_ticks > effect->lifetime) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         global_flags = &object_flag_block;

@@ -16,11 +16,9 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 
-
 /* For the sleeping frog player, start a hit reaction on damage or apply healing. Outside playback, holding Square
  * requests the menu if the floor allows it. */
-void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 pending_delta = actor->creature.hp_delta;
     GameWork *input_state = &g_game_work;
 
@@ -39,8 +37,8 @@ void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, 
         dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
         selected_item_record_alias.subject.item = NULL;
-        player->wait_object = 0;
-        player->selected_familiar = 0;
+        player->wait_object = NULL;
+        player->selected_familiar = NULL;
         return;
     }
 

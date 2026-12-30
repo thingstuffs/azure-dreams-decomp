@@ -6,9 +6,8 @@
 
 /* Fades a menu part's colour toward gray, restoring the template on arrival or optionally hiding the part
  * once it is gray. */
-void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray)
-{
-    if (part->handler == 0) {
+void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray) {
+    if (part->handler == NULL) {
         return;
     }
 
@@ -24,6 +23,6 @@ void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray)
     }
 
     if (stop_at_gray != 0) {
-        part->handler = 0;
+        part->handler = NULL;
     }
 }

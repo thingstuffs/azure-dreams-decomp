@@ -5,8 +5,7 @@
 #include "shared/town_root.h"
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
-void load_scene_sound_sequence_11(void)
-{
+void load_scene_sound_sequence_11(void) {
     TownResourceContext *scene_root;
     scene_root = town_scene_root;
     scene_root->services->tw_sd_sq_ld_call(TOWN_STREAM_INDOORS, AUDIO_PLAY_SEQUENCE);

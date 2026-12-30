@@ -8,7 +8,7 @@
 
 /* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
  * the display. */
-void initialize_storage_menu_slots(AlternateStorageOwner *menu) {
+void init_storage_menu_slots(AlternateStorageOwner *menu) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
@@ -28,6 +28,6 @@ void initialize_storage_menu_slots(AlternateStorageOwner *menu) {
     arrange_storage_item_columns(&menu->parts[ITEM_PART_NAME_BASE]);
     func_800B331C(menu->parts);
     arrange_ten_objects_in_columns(&menu->parts[ITEM_PART_LABEL_BASE]);
-    initialize_alternate_storage_cursors(menu);
+    init_alternate_storage_cursors(menu);
     refresh_storage_page_slots_and_indicators(menu);
 }

@@ -4,8 +4,7 @@
 #include "main/data.h"
 
 /* Collect directory entries matching the selected search path and return their count. */
-s32 count_entries_matching_search_path(void)
-{
+s32 count_entries_matching_search_path(void) {
     char search_path[32];
     MainCardDirectoryEntry *dir_entry;
     const char *const *path_ptr;
@@ -57,8 +56,7 @@ s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
 }
 
 /* Return whether any of the first count records begins with text; at most 21 bytes are compared. */
-s32 card_boot_has_directory_name_prefix(s32 count, const char *text)
-{
+s32 card_boot_has_directory_name_prefix(s32 count, const char *text) {
     s32 record_index;
     s32 found;
     const MainCardDirectoryEntry *records;

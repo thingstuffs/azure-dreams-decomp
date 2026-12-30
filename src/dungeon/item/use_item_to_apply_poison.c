@@ -13,11 +13,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect.h"
 
-
-
-
-
-
 #include "dungeon/player/item.h"
 #include "dungeon/system.h"
 #include "dungeon/player/state.h"
@@ -40,7 +35,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
@@ -54,7 +49,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 0x10) != 0) && (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 16) != 0) && (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
         display_message_after_actor_name(entity, poison_applied_message);
     }
     clear_item_slot(item);

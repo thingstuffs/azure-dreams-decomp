@@ -17,8 +17,7 @@ int advance_index_with_single_wrap(int index, int delta, int limit) {
 }
 
 /* Moves an index by a step, clamps in the step direction, and returns zero for an empty range. */
-s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count)
-{
+s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count) {
     s32 next_index;
     s32 clamped_index;
 

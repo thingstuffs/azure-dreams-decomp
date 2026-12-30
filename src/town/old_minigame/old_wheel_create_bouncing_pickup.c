@@ -6,10 +6,8 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 /* Create a hidden wheel pickup with the supplied coin data and motion, using the image for its denomination. */
-void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion)
-{
+void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion) {
     ObjectNodeHeader *object;
     ObjectNodeHeader *allocated;
     BettingCoin *payload;
@@ -19,7 +17,7 @@ void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *
     allocated = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     interaction_script = devkit_score_empty_interaction_script;
     object = allocated;
-    if (object != 0) {
+    if (object != NULL) {
         payload = NODE_BODY(object);
         *payload = *source_data;
         object->update_callback = old_wheel_update_bouncing_pickup;

@@ -11,12 +11,10 @@
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
 
-
 /* Creates the teleport effect on the owner and holds the owner still; familiar_slot sets the start angle, effect_mode the
  * delay and how it ends. Returns the node.
  */
-void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode)
-{
+void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode) {
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     ObjectPosition *source;
@@ -26,7 +24,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_
     s32 slot_fixed;
     SpriteFrameState *parent;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         object->update_callback = update_orbiting_teleport_effect;
         register_node(object, draw_linked_mesh_chain);
@@ -34,7 +32,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_
         display = object->sprite;
         display->color.word = COLOR_NEUTRAL;
         display->source = &orbiting_teleport_mesh;
-        display->depth_bias = 0xC;
+        display->depth_bias = 12;
 
         source = NODE_HEADER(owner)->position;
         target = object->position;
@@ -44,7 +42,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_
         target->z.w.i = source->z.w.i;
 
         body->hue = hue;
-        slot_fixed = familiar_slot << 0x10;
+        slot_fixed = familiar_slot << 16;
         body->owner_position = source;
         parent = NODE_HEADER(owner)->sprite;
         body->orbit_angle = slot_fixed >> 5;
@@ -59,10 +57,10 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_
         } else {
             if (effect_mode == TELEPORT_HOLD_ORBIT) {
                 play_sound_if_enabled(AUDIO_LIFT_OFF);
-                start_ticks = 0x10;
+                start_ticks = 16;
             } else {
                 play_sound_if_enabled(AUDIO_LIFT_OFF);
-                start_ticks = 0x20;
+                start_ticks = 32;
             }
             body->phase_ticks = start_ticks;
         }

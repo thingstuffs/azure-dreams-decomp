@@ -6,8 +6,7 @@
 #include "slus.h"
 
 /* Moves the effect sprite outward from its origin while it rises, and marks it for removal when its animation ends. */
-void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_offset;
 
     motion->update_count++;

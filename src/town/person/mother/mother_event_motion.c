@@ -15,7 +15,7 @@ void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *pos
     s32 frames_left;
 
     overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
-    if (overlap != 0) {
+    if (overlap != NULL) {
         axis = overlap->axis;
         if (axis != 2) {
             if (axis == 0) {
@@ -55,16 +55,15 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
 }
 
 /* Stop Mother's horizontal motion, switch to idle frames and wait a random time before choosing a roaming action. */
-void start_mother_event_idle_wait(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->velocity_x.v = motion->velocity_y.v = 0;
+void start_mother_event_idle_wait(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->velocity_x.v = position->velocity_y.v = 0;
     set_direction_animations(actor, sprite, mother_event_idle_heading_entries);
     actor->state_callback = wait_then_choose_roaming_action;
-    actor->timer = scale_random_by_limit(0x3F) + 0x15;
+    actor->timer = scale_random_by_limit(63) + 21;
 }
 
 /* Try random directions against the bounds, then initialize the entity state. */
-void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 attempts;
     s32 direction;
 
@@ -131,7 +130,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
     }
 
     set_direction_animations(entity, sprite, mother_event_object_entries);
-    entity->state_callback = advance_bounded_roaming_motion;
+    entity->state_callback = update_bounded_roaming_motion;
 }
 
 /* Start the mother event's return to its original X and Y with directional animations and a shared timer of 16. */
@@ -141,5 +140,5 @@ void start_mother_event_return(TownObjectRecord *object, ObjectPosition *unused_
     set_direction_animations(object, sprite, mother_event_object_entries);
     object->state_callback = return_mother_event_to_origin;
     timer = &mother_event_ticks;
-    *timer = 0x10;
+    *timer = 16;
 }

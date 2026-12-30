@@ -8,8 +8,6 @@
 #include "town/scene/motion.h"
 #include "town/minigame/effect.h"
 
-
-
 /* Spawn a tinted particle at the supplied position. Neutral gray and 0xF0F0F0 are translucent. The latter also uses
  * quarter-additive blending and rises initially. */
 void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {

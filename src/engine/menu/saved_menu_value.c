@@ -22,61 +22,55 @@ struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNod
     return create_selection_menu_object(selection);
 }
 
-
 /* Update and fade the effect parts, then signal completion when the timer expires. */
-void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *position, MenuDisplayNode *gauge)
-{
+void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *position, MenuDisplayNode *gauge) {
     MenuDisplayBlock *part;
 
     gauge->vector->position.rotation_y -= 0x40;
     part = gauge->block;
-    part->fields.depth += 0x20;
+    part->fields.depth += 32;
     part = gauge->block;
-    part->fields.x -= 0x40;
+    part->fields.x -= 64;
     part = gauge->block;
     part->fields.color.c.r = part->fields.color.c.g = part->fields.color.c.b = (part->fields.color.c.b - 0x20);
 
     effect->fade_ticks--;
     if (effect->fade_ticks == -1) {
-        u16 *flags;
         release_null_terminated_entries(effect->buffers);
-        flags = &NODE_HEADER(effect)->flags;
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(effect);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Saves the selected entry, starts the menu's fade out, destroys the attached menu and marks the owner for removal. */
-void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
-{
+void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object) {
     MenuSelectionBody *menu = NODE_BODY(object);
     s32 saved_selection;
     ObjectNodeHeader *attachment;
     ObjectNodeHeader *owner;
-    if (object != 0) {
+    if (object != NULL) {
         menu->fade_ticks = 2;
         saved_selection = menu->selected_entry;
         attachment = menu->attachment;
         NODE_HEADER(menu)->update_callback = fade_effect_parts;
         selection_menu_saved_value = saved_selection;
-        destroy_animated_selection_menu(attachment);
+        remove_animated_selection_menu(attachment);
         owner = menu->owner;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
         owner->flags |= NODE_REMOVE;
-        menu->attachment = 0;
+        menu->attachment = NULL;
     }
 }
 
 /* Closes the menu at once: destroys the attached menu, saves the selected entry, frees the buffers and marks menu and
  * owner for removal. */
-void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)
-{
+void remove_selection_menu_and_owner(ObjectNodeHeader *object) {
     MenuSelectionBody *menu = NODE_BODY(object);
     s32 global_flags;
     u16 object_flags;
 
-    destroy_animated_selection_menu(menu->attachment);
-    menu->attachment = 0;
+    remove_animated_selection_menu(menu->attachment);
+    menu->attachment = NULL;
     selection_menu_saved_value = menu->selected_entry;
     release_null_terminated_entries(menu->buffers);
     menu->owner->flags |= NODE_REMOVE;

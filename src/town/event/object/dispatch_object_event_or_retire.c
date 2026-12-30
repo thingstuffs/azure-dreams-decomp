@@ -14,15 +14,14 @@
 
 /* Retire the object if its spawn or view check fails. Otherwise run its state callback and clamp its position only
  * if it survives. */
-void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);

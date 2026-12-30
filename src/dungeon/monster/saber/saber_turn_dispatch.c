@@ -70,7 +70,7 @@ static __inline__ void carry_out_saber_action(enum TurnActionCode action,
 
 /* The special strikes the tile ahead: actors there are hit, walls and rocks break. Spells return here
  * through the callback name saber_behavior_entry. */
-void update_saber_behavior(ActorRecord *body, ObjectPosition *position,
+void update_saber_turn(ActorRecord *body, ObjectPosition *position,
                            SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_entity_along_stored_path);

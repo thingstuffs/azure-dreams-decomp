@@ -11,7 +11,7 @@ typedef struct FloorSpawnTables {
     /* 0x40 */ u8 generation_track_variant;
 } FloorSpawnTables;
 
-enum { BOMB_TRAP_NODES = 5 }; /* the timer of an explosion and its four rays */
+#define BOMB_TRAP_NODES 5 /* the timer of an explosion and its four rays */
 
 /* The load area of the dungeon.
  * UNION: the load that filled the area last decides. A sprite sheet: register_and_upload_three_slot_sprite_resource uploads the one that is here,

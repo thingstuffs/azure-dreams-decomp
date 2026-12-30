@@ -5,6 +5,6 @@
 #include "dungeon/monster/death.h"
 
 /* Runs the shared actor defeat removal for Death and returns its result. */
-s32 remove_defeated_death(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_data) {
-    return update_actor_defeat_removal(body, position, sprite, entity_data);
+s32 remove_defeated_death(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    return update_actor_defeat_removal(body, position, sprite, actor);
 }

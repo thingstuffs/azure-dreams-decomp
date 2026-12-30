@@ -5,8 +5,7 @@
 
 /* Relocates a sprite bundle's embedded and list pointers after it moves (its anchor differs from its address):
  * adds the byte delta to each and records the new anchor; returns the delta, zero if it had not moved. */
-s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle)
-{
+s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle) {
     s32 delta;
     s32 entry_index;
     SpriteFrameGroup *group;

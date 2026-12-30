@@ -6,18 +6,21 @@
 #include "shared/item_menu.h"
 #include "town/shop_callbacks_api.h"
 
-enum { STORAGE_COMMAND_COUNT = 5 };
-enum { STORAGE_LONG_STRIP_PART = 30 };
-enum { STORAGE_TEXTURE_ARRAY_PART = 31 };
+#define STORAGE_COMMAND_COUNT 5
+
+enum StoragePart {
+    STORAGE_LONG_STRIP_PART = 30,
+    STORAGE_TEXTURE_ARRAY_PART = 31,
+};
 
 /* Position the storage menu's long strip at (-32, -24) and its texture array at (-112, -24). */
-void initialize_storage_menu_parts(StorageMenuObject *menu) {
+void init_storage_menu_parts(StorageMenuObject *menu) {
     menu->parts[STORAGE_LONG_STRIP_PART]->handler = &menu->strips->long_list;
-    menu->parts[STORAGE_LONG_STRIP_PART]->position->x = -0x20;
-    menu->parts[STORAGE_LONG_STRIP_PART]->position->y = -0x18;
+    menu->parts[STORAGE_LONG_STRIP_PART]->position->x = -32;
+    menu->parts[STORAGE_LONG_STRIP_PART]->position->y = -24;
     menu->parts[STORAGE_TEXTURE_ARRAY_PART]->handler = menu->strips->part_31;
-    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->x = -0x70;
-    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -0x18;
+    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->x = -112;
+    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -24;
 }
 
 /* Prepare the storage menu graphics and palette, lay out five commands and position parts 30 and 31. */
@@ -36,7 +39,7 @@ void load_entity_display_data(StorageMenuObject *object) {
         entry_index += 1;
         entry_data += 1;
     } while (entry_index < STORAGE_COMMAND_COUNT);
-    initialize_storage_menu_parts(object);
+    init_storage_menu_parts(object);
 }
 
 /* Binds the storage menu to its owner and sets fade_entry_to_neutral as its update. */
@@ -47,8 +50,8 @@ void bind_storage_menu_object_color_update(StorageMenuObject *object, ObjectNode
 }
 
 /* Sets up a storage item menu: its owner and first update, its display parts, and its display data and palette. */
-void initialize_storage_item_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner) {
+void init_storage_item_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner) {
     bind_storage_menu_object_color_update(object, owner);
-    initialize_entity_display_parts(&object->links, &object->display, &object->position);
+    init_entity_display_parts(&object->links, &object->display, &object->position);
     load_entity_display_data(object);
 }

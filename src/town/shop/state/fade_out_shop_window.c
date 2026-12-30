@@ -16,8 +16,8 @@ void fade_out_shop_window(ShopWindow *window) {
 
     display = window->links.display;
     decay_value = display->scale_y;
-    decay_shifted = decay_value << 0x10;
-    display->scale_y = decay_value - ((s32) ((decay_shifted >> 0x10) + ((u32) decay_shifted >> 0x1F)) >> 1);
+    decay_shifted = decay_value << 16;
+    display->scale_y = decay_value - ((s32) ((decay_shifted >> 16) + ((u32) decay_shifted >> 31)) >> 1);
     same_display = window->links.display;
     same_display->scale_x -= 0x100;
     if (window->links.display->scale_y < 0x11) {

@@ -4,10 +4,8 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/spell_particles.h"
 
-
 /* Advance and damp effect motion, fade its colors, and flag expiration. */
-void advance_damped_effect_and_expire(DampedFadeBody *effect, ObjectPosition *motion)
-{
+void update_damped_effect_motion_and_fade(DampedFadeBody *effect, ObjectPosition *motion) {
     s16 ticks_left;
 
     motion->x.v += motion->velocity_x.v;

@@ -3,12 +3,11 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/mesh.h"
 
-enum { SHADED_STRIP_POINTS = 30 };
+#define SHADED_STRIP_POINTS 30
 
 /* Rotate and spread the spell strip's 30 vertices, changing the height of all but the first six. Mark the strip for
  * removal after phases of 8, 12, 4 and 8 ticks. */
-void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
-{
+void update_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip) {
     s32 entry_index;
     u16 angle;
     u16 increment;

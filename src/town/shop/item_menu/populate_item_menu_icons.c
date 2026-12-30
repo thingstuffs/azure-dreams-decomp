@@ -26,7 +26,7 @@ void populate_item_menu_icons(ItemMenuObject *menu) {
             break;
         }
         entry = menu_state->entries[entry_index];
-        icon = lookup_item_category_mapped_value(entry->kind, entry->subtype);
+        icon = get_item_icon(entry->kind, entry->subtype);
         entry_index += 1;
         slots = menu->parts;
         slot = slots[slot_index];
@@ -40,6 +40,6 @@ void populate_item_menu_icons(ItemMenuObject *menu) {
     while (slot_index < ITEM_PART_NAME_BASE) {
         empty_slot = menu->parts[slot_index];
         slot_index += 1;
-        empty_slot->handler = 0;
+        empty_slot->handler = NULL;
     }
 }

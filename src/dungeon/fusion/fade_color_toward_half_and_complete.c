@@ -3,10 +3,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/positioned_graphic_effect.h"
 
-
 /* Waits for its countdown, then fades the sprite to the neutral colour level and marks the effect for removal. */
-void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *sprite)
-{
+void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
     s32 intensity;
 
     switch (effect->phase) {
@@ -16,7 +14,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
     case 0:
         effect->frames_left--;
         if (effect->frames_left <= 0) {
-            effect->frames_left = 0x10;
+            effect->frames_left = 16;
             effect->phase++;
         }
         break;

@@ -44,7 +44,7 @@ static __inline__ void carry_out_death_action(enum TurnActionCode action,
     case TURN_ACTION_COMBINED_3:
         if (look_at_player_and_get_action(actor, sprite) == ACTOR_STATE_ATTACK) {
             begin_actor_spell_action(body, position, sprite,
-                                     death_spell_direction_frames, dispatch_death_actions);
+                                     death_spell_direction_frames, update_death_turn);
             return;
         }
         /* Fall through to wait. */
@@ -56,7 +56,7 @@ static __inline__ void carry_out_death_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 death_spell_direction_frames, dispatch_death_actions);
+                                 death_spell_direction_frames, update_death_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -87,7 +87,7 @@ static __inline__ void restore_death_idle(ActorRecord *body, SpriteFrameState *s
 }
 
 /* Keep the full motion word across the change to idle or carried motion. */
-void dispatch_death_actions(ActorRecord *body, ObjectPosition *position,
+void update_death_turn(ActorRecord *body, ObjectPosition *position,
                             SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_entity_path_state);

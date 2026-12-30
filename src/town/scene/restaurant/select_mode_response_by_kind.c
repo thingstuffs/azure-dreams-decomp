@@ -5,12 +5,10 @@
 #include "town/scene.h"
 #include "town/scene/restaurant_mode_responses.h"
 
-
-
 /* Returns a restaurant response for Patty, Ghosh or the player, else NULL; Patty's and the player's depend on the
  * dispatch mode. */
 u8 *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 person_id) {
-    u8 *response = 0;
+    u8 *response = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {
         response = select_fallback_when_below_threshold(restaurant_mode_response_pointers[scene_dispatch_mode_index]);

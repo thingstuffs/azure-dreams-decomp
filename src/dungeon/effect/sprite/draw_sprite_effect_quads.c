@@ -9,8 +9,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet)
-{
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet) {
     SpriteQuadScratch *scratch;
     s32 index;
     BlockSpriteBody *sprite_block;

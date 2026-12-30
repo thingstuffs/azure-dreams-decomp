@@ -4,8 +4,7 @@
 
 /* Link each card options menu entry to its block, primitive words and the panel's shared settings, and load the
  * default primitive words and settings. */
-void card_dev_init_options_menu_entries(CardDevCommandPanel *panel, s32 entry_count)
-{
+void card_dev_init_options_menu_entries(CardDevCommandPanel *panel, s32 entry_count) {
     s32 i;
 
     for (i = 0; i < entry_count; i++) {

@@ -32,8 +32,7 @@ enum ScreenTransitionPhase {
 
 /* Dim green and blue as Fire Shoot's ellipse appears, play the cue and restore the view after the linked attack.
  * Finish when the parts stop updating. */
-void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GameWork *screen = &g_game_work;
     GpuRectBuffer upload_rect;
     s32 phase;
@@ -46,8 +45,8 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
     case SCREEN_TRANSITION_BEGIN:
 
         /* Packed VRAM rectangle at (928, 256), 32 by 64. */
-        upload_rect.words[0] = RECT_WORD(0x3A0, 0x100);
-        upload_rect.words[1] = RECT_WORD(0x20, 0x40);
+        upload_rect.words[0] = RECT_WORD(928, 256);
+        upload_rect.words[1] = RECT_WORD(32, 64);
         decode_and_upload_image(screen_transition_compressed_image, &upload_rect.rect);
         upload_vram_row_and_cache(screen_transition_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         linked_effect_chain_updated[0] = LINKED_CHAIN_PENDING;
@@ -56,7 +55,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
 
         primary_actor = (PlayerRecord *)primary_actor_record;
         primary_actor->trail_sprite_source = screen_effect_sprite_entries;
-        primary_actor->actor.action_timer = 0x14;
+        primary_actor->actor.action_timer = 20;
         primary_actor->actor.tail.player.attack_spell_id = body->spell.spell_id;
         ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
 
@@ -70,14 +69,12 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         parent = body->spell.caster;
         child = create_screen_ellipse_effect(NODE_HEADER(parent)->position, parent);
         body->child = child;
-        if (child == 0) {
+        if (child == NULL) {
             break;
         }
 
-        fade_duration = 0x20;
-        {
-            previous_state = body->spell.phase;
-        }
+        fade_duration = 32;
+        previous_state = body->spell.phase;
         phase = -1;
         body->timer_1A = fade_duration;
         body->phase_20 = phase;
@@ -89,12 +86,12 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         if (body->child->phase != 1) {
             break;
         }
-        body->timer_1C = 0x18;
+        body->timer_1C = 24;
         body->spell.phase++;
     /* fallthrough */
     case SCREEN_TRANSITION_PLAY_CUE:
         body->timer_1C--;
-        if (body->timer_1C >= 0xB) {
+        if (body->timer_1C >= 11) {
             break;
         }
         primary_actor_record->action_data.halves.high--;
@@ -106,7 +103,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         if (linked_effect_chain_updated[0] != LINKED_CHAIN_FINISHED) {
             break;
         }
-        body->timer_1A = 0x20;
+        body->timer_1A = 32;
         body->phase_20 = 0;
         body->spell.phase++;
         break;
@@ -127,7 +124,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         if (sprite_effect_update_count != 0) {
             break;
         } else {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         NODE_MARK_REMOVE(body);

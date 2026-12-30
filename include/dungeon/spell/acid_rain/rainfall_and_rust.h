@@ -18,7 +18,6 @@ struct SpriteFrameState;
 
 #include "dungeon/item/category.h"
 
-
 /* Spell state for the falling particle field and its timed attack. */
 typedef struct FallingParticleFieldSpellBody {
     SpellEffectHeader spell;
@@ -31,7 +30,6 @@ typedef struct FallingParticleFieldSpellBody {
 
 struct FallingParticleEffectBody;
 s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-
 
 /* FallingParticleEffectBody.phase */
 enum FallingParticlePhase {
@@ -64,12 +62,8 @@ typedef struct FallingParticleImpactBody {
     void *owner;
 } FallingParticleImpactBody;
 
-
-
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rising_entries.h"
-
-
 
 #include "engine/node/allocation.h"
 #include "engine/node/registration.h"

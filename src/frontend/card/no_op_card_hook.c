@@ -2,5 +2,5 @@
 #include "frontend/card.h"
 
 /* Returns without performing any work. */
-void no_op_card_hook(CardSaveImage *save) {
+void noop_card_save_hook(CardSaveImage *save) {
 }

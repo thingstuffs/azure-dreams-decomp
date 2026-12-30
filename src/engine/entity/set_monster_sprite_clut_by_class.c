@@ -6,10 +6,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/monster_ids.h"
 
-
 /* For species from Dragon to Maximum, picks the palette of the actor's sprite by the actor's class. */
-void set_monster_sprite_clut_by_class(ActorRecord *entity)
-{
+void set_monster_sprite_clut_by_class(ActorRecord *entity) {
     u8 type_id = entity->creature.species;
 
     if (type_id >= MONSTER_DRAGON && type_id <= MONSTER_MAXIMUM) {

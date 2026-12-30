@@ -66,7 +66,7 @@ void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameS
 extern SpritePartCommand scaled_rotating_effect_commands;
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent);
-void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
 void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

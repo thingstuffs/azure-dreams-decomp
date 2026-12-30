@@ -57,7 +57,6 @@ void func_80055604(void) {
 }
 
 /* Stops the active effect voices on channels 16 and up that play the given bank, program and note. */
-void stop_matching_effect_voices(s32 packed_key, s32 note_pitch)
-{
+void stop_matching_effect_voices(s32 packed_key, s32 note_pitch) {
     audio_stop_matching_effect_voices(packed_key, note_pitch);
 }

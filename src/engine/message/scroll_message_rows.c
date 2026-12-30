@@ -3,8 +3,7 @@
 #include "slus/data.h"
 
 /* Scrolls the rows up and clears the last row when a row-height step completes. */
-void scroll_message_rows(MessageWindow *window)
-{
+void scroll_message_rows(MessageWindow *window) {
     s32 row;
 
     window->scroll_offset += 4;

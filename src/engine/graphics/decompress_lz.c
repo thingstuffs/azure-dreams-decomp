@@ -2,13 +2,13 @@
 
 #include "engine/graphics.h"
 
-enum { LZ_LENGTH_MASK = 0xF };
-enum { LZ_FLAG_BITS = 8 };
+#define LZ_LENGTH_MASK 0xF
+#define LZ_FLAG_BITS 8
 
 /* The short LZ copy decodes a byte into a backward distance. */
 enum LzShortDistance {
     LZ_SHORT_FARTHEST_CODE = 0, /* Decode a zero short offset as the farthest short copy */
-    LZ_SHORT_MAX_DISTANCE = 0x100, /* Farthest place that an offset of one byte reaches back */
+    LZ_SHORT_MAX_DISTANCE = 256, /* Farthest place that an offset of one byte reaches back */
 };
 
 /* Decompress an LZ stream with LSB-first flags and return the end of the output. */

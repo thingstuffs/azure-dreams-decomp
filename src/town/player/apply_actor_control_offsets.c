@@ -3,7 +3,6 @@
 #include "town/player.h"
 #include "town/scene/collision.h"
 
-
 /* Applies the enabled movement offsets, adding the z offset only when positive. */
 void apply_actor_control_offsets(ObjectPosition *position) {
     s32 z_offset;

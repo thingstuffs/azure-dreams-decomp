@@ -14,7 +14,7 @@
 
 /* Starts Tyrant's attack on the faced neighbor (any one when wild) if height allows. Returns 1 if started, 0 without
  * a target, -1 if it has to wait. */
-s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *target;
     u16 status_flags;
@@ -29,7 +29,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         sprite->tile_y, actor->creature.facing);
 
     if ((body->action_state_flags & TYRANT_WILD)
-        ? target == 0
+        ? target == NULL
         : check_entity_interaction_compatibility(actor, target) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
@@ -57,19 +57,19 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     }
     body->action_id = ACTOR_STATE_ATTACK;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.accuracy = ACCURACY_NORMAL;
     actor->creature.attack_bonus = 0;
     is_wild = body->action_state_flags & TYRANT_WILD;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
     if (is_wild) {
-        target = 0;
+        target = NULL;
     }
     (sprite->frameTable) = tyrant_direction_frames;
     select_sprite_entry(sprite,
         tyrant_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
         0);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     return MONSTER_ATTACK_STARTED;
 }

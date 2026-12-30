@@ -9,24 +9,23 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-
 /* Advance vertical motion, clamp at the landing height, and bounce or finish. */
-void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 bounces_left;
 
-    motion->z.v += motion->velocity_z.v;
-    if (query_ground_height(motion) < motion->z.w.i) {
-        motion->z.w.i = query_ground_height(motion);
+    position->z.v += position->velocity_z.v;
+    if (query_ground_height(position) < position->z.w.i) {
+        position->z.w.i = query_ground_height(position);
         bounces_left = actor->work_90 - 1;
         actor->work_90 = bounces_left;
         if (bounces_left <= 0) {
-            motion->velocity_z.v = 0;
-            reset_person_animation_and_script_handler(actor, motion, sprite);
+            position->velocity_z.v = 0;
+            reset_person_animation_and_script_handler(actor, position, sprite);
             return;
         }
-        motion->velocity_z.v = WORLD_UNITS(-10);
+        position->velocity_z.v = WORLD_UNITS(-10);
         actor->handler = &rise_until_apex_then_advance_position;
         return;
     }
-    add_vertical_gravity(motion);
+    add_vertical_gravity(position);
 }

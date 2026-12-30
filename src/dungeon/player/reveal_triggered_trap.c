@@ -2,7 +2,6 @@
 #include "dungeon/player.h"
 #include "shared/dungeon_item_entries.h"
 
-
 /* Reveals the player's triggered trap unless TRAP_STAYS_HIDDEN keeps it hidden. Returns 0 if the trap was hidden,
  * else 1. */
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target) {

@@ -20,10 +20,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Start Nyuel's six-count hop on a step to frame one, animation completion or an offscreen update. At action
  * timeout, charge a base 3/256 MP, advance statuses and check for a trap. */
-void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 move_ticks;
     s32 x_delta;
@@ -50,14 +49,14 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
         body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
-            axis_pos = motion->x.w.i;
+            axis_pos = position->x.w.i;
             x_delta <<= TILE_SHIFT;
             axis_pos -= TILE_SIZE / 2;
             x_delta -= axis_pos;
             x_delta <<= 16;
-            motion->velocity_x.v = x_delta / move_ticks;
-            axis_pos = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v =
+            position->velocity_x.v = x_delta / move_ticks;
+            axis_pos = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - axis_pos) << 16) /
                 body->action_count;
             body->action_work.height =
@@ -76,8 +75,8 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, nyuel_idle_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
@@ -88,8 +87,8 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
     }
     body->action_timer--;
     if (body->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);
 
@@ -111,7 +110,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
             }
         }
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_nyuel_behavior;
+            body->action_callback.handler = update_nyuel_turn;
             on_actor_status_updated(actor);
         }
     }

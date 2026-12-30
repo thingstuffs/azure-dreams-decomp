@@ -6,8 +6,7 @@
 #include "dungeon/item.h"
 
 /* Fades the color toward the target, then back to neutral, and marks completion. */
-void tick_view_color_flash(ViewColorFlashState *flash)
-{
+void tick_view_color_flash(ViewColorFlashState *flash) {
     GameView *view;
 
     view = &g_game_work.view;
@@ -23,7 +22,7 @@ void tick_view_color_flash(ViewColorFlashState *flash)
             flash->frames_remaining;
         flash->frames_remaining--;
         if (flash->frames_remaining <= 0) {
-            flash->frames_remaining = 0x10;
+            flash->frames_remaining = 16;
             flash->phase++;
         }
     } else {

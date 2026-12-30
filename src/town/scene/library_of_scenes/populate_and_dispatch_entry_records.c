@@ -5,8 +5,7 @@
 /* Copies each spawn entry and marks the copy as packed. A source entry with `active` set has its routine called with the address of the
  * output slot, and the next entry is copied into the same slot. */
 TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpawnEntry *src, s32 object_set_flags,
-                                                    s32 set_index)
-{
+                                                    s32 set_index) {
     TownSpawnEntry *dst_entry;
     TownSpawnEntry *src_entry;
     s32 record_flags;

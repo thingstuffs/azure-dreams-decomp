@@ -12,14 +12,10 @@
 #include "town/map.h"
 #include "script_symbols.h"
 
-
-
-
 struct ObjectNodeHeader;
 
 /* Spawns rain each update; once F_tw_rain_del is set, it spawns less and less and then marks itself for removal. */
-void spawn_rain_streaks(TownMapSpawnState *spawner)
-{
+void spawn_rain_streaks(TownMapSpawnState *spawner) {
     s16 fixed_coord = 0;
     s32 camera_x_or_y_offset;
     s32 random_value;
@@ -33,13 +29,13 @@ void spawn_rain_streaks(TownMapSpawnState *spawner)
     ObjectNodeHeader *object;
 
     rain_or_streak_y = spawner->rain_intensity;
-    rain_or_streak_y <<= 0x10;
-    spawn_index = rain_or_streak_y >> 0x11;
+    rain_or_streak_y <<= 16;
+    spawn_index = rain_or_streak_y >> 17;
     town = &g_game_work;
     if (spawn_index >= 0) {
         update = update_falling_object;
         do {
-            object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            object = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 falling_object = NODE_BODY(object);
                 object->update_callback = update;

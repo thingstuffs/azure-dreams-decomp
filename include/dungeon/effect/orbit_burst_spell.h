@@ -31,6 +31,6 @@ typedef struct OrbitBurstSpell {
     ObjectNodeHeader *orbs[32];
 } OrbitBurstSpell;
 
-void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

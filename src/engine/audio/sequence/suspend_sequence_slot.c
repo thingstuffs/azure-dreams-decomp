@@ -6,8 +6,7 @@
 #include "slus/data.h"
 
 /* Silences the voices of the sequence and pauses its slot. */
-void suspend_sequence_slot(s16 slot_index)
-{
+void suspend_sequence_slot(s16 slot_index) {
     SpuVoiceAttr request;
     s32 entry_index;
 

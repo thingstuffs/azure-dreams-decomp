@@ -6,7 +6,6 @@
 #include "town/scene/position_entries.h"
 #include "town/data.h"
 
-
 /* Set F_casino_build, then return the casino build response for the selection. */
 u8 *select_response_marking_casino_build(SceneObjectSet *set, s32 unused, s32 person_id) {
     set_script_flag_bit(F_casino_build);

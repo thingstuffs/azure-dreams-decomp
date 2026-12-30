@@ -5,11 +5,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
-
-
 #include "shared/object_flags.h"
 #include "dungeon/effect/shade.h"
-
 
 #include "sdk/libgte_matrix.h"
 #include "dungeon/effect/shade_callbacks_api.h"
@@ -17,8 +14,7 @@
 #include "sdk/libgte.h"
 
 /* Rotate and move four effect vertices, fade their colors, and mark the effect expired when its lifetime ends. */
-void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR angles;
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -29,25 +25,25 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     s16 frames_left;
     s32 frames_test;
 
-    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - motion->x.w.i;
-    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - motion->x.w.i;
-    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - motion->x.w.i;
-    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - motion->x.w.i;
-    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - motion->y.w.i;
-    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - motion->y.w.i;
-    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - motion->y.w.i;
-    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - motion->y.w.i;
-    scratch->vertices[0].vz = effect->vertices[0].z - motion->z.w.i;
-    scratch->vertices[1].vz = effect->vertices[1].z - motion->z.w.i;
+    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - position->x.w.i;
+    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - position->x.w.i;
+    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - position->x.w.i;
+    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - position->x.w.i;
+    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - position->y.w.i;
+    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - position->y.w.i;
+    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - position->y.w.i;
+    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - position->y.w.i;
+    scratch->vertices[0].vz = effect->vertices[0].z - position->z.w.i;
+    scratch->vertices[1].vz = effect->vertices[1].z - position->z.w.i;
 
     update_count = staged_fade_count;
     vertex_z = effect->vertices[2].z;
-    center_z = (u16)motion->z.w.i;
+    center_z = (u16)position->z.w.i;
     update_count++;
     relative_z = vertex_z - center_z;
     staged_fade_count = update_count;
     scratch->vertices[2].vz = relative_z;
-    scratch->vertices[3].vz = effect->vertices[3].z - motion->z.w.i;
+    scratch->vertices[3].vz = effect->vertices[3].z - position->z.w.i;
     PushMatrix();
 
     angles.vx = sprite->angle_x;
@@ -70,23 +66,23 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
                   &scratch->gte_flag);
     PopMatrix();
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
-    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion->x.w.i;
-    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion->x.w.i;
-    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + motion->x.w.i;
-    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + motion->x.w.i;
-    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + motion->y.w.i;
-    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + motion->y.w.i;
-    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + motion->y.w.i;
-    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + motion->y.w.i;
-    effect->vertices[0].z = scratch->rotated[0].vector.vz + motion->z.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + position->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + position->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + position->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + position->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + position->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + position->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + position->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + position->y.w.i;
+    effect->vertices[0].z = scratch->rotated[0].vector.vz + position->z.w.i;
 
-    effect->vertices[1].z = scratch->rotated[1].vector.vz + motion->z.w.i;
-    effect->vertices[2].z = scratch->rotated[2].vector.vz + motion->z.w.i;
-    effect->vertices[3].z = scratch->rotated[3].vector.vz + motion->z.w.i;
+    effect->vertices[1].z = scratch->rotated[1].vector.vz + position->z.w.i;
+    effect->vertices[2].z = scratch->rotated[2].vector.vz + position->z.w.i;
+    effect->vertices[3].z = scratch->rotated[3].vector.vz + position->z.w.i;
     effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
     effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
     effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
@@ -95,7 +91,6 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     effect->colors[1].c.b -= effect->colors[1].c.b / effect->frames_left;
     frames_left = --effect->frames_left;
     frames_test = frames_left << 16;
-
 
     if (frames_test <= 0) {
         NODE_MARK_REMOVE(effect);

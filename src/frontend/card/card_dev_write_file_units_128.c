@@ -2,7 +2,6 @@
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Writes 128-byte blocks to a file, optionally creating it first. */
 s32 card_dev_write_file_units_128(const char *filename, void *buffer, s32 unit_count, s32 unit_offset, s32 skip_create) {
     s32 success;

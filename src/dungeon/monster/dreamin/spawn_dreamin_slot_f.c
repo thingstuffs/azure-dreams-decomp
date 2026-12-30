@@ -15,20 +15,18 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 
-
-
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/actor/state_ids.h"
 
 /* Creates Dreamin with its default frames, applies the side flags of the spawn flags (a wild one may be asleep) and
  * tries to place it on a valid tile. Returns it, or 0 without a free node. */
-ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_dreamin(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     ActorRecord *actor;
-    ActorRecord *spawned_actor = 0;
+    ActorRecord *spawned_actor = NULL;
     void *body;
     s8 saved_tile_x;
     s8 saved_tile_y;
@@ -37,8 +35,8 @@ ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         body = object + 1;
         spawned_actor = body;
         object->update_callback = dreamin_object_callback;
@@ -70,10 +68,10 @@ ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, position, sprite, init_flags);
+        init_actor_sprite_and_animation(object, position, sprite, init_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = dispatch_dreamin_actions;
+        actor->action_callback.handler = update_dreamin_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;

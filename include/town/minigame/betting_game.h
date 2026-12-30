@@ -1,7 +1,7 @@
 #ifndef TOWN_MINIGAME_BETTING_GAME_H
 #define TOWN_MINIGAME_BETTING_GAME_H
 
-/* The records of the wheel of fortune. The finished game (initialize_casino_minigame) and the old version of it
+/* The records of the wheel of fortune. The finished game (create_casino_minigame) and the old version of it
  * (old_wheel_initialize) keep the same ones. */
 
 #include "common.h"
@@ -34,10 +34,12 @@ enum WheelSignState {
     WHEEL_SIGN_SINE = 0xF0, /* floats on a sine wave; nothing sets it */
 };
 
-#define WHEEL_FIELD_SIXFOLD 0 /* The single sector of this field pays six times the bet */
-#define WHEEL_FIELD_THREEFOLD 1 /* Pay three times the bet for the field covering the two odd sectors */
-#define WHEEL_FIELD_TWOFOLD 2 /* Pay twice the bet for the three even sectors and slow the wheel more gradually */
-#define WHEEL_NO_FIELD 3 /* BettingGame.selection while none of the fields 0 to 2 is chosen */
+enum WheelField {
+    WHEEL_FIELD_SIXFOLD = 0, /* The single sector of this field pays six times the bet */
+    WHEEL_FIELD_THREEFOLD = 1, /* Pay three times the bet for the field covering the two odd sectors */
+    WHEEL_FIELD_TWOFOLD = 2, /* Pay twice the bet for the three even sectors and slow the wheel more gradually */
+    WHEEL_NO_FIELD = 3, /* BettingGame.selection while none of the fields 0 to 2 is chosen */
+};
 
 /* The wheel of fortune: BettingGame.state. */
 enum WheelState {
@@ -88,10 +90,8 @@ typedef struct BettingGame {
 } BettingGame;
 
 /* BettingGame.odds is the number of sectors per half-turn divided by the winning sectors. */
-enum WheelSectorCount {
-    /* Divide the six sectors by the winning sector count to obtain the payout multiplier */
-    WHEEL_SECTORS_PER_HALF = 6,
-};
+/* Divide the six sectors by the winning sector count to obtain the payout multiplier */
+#define WHEEL_SECTORS_PER_HALF 6
 
 /* The turning wheel. Its collider stands at a place of its own (target): at or beside the player while they
  * are near the wheel, and at the centre of the wheel otherwise. */
@@ -166,17 +166,13 @@ typedef struct BettingSign {
 } BettingSign;
 
 /* The phase of the hovering sign, BettingSign.phase. */
-enum WheelSignPhase {
-    /* Wrap the sine counter to seven bits before using it to position the sign vertically */
-    WHEEL_SIGN_PHASE_MASK = 0x7F,
-};
+/* Wrap the sine counter to seven bits before using it to position the sign vertically */
+#define WHEEL_SIGN_PHASE_MASK 0x7F
 void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
 void old_wheel_create_bouncing_pickup(struct BettingCoin *source_data, struct ObjectPosition *source_motion);
 void old_wheel_update_choice_panel(struct BettingPanel *panel, struct ObjectPosition *position, struct LitMeshSprite *display);
 
 /* The older wheel converts between BettingGame.bet and bet_units. */
-enum OldWheelBetUnit {
-    OLD_WHEEL_BET_UNIT = 1000, /* Move one unit between the balance and the bet or convert winnings to coins */
-};
+#define OLD_WHEEL_BET_UNIT 1000 /* Move one unit between the balance and the bet or convert winnings to coins */
 
 #endif

@@ -4,6 +4,6 @@
 #include "town/player/state.h"
 
 /* Sets script flag F_sbs22_pad28. */
-void set_sbs22_pad28_flag(void) {
+void set_script_flag_sbs22_pad28(void) {
     set_script_flag_bit(F_sbs22_pad28);
 }

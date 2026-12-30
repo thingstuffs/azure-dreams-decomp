@@ -6,10 +6,8 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-
 /* Selects the first record matching all four flag checks, or the default data. */
-void select_record_by_four_flags(void)
-{
+void select_record_by_four_flags(void) {
     if (home_flag_pattern_records[0].script_var_4 != 0) {
         s16 *flag_ids = home_flag_pattern_check_flags;
         s32 ri = 0;

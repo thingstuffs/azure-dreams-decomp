@@ -17,7 +17,6 @@
 #include "engine/object.h"
 #include "town/shop/target_position_data.h"
 
-
 /* Move halfway toward the hut slot and resolve collisions. On timeout store the item, remove its scene object and
  * sync the hut familiar flags. */
 #include "town/shop_callbacks_api.h"

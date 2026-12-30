@@ -15,7 +15,6 @@
 #include "engine/entity.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 
@@ -54,7 +53,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
             SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
             actor->creature.state_flags |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = dispatch_cyclone_actions;
+                body->action_callback.handler = update_cyclone_turn;
                 break;
             }
             body->action_phase++;
@@ -66,7 +65,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 break;
             }
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                     break;
                 }
             }
@@ -126,7 +125,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
         SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
         actor->creature.state_flags |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = dispatch_cyclone_actions;
+            body->action_callback.handler = update_cyclone_turn;
             break;
         }
         body->action_phase++;
@@ -138,7 +137,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
 
             activity_status = &g_dungeon_status;
             activity_status->activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = dispatch_cyclone_actions;
+            body->action_callback.handler = update_cyclone_turn;
         } else {
             create_randomized_motion_object(body, position);
             create_randomized_motion_object(body, position);

@@ -17,10 +17,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
-void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 move_ticks;
     s32 origin_x;
@@ -41,7 +39,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, dreamin_hop_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        motion->velocity_z.v = WORLD_UNITS(-16);
+        position->velocity_z.v = WORLD_UNITS(-16);
         body->action_work.height = 0;
         body->action_phase++;
     /* fallthrough */
@@ -50,17 +48,17 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = tile_origin(sprite->tile_x);
-            origin_x = motion->x.w.i - TILE_SIZE / 2;
-            origin_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v =
+            origin_x = position->x.w.i - TILE_SIZE / 2;
+            origin_y = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_x.v =
                 ((target_x - origin_x) << 16) /
                 move_ticks;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - origin_y) << 16) /
                 body->action_data.halves.low;
             arc_ticks = body->action_data.halves.low;
-            motion->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
-            body->action_work.height += motion->velocity_z.v;
+            position->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
+            body->action_work.height += position->velocity_z.v;
         }
         height = body->height_offset.value;
         height_offset = body->action_work.height;
@@ -77,8 +75,8 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, dreamin_landing_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
@@ -86,8 +84,8 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     body->action_timer--;
     if (body->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
@@ -110,7 +108,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = dispatch_dreamin_actions;
+            body->action_callback.handler = update_dreamin_turn;
             on_actor_status_updated(actor);
         }
     }

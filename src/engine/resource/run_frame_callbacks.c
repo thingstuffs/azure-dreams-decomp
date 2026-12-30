@@ -9,10 +9,10 @@ typedef void (*S_80083C68)(void);
 void run_frame_callbacks(void) {
     S_80083C68 *callback_entry = runtime_callback_entries;
 
-    if (*callback_entry != 0) {
+    if (*callback_entry != NULL) {
         do {
             (*callback_entry)();
             callback_entry++;
-        } while (*callback_entry != 0);
+        } while (*callback_entry != NULL);
     }
 }

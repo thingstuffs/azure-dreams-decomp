@@ -16,13 +16,9 @@
 #include "sdk/libgte.h"
 #include "shared/actor_action_flags.h"
 
-
-
-
 /* Runs Kewne's ellipse attack: draws back, rises and dives to strike (at once off screen), then spends a base 1 MP
  * and gives control back. */
-void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 direction_index;
 
     switch (body->action_phase) {
@@ -43,9 +39,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
 
         sprite->frame_ticks -= 2;
         direction_index = FACING_DIRECTION(actor->creature.facing);
-        motion->velocity_x.v -=
+        position->velocity_x.v -=
             dir_step_x[direction_index] << 16;
-        motion->velocity_y.v -=
+        position->velocity_y.v -=
             dir_step_y[direction_index] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_rise_direction_frames, actor->creature.facing);
@@ -57,12 +53,12 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_work.parts.high += 0x10;
         if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
-            motion->velocity_x.v = motion->velocity_y.v = 0;
+            position->velocity_x.v = position->velocity_y.v = 0;
         }
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (body->action_work.parts.high < 0x30) {
             return;
         }
@@ -82,10 +78,10 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         short *direction_x = dir_step_x;
         short *direction_y = dir_step_y;
 
-        motion->velocity_x.v +=
+        position->velocity_x.v +=
             direction_x[FACING_DIRECTION(actor->creature.facing)] << 17;
 
-        motion->velocity_y.v +=
+        position->velocity_y.v +=
             direction_y[FACING_DIRECTION(actor->creature.facing)] << 17;
 
         body->action_work.height -= body->action_timer << 17;
@@ -97,21 +93,21 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_strike_direction_frames, actor->creature.facing);
 
-        motion->velocity_x.v =
+        position->velocity_x.v =
             -direction_x[FACING_DIRECTION(actor->creature.facing)] << 20;
 
-        motion->velocity_y.v =
+        position->velocity_y.v =
             -direction_y[FACING_DIRECTION(actor->creature.facing)] << 20;
-        body->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 6;
-        body->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 6;
+        body->tail.scratch.kewne.velocity_step_x = position->velocity_x.v / 6;
+        body->tail.scratch.kewne.velocity_step_y = position->velocity_y.v / 6;
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
     case KEWNE_ELLIPSE_ATTACK_GLIDE_BACK:
-        motion->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
-        motion->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
+        position->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
+        position->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
         body->action_work.height =
             rsin(body->action_timer * 146) * 160 + 0x100000;
 
@@ -121,11 +117,11 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         if (body->action_timer < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dispatch_kewne_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_kewne_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         advance_status_timers(actor);

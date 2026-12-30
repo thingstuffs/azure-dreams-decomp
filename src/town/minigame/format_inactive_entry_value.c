@@ -7,8 +7,7 @@
 
 /* In phase 0, shows a race time counted in thirtieths as whole units and hundredths, or an overflow text, and
  * retires with its owner. */
-void format_race_track_time_text(KeimaExitState *exit_state)
-{
+void format_race_track_time_text(KeimaExitState *exit_state) {
     s16 ticks;
     s16 whole_units;
     s16 unit_remainder;

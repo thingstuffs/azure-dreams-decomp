@@ -4,8 +4,7 @@
 #include "town/scene.h"
 
 /* Copies records through the end marker, patches control fields, and returns the destination end. */
-TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index)
-{
+TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index) {
     u32 group_bits;
     u32 set_number_and_tag;
 

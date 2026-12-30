@@ -6,8 +6,7 @@
 
 /* Takes byte_count from the end of the GPU scratch ring; if writing has reached that part, waits for drawing and
  * restarts at the base. */
-u8 *reserve_gpu_scratch_tail(s32 byte_count)
-{
+u8 *reserve_gpu_scratch_tail(s32 byte_count) {
     u8 *current_base;
     u8 *reserved_start;
     s32 remaining_size;

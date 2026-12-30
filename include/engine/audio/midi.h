@@ -5,9 +5,11 @@
  * events, the third a shorter form of them. */
 
 /* First word of a sequence */
-#define SEQUENCE_MAGIC_SEQ 0x53455170  /* "pQES" */
-#define SEQUENCE_MAGIC_MIDI 0x6468544D /* "MThd" */
-#define SEQUENCE_MAGIC_KDT 0x2054444B  /* "KDT " */
+enum SequenceMagic {
+    SEQUENCE_MAGIC_SEQ = 0x53455170, /* "pQES" */
+    SEQUENCE_MAGIC_MIDI = 0x6468544D, /* "MThd" */
+    SEQUENCE_MAGIC_KDT = 0x2054444B, /* "KDT " */
+};
 
 /* audio_sequence_format */
 enum SequenceFormat {
@@ -113,9 +115,7 @@ enum KdtCommand {
 };
 
 /* MIDI notes, velocities and other event data occupy the low seven bits. */
-enum MidiDataMask {
-    MIDI_DATA_MASK = 0x7F, /* Extract a seven-bit value from a note or event data byte */
-};
+#define MIDI_DATA_MASK 0x7F /* Extract a seven-bit value from a note or event data byte */
 
 /* MIDI event readers separate the status marker, message group and channel. */
 enum MidiStatusMask {
@@ -125,8 +125,6 @@ enum MidiStatusMask {
 };
 
 /* Switch controls turn on at a common MIDI data threshold. */
-enum MidiSwitchThreshold {
-    MIDI_SWITCH_ON_MIN = 0x40, /* Enable the selected switch for values in the upper half of its range */
-};
+#define MIDI_SWITCH_ON_MIN 0x40 /* Enable the selected switch for values in the upper half of its range */
 
 #endif

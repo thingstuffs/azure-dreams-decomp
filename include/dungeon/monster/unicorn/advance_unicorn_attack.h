@@ -12,16 +12,9 @@
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 
-
-
-
-
-
-
-
 #include "dungeon/monster/unicorn.h"
 extern u8 unicorn_attack_launch_direction_frames[];
 extern u8 unicorn_attack_strike_direction_frames[];
 extern u8 unicorn_attack_landing_direction_frames[];
-void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

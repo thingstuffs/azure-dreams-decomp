@@ -8,8 +8,7 @@
  * spaces not counted. */
 void card_boot_measure_dialog_choice_word(
     u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out
-    )
-{
+    ) {
     s32 byte_offset;
     s32 word_length;
     s32 word_count;
@@ -64,7 +63,7 @@ ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dia
 
     packet->code = GPU_POLY_F4;
     packet->width = glyph_count * 8 + 4;
-    packet->height = 0x13;
+    packet->height = 19;
     next_packet = packet + 1;
     packet->color = color;
     flags |= DISPLAY_LAST;
@@ -92,11 +91,10 @@ void card_boot_highlight_dialog_text_range(SpritePartTexture *entries, s32 start
 
 /* Returns the screen X of a byte offset in a dialog line: four pixels per byte, less half the dialog width, plus
  * 0xA2. */
-static __inline__ u32 calculate_x(
+static __inline__ u32 compute_dialog_text_x(
     CardMessageDialogBody *dialog,
     s32 byte_offset
-    )
-{
+    ) {
     u32 x;
 
     x = byte_offset * 4U;
@@ -105,18 +103,17 @@ static __inline__ u32 calculate_x(
 }
 
 /* Position and size the selected word's highlight and change the style of its glyphs. */
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars)
-{
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars) {
     CardChoiceDisplayNode *record;
     ColorCommand *highlight_command;
     u32 x;
 
-    x = calculate_x(dialog, byte_offset);
+    x = compute_dialog_text_x(dialog, byte_offset);
     highlight_command = &dialog->marker_packet;
     record = dialog->entries[6];
     record->block->fields.x = x;
     record->block->fields.y =
-        ((row * 0x11) - (dialog->height / 2) + 0x7A);
+        ((row * 17) - (dialog->height / 2) + 122);
     card_boot_build_choice_highlight_packet(dialog, highlight_command, word_length);
     record->draw_commands = highlight_command;
     card_boot_highlight_dialog_text_range(

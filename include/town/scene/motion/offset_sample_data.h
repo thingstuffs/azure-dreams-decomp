@@ -3,5 +3,4 @@
 
 #include "town/scene/secondary_probe_samples_data.h"
 
-
 #endif

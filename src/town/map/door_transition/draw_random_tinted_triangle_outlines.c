@@ -15,8 +15,7 @@
 
 /* Draw two translucent triangle outlines through the effect's six child positions, in random colors scaled by its
  * intensity. */
-void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
-{
+void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect) {
     GpuContext **render_ctx_addr = &g_game_work.draw_buffer;
     s32 vertex_index = 0;
     u32 rgb_mask = 0xFFFFFF;
@@ -65,7 +64,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         copy_vertex_xyz(&scratch->vertices[3], &scratch->vertices[0]);
         scratch->depth = RotTransPers4(
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen[0].word, &scratch->screen[1].word,
-            &scratch->screen[2].word, &scratch->screen[3].word, &scratch->interp, &scratch->flag) - 0x30;
+            &scratch->screen[2].word, &scratch->screen[3].word, &scratch->interp, &scratch->flag) - 48;
 
         outline->vertices[0].x = scratch->screen[0].parts.x;
         outline->vertices[0].y = scratch->screen[0].parts.y;
@@ -84,7 +83,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         render_ctx = *render_ctx_addr;
         draw_mode = render_ctx->packetCursor;
         render_ctx->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
         AddPrim(scratch->ordering_table + scratch->depth, draw_mode);
     } while (vertex_index < DOOR_CHILD_COUNT);
 }

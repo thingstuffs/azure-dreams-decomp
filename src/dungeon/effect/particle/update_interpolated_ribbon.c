@@ -8,10 +8,8 @@
 #include "slus.h"
 #include "engine/node.h"
 
-
 /* Spawn seven colored segments from interpolated vertices and advance the effect lifetime. */
-void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *position, SpriteFrameState *source_sprite)
-{
+void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *position, SpriteFrameState *source_sprite) {
     s32 step;
     s32 vertex_index;
     s32 axis;
@@ -42,8 +40,8 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
     }
 
     for (segment_index = 0; segment_index < RIBBON_SEGMENT_COUNT; segment_index++) {
-        object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (object != 0) {
+        object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (object != NULL) {
             segment = NODE_BODY(object);
             segment->ticks_left = 1;
             segment->unk_1A = 1;

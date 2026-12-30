@@ -37,8 +37,7 @@ void reset_event_cycle_and_roll_sbs35_flags(void) {
 }
 
 /* Increments town_event_cycle_index and retains its low three bits, wrapping seven to zero. */
-s32 advance_counter_modulo_eight(void)
-{
+s32 advance_counter_modulo_eight(void) {
     s32 index;
 
     index = (town_event_cycle_index + 1) & 7;

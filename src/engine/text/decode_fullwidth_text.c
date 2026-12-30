@@ -8,8 +8,7 @@
 
 /* Decodes fullwidth text into a glyph list (one textured part per visible glyph, placed by column and row), ending in
  * SPRITE_PART_LAST; returns it, or null if empty. */
-CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style)
-{
+CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style) {
     SpritePartTexture *entry = entries;
     u8 *cursor = text;
     s32 style = initial_style;
@@ -19,8 +18,8 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
     SpritePartTexture *first_entry = entries;
     u8 ch;
 
-    if (cursor == 0) {
-        return 0;
+    if (cursor == NULL) {
+        return NULL;
     }
 
     ch = *cursor;
@@ -55,7 +54,7 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
                     cursor += 2;
                 } while (0);
                 if (glyph != ' ') {
-                    initialize_styled_glyph_rectangle(glyph, style, entry);
+                    init_styled_glyph_rectangle(glyph, style, entry);
                     set_glyph_style_index(entry, style);
                     set_descriptor_grid_byte_coordinates(entry, column, row, spacing, 0);
                     entry++;
@@ -69,7 +68,7 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
     if (entry != first_entry) {
         entry[-1].flags |= SPRITE_PART_LAST;
     } else {
-        first_entry = 0;
+        first_entry = NULL;
     }
     /* The glyphs are textured parts, one kind of the commands that a list may hold. */
     return (CommandSlot *)first_entry;

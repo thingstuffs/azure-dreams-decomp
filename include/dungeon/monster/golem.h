@@ -44,22 +44,22 @@ typedef struct RandomizedOffsetObjectBody {
     ActorRecord *source_actor;
 } RandomizedOffsetObjectBody;
 
-s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor);
+s16 try_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite);
-s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_golem_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos);
 void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite);
 
-void update_golem_actor_behavior(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_golem_turn(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 golem_charged_punch_hold_direction_frames[];
 s32 consume_golem_charge(ActorRecord *body, ActorRecord *flag_actor);
-void finish_golem_tile_move(ActorRecord *action_entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void walk_golem_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "dungeon/actor/callback.h"
@@ -68,11 +68,11 @@ void *create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *p
 void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
+void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler golem_behavior_handlers[];
 

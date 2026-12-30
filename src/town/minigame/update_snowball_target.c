@@ -11,11 +11,9 @@
 #include "town/minigame.h"
 #include "town/player/position.h"
 
-
 /* Updates a sprite's launch, bounce, and fade states. */
-void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, SpriteFrameState *sprite)
-{
-    void *next_frames = 0;
+void update_snowball_target(SnowballTargetBody *target, ObjectPosition *position, SpriteFrameState *sprite) {
+    void *next_frames = NULL;
     TownCollectionSequence *root = target->sequence;
     ObjectPosition *actor_motion = root->actor_node->position;
     void *hit_frame_choices[SNOWBALL_LAUNCH_CHOICES] = {
@@ -24,7 +22,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
     u16 sprite_flags_2;
 
     advance_sprite_animation_and_textures(sprite);
-    add_motion_deltas_to_position(motion);
+    add_motion_deltas_to_position(position);
 
     switch (target->mode) {
     case SNOWBALL_TARGET_APPEARS:
@@ -44,12 +42,12 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
     case SNOWBALL_TARGET_STANDS:
         if (target->flags & SNOWBALL_TARGET_STRUCK) {
             next_frames = hit_frame_choices[rand() % SNOWBALL_LAUNCH_CHOICES];
-            motion->velocity_x.v = ((rand() & 0x7f) - 0x40) << 15;
-            motion->velocity_z.v = (0 - ((rand() & 0xf) + 8)) << 16;
-            if (motion->velocity_x.v > 0) {
+            position->velocity_x.v = ((rand() & 0x7f) - 0x40) << 15;
+            position->velocity_z.v = (0 - ((rand() & 0xf) + 8)) << 16;
+            if (position->velocity_x.v > 0) {
                 sprite->flags |= SPRITE_FLIP_X;
             }
-            motion->velocity_y.v = actor_motion->velocity_y.v;
+            position->velocity_y.v = actor_motion->velocity_y.v;
             target->mode = SNOWBALL_TARGET_HIT;
         }
         if (root->state != SNOWBALL_NEXT_ROUND) {
@@ -67,11 +65,11 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
     {
         s32 ground_height;
 
-        motion->velocity_z.v += WORLD_UNITS(4);
-        ground_height = query_ground_height(motion);
-        if (ground_height < motion->z.v) {
-            motion->z.v = ground_height;
-            motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
+        position->velocity_z.v += WORLD_UNITS(4);
+        ground_height = query_ground_height(position);
+        if (ground_height < position->z.v) {
+            position->z.v = ground_height;
+            position->velocity_z.v = (-position->velocity_z.v) >> 3;
         }
         if (sprite->flags & SPRITE_ANIM_DONE) {
             target->timer = 10;
@@ -88,8 +86,8 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
             }
             target->mode++;
         }
-        motion->velocity_x.v -= motion->velocity_x.v >> 3;
-        motion->velocity_y.v -= motion->velocity_y.v >> 3;
+        position->velocity_x.v -= position->velocity_x.v >> 3;
+        position->velocity_y.v -= position->velocity_y.v >> 3;
         break;
     }
 
@@ -98,14 +96,14 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         s32 ground_height;
         u16 sprite_flags;
 
-        motion->velocity_z.v += WORLD_UNITS(4);
-        ground_height = query_ground_height(motion);
-        if (ground_height < motion->z.v) {
-            motion->z.v = ground_height;
-            motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
+        position->velocity_z.v += WORLD_UNITS(4);
+        ground_height = query_ground_height(position);
+        if (ground_height < position->z.v) {
+            position->z.v = ground_height;
+            position->velocity_z.v = (-position->velocity_z.v) >> 3;
         }
-        motion->velocity_x.v -= motion->velocity_x.v >> 3;
-        motion->velocity_y.v -= motion->velocity_y.v >> 3;
+        position->velocity_x.v -= position->velocity_x.v >> 3;
+        position->velocity_y.v -= position->velocity_y.v >> 3;
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_ANIM_DONE)) {
             break;
@@ -118,9 +116,9 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
 
     case SNOWBALL_TARGET_HIT_FADES:
         sprite->color.word += 0xffdfdfe0;
-        if (motion->z.v > 0) {
-            motion->velocity_z.v = 0;
-            motion->z.v = 0;
+        if (position->z.v > 0) {
+            position->velocity_z.v = 0;
+            position->z.v = 0;
         }
         if ((u8)sprite->color.word < 0x20) {
             sprite->color.word = 0;
@@ -153,7 +151,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
 
     }
 
-    if (next_frames != 0) {
+    if (next_frames != NULL) {
         select_record_entry_and_value(sprite, next_frames, 0);
         sprite->flags &= ~SPRITE_ANIM_DONE;
     }

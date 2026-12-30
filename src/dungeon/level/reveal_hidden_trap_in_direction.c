@@ -5,7 +5,6 @@
 #include "shared/dir_step.h"
 #include "shared/direction.h"
 
-
 /* Reveal a hidden trap on the next tile in the direction, unless it stays hidden. Return its index, or -1 if nothing
  * was revealed. */
 s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 ground_height) {

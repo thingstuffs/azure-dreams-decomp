@@ -4,9 +4,6 @@
 #include "town/scene.h"
 #include "town/scene/money.h"
 
-
-
-
 /* Take the scene cost total from the money and return what is left. */
 s32 subtract_scene_cost_from_money(void) {
     GameState *game;

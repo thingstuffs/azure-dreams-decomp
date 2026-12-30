@@ -22,8 +22,8 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
     ObjectNodeHeader *object;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = &update_radial_motion_or_complete;
         biased_phase = rand();
         phase_rand = biased_phase;
@@ -33,7 +33,7 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
             biased_phase = phase_rand + 0xFFF;
         }
         color = 0x606060;
-        body->phase = phase_rand - ((biased_phase >> 0xC) << 0xC);
+        body->phase = phase_rand - ((biased_phase >> 12) << 12);
         body->radius_growth = 4;
         /* The temporary holds the sprite from here on. */
         body_or_sprite = object->sprite;
@@ -55,6 +55,6 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
         position->z.w.i = owner->creature.ground_height;
         return object;
     }
-    return 0;
+    return NULL;
 }
 

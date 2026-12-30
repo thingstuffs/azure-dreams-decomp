@@ -11,8 +11,7 @@
 
 /* Start the owner's arc sprite at (448, 192, 128) with unit scale and frame zero. Register it for staged motion and
  * drawing. */
-void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
-{
+void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner) {
     SpriteFrameState *sprite;
     ObjectPosition *vector;
     CdCueEffectBody *effect = NODE_BODY(object);
@@ -30,7 +29,7 @@ void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
     register_node(object, draw_linked_sprites);
 
     vector = object->position;
-    vector->x.v = WORLD_UNITS(0x1C0);
+    vector->x.v = WORLD_UNITS(448);
     vector->y.v = WORLD_UNITS(192);
     vector->z.v = WORLD_UNITS(128);
 }

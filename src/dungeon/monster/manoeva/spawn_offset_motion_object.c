@@ -12,8 +12,6 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 
-
-
 /* Creates an object at a source position offset and sets its orientation from the parent. */
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 attachment_id) {
     void *allocation_head_address;
@@ -27,10 +25,10 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     OffsetMotionObjectBody *motion;
     void *body_storage;
 
-    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, attachment_id) != 0) {
+    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, attachment_id) != NULL) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
-        object = allocate_list_node(NODE_ANIMATION | NODE_EVICTABLE, allocation_head);
+        object = alloc_list_node(NODE_ANIMATION | NODE_EVICTABLE, allocation_head);
         if ((object != NULL) &&
             ((body_storage = NODE_BODY(object),
               motion = body_storage,
@@ -47,7 +45,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               direction_index = FACING_DIRECTION(parent_data->creature.facing),
               coords->velocity_x.w.i = dir_step_x[direction_index],
               coords->velocity_y.w.i = dir_step_y[direction_index],
-              motion->remaining_ticks = 0x10,
+              motion->remaining_ticks = 16,
               motion->facing_source = &parent_data->creature.facing,
               select_sprite_entry(sprite, MANOEVA_OFFSET_GROUP, 0),
               register_node(object, &draw_linked_record_chain),

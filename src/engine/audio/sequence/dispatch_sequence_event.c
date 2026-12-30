@@ -3,13 +3,8 @@
 #include "slus.h"
 #include "slus/data.h"
 
-
-
-
-
 /* Read and dispatch the next event, reusing the previous status when needed. */
-s32 dispatch_sequence_event(SequenceTrack *stream)
-{
+s32 dispatch_sequence_event(SequenceTrack *stream) {
     s16 status;
     u8 first_data;
     s32 second_data;

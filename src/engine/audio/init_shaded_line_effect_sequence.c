@@ -8,8 +8,7 @@
 #include "slus/data.h"
 
 /* Initialize the timed sequence, create up to 16 hidden line sprites and build their shared sprite templates. */
-void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
-{
+void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner) {
     CdCueSequenceBody *body;
     s32 slot_index;
 
@@ -26,8 +25,8 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     body->frame = sixteen_sprite_sequence_source;
 
     do {
-        slot = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
-        if (slot != 0) {
+        slot = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
+        if (slot != NULL) {
             init_shaded_line_effect(slot, slot_index);
             body->children[slot_index] = slot;
         }

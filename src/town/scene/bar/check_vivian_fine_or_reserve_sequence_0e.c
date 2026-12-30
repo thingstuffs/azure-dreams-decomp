@@ -7,7 +7,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
 // If Frg_vivian_fine is set, sets F_sbs32_pad37 and F_sbs32_pad20 and returns 1; else reserves town stream 14 and
 // returns 0.
 s32 check_vivian_fine_or_reserve_sequence_0e(void) {

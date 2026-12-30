@@ -20,9 +20,6 @@
 #include "dungeon/player/object.h"
 #include "sdk/libc.h"
 
-
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/glacier/direction_frames.h"
 
@@ -41,116 +38,113 @@
 #include "dungeon/monster/action_entries.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
-
-
 /* Dispatches Glacier's movement, attacks, spells, and turn processing, adding timed idle gestures and an
  * attached effect. */
-void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s8 room_id;
     u16 facing_flags;
     SVECTOR spawn_offset;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        actor->action_id = ACTOR_STATE_NO_OP;
-        begin_monster_path_step_or_hop(actor, motion, sprite, entity);
+        body->action_id = ACTOR_STATE_NO_OP;
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
 
-    if (entity->creature.mp == 0) {
-        begin_actor_out_of_mp(actor, motion, sprite, entity);
+    if (actor->creature.mp == 0) {
+        begin_actor_out_of_mp(body, position, sprite, actor);
         if (sprite->frameTable != glacier_sleep_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, glacier_reset_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, glacier_reset_direction_frames, actor->creature.facing);
             return;
         }
         return;
     }
 
-    if (entity->creature.state_flags & ACTOR_ASLEEP) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
         if (sprite->frameTable == glacier_sleep_direction_frames) {
-            actor->action_id = ACTOR_STATE_ASLEEP;
-            actor->action_phase = ACTOR_REST_WAIT;
-            actor->action_callback.handler = 0;
-            entity->creature.state_flags &= ~ACTOR_HOVERING;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = NULL;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(actor, motion, sprite, glacier_reset_direction_frames)) {
+        if (try_begin_actor_sleep(body, position, sprite, glacier_reset_direction_frames)) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, motion, sprite, entity);
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (actor->action_id != ACTOR_STATE_NO_OP) {
+        if (body->action_id != ACTOR_STATE_NO_OP) {
             if (sprite->frameTable != glacier_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, entity->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, actor->creature.facing);
             }
-            actor->action_count = 0;
-            actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
-            actor->action_id = ACTOR_STATE_NO_OP;
+            body->action_count = 0;
+            body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (entity->creature.hp_delta != 0 &&
-            apply_healing_or_begin_recoil(actor, motion, sprite, glacier_hurt_direction_frames)) {
+        body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
+        if (actor->creature.hp_delta != 0 &&
+            apply_healing_or_begin_recoil(body, position, sprite, glacier_hurt_direction_frames)) {
             return;
         }
 
-        if (entity->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(actor, motion, sprite, entity);
-            update_carried_monster(actor, motion, sprite, entity);
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 
-        if (can_entity_gain_level(entity) != 0) {
-            apply_pending_actor_level_up(actor, motion, sprite, entity);
+        if (can_entity_gain_level(actor) != 0) {
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (entity->creature.pending_turn_updates > 0) {
-        if (entity->creature.state_flags & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(entity);
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_monster_move(actor, motion, sprite, entity);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
-        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (move_actor_after_in_turn_order(entity,
+                if (move_actor_after_in_turn_order(actor,
                         NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (resolve_monster_turn_choice(actor, motion, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
-            entity->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
-            if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
-                choose_monster_move(actor, motion, sprite, entity);
+            actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
+            if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
+        switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_monster_attack(actor, motion, sprite, entity) != MONSTER_ATTACK_REJECTED) {
+            if (try_monster_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
-            begin_monster_attack(actor, motion, sprite, entity);
+            begin_monster_attack(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_SPECIAL:
-            begin_monster_special_action(actor, motion, sprite, entity);
+            begin_monster_special_action(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:
@@ -163,35 +157,35 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &facing_flags);
-            entity->creature.facing = heading;
+            actor->creature.facing = heading;
             if (primary_actor_record->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(actor, motion, sprite, glacier_spell_direction_frames, update_glacier_actor_behavior);
+                begin_actor_spell_action(body, position, sprite, glacier_spell_direction_frames, update_glacier_turn);
                 return;
             }
         }
         /* fallthrough */
         case TURN_ACTION_WAIT:
-            update_actor_status_and_mp(entity);
+            update_actor_status_and_mp(actor);
             return;
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(actor, motion, sprite, glacier_spell_direction_frames, update_glacier_actor_behavior);
+            begin_actor_spell_action(body, position, sprite, glacier_spell_direction_frames, update_glacier_turn);
             return;
         default:
-            choose_monster_move(actor, motion, sprite, entity);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     }
 
-    if (!(entity->creature.state_flags & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         if ((room_id < 0) || !(dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) {
-            if (!(entity->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    entity->creature.facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_flags);
@@ -206,39 +200,39 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    if (entity->creature.state_flags & ACTOR_PARALYZED) {
+    if (actor->creature.state_flags & ACTOR_PARALYZED) {
         return;
     }
 
     if (sprite->frameTable != glacier_direction_frames) {
         if (sprite->frameTable != glacier_alt_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, entity->creature.facing);
-            actor->action_count = 0;
-            actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
+            SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, actor->creature.facing);
+            body->action_count = 0;
+            body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
         }
     }
 
     if (sprite->frameTable == glacier_direction_frames) {
-        s16 idle_timer = actor->action_count++;
-        if (idle_timer >= actor->action_work.parts.ticks) {
+        s16 idle_timer = body->action_count++;
+        if (idle_timer >= body->action_work.parts.ticks) {
             ObjectNodeHeader *idle_effect;
             GlacierProjectedDepthBody *depth_body;
 
-            SELECT_VIEW_FRAMES(sprite, glacier_alt_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, glacier_alt_direction_frames, actor->creature.facing);
             advance_sprite_animation_and_textures(sprite);
 
-            idle_effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (idle_effect != 0) {
+            idle_effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            if (idle_effect != NULL) {
                 SpriteFrameState *actor_sprite;
                 SpriteFrameState *object_sprite;
 
-                initialize_depth_sprite_object(idle_effect, actor, motion);
+                init_depth_sprite_object(idle_effect, body, position);
                 idle_effect->update_callback = apply_relative_projected_depth;
                 depth_body = NODE_BODY(idle_effect);
-                depth_body->reference_position = motion;
-                depth_body->facing = entity->creature.facing;
+                depth_body->reference_position = position;
+                depth_body->facing = actor->creature.facing;
 
-                actor_sprite = NODE_HEADER(actor)->sprite;
+                actor_sprite = NODE_HEADER(body)->sprite;
 
                 if (get_sprite_attachment_offset(
                         actor_sprite->source, actor_sprite, &spawn_offset, GLACIER_DEPTH_ATTACHMENT)) {
@@ -257,8 +251,8 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
 
     if (sprite->frameTable == glacier_alt_direction_frames &&
         (sprite->flags & SPRITE_ANIM_DONE)) {
-        SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, entity->creature.facing);
-        actor->action_count = 0;
-        actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
+        SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, actor->creature.facing);
+        body->action_count = 0;
+        body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
     }
 }

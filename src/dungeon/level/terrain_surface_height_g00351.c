@@ -28,14 +28,14 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     if (cell_x < 0) {
         terrain_scratch->query.cell_index = 0;
     } else if (cell_x >= GENERATION_GRID_SIDE) {
-        terrain_scratch->query.cell_index = 0x3F;
+        terrain_scratch->query.cell_index = 63;
     }
     cell_y = y >> TILE_SHIFT;
     terrain_scratch->query.best_height = cell_y;
     if (cell_y < 0) {
         terrain_scratch->query.best_height = 0;
     } else if (cell_y >= GENERATION_GRID_SIDE) {
-        terrain_scratch->query.best_height = 0x3F;
+        terrain_scratch->query.best_height = 63;
     }
     terrain_scratch->query.cell_index += terrain_scratch->query.best_height << tables->shiftX;
     terrain_scratch->query.best_height = TERRAIN_NO_SURFACE;

@@ -6,7 +6,6 @@
 #include "engine/audio/data.h"
 #include "engine/audio/ram_block.h"
 
-
 /* Offsets from audio_staging_storage locate the headers in audio_staging_destinations. */
 enum BankHeaderOffset {
     AUDIO_BANK_MUSIC_HEADER_OFFSET = 0, /* Use the start of the staging area for the sequence bank header */

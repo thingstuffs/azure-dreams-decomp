@@ -13,7 +13,7 @@ short query_ground_height(const struct ObjectPosition *position);
 #include "shared/vector.h"
 void place_at_linked_object_offset(struct TownObjectRecord *object, struct ObjectPosition *out_pos);
 
-void move_position_toward_target(struct TownObjectRecord *object, struct ObjectPosition *position_data, struct SpriteFrameState *sprite);
+void move_position_toward_target(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* ease_reaction_position_with_vertical_offset.c */
 void ease_reaction_position_with_vertical_offset(struct TownObjectRecord *object, struct ObjectPosition *position);

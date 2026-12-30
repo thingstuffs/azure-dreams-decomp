@@ -8,15 +8,14 @@
 
 /* Create the node updated by darken_encounter_view_color, which dims the view tint; its own sprite is black and of
  * zero size. */
-void create_encounter_view_darkener(void)
-{
+void create_encounter_view_darkener(void) {
     ObjectNodeHeader *object;
     EncounterDarkenerBody *effect;
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (object != NULL) {
         object->update_callback = darken_encounter_view_color;
         register_node(object, draw_linked_sprites);
 

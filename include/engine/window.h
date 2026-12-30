@@ -39,9 +39,8 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
 /* create_cursor_object.c */
 void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *model, struct WindowOverlayBody *window, s16 child_index, struct ScriptController *owner);
 
-
 /* initialize_message_window_runtime_task.c */
-void initialize_message_window_runtime_task(void);
+void init_message_window_runtime_task(void);
 
 /* create_window_object.c */
 void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model, struct ScriptController *controller);
@@ -91,7 +90,7 @@ void invoke_window_object_callback(WindowObjectBody *window, struct ObjectPositi
 void signal_window_close_to_parent(struct WindowOverlayBody *overlay);
 
 /* advance_message_after_cursor_removal.c */
-void advance_message_after_cursor_removal(struct WindowOverlayBody *overlay);
+void update_advance_cursor_removal(struct WindowOverlayBody *overlay);
 
 /* request_advance_after_choice_cursor_removal.c */
 void request_advance_after_choice_cursor_removal(struct WindowOverlayBody *overlay);
@@ -166,6 +165,5 @@ void activate_delayed_window_resource(struct AttachedMessageWindowBody *window);
 
 /* Data declarations. */
 extern struct ObjectNodeHeader *current_window_object;
-
 
 #endif

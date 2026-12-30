@@ -6,7 +6,6 @@
 #include "shared/entity.h"
 #include "shared/town_object.h"
 
-
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/coordinates.h"
@@ -18,9 +17,7 @@
 #include "town/player/position.h"
 #include "town/map/surface_queries.h"
 
-
-
-/* Leap attack wind up: follow the ground or start a fall, and call init_actor_action_state when the timer runs out. */
+/* Leap attack wind up: follow the ground or start a fall, and call start_town_leap_attack when the timer runs out. */
 void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ground_height;
 
@@ -29,7 +26,7 @@ void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *positi
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -40,6 +37,6 @@ void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *positi
     }
     player->timer--;
     if (player->timer <= 0) {
-        init_actor_action_state(player, position, sprite);
+        start_town_leap_attack(player, position, sprite);
     }
 }

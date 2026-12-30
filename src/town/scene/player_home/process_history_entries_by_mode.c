@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town.h"
 
-
 /* Place goods from each history group using the home layout's positions. Stop each group at zero or its slot limit. */
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 #include "shared/town_building_ids.h"

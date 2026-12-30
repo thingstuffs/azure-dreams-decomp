@@ -3567,7 +3567,7 @@ def cache_record_binding(image, *, exit_rank=None, empty_choice=False):
         table, slot = address(setter + 44), address(setter + 40, 16)
     elif exit_rank is not None:
         # process_history_and_copy_entry_value.c:11-15 indexes the pointer
-        # table using the map index stored by initialize_town_resource_context.
+        # table using the map index stored by init_town_resource_context.
         if not linked(setter, 68, (), (), '01adbcd034204c43a7616a97d8afd820cd34c63d37770d8b2ef6ca1ac5b1fab3'):
             return None
         table = exit_object_set(image, address(setter + 24, 8), exit_rank)

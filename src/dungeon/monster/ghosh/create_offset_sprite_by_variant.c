@@ -24,8 +24,8 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
     u16 y;
     u16 z;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         node->update_callback = retire_finished_sprite_effect;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;

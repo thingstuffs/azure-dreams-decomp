@@ -7,7 +7,6 @@
 #include "town/player/object.h"
 #include "town/player/record.h"
 
-
 /* Turns the player toward the target: selects frames, clears the slot's motion ID and sets
  * forward_player_motion_state. */
 void face_player_toward_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {

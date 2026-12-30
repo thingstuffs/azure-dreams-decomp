@@ -14,13 +14,13 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
     ObjectPosition *position;
     u8 *direction_table;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     body = NODE_BODY(object);
-    if (object != 0) {
+    if (object != NULL) {
         u16 scale_x;
         u16 scale_y;
 
-        body->action_timer = 0x78;
+        body->action_timer = 120;
         object->update_callback = update_u_boat_sprite_copy;
         body->owner = NODE_HEADER(owner_data);
         body->view_sector = owner_data->creature.facing;

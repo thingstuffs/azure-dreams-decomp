@@ -24,7 +24,7 @@ typedef struct GymMeshWork {
 
 struct IndicatorChild;
 
-/* Body of the mole minigame's controller node: initialize_mole_minigame allocates it and installs
+/* Body of the mole minigame's controller node: create_mole_minigame allocates it and installs
  * update_mole_game_controller, which spawns the moles; each mole (MoleActorBody.controller) counts its
  * hits and emergences here, and the counter and fade elements read its flags. */
 typedef struct MoleGameController {
@@ -38,9 +38,7 @@ typedef struct MoleGameController {
 } MoleGameController;
 
 /* MoleGameController.spawns_left starts with the regular round quota. */
-enum MoleRoundSize {
-    MOLE_ROUND_SIZE = 0x1E, /* Set the number of moles to spawn before survival play can begin */
-};
+#define MOLE_ROUND_SIZE 0x1E /* Set the number of moles to spawn before survival play can begin */
 
 /* Body of a mole node: update_mole_game_controller allocates it, stores its hole and the controller and
  * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
@@ -105,7 +103,7 @@ typedef struct BoundedMovementObject {
 } BoundedMovementObject;
 
 /* advance_object_bounded_movement_phases.c */
-void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
+void update_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
 
 /* update_mole_game_controller.c */
 void update_mole_game_controller(MoleGameController *controller);
@@ -114,7 +112,7 @@ struct MenuLineBody;
 void raise_object_flag_when_timer_expires(struct MenuLineBody *line);
 
 /* update_slot_pay_line_indicator_sprite.c */
-void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
+void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
@@ -148,7 +146,7 @@ extern u8 spawn_controller_actor_frames[];
 extern u8 spawn_survival_label[];
 void update_actor_movement_animation_collision(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
 struct TakoHitSparkBody;
-void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Masks on hole_index and hole select the route and its final axis. */
 enum MolePathMask {
@@ -157,8 +155,6 @@ enum MolePathMask {
 };
 
 /* The mole game uses the same panel color for both timed round notices. */
-enum MoleNoticeColor {
-    MOLE_NOTICE_BACKGROUND = 0x00101010, /* Shade the panel behind the finish or survival message */
-};
+#define MOLE_NOTICE_BACKGROUND 0x00101010 /* Shade the panel behind the finish or survival message */
 
 #endif

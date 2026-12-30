@@ -6,8 +6,7 @@
 #include "shared/item_ids.h"
 
 /* Select a random eligible dungeon item and initialize its parameters. */
-s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor)
-{
+s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor) {
     ItemCategory *candidate_category;
     s32 retries_left;
     s32 accepted;

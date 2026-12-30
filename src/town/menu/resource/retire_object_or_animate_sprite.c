@@ -8,15 +8,13 @@
 #include "town/menu.h"
 #include "engine/node.h"
 
-
 /* Unlinks and marks an object on a nonzero bounds classification; otherwise advances its sprite animation. */
-void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);

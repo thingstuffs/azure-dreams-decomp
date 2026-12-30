@@ -9,7 +9,6 @@
 #include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
 
-
 /* Shows the pick-up frames, clears the motion ID, stops the player and starts a count of 6. */
 void start_player_six_tick_pick_up(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);

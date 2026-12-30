@@ -17,9 +17,9 @@ void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *block,
     vector->words.offset_yz = menu_settings_defaults[2];
     node->block = block;
     node->vector = vector;
-    node->draw_commands = 0;
-    node->block->fields.x = -0xA0;
-    node->block->fields.y = -0x48;
-    node->block->fields.depth = 0x200;
+    node->draw_commands = NULL;
+    node->block->fields.x = -160;
+    node->block->fields.y = -72;
+    node->block->fields.depth = 512;
     node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

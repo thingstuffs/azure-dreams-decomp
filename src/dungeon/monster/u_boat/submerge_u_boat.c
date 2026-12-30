@@ -27,7 +27,7 @@ enum UboatDivePhase {
 
 /* Lowers U-Boat to the floor and dives until only the periscope shows, with a dark spot turning on the floor.
  * The actor stays submerged when its turn logic goes on. */
-void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     s16 target_offset;
@@ -43,7 +43,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
                                 actor->creature.ground_height - HEIGHT_STEP)
         - actor->creature.ground_height;
         if (body->height_offset.parts.high < target_offset) {
-            body->height_offset.parts.high += 0xC;
+            body->height_offset.parts.high += 12;
             if (target_offset < body->height_offset.parts.high) {
                 body->height_offset.parts.high = target_offset;
             }
@@ -58,7 +58,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->tail.scratch.u_boat.submerged = U_BOAT_SUBMERGED;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
-            effect = allocate_list_node(NODE_WITH_SPRITE, allocation_head);
+            effect = alloc_list_node(NODE_WITH_SPRITE, allocation_head);
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;
                 effect->update_callback = update_u_boat_dark_spot;
@@ -107,7 +107,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case UBOAT_DIVE_RAISE_PERISCOPE:
         body->action_timer--;
         if ((body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            body->action_timer = 0x1E;
+            body->action_timer = 30;
             body->tail.scratch.u_boat.ticks = 0;
             body->tail.scratch.u_boat.step = 0;
             body->tail.scratch.u_boat.substep = 0;
@@ -116,8 +116,8 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->action_phase++;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             sprite->depth_bias = 0;
-            body->action_callback.handler = update_actor_turn_and_action;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_u_boat_turn;
+            g_dungeon_status.active_actor = NULL;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;

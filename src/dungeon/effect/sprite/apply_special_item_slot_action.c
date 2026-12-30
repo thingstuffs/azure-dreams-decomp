@@ -6,7 +6,6 @@
 #include "shared/game_state.h"
 #include "shared/item_ids.h"
 
-
 /* Release the familiar of every Kewne item among the 20 inventory items, removing a deployed one from the floor. */
 void release_carried_kewne_familiars(void) {
     DungeonItemEntry *entry;

@@ -33,11 +33,11 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
     transform_scratch = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
         func_8006BFA0(line->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
-        primitive_cursor = 0;
+        primitive_cursor = NULL;
         line_pool = *render_root;
         primitive = line_pool->packet_cursor;
         line_buffer = *render_root;
-        if (primitive != 0) {
+        if (primitive != NULL) {
             void *packet_end = primitive + 1;
             void *storage_end = &line_pool->packets[sizeof(line_pool->packets)];
 
@@ -47,11 +47,11 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         }
         line_buffer->packet_cursor = primitive_cursor;
 
-        mode_cursor = 0;
+        mode_cursor = NULL;
         mode_pool = *render_root;
         draw_mode = mode_pool->packet_cursor;
         mode_buffer = *render_root;
-        if (draw_mode != 0) {
+        if (draw_mode != NULL) {
             void *packet_end = draw_mode + 1;
             void *storage_end = &mode_pool->packets[sizeof(mode_pool->packets)];
 
@@ -73,7 +73,7 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         addPrim(&(*render_root)->buckets[ot_slot], primitive);
         addPrim(&(*render_root)->buckets[ot_slot], draw_mode);
         next = NODE_HEADER(line)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             break;
         }
         line = NODE_BODY(next);

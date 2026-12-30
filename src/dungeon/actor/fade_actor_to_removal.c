@@ -11,9 +11,6 @@
 #include "dungeon/system.h"
 #include "dungeon/player/object.h"
 
-
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
@@ -21,7 +18,7 @@
 #include "shared/audio_commands.h"
 
 /* Once no action is pending, fade the actor to dark gray and remove it. Return 1 when removed, else 0. */
-s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual, ActorRecord *entity) {
+s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     s16 fade_frames;
     s32 tile_flags;
@@ -37,13 +34,13 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 0;
         }
-        visual->tpage_abr = BLEND_ADD;
-        visual->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
-        visual->color.word = COLOR_NEUTRAL;
-        body->action_timer = 0x10;
+        sprite->color.word = COLOR_NEUTRAL;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_SHORT_DEFEAT_REMOVE:
@@ -51,32 +48,32 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
     default:
         return 0;
     }
-    red = visual->color.c.r;
+    red = sprite->color.c.r;
     fade_frames = body->action_timer;
-    visual->color.c.r = red + ((0x20 - red) / fade_frames);
-    green = visual->color.c.g;
-    blue = visual->color.c.b;
+    sprite->color.c.r = red + ((0x20 - red) / fade_frames);
+    green = sprite->color.c.g;
+    blue = sprite->color.c.b;
     fade_frames = body->action_timer;
-    visual->color.c.g = green + ((0x20 - green) / fade_frames);
-    visual->color.c.b = blue + ((0x20 - blue) / body->action_timer);
+    sprite->color.c.g = green + ((0x20 - green) / fade_frames);
+    sprite->color.c.b = blue + ((0x20 - blue) / body->action_timer);
     body->action_timer--;
-    if (!((body->action_timer > 0) && ((visual->flags & SPRITE_OFFSCREEN) == 0))) {
+    if (!((body->action_timer > 0) && ((sprite->flags & SPRITE_OFFSCREEN) == 0))) {
         owner = g_dungeon_status.pending_display_owner;
-        if (owner == NODE_HEADER(entity)) {
+        if (owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner);
         }
-        detach_record_and_update_slot_state(entity);
-        if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            tile_x = visual->tile_x;
-            tile_y = visual->tile_y;
+        detach_record_and_update_slot_state(actor);
+        if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            tile_x = sprite->tile_x;
+            tile_y = sprite->tile_y;
             tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
-            if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
         }
-        unlink_entity_node(entity);
-        NODE_MARK_REMOVE(entity);
+        unlink_entity_node(actor);
+        NODE_MARK_REMOVE(actor);
         return 1;
     }
     return 0;

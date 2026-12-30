@@ -11,25 +11,19 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
 
-
-
-
-
-
 #include "dungeon/monster/baloon.h"
 
 /* Copies a sprite template into a timed Baloon effect, selects anchored directional frames, and links it
  * to the origin. */
 void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite,
-                   ActorRecord *facing_source, s32 duration)
-{
+                   ActorRecord *facing_source, s32 duration) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     AnchoredDirectionalObjectBody *body;
 
     (void)unused_actor;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_table;
 

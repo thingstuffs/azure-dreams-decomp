@@ -12,8 +12,7 @@
 #include "engine/town.h"
 
 /* Clears the detail areas and draws the selected entry's text, habitat, description lines and number. */
-void draw_catalog_primary_detail(CatalogDisplay *entry_state)
-{
+void draw_catalog_primary_detail(CatalogDisplay *entry_state) {
     RECT clear_rect;
     char label[16];
     char number_text[5];
@@ -22,38 +21,38 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     s32 pos;
     u8 entry_index;
 
-    clear_rect.x = 0x1C0;
-    clear_rect.y = 0x80;
-    clear_rect.w = 0x38;
-    clear_rect.h = 0x10;
+    clear_rect.x = 448;
+    clear_rect.y = 128;
+    clear_rect.w = 56;
+    clear_rect.h = 16;
     ClearImage(&clear_rect, 0, 0, 0);
 
-    clear_rect.y = 0xA0;
-    clear_rect.w = 0x1E;
-    clear_rect.x = 0x1C0;
-    clear_rect.h = 0x20;
+    clear_rect.y = 160;
+    clear_rect.w = 30;
+    clear_rect.x = 448;
+    clear_rect.h = 32;
     ClearImage(&clear_rect, 0, 0, 0);
 
-    clear_rect.x = 0x340;
-    clear_rect.w = 0x3E;
+    clear_rect.x = 832;
+    clear_rect.w = 62;
     clear_rect.y = 0;
-    clear_rect.h = 0xF0;
+    clear_rect.h = 240;
     ClearImage(&clear_rect, 0, 0, 0);
 
     entry_index = entry_state->selected_entry;
-    draw_cached_catalog_text(catalog_glyphs[entry_index].label_text, 0x1C0, 0x80);
-    draw_vram_glyph_text(catalog_habitat_label, 0x1C7, 0xA0);
+    draw_cached_catalog_text(catalog_glyphs[entry_index].label_text, 448, 128);
+    draw_vram_glyph_text(catalog_habitat_label, 455, 160);
 
     entry_index = entry_state->selected_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
-                  0x1CF - catalog_glyphs[entry_index].habitat_text_length, 0xB0);
+                  463 - catalog_glyphs[entry_index].habitat_text_length, 176);
 
     entry_index = entry_state->selected_entry;
     pos = 0;
     if (catalog_detail_texts[entry_index].count != 0) {
         detail_texts = catalog_detail_texts;
         do {
-            draw_vram_glyph_text(detail_texts[entry_index].text_lines[pos], 0x340, pos * 0x10);
+            draw_vram_glyph_text(detail_texts[entry_index].text_lines[pos], 832, pos * 16);
             if ((pos & 1) || (pos < (detail_texts[entry_state->selected_entry].count - 1))) {
                 DrawSync(GPU_SYNC_WAIT);
             }
@@ -77,6 +76,6 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     number_text[3] = ((entry_state->selected_entry + 1) % 10) + SJIS_DIGIT_ZERO_TRAIL;
     number_text[4] = 0;
     strcat(label, number_text);
-    draw_cached_catalog_text(label, 0x1DB, 0x80);
+    draw_cached_catalog_text(label, 475, 128);
     DrawSync(GPU_SYNC_WAIT);
 }

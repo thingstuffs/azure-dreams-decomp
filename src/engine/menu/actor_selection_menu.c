@@ -12,8 +12,7 @@ void noop_selection_menu_animation_idle(AnimatedSelectionMenuBody *unused) {
 }
 
 /* Sort operands are addresses of entry-pointer slots. The caller supplies the slot width. */
-s32 compare_selection_menu_entry_order(void *left, void *right)
-{
+s32 compare_selection_menu_entry_order(void *left, void *right) {
     ObjectNodeHeader *const *left_entry = left;
     ObjectNodeHeader *const *right_entry = right;
 
@@ -53,7 +52,7 @@ void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
 }
 
 /* Lists the primary actor and its familiars in the menu and keeps their count. */
-void initialize_menu_record_value(AnimatedSelectionMenuBody *menu) {
+void init_menu_record_value(AnimatedSelectionMenuBody *menu) {
     menu->count = list_menu_actor_records_with_primary(menu->actors);
 }
 
@@ -66,11 +65,11 @@ s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
 
     for (entry_index = 0; entry_index < menu->count; entry_index++) {
         position = selection_menu_animation_keys[menu->selected_index][entry_index];
-        entry = allocate_menu_entry_object(menu->actors[entry_index], entry_index, 0x18,
-                               position * 0xC - 0x40,
-                               position * 0x1E + 0x200);
+        entry = create_menu_entry_object(menu->actors[entry_index], entry_index, 24,
+                               position * 12 - 64,
+                               position * 30 + 512);
         menu->entries[entry_index] = entry;
-        if (entry == 0) {
+        if (entry == NULL) {
             return 0;
         }
     }
@@ -82,15 +81,13 @@ s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
 }
 
 /* Return the actor of the selected menu entry. */
-ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object)
-{
+ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object) {
     AnimatedSelectionMenuBody *menu = NODE_BODY(object);
     int index = menu->selected_index;
     return menu->actors[index];
 }
 
 /* Return the familiar slot of the selected actor, or two for the primary actor. */
-s32 resolve_selected_menu_entry(ObjectNodeHeader *object)
-{
+s32 resolve_selected_menu_entry(ObjectNodeHeader *object) {
     return get_menu_actor_index(read_selected_menu_entry_word(object));
 }

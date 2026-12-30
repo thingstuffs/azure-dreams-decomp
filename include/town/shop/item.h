@@ -16,10 +16,10 @@ struct ItemMenuDisplayLinks;
 struct ShopWindow;
 
 struct DungeonItemEntry;
-void *allocate_and_initialize_shop_object(struct DungeonItemEntry *item);
+void *create_shop_item_text(struct DungeonItemEntry *item);
 
 /* allocate_paged_shop_item_list.c */
-void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index, s32 last_page, struct DungeonItemEntry *item_base, s32 display_mode);
+void *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index, s32 last_page, struct DungeonItemEntry *item_base, s32 display_mode);
 
 /* change_item_menu_selection.c */
 void change_item_menu_selection(ObjectNodeHeader *object, s32 row_step, s32 transition_duration);
@@ -43,23 +43,23 @@ s32 get_item_chk(void);
 char *get_item_menu_table_entry(s32 index);
 
 /* initialize_item_menu_linked_blocks.c */
-void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+void init_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 /* init_item_menu_list_position.c */
 void init_item_menu_list_position(ItemMenuListMotion *motion, struct ItemMenuDisplayLinks *config, MenuDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
 
 /* initialize_item_menu_list_display.c */
-void initialize_item_menu_list_display(ItemMenuTransition *list_display, ObjectNodeHeader *owner, s32 item_index, s32 entryCount, s32 x, s32 y, u8 *entryIds);
+void init_item_menu_list_display(ItemMenuTransition *list_display, ObjectNodeHeader *owner, s32 item_index, s32 entryCount, s32 x, s32 y, u8 *entryIds);
 
 /* initialize_item_menu_list_entries.c */
-void initialize_item_menu_list_entries(struct ItemMenuTransition *list);
+void init_item_menu_list_entries(struct ItemMenuTransition *list);
 
 /* initialize_item_menu_panel_rectangle.c */
 struct PanelRectangleCommands;
-void initialize_item_menu_panel_rectangle(struct PanelRectangleCommands *panel);
+void init_item_menu_panel_rectangle(struct PanelRectangleCommands *panel);
 
 /* initialize_item_menu_record_fields.c */
-void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 item_index, s32 entry_count, u8 *entry_ids);
+void init_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 item_index, s32 entry_count, u8 *entry_ids);
 
 /* set_item_menu_state_seven.c */
 s32 set_item_menu_state_seven(struct DungeonItemEntry *item);
@@ -68,7 +68,7 @@ s32 set_item_menu_state_seven(struct DungeonItemEntry *item);
 s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, struct DungeonItemEntry *callback_arg);
 
 /* item_menu_no_op.c */
-void item_menu_no_op(struct ItemMenuPart **parts, struct ItemMenuObject *object);
+void noop_item_menu_page(struct ItemMenuPart **parts, struct ItemMenuObject *object);
 
 /* item_menu_return_zero.c */
 s32 item_menu_return_zero(void);
@@ -98,7 +98,7 @@ void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *objec
 void populate_shop_item_rows(struct ShopWindow *ctx);
 
 /* initialize_item_menu_page.c */
-void initialize_item_menu_page(ItemMenuObject *menu);
+void init_item_menu_page(ItemMenuObject *menu);
 
 /* release_item_menu_record_child.c */
 void release_item_menu_record_child(ItemMenuState *menu_state);
@@ -133,7 +133,7 @@ ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu);
 void retry_open_item_display(ItemMenuObject *menu);
 void update_item_menu_selection(ItemMenuObject *obj);
 void update_item_menu_frame(ItemMenuObject *entity);
-void advance_item_menu_open_ramp(ItemMenuObject *object);
+void update_item_menu_open_ramp(ItemMenuObject *object);
 
 extern char *item_menu_entry_labels[];
 

@@ -15,7 +15,6 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
 void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 path_count;
@@ -82,7 +81,7 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
 
     actor->creature.facing = direction;
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {
@@ -91,7 +90,7 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     }
 
     if (body->tail.scratch.beldo_large.state != BELDO_STAGE_OPENING) {
-        body->action_timer = 0x10;
+        body->action_timer = 16;
     } else {
         body->action_timer = 8;
     }

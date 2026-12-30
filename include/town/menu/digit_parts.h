@@ -4,5 +4,4 @@
 #include "common.h"
 #include "town/shop/storage_page.h"
 
-
 #endif

@@ -76,7 +76,7 @@ void check_and_carry_selected_item(void) {
         in_monster_hut = is_in_monster_hut_map() == 1;
 
         switch (in_monster_hut) {
-        case 0: {
+        case 0:
             if (is_item_drop_refused_on_map() != 0) {
                 write_resource_command(town_drop_place_rejected_message, SCRIPT_OP_WAIT_BUTTON);
             } else if (count_live_item_links() >= 0x12) {
@@ -90,8 +90,7 @@ void check_and_carry_selected_item(void) {
             town_player_action_callback = start_player_standing;
             town_interaction_pending = 0;
             return;
-        }
-        default: {
+        default:
             if (selection.item.kind != ITEM_KIND_FAMILIAR) {
                 if (selection.item.kind == ITEM_KIND_EGG) {
                     capacity_index = get_monster_hut_size_index();
@@ -112,7 +111,6 @@ void check_and_carry_selected_item(void) {
             }
             break;
         }
-        }
 
         selection.pos[0].v = position->x.v;
         selection.pos[1].v = position->y.v;
@@ -122,7 +120,7 @@ void check_and_carry_selected_item(void) {
             use_alternate = in_monster_hut != 0;
         }
         created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, selection.pos, use_alternate);
-        if (created_entry != 0) {
+        if (created_entry != NULL) {
             MovingCollider *collider = &town_actor_control.collider;
             TownObjectRecord *created_body;
 

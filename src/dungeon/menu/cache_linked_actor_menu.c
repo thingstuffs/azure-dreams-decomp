@@ -36,21 +36,19 @@
 #include "shared/spell_ids.h"
 #include "engine/text.h"
 
-enum { COMMAND_SELECTION_MASK = 0x3F };
-enum { COMMAND_FIXED_PREFIX_COUNT = 2 };
+#define COMMAND_SELECTION_MASK 0x3F
+#define COMMAND_FIXED_PREFIX_COUNT 2
 
-void show_cached_linked_actor_notice(void)
-{
+void show_cached_linked_actor_notice(void) {
     show_message_and_wait_button(cached_no_linked_actor_notice);
 }
 
 /* Creates the selector and command panel if a familiar is there, else shows the no-familiar notice. Returns the menu
  * node, or 0 on failure. */
-ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_index, s32 preserve_owner)
-{
-    ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
+ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_index, s32 preserve_owner) {
+    ObjectNodeHeader *node = alloc_list_node(0, &owner->next);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedLinkedActorMenu *menu = NODE_BODY(node);
 
         clear_win_sw0_resident_bit();
@@ -60,11 +58,11 @@ ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_in
         if (get_menu_actor_mask() != MENU_ACTOR_MASK_EMPTY) {
             menu->actor_choice = create_cached_linked_actor_selector(node, actor_index);
             menu->command_panel = create_cached_linked_actor_panel(node, actor_index);
-            node->update_callback = 0;
-            if (menu->actor_choice == 0 || menu->command_panel == 0) {
+            node->update_callback = NULL;
+            if (menu->actor_choice == NULL || menu->command_panel == NULL) {
                 release_cached_linked_actor_children(menu);
                 node->flags |= NODE_REMOVE;
-                node = 0;
+                node = NULL;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         } else {
@@ -79,41 +77,36 @@ ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_in
 
 /* Open the familiar command menu; unlike the submenu, canceling it brings back the owner's selection menu, and
  * finishing it ends the owner. */
-ObjectNodeHeader *open_linked_actor_menu(ObjectNodeHeader *owner, s32 position)
-{
+ObjectNodeHeader *open_linked_actor_menu(ObjectNodeHeader *owner, s32 position) {
     return create_linked_actor_menu(owner, position, 0);
 }
 
-ObjectNodeHeader *create_linked_actor_submenu(ObjectNodeHeader *owner, s32 position)
-{
+ObjectNodeHeader *create_linked_actor_submenu(ObjectNodeHeader *owner, s32 position) {
     return create_linked_actor_menu(owner, position, 1);
 }
 
 /* Release both child selectors and clear the actor preview markers. */
-void release_cached_linked_actor_children(CachedLinkedActorMenu *menu)
-{
+void release_cached_linked_actor_children(CachedLinkedActorMenu *menu) {
     release_actor_choice(menu->actor_choice);
     release_cached_linked_actor_panel(menu->command_panel);
     set_menu_display_flag_unless_switched_off();
-    update_selection_tile_markers(0, 0);
+    update_selection_tile_markers(NULL, 0);
     enqueue_script_message_command();
 }
 
-void *ensure_cached_linked_actor_close(CachedMenuOwnerLink *link)
-{
+void *ensure_cached_linked_actor_close(CachedMenuOwnerLink *link) {
     void *selection = ensure_selection_menu_and_register_draw(link->owner);
 
-    if (selection != 0) {
+    if (selection != NULL) {
         NODE_MARK_REMOVE(link);
     }
     return selection;
 }
 
-void start_cached_linked_actor_close(CachedLinkedActorMenu *menu)
-{
+void start_cached_linked_actor_close(CachedLinkedActorMenu *menu) {
     release_cached_linked_actor_children(menu);
     if (menu->preserve_owner == 0) {
-        if (ensure_cached_linked_actor_close(&menu->owner_link) == 0) {
+        if (ensure_cached_linked_actor_close(&menu->owner_link) == NULL) {
             NODE_HEADER(menu)->update_callback = (void (*)())ensure_cached_linked_actor_close;
         }
     } else {
@@ -121,8 +114,7 @@ void start_cached_linked_actor_close(CachedLinkedActorMenu *menu)
     }
 }
 
-void finish_cached_linked_actor_cleanup(CachedLinkedActorMenu *menu)
-{
+void finish_cached_linked_actor_cleanup(CachedLinkedActorMenu *menu) {
     s32 flags;
     s32 preserve_owner;
 
@@ -132,29 +124,26 @@ void finish_cached_linked_actor_cleanup(CachedLinkedActorMenu *menu)
     preserve_owner = menu->preserve_owner;
     object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;
     if (!preserve_owner) {
-        destroy_selection_menu_and_release_owner(menu->owner_link.owner);
+        remove_selection_menu_and_owner(menu->owner_link.owner);
     }
 }
 
-void set_cached_actor_preview_target(ObjectNodeHeader *node, s32 actor_index)
-{
-    if (node != 0) {
+void set_cached_actor_preview_target(ObjectNodeHeader *node, s32 actor_index) {
+    if (node != NULL) {
         CachedLinkedActorMenu *menu = NODE_BODY(node);
         begin_actor_command_update(menu->command_panel, actor_index);
     }
 }
 
-void commit_linked_actor_menu_command(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void commit_linked_actor_menu_command(ObjectNodeHeader *node) {
+    if (node != NULL) {
         CachedLinkedActorMenu *menu = NODE_BODY(node);
         commit_actor_command_panel(menu->command_panel);
     }
 }
 
 /* Slide the command cursor toward the selected row and fade or brighten each action row. */
-void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel)
-{
+void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel) {
     s32 row;
     s32 y;
     s32 previous = panel->previous_row;
@@ -184,8 +173,7 @@ void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel)
 }
 
 /* Find the matching species and command variant before the table terminator. */
-const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *actor, s32 variant)
-{
+const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *actor, s32 variant) {
     s32 row;
     for (row = 0; cached_linked_actor_action_text[row].species != 0; row++) {
         const CachedActorActionText *entry = &cached_linked_actor_action_text[row];
@@ -193,16 +181,14 @@ const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *ac
             return entry;
         }
     }
-    return 0;
+    return NULL;
 }
 
-const char *get_species_command_hint(const ActorRecord *actor, s32 variant)
-{
+const char *get_species_command_hint(const ActorRecord *actor, s32 variant) {
     return find_cached_actor_action_text(actor, variant)->hint_text;
 }
 
-const char *get_species_command_label(const ActorRecord *actor, s32 variant)
-{
+const char *get_species_command_label(const ActorRecord *actor, s32 variant) {
     return find_cached_actor_action_text(actor, variant)->row_label;
 }
 
@@ -214,13 +200,11 @@ static const u8 linked_actor_grid_draw_order[] __attribute__((aligned(4))) = {
 };
 static const u8 linked_actor_panel_draw_order[] __attribute__((aligned(4))) = {0, 1, 50};
 
-ItemMenuPart *link_cached_actor_grid_parts(ItemMenuPart **parts)
-{
+ItemMenuPart *link_cached_actor_grid_parts(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, linked_actor_grid_draw_order, 50);
 }
 
-ItemMenuPart *link_cached_actor_panel_parts(ItemMenuPart **parts)
-{
+ItemMenuPart *link_cached_actor_panel_parts(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, linked_actor_panel_draw_order, 50);
 }
 
@@ -273,11 +257,10 @@ CachedActorActionText cached_linked_actor_action_text[28] = {
     {MONSTER_TYRANT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x0b4, cached_linked_actor_strings + 0x090},
     {MONSTER_GOLEM, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x070, cached_linked_actor_strings + 0x038},
     {MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x000},
-    {0, 0, 0, 0},
+    {0, 0, NULL, NULL},
 };
 
-void reset_actor_command_row_positions(CachedLinkedActorPanel *panel)
-{
+void reset_actor_command_row_positions(CachedLinkedActorPanel *panel) {
     s32 row;
 
     for (row = 0; row < COMMAND_ROW_CAPACITY; row++) {
@@ -291,8 +274,7 @@ void reset_actor_command_row_positions(CachedLinkedActorPanel *panel)
     }
 }
 
-s32 is_actor_command_input_disabled(ActorRecord *actor)
-{
+s32 is_actor_command_input_disabled(ActorRecord *actor) {
     s32 disabled;
 
     if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
@@ -303,13 +285,11 @@ s32 is_actor_command_input_disabled(ActorRecord *actor)
     return disabled;
 }
 
-void run_actor_command_input(CachedLinkedActorPanel *panel)
-{
+void run_actor_command_input(CachedLinkedActorPanel *panel) {
     poll_actor_command_panel(panel);
 }
 
-void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel)
-{
+void update_actor_command_grid_opening(CachedLinkedActorPanel *panel) {
     poll_actor_command_panel(panel);
     panel->links.display->scale_y = panel->animation_step * 1024;
     panel->animation_step++;
@@ -320,19 +300,18 @@ void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel)
     }
 }
 
-s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
-{
+s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count) {
     s32 ready = 0;
     void **resources = panel->resources;
 
     panel->parts = rebuild_pointer_pool(resources, count, COMMAND_RESOURCE_SLOTS);
-    if (panel->parts != 0) {
-        ItemMenuDisplayPosition **vectors = allocate_entry_slots(resources, COMMAND_ROW_CAPACITY,
+    if (panel->parts != NULL) {
+        ItemMenuDisplayPosition **vectors = alloc_entry_slots(resources, COMMAND_ROW_CAPACITY,
                                                                  COMMAND_RESOURCE_SLOTS);
 
-        if (vectors != 0) {
+        if (vectors != NULL) {
             panel->panel_packets = append_allocated_node_body(resources, COMMAND_RESOURCE_SLOTS);
-            if (panel->panel_packets != 0) {
+            if (panel->panel_packets != NULL) {
                 panel->part_vectors.words.rotation_xy = display_vector_defaults.rotation_xy;
                 panel->part_vectors.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
                 panel->part_vectors.words.offset_yz = display_vector_defaults.offset_yz;
@@ -344,9 +323,8 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
     return ready;
 }
 
-void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                MenuDisplayBlock *display, ItemMenuDisplayPosition *position)
-{
+void init_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
+                                                MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 first_position_word;
 
@@ -360,7 +338,7 @@ void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemM
     position->words.offset_yz = vector_defaults->offset_yz;
     links->display = &display->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
     links->display->x = 2;
     links->display->y = -104;
     links->display->depth = 512;
@@ -378,8 +356,7 @@ enum CommandLabelIndex {
     COMMAND_TEXT_MOVE = 5, /* Label movement in the current direction */
 };
 
-void *create_actor_command_label(s32 action, ActorRecord *actor)
-{
+void *create_actor_command_label(s32 action, ActorRecord *actor) {
     char text[64];
     s32 slot;
     slot = action - TURN_ACTION_ABILITY_1;
@@ -406,15 +383,11 @@ void *create_actor_command_label(s32 action, ActorRecord *actor)
     return create_label_glyph_entries(text, GLYPH_LABEL_STYLE);
 }
 
-void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor)
-{
+void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor) {
     s32 row;
 
     panel->parts[0]->handler = get_menu_count_template(panel->action_count);
-    {
-        ItemMenuPart *cursor = panel->parts[1];
-        cursor->handler = is_actor_command_input_disabled(actor) == 0 ? menu_cursor_template : 0;
-    }
+    panel->parts[1]->handler = is_actor_command_input_disabled(actor) == 0 ? menu_cursor_template : NULL;
     row = 0;
     if (row < panel->action_count) {
         u8 *left_template = cached_selection_row_left_template;
@@ -433,8 +406,7 @@ void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *act
     }
 }
 
-s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, ActorRecord *actor)
-{
+s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, ActorRecord *actor) {
     s32 count = COMMAND_FIXED_PREFIX_COUNT;
 
     actions[0] = TURN_ACTION_MOVE;
@@ -459,8 +431,7 @@ s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, Acto
     return count + 1;
 }
 
-s32 count_actor_command_abilities(ActorRecord *actor)
-{
+s32 count_actor_command_abilities(ActorRecord *actor) {
     s32 available = 0;
     s32 slot = available;
 
@@ -473,23 +444,20 @@ s32 count_actor_command_abilities(ActorRecord *actor)
     return available;
 }
 
-static inline s32 familiar_command_flag(s32 species, s32 bit)
-{
+static inline s32 familiar_command_flag(s32 species, s32 bit) {
     const ItemRecord *records = itemCategoryTable[ITEM_KIND_FAMILIAR].records.full;
     u32 flags = records[species].flags;
 
     return (flags >> bit) & 1;
 }
 
-static inline void submit_selected_actor_command_hint(CachedLinkedActorPanel *panel)
-{
+static inline void submit_selected_actor_command_hint(CachedLinkedActorPanel *panel) {
     const char *hint = get_actor_command_hint(panel->action_ids[panel->selected_row + 1], panel->actor);
 
     submit_script_with_registered_context(hint);
 }
 
-void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index)
-{
+void init_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index) {
     s32 secondary;
 
     panel->actor_index = actor_index;
@@ -502,7 +470,7 @@ void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeH
     /* BYTES: provisional count (the option builder's result replaces it); the flag reloads unsigned, an unsigned field changes the builder's test, and the natural sum order folds the 2 and the 1 into one constant (one word shorter). */
     panel->action_count = secondary + (panel->ability_count * 2 + ((u16)panel->has_primary_action + 2)) + 1;
     panel->action_count = build_actor_command_options(panel, &panel->action_ids[1], panel->actor);
-    initialize_linked_actor_panel_packets(panel->panel_packets);
+    init_linked_actor_panel_packets(panel->panel_packets);
     populate_actor_command_rows(panel, panel->actor);
     panel->selected_row = find_actor_command_row(panel, panel->actor);
     panel->previous_row = panel->selected_row;
@@ -510,62 +478,55 @@ void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeH
     submit_selected_actor_command_hint(panel);
 }
 
-void configure_actor_command_panel(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index)
-{
-    initialize_actor_command_request(panel, owner, actor_index);
-    initialize_actor_command_linked_blocks(panel, &panel->links, &panel->display, &panel->position);
-    initialize_actor_command_row_layout(panel);
+void configure_actor_command_panel(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index) {
+    init_actor_command_request(panel, owner, actor_index);
+    init_actor_command_linked_blocks(panel, &panel->links, &panel->display, &panel->position);
+    init_actor_command_row_layout(panel);
 }
 
-void clear_actor_command_labels(CachedLinkedActorPanel *panel)
-{
+void clear_actor_command_labels(CachedLinkedActorPanel *panel) {
     s32 row;
 
     for (row = 0; row < COMMAND_ROW_CAPACITY; row++) {
         flag_optional_object_for_removal(panel->parts[row + 38]->handler);
-        panel->parts[row + 38]->handler = 0;
+        panel->parts[row + 38]->handler = NULL;
     }
 }
 
-void release_cached_linked_actor_panel(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void release_cached_linked_actor_panel(ObjectNodeHeader *node) {
+    if (node != NULL) {
         CachedLinkedActorPanel *panel = NODE_BODY(node);
+        s32 global_flags;
+        u16 node_flags;
 
         clear_actor_command_labels(panel);
         release_null_terminated_entries(panel->resources);
         enqueue_script_message_command();
-        {
-            s32 global_flags = object_flag_block.flags;
-            u16 node_flags = node->flags;
-
-            node->flags = node_flags | NODE_REMOVE;
-            object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-        }
+        global_flags = object_flag_block.flags;
+        node_flags = node->flags;
+        node->flags = node_flags | NODE_REMOVE;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }
 
-void clear_actor_command_parts(CachedLinkedActorPanel *panel)
-{
+void clear_actor_command_parts(CachedLinkedActorPanel *panel) {
     s32 index;
 
     for (index = 0; index < 50; index++) {
-        panel->parts[index]->handler = 0;
+        panel->parts[index]->handler = NULL;
     }
 }
 
-void restart_actor_command_panel(CachedLinkedActorPanel *panel)
-{
+void restart_actor_command_panel(CachedLinkedActorPanel *panel) {
     clear_actor_command_labels(panel);
     clear_actor_command_parts(panel);
     panel->links.next = link_cached_actor_panel_parts(panel->parts);
     configure_actor_command_panel(panel, panel->owner, panel->actor_index);
-    NODE_HEADER(panel)->update_callback = advance_actor_command_grid_opening;
+    NODE_HEADER(panel)->update_callback = update_actor_command_grid_opening;
 }
 
-void begin_actor_command_update(ObjectNodeHeader *node, s32 actor_index)
-{
-    if (node != 0) {
+void begin_actor_command_update(ObjectNodeHeader *node, s32 actor_index) {
+    if (node != NULL) {
         CachedLinkedActorPanel *panel = NODE_BODY(node);
 
         panel->actor_index = actor_index;
@@ -573,9 +534,8 @@ void begin_actor_command_update(ObjectNodeHeader *node, s32 actor_index)
     }
 }
 
-void commit_actor_command_panel(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void commit_actor_command_panel(ObjectNodeHeader *node) {
+    if (node != NULL) {
         CachedLinkedActorPanel *panel = NODE_BODY(node);
 
         if (node->update_callback != animate_actor_command_change) {
@@ -584,9 +544,9 @@ void commit_actor_command_panel(ObjectNodeHeader *node)
     }
 }
 
-const char *get_actor_command_hint(s32 action, ActorRecord *actor)
-{
+const char *get_actor_command_hint(s32 action, ActorRecord *actor) {
     s32 slot = action - TURN_ACTION_ABILITY_1;
+    const char *hint;
 
     if ((u32)slot < ACTOR_ABILITY_COUNT) {
         const SpellDefinition *definitions = spell_definitions;
@@ -610,19 +570,15 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
     if (action == TURN_ACTION_SPECIAL_2) {
         return get_species_command_hint(actor, SPECIES_COMMAND_SECONDARY);
     }
-    {
-        const char *hint;
-        if (action != TURN_ACTION_WAIT) {
-            hint = cached_actor_command_unavailable_hint;
-        } else {
-            hint = cached_actor_stay_hint;
-        }
-        return hint;
+    if (action != TURN_ACTION_WAIT) {
+        hint = cached_actor_command_unavailable_hint;
+    } else {
+        hint = cached_actor_stay_hint;
     }
+    return hint;
 }
 
-void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel)
-{
+void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel) {
     s32 row;
 
     poll_actor_command_panel(panel);
@@ -642,8 +598,7 @@ void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel)
     }
 }
 
-void animate_actor_command_change(CachedLinkedActorPanel *panel)
-{
+void animate_actor_command_change(CachedLinkedActorPanel *panel) {
     s32 row = 0;
 
     if (panel->action_count > 0) {
@@ -661,8 +616,7 @@ void animate_actor_command_change(CachedLinkedActorPanel *panel)
     }
 }
 
-void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel)
-{
+void init_actor_command_row_layout(CachedLinkedActorPanel *panel) {
     s32 row = 0;
 
     panel->parts[0]->position->y = panel->action_count * 8 + 2;
@@ -690,11 +644,10 @@ void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel)
     reset_actor_command_row_positions(panel);
 }
 
-ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 actor_index)
-{
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 actor_index) {
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedLinkedActorPanel *panel = NODE_BODY(node);
 
         if (prepare_actor_command_parts(panel, 50) != 0) {
@@ -704,48 +657,45 @@ ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 
             call_message_mode_handler();
             save_cached_linked_actor_action_flags(panel);
             configure_actor_command_panel(panel, owner, actor_index);
-            NODE_HEADER(panel)->update_callback = advance_actor_command_grid_opening;
+            NODE_HEADER(panel)->update_callback = update_actor_command_grid_opening;
             register_node(node, draw_tinted_node_sprites_scratch);
             return node;
         }
         release_null_terminated_entries(panel->resources);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
-void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
-{
+void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel) {
     s32 slot;
     ActorRecord *player = primary_actor_record;
 
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *actor = player->tail.player.familiars[slot];
 
-        if (actor != 0) {
+        if (actor != NULL) {
             panel->saved_action_flags[slot] = actor->creature.action_flags;
         }
     }
 }
 
-void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
-{
+void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel) {
     s32 slot;
     ActorRecord *player = primary_actor_record;
 
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *actor = player->tail.player.familiars[slot];
 
-        if (actor != 0) {
+        if (actor != NULL) {
             actor->creature.action_flags = panel->saved_action_flags[slot];
         }
     }
 }
 
-void apply_actor_command(CachedLinkedActorPanel *panel)
-{
+void apply_actor_command(CachedLinkedActorPanel *panel) {
     ActorRecord *actor = get_cached_player_familiar(panel->actor_index);
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     s32 slot;
@@ -763,12 +713,9 @@ void apply_actor_command(CachedLinkedActorPanel *panel)
 }
 
 /* Special selected_row returned by find_actor_command_row when input is disabled. */
-enum CommandRowSentinel {
-    COMMAND_ROW_DISABLED = -1, /* Select the reserved zero action instead of an available command */
-};
+#define COMMAND_ROW_DISABLED (-1) /* Select the reserved zero action instead of an available command */
 
-s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor)
-{
+s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor) {
     s32 row;
     s32 action;
 
@@ -787,8 +734,7 @@ s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor)
     return row;
 }
 
-void poll_actor_command_panel(CachedLinkedActorPanel *panel)
-{
+void poll_actor_command_panel(CachedLinkedActorPanel *panel) {
     GameWork *input = &g_game_work;
 
     if (input->controller.held != 0) {
@@ -845,8 +791,7 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel)
 }
 
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
-                                            ItemMenuDisplayPosition *common)
-{
+                                            ItemMenuDisplayPosition *common) {
     const u32 vectors_per_bank = MENU_VECTORS_PER_BANK;
     s32 index;
 
@@ -860,30 +805,26 @@ void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPositi
     }
 }
 
-void schedule_cached_linked_actor_close(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void schedule_cached_linked_actor_close(ObjectNodeHeader *node) {
+    if (node != NULL) {
         node->update_callback = start_cached_linked_actor_close;
     }
 }
 
-void schedule_cached_linked_actor_cleanup(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void schedule_cached_linked_actor_cleanup(ObjectNodeHeader *node) {
+    if (node != NULL) {
         node->update_callback = finish_cached_linked_actor_cleanup;
     }
 }
 
-void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu)
-{
+void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu) {
     if (g_game_work.controller.held != 0 && (g_game_work.controller.pressed & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_cached_linked_actor_close(NODE_HEADER(menu));
     }
 }
 
-void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu)
-{
+void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu) {
     if (test_resident_bitmap_bit(sn_win_sw0) != 0) {
         clear_resident_bitmap_bit(sn_win_sw0);
         schedule_cached_linked_actor_close(NODE_HEADER(menu));
@@ -892,7 +833,6 @@ void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu)
     }
 }
 
-void initialize_linked_actor_panel_packets(struct OutlinedGradientCommands *packets)
-{
+void init_linked_actor_panel_packets(struct OutlinedGradientCommands *packets) {
     init_packet_pair_and_gradient(packets, &cached_actor_command_panel_rectangle);
 }

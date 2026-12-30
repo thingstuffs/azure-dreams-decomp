@@ -18,35 +18,32 @@ struct ObjectPosition;
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
-
 /* Apply the hit and start defeat at zero HP. Otherwise slide back to the tile centre with a one-in-four chance to
  * attempt a split. */
-void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
     s32 split_roll;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        spawn_manoeva_particle_burst(motion, sprite);
+        spawn_manoeva_particle_burst(position, sprite);
         apply_actor_hp_delta(actor);
-        motion->velocity_x.v =
+        position->velocity_x.v =
             -dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             -dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         body->action_phase++;
 
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, manoeva_defeat_direction_frames);
             return;
         }
         split_roll = generate_random_value() & 3;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             if (split_roll == 0) {
-                try_launch_manoeva_split(body, motion, sprite, actor);
+                launch_manoeva_split_if_allowed(body, position, sprite, actor);
             }
             body->tail.scratch.manoeva.timer = -1;
             body->action_timer = 0;
@@ -65,12 +62,12 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
                         /* fall through */
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
 
         body->tail.scratch.manoeva.timer--;
         if (body->tail.scratch.manoeva.timer == 0) {
-            try_launch_manoeva_split(body, motion, sprite, actor);
+            launch_manoeva_split_if_allowed(body, position, sprite, actor);
         }
 
         if (body->action_timer > RECOIL_WAIT_DONE) {
@@ -83,8 +80,8 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, manoeva_defeat_direction_frames);
         } else {
             body->action_timer = 8;
             body->action_phase++;
@@ -93,13 +90,13 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
     case ACTOR_RECOIL_SETTLE:
         timer = body->action_timer;
         if (timer != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / timer;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / timer;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
 
         body->tail.scratch.manoeva.timer--;
         if (body->tail.scratch.manoeva.timer == 0) {
-            try_launch_manoeva_split(body, motion, sprite, actor);
+            launch_manoeva_split_if_allowed(body, position, sprite, actor);
         }
 
         body->action_timer--;
@@ -107,14 +104,14 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x,
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x,
             sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_manoeva_behavior;
+        body->action_callback.handler = update_manoeva_turn;
     }
 }

@@ -14,7 +14,6 @@
  * removes it. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 scale;
-    u16 *node_flags;
     s32 merged_flags;
 
     if (body->phase == 0) {
@@ -32,7 +31,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
         body->ticks_left--;
         if (body->ticks_left <= 0) {
             sprite->color.word = body->color.word;
-            body->ticks_left = 0x10;
+            body->ticks_left = 16;
             body->phase++;
             return;
         }
@@ -45,8 +44,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
         if (body->ticks_left <= 0) {
             merged_flags = dungeon_floor_flags | body->floor_flags;
             dungeon_floor_flags = merged_flags;
-            node_flags = &NODE_HEADER(body)->flags;
-            *node_flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(body);
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             if (body->marker_index == 0) {
                 dungeon_floor_flags = merged_flags & ~FLOOR_CAMERA_LOCKED;

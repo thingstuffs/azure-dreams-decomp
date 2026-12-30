@@ -11,25 +11,24 @@ enum {
 };
 
 /* Advance the object timer, update intensity and cycling values, and mark completion at 48 ticks. */
-void update_fading_intensity_effect(MotionCopyQuadBody *obj)
-{
+void update_fading_intensity_effect(MotionCopyQuadBody *obj) {
     s16 timer;
 
     obj->owner->child_updates++;
     obj->timer++;
     timer = obj->timer;
 
-    if (timer >= 0x30) {
+    if (timer >= 48) {
         NODE_MARK_REMOVE(obj);
         return;
     }
 
-    if (timer < 0x10) {
+    if (timer < 16) {
         obj->intensity = (u8)obj->timer * 8;
-    } else if (timer < 0x20) {
+    } else if (timer < 32) {
         obj->intensity = COLOR_NEUTRAL_LEVEL;
     } else {
-        obj->intensity = -0x80 - ((timer - 0x20) * 8);
+        obj->intensity = -0x80 - ((timer - 32) * 8);
     }
 
     switch (obj->timer % RAMP_CLUT_PALETTE_COUNT) {

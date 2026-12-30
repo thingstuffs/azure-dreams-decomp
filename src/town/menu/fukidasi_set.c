@@ -35,14 +35,14 @@ void fukidasi_set(s32 person_id, s32 part_index, s32 callback_index, s32 duratio
     }
     update_callback = decrement_callback_object_timer;
 
-    object = create_town_effect_object(parent, parent_position, update_callback, 0);
+    object = create_town_effect_object(parent, parent_position, update_callback, NULL);
     if (object != NULL) {
         body = NODE_BODY(object);
         position = object->position;
         sprite = object->sprite;
         sprite->source = fukidasi_sprite_sources[part_index];
         register_node_if_unregistered(body, project_sprite_chain);
-        position->z.w.i -= 0x62;
+        position->z.w.i -= 98;
         body->work_90 = 0xA;
         body->timer = duration;
         body->item_slot = part_index;

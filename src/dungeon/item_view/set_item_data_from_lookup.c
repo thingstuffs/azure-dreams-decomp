@@ -7,11 +7,10 @@
 #include "shared/item_ids.h"
 
 /* Sets item data from the supplied pointer or a lookup, copying fallback text when needed. */
-void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor, char *item_text)
-{
+void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor, char *item_text) {
     char *name_text;
 
-    if (item_text != 0) {
+    if (item_text != NULL) {
         view->item_text = item_text;
         return;
     }
@@ -21,8 +20,8 @@ void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor,
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);
 
-        name_text = slot != 0 ? slot->bytes : 0;
-        if (slot == 0) {
+        name_text = slot != NULL ? slot->bytes : NULL;
+        if (slot == NULL) {
             ItemRecord *records = itemCategoryTable[descriptor->kind].records.full;
             view->original_text = records[descriptor->subtype].unidentified_name;
             name_text = get_or_create_item_data(descriptor->kind, descriptor->subtype);

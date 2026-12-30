@@ -18,10 +18,8 @@
 #include "town/scene/motion.h"
 #include "town/minigame/effect.h"
 
-
 /* Runs the older tako game: calls its three targets by the timing table and keeps the best score. */
-void old_tako_update_controller(TakoMinigameState *controller)
-{
+void old_tako_update_controller(TakoMinigameState *controller) {
     TakoChildNode *target_node;
     s32 i;
     s32 target_mode;
@@ -38,8 +36,8 @@ void old_tako_update_controller(TakoMinigameState *controller)
     switch (controller->state) {
     case TAKO_GAME_BEGIN:
         old_minigame_load_default_object_palette(5);
-        devkit_player_start_position.x.v = WORLD_UNITS(0x560);
-        devkit_player_start_position.y.v = WORLD_UNITS(0x3E0);
+        devkit_player_start_position.x.v = WORLD_UNITS(1376);
+        devkit_player_start_position.y.v = WORLD_UNITS(992);
         devkit_player_start_position.z.v = 0;
         devkit_player_start_position.velocity_z.v = 0;
         devkit_player_start_position.velocity_y.v = 0;
@@ -144,10 +142,7 @@ void old_tako_update_controller(TakoMinigameState *controller)
         }
         old_minigame_clear_alternate_texture_regions(2);
         devkit_reference_tile_object.color.word = COLOR_NEUTRAL;
-        {
-            u16 *node_flags = &NODE_HEADER(controller)->flags;
-            *node_flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(controller);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;
     }

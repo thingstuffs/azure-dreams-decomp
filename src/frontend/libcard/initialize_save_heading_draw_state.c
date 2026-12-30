@@ -2,8 +2,7 @@
 
 /* Gives each heading draw node its own copy of the default display block and links all of them to one default
  * vector. */
-void initialize_save_heading_draw_state(CardHeadingDrawState *heading, s32 count)
-{
+void init_save_heading_draw_state(CardHeadingDrawState *heading, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {

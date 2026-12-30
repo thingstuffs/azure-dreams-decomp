@@ -41,7 +41,7 @@ enum KidSpellPhase {
 
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
  * restores idle. */
-void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kid_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 direction_index;
     ObjectNodeHeader *child_node;
     BlockSpriteBody *child;
@@ -92,7 +92,7 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -107,7 +107,7 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -126,7 +126,7 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 if (spell_definitions[spell_id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
 
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -147,20 +147,20 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            create_scattered_sprite_spawner(motion, 3);
+            create_scattered_sprite_spawner(position, 3);
             play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_timer = 6; body->action_phase++;
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         primary_actor = primary_actor_record;
 
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         primary_actor->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -190,8 +190,8 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case KID_SPELL_RECOIL:
         if (body->action_timer < 4) {
-            motion->velocity_x.v = -step_x << 18;
-            motion->velocity_y.v = -step_y << 18;
+            position->velocity_x.v = -step_x << 18;
+            position->velocity_y.v = -step_y << 18;
         }
         if (body->action_timer > 0) {
             return;
@@ -202,19 +202,19 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case KID_SPELL_FINISH:
         target_x = tile_origin(sprite->tile_x);
-        current_x = motion->x.w.i - TILE_SIZE / 2;
+        current_x = position->x.w.i - TILE_SIZE / 2;
 
-        motion->velocity_x.v = (target_x - current_x) << 14;
+        position->velocity_x.v = (target_x - current_x) << 14;
         target_y = tile_origin(sprite->tile_y);
-        current_y = motion->y.w.i - TILE_SIZE / 2;
+        current_y = position->y.w.i - TILE_SIZE / 2;
 
-        motion->velocity_y.v = (target_y - current_y) << 14;
+        position->velocity_y.v = (target_y - current_y) << 14;
         if (!(child_sprite->flags & SPRITE_OFFSCREEN) &&
             body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         animation = sprite->frameTable;
         next_animation = kid_direction_frames;
 
@@ -231,12 +231,12 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
             }
         }
 
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_turn;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates > 0) {
             actor->creature.pending_turn_updates--;

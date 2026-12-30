@@ -4,16 +4,12 @@
 #include "engine/scene.h"
 #include "slus.h"
 
-
-
-inline s32 inline_fn(s32 value)
-{
+inline s32 inline_fn(s32 value) {
     return value;
 }
 
 /* Initializes a node, links it at the active list head, and assigns optional tail storage. */
-void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
-{
+void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count) {
     ObjectNodeHeader *old_head;
     s32 *tail;
     ObjectNodeHeader *node;
@@ -23,9 +19,9 @@ void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
     zero_words(node, word_count);
     old_head = active_node_list_head;
     active_node_list_head = node;
-    node->pprev = 0;
+    node->pprev = NULL;
     node->next = old_head;
-    if (old_head != 0) {
+    if (old_head != NULL) {
         old_head->pprev = &node->next;
     }
     node->flags = inline_fn(flags) | 0x4000;

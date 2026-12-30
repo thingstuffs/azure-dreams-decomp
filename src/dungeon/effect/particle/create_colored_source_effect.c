@@ -8,21 +8,19 @@
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
 
-
 /* Creates an effect of the given color at the source, with a lifetime of 60. */
-void create_colored_source_effect(ObjectNodeHeader *source, u32 color)
-{
+void create_colored_source_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_7003CF18(NODE_WITH_SPRITE);
-    if (effect != 0) {
+    if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = update_emitter_and_spawn_particles;
         effect->body.anchor = source;
-        effect->body.lifetime = 0x3C;
+        effect->body.lifetime = 60;
         render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 

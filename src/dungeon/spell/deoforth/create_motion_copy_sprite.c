@@ -6,15 +6,14 @@
 #include "dungeon/effect.h"
 
 /* Allocate and initialize a node with the directed spell and its motion. */
-void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin)
-{
+void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin) {
     ObjectNodeHeader *node;
     MotionCopyQuadBody *quad;
     SpriteFrameState *display;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
 
         node->update_callback = update_fading_intensity_effect;
         register_node(node, draw_shaded_textured_quad);
@@ -32,5 +31,5 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
         *position = *origin;
         return node;
     }
-    return 0;
+    return NULL;
 }

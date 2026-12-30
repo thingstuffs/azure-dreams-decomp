@@ -11,10 +11,8 @@
 #include "shared/direction.h"
 #include "town/scene/animation.h"
 
-
 /* The wheel of fortune: keeps the player on or outside it, turns it, reads the sector, and plays its sound and lights. */
-void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshSprite *sprite)
-{
+void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshSprite *sprite) {
     s32 scaled_speed;
     s32 base_speed;
     ObjectPosition *world_pos = &view_reference_entity;
@@ -85,8 +83,8 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
             }
         }
     } else {
-        wheel->target.x.v = WORLD_UNITS(0x360);
-        wheel->target.y.v = WORLD_UNITS(0x360);
+        wheel->target.x.v = WORLD_UNITS(864);
+        wheel->target.y.v = WORLD_UNITS(864);
     }
 
     wheel->previous_x = view_reference_entity.x.v;
@@ -116,7 +114,7 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
 
     case WHEEL_SPIN_EVEN:
         sprite->rotation[2] += speed_limit;
-        if (distance_or_sector >= 161 && view_reference_entity.y.v > WORLD_UNITS(0x360) && game->state == WHEEL_RUN_UP) {
+        if (distance_or_sector >= 161 && view_reference_entity.y.v > WORLD_UNITS(864) && game->state == WHEEL_RUN_UP) {
             wheel->phase_value = speed_limit;
             wheel->phase = WHEEL_SPIN_PICK_SECTOR;
         }

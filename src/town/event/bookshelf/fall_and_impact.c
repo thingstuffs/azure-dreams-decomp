@@ -8,7 +8,7 @@
 #include "town/scene/collision.h"
 
 /* Tips the sprite about X, faster each call; on reaching a quarter turn it creates the paired effects. */
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *unused_object, IntVector3 *origin, SpriteFrameState *sprite) {
+void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *unused_object, IntVector3 *origin, SpriteFrameState *sprite) {
     object->work_90 += 4;
     sprite->angle_x += object->work_90;
     if (sprite->angle_x >= ANGLE_QUARTER_TURN) {
@@ -36,7 +36,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
 
     effect->collider.head.bounds = &raised_effect_object_bounds;
     offset_sum = raised_effect_object_bounds.offset_y + raised_effect_object_bounds.size_y;
-    position.x.v = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
+    position.x.v = origin->x + ((s32) (offset_sum + (offset_sum >> 31)) >> 1);
     bounds = effect->collider.head.bounds;
     position.y.v = origin->y + bounds->offset_y + bounds->size_y;
     position.z.v = origin->z;
@@ -62,6 +62,6 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     object_body->work_90 = 0;
     spawn_person_radial_effects(&position);
     owner->state_callback = update_three_axis_scale_effect;
-    owner->timer = 0xA;
+    owner->timer = 10;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 }

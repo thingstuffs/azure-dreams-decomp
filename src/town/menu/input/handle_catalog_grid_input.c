@@ -14,8 +14,7 @@
 #include "shared/pad_state.h"
 
 /* Handles input to update object selections, action states, and exit behavior. */
-void handle_catalog_grid_input(CatalogDisplay *display)
-{
+void handle_catalog_grid_input(CatalogDisplay *display) {
     GameWork *input_state = &g_game_work;
     u32 input_flags;
     u32 first_frame;
@@ -41,7 +40,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if (active_entry == selected_entry) {
             display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
-            display->transition_duration = 0x19;
+            display->transition_duration = 25;
             return;
         }
         slot_index ^= 1;
@@ -51,7 +50,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             select_active_and_alternate_catalog_values(display);
             display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
-            display->transition_duration = 0x19;
+            display->transition_duration = 25;
             return;
         }
         if (active_entry != CATALOG_EMPTY_SLOT && alternate_entry == CATALOG_EMPTY_SLOT) {
@@ -69,10 +68,10 @@ void handle_catalog_grid_input(CatalogDisplay *display)
     if (input_flags & PAD_CIRCLE) {
         SD_Call(AUDIO_CATALOG_CLOSE);
         if (current_scene == SCENE_PLACE_RUN) {
-            create_deferred_resource_transition_task(0, 0, 0, 0);
+            create_deferred_resource_transition_task(0, 0, NULL, NULL);
             display_parts = catalog_display_node_slots;
             for (part_index = 0; part_index < CATALOG_PART_COUNT; part_index++) {
-                display_parts[part_index]->handler = 0;
+                display_parts[part_index]->handler = NULL;
             }
             display->owner->flags |= NODE_TASK_DONE;
             release_null_terminated_entries(display->allocations);

@@ -17,13 +17,13 @@ void present_flower_set(s32 slot) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, 0, update_linked_part_position, 0);
-    if (object != 0) {
+    object = create_town_effect_object(NULL, NULL, update_linked_part_position, NULL);
+    if (object != NULL) {
         position = object->position;
         sprite = object->sprite;
         part = NODE_BODY(object);
         part->slot = slot;
-        sprite->source = lookup_item_category_mapped_value(ITEM_KIND_GIFT, ITEM_ROSES);
+        sprite->source = get_item_icon(ITEM_KIND_GIFT, ITEM_ROSES);
         register_node_if_unregistered(part, project_sprite_chain);
         update_linked_part_position(part, position, sprite);
     }
@@ -31,8 +31,7 @@ void present_flower_set(s32 slot) {
 
 /* While a script or map change is pending, place the roses 46 units above the anchor with an XY offset at its
  * heading plus 45 degrees. Otherwise retire them. */
-void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     u8 index = part->slot;
     ObjectNodeHeader *anchor;
     TownObjectRecord *anchor_body;
@@ -46,7 +45,7 @@ void update_linked_part_position(TownObjectRecord *part, ObjectPosition *positio
 
     if (index != 0) {
         anchor = object_index_slots[index].node;
-        if (anchor != 0) {
+        if (anchor != NULL) {
             anchor_body = NODE_BODY(anchor);
             anchor_position = anchor->position;
             position->x.w.i = anchor_position->x.w.i + rsin(anchor_body->heading + ANGLE_STEP) / 170;

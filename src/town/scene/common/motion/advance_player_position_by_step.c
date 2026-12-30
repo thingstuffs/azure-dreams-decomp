@@ -4,8 +4,6 @@
 #include "shared/town_pointees.h"
 #include "town/scene/motion.h"
 
-
-
 /* Move the scene position by the X and Y steps held in script variables 4 and 5. */
 void advance_player_position_by_step(void) {
     ScriptVariableBlock *x_state;

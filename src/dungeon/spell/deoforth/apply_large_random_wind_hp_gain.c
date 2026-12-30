@@ -9,8 +9,7 @@
 
 /* Heals the target by a random amount from the given value, half more when its HP is odd, unless a mirror or shield
  * catches the spell. */
-void apply_large_random_wind_hp_gain(ActorRecord *target, s32 variant, ActorRecord *source)
-{
+void apply_large_random_wind_hp_gain(ActorRecord *target, s32 variant, ActorRecord *source) {
     s32 gain_or_flags;
     s32 adjusted_amount;
 

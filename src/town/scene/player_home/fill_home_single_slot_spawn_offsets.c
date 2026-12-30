@@ -7,8 +7,7 @@
 
 #include "town/data.h"
 
-TownSpawnEntry *fill_home_single_slot_spawn_offsets(void)
-{
+TownSpawnEntry *fill_home_single_slot_spawn_offsets(void) {
     TownSpawnEntry **spawn_pointer = &home_single_slot_spawn_pointer;
 
     copy_spawn_offsets_of_home_rank(*spawn_pointer, home_leading_component_values);

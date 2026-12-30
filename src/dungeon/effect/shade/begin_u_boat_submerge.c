@@ -22,7 +22,7 @@ void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, S
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_id = U_BOAT_STATE_SUBMERGE;
         body->action_phase = 0;
         body->action_timer = 0;

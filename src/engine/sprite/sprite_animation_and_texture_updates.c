@@ -8,8 +8,7 @@
 #include "slus.h"
 
 /* Advances the sprite's timed frame sequence and updates its state flags. */
-void advance_sprite_frame_sequence(SpriteFrameState *sprite)
-{
+void advance_sprite_frame_sequence(SpriteFrameState *sprite) {
     u16 old_flags = sprite->flags;
     s32 flags = old_flags & ~(SPRITE_ANIM_STEPPED | SPRITE_ANIM_LOOPED);
 
@@ -41,8 +40,7 @@ void advance_sprite_frame_sequence(SpriteFrameState *sprite)
 }
 
 /* Runs both update steps on a sprite. */
-void advance_sprite_animation_and_textures(SpriteFrameState *sprite)
-{
+void advance_sprite_animation_and_textures(SpriteFrameState *sprite) {
     advance_sprite_frame_sequence(sprite);
     upload_entry_textures(sprite);
 }

@@ -15,7 +15,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         NODE_MARK_REMOVE(object);
@@ -31,7 +31,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         object->work_66 = quarter_ticks * 3;
         radius_bias = object->timer / 2;
         object->work_97 = radius_bias;
-        if (object->timer < 0x40) {
+        if (object->timer < 64) {
             break;
         }
         object->timer = 0;
@@ -42,9 +42,9 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;
-        object->work_66 = 0x30 - inner_phase_ticks * 3;
-        object->work_97 = 0x20;
-        if (object->timer >= 0x40) {
+        object->work_66 = 48 - inner_phase_ticks * 3;
+        object->work_97 = 32;
+        if (object->timer >= 64) {
             object->timer = 0;
             object->phase++;
         }
@@ -57,9 +57,9 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         quarter_ticks = phase_ticks / 4;
         object->work_66 = quarter_ticks * 3;
         half_ticks = object->timer / 2;
-        radius_bias = 0x20 - half_ticks;
+        radius_bias = 32 - half_ticks;
         object->work_97 = radius_bias;
-        if (object->timer < 0x40) {
+        if (object->timer < 64) {
             break;
         }
         object->timer = 0;
@@ -71,9 +71,9 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;
-        object->work_66 = 0x30 - inner_phase_ticks * 3;
+        object->work_66 = 48 - inner_phase_ticks * 3;
         object->work_97 = 0;
-        if (object->timer < 0x40) {
+        if (object->timer < 64) {
             break;
         }
         object->timer = 0;

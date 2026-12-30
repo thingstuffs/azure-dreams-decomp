@@ -17,7 +17,6 @@
 #include "town/map/display_offset_data.h"
 #include "sdk/libgpu.h"
 
-
 extern struct SpritePartCommand *town_strip_display_sources[];
 
 extern u16 town_strip_display_offset_x;

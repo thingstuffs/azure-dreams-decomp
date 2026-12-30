@@ -10,11 +10,8 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-
-
 /* Draws each point of the chain as one pixel with additive blending. */
-s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
-{
+s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
@@ -27,10 +24,10 @@ s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPositio
     for (;;) {
         ObjectNodeHeader *next_node;
 
-        scratch->position.vx = coords->x.w.i;
+        scratch->position.vx = position->x.w.i;
         packet = scratch->packet_cursor;
-        scratch->position.vy = coords->y.w.i;
-        scratch->position.vz = coords->z.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
 
         scratch->packet_cursor = packet + 1;
         ot_index = RotTransPers(&scratch->position, &packet->xy,
@@ -57,17 +54,17 @@ s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPositio
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
 
-        if (next_node == 0)
+        if (next_node == NULL)
             break;
         point = NODE_BODY(next_node);
-        coords = next_node->position;
+        position = next_node->position;
     }
 
     globals->draw_buffer->packetCursor = scratch->packet_cursor;

@@ -8,7 +8,7 @@ void set_display_chain_semi_transparency(DisplayCommand *record, s32 enable_semi
     DisplayCommand *next_record = record;
     u8 command_code;
 
-    if (record == 0) {
+    if (record == NULL) {
         return;
     }
     do {

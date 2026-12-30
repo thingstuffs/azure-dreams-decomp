@@ -10,9 +10,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/actor/position.h"
 
-
 /* Updates entity callbacks, motion, ground contact, and sprite brightness. */
-void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *entity_ref = body;
     u16 motion_flags;
     u32 entity_flags;
@@ -26,26 +25,26 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         return;
     }
     if (entity_ref->action_callback.handler != NULL) {
-        entity_ref->action_callback.handler(entity_ref, motion, sprite, entity_ref);
+        entity_ref->action_callback.handler(entity_ref, position, sprite, entity_ref);
     }
-    actor_brightness_callbacks[entity_ref->action_id](entity_ref, motion, sprite, entity_ref);
+    actor_brightness_callbacks[entity_ref->action_id](entity_ref, position, sprite, entity_ref);
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
             advance_sprite_animation_and_textures(sprite);
         }
     }
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     motion_flags = body->action_state_flags;
     if (motion_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
-        (ground_height = (ground_height_raw = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        (ground_height = (ground_height_raw = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                         (entity_ref->creature.ground_height) - HEIGHT_STEP))) < TERRAIN_NO_FLOOR) {
         if (body->height_offset.parts.high + entity_ref->creature.ground_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
@@ -56,7 +55,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
             } else {
                 body->height_offset.parts.high = ground_height_raw - (entity_ref->creature.ground_height);
             }
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             entity_ref->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
@@ -72,7 +71,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     } else {
         entity_ref->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i = (entity_ref->creature.ground_height) +
+    position->z.w.i = (entity_ref->creature.ground_height) +
                                    body->height_offset.parts.high;
     pulse_phase = body->action_count;
     pulse_phase++;

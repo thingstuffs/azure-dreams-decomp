@@ -11,7 +11,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 
-
 struct SpriteFrameState;
 extern u8 tyrant_attack_direction_frames[];
 extern u8 tyrant_attack_hold_frames[];

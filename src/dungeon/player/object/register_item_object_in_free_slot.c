@@ -17,8 +17,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Moves a held or selected ground item into free inventory slots, or displays a failure message when full. */
-DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message)
-{
+DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message) {
     s32 free_slot;
     s32 free_entry;
     s32 item_index;
@@ -41,7 +40,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
                 append_item_name_with_affixes(item_record,
                     expand_text_control_codes(lead_text, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
             display_text_with_fullwidth_adjustment(message_start);
-            return 0;
+            return NULL;
         }
 
         message_start = get_unused_text_buffer();
@@ -56,7 +55,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             slot = &GAME_STATE->items[item_index];
             *(u32 *)slot = *(u32 *)&held_item_record;
             CLEAR_ITEM_ENTRY(&held_item_record);
-            ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object = 0;
+            ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object = NULL;
             primary_actor_record->creature.state_flags &= ~ACTOR_CARRYING;
         } else {
 

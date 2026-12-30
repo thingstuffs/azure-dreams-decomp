@@ -28,7 +28,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/effect.h"
 
-enum { VIPER_TRAIL_FRAME_COUNT = 3 };
+#define VIPER_TRAIL_FRAME_COUNT 3
 
 /* ActorRecord.action_phase of the attack. */
 enum ViperAttackPhase {
@@ -41,24 +41,18 @@ enum ViperAttackPhase {
 };
 
 /* Chance argument to roll_actor_attack_loss after Viper’s strike. */
-enum ViperAttackLossChance {
-    VIPER_ATTACK_LOSS_CHANCE = 0x10, /* A luck roll below this lowers the attack of an unprotected target */
-};
+#define VIPER_ATTACK_LOSS_CHANCE 0x10 /* A luck roll below this lowers the attack of an unprotected target */
 
 /* ViperTrailBody.segment_count sets the strike trail subdivision count. */
-enum ViperTrailSegments {
-    VIPER_TRAIL_SEGMENTS = 0x10, /* Divide the trail between consecutive attachments into this many intervals */
-};
+#define VIPER_TRAIL_SEGMENTS 0x10 /* Divide the trail between consecutive attachments into this many intervals */
 
 /* First sprite frame that indexes the two Viper attack trail vector tables. */
-enum ViperTrailFrame {
-    /* Begin drawing the trail from the previous attachment and use the first pair of vectors */
-    VIPER_TRAIL_FIRST_FRAME = 3,
-};
+/* Begin drawing the trail from the previous attachment and use the first pair of vectors */
+#define VIPER_TRAIL_FIRST_FRAME 3
 
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
  * may lower the attack of the target by one. */
-void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ViperTrailWave vertical_waves[VIPER_TRAIL_FRAME_COUNT] = { { 0, ANGLE_HALF_TURN, 128 }, { 32, ANGLE_HALF_TURN, 128 }, { 0, ANGLE_HALF_TURN, 128 } };
     ViperTrailWave horizontal_waves[VIPER_TRAIL_FRAME_COUNT] = { { 32, ANGLE_HALF_TURN, 64 }, { 0, ANGLE_HALF_TURN, 128 }, { 16, 0, 128 } };
     s32 reverse_facing;
@@ -73,8 +67,8 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     default:
         return;
     case VIPER_ATTACK_BEGIN:
-        body->tail.scratch.viper.origin_x = motion->x.w.i;
-        body->tail.scratch.viper.origin_y = motion->y.w.i;
+        body->tail.scratch.viper.origin_x = position->x.w.i;
+        body->tail.scratch.viper.origin_y = position->y.w.i;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = VIPER_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
@@ -84,8 +78,8 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         facing = FACING_DIRECTION(actor->creature.facing);
         reverse_facing = facing + DIRECTION_COUNT / 2;
         direction_index = reverse_facing % DIRECTION_COUNT;
-        motion->velocity_x.v = (dir_step_x[direction_index] * WORLD_UNITS(3));
-        motion->velocity_y.v = (dir_step_y[direction_index] * WORLD_UNITS(3));
+        position->velocity_x.v = (dir_step_x[direction_index] * WORLD_UNITS(3));
+        position->velocity_y.v = (dir_step_y[direction_index] * WORLD_UNITS(3));
         SELECT_VIEW_FRAMES(sprite, viper_staged_backstep_frames, actor->creature.facing);
         body->action_phase++;
         return;
@@ -96,33 +90,33 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, viper_staged_leap_frames, actor->creature.facing);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = WORLD_UNITS(-12);
+        position->velocity_z.v = WORLD_UNITS(-12);
         body->action_phase++;
         return;
     case VIPER_ATTACK_LEAP:
-        vertical_speed = motion->velocity_z.v + WORLD_UNITS(2);
-        motion->velocity_z.v = vertical_speed;
+        vertical_speed = position->velocity_z.v + WORLD_UNITS(2);
+        position->velocity_z.v = vertical_speed;
         body->height_offset.value += vertical_speed;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = (0 - motion->velocity_x.v) >> 1;
-        motion->velocity_y.v = (0 - motion->velocity_y.v) >> 1;
+        position->velocity_x.v = (0 - position->velocity_x.v) >> 1;
+        position->velocity_y.v = (0 - position->velocity_y.v) >> 1;
         SELECT_VIEW_FRAMES(sprite, viper_attack_strike_direction_frames, actor->creature.facing);
         body->action_timer = 7;
         body->action_phase++;
         return;
     case VIPER_ATTACK_STRIKE:
         if (sprite->frame_index < VIPER_TRAIL_FIRST_FRAME) {
-            if (get_sprite_attachment_offset(sprite->source, sprite, &body->tail.scratch.viper.attach_position, 0) == 0) {
+            if (get_sprite_attachment_offset(sprite->source, sprite, &body->tail.scratch.viper.attach_position, 0) == NULL) {
                 body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
                     body->tail.scratch.viper.attach_position.vz = 0;
             }
-            body->tail.scratch.viper.attach_position.vx += motion->x.w.i;
-            body->tail.scratch.viper.attach_position.vy += motion->y.w.i;
-            body->tail.scratch.viper.attach_position.vz += motion->z.w.i;
+            body->tail.scratch.viper.attach_position.vx += position->x.w.i;
+            body->tail.scratch.viper.attach_position.vy += position->y.w.i;
+            body->tail.scratch.viper.attach_position.vz += position->z.w.i;
         } else {
-            ObjectNodeHeader *effect = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+            ObjectNodeHeader *effect = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
 
             if (effect != NULL) {
                 ViperTrailBody *trail = NODE_BODY(effect);
@@ -133,25 +127,25 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 trail->y1 = body->tail.scratch.viper.attach_position.vy;
                 trail->z1 = body->tail.scratch.viper.attach_position.vz;
                 if (get_sprite_attachment_offset(sprite->source, sprite,
-                        &body->tail.scratch.viper.attach_position, 0) == 0) {
+                        &body->tail.scratch.viper.attach_position, 0) == NULL) {
                     body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
                         body->tail.scratch.viper.attach_position.vz = 0;
                 }
 
-                effect_coord = body->tail.scratch.viper.attach_position.vx + motion->x.w.i;
+                effect_coord = body->tail.scratch.viper.attach_position.vx + position->x.w.i;
                 body->tail.scratch.viper.attach_position.vx = effect_coord;
                 trail->x0 = effect_coord;
-                effect_coord = body->tail.scratch.viper.attach_position.vy + motion->y.w.i;
+                effect_coord = body->tail.scratch.viper.attach_position.vy + position->y.w.i;
                 body->tail.scratch.viper.attach_position.vy = effect_coord;
                 trail->y0 = effect_coord;
-                effect_coord = body->tail.scratch.viper.attach_position.vz + motion->z.w.i;
+                effect_coord = body->tail.scratch.viper.attach_position.vz + position->z.w.i;
                 body->tail.scratch.viper.attach_position.vz = effect_coord;
                 trail->z0 = effect_coord;
                 trail->facing = actor->creature.facing;
-                trail->width = 0x10;
-                trail->height = 0x10;
+                trail->width = 16;
+                trail->height = 16;
                 trail->segment_count = VIPER_TRAIL_SEGMENTS;
-                trail->texture.words[1] = RECT_WORD(0x20, 0x20);
+                trail->texture.words[1] = RECT_WORD(32, 32);
                 trail->color = COLOR_BRIGHT_GRAY;
                 fade_weight = 6 - sprite->frame_index;
                 trail->color_step = fade_weight * 0x30303 + 0x141414;
@@ -179,26 +173,26 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         SELECT_VIEW_FRAMES(sprite, viper_attack_recover_direction_frames, actor->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         }
         body->action_phase++;
         return;
     case VIPER_ATTACK_RETURN:
-        if (abs(motion->x.w.i - body->tail.scratch.viper.origin_x) > TILE_SIZE ||
-            abs(motion->y.w.i - body->tail.scratch.viper.origin_y) > TILE_SIZE) {
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        if (abs(position->x.w.i - body->tail.scratch.viper.origin_x) > TILE_SIZE ||
+            abs(position->y.w.i - body->tail.scratch.viper.origin_y) > TILE_SIZE) {
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         }
-        if (motion->x.w.i != body->tail.scratch.viper.origin_x) {
+        if (position->x.w.i != body->tail.scratch.viper.origin_x) {
             return;
         }
-        if (motion->y.w.i != body->tail.scratch.viper.origin_y) {
+        if (position->y.w.i != body->tail.scratch.viper.origin_y) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_monster_actions_with_special;
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -206,7 +200,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             actor_update_node_cursor = NODE_HEADER(actor);
         }
         target = actor->creature.target;
-        if (target == 0) {
+        if (target == NULL) {
             return;
         }
         if (actor->creature.property_flags & ACTOR_ATTACK_DODGED) {

@@ -14,7 +14,5 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/random.h"
 
-
-
 #include "dungeon/monster/tyrant/actions.h"
 #endif

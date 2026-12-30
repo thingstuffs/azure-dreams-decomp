@@ -3,10 +3,8 @@
 #include "dungeon/effect/mesh.h"
 #include "dungeon/level.h"
 
-
 /* Creates an object with height-adjusted endpoints and movement increments for 12 steps. */
-void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos)
-{
+void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos) {
     ObjectNodeHeader *obj;
     InterpolatedLineBody *motion;
     s32 end_z;
@@ -16,8 +14,8 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
     s32 z_value;
     s16 height;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         motion = NODE_BODY(obj);
         motion->spell = spell;
         obj->update_callback = update_timed_movement_sequence;
@@ -28,7 +26,7 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
         motion->y1 = start_pos->y.v;
         motion->origin.y.v = motion->y1;
         height = get_surface_height_at_record(start_pos);
-        if (height >= 0x201) {
+        if (height >= 513) {
             z_value = start_pos->z.v;
         } else {
             z_value = height << 16;
@@ -38,7 +36,7 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
         motion->x0 = end_pos->x.v;
         motion->y0 = end_pos->y.v;
         height = get_surface_height_at_record(end_pos);
-        if (height >= 0x201) {
+        if (height >= 513) {
             motion->z0 = start_pos->z.v;
         } else {
             motion->z0 = height << 16;

@@ -14,7 +14,7 @@
 #include "town.h"
 #include "shared/direction.h"
 
-enum { ANGLE_QUARTER_TURN_ALIGN_MASK = 0xFC00 };
+#define ANGLE_QUARTER_TURN_ALIGN_MASK 0xFC00
 
 /* bike_saved_position and bike_default_position share the same coordinate order. */
 enum BikePositionIndex {
@@ -45,7 +45,7 @@ void create_owned_bicycle(void) {
             bicycle_start_entries[0] = bicycle_slow_start_entries;
             town_movement_speed = WORLD_UNITS(28);
         }
-        object = create_town_effect_object(&scene_object_list_anchor, 0, update_entity_sprite_and_effects, 0);
+        object = create_town_effect_object(&scene_object_list_anchor, NULL, update_entity_sprite_and_effects, NULL);
         if (object != NULL) {
             position = object->position;
             sprite = object->sprite;
@@ -71,18 +71,17 @@ void create_owned_bicycle(void) {
 
             bicycle->tail.bicycle.previous_y = bicycle->tail.bicycle.older_y = position->y.v;
             init_scene_list_node(&bicycle->collider.head, position, &bicycle_collision_bounds);
-            initialize_optional_object_state(bicycle, position, sprite, bicycle_object_state_handlers);
+            init_optional_object_state(bicycle, position, sprite, bicycle_object_state_handlers);
             set_direction_animations(bicycle, sprite, bicycle_update_entries_read_alias);
             NODE_HEADER(bicycle)->update_callback = update_entity_sprite_and_effects;
-            set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
+            set_flagged_entry_values(bicycle_flagged_entry_lists, NULL);
         }
     }
 }
 
-/* Update the bicycle sprite and flash white with an effect on crossing to Y at or below 0x650, or on crossing back
+/* Update the bicycle sprite and flash white with an effect on crossing to Y at or below 1616, or on crossing back
  * after two samples on that side. */
-void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition effect_pos;
     s32 direction_index;
 
@@ -104,17 +103,17 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
                    /* The sprite flags are stored before the next call is set up, to match the original. */
         advance_sprite_animation_and_textures(sprite);
 
-        if (position->y.v <= WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y > WORLD_UNITS(0x650)) {
+        if (position->y.v <= WORLD_UNITS(1616) && entity->tail.bicycle.previous_y > WORLD_UNITS(1616)) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
             effect_pos.x.v = position->x.v;
-            effect_pos.y.v = WORLD_UNITS(0x640);
+            effect_pos.y.v = WORLD_UNITS(1600);
             effect_pos.z.v = position->z.v - WORLD_UNITS(40);
             create_colored_scaled_effect(&effect_pos);
-        } else if (position->y.v > WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y <= WORLD_UNITS(0x650) &&
-            entity->tail.bicycle.older_y <= WORLD_UNITS(0x650)) {
+        } else if (position->y.v > WORLD_UNITS(1616) && entity->tail.bicycle.previous_y <= WORLD_UNITS(1616) &&
+            entity->tail.bicycle.older_y <= WORLD_UNITS(1616)) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
             effect_pos.x.v = position->x.v;
-            effect_pos.y.v = WORLD_UNITS(0x660);
+            effect_pos.y.v = WORLD_UNITS(1632);
             effect_pos.z.v = position->z.v - WORLD_UNITS(40);
             create_shrinking_white_fade_effect(&effect_pos);
         } else {
@@ -135,8 +134,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
 /* Disable the bicycle's collider, stop its motion and start the ride at the view reference position. Set up the
  * sprite callbacks and immediately update the bicycle's position and heading. */
-void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion, SpriteFrameState *sprite) {
     TownAnimationSource *entries;
 
     same_object->collider.head.active = 0;
@@ -165,7 +163,7 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
 
     player_node = &scene_object_list_anchor;
     if (player_node->update_callback != update_player_on_bicycle) {
-        set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
+        set_flagged_entry_values(bicycle_flagged_entry_lists, NULL);
         *bike_saved_position = position->x.v;
         saved_position = bike_saved_position;
         saved_position[BIKE_POSITION_Y] = position->y.v;

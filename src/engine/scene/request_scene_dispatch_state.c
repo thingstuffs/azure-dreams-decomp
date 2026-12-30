@@ -8,8 +8,7 @@
 
 /* Requests a change to another scene entry, fading out the sound unless the music is held. Ignored while the title is
  * queued. */
-void request_scene_dispatch_state(s32 requested_state)
-{
+void request_scene_dispatch_state(s32 requested_state) {
     u16 state_index = requested_state & 0xFFFF;
     DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];
     s32 current_mode;

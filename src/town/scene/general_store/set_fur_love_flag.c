@@ -3,6 +3,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-void set_fur_love_flag(void) {
+void set_script_flag_fur_love(void) {
     set_script_flag_bit(Ft_far_love);
 }

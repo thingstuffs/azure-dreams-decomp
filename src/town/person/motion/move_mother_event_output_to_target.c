@@ -8,8 +8,6 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-
-
 /* Move the output toward the target position until the object countdown expires. */
 void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s16 signed_frames;
@@ -18,7 +16,7 @@ void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition
     u16 frames;
 
     target_x = scene_object_list_anchor.position->x.w.i;
-    target_y = scene_object_list_anchor.position->y.w.i - 0x42;
+    target_y = scene_object_list_anchor.position->y.w.i - 66;
     frames = --object->timer;
     signed_frames = frames;
 

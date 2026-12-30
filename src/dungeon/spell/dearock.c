@@ -26,18 +26,18 @@
 #include "shared/entity.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "engine/entity.h"
-void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dearock_spell;
+void (*const dearock_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dearock_spell;
 
 /* Move and spin the sprite, doubling its upward speed on the first eight ticks. Mark it for removal once the timer
  * exceeds the limit. */
-void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
+void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *position, SpriteFrameState *sprite) {
     spin->spell->child_updates++;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     if (spin->timer < 8) {
-        motion->velocity_z.v *= 2;
+        position->velocity_z.v *= 2;
     }
-    motion->z.v += motion->velocity_z.v;
+    position->z.v += position->velocity_z.v;
     sprite->angle_z += 0x300;
     spin->timer++;
     if (spin->limit < spin->timer) {
@@ -45,18 +45,16 @@ void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectP
     }
 }
 
-
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit)
-{
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit) {
     ObjectNodeHeader *obj;
     AcceleratingSpinSpriteBody *spin;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     s32 random_rotation;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         obj->update_callback = spin_sprite_and_accelerate_upward;
         spin = NODE_BODY(obj);
         spin->spell = spell;
@@ -76,13 +74,12 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
         position->velocity_z.v = WORLD_UNITS(-1);
         return obj;
     }
-    return 0;
+    return NULL;
 }
 
 /* Moves a sprite vertically, doubling its speed after each of the first seven updates, and removes it past its limit.
  * Counts it as the spell's live child. */
-void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *position, SpriteFrameState *sprite) {
     LaunchedProjectileSpellBody *owner;
     s32 current_z;
     s32 velocity_z;
@@ -91,11 +88,11 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     owner->child_updates += 1;
     step_state->update_count++;
 
-    current_z = motion->z.v;
-    velocity_z = motion->velocity_z.v;
-    motion->z.v = current_z + velocity_z;
+    current_z = position->z.v;
+    velocity_z = position->velocity_z.v;
+    position->z.v = current_z + velocity_z;
     if (step_state->update_count < 8) {
-        motion->velocity_z.v *= 2;
+        position->velocity_z.v *= 2;
     }
 
     if (step_state->update_count == step_state->update_limit) {
@@ -109,7 +106,6 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     }
 }
 
-
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
 void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 update_limit) {
     ObjectPosition *transform;
@@ -117,7 +113,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
     ObjectNodeHeader *object;
     VerticalAccelerationSpriteBody *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = accelerate_and_expire_animated_sprite;
         body = NODE_BODY(object);
@@ -132,7 +128,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
         transform = object->position;
         *transform = *source_transform;
         transform->velocity_z.v = WORLD_UNITS(1);
-        transform->z.v += WORLD_UNITS(-0x2FF);
+        transform->z.v += WORLD_UNITS(-767);
         return object;
     }
     return NULL;
@@ -148,8 +144,7 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
 }
 
 /* Draw a red ring around the effect center using eight projected polylines. */
-s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition *center, SpriteFrameState *unused_sprite)
-{
+s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *initial_context;
     s32 frame;
@@ -167,7 +162,7 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 
         frame = effect->frame;
         scratch->vertices[0].vz = scratch->vertices[1].vz =
-            scratch->vertices[2].vz = center->z.w.i;
+            scratch->vertices[2].vz = position->z.w.i;
         radius = (s16)((frame + 1) << 5);
 
         angle_step = 0x100;
@@ -207,23 +202,23 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 
             start_step_index = segment * 2;
             mid_angle = (start_step_index + 1) * angle_step;
-            scratch->vertices[0].vx = (center->x.w.i +
+            scratch->vertices[0].vx = (position->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
             x_trig = rsin(mid_angle);
 
             end_angle = (start_step_index + 2) * angle_step;
-            scratch->vertices[1].vx = (center->x.w.i +
+            scratch->vertices[1].vx = (position->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
-            scratch->vertices[2].vx = (center->x.w.i +
+            scratch->vertices[2].vx = (position->x.w.i +
                 (((rsin(end_angle) >> 4) * radius) >> 8));
-            scratch->vertices[0].vy = (center->y.w.i +
+            scratch->vertices[0].vy = (position->y.w.i +
                 (((rcos(start_angle) >> 4) * radius) >> 8));
-            scratch->vertices[1].vy = (center->y.w.i +
+            scratch->vertices[1].vy = (position->y.w.i +
                 (((rcos(mid_angle) >> 4) * radius) >> 8));
 
             end_y_scaled = (rcos(end_angle) >> 4) * radius;
             end_y_offset = end_y_scaled >> 8;
-            scratch->vertices[2].vy = center->y.w.i + end_y_offset;
+            scratch->vertices[2].vy = position->y.w.i + end_y_offset;
 
             start_vertex = &scratch->vertices[0];
             mid_vertex = &scratch->vertices[1];
@@ -250,7 +245,7 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
                 draw_mode_packet = draw_context->packetCursor;
                 draw_context->packetCursor = draw_mode_packet + 1;
                 SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF,
-                            0);
+                            NULL);
 
                 addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_packet);
             }
@@ -258,11 +253,11 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
         }
 
         next_effect = NODE_HEADER(effect)->chain_next;
-        if (next_effect == 0) {
+        if (next_effect == NULL) {
             break;
         }
         effect = NODE_BODY(next_effect);
-        center = next_effect->position;
+        position = next_effect->position;
     }
     return 0;
 }
@@ -273,7 +268,7 @@ void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *
     TimedTransformCopyEffectBody *body;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
     if (object != NULL) {
         object->update_callback = expire_counted_child_effect;
@@ -301,7 +296,7 @@ void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosi
     advance_sprite_animation_and_textures(sprite);
     frame = body->update_count;
     if (frame < 5) {
-        create_timed_red_ring(body->counter_state, position, 8, (frame * 0x10) - 0x40);
+        create_timed_red_ring(body->counter_state, position, 8, (frame * 16) - 64);
     }
     if (body->update_count > body->update_limit) {
         NODE_MARK_REMOVE(body);
@@ -326,7 +321,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
     AnimatedSpriteBurstBody *body;
     s32 brightness;
     s32 particle_index;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         body = NODE_BODY(effect);
         effect->update_callback = animate_sprite_and_emit_red_rings;
@@ -340,10 +335,10 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         register_node(effect, project_sprite_chain);
         position = effect->position;
         *position = *origin;
-        create_timed_red_ring(source, position, 8, -0x40);
+        create_timed_red_ring(source, position, 8, -64);
     }
     for (particle_index = 0; particle_index < 8; particle_index++) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         body = NODE_BODY(effect);
         if (effect != NULL) {
             effect->update_callback = step_sprite_height_and_animation;
@@ -366,7 +361,6 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
     }
 }
 
-
 /* spell.phase of the Dearock spell, which puts a Wall of Fire on the tile ahead of the player. */
 enum WallOfFireSpellPhase {
     WALL_OF_FIRE_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
@@ -381,8 +375,7 @@ enum WallOfFireSpellPhase {
 
 /* Runs the fire wall spell: flies to the tile ahead of the player and raises a wall of fire there, unless the tile
  * cannot take one or the limit is reached. */
-void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *effect_sprite)
-{
+void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_header;
     SpriteFrameState *owner_sprite;
@@ -415,28 +408,28 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         effect_state->spell.phase++;
         effect_state->direction = FACING_DIRECTION(owner->creature.facing);
         effect_state->spawn_kind = WALL_SPAWN_NONE;
-        effect_sprite->color.word = COLOR_NEUTRAL;
+        sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case WALL_OF_FIRE_SPELL_AT_CASTER:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
-        if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &scratch.probe, 0) == 0) {
+        if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &scratch.probe, 0) == NULL) {
             if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
         owner_motion = owner_header->position;
-        effect_motion->x.w.i = owner_motion->x.w.i;
-        effect_motion->y.w.i = owner_motion->y.w.i;
+        position->x.w.i = owner_motion->x.w.i;
+        position->y.w.i = owner_motion->y.w.i;
         source_z = (u16)owner_motion->z.w.i;
-        effect_motion->z.w.i = source_z;
+        position->z.w.i = source_z;
         if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
-            effect_motion->x.w.i += scratch.probe.vx;
-            effect_motion->y.w.i += scratch.probe.vy;
-            effect_motion->z.w.i += scratch.probe.vz;
+            position->x.w.i += scratch.probe.vx;
+            position->y.w.i += scratch.probe.vy;
+            position->z.w.i += scratch.probe.vz;
         } else {
-            effect_motion->z.w.i = source_z - 0x40;
+            position->z.w.i = source_z - 64;
         }
         if (!(*effect_state->spell.context & ACTION_SPELL_RELEASED)) {
             break;
@@ -478,27 +471,27 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         }
 
         /* The probe records travel distances even though the flight lasts a fixed 12 ticks. */
-        scratch.probe.vx = abs(target_pos->x.w.i - effect_motion->x.w.i);
-        scratch.probe.vy = abs(target_pos->y.w.i - effect_motion->y.w.i);
-        scratch.probe.vz = abs(target_pos->z.w.i - effect_motion->z.w.i);
+        scratch.probe.vx = abs(target_pos->x.w.i - position->x.w.i);
+        scratch.probe.vy = abs(target_pos->y.w.i - position->y.w.i);
+        scratch.probe.vz = abs(target_pos->z.w.i - position->z.w.i);
         effect_state->duration = 12;
-        effect_motion->velocity_x.v = (target_pos->x.v - effect_motion->x.v) / effect_state->duration;
-        effect_motion->velocity_y.v = (target_pos->y.v - effect_motion->y.v) / effect_state->duration;
-        effect_motion->velocity_z.v = (target_pos->z.v - effect_motion->z.v) / effect_state->duration;
-        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
-        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
-        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
+        position->velocity_x.v = (target_pos->x.v - position->x.v) / effect_state->duration;
+        position->velocity_y.v = (target_pos->y.v - position->y.v) / effect_state->duration;
+        position->velocity_z.v = (target_pos->z.v - position->z.v) / effect_state->duration;
+        create_randomly_rotated_sprite_object(effect_state, position, effect_state->duration);
+        create_randomly_rotated_sprite_object(effect_state, position, effect_state->duration);
+        create_randomly_rotated_sprite_object(effect_state, position, effect_state->duration);
         effect_state->timer = 0;
         break;
 
     case WALL_OF_FIRE_SPELL_FLY:
-        effect_motion->x.v += effect_motion->velocity_x.v;
-        effect_motion->y.v += effect_motion->velocity_y.v;
-        effect_motion->z.v += effect_motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         if (effect_state->timer < effect_state->duration) {
             break;
         }
-        create_vertical_acceleration_sprite(effect_state, effect_motion, 12);
+        create_vertical_acceleration_sprite(effect_state, position, 12);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         break;
@@ -516,14 +509,14 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         if (effect_state->timer < 5) {
             break;
         }
-        create_animated_sprite_burst(effect_state, effect_motion, 16);
+        create_animated_sprite_burst(effect_state, position, 16);
         start_camera_shake(8, 36);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         break;
 
     case WALL_OF_FIRE_SPELL_CREATE_ACTOR:
-        if (effect_state->timer < 0x11) {
+        if (effect_state->timer < 17) {
             break;
         }
         if (effect_state->spawn_kind != WALL_SPAWN_NONE) {
@@ -532,7 +525,7 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             u32 spell_variant;
             s32 variation;
 
-            spawned_actor = create_wall_of_fire_actor(effect_state->spawn_kind, effect_state->x, effect_state->y, effect_state->z);
+            spawned_actor = spawn_wall_of_fire(effect_state->spawn_kind, effect_state->x, effect_state->y, effect_state->z);
             init_monster_from_stats(spawned_actor, MONSTER_WALL_OF_FIRE);
             variation = generate_random_value();
             spell_variant = effect_state->spell.variant;
@@ -555,13 +548,13 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         if (effect_state->child_updates != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect_state);
         break;
 
     case WALL_OF_FIRE_SPELL_FLY_IN_VAIN:
-        effect_motion->x.v += effect_motion->velocity_x.v;
-        effect_motion->y.v += effect_motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         if (effect_state->timer >= effect_state->duration) {
             effect_state->spell.phase = WALL_OF_FIRE_SPELL_WAIT_PARTS;
             effect_state->timer = 0;

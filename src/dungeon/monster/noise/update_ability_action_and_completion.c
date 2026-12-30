@@ -13,7 +13,7 @@ enum {
 };
 
 /* Noise emits points only during a six-tick window before release. */
-void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *position,
+void update_noise_spell_cast(ActorRecord *body, ObjectPosition *position,
                                           SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -33,7 +33,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *pos
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_noise_behavior);
+        return_from_empty_spell(body, actor, update_noise_turn);
         return;
     }
 
@@ -82,7 +82,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *pos
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_always_spending(body, actor, update_noise_behavior);
+        finish_turn_always_spending(body, actor, update_noise_turn);
         return;
     }
 }

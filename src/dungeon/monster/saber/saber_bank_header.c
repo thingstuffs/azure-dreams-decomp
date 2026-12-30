@@ -5,5 +5,5 @@ const struct {
     void (*update)(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 } saber_bank_header = {
     spawn_saber,
-    update_entity_callbacks_and_floor_motion,
+    update_monster_motion_and_facing_second,
 };

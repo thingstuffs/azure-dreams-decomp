@@ -29,8 +29,6 @@ void init_chero_person(TownObjectRecord *object, ObjectPosition *unused_position
 
 void init_barry_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-
-
 extern TownAnimationSource *town_slot_1_animation_tables[];
 extern PersonDescriptor town_slot_1_descriptor[];
 extern TownStateHandler town_slot_1_state_handlers[];

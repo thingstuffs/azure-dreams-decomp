@@ -15,8 +15,7 @@
 
 /* Save the old map, prepare the destination and facing, run the optional callback and request the scene at the
  * adjusted spawn point. */
-void change_map(struct InputRecord *map_request)
-{
+void change_map(struct InputRecord *map_request) {
     s16 *selector;
     s32 check_result;
     TownRectangle *position_entry;
@@ -59,7 +58,7 @@ void change_map(struct InputRecord *map_request)
     map_change->facing_angle = town_facing_angles[map_request->facing_index & TOWN_FACING_INDEX_MASK];
     map_change->no_player = map_request->no_player;
     descriptor = map_request->descriptor;
-    if (descriptor != 0) {
+    if (descriptor != NULL) {
         if (map_change->scene_selector != SCENE_PLACE) {
             map_change->next_descriptor = &map_change_optional_resource_descriptor;
         } else {
@@ -67,7 +66,7 @@ void change_map(struct InputRecord *map_request)
         }
     }
 
-    if (map_change_state.callback != 0) {
+    if (map_change_state.callback != NULL) {
         map_change_state.callback(map_change, descriptor);
     }
 

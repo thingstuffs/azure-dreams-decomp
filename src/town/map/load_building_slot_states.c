@@ -6,8 +6,7 @@
 typedef unsigned long uptr;
 
 /* Set each of the 34 lots to its two starting building IDs and clear the recent building IDs. */
-void load_building_slot_states(void)
-{
+void load_building_slot_states(void) {
     s32 entry_index;
     TownBuildingSlotRectangle *slot_rectangles;
 

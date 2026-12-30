@@ -21,7 +21,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = update_neapoison_spell;
+void (*const neapoison_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = update_neapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
@@ -45,8 +45,7 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 varian
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
    after the second. */
-void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 size;
     u8 brightness;
 
@@ -69,8 +68,7 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *u
 }
 
 /* Creates a gray sprite at the source's horizontal coordinates with a randomized vertical offset. */
-void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPosition *origin)
-{
+void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPosition *origin) {
     s32 roll;
     /* The sprite and position share one address temporary across the calls. */
     void *sprite_or_position;
@@ -80,8 +78,8 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
     ObjectNodeHeader *obj;
     RisingReplaySpriteBody *body;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         body = NODE_BODY(obj);
         body->owner = owner;
         obj->update_callback = fade_sprite_and_replay_once;
@@ -102,7 +100,7 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
         position->x.w.i = origin->x.w.i;
         position->y.w.i = origin->y.w.i;
         roll = rand();
-        position->z.w.i = ((u16)origin->z.w.i - 0x40) - (roll % 16);
+        position->z.w.i = ((u16)origin->z.w.i - 64) - (roll % 16);
     }
 }
 
@@ -146,8 +144,8 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
     s16 origin_z;
 
     if (radius_arg == 0) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (effect != 0) {
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (effect != NULL) {
             sprite = effect->sprite;
             effect->update_callback = animate_and_spawn_expanding_sprite;
             body = NODE_BODY(effect);
@@ -181,8 +179,8 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     blocked_dirs[direction] = POISON_RAY_BLOCKED;
                     continue;
                 }
-                effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (effect != 0) {
+                effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (effect != NULL) {
                     sprite = effect->sprite;
                     effect->update_callback = animate_and_spawn_expanding_sprite;
                     body = NODE_BODY(effect);
@@ -208,11 +206,12 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
 }
 
 /* Draw Neapoison's line. The tip travels to the target, then the tail follows. */
-s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_sprite)
-{
+s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_sprite) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LINE_G2 *packet;
+    s32 timer;
+    Fixed1616 coord_delta;
 
     /* Reserve the packet even if its depth later keeps it out of the ordering table. */
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -230,30 +229,26 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     scratch->vertices[LINE_TIP].vz = line->target.z.w.i;
 
     /* The caller advances the spell over 15 ticks. Each end follows its own seven-tick pass. */
-    {
-        s32 timer = line->timer;
-        Fixed1616 coord_delta;
+    timer = line->timer;
+    /* Ticks outside 1 through 15 leave both colors untouched and still project the full path. */
+    switch (timer) {
+    case FLIGHT_LINE_EXTEND_FIRST ... FLIGHT_LINE_EXTEND_LAST:
+        /* Hold the gray tail at the release point while the tip advances. */
+        ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TIP, line->timer, coord_delta);
+        shade_moving_tip(packet, line->timer);
+        break;
 
-        /* Ticks outside 1 through 15 leave both colors untouched and still project the full path. */
-        switch (timer) {
-        case FLIGHT_LINE_EXTEND_FIRST ... FLIGHT_LINE_EXTEND_LAST:
-            /* Hold the gray tail at the release point while the tip advances. */
-            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TIP, line->timer, coord_delta);
-            shade_moving_tip(packet, line->timer);
-            break;
+    case FLIGHT_LINE_FULL:
+        /* The tip reached the target on tick 7. Now it turns violet. */
+        set_gray_tail(packet);
+        set_violet_tip(packet, LINE_VIOLET_RED);
+        break;
 
-        case FLIGHT_LINE_FULL:
-            /* The tip reached the target on tick 7. Now it turns violet. */
-            set_gray_tail(packet);
-            set_violet_tip(packet, LINE_VIOLET_RED);
-            break;
-
-        case FLIGHT_LINE_RETRACT_FIRST ... FLIGHT_LINE_RETRACT_LAST:
-            /* Hold the violet tip at the target until the tail catches up. */
-            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TAIL, line->timer, coord_delta);
-            shade_moving_tail(packet, line->timer, LINE_VIOLET_RED);
-            break;
-        }
+    case FLIGHT_LINE_RETRACT_FIRST ... FLIGHT_LINE_RETRACT_LAST:
+        /* Hold the violet tip at the target until the tail catches up. */
+        ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TAIL, line->timer, coord_delta);
+        shade_moving_tail(packet, line->timer, LINE_VIOLET_RED);
+        break;
     }
 
     queue_flight_line(scratch, packet);
@@ -272,8 +267,7 @@ enum AreaStatusSpellPhase {
 
 /* Flies a line to the caster's target or up to 8 tiles ahead, sends out rings there, then tries to poison the actors
  * around that tile. */
-void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *root;
     s16 effect_tick;
     ObjectPosition *endpoint; /* where the target stands, or the point ahead of the caster */
@@ -311,37 +305,37 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
     case AREA_STATUS_AT_CASTER:
         caster_node = NODE_HEADER(root);
         if (get_sprite_attachment_offset(caster_node->sprite->source,
-                caster_node->sprite, &delta, 0) == 0 &&
+                caster_node->sprite, &delta, 0) == NULL &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
         caster_motion = caster_node->position;
-        motion->x.w.i = caster_motion->x.w.i;
-        motion->y.w.i = caster_motion->y.w.i;
+        position->x.w.i = caster_motion->x.w.i;
+        position->y.w.i = caster_motion->y.w.i;
         start_z = caster_motion->z.w.i;
-        motion->z.w.i = start_z;
+        position->z.w.i = start_z;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta.vx;
-            motion->y.w.i += delta.vy;
-            motion->z.w.i += delta.vz;
+            position->x.w.i += delta.vx;
+            position->y.w.i += delta.vy;
+            position->z.w.i += delta.vz;
         } else {
-            motion->z.w.i = start_z - 64;
+            position->z.w.i = start_z - 64;
         }
         if (!(*ctrl->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 
-        ctrl->saved = *motion;
+        ctrl->saved = *position;
         target_actor = root->creature.target;
-        if (target_actor != 0) {
+        if (target_actor != NULL) {
             endpoint = NODE_HEADER(target_actor)->position;
 
             /* The orbit spells use this range for timing. This spell always takes 15 ticks. */
-            delta.vx = abs(endpoint->x.w.i - motion->x.w.i);
-            delta.vy = abs(endpoint->y.w.i - motion->y.w.i);
+            delta.vx = abs(endpoint->x.w.i - position->x.w.i);
+            delta.vy = abs(endpoint->y.w.i - position->y.w.i);
             target_actor = root->creature.target;
-            delta.vz = abs(target_actor->creature.ground_height - motion->z.w.i);
+            delta.vz = abs(target_actor->creature.ground_height - position->z.w.i);
 
             target_actor = root->creature.target;
             found_sprite = NODE_HEADER(target_actor)->sprite;
@@ -355,9 +349,9 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
             ctrl->target.z.w.frac = 0;
             ctrl->target.z.w.i = ground_height;
 
-            motion->velocity_x.v = (ctrl->target.x.v - motion->x.v) / FLIGHT_LINE_TICKS;
-            motion->velocity_y.v = (ctrl->target.y.v - motion->y.v) / FLIGHT_LINE_TICKS;
-            motion->velocity_z.v = (ctrl->target.z.v - motion->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
         } else {
             step = 0;
             source_sprite = caster_node->sprite;
@@ -404,12 +398,12 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
             endpoint->z.w.i = TERRAIN_FROM_TOP;
             endpoint->z.w.i = sample_terrain_surface_height(endpoint->x.w.i, endpoint->y.w.i, TERRAIN_FROM_TOP);
             if (endpoint->z.w.i > TERRAIN_NO_FLOOR) {
-                endpoint->z.w.i = motion->z.w.i + 32;
+                endpoint->z.w.i = position->z.w.i + 32;
             }
 
-            motion->velocity_x.v = (ctrl->target.x.v - motion->x.v) / FLIGHT_LINE_TICKS;
-            motion->velocity_y.v = (ctrl->target.y.v - motion->y.v) / FLIGHT_LINE_TICKS;
-            motion->velocity_z.v = (ctrl->target.z.v - motion->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
             ctrl->cell_x = final_x;
             ctrl->cell_y = final_y;
         }
@@ -419,22 +413,22 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
         break;
 
     case AREA_STATUS_FLY:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         project_and_queue_shaded_line(ctrl, sprite);
         if (ctrl->timer < FLIGHT_LINE_TICKS) {
             break;
         }
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        create_radius_directional_effects(ctrl, motion, 0, &ctrl->slots[0]);
+        create_radius_directional_effects(ctrl, position, 0, &ctrl->slots[0]);
         break;
 
     case AREA_STATUS_RINGS:
         effect_tick = (u16)ctrl->timer;
         if ((effect_tick & 7) == 0) {
-            create_radius_directional_effects(ctrl, motion, effect_tick >> 3, &ctrl->slots[0]);
+            create_radius_directional_effects(ctrl, position, effect_tick >> 3, &ctrl->slots[0]);
         }
         if (ctrl->timer < 24) {
             break;
@@ -454,7 +448,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
 
     case AREA_STATUS_WAIT_PARTS:
         if (ctrl->child_updates == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(ctrl);
         }
 

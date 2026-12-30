@@ -15,13 +15,9 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
 /* Creates the Selfi that comes with Ghosh, hidden at first, on the side the spawn flags give. Returns it, or 0 if no
  * node. */
-ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s16 spawn_side;
     ObjectNodeHeader *obj;
     ObjectPosition *position;
@@ -32,11 +28,11 @@ ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
     void *actor;
     ActorRecord *actor_alias;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
         ghosh_boss_node = obj;
         obj->update_callback = update_selfi_motion_and_facing;
@@ -60,11 +56,11 @@ ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
 
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor_alias = actor;
         actor_alias->action_id = ACTOR_STATE_NONE;
         actor_alias->route_room = ROUTE_ROOM_NONE;
-        actor_alias->action_callback.handler = dispatch_selfi_actions;
+        actor_alias->action_callback.handler = update_selfi_turn;
         actor_alias->action_phase = 0;
         actor_alias->tail.scratch.ghosh_boss.boss_active = 0;
         sprite->flags |= SPRITE_HIDDEN;

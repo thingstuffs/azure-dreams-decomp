@@ -8,7 +8,7 @@ enum {
 };
 
 /* Dreamin starts the pose and the sound without the two rows of sprites. */
-void cast_dreamin_targeted_spell(ActorRecord *body, ObjectPosition *position,
+void update_dreamin_spell_cast(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -30,7 +30,7 @@ void cast_dreamin_targeted_spell(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, dispatch_dreamin_actions);
+        return_from_empty_spell(body, actor, update_dreamin_turn);
         return;
     }
 
@@ -53,7 +53,7 @@ void cast_dreamin_targeted_spell(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, dispatch_dreamin_actions);
+        finish_turn_spending_if_left(body, sprite, actor, update_dreamin_turn);
         return;
     }
 }

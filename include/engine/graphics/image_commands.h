@@ -25,9 +25,7 @@ typedef struct {
 } CdImageCommand;
 
 /* CdImageCommand.next is the byte distance to the following command. */
-enum ImageCommandLink {
-    IMAGE_COMMAND_END = 0, /* End the command list after executing this command */
-};
+#define IMAGE_COMMAND_END 0 /* End the command list after executing this command */
 
 /* One command of an image stream: the common prefix and the arguments of its type. A resource file starts with its
  * command list; a picture with its palette has two commands, the picture first and then its palette row. */

@@ -6,8 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-
-
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/tyrant_frames.h"
 #include "dungeon/monster/tyrant/actions.h"

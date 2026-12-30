@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/shop.h"
 
-
 /* Forward the object and value to fill_actor_ability_and_item_slots. */
 #include "dungeon/menu_cache_stats.h"
 

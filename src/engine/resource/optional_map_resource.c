@@ -7,9 +7,8 @@
 #include "slus/map_state.h"
 
 /* Queue the descriptor's CD read and wait for the command queue to drain. */
-void submit_cd_command_six_and_drain(CdReadCommand *descriptor)
-{
-    Control_CD(CdlReadN, descriptor, 0);
+void submit_cd_command_six_and_drain(CdReadCommand *descriptor) {
+    Control_CD(CdlReadN, descriptor, NULL);
     drain_cd_command_queue();
 }
 
@@ -18,21 +17,19 @@ void resource_load_current_optional_descriptor(void) {
     CdReadCommand *descriptor = map_runtime_state.next_descriptor;
 
     map_runtime_state.loaded_descriptor = descriptor;
-    if (descriptor != 0) {
+    if (descriptor != NULL) {
         submit_cd_command_six_and_drain(descriptor);
     }
 }
 
 /* Selects secondary_optional_resource_descriptor and starts loading the optional resource. */
-void load_secondary_optional_resource_descriptor(void)
-{
+void load_secondary_optional_resource_descriptor(void) {
     map_runtime_state.next_descriptor = secondary_optional_resource_descriptor;
     resource_load_current_optional_descriptor();
 }
 
 /* Selects primary_optional_resource_descriptor and starts loading that optional resource descriptor. */
-void load_primary_optional_resource_descriptor(void)
-{
+void load_primary_optional_resource_descriptor(void) {
     map_runtime_state.next_descriptor = primary_optional_resource_descriptor;
     resource_load_current_optional_descriptor();
 }

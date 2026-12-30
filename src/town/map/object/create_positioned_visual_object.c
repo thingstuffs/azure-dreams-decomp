@@ -14,7 +14,7 @@ struct ObjectNodeHeader *create_positioned_visual_object(const ObjectPosition *s
     LitMeshSprite *mesh;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         mesh = (LitMeshSprite *)object->sprite;

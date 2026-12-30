@@ -18,8 +18,6 @@
 #include "town/player/overlay_height_data.h"
 #include "town/data.h"
 
-
-
 #define CUR_CTX (work->draw_buffer)
 #define CUR_PAGE (g_game_work.draw_buffer)
 
@@ -37,8 +35,7 @@
     AddPrim(&(ctx)->orderTag[OVERLAY_OT_SLOT], (packet)); \
 }
 
-static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y, u16 blend)
-{
+static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y, u16 blend) {
     u16 *flags;
 
     SPRITE_SCRATCH->position.vx = x;
@@ -51,7 +48,7 @@ static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y,
     } else {
         sprite->flags = *flags & ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     }
-    draw_sprite_parts(0, sprite, OVERLAY_OT_SLOT);
+    draw_sprite_parts(NULL, sprite, OVERLAY_OT_SLOT);
 }
 
 #define SET_OVERLAY_RECT(quad, x, y, width, height) { \
@@ -115,6 +112,9 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
         if (height_index != 0) {
             overlay_height = (coord->z.w.i - terrain_height_limits[height_index]) / 2 + OVERLAY_HEIGHT_BIAS;
             if ((u16)(overlay_height - 1) < OVERLAY_MAX_HEIGHT) {
+                RECT *draw_rect;
+                u32 right_rect_height;
+
                 overlay_height_in_range = 1;
                 SPRITE_SCRATCH->vertex_y_offset = 0;
                 project_sprite_commands(NULL, coord, &player_overlay_sprite_frame_state,
@@ -153,46 +153,42 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 bottom_v = texture_y - ((biased_texture_y >> 8) * OVERLAY_PAGE_SIZE) +
                          (u8)texture_rect->height;
                 textured->v3 = bottom_v;
-                {
-                    RECT *draw_rect;
-                    u32 right_rect_height;
-                    draw_rect = &player_overlay_draw_rect;
-                    quad_x = draw_rect->x;
-                    rect_y = draw_rect->y;
-                    shift_page_y = page_index;
-                    if (shift_page_y != 0) {
-                        rect_y -= OVERLAY_BUFFER_HEIGHT;
-                    }
-                    SET_OVERLAY_RECT(textured, quad_x, rect_y, draw_rect->w, draw_rect->h);
-                    AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], textured);
-                    flat = CUR_CTX->packetCursor;
-                    CUR_CTX->packetCursor = flat + 1;
-                    flat->green = flat->red = 0x40;
-                    flat->blue = 0xC0;
-                    SetPolyF4(flat);
-                    SetSemiTrans(flat, GPU_SEMITRANS_OFF);
-                    flat->x0 = quad_x;
-                    draw_rect_height = (u16)draw_rect->h;
-                    flat->y0 = rect_y + draw_rect_height - overlay_height;
-                    flat->x1 = quad_x + draw_rect->w;
-                    right_rect_height = (u16)draw_rect->h;
-                    flat->x2 = quad_x;
-                    flat->y1 = rect_y + right_rect_height - overlay_height;
-                    draw_rect_height = (u16)draw_rect->h;
-                    flat->y2 = rect_y + draw_rect_height;
-                    flat->x3 = quad_x + draw_rect->w;
-                    draw_rect_height = (u16)draw_rect->h;
-                    flat->y3 = rect_y + draw_rect_height;
-                    AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
-                    flat = CUR_CTX->packetCursor;
-                    CUR_CTX->packetCursor = flat + 1;
-                    flat->red = flat->green = flat->blue = 0;
-                    SetPolyF4(flat);
-                    SetSemiTrans(flat, GPU_SEMITRANS_OFF);
-                    SET_OVERLAY_RECT(flat, quad_x, rect_y, draw_rect->w, draw_rect->h);
-                    AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
-                    QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, draw_rect);
+                draw_rect = &player_overlay_draw_rect;
+                quad_x = draw_rect->x;
+                rect_y = draw_rect->y;
+                shift_page_y = page_index;
+                if (shift_page_y != 0) {
+                    rect_y -= OVERLAY_BUFFER_HEIGHT;
                 }
+                SET_OVERLAY_RECT(textured, quad_x, rect_y, draw_rect->w, draw_rect->h);
+                AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], textured);
+                flat = CUR_CTX->packetCursor;
+                CUR_CTX->packetCursor = flat + 1;
+                flat->green = flat->red = 0x40;
+                flat->blue = 0xC0;
+                SetPolyF4(flat);
+                SetSemiTrans(flat, GPU_SEMITRANS_OFF);
+                flat->x0 = quad_x;
+                draw_rect_height = (u16)draw_rect->h;
+                flat->y0 = rect_y + draw_rect_height - overlay_height;
+                flat->x1 = quad_x + draw_rect->w;
+                right_rect_height = (u16)draw_rect->h;
+                flat->x2 = quad_x;
+                flat->y1 = rect_y + right_rect_height - overlay_height;
+                draw_rect_height = (u16)draw_rect->h;
+                flat->y2 = rect_y + draw_rect_height;
+                flat->x3 = quad_x + draw_rect->w;
+                draw_rect_height = (u16)draw_rect->h;
+                flat->y3 = rect_y + draw_rect_height;
+                AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
+                flat = CUR_CTX->packetCursor;
+                CUR_CTX->packetCursor = flat + 1;
+                flat->red = flat->green = flat->blue = 0;
+                SetPolyF4(flat);
+                SetSemiTrans(flat, GPU_SEMITRANS_OFF);
+                SET_OVERLAY_RECT(flat, quad_x, rect_y, draw_rect->w, draw_rect->h);
+                AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
+                QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, draw_rect);
 
                 /* Build the source image for the textured quad. */
                 draw_entry = &reference_tile_object;

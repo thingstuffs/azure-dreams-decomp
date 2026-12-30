@@ -6,8 +6,6 @@
 
 #include "town/map/trigger_callbacks.h"
 
-
-
 #include "town/map.h"
 
 #endif

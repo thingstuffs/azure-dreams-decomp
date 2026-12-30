@@ -5,8 +5,7 @@
 #include "town/data.h"
 
 /* Codes 50 and 21 select special records when the local entry check succeeds. */
-u8 *lookup_race_track_entry(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_race_track_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *response_entries;
     void *result;
 

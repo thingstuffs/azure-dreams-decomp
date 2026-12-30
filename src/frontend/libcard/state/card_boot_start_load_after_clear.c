@@ -3,8 +3,7 @@
 #include "main.h"
 
 /* Processes state 2, returning 5 on reset or advancing to state 3. */
-s32 card_boot_start_load_after_clear(void)
-{
+s32 card_boot_start_load_after_clear(void) {
     s32 status;
 
     status = CARD_STATUS_PENDING;

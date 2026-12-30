@@ -38,7 +38,7 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 opening_step) {
 
 /* Lays out the status entries over five calls; on the next it builds the status display and switches to the idle
  * callback. */
-void advance_monster_status_opening(ShopFirstCallbackObject *status) {
+void update_monster_status_opening(ShopFirstCallbackObject *status) {
     s16 step;
 
     step = status->opening_step;

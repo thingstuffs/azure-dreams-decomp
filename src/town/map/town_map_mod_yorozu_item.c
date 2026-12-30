@@ -20,8 +20,7 @@ static inline s32 prop_tile_center(s32 tile) {
 
 /* town_map_mod_yorozu_item: Builds a shop layout item by type: fills map tiles or places props; most single props
  * also get a name script and a collider. */
-void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_index)
-{
+void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_index) {
     ObjectPosition position;
     s16 direction;
     s16 pair_index = tile_pair_index;
@@ -82,26 +81,24 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.y.v = WORLD_UNITS(tile_origin(y));
         position.z.v = WORLD_UNITS(-8);
         for (part_index = 1; part_index >= 0; part_index--) {
-            create_positioned_visual_object(&position, no_op_effect_callback, 0, yorozu_paired_prop_meshes[variant_part_or_script_end][part_index]);
+            create_positioned_visual_object(&position, noop_effect_callback, 0, yorozu_paired_prop_meshes[variant_part_or_script_end][part_index]);
         }
         return;
 
     case 9:
-    {
         position.x.v = WORLD_UNITS(tile_origin(x));
         position.y.v = WORLD_UNITS(tile_origin(y));
         position.z.v = WORLD_UNITS(-8);
         for (variant_part_or_script_end = 3; variant_part_or_script_end >= 0; variant_part_or_script_end--) {
-            create_positioned_visual_object(&position, no_op_effect_callback, 0, yorozu_multi_part_prop_meshes[variant_part_or_script_end]);
+            create_positioned_visual_object(&position, noop_effect_callback, 0, yorozu_multi_part_prop_meshes[variant_part_or_script_end]);
         }
         position.x.v = WORLD_UNITS(tile_origin(x)) + WORLD_UNITS(256);
         position.y.v = WORLD_UNITS(tile_origin(y)) + WORLD_UNITS(352);
         position.z.w.i = 0;
-        object = create_town_prop_graphic_object(&position, no_op_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        object = create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
-        object->sprite->depth_bias = 0x18;
+        object->sprite->depth_bias = 24;
         break;
-    }
 
     case 4:
     case 10:
@@ -114,11 +111,11 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         if (position.z.v > 0) {
             position.z.v = 0;
         }
-        object = create_town_prop_graphic_object(&position, no_op_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        object = create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
-        if (object_type == 0xA) {
+        if (object_type == 10) {
             prop_sprite = object->sprite;
-            prop_sprite->depth_bias = 0x20;
+            prop_sprite->depth_bias = 32;
         }
         break;
 
@@ -146,7 +143,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         body = NODE_BODY(object);
         body->tail.sprite_prop.sources[0] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][0];
         body->tail.sprite_prop.sources[1] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][1];
-        if (object_type == 0x13) {
+        if (object_type == 19) {
             prop_sprite = object->sprite;
             prop_sprite->tpage_abr = 0;
             prop_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -166,7 +163,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         body->tail.sprite_prop.sources[0] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][0];
         body->tail.sprite_prop.sources[1] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][1];
         body->tail.sprite_prop.sources[2] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][2];
-        if (object_type == 0x17) {
+        if (object_type == 23) {
             prop_sprite = object->sprite;
             prop_sprite->tpage_abr = BLEND_ADD;
             prop_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -177,7 +174,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.x.v = prop_tile_center(x);
         position.y.v = prop_tile_center(y);
         position.z.w.i = query_ground_height(&position);
-        object = create_town_prop_graphic_object(&position, advance_actor_animation_pose, yorozu_prop_sprite_sources[object_type]);
+        object = create_town_prop_graphic_object(&position, update_actor_animation_pose, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.pose_prop.base_height = position.z.w.i;
         break;

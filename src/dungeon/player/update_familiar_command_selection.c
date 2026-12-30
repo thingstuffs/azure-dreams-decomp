@@ -22,7 +22,6 @@ struct ObjectPosition;
 #include "dungeon/item/message.h"
 #include "dungeon/data.h"
 
-
 #include "dungeon/menu_cache_linked_actor.h"
 #include "dungeon/menu_cache_party_menu.h"
 #include "shared/actor_action_flags.h"
@@ -31,7 +30,6 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
-
 
 enum FamiliarCommandPhase {
     FAMILIAR_COMMAND_OPEN = 0,
@@ -50,7 +48,7 @@ static __inline__ void focus_on_familiar(ActorRecord *familiar) {
     (source)->creature.action_param = slot; \
     dungeon_menu_action_state.argument = slot; \
     begin_player_menu_action(&(player)->actor, (position), (sprite), (open)); \
-    selected_item_record_alias.subject.item = 0; \
+    selected_item_record_alias.subject.item = NULL; \
     (player)->wait_object = NULL; \
     (player)->selected_familiar = NULL; \
     enqueue_script_message_command(); \
@@ -87,7 +85,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
     case FAMILIAR_COMMAND_OPEN:
         marker_node = create_familiar_selection_marker(&player->selected_familiar);
         player->wait_object = marker_node;
-        if (marker_node == 0) {
+        if (marker_node == NULL) {
             return;
         }
         set_message_mode(MESSAGE_MODE_FAMILIAR_COMMAND);
@@ -120,7 +118,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
 
                     actor->creature.action_param = player->selected_familiar !=
                         player->actor.tail.player.familiars[COLLAR_SLOT_RED];
-                    selected_item_record_alias.subject.item = 0;
+                    selected_item_record_alias.subject.item = NULL;
                     if (check_familiar_deployment_placement(player, position, sprite, &target_x, &target_y,
                             selected_item_record_alias.subject.item) != 0) {
                         display_formatted_context_message(dungeon_familiar_collar_lost_command_message);

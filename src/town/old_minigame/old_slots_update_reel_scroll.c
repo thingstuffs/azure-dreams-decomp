@@ -3,8 +3,7 @@
 #include "town/scene/motion.h"
 
 /* Run one reel: speed it up, spin it or settle it, and draw its column at the current scroll offset. */
-void old_slots_update_reel_scroll(SlotReelBody *reel)
-{
+void old_slots_update_reel_scroll(SlotReelBody *reel) {
     s32 state = reel->state;
 
     switch (state) {

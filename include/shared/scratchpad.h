@@ -16,7 +16,7 @@ typedef struct TerrainQueryFields {
     /* 0x000 */ s16 query_x; /* query X within the tile */
     /* 0x002 */ s16 query_y; /* query Y within the tile */
     /* 0x004 */ s32 candidate_height;
-    /* 0x008 */ s32 best_height; /* first the clamped tile row; then the smallest qualifying z, from 0x400 on */
+    /* 0x008 */ s32 best_height; /* first the clamped tile row; then the smallest qualifying z, from 1024 on */
     /* 0x00C */ s32 limit; /* minimum accepted height */
     /* 0x010 */ s16 cell_index; /* linear map cell index */
     /* 0x012 */ s16 face_offset; /* negated cell height offset */
@@ -24,7 +24,7 @@ typedef struct TerrainQueryFields {
 
 /* TerrainQueryFields.best_height starts at the missing-floor value and only accepts upward faces. */
 enum TerrainQueryLimit {
-    TERRAIN_NO_SURFACE = 0x400, /* Height that stands for no surface; it lies below every floor */
+    TERRAIN_NO_SURFACE = 1024, /* Height that stands for no surface; it lies below every floor */
     /* Accept floor faces whose normal Z is strictly below the negative of this limit */
     TERRAIN_FLOOR_NORMAL_Z_LIMIT = 0x7FF,
 };
@@ -56,9 +56,7 @@ typedef struct TerrainQueryScratch {
 } TerrainQueryScratch;
 
 /* The corners of the flame in ParticleFlameScratch. */
-enum FlameGeometry {
-    FLAME_CORNER_COUNT = 4, /* The flame and its glow are quads: four corners, colors and projected points */
-};
+#define FLAME_CORNER_COUNT 4 /* The flame and its glow are quads: four corners, colors and projected points */
 
 /* Work of draw_particle_emitter_quads, the flame drawer: the corners, their colors and the projected points. */
 typedef struct ParticleFlameScratch {

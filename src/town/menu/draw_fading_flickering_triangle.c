@@ -14,8 +14,7 @@
 #include "town/menu_callbacks_api.h"
 #include "shared/object_node.h"
 
-void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
-{
+void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect) {
     s16 angle;
     s32 base_x;
     u16 base_phase_x;
@@ -47,7 +46,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     base_phase_x = params->camera_x;
     ticks_left = effect->ticks_left - 1;
     base_phase_y = params->camera_y;
-    center_x = base_x + effect->center_offset + 0xA0;
+    center_x = base_x + effect->center_offset + 160;
     effect->ticks_left = ticks_left;
     phase_x = base_phase_x + effect->phase_x_offset;
     phase_y = base_phase_y + effect->phase_y_offset;
@@ -104,8 +103,8 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;
         render_state->packetCursor = draw_packet + 1;
-        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0);
-        SetDrawMode(draw_packet, 0, GPU_DITHER_OFF, draw_page & 0xFFFF, 0);
+        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0);
+        SetDrawMode(draw_packet, 0, GPU_DITHER_OFF, draw_page & 0xFFFF, NULL);
         AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_packet);
 
         AddPrim(&g_game_work.draw_buffer->orderTag[26], triangle);
@@ -113,8 +112,8 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;
         render_state->packetCursor = draw_packet + 1;
-        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0);
-        SetDrawMode(draw_packet, 0, GPU_DITHER_OFF, draw_page & 0xFFFF, 0);
+        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0);
+        SetDrawMode(draw_packet, 0, GPU_DITHER_OFF, draw_page & 0xFFFF, NULL);
         AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_packet);
     }
 }

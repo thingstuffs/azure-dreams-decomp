@@ -21,19 +21,17 @@
 #include "shared/action_log_codes.h"
 #include "town/scene/resource_request_data.h"
 
-
 /* Handles change_map / chg_map_second_house_sel setup and clears the handled runtime flags. */
-void dispatch_town_transition(void)
-{
+void dispatch_town_transition(void) {
     u16 runtime_flags;
     GameState *game;
 
     reset_callback_list(&town_callbacks_before_sound);
     reset_callback_list(&town_callbacks_after_sound);
-    initialize_circular_list_head();
+    init_circular_list_head();
     init_town_motion_list();
     clear_town_item_respawn_queue();
-    map_runtime_state.loaded_descriptor = 0;
+    map_runtime_state.loaded_descriptor = NULL;
     obj_disp23_cancel_sw_set(0);
 
     runtime_flags = runtime_dispatch_state.entry_flags;
@@ -70,7 +68,7 @@ void dispatch_town_transition(void)
             if (game->dungeon_exit_pending != 0) {
                 set_dungeon_exit_flags(1);
                 game->dungeon_exit_pending = 0;
-                delete_items_and_reset_state();
+                remove_items_and_reset_state();
                 chg_map_second_house_sel();
             } else {
                 change_map_by_home_rank();

@@ -43,13 +43,13 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
         ribbon->velocity_z = ribbon->velocity_z * 4 / 5;
         aim_start_ticks = 0;
         if (ribbon->ribbon_index == TARGET_RIBBON_RED) {
-            aim_start_ticks = 0x46;
+            aim_start_ticks = 70;
         }
         if (ribbon->ribbon_index == TARGET_RIBBON_GREEN) {
-            aim_start_ticks = 0x32;
+            aim_start_ticks = 50;
         }
         if (ribbon->ribbon_index == TARGET_RIBBON_BLUE) {
-            aim_start_ticks = 0x1E;
+            aim_start_ticks = 30;
         }
         if (aim_start_ticks >= ribbon->ticks_left) {
             ribbon->phase++;
@@ -68,14 +68,14 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
         break;
     case TARGETED_RIBBON_STRIKE:
         ribbon->phase_ticks++;
-        if (ribbon->phase_ticks == 0xC) {
+        if (ribbon->phase_ticks == 12) {
             create_ribbon_head_sprite(ribbon, origin, ribbon_sprite);
             ((PlayerRecord *)primary_actor_record)->damage_reaction_flags |= PLAYER_DAMAGE_REACTION_DUE;
             primary_actor_record->creature.movement_facing = primary_actor_record->creature.facing + ANGLE_HALF_TURN;
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
-        if (ribbon->phase_ticks >= 0x10) {
+        if (ribbon->phase_ticks >= 16) {
             ribbon->ticks_left = 0;
         }
         ribbon->velocity_x += ribbon->acceleration_x;
@@ -134,13 +134,13 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
         ribbon_vertices[ribbon->ribbon_index][0][0][1] != 400 &&
         ribbon_vertices[ribbon->ribbon_index][0][0][2] != 400) {
         for (row = 0; row < RIBBON_SEGMENT_COUNT; row++) {
-            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (node != NULL) {
                 segment = NODE_BODY(node);
                 segment->ticks_left = 1;
                 segment->unk_1A = 1;
                 node->update_callback = expire_ribbon_segment;
-                register_node(node, &D_80166D14);
+                register_node(node, &draw_linked_ribbon_center_lines);
                 sprite = node->sprite;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

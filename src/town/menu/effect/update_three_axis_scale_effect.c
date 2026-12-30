@@ -16,7 +16,7 @@ void update_three_axis_scale_effect(TownObjectRecord *object, s32 unused_1, s32 
     ticks_left = --object->timer;
     if (ticks_left <= 0) {
         sprite->scale_x = sprite->scale_y = ONE;
-        object->state_callback = 0;
+        object->state_callback = NULL;
         return;
     }
     x_wave = rsin(ticks_left * 0xCC);

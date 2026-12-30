@@ -89,7 +89,7 @@ void project_height_grid_object_quad(SpritePartTexture *unused_tile_part, Object
 s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
-void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_depth_biased_textured_quad(struct BallisticTileFragmentBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row);
 void save_tile_surfaces_and_hold_actors(s32 input_x, s32 center_y);
@@ -97,7 +97,7 @@ void restore_saved_map_tile_region(void);
 struct LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
 void draw_buffered_textured_quad_pair(struct RECT *cell_rect, LitMeshFace *face);
 void build_shaded_textured_quad(s32 y_offset, struct RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
-void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
 s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin);
 void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite);

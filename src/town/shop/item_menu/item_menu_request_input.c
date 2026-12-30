@@ -8,8 +8,6 @@
 #include "shared/pad_state.h"
 #include "town/system_callbacks_api.h"
 
-
-
 /* Runs the menu's callback for the request; a result of 1 or 2 sets the update that releases the menu's child or the
  * menu itself. */
 static void dispatch_item_menu_request_result(ItemMenuInput *request) {
@@ -27,8 +25,7 @@ static void dispatch_item_menu_request_result(ItemMenuInput *request) {
 }
 
 /* Item menu input: Circle cancels, Cross confirms, Up and Down move the selection and repeat while held. */
-void handle_item_menu_input(ItemMenuInput *menu)
-{
+void handle_item_menu_input(ItemMenuInput *menu) {
     s32 direction;
     s32 transition_duration;
     s32 repeat_ticks;

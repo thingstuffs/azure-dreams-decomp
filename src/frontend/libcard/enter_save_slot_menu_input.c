@@ -6,7 +6,6 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/resource.h"
 
-
 /* Highlight the selected save slot, recheck the card channel and install the save menu input. */
 void enter_save_slot_menu_input(CardSaveMenuBody *menu) {
     card_boot_highlight_selected_save_slot(menu);

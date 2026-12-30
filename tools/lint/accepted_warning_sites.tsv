@@ -1,8 +1,8 @@
 # Warning groups accepted once by the landing that wrote them (tools/lint/lint_closure.py).
 # BASE copy sha256: 48e4c6cbeaaecfc03c88c9fdb649880fdaf48821973556afee945bee7709e479 (written by --write-accepted; rows added or raised against any other BASE fail the closure)
 warning	file	function	sites	callees
--Wincompatible-pointer-types	src/dungeon/actor/effect/effect.c	render_floor_items	3	CompMatrix,RotTransPers
--Wincompatible-pointer-types	src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	5	CompMatrix,RotTransPers4
+-Wincompatible-pointer-types	src/dungeon/actor/effect/effect.c	draw_floor_items	3	CompMatrix,RotTransPers
+-Wincompatible-pointer-types	src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	5	CompMatrix,RotTransPers4
 -Wincompatible-pointer-types	src/dungeon/effect/dispatch.c	transform_mesh_and_append_draw_packets	15	CompMatrix,ReadRotMatrix,RotMatrix,RotTransPers,ScaleMatrix,SetDrawMode,SetPolyG3
 -Wincompatible-pointer-types	src/dungeon/spell/ledown.c	build_textured_sprite_strips	2	SetPriority
 -Wincompatible-pointer-types	src/dungeon/spell/ledown.c	draw_clipped_sprite_strips	1	SetDrawArea
@@ -12,7 +12,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/spell/deoheal.c	queue_shaded_line_segments	2	RotTransPers
 -Wincompatible-pointer-types	src/dungeon/spell/deoheal.c	write_fixed_palette_pixels	2	LoadImage
 -Wincompatible-pointer-types	src/dungeon/monster/common/queue_projected_points_with_additive_blend.c	queue_projected_points_with_additive_blend	5	RotTransPers,SetDrawMode
--Wincompatible-pointer-types	src/dungeon/effect/mesh/render_map_cell_mesh.c	render_map_cell_mesh	3	SetColorMatrix,SetLightMatrix,build_screen_outline
+-Wincompatible-pointer-types	src/dungeon/effect/mesh/render_map_cell_mesh.c	draw_map_cell_mesh	3	SetColorMatrix,SetLightMatrix,build_screen_outline
 -Wincompatible-pointer-types	src/dungeon/spell/deowall.c	project_shaded_points_to_ordering_table	1	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/deowall.c	transform_and_queue_mesh_primitives	1	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	2	RotTransPers,SetDrawMode
@@ -21,7 +21,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/spell/breath/draw_ball_effect_points.c	draw_ball_effect_points	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/lodown.c	draw_dimmed_height_effect_points	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/lodown.c	update_shuffled_rect_clear_effect	1	LoadImage
--Wincompatible-pointer-types	src/dungeon/effect/motion/target.c	render_linked_jittered_effect_strips	2	SetPolyFT4
+-Wincompatible-pointer-types	src/dungeon/effect/motion/target.c	draw_linked_jittered_effect_strips	2	SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/noarise.c	project_linked_shape_quads	2	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/flay_finger.c	draw_brightness_scaled_point_chain	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/effect/particle/create_two_row_object_group.c	draw_fading_linked_quads	3	SetPolyFT4
@@ -43,12 +43,12 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/spell/ladown/mirrored_sprites_and_target_fade.c	update_tiled_fade_effect	4	LoadImage,StoreImage
 -Wincompatible-pointer-types	src/dungeon/spell/fire_shoot/build_offset_transform.c	build_offset_transform	3	RotMatrix,transform_vector_with_saved_matrix
 -Wincompatible-pointer-types	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_linked_shaded_tiles	2	RotTransPers,SetDrawMode
--Wincompatible-pointer-types	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	render_textured_effect_parts	14	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix,SetRotMatrix,SetTransMatrix
+-Wincompatible-pointer-types	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_textured_effect_parts	14	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix,SetRotMatrix,SetTransMatrix
 -Wincompatible-pointer-types	src/dungeon/spell/fire_shoot/build_sprite_frame_matrix.c	build_sprite_frame_matrix	1	ScaleMatrix
 -Wincompatible-pointer-types	src/dungeon/spell/lobind/project_linked_vertical_point_quads.c	project_linked_vertical_point_quads	3	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/lasleep/clipped_sprite_wave_rendering.c	draw_effect_and_restore_clip	1	SetDrawArea
--Wincompatible-pointer-types	src/dungeon/spell/lasleep/clipped_sprite_wave_rendering.c	render_rotated_effect_quads	2	SetPriority
--Wincompatible-pointer-types	src/dungeon/spell/aqua_wheel/render_rotated_grid_surface.c	render_rotated_grid_surface	5	RotTransPers,SetPolyFT4
+-Wincompatible-pointer-types	src/dungeon/spell/lasleep/clipped_sprite_wave_rendering.c	draw_rotated_effect_quads	2	SetPriority
+-Wincompatible-pointer-types	src/dungeon/spell/aqua_wheel/render_rotated_grid_surface.c	draw_rotated_grid_surface	5	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/leblind.c	project_linked_shaded_points	3	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/aqua_wheel/particle_and_grid_attack.c	draw_linked_sprite_effect_quads	2	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/noabreath.c	draw_jittered_triangle_trails	5	RotTransPers,SetDrawMode
@@ -62,14 +62,14 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/menu/draw_hud_number_short.c	draw_hud_number_short	1	MoveImage
 -Wincompatible-pointer-types	src/dungeon/menu/draw_hud_number_tall.c	draw_hud_number_tall	1	MoveImage
 -Wincompatible-pointer-types	src/dungeon/menu/queue_map_markers_with_black_background.c	queue_map_markers_with_black_background	1	SetDrawArea
--Wincompatible-pointer-types	src/dungeon/menu/familiar_formation_menu.c	render_three_by_three_terrain_grid	9	RotMatrix,RotTransPers,ScaleMatrix,SetRotMatrix,SetTransMatrix,TransMatrix
+-Wincompatible-pointer-types	src/dungeon/menu/familiar_formation_menu.c	draw_three_by_three_terrain_grid	9	RotMatrix,RotTransPers,ScaleMatrix,SetRotMatrix,SetTransMatrix,TransMatrix
 -Wincompatible-pointer-types	src/dungeon/monster/arachne/arachne.c	build_linked_curved_wireframe_grid	2	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/arachne/arachne.c	transform_and_queue_line_packets	1	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/blume/project_sprite_entries_to_quads.c	project_sprite_entries_to_quads	12	CompMatrix,RotTransPers,RotTransPers4,ScaleMatrix,SetRotMatrix,SetTransMatrix
 -Wincompatible-pointer-types	src/dungeon/monster/cyclone/spawn_cyclone.c	spawn_cyclone	2	LoadImage
 -Wincompatible-pointer-types	src/dungeon/monster/flame/flame_actions.c	append_linked_shaded_point_packets	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/flame/flame_actions.c	project_and_queue_textured_quad	8	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix
--Wincompatible-pointer-types	src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	2	RotTransPers,SetPolyFT4
+-Wincompatible-pointer-types	src/dungeon/monster/ifrit/divide_tex.c	draw_linked_textured_strips	2	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/monster/kewne/create_three_trail_objects.c	create_three_trail_objects	1	LoadImage
 -Wincompatible-pointer-types	src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	4	SetDrawArea,emit_concentric_ellipse_quads,spawn_randomized_motion_sprite
 -Wincompatible-pointer-types	src/dungeon/monster/mandara/draw_layered_wavy_object_strips.c	draw_layered_wavy_object_strips	2	RotTransPers,SetPolyFT4
@@ -80,8 +80,8 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/monster/troll/draw_segmented_motion_lines.c	draw_segmented_motion_lines	2	ScaleMatrix,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/zu/draw_linked_gradient_quads.c	draw_linked_gradient_quads	3	RotTransPers,SetDrawMode,SetPolyG4
 -Wincompatible-pointer-types	src/dungeon/system/util.c	draw_fullscreen_grayscale_quad	1	SetPolyF4
--Wincompatible-pointer-types	src/engine/effect/render_screen_fade_decreasing_intensity.c	render_screen_fade_decreasing_intensity	2	SetDrawMode,SetPolyF4
--Wincompatible-pointer-types	src/engine/effect/render_screen_fade_increasing_intensity.c	render_screen_fade_increasing_intensity	2	SetDrawMode,SetPolyF4
+-Wincompatible-pointer-types	src/engine/effect/render_screen_fade_decreasing_intensity.c	draw_screen_fade_decreasing_intensity	2	SetDrawMode,SetPolyF4
+-Wincompatible-pointer-types	src/engine/effect/render_screen_fade_increasing_intensity.c	draw_screen_fade_increasing_intensity	2	SetDrawMode,SetPolyF4
 -Wincompatible-pointer-types	src/engine/effect/update_shaded_line_effect.c	update_shaded_line_effect	1	MoveImage
 -Wincompatible-pointer-types	src/engine/graphics/display_command_packets_and_traversal.c	build_tinted_command_packet	4	SetDrawMode,SetTexWindow
 -Wincompatible-pointer-types	src/engine/graphics/build_text_glyph_sprites.c	build_text_glyph_sprites	1	SetDrawMode
@@ -108,12 +108,12 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/engine/window/message/queue_window_texture_draw_mode.c	queue_window_texture_draw_mode	1	SetDrawMode
 -Wincompatible-pointer-types	src/engine/window/queue_unwindowed_texture_draw_mode.c	queue_unwindowed_texture_draw_mode	1	SetDrawMode
 -Wincompatible-pointer-types	src/frontend/libcard/message/card_boot_store_save_icon_clut_and_frames.c	card_boot_store_save_icon_clut_and_frames	1	StoreImage
--Wincompatible-pointer-types	src/frontend/settings/initialize_settings_screen.c	initialize_settings_screen	5	LoadImage,StoreImage,render_screen_fade_decreasing_intensity
+-Wincompatible-pointer-types	src/frontend/settings/initialize_settings_screen.c	create_settings_screen	5	LoadImage,StoreImage,draw_screen_fade_decreasing_intensity
 -Wincompatible-pointer-types	src/town/player/effect/colored_line_mesh_rendering.c	queue_random_colored_mesh_lines	8	RotTransPers4,SetDrawMode
 -Wincompatible-pointer-types	src/town/player/effect/colored_line_mesh_rendering.c	transform_vector	1	TransMatrix
 -Wincompatible-pointer-types	src/town/map/draw_randomized_white_points.c	draw_randomized_white_points	4	RotTransPers
 -Wincompatible-pointer-types	src/town/map/shaded_tile_rendering.c	draw_empty_map_cell_quads	6	SetDrawMode
--Wincompatible-pointer-types	src/town/map/shaded_tile_rendering.c	render_shaded_map_tiles	14	SetColorMatrix,SetLightMatrix,build_screen_outline
+-Wincompatible-pointer-types	src/town/map/shaded_tile_rendering.c	draw_shaded_map_tiles	14	SetColorMatrix,SetLightMatrix,build_screen_outline
 -Wincompatible-pointer-types	src/town/menu/animation/animate_spinning_shrinking_object.c	animate_spinning_shrinking_object	1	draw_random_tinted_triangle_outlines
 -Wincompatible-pointer-types	src/town/menu/draw_random_colored_line.c	draw_random_colored_line	4	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/town/map/door_transition/draw_random_tinted_triangle_outlines.c	draw_random_tinted_triangle_outlines	5	RotTransPers4

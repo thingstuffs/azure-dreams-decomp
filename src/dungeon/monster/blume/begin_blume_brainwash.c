@@ -12,11 +12,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/blume/directional_action_frames.h"
 
-
-
-
-
-
 struct SpriteFrameState;
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "shared/gpu_packets.h"
@@ -32,7 +27,7 @@ void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFr
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = BLUME_STATE_BRAINWASH;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_phase = 0;
             sprite->frameTable = blume_target_action_direction_frames;
             select_sprite_entry(sprite,

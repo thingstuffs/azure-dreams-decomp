@@ -2,9 +2,6 @@
 #include "common.h"
 #include "engine/audio.h"
 
-
-
-
 /* Makes the pending stream range and XA channel current, ends any stream ramp at level 128 and clears the stream's
  * playing, paused and starting flags. */
 void activate_pending_playback(void) {

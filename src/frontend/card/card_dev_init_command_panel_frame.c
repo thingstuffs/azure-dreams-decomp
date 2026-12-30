@@ -4,8 +4,7 @@
 #include "frontend/card/menu_defaults.h"
 
 /* Copy the display templates and place the command-panel frame at (-152, -98). */
-void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector)
-{
+void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector) {
     s32 rotation_xy;
 
     block->words[0] = menu_primitive_defaults[0];
@@ -18,7 +17,7 @@ void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *
     vector->words.offset_yz = menu_settings_defaults[2];
     node->block = block;
     node->vector = vector;
-    node->draw_commands = 0;
+    node->draw_commands = NULL;
     node->block->fields.x = -152;
     node->block->fields.y = -98;
     node->block->fields.depth = 512;

@@ -98,16 +98,13 @@ typedef struct CentralChildEffectState {
 } CentralChildEffectState;
 
 /* CentralChildEffectState.part.v0 uses the same texture row mask at creation and during scrolling. */
-enum TileChildTextureMask {
-    TILE_CHILD_V_MASK = 0xBF, /* Clear bit six of the texture row when starting and scrolling the child sprite */
-};
+#define TILE_CHILD_V_MASK 0xBF /* Clear bit six of the texture row when starting and scrolling the child sprite */
 
 ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode);
 
-void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
-                                    ObjectPosition *motion,
+void update_falling_fading_effect(VerticalParticleBurstBody *effect_data,
+                                    ObjectPosition *position,
                                     SpriteFrameState *sprite);
-
 
 #include "engine/scene.h"
 extern SpritePartCommand central_effect_image[];

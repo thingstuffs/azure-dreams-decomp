@@ -46,7 +46,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     u8 *text_cursor;
                     void *message_start;
 
-                    toggle_result = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);
+                    toggle_result = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 16);
                     if (toggle_result < 0) {
                         goto block_error;
                     }
@@ -62,7 +62,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                 end_actor_status_effects(target, STATUS_PLAYER_SIDE);
                 toggle_result = 0;
             } else {
-                toggle_result = set_or_clear_actor_status_slot(target, STATUS_BRAINWASH, 0x10);
+                toggle_result = set_or_clear_actor_status_slot(target, STATUS_BRAINWASH, 16);
                 if (toggle_result < 0) {
                     goto block_error;
                 }
@@ -70,14 +70,14 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
             }
         }
     }
-    shifted = toggle_result << 0x10;
+    shifted = toggle_result << 16;
     if (shifted < 0) {
 block_error:
         if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(target, brainwash_blocked_message);
         }
-        shifted = toggle_result << 0x10;
+        shifted = toggle_result << 16;
     }
-    shifted = toggle_result << 0x10;
-    return (u32) ~(shifted >> 0x10) >> 0x1F;
+    shifted = toggle_result << 16;
+    return (u32) ~(shifted >> 16) >> 31;
 }

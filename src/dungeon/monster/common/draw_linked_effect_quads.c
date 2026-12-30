@@ -7,16 +7,15 @@ struct ObjectPosition;
 #include "dungeon/effect/shade.h"
 
 /* Projects depth-sliced quads for each linked node using its position and rendering state. */
-s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *render_state)
-{
+s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
     do {
-        project_depth_sliced_quads(segment, position, render_state, 0);
+        project_depth_sliced_quads(segment, position, sprite, 0);
         next = NODE_HEADER(segment)->chain_next;
-        if (next == 0) break;
+        if (next == NULL) break;
         segment = NODE_BODY(next);
         position = next->position;
-        render_state = next->sprite;
+        sprite = next->sprite;
     } while (1);
     return 0;
 }

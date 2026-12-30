@@ -8,8 +8,7 @@
 
 /* Move the person halfway to the player each tick; when the timer ends, start easing it back to its origin and play a
  * sound. */
-void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game = &g_game_work;
 
     if (object->timer == 8) {

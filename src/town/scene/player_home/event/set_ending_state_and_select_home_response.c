@@ -7,7 +7,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
 /* Returns the home response for a speaker; person 0 also sets the ending state and answers by the selected entry,
  * fixing that entry if invalid. */
 u8 *set_ending_state_and_select_home_response(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {

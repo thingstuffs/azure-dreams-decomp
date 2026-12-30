@@ -5,7 +5,8 @@
 
 #include "shared/object_index_slots.h"
 
-/* Loads animation set 6, clears the motion ID and starts step_person_y_down, a 32-tick walk toward smaller Y. */
+/* Loads animation set 6, clears the motion ID and starts step_person_y_down, a 32-tick walk toward smaller Y.
+ * Three further places of this source start the walks in the other three directions. */
 void start_timed_step_toward_negative_y(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     TownAnimationSource *entries = actor->descriptor->entries[6];
 

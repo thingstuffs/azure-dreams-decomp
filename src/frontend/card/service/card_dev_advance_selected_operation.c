@@ -9,8 +9,7 @@
 
 /* Advances the selected operation of the card screen by one step. INFO starts to clear the new-card mark or reports
  * a failure; LOAD clears the completion flag of the selected channel and reports an unformatted card. */
-s32 card_dev_advance_selected_operation(void)
-{
+s32 card_dev_advance_selected_operation(void) {
     s32 operation;
     s32 status;
     s32 *completion_flag;

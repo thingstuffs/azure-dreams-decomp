@@ -6,7 +6,6 @@
 #include "main/data.h"
 #include "sdk/libc.h"
 
-
 /* Writes the save's card title: its number (index + 1), the player's name, a dungeon or town mark and the tower entry
  * count. */
 void card_boot_build_save_description(CardSaveImage *save, s32 index) {

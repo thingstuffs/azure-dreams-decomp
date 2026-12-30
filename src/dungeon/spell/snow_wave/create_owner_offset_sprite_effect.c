@@ -9,18 +9,16 @@
 #include "slus.h"
 #include "engine/node/registration.h"
 
-
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an enlarged additive sprite above the given point by half the height of the owner's object. */
-void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosition *position)
-{
+void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosition *position) {
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     OwnerLinkedSpriteEffectBody *body;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s32 color;
         SpriteSourceEntry *sprite_data = shared_effect_sprite_entries;

@@ -20,7 +20,7 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
     ShortLivedRedSparkBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = tick_linear_effect_with_double_refresh;
         effect->position->x.w.i =

@@ -15,5 +15,5 @@ void begin_town_attack(TownPlayerRecord *player, ObjectPosition *unused_position
     SD_Call(AUDIO_ATTACK_OR_REACTION);
     dispatch_selected_entry_if_nonzero(attack_direction_frames, player, sprite);
     player->action_callback = update_timed_ground_action;
-    player->timer = 0xC;
+    player->timer = 12;
 }

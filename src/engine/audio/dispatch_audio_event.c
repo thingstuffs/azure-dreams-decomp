@@ -11,9 +11,7 @@ enum AudioFadeEventMask {
 };
 
 /* The group field in event_bits routes the event to a sound handler. */
-enum AudioEventField {
-    AUDIO_EVENT_GROUP_MASK = 0xF0, /* Select the high nibble of a driver event, leaving out its target bits */
-};
+#define AUDIO_EVENT_GROUP_MASK 0xF0 /* Select the high nibble of a driver event, leaving out its target bits */
 
 /* Routes a sound event by its high nibble. 0x1x assigns a bank payload, 0x2x selects a marker table. 0x7x stops, 0xEx
  * pauses and 0xFx resumes: bit 0 stands for the sequence, bit 2 for the CD stream; bit 1 of 0x7x stops the effect

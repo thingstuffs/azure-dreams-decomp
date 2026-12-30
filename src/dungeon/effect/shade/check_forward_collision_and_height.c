@@ -19,7 +19,7 @@ s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *ac
     ActorDirectionStep *offset;
 
     height = position->z.w.i;
-    probe_height = height - 0x20;
+    probe_height = height - 32;
     offset_table = actor_direction_step_pairs;
     offset = &offset_table[FACING_DIRECTION(actor->creature.facing)];
     probe_x = (position->x.w.i + (offset->x << TILE_SHIFT)) & 0xFFFF;

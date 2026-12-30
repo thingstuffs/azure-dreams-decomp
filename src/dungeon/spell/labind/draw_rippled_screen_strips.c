@@ -18,8 +18,7 @@
 #include "engine/graphics/sprite_packet.h"
 #include "town/player/overlay_height_data.h"
 
-static __inline__ void init_ripple_quad(SpriteQuadPacket *poly, u32 colour)
-{
+static __inline__ void init_ripple_quad(SpriteQuadPacket *poly, u32 colour) {
     poly->color.word = colour;
     SetPolyFT4((POLY_FT4 *)poly);
 }
@@ -57,8 +56,8 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
     for (;;) {
         GameWork *game = &g_game_work;
         SVECTOR *vertices = buffer;
-        int page_x = 0x340; /* where the work page lies in VRAM */
-        int page_y = 0x100;
+        int page_x = 832; /* where the work page lies in VRAM */
+        int page_y = 256;
 
         n = 48;
         body = ripple;

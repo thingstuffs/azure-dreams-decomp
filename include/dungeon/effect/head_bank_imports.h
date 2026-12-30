@@ -4,7 +4,7 @@
  * Imports of the effect code at the start of the DUNGEON file. It was linked against another build: its calls
  * into the main executable (the names func_7003xxxx, func_7006xxxx, func_7007xxxx and func_8003xxxx) land in
  * the middle of functions or in data of the released game, and the calls named 0x7010xxxx below reach local
- * copies of initialize_emitter_colored_particle. The sector header points to the constructor, and the callback
+ * copies of init_emitter_colored_particle. The sector header points to the constructor, and the callback
  * it installs calls the initializer just before that constructor. Keep the encoded names. The prefix effects_
  * marks a routine of that build whose function is known; the comment beside its declaration gives the address.
  * foreign-program: dungeon 0x0-0x15000
@@ -41,11 +41,11 @@ void func_8003A7C4(void *, void *, u32);
 void *func_8003CF18(u32);
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */
 void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void spawn_scattered_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void spawn_odd_tick_emitter_effects(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
-void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Particle callbacks at the start of each sector. The first sector's orbit and fade routine is present as
  * advance_centered_fading_effect. */

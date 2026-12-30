@@ -4,8 +4,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
 
-
-
 /* Grow the glow for 32 ticks, then shrink it for 32. Fade it in and out while cycling four palettes. */
 void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 elapsed_ticks;
@@ -20,27 +18,27 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     effect->owner->child_updates++;
     tick = ++effect->elapsed_ticks;
     ticks = tick;
-    scaled_step = effect->max_extent << 0xB;
-    if (ticks >= 0x20) {
-        product = (0x40 - ticks) * scaled_step;
-        extent = product >> 0x10;
+    scaled_step = effect->max_extent << 11;
+    if (ticks >= 32) {
+        product = (64 - ticks) * scaled_step;
+        extent = product >> 16;
     } else {
         product = ticks * scaled_step;
-        extent = product >> 0x10;
+        extent = product >> 16;
     }
 
     effect->extent = extent;
     elapsed_ticks = effect->elapsed_ticks;
-    if (elapsed_ticks >= 0x40) {
+    if (elapsed_ticks >= 64) {
         NODE_MARK_REMOVE(effect);
         return;
     }
-    if (elapsed_ticks < 0x10) {
+    if (elapsed_ticks < 16) {
         effect->brightness = effect->elapsed_ticks << 3;
-    } else if (elapsed_ticks < 0x30) {
+    } else if (elapsed_ticks < 48) {
         effect->brightness = COLOR_NEUTRAL_LEVEL;
     } else {
-        effect->brightness = -0x80 - ((elapsed_ticks - 0x30) * 8);
+        effect->brightness = -0x80 - ((elapsed_ticks - 48) * 8);
     }
 
     clut_phase = effect->elapsed_ticks % RAMP_CLUT_PALETTE_COUNT;

@@ -15,7 +15,7 @@ extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "town/map.h"
 
 void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count);
-DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu);
+DungeonItemEntry **create_item_pointer_list(ItemMenuInputObject *menu);
 void write_back_item_table(ItemMenuInputObject *menu);
 void init_item_list_group(ItemMenuInputObject *menu);
 void * open_twin_souko(s32 option);

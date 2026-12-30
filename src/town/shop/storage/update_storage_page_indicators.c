@@ -3,15 +3,14 @@
 #include "town/shop/storage/bag_page_slots_and_indicators.h"
 
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the edge flags. */
-void update_storage_page_indicators(StorageOwner *control)
-{
+void update_storage_page_indicators(StorageOwner *control) {
     ItemMenuInputObject *range_state;
 
     if (control->owner->groups[ITEM_MOVE_MENU_STORAGE].current > 0) {
         control->parts[ITEM_PART_PREVIOUS_PAGE]->handler = menu_left_marker_commands;
         control->edge_flags &= ~SHOP_PAGE_IS_FIRST;
     } else {
-        control->parts[ITEM_PART_PREVIOUS_PAGE]->handler = 0;
+        control->parts[ITEM_PART_PREVIOUS_PAGE]->handler = NULL;
         control->edge_flags |= SHOP_PAGE_IS_FIRST;
     }
 
@@ -21,6 +20,6 @@ void update_storage_page_indicators(StorageOwner *control)
         control->parts[ITEM_PART_NEXT_PAGE]->handler = menu_right_marker_commands;
     } else {
         control->edge_flags |= SHOP_PAGE_IS_LAST;
-        control->parts[ITEM_PART_NEXT_PAGE]->handler = 0;
+        control->parts[ITEM_PART_NEXT_PAGE]->handler = NULL;
     }
 }

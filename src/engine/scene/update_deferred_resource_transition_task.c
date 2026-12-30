@@ -11,8 +11,7 @@
 #include "engine/node.h"
 /* Resume paused nodes when the resource is ready. For a pending dispatch, wait for the fade to end and retry after
  * a one-frame fade on failure. Remove the task when finished. */
-void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
-{
+void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller) {
     s16 state = controller->state;
     ObjectNodeHeader *node;
 
@@ -35,7 +34,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
     }
     if (state != 0) {
         node = controller->load_or_dispatch(controller->resource);
-        if (node == 0) {
+        if (node == NULL) {
             runtime_transition_slots[controller->slot_index].type = SCREEN_FADE_OUT;
             runtime_transition_slots[controller->slot_index].elapsed_frames = 1;
             runtime_transition_slots[controller->slot_index].duration = 1;
@@ -46,9 +45,6 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         node_update_mode = NODE_UPDATE_TRANSITION;
         node->flags &= 0xF3FF;
     }
-    {
-        u16 *flags = &NODE_HEADER(controller)->flags;
-        *flags |= NODE_REMOVE;
-    }
+    NODE_SET_REMOVE(controller);
     object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

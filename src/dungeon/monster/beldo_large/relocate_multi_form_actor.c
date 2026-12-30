@@ -7,15 +7,13 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/beldo_large.h"
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 
 /* Reveal the multi-form actor and move it twelve tiles toward smaller Y from the player, updating the map's tile
  * occupancy. */
-void relocate_multi_form_actor(s32 offset_index)
-{
+void relocate_multi_form_actor(s32 offset_index) {
     SignedPair16 offsets[1] = { { 0, -12 } };
     ObjectNodeHeader *object = beldo_actor_node;
     ActorRecord *actor = NODE_BODY(object);

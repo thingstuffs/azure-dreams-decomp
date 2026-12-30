@@ -13,5 +13,4 @@ struct SpriteFrameState;
 struct ObjectPosition;
 #include "town/data.h"
 
-
 #endif

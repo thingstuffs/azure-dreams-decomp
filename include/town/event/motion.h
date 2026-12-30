@@ -20,10 +20,10 @@ struct MovingCollider;
 void throw_carried_object(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
-void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite);
+void init_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* initialize_target_motion_state.c */
-void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
+void init_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 /* set_actor_motion_state.c */
 struct SceneCollider;

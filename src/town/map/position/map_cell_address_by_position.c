@@ -2,8 +2,7 @@
 #include "shared/game_work.h"
 
 /* Returns the address of the town map cell (a halfword) at the tile, with x and y wrapped by the map masks. */
-static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y)
-{
+static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
     s16 *cells;

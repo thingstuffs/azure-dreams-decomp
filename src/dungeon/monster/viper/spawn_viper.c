@@ -16,17 +16,12 @@
 #include "engine/node.h"
 #include "dungeon/monster/golem.h"
 
-
-
-
 #include "dungeon/monster/viper.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/dragon.h"
 
-
 /* Creates Viper with default frames at viper_idle_direction_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ObjectNodeHeader *obj;
     ObjectPosition *position;
@@ -39,11 +34,11 @@ ActorRecord *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     s8 saved_tile_x;
     s8 saved_tile_y;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
         spawned_actor->creature.species = MONSTER_VIPER;
@@ -79,7 +74,7 @@ ActorRecord *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_with_special;

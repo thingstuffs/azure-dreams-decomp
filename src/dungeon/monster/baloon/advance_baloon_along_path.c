@@ -15,7 +15,6 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Advance the actor along its queued path and update movement timing. */
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
@@ -64,10 +63,10 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         actor->creature.facing = heading;
         if (x == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_baloon_hop_to_tile(body, position, sprite, actor);
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
         } else {
             body->action_id = ACTOR_STATE_WALK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
         }
 
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;

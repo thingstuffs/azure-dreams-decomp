@@ -10,10 +10,9 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/effect/sprite.h"
 
-
 /* Tries to poison the actors within two tiles of the center that the source can affect, for a time that grows with
  * power. */
-void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s32 power) {
+void poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s32 power) {
     s32 chance;
     s16 base_duration;
     s32 duration;

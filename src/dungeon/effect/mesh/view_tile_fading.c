@@ -165,10 +165,10 @@ void mark_tiles_in_view_direction(void) {
             next_direction &= DIRECTION_MASK;
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
-            mark_fading_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 0xA)),
-                (s16)(coord_y + (dir_step_y[direction] * 0xA)));
+            mark_fading_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 10)),
+                (s16)(coord_y + (dir_step_y[direction] * 10)));
             mark_fading_tiles_along_direction((direction - 3) & DIRECTION_MASK,
-                (s16)(diagonal_x + (*diagonal_x_step * 0xA)), (s16)(coord_y + (dir_step_y[direction] * 0xA)));
+                (s16)(diagonal_x + (*diagonal_x_step * 10)), (s16)(coord_y + (dir_step_y[direction] * 10)));
         } else {
             axis_index = direction;
             mark_fading_tiles_along_direction(axis_index, coord_x, coord_y);
@@ -182,14 +182,14 @@ void mark_tiles_in_view_direction(void) {
             next_direction &= DIRECTION_MASK;
             x_step = dir_step_x;
             x_step = &x_step[axis_index];
-            offset_x_high = (coord_x + (*x_step * 0xA)) << 16;
+            offset_x_high = (coord_x + (*x_step * 10)) << 16;
             y_step = &dir_step_y[axis_index];
             mark_fading_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y
-                + (*y_step * 0xA)));
-            mark_fading_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 0xA)),
-                (s16)(coord_y + (*y_step * 0xA)));
-            last_y_high = (coord_y + (*y_step * 0xA)) << 16;
-            mark_fading_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 0xA),
+                + (*y_step * 10)));
+            mark_fading_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 10)),
+                (s16)(coord_y + (*y_step * 10)));
+            last_y_high = (coord_y + (*y_step * 10)) << 16;
+            mark_fading_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 10),
                 last_y_high >> 16);
         }
     }

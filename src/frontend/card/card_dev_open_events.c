@@ -4,30 +4,29 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Opens and enables memory card events, asserting that each operation succeeds. */
 void card_dev_open_events(void) {
     s32 event_handle;
     card_server_EnterCriticalSection();
-    event_handle = card_server_OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, 0);
+    event_handle = card_server_OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, NULL);
     dev_card_sw_done_event = event_handle;
     if (event_handle == -1) {
         card_server_printf(card_server_assert_format, dev_server_filename, 0xB4);
         card_server_exit(1);
     }
-    event_handle = card_server_OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, 0);
+    event_handle = card_server_OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, NULL);
     dev_card_sw_error_event = event_handle;
     if (event_handle == -1) {
         card_server_printf(card_server_assert_format, dev_server_filename, 0xB6);
         card_server_exit(1);
     }
-    event_handle = card_server_OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
+    event_handle = card_server_OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
     dev_card_sw_timeout_event = event_handle;
     if (event_handle == -1) {
         card_server_printf(card_server_assert_format, dev_server_filename, 0xB8);
         card_server_exit(1);
     }
-    event_handle = card_server_OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, 0);
+    event_handle = card_server_OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, NULL);
     dev_card_sw_new_event = event_handle;
     if (event_handle == -1) {
         card_server_printf(card_server_assert_format, dev_server_filename, 0xBA);

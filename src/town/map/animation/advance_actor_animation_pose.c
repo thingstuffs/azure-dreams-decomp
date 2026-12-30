@@ -11,7 +11,6 @@
 #include "town/map/animation.h"
 #include "engine/script.h"
 
-
 /* During a script or map change, choose one of eight animations at random when this actor is the player's active
  * interaction target. */
 enum PosePropPhase {
@@ -31,64 +30,64 @@ enum PosePropPhase {
 };
 
 /* Advances the actor animation state and applies a timed pose offset. */
-void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose, SpriteFrameState *animation) {
+void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     YorozuPoseSources animations;
     s16 animation_index;
     s16 bob_timer;
 
     animations = yorozu_pose_sprite_sources;
-    advance_sprite_animation_and_textures(animation);
+    advance_sprite_animation_and_textures(sprite);
     switch (actor->phase) {
     case POSE_PROP_WAIT_TOUCH:
         if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
             animation_index = rand() & 7;
             actor->phase = animation_index;
             actor->tail.pose_prop.animation_index = animation_index;
-            select_record_entry_and_value(animation, animations.entries[actor->phase], 0);
+            select_record_entry_and_value(sprite, animations.entries[actor->phase], 0);
             actor->phase += POSE_PROP_POSES;
         }
         break;
     case POSE_PROP_POSES:
-        if (!(animation->flags & SPRITE_ANIM_DONE))
+        if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
-        select_record_entry_and_value(animation, animations.entries[0], 0);
+        select_record_entry_and_value(sprite, animations.entries[0], 0);
         actor->timer = 0;
         actor->tail.pose_prop.animation_index = 0;
-        pose->z.w.i = actor->tail.pose_prop.base_height;
+        position->z.w.i = actor->tail.pose_prop.base_height;
         actor->phase = POSE_PROP_WAIT_LEAVE;
         break;
     case POSE_PROP_POSE_3:
-        if (!(animation->flags & SPRITE_ANIM_DONE))
+        if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
         actor->timer = 6;
         actor->tail.pose_prop.animation_index = 8;
-        select_record_entry_and_value(animation, animations.entries[8], 0);
+        select_record_entry_and_value(sprite, animations.entries[8], 0);
         actor->phase = POSE_PROP_BOB;
         break;
     case POSE_PROP_POSE_4:
-        if (!(animation->flags & SPRITE_ANIM_DONE))
+        if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
-        select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
+        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
         actor->phase = POSE_PROP_POSES;
         break;
     case POSE_PROP_POSE_5:
-        if (!(animation->flags & SPRITE_ANIM_DONE))
+        if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
-        select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
+        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
         actor->phase = POSE_PROP_POSES;
         break;
     case POSE_PROP_POSE_1:
     case POSE_PROP_POSE_2:
     case POSE_PROP_POSE_6:
     case POSE_PROP_POSE_7:
-        if (!(animation->flags & SPRITE_ANIM_DONE))
+        if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
         actor->phase = POSE_PROP_WAIT_LEAVE;
         break;
     case POSE_PROP_BOB:
-        pose->z.w.i = actor->tail.pose_prop.base_height + (rcos((actor->timer << 0xC) / 22) >> 8);
+        position->z.w.i = actor->tail.pose_prop.base_height + (rcos((actor->timer << 12) / 22) >> 8);
         bob_timer = actor->timer++;
-        if (bob_timer >= 0xDC) {
+        if (bob_timer >= 220) {
             actor->phase = POSE_PROP_POSES;
         }
         break;
@@ -99,7 +98,7 @@ void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose,
         break;
     }
 
-    if (animation->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(animation, animations.entries[actor->tail.pose_prop.animation_index], 0);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        select_record_entry_and_value(sprite, animations.entries[actor->tail.pose_prop.animation_index], 0);
     }
 }

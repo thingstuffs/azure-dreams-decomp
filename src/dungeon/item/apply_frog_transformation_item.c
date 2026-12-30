@@ -40,7 +40,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *item, 
 
         if (!ITEM_TARGET_IS_RESUMED(entity)) {
             show_item_feeding_or_hit_message(entity, item, action_type);
-            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
                 place_actor_item(entity, item);
                 return 1;
             }
@@ -48,7 +48,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *item, 
 
         if (entity->creature.species < MONSTER_FROG) {
             if (entity->creature.species == MONSTER_MANOEVA) {
-                if ((entity->action_data.nodes[0] != 0) || (entity->tail.scratch.manoeva.linked_child_count != 0)) {
+                if ((entity->action_data.nodes[0] != NULL) || (entity->tail.scratch.manoeva.linked_child_count != 0)) {
                     blocked = 1;
                 }
                 result = blocked;
@@ -75,7 +75,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *item, 
             if (entity->creature.state_flags & ACTOR_LIFTED) {
                 NODE_HEADER(entity)->sprite->depth_bias = 0;
             }
-            if (set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20) >= 0) {
+            if (set_or_clear_actor_status_slot(entity, STATUS_FROG, 32) >= 0) {
                 frog_species = entity->creature.species;
                 message = get_unused_text_buffer();
                 entity->creature.species = original_species;

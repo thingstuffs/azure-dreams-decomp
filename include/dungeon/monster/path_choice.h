@@ -257,8 +257,6 @@ static __inline__ void update_path_height(ActorRecord *actor, s16 ground_height)
 }
 
 /* The signed height difference must be below this limit to stop beside a target. */
-enum PathStopDropLimit {
-    PATH_STOP_DROP_LIMIT = 0x81, /* Allow a drop of up to four height steps when stopping next to a target */
-};
+#define PATH_STOP_DROP_LIMIT 129 /* Allow a drop of up to four height steps when stopping next to a target */
 
 #endif

@@ -22,10 +22,9 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/path_choice.h"
 
-
 /* Move Saber one step with a hop onto the tile; at the end of the step spend its MP, advance status timers and check
  * for a floor trap. */
-void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -55,15 +54,15 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
         body->height_offset.value -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
-            pos_x = motion->x.w.i;
+            pos_x = position->x.w.i;
             target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
 
-            motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
+            position->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
-            pos_y = motion->y.w.i;
+            pos_y = position->y.w.i;
             pos_y -= TILE_SIZE / 2;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
 
@@ -87,8 +86,8 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, saber_hop_landing_frames, actor->creature.facing);
             body->action_phase++;
         }
@@ -106,8 +105,8 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 

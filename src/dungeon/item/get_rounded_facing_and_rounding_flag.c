@@ -3,7 +3,6 @@
 #include "sdk/libgte.h"
 #include "shared/direction.h"
 
-
 /* Computes a rounded direction between two points and updates flag bit 1. */
 s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s16 end_y, u16 *flags) {
     u16 angle;

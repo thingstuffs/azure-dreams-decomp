@@ -23,7 +23,7 @@ ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source,
     s32 saved_z_offset;
 
     saved_z_offset = z_offset;
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = &func_800248C0;
         body = NODE_BODY(object);

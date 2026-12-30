@@ -18,6 +18,6 @@ void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *p
 /* Start the opposing scale effect with a timer of 22 and a neutral gray sprite. */
 void start_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object->state_callback = update_opposing_scale_effect;
-    object->timer = 0x16;
+    object->timer = 22;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 }

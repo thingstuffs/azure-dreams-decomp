@@ -7,14 +7,9 @@
 #include "town/scene.h"
 #include "town/player.h"
 
-
-
-
-
 /* If the map that the player came from has an enabled entry, calls mia_storker_set with the entry's variant, at the
  * entry's offset from the scene anchor. */
-void spawn_mia_storker_for_slot(s32 previous_map_index)
-{
+void spawn_mia_storker_for_slot(s32 previous_map_index) {
     s16 position[2];
     u8 entry_index;
     u8 *entry;
@@ -29,8 +24,8 @@ void spawn_mia_storker_for_slot(s32 previous_map_index)
         if (entry[2] != 0) {
             copy_scene_payload_position(position);
             variant = entry[1];
-            x = (entry[0] << 6) + position[0] + 0x20;
-            y = position[1] - 0x40;
+            x = (entry[0] << 6) + position[0] + 32;
+            y = position[1] - 64;
             town_scene_root->services->mia_storker_set(
                 0xF,
                 variant,

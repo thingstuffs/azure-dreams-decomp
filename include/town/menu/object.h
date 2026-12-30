@@ -35,11 +35,11 @@ typedef struct DoorDisplayBody {
 } DoorDisplayBody;
 
 /* mesh_parts.c */
-struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
+struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize);
 s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 count);
 void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh);
-void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void init_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh);
 struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index);
 
@@ -50,10 +50,10 @@ ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *pa
 
 /* bouncing_emote_sprites.c */
 ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries);
-void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
-void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void advance_emote_motion(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
-void advance_position_and_handle_ground_contact(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_emote_motion(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void update_position_and_handle_ground_contact(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* create_preset_sprite_object.c */
 ObjectNodeHeader *create_preset_sprite_object(ObjectPosition *position);
@@ -68,13 +68,13 @@ void decrement_callback_object_timer(struct TownObjectRecord *self, ObjectPositi
 void retire_object_on_check_or_timeout(struct TownObjectRecord *object, ObjectPosition *position);
 
 /* initialize_effect_object.c */
-void initialize_effect_object(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_effect_object(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* initialize_door_transition_parts.c */
-s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count);
+s32 create_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count);
 
 /* initialize_timed_scale_object.c */
-void initialize_timed_scale_object(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_timed_scale_object(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_door_projection_sprite.c */
 void update_door_projection_sprite(struct DoorProjectionChild *object, ObjectPosition *coords, struct SpriteFrameState *sprite);

@@ -12,17 +12,20 @@
 #include "sdk/libgte.h"
 #include "frontend/card.h"
 
-enum { FLARE_SPOT_COUNT = 10 };
-enum { FLARE_PART_BLUE_OUTER = 7 };
-enum { FLARE_PART_COUNTERTURN = 10 };
-enum { FLARE_PART_GREEN_INNER = 17 };
-enum { FLARE_PART_RED_INNER = 14 };
-enum { FLARE_PART_BLUE_INNER = 9 };
-enum { FLARE_PART_BLUE_MIDDLE = 8 };
-enum { FLARE_PART_GREEN_OUTER = 16 };
-enum { FLARE_PART_RED_MIDDLE = 13 };
-enum { FLARE_PART_TURN = 0 };
-enum { FLARE_PART_RED_OUTER = 12 };
+#define FLARE_SPOT_COUNT 10
+
+enum FlarePart {
+    FLARE_PART_TURN = 0,
+    FLARE_PART_BLUE_OUTER = 7,
+    FLARE_PART_BLUE_MIDDLE = 8,
+    FLARE_PART_BLUE_INNER = 9,
+    FLARE_PART_COUNTERTURN = 10,
+    FLARE_PART_RED_OUTER = 12,
+    FLARE_PART_RED_MIDDLE = 13,
+    FLARE_PART_RED_INNER = 14,
+    FLARE_PART_GREEN_OUTER = 16,
+    FLARE_PART_GREEN_INNER = 17,
+};
 
 static inline s32 grayscale_step(s32 step) {
     return step + ((step << 8) + (step << 16));
@@ -69,16 +72,16 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
         break;
     case 1:
         phase_frame = ++effect->ticks;
-        if (phase_frame < 0x80) {
+        if (phase_frame < 128) {
             if (!(phase_frame & 3)) {
                 effect->color += 0x10101;
             }
-        } else if (phase_frame < 0x91) {
+        } else if (phase_frame < 145) {
             brighten_rgb = effect->color;
             color_step_or_index = (~brighten_rgb & 0xFF) >> 1;
             color_step_or_index = grayscale_step(color_step_or_index);
             effect->color = brighten_rgb + color_step_or_index;
-        } else if (phase_frame < 0xA0) {
+        } else if (phase_frame < 160) {
             fade_rgb = effect->color;
             color_step_or_index = (fade_rgb & 0xFF) >> 3;
             color_step_or_index = grayscale_step(color_step_or_index);
@@ -98,20 +101,20 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
     color_step_or_index = 9;
     callback = mark_node_for_removal;
     while (color_step_or_index >= 0) {
-        element = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
+        element = alloc_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
         if (element != NULL) {
             sprite = element->sprite;
             element->update_callback = callback;
             register_node(element, draw_linked_sprites);
             x_product = rcos(effect->angle) * radii[color_step_or_index];
-            axis_offset = x_product >> 0xC;
+            axis_offset = x_product >> 12;
             element->position->x.w.i =
-                ((axis_offset - (x_product >> 0xD)) + 0xA0);
+                ((axis_offset - (x_product >> 13)) + 160);
             element_state = NODE_BODY(element);
             y_product = rsin(effect->angle) * radii[color_step_or_index];
-            axis_offset = y_product >> 0xC;
+            axis_offset = y_product >> 12;
             element->position->y.w.i =
-                ((axis_offset + (y_product >> 0xE)) + 0x78);
+                ((axis_offset + (y_product >> 14)) + 120);
             sprite->scale_x = sprite->scale_y = ONE;
             if (color_step_or_index == 0) {
                 sprite->angle_z = effect->angle;

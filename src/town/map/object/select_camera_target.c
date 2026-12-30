@@ -21,14 +21,14 @@ void select_camera_target(TownCameraState *camera) {
             camera->idle_calls = 0;
         }
         override_target = camera->override_target;
-        if (override_target != 0) {
+        if (override_target != NULL) {
             camera->target = override_target;
             return;
         }
         speaker_id = controller->speaker_id;
         if (speaker_id >= 2 && speaker_id <= 0x54) {
             selected = object_index_slots[controller->speaker_id].node;
-            if (selected != 0) {
+            if (selected != NULL) {
                 camera->target = selected->position;
                 return;
             }
@@ -44,6 +44,6 @@ void select_camera_target(TownCameraState *camera) {
     } else {
         camera->target = &town_position_reference_state;
         camera->select_target = enable_camera_target_selection;
-        camera->override_target = 0;
+        camera->override_target = NULL;
     }
 }

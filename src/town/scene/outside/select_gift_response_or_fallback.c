@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/scene.h"
 
-
 /* Try the one-time gift for Issac. For everyone else choose the response by Ftt_pad80. */
 u8 *select_gift_response_or_fallback(SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *response;

@@ -3,8 +3,7 @@
 #include "sdk/libspu.h"
 
 /* Applies left and right sound volumes scaled by 128 with zero volume modes. */
-void sound_set_spu_master_volume(s32 left_volume, s32 right_volume)
-{
+void sound_set_spu_master_volume(s32 left_volume, s32 right_volume) {
     SpuCommonAttr sound_params;
 
     sound_params.mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR | SPU_COMMON_MVOLMODEL | SPU_COMMON_MVOLMODER;

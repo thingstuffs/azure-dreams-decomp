@@ -5,8 +5,7 @@
 #include "engine/audio/bank_table.h"
 
 /* Initializes a free or requested slot from the header and returns its index. */
-s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr)
-{
+s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr) {
     s16 slot;
     s32 reserved_address;
     s32 offset_blocks;

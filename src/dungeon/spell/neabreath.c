@@ -29,7 +29,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = update_neabreath_spell;
+void (*const neabreath_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = update_neabreath_spell;
 const SpriteDirectionSteps textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
 /* textured_effect_update_flag records activity since the last Neabreath cleanup check. */
@@ -50,7 +50,6 @@ void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, Obje
     }
 }
 
-
 /* Creates and initializes an object at an offset from the supplied origin. */
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     SpriteFrameState *sprite;
@@ -60,7 +59,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
     OffsetPalettedSpriteBody *body;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
         body->remaining = 1;
@@ -93,8 +92,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
  * Projects linked points and queues brightness-scaled shaded tiles and draw-mode packets for
  * depths below 0x1E0, then saves the packet cursor.
  */
-s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -136,13 +134,13 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
@@ -214,11 +212,9 @@ void move_and_animate_sprite_until_expired(SparkMotionBody *motion, ObjectPositi
     }
 }
 
-
 /* Drifts along its direction, slower as it dims, and sinks. The terrain is looked up from two units further down, so
  * it can sink through a floor. It dims by 8 a tick and is removed at zero or below. */
-void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position)
-{
+void update_scattered_directional_particle(PointRecord *point, ObjectPosition *position) {
     s32 delta_x;
     s32 delta_y;
 
@@ -261,14 +257,14 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (spawned != 0) {
-        spawned->update_callback = advance_scattered_directional_particle;
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (spawned != NULL) {
+        spawned->update_callback = update_scattered_directional_particle;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
-        bias_x = offset_x - 0x10;
+        bias_x = offset_x - 16;
         position_x += bias_x;
         dest_x->x.w.i = position_x;
 
@@ -276,7 +272,7 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32
         position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
-        bias_y = offset_y - 0x10;
+        bias_y = offset_y - 16;
         position_y += bias_y;
         dest_y->y.w.i = position_y;
 
@@ -286,7 +282,7 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32
         point = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
-        bias_z = offset_z - 0x10;
+        bias_z = offset_z - 16;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         point->direction = direction;
@@ -304,8 +300,7 @@ enum CyclingOffsetPhase {
 };
 
 /* Cycles three texture cells, moves in z, and removes the sprite when its time ends or it is off screen. */
-void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite) {
     textured_effect_update_flag = NEABREATH_UPDATED;
     object->frames_left--;
 
@@ -339,7 +334,6 @@ void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition
     }
 }
 
-
 /* Creates an effect at an offset from the source and initializes its state and appearance. */
 void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 frames_left) {
     SpriteFrameState *render;
@@ -348,7 +342,7 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 
     ObjectNodeHeader *effect;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         body = NODE_BODY(effect);
         body->frames_left = frames_left;
@@ -389,7 +383,6 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unuse
     }
 }
 
-
 /* spell.phase of the spell with the burst. */
 enum TexturedBurstSpellPhase {
     TEXTURED_BURST_BEGIN = 0,
@@ -417,17 +410,15 @@ enum NeabreathImpactStep {
     /* Each update adds two during tint and growth or subtracts two during the hit countdown */
     NEABREATH_IMPACT_STEP = 2,
     NEABREATH_TINT_LIMIT = 0x24, /* At 36 the target stops turning blue and the counter resets for burst growth */
-    NEABREATH_HIT_COUNTDOWN = 0x28, /* The hit countdown starts at 40 and drops by two for 20 updates before damage */
-    NEABREATH_GROWTH_LIMIT = 0x3D, /* Growth ends when the counter first passes 60 and the hit countdown begins */
+    NEABREATH_HIT_COUNTDOWN = 40, /* The hit countdown starts at 40 and drops by two for 20 updates before damage */
+    NEABREATH_GROWTH_LIMIT = 61, /* Growth ends when the counter first passes 60 and the hit countdown begins */
 };
 
 /* ProjectileBurstImpactBody.render_flags tracks Neabreath sprite registration. */
-enum NeabreathRenderFlags {
-    NEABREATH_DRAW_REGISTERED = 4, /* Register the projectile once with quarter additive blending */
-};
+#define NEABREATH_DRAW_REGISTERED 4 /* Register the projectile once with quarter additive blending */
 
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */
-void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     SpriteDirectionSteps velocity_table;
     ActorRecord *source;
@@ -461,18 +452,18 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
     /* fallthrough */
     case TEXTURED_BURST_AT_CASTER:
         source_sprite = caster_node->sprite;
-        if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, &offset, 0) != 0) ||
+        if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, &offset, 0) != NULL) ||
             (caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i = node_position->x.w.i;
-            motion->y.w.i = node_position->y.w.i;
-            motion->z.w.i = node_position->z.w.i;
+            position->x.w.i = node_position->x.w.i;
+            position->y.w.i = node_position->y.w.i;
+            position->z.w.i = node_position->z.w.i;
 
             if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                motion->x.w.i += offset.vx;
-                motion->y.w.i += offset.vy;
-                motion->z.w.i += offset.vz;
+                position->x.w.i += offset.vx;
+                position->y.w.i += offset.vy;
+                position->z.w.i += offset.vz;
             } else {
-                motion->z.w.i -= 0x40;
+                position->z.w.i -= 64;
             }
 
             if (*effect->spell.context & ACTION_SPELL_RELEASED) {
@@ -484,7 +475,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 }
 
                 target = source->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     effect->target_height = target->creature.ground_height;
                     caster_or_target_sprite = NODE_HEADER(source)->sprite;
                     effect->next_tile_x = caster_or_target_sprite->tile_x + dir_step_x[effect->direction_index];
@@ -496,15 +487,15 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                     u16 ground_height;
                     ground_height = source->creature.ground_height;
                     effect->steps_left = 8;
-                    effect->target_height = ground_height - 0x50;
+                    effect->target_height = ground_height - 80;
                 }
 
-                motion->velocity_x.v = velocity_table.entries[effect->direction_index].x
+                position->velocity_x.v = velocity_table.entries[effect->direction_index].x
                 << 16;
-                motion->velocity_y.v = velocity_table.entries[effect->direction_index].y
+                position->velocity_y.v = velocity_table.entries[effect->direction_index].y
                 << 16;
-                motion->velocity_z.v =
-                    ((effect->target_height << 16) - motion->z.v) /
+                position->velocity_z.v =
+                    ((effect->target_height << 16) - position->z.v) /
                     effect->steps_left;
                 effect->phase_ticks = 0;
                 effect->spell.phase++;
@@ -517,8 +508,8 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
     {
         ObjectPosition *target_position;
 
-        if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, source->creature.target) != 0) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
+            position->z.w.i, source->creature.target) != 0) {
             effect->spell.phase = TEXTURED_BURST_FINISH;
             effect->phase_ticks = 0;
             sprite->flags |= SPRITE_HIDDEN;
@@ -532,13 +523,13 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
         effect->steps_left--;
         if (effect->steps_left <= 0) {
             unlink_node(NODE_HEADER(effect));
-            if (source->creature.target != 0) {
+            if (source->creature.target != NULL) {
                 effect->impact_step = 0;
                 effect->spell.phase++;
                 target_position = NODE_HEADER(source->creature.target)->position;
-                motion->x.w.i = target_position->x.w.i;
-                motion->y.w.i = target_position->y.w.i;
-                motion->z.w.i = effect->target_height;
+                position->x.w.i = target_position->x.w.i;
+                position->y.w.i = target_position->y.w.i;
+                position->z.w.i = effect->target_height;
                 source->creature.target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
                 caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
                 caster_or_target_sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
@@ -547,17 +538,17 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 start_camera_shake(4, 8);
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
-                impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (impact != 0) {
+                impact = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (impact != NULL) {
                     impact->update_callback = grow_timed_sprite_effect;
                     register_node(impact, draw_linked_sprites_clipped);
                     particle_sprite = impact->sprite;
                     particle_sprite->tpage_abr = 0;
                     particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     node_position = impact->position;
-                    node_position->x.w.i = motion->x.w.i;
-                    node_position->y.w.i = motion->y.w.i;
-                    node_position->z.v = motion->z.v;
+                    node_position->x.w.i = position->x.w.i;
+                    node_position->y.w.i = position->y.w.i;
+                    node_position->z.v = position->z.v;
                     particle_sprite = impact->sprite;
                     particle_sprite->source = projectile_impact_sprite_source;
                     particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
@@ -566,7 +557,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                     particle_sprite->flags ^= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     node_position->z.w.i = source->creature.target->creature.ground_height;
                 }
-                motion->z.w.i = source->creature.target->creature.ground_height;
+                position->z.w.i = source->creature.target->creature.ground_height;
             } else {
                 effect->spell.phase = TEXTURED_BURST_FINISH;
                 effect->phase_ticks = 0;
@@ -576,21 +567,20 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             }
             break;
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
 
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
-        create_offset_paletted_sprite(effect, motion, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
+        create_offset_paletted_sprite(effect, position, sprite, (rand() & 0xF) - 8, (rand() & 0xF) - 8, (rand() & 0xF) - 8);
         break;
     }
 
     case TEXTURED_BURST_TINT_TARGET:
-    {
         effect->impact_step += NEABREATH_IMPACT_STEP;
         caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
         caster_or_target_sprite->color.c.b = effect->impact_step * 3 - 0x70;
@@ -603,53 +593,51 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             break;
         }
         break;
-    }
 
     case TEXTURED_BURST_GROW:
-    {
         for (index_or_side = 0; index_or_side < 2; index_or_side++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
-                -(effect->impact_step * 2) + 0x10, 0x1E);
+                -(effect->impact_step * 2) + 16, 30);
         }
 
         index_or_side = effect->impact_step & 3;
-        impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (impact != 0) {
+        impact = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (impact != NULL) {
             SparkMotionBody *particle = NODE_BODY(impact);
 
-            particle->remaining_ticks = 0x1E;
+            particle->remaining_ticks = 30;
             impact->update_callback = move_and_animate_sprite_until_expired;
             register_node(impact, project_sprite_chain);
             particle_sprite = impact->sprite;
             particle_sprite->tpage_abr = 0;
             particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             node_position = impact->position;
-            node_position->x.w.i = motion->x.w.i + ((rand() & 0xF) - 8);
-            node_position->y.w.i = motion->y.w.i + ((rand() & 0xF) - 8);
+            node_position->x.w.i = position->x.w.i + ((rand() & 0xF) - 8);
+            node_position->y.w.i = position->y.w.i + ((rand() & 0xF) - 8);
             if (rand() & 1) {
                 particle_sprite->flags |= SPRITE_FLIP_X;
             }
 
             switch (index_or_side) {
             case NEABREATH_SIDE_POSITIVE_Y:
-                node_position->y.w.i = motion->y.w.i + 8;
+                node_position->y.w.i = position->y.w.i + 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case NEABREATH_SIDE_NEGATIVE_X:
-                node_position->x.w.i = motion->x.w.i - 8;
+                node_position->x.w.i = position->x.w.i - 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case NEABREATH_SIDE_POSITIVE_X:
-                node_position->x.w.i = motion->x.w.i + 8;
+                node_position->x.w.i = position->x.w.i + 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case NEABREATH_SIDE_NEGATIVE_Y:
-                node_position->y.w.i = motion->y.w.i - 8;
+                node_position->y.w.i = position->y.w.i - 8;
                 particle_sprite->depth_bias = -7;
                 break;
             }
 
-            node_position->z.v = motion->z.v;
+            node_position->z.v = position->z.v;
 
             particle_sprite = impact->sprite;
             particle_sprite->scale_x = effect->impact_step * 0xAA;
@@ -666,13 +654,11 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             break;
         }
         break;
-    }
 
     case TEXTURED_BURST_HIT:
-    {
         for (index_or_side = 0; index_or_side < 2; index_or_side++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
-                -0x20 - (rand() & 0x3F), 0x1E);
+                -0x20 - (rand() & 0x3F), 30);
         }
 
         effect->impact_step -= NEABREATH_IMPACT_STEP;
@@ -689,25 +675,21 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 effect->direction_index << DIRECTION_SHIFT, source, 2);
         }
         break;
-    }
 
     case TEXTURED_BURST_WAIT:
-    {
         effect->phase_ticks++;
-        if (effect->phase_ticks >= 0x3D) {
+        if (effect->phase_ticks >= 61) {
             effect->spell.phase = TEXTURED_BURST_FINISH;
-            effect->phase_ticks = 0x1E;
+            effect->phase_ticks = 30;
         }
         break;
-    }
 
     case TEXTURED_BURST_FINISH:
-    {
         effect->phase_ticks++;
-        if (effect->phase_ticks >= 0x1F) {
+        if (effect->phase_ticks >= 31) {
             effect->phase_ticks--;
             if (textured_effect_update_flag == NEABREATH_NO_UPDATE) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             } else {
@@ -715,7 +697,6 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             }
         }
         break;
-    }
     }
 
     advance_sprite_animation_and_textures(sprite);

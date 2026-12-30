@@ -15,8 +15,7 @@ void invalidate_monster_status_cache(void) {
 }
 
 /* Forwards five arguments to create_monster_status_object after calling load_bin_nametwin and drain_cd_command_queue; returns the opened display object. */
-ObjectNodeHeader *load_and_open_monster_status_display(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
-{
+ObjectNodeHeader *load_and_open_monster_status_display(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z) {
     load_bin_nametwin();
     drain_cd_command_queue();
     return create_monster_status_object(actor, slot_index, x, y, z);

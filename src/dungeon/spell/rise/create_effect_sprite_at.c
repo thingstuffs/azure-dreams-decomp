@@ -10,8 +10,6 @@
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"
 
-
-
 /* Creates a double-size effect sprite at the given point, handled by retire_finished_sprite_effect. Returns it, or 0
  * if none could be allocated. */
 void *create_effect_sprite_at(ObjectPosition *origin) {
@@ -20,8 +18,8 @@ void *create_effect_sprite_at(ObjectPosition *origin) {
     ObjectPosition *position;
     void *result; /* The return value is kept in the separate local result to match the original. */
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = retire_finished_sprite_effect;
         appearance = object->sprite;
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -35,7 +33,7 @@ void *create_effect_sprite_at(ObjectPosition *origin) {
         result = object;
         return result;
     } else {
-        result = 0;
+        result = NULL;
         return result;
     }
 }

@@ -130,8 +130,6 @@ enum SpawnKeyField {
 };
 
 /* The two scene list copiers measure a TownSpawnEntry in words. */
-enum TownSpawnSize {
-    TOWN_SPAWN_WORDS = 5, /* Copy one complete twenty-byte spawn record before patching its key */
-};
+#define TOWN_SPAWN_WORDS 5 /* Copy one complete twenty-byte spawn record before patching its key */
 
 #endif

@@ -4,8 +4,7 @@
 #include "town/menu.h"
 
 /* Shows or hides the two page indicators according to the current page and its limit. */
-void update_alternate_storage_page_indicators(AlternateStorageOwner *menu)
-{
+void update_alternate_storage_page_indicators(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source;
 
     if (menu->source->groups[ITEM_MOVE_MENU_ITEMS].current > 0) {
@@ -16,7 +15,7 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *menu)
         flags &= ~2;
         menu->flags = flags;
     } else {
-        menu->parts[ITEM_PART_PREVIOUS_PAGE]->handler = 0;
+        menu->parts[ITEM_PART_PREVIOUS_PAGE]->handler = NULL;
         menu->flags |= 2;
     }
     source = menu->source;
@@ -26,7 +25,7 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *menu)
         return;
     }
 
-    menu->parts[ITEM_PART_NEXT_PAGE]->handler = 0;
+    menu->parts[ITEM_PART_NEXT_PAGE]->handler = NULL;
     menu->flags |= 1;
 }
 

@@ -6,10 +6,10 @@
 [file catalog](../../config/link_graph/files.000.jsonl). It is not a source
 folder: `src/main/` holds no C, only the generated
 [MAIN index](../../src/main/INDEX.md). That index links each MAIN row to its
-file under `src/frontend/card/`, `src/frontend/libcard/` or
-`src/frontend/settings/`; six rows are placements of town menu homes in
-`src/town/menu/`. The card server concentrates on card-channel operations and
-save buffers; for example,
+file under `src/frontend/card/`, `src/frontend/libcard/`,
+`src/frontend/settings/` or `src/frontend/title/`; five rows are placements of
+town menu homes in `src/town/menu/`. The card server concentrates on card-channel
+operations and save buffers; for example,
 [`card_boot_select_channel_mode`](../../src/frontend/libcard/card_boot_select_channel_mode.c) waits for
 both channels and requests information for the selected one.
 
@@ -18,7 +18,7 @@ both channels and requests information for the selected one.
 | Location | What to read |
 | --- | --- |
 | `src/frontend/libcard/` and its `message/`, `resource/`, `state/` folders | The card server beside a card-menu cohort, mostly one named file per function: [`card_boot_recheck_selected_channel`](../../src/frontend/libcard/card_boot_recheck_selected_channel.c) drains software events and requests channel information |
-| `include/modules/` | [`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h) declares the server cohort of MAIN; its functions are the files under `src/frontend/libcard/` and `src/frontend/card/` that include it, most named `card_boot_*` |
+| `include/frontend/libcard/` | [`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h) declares the server cohort of MAIN; its functions are the files under `src/frontend/libcard/` and `src/frontend/card/` that include it, most named `card_boot_*` |
 | `src/frontend/card/`, `src/frontend/settings/` | Card menus and settings, also MAIN code; read the [frontend guide](frontend.md) |
 
 To understand the operation state machine, start at

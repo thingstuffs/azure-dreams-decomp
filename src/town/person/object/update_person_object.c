@@ -14,17 +14,16 @@
 #include "engine/node.h"
 #include "town/scene/list_setup.h"
 
-
 /* Updates a person: removes it once its spawn flag or the window rules it out, else runs its state and sets its
  * animation and mirroring by heading. */
-void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display) {
+void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 direction_index;
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -32,19 +31,19 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
         return;
     }
     clamp_moving_object_to_bounds(position);
-    object->state_callback(object, object, position, display);
+    object->state_callback(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         direction_index = quantize_heading_to_sector(object->heading, object->direction_count);
         if (object->direction_index != direction_index) {
-            select_record_entry_and_value(display, object->direction_animations[direction_index].frames, display->frame_index);
+            select_record_entry_and_value(sprite, object->direction_animations[direction_index].frames, sprite->frame_index);
             object->direction_index = direction_index;
         }
 
         if (check_heading_needs_sprite_flip(object->heading, object->direction_count) != 0) {
-            display->flags |= SPRITE_FLIP_X;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            display->flags &= ~SPRITE_FLIP_X;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
-        advance_sprite_animation_and_textures(display);
+        advance_sprite_animation_and_textures(sprite);
     }
 }

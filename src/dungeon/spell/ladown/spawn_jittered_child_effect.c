@@ -5,7 +5,6 @@
 #include "dungeon/effect/mesh_callbacks_api.h"
 #include "shared/dungeon_effect_views.h"
 
-
 static inline s16 jitter_position(s16 origin, s32 sample, s16 offset, s32 bias) {
     s16 shift;
 
@@ -22,8 +21,7 @@ void spawn_jittered_child_effect(
     s16 brightness,
     s16 offset_x,
     s16 offset_y,
-    s16 offset_z)
-{
+    s16 offset_z) {
     u32 color = point_color;
     ObjectNodeHeader *spawned;
     PointRecord *point;
@@ -38,7 +36,7 @@ void spawn_jittered_child_effect(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (spawned != NULL) {
         spawned->update_callback = lower_and_fade_effect_point;
         jitter_x = rand() & 0x1F;

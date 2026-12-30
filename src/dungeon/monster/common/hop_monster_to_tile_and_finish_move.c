@@ -20,11 +20,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Moves Pulunpa one step with a hop onto the tile; at the end of the step spends its MP, advances status timers and
  * checks for a floor trap. */
-void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 actor_flags;
     u16 direction_aux;
     u8 move_state;
@@ -57,16 +55,16 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         move_ticks = body->action_count;
         if (move_ticks != 0) {
             target_delta = sprite->tile_x << TILE_SHIFT;
-            axis_pos = motion->x.w.i - TILE_SIZE / 2;
+            axis_pos = position->x.w.i - TILE_SIZE / 2;
             target_delta -= axis_pos;
             x_velocity = (target_delta << 16) / move_ticks;
 
-            axis_pos = motion->y.w.i;
-            motion->velocity_x.v = x_velocity;
+            axis_pos = position->y.w.i;
+            position->velocity_x.v = x_velocity;
             axis_pos -= TILE_SIZE / 2;
             target_delta = tile_origin(sprite->tile_y);
             target_delta -= axis_pos;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 (target_delta << 16) / body->action_count;
 
             body->action_work.height =
@@ -89,8 +87,8 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             u8 *direction_table;
 
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion,
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position,
                 sprite->tile_x, sprite->tile_y);
             direction_table = pulunpa_alternate_hop_landing_frames;
             SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
@@ -107,8 +105,8 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion,
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    set_record_integer_tile_center(position,
         sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
@@ -131,7 +129,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = update_pulunpa_behavior;
+        body->action_callback.handler = update_pulunpa_turn;
         on_actor_status_updated(actor);
     }
 }

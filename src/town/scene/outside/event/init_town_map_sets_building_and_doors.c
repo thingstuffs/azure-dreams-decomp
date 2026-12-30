@@ -6,7 +6,6 @@
 #include "town/scene/event.h"
 #include "town/scene/object/active_sets.h"
 
-
 /* Selects the town map object sets, clears three flags, picks an event building unless Ftt_pad01 is set, and notes a
  * closed door and bar. */
 void init_town_map_sets_building_and_doors(void) {

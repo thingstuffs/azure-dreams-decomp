@@ -4,10 +4,9 @@
 #include "dungeon/level.h"
 #include "dungeon/actor/motion.h"
 
-
 /* Damp horizontal speed and apply gravity while above the sampled limit. Cap z at 0x400 when reached and remove the
  * particle when its lifetime runs out. */
-void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion) {
+void update_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion) {
     s16 floor_height;
 
     floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i + 2);

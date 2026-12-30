@@ -5,13 +5,8 @@
 #include "town/scene/collection.h"
 #include "shared/object_node.h"
 
-
-
-
-
 /* Show the tile when the timer expires and remove it when the snowball sequence finishes. */
-void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
-{
+void show_delayed_scene_tile_until_complete(MenuLineBody *tile) {
     s16 state;
     TownCollectionSequence *sequence;
     u16 flags;

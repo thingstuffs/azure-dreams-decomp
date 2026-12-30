@@ -9,29 +9,28 @@
 #include "frontend/libcard.h"
 #include "engine/text.h"
 
-enum { MONEY_WIDGET_PART_COUNT = 4 };
+#define MONEY_WIDGET_PART_COUNT 4
 
 /*
  * Sets up the money widget: places the heading, the value's frame, the money label and the amount, and shows the town
  * money.
  */
-void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
-{
+void init_panel_content_and_positions(FloatingNumberWidgetBody *widget) {
     widget->parts[MONEY_WIDGET_HEADING]->handler = money_panel_heading_sprite_commands;
     widget->parts[MONEY_WIDGET_HEADING]->position->x = 0;
     widget->parts[MONEY_WIDGET_HEADING]->position->y = 0;
 
     widget->parts[MONEY_WIDGET_FRAME]->handler = widget->text_buffer;
     widget->parts[MONEY_WIDGET_FRAME]->position->x = 0;
-    widget->parts[MONEY_WIDGET_FRAME]->position->y = 0xF;
+    widget->parts[MONEY_WIDGET_FRAME]->position->y = 15;
 
     widget->parts[MONEY_WIDGET_LABEL]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text,
                                                                        GLYPH_BASE_STYLE);
-    widget->parts[MONEY_WIDGET_LABEL]->position->x = 0x43;
-    widget->parts[MONEY_WIDGET_LABEL]->position->y = 0x88;
+    widget->parts[MONEY_WIDGET_LABEL]->position->x = 67;
+    widget->parts[MONEY_WIDGET_LABEL]->position->y = 136;
 
-    widget->parts[MONEY_WIDGET_AMOUNT]->position->x = 0x67;
-    widget->parts[MONEY_WIDGET_AMOUNT]->position->y = 0x88;
+    widget->parts[MONEY_WIDGET_AMOUNT]->position->x = 103;
+    widget->parts[MONEY_WIDGET_AMOUNT]->position->y = 136;
 
     refresh_money_display(widget);
     func_800B18F8(&widget->text_buffer->frame);
@@ -45,19 +44,18 @@ void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeH
 
 /* Save the owner and target X, start the panel 128 units to the right at the requested Y and fill in the money
  * display. */
-void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
+void init_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
     MenuPartCoordinate part_y;
 
     part_y.value = y;
     set_widget_owner_and_target_x(widget, owner, x);
     init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, part_y);
-    initialize_panel_content_and_positions(widget);
+    init_panel_content_and_positions(widget);
 }
 
 /* Points the four part slots at their part records, gives each part its position block and the
  * body's shared display vector, and copies the display-block defaults into each position block. */
-void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
-{
+void init_four_anchored_nodes(FloatingNumberWidgetBody *widget) {
     ItemMenuDisplayPosition *vector;
     ItemMenuPart *part;
     s32 node_index;
@@ -80,31 +78,28 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 }
 
 /* The money widget allocates two equally sized packet buffers. */
-enum MoneyWidgetBufferSize {
-    MONEY_WIDGET_BUFFER_BYTES = 0xCC, /* Allocate space for the frame and amount, or for the decoded currency label */
-};
+#define MONEY_WIDGET_BUFFER_BYTES 0xCC /* Allocate space for the frame and amount, or for the decoded currency label */
 
 /* Create a floating number widget; if its buffers cannot be allocated the node is marked for removal but still
  * returned. */
-ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y)
-{
+ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y) {
     ObjectNodeHeader *object;
     FloatingNumberWidgetBody *widget;
     void *label_buffer;
     u32 global_flags;
 
-    object = allocate_flagged_object_node(0);
-    if (object != 0) {
+    object = alloc_flagged_object_node(0);
+    if (object != NULL) {
         widget = NODE_BODY(object);
-        widget->text_buffer = allocate_node_body(MONEY_WIDGET_BUFFER_BYTES);
-        label_buffer = allocate_node_body(MONEY_WIDGET_BUFFER_BYTES);
+        widget->text_buffer = alloc_node_body(MONEY_WIDGET_BUFFER_BYTES);
+        label_buffer = alloc_node_body(MONEY_WIDGET_BUFFER_BYTES);
         widget->label_buffer = label_buffer;
 
-        if (widget->text_buffer != 0 && label_buffer != 0) {
+        if (widget->text_buffer != NULL && label_buffer != NULL) {
             object->sprite = (SpriteFrameState *)&widget->display_part;
-            initialize_four_anchored_nodes(widget);
+            init_four_anchored_nodes(widget);
             widget->display_part.next = link_save_heading_draw_nodes(widget->parts);
-            initialize_floating_number_widget_part(widget, owner, x, y);
+            init_floating_number_widget_part(widget, owner, x, y);
             register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = lower_value_toward_target;
         } else {

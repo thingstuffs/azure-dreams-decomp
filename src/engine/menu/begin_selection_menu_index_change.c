@@ -5,8 +5,7 @@
 
 /* Moves the menu selection by the given step, with wrapping, and starts the animation from the old entry to the new
  * one. */
-void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta)
-{
+void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta) {
     menu->transition_tick = 0;
     if (menu->animate == animate_selection_menu_entry_spacing) {
         menu->spacing = 0x20;

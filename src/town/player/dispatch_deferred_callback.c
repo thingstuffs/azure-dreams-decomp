@@ -2,7 +2,6 @@
 #include "engine/script.h"
 #include "town/player.h"
 
-
 /*
  * Invokes town_player_action_callback with the player, position and sprite only when
  * is_runtime_script_or_map_change_pending returns zero.

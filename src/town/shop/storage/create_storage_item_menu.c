@@ -19,19 +19,19 @@
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;
     StorageMenuObject *menu;
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     menu = NODE_BODY(object);
-    if (object != 0) {
-        if (initialize_storage_window_resources(menu, 33) != 0) {
+    if (object != NULL) {
+        if (alloc_storage_window_resources(menu, 33) != 0) {
             object->sprite = &menu->links;
             menu->links.next = link_storage_item_menu_parts(menu->parts);
-            initialize_storage_item_menu_display(menu, owner);
+            init_storage_item_menu_display(menu, owner);
             register_node(object, draw_tinted_node_sprites_scratch);
             return object;
         }
         release_null_terminated_entries(menu->allocations);
         object->flags |= NODE_REMOVE;
-        object = 0;
+        object = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;

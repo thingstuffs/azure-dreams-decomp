@@ -4,6 +4,6 @@
 #include "town/scene.h"
 
 /* Clears script flag F_sbs11_pad01. */
-void clear_sbs11_pad01_flag(void) {
+void clear_script_flag_sbs11_pad01(void) {
     clear_script_flag_bit(F_sbs11_pad01);
 }

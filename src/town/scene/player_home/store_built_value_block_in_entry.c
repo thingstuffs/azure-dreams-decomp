@@ -5,8 +5,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-
-
 /* Gives the row the two built spawn entries, clears F_sbs01_pad13 and returns 0. */
 s32 store_built_value_block_in_entry(SceneObjectSet *set, s32 entry_index) {
     set->choices.rows[entry_index].spawn_entries = build_two_home_spawn_offsets();

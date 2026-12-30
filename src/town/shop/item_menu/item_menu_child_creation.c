@@ -17,12 +17,12 @@
 #include "engine/node/registration.h"
 
 /* Allocates the menu's display parts, gives 40 of them a shared vector and returns 1, or 0 on failure. */
-static s32 allocate_item_menu_display_parts(ItemMenuObject *object, s32 entry_count) {
+static s32 alloc_item_menu_display_parts(ItemMenuObject *object, s32 entry_count) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(object->allocations, entry_count, 12);
 
     object->parts = parts;
-    if (parts != 0) {
+    if (parts != NULL) {
         object->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
         object->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         object->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
@@ -33,24 +33,23 @@ static s32 allocate_item_menu_display_parts(ItemMenuObject *object, s32 entry_co
 }
 
 /* Allocates and initializes an item menu object, releasing its entries if display setup fails. */
-ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner)
-{
+ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner) {
     ItemMenuObjectNode *object;
     ItemMenuObject *menu;
 
-    object = (ItemMenuObjectNode *)allocate_flagged_object_node(0);
+    object = (ItemMenuObjectNode *)alloc_flagged_object_node(0);
     menu = &object->menu;
-    if (object != 0) {
-        if (allocate_item_menu_display_parts(menu, ITEM_PART_COUNT) != 0) {
+    if (object != NULL) {
+        if (alloc_item_menu_display_parts(menu, ITEM_PART_COUNT) != 0) {
             object->header.sprite = (struct SpriteFrameState *)&object->menu.links;
             menu->links.next = link_item_menu_object_entries(menu->parts);
-            initialize_item_menu_state(menu, owner);
+            init_item_menu_state(menu, owner);
             register_node(&object->header, draw_tinted_node_sprites_scratch);
             return object;
         }
         release_null_terminated_entries(object->menu.allocations);
         object->header.flags |= NODE_REMOVE;
-        object = 0;
+        object = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;

@@ -14,20 +14,18 @@
 #include "shared/direction.h"
 #include "dungeon/effect.h"
 
-
 /* Spawn an effect with randomized position and velocity based on the source direction. */
-void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite)
-{
+void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->remaining_ticks = 0x4;
-        effect->update_callback = advance_particle_with_collision;
+        motion->remaining_ticks = 4;
+        effect->update_callback = update_particle_with_collision;
         register_node(effect, project_sprite_chain);
 
         sprite = effect->sprite;

@@ -49,7 +49,6 @@
 #include "shared/spell_ids.h"
 #include "town/player/overlay_height_data.h"
 
-
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 
@@ -65,7 +64,7 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteF
     packet = g_game_work.draw_buffer->packetCursor;
     tile = packet;
     g_game_work.draw_buffer->packetCursor = tile + 1;
-    tile->w = 0x140;
+    tile->w = 320;
     tile->x0 = 0;
     tile->y0 = 0;
     tile->h = OVERLAY_BUFFER_HEIGHT;
@@ -96,7 +95,6 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteF
     }
 }
 
-
 /* Starts an additive full-screen flash that fades out over the given number of updates: white if grayscale is nonzero,
  * else red. */
 void create_fullscreen_fade(s32 grayscale, s8 frames) {
@@ -107,7 +105,7 @@ void create_fullscreen_fade(s32 grayscale, s8 frames) {
 
     owner_body = &dungeon_player_actor->actor;
     owner = NODE_HEADER(owner_body);
-    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
+    object = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
     if (object != NULL) {
         sprite = object->sprite;
         object->update_callback = &draw_fullscreen_fade;
@@ -116,9 +114,6 @@ void create_fullscreen_fade(s32 grayscale, s8 frames) {
         object->sprite->frame_index = (s16)grayscale != FULLSCREEN_FADE_RED;
     }
 }
-
-
-
 
 /* A Live Shield sometimes (1 in 4) turns a quarter of the wearer's HP loss back on the attacker, with a popup and a
  * message. */
@@ -161,8 +156,6 @@ void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *targ
         }
     }
 }
-
-
 
 /* Resolve an attack on the attacker's target and return the target on a hit, else 0; with no target, the player's
  * swing can reveal a hidden trap. */
@@ -373,7 +366,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     y = sprite->tile_y + dir_step_y[direction_index] * distance;
     offset_y = (dir_step_y[opposite] << 5) + TILE_SIZE / 2;
     transition_effect_legacy((s16)((x << TILE_SHIFT) + offset_x), (s16)((y << TILE_SHIFT) + offset_y),
-                             (s16)(attacker->creature.target->creature.ground_height - 0x30), (s16)attack_elements, attacker->creature.facing);
+                             (s16)(attacker->creature.target->creature.ground_height - 48), (s16)attack_elements, attacker->creature.facing);
     return target;
 }
 
@@ -399,7 +392,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
 
     attack_facing = facing;
     saved_range_tiles = distance;
-    if (target == 0) {
+    if (target == NULL) {
         s32 property_flags;
         u32 random_facing;
 
@@ -422,7 +415,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
                   actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     actor->creature.target = target;
     actor->creature.property_flags &= ~ACTOR_ATTACK_MISSED;
-    if (target == 0) {
+    if (target == NULL) {
         /*
          * BUG: The Salamander passes distance zero and no explicit target. The diagonal corner check can still
          * reject a wall beside this same-tile attack, leaving target null and dealing no damage.
@@ -436,11 +429,11 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
                                  (u16)(sprite->tile_y + (u16)dir_step_y[direction_index] * saved_range_tiles),
                                  actor->creature.ground_height);
             actor->creature.target = target;
-            if (target == 0) {
-                return 0;
+            if (target == NULL) {
+                return NULL;
             }
         } else {
-            return 0;
+            return NULL;
         }
     }
     target->creature.movement_facing = actor->creature.facing;
@@ -466,7 +459,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     if (target->creature.species == MONSTER_PLAYER) {
         DungeonItemEntry *shield = target->creature.shield;
 
-        if (shield != 0 && shield->subtype == ITEM_LEATHER_SHIELD) {
+        if (shield != NULL && shield->subtype == ITEM_LEATHER_SHIELD) {
             value -= (s16)value >> 2;
         }
     }
@@ -523,7 +516,6 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     }
     return target;
 }
-
 
 /* Returns an actor's flags under the mask, adding the element of its sword or wand if use_weapon is set, else of its
  * shield. */
@@ -613,7 +605,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
 
     bonus = bonus_or_level_marker;
     affinity = 0;
-    if ((target != 0) && (try_reflect_spell_with_mirror(target, element_hit_flags, tagged_attacker) == 0)) {
+    if ((target != NULL) && (try_reflect_spell_with_mirror(target, element_hit_flags, tagged_attacker) == 0)) {
         if (bonus_or_level_marker == SPELL_VARIANT_MAGIC_BALL) {
             s32 scaled_base_shift;
 
@@ -621,14 +613,14 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             if (bonus >= 0x64) {
                 bonus = 0x63;
             }
-            scaled_base_shift = base << 0x10;
+            scaled_base_shift = base << 16;
             base_shift = scaled_base_shift;
         } else {
             s32 fixed_base_shift;
-            fixed_base_shift = base << 0x10;
+            fixed_base_shift = base << 16;
             base_shift = fixed_base_shift;
         }
-        power = ((base_shift >> 0x10) + bonus) * 2;
+        power = ((base_shift >> 16) + bonus) * 2;
         target->creature.movement_facing = hit_angle;
         if ((target->creature.species != MONSTER_PLAYER)
             && !(target->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_BLIND | ACTOR_MP_EMPTY))
@@ -680,8 +672,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
                 }
             }
         }
-        affinity_shift = affinity << 0x10;
-        affinity_product = power * (affinity_shift >> 0x10);
+        affinity_shift = affinity << 16;
+        affinity_product = power * (affinity_shift >> 16);
         /*
          * BUG: Possible original bug: only negative affinity products are divided by four. A +1 affinity doubles power
          * instead of adding the quarter suggested by the negative branch.
@@ -722,12 +714,10 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         transition_effect_halfwords(
             (u16) (tile_origin(target_sprite->tile_x) + ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
             (u16) (tile_origin(target_sprite->tile_y) + ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
-            target->creature.ground_height - 0x30,
+            target->creature.ground_height - 48,
             element_hit_flags, hit_angle);
     }
 }
-
-
 
 /* Returns 1 and starts the reflection effect if the target throws the spell back: by a water mirror status, by a
  * wind mirror against water, by a fire mirror against wind, or three times in four by a Mirror Shield. Returns 0 for
@@ -919,8 +909,8 @@ void refresh_packed_grid_nibbles(void) {
                                 clamped_level = 1;
                             }
                         }
-                        level_bits = clamped_level << 0x10;
-                        level = level_bits >> 0x10;
+                        level_bits = clamped_level << 16;
+                        level = level_bits >> 16;
                         packed_output = *cursor;
                         if (col_index & 1) {
                             packed_pair = packed_output | (level << 4);
@@ -1057,5 +1047,5 @@ void pack_and_submit_cell_height_levels(void) {
         } while (next_row_index < map_size);
     }
     LoadImage(&upload_rect, (u32 *)packed_heights);
-    create_fullscreen_fade(FULLSCREEN_FADE_WHITE, 0x20);
+    create_fullscreen_fade(FULLSCREEN_FADE_WHITE, 32);
 }

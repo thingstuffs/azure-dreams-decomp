@@ -4,7 +4,6 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Update or clear each changed slot's cursor according to card presence. Refresh the pair if either slot changed. */
 void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *changed) {
     s32 slot;
@@ -20,8 +19,8 @@ void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *ch
             if (enabled[slot] != 0) {
                 card_server_initialize_scaled_entry_cursor(&panel->cursors[slot], &card_dev_choice_cursor_data, &output->draw_commands);
             } else {
-                output->draw_commands = 0;
-                panel->cursors[slot].output = 0;
+                output->draw_commands = NULL;
+                panel->cursors[slot].output = NULL;
             }
         }
         slot++;

@@ -21,7 +21,7 @@ s32 count_leading_typed_records(DungeonItemEntry *entries) {
 
 /* Refresh the entry count, clamp the selection, and update five-entry page indices. */
 void refresh_paged_selection_state(GridMenuObject *grid) {
-    if (grid != 0) {
+    if (grid != NULL) {
         if ((grid->entry_count = count_leading_typed_records(grid->entry_base)) != 0) {
             grid->last_page = (grid->entry_count - 1) / 5;
             if (grid->selected_index >= grid->entry_count) {

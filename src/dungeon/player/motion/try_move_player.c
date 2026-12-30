@@ -13,9 +13,6 @@
 #include "dungeon/level.h"
 #include "dungeon/data.h"
 
-
-
-
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/player/motion.h"
@@ -29,7 +26,7 @@
 
 /* Step the player forward: walk or hop to the next tile, stand, or try a push after being blocked for some ticks (at
  * once in playback). */
-void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void move_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
     u8 *wake_move_frames;
     s16 move_result;
@@ -46,7 +43,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         sprite->tile_y += dir_step_y[direction_index];
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
-        player->actor.action_callback.handler = 0;
+        player->actor.action_callback.handler = NULL;
 
         if (move_result != STEP_DROP) {
             /* BYTES: the flag word keeps its own name; read as GAME_STATE->log.head.flags it changes the registers of the whole routine. */
@@ -114,7 +111,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
 
         if (move_result < STEP_NONE) {
             if ((system_update_flags & LOG_PLAYBACK) ||
-                ++player->actor.action_timer >= 0x15) {
+                ++player->actor.action_timer >= 21) {
                 begin_player_push(player, motion, sprite, actor, move_result);
                 if (player->actor.action_phase >= PLAYER_PUSH_LEAN) {
                     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;

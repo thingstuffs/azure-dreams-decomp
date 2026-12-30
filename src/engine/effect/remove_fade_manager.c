@@ -5,8 +5,7 @@
 #include "slus/data.h"
 
 /* Unlinks the fade manager node and requests its removal. */
-void remove_fade_manager(void)
-{
+void remove_fade_manager(void) {
     FadeManagerBody *manager = &fade_manager_state;
 
     unlink_node_if_registered(manager);

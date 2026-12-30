@@ -25,9 +25,9 @@ enum GenerationCellMark {
 #define FLOOR_STEP_INITIAL 6
 #define FLOOR_STEP_TOP 9
 #define FLOOR_STEP_COUNT 10
-#define FLOOR_STEP_HEIGHT 0x20
-#define HOLE_DEPTH 0x60
-#define CELL_HEIGHT_BORDER 0x400 /* cells along the edge of the map */
+#define FLOOR_STEP_HEIGHT 32
+#define HOLE_DEPTH 96
+#define CELL_HEIGHT_BORDER 1024 /* cells along the edge of the map */
 #define CELL_HEIGHT_FILLED 0x4000 /* cells that no room and no corridor took */
 
 /* DungeonGenerationCell.kind. */
@@ -62,8 +62,6 @@ enum GenerationCellKind {
 };
 
 /* Side length in cells of the full dungeon generation grid. */
-enum GenerationGridSize {
-    GENERATION_GRID_SIDE = 64, /* Cells along one side of the floor grid */
-};
+#define GENERATION_GRID_SIDE 64 /* Cells along one side of the floor grid */
 
 #endif

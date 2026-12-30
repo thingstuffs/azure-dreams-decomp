@@ -7,8 +7,7 @@
 #include "town/menu/line_effects.h"
 
 /* Project and enqueue a shaded quad, then enqueue its draw mode packet. */
-void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade_word)
-{
+void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade_word) {
     u16 shade = shade_word;
     GpuContext *quad_ctx;
     OutputPair screen_0;
@@ -65,27 +64,24 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     draw_ctx = g_game_work.draw_buffer;
     draw_mode = draw_ctx->packetCursor;
     draw_ctx->packetCursor = draw_mode + 1;
-    depth_or_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0);
-    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, depth_or_page, 0);
+    depth_or_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0);
+    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, depth_or_page, NULL);
 
     AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_mode);
 }
 
 /* Returns the signed low halfword of the trigonometric value times radius shifted right 16 bits. */
-static __inline__ s16 scale_trig(s32 trig, s32 radius)
-{
+static __inline__ s16 scale_trig(s32 trig, s32 radius) {
     return (trig * radius) >> 16;
 }
 
 /* Adds the offset to the base coordinate and returns the signed low halfword. */
-static __inline__ s16 offset_ring_coordinate(s16 base, s32 offset)
-{
+static __inline__ s16 offset_ring_coordinate(s16 base, s32 offset) {
     return base + offset;
 }
 
 /* Builds 16 segments between two radii around a shared center. */
-void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade)
-{
+void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade) {
     SVECTOR center;
     SVECTOR prev_a;
     SVECTOR prev_b;
@@ -112,23 +108,20 @@ void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 ra
     point_a_ptr = start_a;
     point_b_ptr = start_b;
 
-    {
-
-        do {
-            copy_vertex_xyz(&prev_a, point_a_ptr);
-            copy_vertex_xyz(&prev_b, point_b_ptr);
-            angle += 0x100;
-            copy_vertex_xyz(point_a_ptr, &center);
-            copy_vertex_xyz(point_b_ptr, &center);
-            point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(angle), radius_a));
-            point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(angle), radius_a));
-            point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(angle), radius_b));
-            segment_count++;
-            point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), radius_b));
-            project_and_enqueue_shaded_quad(prev_a, prev_b,
-                          point_a,
-                          point_b,
-                          shade);
-        } while (segment_count < 0x10);
-    }
+    do {
+        copy_vertex_xyz(&prev_a, point_a_ptr);
+        copy_vertex_xyz(&prev_b, point_b_ptr);
+        angle += 0x100;
+        copy_vertex_xyz(point_a_ptr, &center);
+        copy_vertex_xyz(point_b_ptr, &center);
+        point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(angle), radius_a));
+        point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(angle), radius_a));
+        point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(angle), radius_b));
+        segment_count++;
+        point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), radius_b));
+        project_and_enqueue_shaded_quad(prev_a, prev_b,
+                      point_a,
+                      point_b,
+                      shade);
+    } while (segment_count < 0x10);
 }

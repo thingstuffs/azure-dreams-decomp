@@ -6,11 +6,8 @@
 #include "slus/data.h"
 #include "shared/entity.h"
 
-
-
 /* Clear the memory region and copy defaults while preserving six saved fields. */
-void reset_game_state_preserving_session_fields(void)
-{
+void reset_game_state_preserving_session_fields(void) {
     GameState *game = GAME_STATE;
     u8 saved_toggle_flags;
     u32 kept_option_color;
@@ -18,7 +15,6 @@ void reset_game_state_preserving_session_fields(void)
     u8 saved_message_speed;
     u16 familiar_direction;
     u16 familiar_ai_mode;
-
 
     saved_toggle_flags = GAME_STATE->options.toggle_flags;
     kept_option_color = GAME_STATE->options.option_color;

@@ -19,8 +19,6 @@ void update_thrown_viper(ActorRecord *body, ObjectPosition *position, SpriteFram
 #define VIPER_EGG_SEEN 0x8000 /* an egg lies in the room; an enemy ahead does not stop it */
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum ViperState {
-    VIPER_STATE_GRAB_EGG = 0x17, /* take the item on the tile ahead if it is an egg; no bite and no poison */
-};
+#define VIPER_STATE_GRAB_EGG 0x17 /* take the item on the tile ahead if it is an egg; no bite and no poison */
 
 #endif

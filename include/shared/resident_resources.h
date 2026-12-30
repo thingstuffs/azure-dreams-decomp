@@ -26,9 +26,7 @@ typedef struct ResourceCacheEntry {
 } ResourceCacheEntry;
 
 /* ResourceCacheEntry.group holds the group key or the marker ending the cache list. */
-enum ResourceCacheGroup {
-    RESOURCE_CACHE_END = -1, /* End the cache search at the first cleared entry */
-};
+#define RESOURCE_CACHE_END (-1) /* End the cache search at the first cleared entry */
 extern ResourceCacheEntry resource_cache_records[];
 extern unsigned char *town_resource_buffer;
 
@@ -73,7 +71,7 @@ struct TownSpawnEntry;
 struct GameState;
 struct TownBuildingSlotRectangle;
 
-/* town_resource_context (0x801131B8): the resident resource/controller context. initialize_town_resource_context
+/* town_resource_context (0x801131B8): the resident resource/controller context. init_town_resource_context
  * (town/menu/window.c) fills it and stores its address in the word at 0x80016000. Scene code reaches it there as
  * town_scene_root, the root of the loaded town scene. run_town_object_script fills slot, bank, entry_index and
  * resource_id for an object with a tagged creation argument, and extra_group and object_set_index as well when its

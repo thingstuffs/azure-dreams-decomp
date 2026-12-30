@@ -14,7 +14,6 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
 /*
  * Checks a compatible neighbor within 64 height units, then starts U-Boat's attack. A submerged
  * U-Boat surfaces first.
@@ -59,11 +58,11 @@ s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, Sp
         body->action_phase = 0;
         if (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
             body->action_id = ACTOR_STATE_ATTACK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             actor->creature.pending_turn_updates--;
         } else {
             begin_u_boat_surface(body, position, sprite, 1, U_BOAT_SURFACE_FOR_ORDER);

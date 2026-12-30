@@ -3,8 +3,7 @@
 #include "frontend/libcard.h"
 
 /* Initializes four pairs of records from the value table and returns the buffer end. */
-void *card_boot_build_paired_dialog_packets(CommandSlot *buffer, CardMessageDialogBody *unused)
-{
+void *card_boot_build_paired_dialog_packets(CommandSlot *buffer, CardMessageDialogBody *unused) {
     u8 corner_flags[4];
     s32 value_index;
     s32 first_width;

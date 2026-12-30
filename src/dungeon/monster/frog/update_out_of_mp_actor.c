@@ -16,9 +16,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Keeps an actor with no MP resting until MP returns, then makes it hover again and gives normal control back. */
-void update_out_of_mp_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_frog_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
 
     switch (body->action_phase) {
@@ -38,7 +37,7 @@ void update_out_of_mp_actor(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
@@ -52,7 +51,7 @@ void update_out_of_mp_actor(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            finish_actor_parent_motion(body, position, sprite, actor);
+            update_carried_actor_until_set_down(body, position, sprite, actor);
             return;
         }
         if (actor->creature.pending_turn_updates == 0) {
@@ -83,7 +82,7 @@ void update_out_of_mp_actor(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~(ACTOR_ASLEEP | ACTOR_MP_EMPTY);
-        body->action_callback.handler = update_idle_actor_turn;
+        body->action_callback.handler = update_frog_turn;
         return;
     default:
         return;

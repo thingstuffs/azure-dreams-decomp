@@ -3,7 +3,7 @@
 
 #include "shared/transition_slots.h"
 
-short render_screen_fade_decreasing_intensity(TransitionSlot *fade);
-short render_screen_fade_increasing_intensity(TransitionSlot *fade);
+short draw_screen_fade_decreasing_intensity(TransitionSlot *fade);
+short draw_screen_fade_increasing_intensity(TransitionSlot *fade);
 
 #endif

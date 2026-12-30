@@ -7,13 +7,11 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/sprite.h"
 
-
 /*
  * Dims the particle by 12 and marks it for removal when its brightness runs out; also sets
  * pulsing_bolt_effect_updated.
  */
-void fade_jittered_particle(JitteredCountdownParticleBody *body)
-{
+void fade_jittered_particle(JitteredCountdownParticleBody *body) {
     pulsing_bolt_effect_updated = 1;
     body->brightness -= 12;
     if (body->brightness <= 0) {
@@ -32,12 +30,11 @@ static inline s16 jitter_by_sixteen(s32 origin, s16 offset, s32 sample) {
    rendering values. */
 void create_jittered_countdown_effect(
     ObjectNodeHeader *parent, s16 direction, u32 color, s16 brightness,
-    s16 x_offset, s16 y_offset, s16 z_offset)
-{
+    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *object;
     JitteredCountdownParticleBody *point;
 
-    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    object = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
         s32 x_jitter;
         s32 y_jitter;

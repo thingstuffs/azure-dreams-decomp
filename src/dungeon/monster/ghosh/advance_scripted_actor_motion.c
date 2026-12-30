@@ -1,7 +1,5 @@
 /* Particle count for one EMIT_GHOSH_WAKE burst. */
-enum GhoshWakeSize {
-    GHOSH_DRIVE_BURST_COUNT = 0x14, /* Emit a burst of spread particles as the U-Boat moves or charges */
-};
+#define GHOSH_DRIVE_BURST_COUNT 0x14 /* Emit a burst of spread particles as the U-Boat moves or charges */
 
 #include "shared/entity.h"
 #include "common.h"
@@ -16,8 +14,6 @@ enum GhoshWakeSize {
 #include "engine/texture.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/ghosh_effect_direction_vectors_data.h"
-
-
 
 #define EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, mode) { \
     s32 index; \
@@ -39,7 +35,7 @@ enum GhoshFlightLayout {
 
 /* Runs the U-Boat's script in Ghosh's scene: it surfaces, flies a stored path, charges, tumbles back and dives, then
  * is released. */
-void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     PackedDirectionOffsets direction_vectors;
     s32 path_angle;
     s16 sprite_direction;
@@ -57,27 +53,27 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     advance_sprite_animation_and_textures(sprite);
     switch (actor->action_id) {
     case GHOSH_SCENE_WAIT:
-        if (actor->action_timer++ < 0x1E) {
+        if (actor->action_timer++ < 30) {
             break;
         }
         actor->action_timer = 0;
         actor->action_id++;
-        motion->velocity_x.v = WORLD_UNITS(-8);
+        position->velocity_x.v = WORLD_UNITS(-8);
         break;
     case GHOSH_SCENE_SLIDE_LEFT:
-        motion->x.v += motion->velocity_x.v;
-        if (++actor->action_timer >= 0x28) {
+        position->x.v += position->velocity_x.v;
+        if (++actor->action_timer >= 40) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_x.v = 0;
+            position->velocity_x.v = 0;
         }
         break;
     case GHOSH_SCENE_APPEAR:
         sprite->flags &= ~SPRITE_HIDDEN;
-        if (++actor->action_timer >= 0xA) {
+        if (++actor->action_timer >= 10) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_x.v = 0;
+            position->velocity_x.v = 0;
         }
         break;
     case GHOSH_SCENE_SURFACE:
@@ -91,23 +87,23 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         actor->tail.scratch.scene_u_boat.submerged = 0;
-        scripted_actor->creature.ground_height = motion->z.w.i;
+        scripted_actor->creature.ground_height = position->z.w.i;
         if (sprite->frameTable == ghosh_uboat_direction_frames) {
             break;
         }
         SELECT_VIEW_FRAMES(sprite, ghosh_uboat_direction_frames, scripted_actor->creature.facing);
         actor->action_timer = 0;
         actor->action_id++;
-        create_directional_child_effect(actor, motion, sprite);
+        create_directional_child_effect(actor, position, sprite);
         break;
     case GHOSH_SCENE_RISE:
-        motion->z.w.i -= 8;
+        position->z.w.i -= 8;
         if (++actor->action_timer < 4) {
             break;
         }
         actor->action_timer = 0;
         actor->action_id++;
-        motion->velocity_x.v = 0;
+        position->velocity_x.v = 0;
         actor->action_count = 0;
         actor->action_work.parts.high = 0;
         actor->height_offset.parts.high = HOVER_HEIGHT;
@@ -118,15 +114,15 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_id++;
         SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
-        motion->velocity_x.v = WORLD_UNITS(-8);
+        position->velocity_x.v = WORLD_UNITS(-8);
         actor->tail.scratch.scene_u_boat.path_step = 5;
-        actor->action_timer = 0x10;
+        actor->action_timer = 16;
         path_start = ghosh_motion_path;
         path_step = path_start + actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES;
         start_direction = path_step[GHOSH_FLIGHT_COMMAND_BYTE] & DIRECTION_MASK;
         start_vector = &direction_vectors.pair[start_direction];
-        motion->velocity_x.w.i = start_vector->x * 0x10;
-        motion->velocity_y.w.i = start_vector->y * 0x10;
+        position->velocity_x.w.i = start_vector->x * 0x10;
+        position->velocity_y.w.i = start_vector->y * 0x10;
         scripted_actor->creature.facing = start_direction << DIRECTION_SHIFT;
         break;
     case GHOSH_SCENE_FLY_PATH:
@@ -137,26 +133,26 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             path_direction = path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES +
                                         GHOSH_FLIGHT_COMMAND_BYTE] & DIRECTION_MASK;
             path_vector = &direction_vectors.pair[path_direction];
-            motion->velocity_x.w.i = path_vector->x * 0x10;
-            motion->velocity_y.w.i = path_vector->y * 0x10;
+            position->velocity_x.w.i = path_vector->x * 0x10;
+            position->velocity_y.w.i = path_vector->y * 0x10;
             path_angle = path_direction << DIRECTION_SHIFT;
             if (path_angle == scripted_actor->creature.facing) {
-                motion->x.v += motion->velocity_x.v;
-                motion->y.v += motion->velocity_y.v;
+                position->x.v += position->velocity_x.v;
+                position->y.v += position->velocity_y.v;
                 actor->action_timer--;
             }
             scripted_actor->creature.facing = path_angle;
             if ((path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES +
                             GHOSH_FLIGHT_COMMAND_BYTE] & GHOSH_FLIGHT_CONTROL_MASK) == GHOSH_FLIGHT_EXIT_PATH) {
-                actor->action_timer = 0x13;
+                actor->action_timer = 19;
                 actor->action_id++;
-                motion->x.v += motion->velocity_x.v;
-                motion->y.v += motion->velocity_y.v;
+                position->x.v += position->velocity_x.v;
+                position->y.v += position->velocity_y.v;
             }
             actor->tail.scratch.scene_u_boat.path_step++;
         } else {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
         }
         if (sprite->frame_index == 5) {
             EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_WIDE);
@@ -166,15 +162,15 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         break;
     case GHOSH_SCENE_LEAVE_PATH:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         if (sprite->frame_index == 5) {
             EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_WIDE);
         }
         if (--actor->action_timer > 0) {
             break;
         }
-        actor->action_timer = 0x2E;
+        actor->action_timer = 46;
         actor->action_id++;
         if (sprite->frameTable == ghosh_uboat_direction_frames) {
             break;
@@ -191,29 +187,29 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
                 actor->action_id++;
             }
         }
-        if (actor->action_timer == 0x28) {
+        if (actor->action_timer == 40) {
             scripted_actor->creature.facing = 0xE00;
         }
-        if (actor->action_timer == 0x1E) {
+        if (actor->action_timer == 30) {
             scripted_actor->creature.facing = 0;
         }
-        if (actor->action_timer == 0x1D) {
+        if (actor->action_timer == 29) {
             scripted_actor->creature.facing = ANGLE_STEP;
         }
-        if (actor->action_timer == 0x12) {
+        if (actor->action_timer == 18) {
             scripted_actor->creature.facing = 0;
         }
-        if (actor->action_timer == 0x11) {
+        if (actor->action_timer == 17) {
             scripted_actor->creature.facing = 0xE00;
         }
-        if (actor->action_timer == 0xA) {
+        if (actor->action_timer == 10) {
             scripted_actor->creature.facing = 0;
         }
         break;
     case GHOSH_SCENE_HOVER:
     case GHOSH_SCENE_HOVER_AGAIN:
-        actor->action_work.height += rsin(actor->action_count++ * 0x55) * 0x10;
-        motion->z.w.i = scripted_actor->creature.ground_height
+        actor->action_work.height += rsin(actor->action_count++ * 0x55) * 16;
+        position->z.w.i = scripted_actor->creature.ground_height
             + actor->height_offset.parts.high - actor->action_work.parts.high;
         break;
     case GHOSH_SCENE_SET_DRIVE_FRAMES:
@@ -228,41 +224,41 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (sprite->frame_index == 5) {
             EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_NARROW);
         }
-        if (++actor->action_timer < 0x19) {
+        if (++actor->action_timer < 25) {
             break;
         }
         actor->action_timer = 0;
         actor->action_id++;
-        motion->velocity_x.w.i = -0x10;
-        motion->velocity_y.w.i = 0;
+        position->velocity_x.w.i = -0x10;
+        position->velocity_y.w.i = 0;
         break;
     case GHOSH_SCENE_CHARGE:
-        if (++actor->action_timer >= 0xA) {
+        if (++actor->action_timer >= 10) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_x.w.i = 4;
-            motion->velocity_y.w.i = 0;
-            create_offset_sprite_by_variant(motion, -0x50, 0, -0x10, GHOSH_IMPACT_DEFAULT);
-            create_offset_sprite_by_variant(motion, -0x28, 0, -8, GHOSH_IMPACT_DEFAULT);
-            create_offset_sprite_by_variant(motion, -0x1C, 0, -0x1E, GHOSH_IMPACT_DEFAULT);
+            position->velocity_x.w.i = 4;
+            position->velocity_y.w.i = 0;
+            create_offset_sprite_by_variant(position, -80, 0, -16, GHOSH_IMPACT_DEFAULT);
+            create_offset_sprite_by_variant(position, -40, 0, -8, GHOSH_IMPACT_DEFAULT);
+            create_offset_sprite_by_variant(position, -28, 0, -30, GHOSH_IMPACT_DEFAULT);
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         if (actor->action_timer == 8) {
-            create_offset_sprite_by_variant(motion, -0x30, 0, -0xA, GHOSH_IMPACT_RISING);
-            create_offset_sprite_by_variant(motion, -0x18, 0, -0x18, GHOSH_IMPACT_RISING);
-            create_offset_sprite_by_variant(motion, 0, 0, -0x10, GHOSH_IMPACT_RISING);
+            create_offset_sprite_by_variant(position, -48, 0, -10, GHOSH_IMPACT_RISING);
+            create_offset_sprite_by_variant(position, -24, 0, -24, GHOSH_IMPACT_RISING);
+            create_offset_sprite_by_variant(position, 0, 0, -16, GHOSH_IMPACT_RISING);
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         if (sprite->frame_index == 5) {
             EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_NARROW);
         }
         break;
     case GHOSH_SCENE_TUMBLE_BACK:
-        if (++actor->action_timer < 0xE) {
+        if (++actor->action_timer < 14) {
             if (!(actor->action_timer & 1)) {
                 scripted_actor->creature.facing += ANGLE_STEP;
                 if (scripted_actor->creature.facing >= ANGLE_FULL_TURN) {
@@ -270,32 +266,32 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
                 }
             }
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        if (motion->z.w.i < scripted_actor->creature.ground_height) {
-            motion->z.w.i += 6;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        if (position->z.w.i < scripted_actor->creature.ground_height) {
+            position->z.w.i += 6;
         }
-        if (actor->action_timer >= 0x13) {
+        if (actor->action_timer >= 19) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_x.w.i = motion->velocity_y.w.i = 0;
+            position->velocity_x.w.i = position->velocity_y.w.i = 0;
         }
         if ((actor->action_timer & 3) == 1) {
-            create_random_velocity_particle(motion, -0x10, 0, -4);
-            create_random_velocity_particle(motion, 0xC, 0, -0xC);
+            create_random_velocity_particle(position, -16, 0, -4);
+            create_random_velocity_particle(position, 12, 0, -12);
         }
         break;
     case GHOSH_SCENE_LIE:
-        if (++actor->action_timer >= 0x3C) {
+        if (++actor->action_timer >= 60) {
             actor->action_timer = 4;
             actor->action_id++;
-            create_tracked_fade_sprite(actor, motion, sprite);
+            create_tracked_fade_sprite(actor, position, sprite);
             SELECT_VIEW_FRAMES(sprite, ghosh_uboat_dive_direction_frames, scripted_actor->creature.facing);
             play_sound_if_enabled(AUDIO_DIVE);
         }
         if ((actor->action_timer & 3) == 1) {
-            create_random_velocity_particle(motion, -0x10, 0, -4);
-            create_random_velocity_particle(motion, 0xC, 0, -0xC);
+            create_random_velocity_particle(position, -16, 0, -4);
+            create_random_velocity_particle(position, 12, 0, -12);
         }
         break;
     case GHOSH_SCENE_DIVE:
@@ -311,7 +307,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     default:
         break;
     }
-    if (ghosh_scripted_actor == 0) {
+    if (ghosh_scripted_actor == NULL) {
         return;
     }
     sprite_direction = VIEW_DIRECTION(scripted_actor->creature.facing);

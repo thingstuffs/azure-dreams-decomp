@@ -22,7 +22,6 @@ struct SpriteFrameState;
 #include "sdk/abs.h"
 #include "sdk/rand.h"
 
-
 /* Each of the two child nodes stores the origin's integer coordinates and
  * on every eighth update picks its sprite sequence anew by the sign of velocity_z. */
 typedef struct EventToriChildBody {

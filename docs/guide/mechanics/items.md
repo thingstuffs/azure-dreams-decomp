@@ -27,7 +27,7 @@ modifier or egg heat count, for example. It is not a universal item level.
 
 The category dispatcher reconstructs a callback pointer from the low 24 bits
 of a tagged table word; for a nonzero high-byte tag it first calls
-`bank_selector_no_op`, which is empty. Ordinary categories use both kind and subtype. Traps, and eggs in every mode but `0x15`, take
+`noop_bank_selector`, which is empty. Ordinary categories use both kind and subtype. Traps, and eggs in every mode but `0x15`, take
 special branches before that lookup. A kind name alone does not identify a
 particular use effect.
 

@@ -20,8 +20,8 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
     ColorCyclingBurstEffect *burst;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         burst = NODE_BODY(object);
         object->update_callback = animate_color_cycling_sprite_burst;
         burst->owner = owner;

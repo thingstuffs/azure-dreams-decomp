@@ -5,11 +5,10 @@
 
 /* Clear each repeat flag. Clear its target if scene_dependency_ids[1] is off, otherwise set it if the source is
  * set. Then clear the source. */
-void update_flag_dependencies_and_clear_sources(const TownFlagDependency *records, s32 record_count)
-{
+void update_flag_dependencies_and_clear_sources(const TownFlagDependency *records, s32 record_count) {
     s32 index;
 
-    if (records == 0) {
+    if (records == NULL) {
         return;
     }
     for (index = 0; index < record_count; index++) {

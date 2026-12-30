@@ -5,11 +5,6 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-
-
-
-
-
 /*
  * Registers the object as TOWN_PERSON_SHIELA with shared tables, sets the sprite palette to 3 and sets
  * bounds_index to 2.

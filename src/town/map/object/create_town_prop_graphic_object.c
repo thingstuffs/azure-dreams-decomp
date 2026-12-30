@@ -14,8 +14,8 @@ struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *p
     ObjectNodeHeader *object;
     ObjectPosition *object_pos;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | 0x20);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | 0x20);
+    if (object != NULL) {
         register_node(object, project_sprite_chain);
         render_data = object->sprite;
         object_pos = object->position;

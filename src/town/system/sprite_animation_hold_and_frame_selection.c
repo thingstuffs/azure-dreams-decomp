@@ -6,16 +6,12 @@
 #include "slus.h"
 #include "town/system.h"
 
-
-
-
 /* Advances the sprite animation only while the object's animation_hold is zero. */
 void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b) {
     if (object->animation_hold == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 }
-
 
 /* End the animation hold and select the sprite frame.
  * frames_or_group holds the frames or, when the object has shared_animation, the number of a sprite group. */

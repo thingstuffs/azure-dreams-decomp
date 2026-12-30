@@ -12,5 +12,5 @@ SpritePartCommand *find_flagged_record_by_id(SpritePartCommand *entry, u32 targe
         }
         entry++;
     }
-    return 0;
+    return NULL;
 }

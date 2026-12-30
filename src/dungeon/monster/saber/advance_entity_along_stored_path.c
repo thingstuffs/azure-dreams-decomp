@@ -15,13 +15,9 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
-
 /* Move Saber one path tile, hopping only for an uphill step on screen outside fast turns. Divide eight ticks by the
  * path length, or use zero on fast turns. */
-void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 next_x;
     s32 next_y;
     s32 step_count;
@@ -37,7 +33,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
 
     if (body->action_id != ACTOR_STATE_WALK) {
         body->height_offset.value = 0;
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         body->fall_ticks = 0;
     }
 
@@ -83,15 +79,15 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     actor->creature.facing = heading;
     if (move_result == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
-            begin_monster_hop_to_tile_from_ground(body, motion, sprite, actor);
-            body->action_callback.handler = 0;
+            begin_monster_hop_to_tile_from_ground(body, position, sprite, actor);
+            body->action_callback.handler = NULL;
         } else {
             body->action_id = ACTOR_STATE_WALK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
         }
     } else {
         body->action_id = ACTOR_STATE_WALK;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
     }
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {

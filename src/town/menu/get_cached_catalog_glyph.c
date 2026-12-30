@@ -7,10 +7,8 @@
 
 #include "town/menu/catalog_glyph_data.h"
 
-
 /* Returns cached glyph data, loading it on a miss and updating cache order. */
-s16 *get_cached_catalog_glyph(u16 char_code)
-{
+s16 *get_cached_catalog_glyph(u16 char_code) {
     CatalogGlyphNode *old_head;
     u16 glyph_id;
     CatalogGlyphNode *entry;
@@ -22,7 +20,7 @@ s16 *get_cached_catalog_glyph(u16 char_code)
 
     glyph_id = char_code;
     if (Krom2RawAdd(glyph_id) == KROM_GLYPH_MISSING) {
-        return 0;
+        return NULL;
     }
 
     if (catalog_lookup_count >= 30) {
@@ -33,7 +31,7 @@ s16 *get_cached_catalog_glyph(u16 char_code)
     last_entry = catalog_cache_head;
     last_prev = last_entry;
     entry = last_entry;
-    if (entry != 0) {
+    if (entry != NULL) {
         do {
             if (entry->char_code == glyph_id) {
                 glyph_data = &catalog_glyph_pixels[entry->pixel_offset];
@@ -52,17 +50,17 @@ s16 *get_cached_catalog_glyph(u16 char_code)
             last_prev = last_entry;
             last_entry = entry;
             entry = last_entry->next;
-        } while (entry != 0);
+        } while (entry != NULL);
     }
 
     glyph_data = build_filtered_catalog_glyph(char_code,
                                &catalog_glyph_pixels[last_entry->pixel_offset]);
     if (glyph_data != &catalog_glyph_pixels[last_entry->pixel_offset]) {
-        return 0;
+        return NULL;
     }
 
     last_entry->char_code = char_code;
-    last_prev->next = 0;
+    last_prev->next = NULL;
     old_head = catalog_cache_head;
     catalog_cache_head = last_entry;
     last_entry->next = old_head;
@@ -72,5 +70,5 @@ s16 *get_cached_catalog_glyph(u16 char_code)
     catalog_lookup_count++;
     return glyph_data;
 
-    return 0;
+    return NULL;
 }

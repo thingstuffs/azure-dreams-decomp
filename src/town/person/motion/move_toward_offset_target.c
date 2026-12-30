@@ -7,8 +7,7 @@
 #include "town/person/motion.h"
 
 /* Move toward the offset target position and finish when the timer expires. */
-void move_toward_offset_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void move_toward_offset_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownOffsetTargetCoords *target;
     s32 raw_x;
     s32 raw_y;
@@ -24,8 +23,8 @@ void move_toward_offset_target(TownObjectRecord *object, ObjectPosition *positio
     raw_y = target->y;
     timer = --object->timer;
     frames_left = timer;
-    coord_x = raw_x + 0x60;
-    coord_y = raw_y + 0x20;
+    coord_x = raw_x + 96;
+    coord_y = raw_y + 32;
     target_x = coord_x << 16;
     coord_x = target_x;
     target_y = coord_y << 16;

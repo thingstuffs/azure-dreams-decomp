@@ -4,7 +4,6 @@
 #include "frontend/card/server_imports.h"
 #include "main/data.h"
 
-
 /* Wait for both ports, switch to the other channel and request its card information. */
 void toggle_card_selection_state(void) {
     card_dev_drain_software_events();

@@ -5,7 +5,6 @@
 #include "slus/card_selection_display_data.h"
 #include "slus/item_menu_primary_page_data.h"
 
-
 /* Note whether the shop is on its first or last page, and draw the left or right mark when another page lies that
  * way. */
 void update_shop_page_edge_flags(ShopWindow *window) {

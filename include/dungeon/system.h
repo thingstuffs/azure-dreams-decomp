@@ -18,7 +18,7 @@ typedef struct ExpandingScreenRectangleBody {
     /* 0x0C */ s16 order_index; /* ordering table index of the quad and its draw mode */
 } ExpandingScreenRectangleBody;
 struct ObjectNodeHeader *create_expanding_screen_rectangle(void);
-/* Body of the node create_fullscreen_grayscale_ramp allocates: advance_timed_intensity_ramp moves
+/* Body of the node create_fullscreen_grayscale_ramp allocates: update_timed_intensity_ramp moves
  * the gray level to 255 over the remaining ticks and draw_fullscreen_grayscale_quad draws it. */
 typedef struct GrayscaleRampBody {
     /* 0x00 */ u8 pad_00[8];
@@ -39,7 +39,6 @@ void restore_dungeon_random_seed(s32 saved_seed);
 void restore_marked_item_flags(void);
 void store_unique_text_record(char *text, s32 type, s32 item_index);
 
-
 /* dungeon/system/util.c */
 s32 play_sound_if_enabled(s32 sound_command);
 
@@ -56,7 +55,7 @@ s32 display_text_with_fullwidth_adjustment(s8 *text);
 s32 find_free_item_slot_and_end_list(void);
 s32 find_last_zero_entry_run_start(void);
 
-void *allocate_item_without_data_override(struct ObjectNodeHeader *owner, s32 context, s32 mode, struct DungeonItemEntry *item);
+void *create_item_view_without_data_override(struct ObjectNodeHeader *owner, s32 context, s32 mode, struct DungeonItemEntry *item);
 void *create_item_view_with_panels(struct ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, struct DungeonItemEntry *item, char *item_text);
 s32 set_music_hold_for_floor_change(void);
 void *create_item_view(struct ObjectNodeHeader *owner, s32 related_context, s32 mode, struct DungeonItemEntry *item, char *item_text);
@@ -78,7 +77,7 @@ s32 get_random_scaled_value(s16 input_value);
 
 char *select_status_text(struct ActorRecord *actor);
 
-void advance_timed_intensity_ramp(GrayscaleRampBody *ramp);
+void update_timed_intensity_ramp(GrayscaleRampBody *ramp);
 
 extern u8 dungeon_item_fed_first_infix_message[];
 extern u8 dungeon_item_fed_second_infix_message[];

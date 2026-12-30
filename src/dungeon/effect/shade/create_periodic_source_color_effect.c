@@ -7,15 +7,14 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect.h"
 
-void create_periodic_source_color_effect(ObjectNodeHeader *source, u32 color)
-{
+void create_periodic_source_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
-    if (effect != 0) {
+    if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = spawn_periodic_source_effect;
         effect->body.anchor = source;

@@ -46,9 +46,9 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     return slot;
 }
 
-/* Process the target with parameters 7 and 0x10 and report success. */
+/* Process the target with parameters 7 and 16 and report success. */
 s32 apply_speed_status_to_target(ActorRecord *target) {
-    set_or_clear_actor_status_slot(target, STATUS_SPEED, 0x10);
+    set_or_clear_actor_status_slot(target, STATUS_SPEED, 16);
     return 1;
 }
 
@@ -71,7 +71,7 @@ s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ig
     s16 slot_index = slot_id;
 
     trap_ignores_luck = ignores_luck;
-    trap_result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
+    trap_result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 16);
     if (trap_result != TRAP_RESULT_PENDING) {
         if (trap_ignores_luck != TRAP_TRIGGER_BY_STEP) {
             advance_party_turn_fractions(actor->creature.next_actor_header);

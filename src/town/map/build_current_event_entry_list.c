@@ -3,7 +3,6 @@
 #include "town/data.h"
 #include "town/map/event_entry_data.h"
 
-
 /* Build a null-terminated list with one or three entries for the current event. */
 void build_current_event_entry_list(void) {
     CdReadCommand **entries;

@@ -7,53 +7,47 @@
 #include "town/map/door/entry_and_transitions.h"
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 
-
 /* Load the minigame module from CD. */
 void load_minigame_module(void) {
-    Control_CD(CdlReadN, &minigame_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &minigame_module_read_descriptor, NULL);
     drain_cd_command_queue();
 }
 
 /* start_mogura_func: load the minigame module and start the mole game. */
 s32 start_mogura_func(void) {
     load_minigame_module();
-    return initialize_mole_minigame(0, 0, 0, 0);
+    return create_mole_minigame(0, 0, 0, 0);
 }
-
 
 /* start_tako_func: load the minigame module and set up the Tako game. */
 s32 start_tako_func(void) {
     load_minigame_module();
-    return initialize_tako_minigame(0, 0, 0, 0);
+    return create_tako_minigame(0, 0, 0, 0);
 }
-
 
 /* Loads the minigame module and initializes the snowball game with four zero arguments. */
 s32 scr_func_sn_ball(void) {
     load_minigame_module();
-    return initialize_snowball_minigame(0, 0, 0, 0);
+    return create_snowball_minigame(0, 0, 0, 0);
 }
-
 
 /* Load the minigame module and initialize the gym game with four zero arguments. */
 void start_gym_func(void) {
     load_minigame_module();
-    initialize_gym_minigame(0, 0, 0, 0);
+    create_gym_minigame(0, 0, 0, 0);
 }
 
 /* Queue the race track module read and wait for the CD queue to empty. */
 void load_race_track_resource(void) {
-    Control_CD(CdlReadN, &race_track_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &race_track_module_read_descriptor, NULL);
     drain_cd_command_queue();
 }
-
 
 /* Load the race track module and call func_80020300 with four zero arguments. */
 void start_keima_func(void) {
     load_race_track_resource();
     func_80020300(0, 0, 0, 0);
 }
-
 
 /* Load the race track module and start the timed race with four zero arguments. */
 void start_keima2_func(void) {
@@ -63,16 +57,15 @@ void start_keima2_func(void) {
 
 /* Reads the casino module from CD and waits until it is there. */
 void load_casino_module(void) {
-    Control_CD(CdlReadN, &casino_module_read_descriptor, 0);
+    Control_CD(CdlReadN, &casino_module_read_descriptor, NULL);
     drain_cd_command_queue();
 }
 
 /* Run the two handlers for town script call 100. */
 void scr_func_sn_casino(void) {
     load_casino_module();
-    initialize_casino_minigame();
+    create_casino_minigame();
 }
-
 
 /* Load the casino module from CD and create the slot machine display objects. */
 void scr_func_sn_casino_slot(void) {
@@ -82,13 +75,11 @@ void scr_func_sn_casino_slot(void) {
 
 typedef struct InputRecord InputRecord;
 
-
 /* change_map_of: Change the map using the selected table entry. */
 s32 change_map_of(s32 map_index) {
     change_map(scripted_map_change_inputs[map_index]);
     return 0;
 }
-
 
 /* For each pair up to the -1 terminator, set the second flag if the first is set and clear it otherwise. */
 

@@ -7,13 +7,12 @@
 #include "town/menu.h"
 
 /* Clear the object's linked flag and mark completion, or advance its wrapped angle. */
-void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position)
-{
+void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);

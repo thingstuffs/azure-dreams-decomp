@@ -10,11 +10,8 @@
 #include "town/player.h"
 #include "shared/pad_state.h"
 
-
-
 /* Updates the three-choice selection and the object's vertical motion. */
-void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *position)
-{
+void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *position) {
     GameWork *button_base;
     s32 height_limit;
 

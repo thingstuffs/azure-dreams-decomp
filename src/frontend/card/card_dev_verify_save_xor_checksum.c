@@ -6,15 +6,14 @@
 #include "frontend/card/checksum_trace_data.h"
 
 /* Computes the game-save XOR checksum and compares it with the stored checksum. */
-s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save)
-{
+s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save) {
     u32 *word;
     u32 checksum;
     s32 count;
 
     checksum = 0;
     word = &save->dungeon_save_marker;
-    if (save != 0) {
+    if (save != NULL) {
         count = checksum;
     } else {
         count = checksum;

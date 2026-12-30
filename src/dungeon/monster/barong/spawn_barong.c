@@ -13,9 +13,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 
-
-
-
 #include "dungeon/monster/barong.h"
 #include "dungeon/monster/barong_frames.h"
 #include "shared/actor_status_flags.h"
@@ -25,8 +22,7 @@
  * Spawns a Barong at the tile, on the side the two low bits of spawn_flags choose; with spawn_flags 0 it may start
  * asleep. Returns it, or 0 if no node is free.
  */
-ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     s32 property_flags;
     s32 state_flags;
@@ -36,9 +32,9 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         u8 *direction_frames;
 
         spawned_actor = NODE_BODY(object);
@@ -78,10 +74,10 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_barong_turn_action;
+        actor->action_callback.handler = update_barong_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
 
     }

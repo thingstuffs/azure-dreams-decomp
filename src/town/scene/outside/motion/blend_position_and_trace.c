@@ -8,8 +8,7 @@
 
 #include "shared/object_node.h"
 /* Trace both people's X coordinates, blend their positions, then trace the resulting X and save the blended X and Y. */
-void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight)
-{
+void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight) {
     SignedPair16 first_point;
     SignedPair16 second_point;
     SignedPair16 blended_point;

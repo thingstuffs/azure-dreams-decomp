@@ -4,10 +4,9 @@
 #include "town/person.h"
 #include "shared/direction.h"
 
-
 /* Stops the actor and runs a random reaction. For action 1 it needs a heading with room in the roam range, else it
  * draws again; after 15 failed draws it takes action 0. */
-void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     TownIndexedHandler *handlers;
     s32 x_radius;
     s32 y_radius;
@@ -18,7 +17,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
     s32 attempts;
 
     attempts = 0x10;
-    motion->velocity_x.v = motion->velocity_y.v = 0;
+    position->velocity_x.v = position->velocity_y.v = 0;
     while (1) {
         attempts -= 1;
         action = 0;
@@ -30,7 +29,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             if (direction == ROAM_POSITIVE_X) {
                 s32 center_x = actor->origin_x;
                 x_radius = actor->roam_range_x;
-                if (motion->x.w.i < (center_x + x_radius)) {
+                if (position->x.w.i < (center_x + x_radius)) {
                     actor->heading = ANGLE_QUARTER_TURN;
                     break;
                 }
@@ -39,7 +38,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             if (direction == ROAM_POSITIVE_Y) {
                 s32 origin_y = actor->origin_y;
                 y_radius = actor->roam_range_y;
-                if (motion->y.w.i < (origin_y + y_radius)) {
+                if (position->y.w.i < (origin_y + y_radius)) {
                     actor->heading = 0;
                     break;
                 }
@@ -48,7 +47,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             if (direction == ROAM_NEGATIVE_X) {
                 s32 center_x = actor->origin_x;
                 s32 lower_x_radius = actor->roam_range_x;
-                if ((center_x - lower_x_radius) < motion->x.w.i) {
+                if ((center_x - lower_x_radius) < position->x.w.i) {
                     actor->heading = 3 * ANGLE_QUARTER_TURN;
                     break;
                 }
@@ -56,7 +55,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             }
             center_y = actor->origin_y;
             lower_y_radius = actor->roam_range_y;
-            if ((center_y - lower_y_radius) < motion->y.w.i) {
+            if ((center_y - lower_y_radius) < position->y.w.i) {
                 actor->heading = ANGLE_HALF_TURN;
                 break;
             }
@@ -66,5 +65,5 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
     }
     handlers = reaction_action_handlers;
 
-    handlers[action](actor, motion, sprite);
+    handlers[action](actor, position, sprite);
 }

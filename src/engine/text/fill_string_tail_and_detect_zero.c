@@ -3,8 +3,7 @@
 #include "slus/text_pattern_data.h"
 
 /* Fill from the first zero byte with overlapping patterns; return whether a zero was found. */
-s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count)
-{
+s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count) {
     s32 offset;
     s32 found_zero;
     s32 end_offset;

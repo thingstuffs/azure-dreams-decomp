@@ -9,11 +9,11 @@
 #include "town/data.h"
 
 /* Select the follow-up action frames, clear town_action_reset_byte, stop the player and set
- * tick_countdown_and_initialize_record with a timer of 21. */
+ * stand_player_after_countdown with a timer of 21. */
 void begin_player_follow_up_action(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(town_follow_up_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    player->sub_callback = &tick_countdown_and_initialize_record;
-    player->timer = 0x15;
+    player->sub_callback = &stand_player_after_countdown;
+    player->timer = 21;
     clear_object_velocity((position));
 }

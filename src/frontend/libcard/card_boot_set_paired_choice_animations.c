@@ -8,8 +8,7 @@
 
 /* Start or clear cursors for changed choices according to their enable flags. Refresh the labels if either choice
  * changed. */
-void card_boot_set_paired_choice_animations(CardChoiceOwner *choice, s32 *enable_flags, s32 *changed)
-{
+void card_boot_set_paired_choice_animations(CardChoiceOwner *choice, s32 *enable_flags, s32 *changed) {
     void **commands_out;
     s32 slot_index;
     s32 updated;
@@ -20,10 +19,10 @@ void card_boot_set_paired_choice_animations(CardChoiceOwner *choice, s32 *enable
             commands_out = &choice->pointers[2 + slot_index]->draw_commands;
             updated = 1;
             if (enable_flags[slot_index] != 0) {
-                initialize_scaled_entry_cursor(&choice->choice_cursors[slot_index], &card_choice_cursor_data, commands_out);
+                init_scaled_entry_cursor(&choice->choice_cursors[slot_index], &card_choice_cursor_data, commands_out);
             } else {
-                *commands_out = 0;
-                choice->choice_cursors[slot_index].output = 0;
+                *commands_out = NULL;
+                choice->choice_cursors[slot_index].output = NULL;
             }
         }
     }

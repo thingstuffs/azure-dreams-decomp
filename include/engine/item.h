@@ -12,7 +12,7 @@ struct ActorRecord;
 const char *get_item_label_and_text_style(struct DungeonItemEntry *item, s32 *out_mode);
 
 /* Twenty-byte item record. Category 19 stores the species name and description. Other categories choose text by
- * state and may use a runtime data slot for the unknown name. calc_item_value selects and scales the buy or sell
+ * state and may use a runtime data slot for the unknown name. compute_item_value selects and scales the buy or sell
  * price before any callback adjusts it. */
 typedef struct ItemRecord {
     u16 flags; /* enum ItemRecordFlags; the monsters of category 19 use the bits for their menu commands */
@@ -74,7 +74,7 @@ typedef struct ItemCategory {
     const char *label;
     s32 (*adjust_price)(s32, void *, void *, void *);
     /* UNION: record_format selects the arm: zero means `full` (20-byte ItemRecord entries), nonzero means `brief`
-     * (12-byte ShortItemRecord entries). get_item_label_and_text_style, lookup_item_category_mapped_value and
+     * (12-byte ShortItemRecord entries). get_item_label_and_text_style, get_item_icon and
      * create_randomized_item_object test it and read this same pointer either way. */
     union {
         ItemRecord *full;
@@ -95,7 +95,7 @@ extern ItemRecord *monster_species_table[4];
 /* ItemDataSlotRecord (resident item-data slot, 19-byte stride) is declared in shared/game_state.h. */
 
 /* calc_item_value.c */
-s32 calc_item_value(struct DungeonItemEntry *item, s32 use_sell_price);
+s32 compute_item_value(struct DungeonItemEntry *item, s32 use_sell_price);
 s32 get_coin_value(struct DungeonItemEntry *item);
 
 /* create_item_label.c */
@@ -110,10 +110,10 @@ void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text
 void *decode_glyph_rectangle(void *dest, u8 glyph_code);
 
 /* delete_items_and_reset_state.c */
-void delete_items_and_reset_state(void);
+void remove_items_and_reset_state(void);
 
 /* delete_negative_town_slot_familiar_items.c */
-void delete_negative_town_slot_familiar_items(void);
+void remove_negative_town_slot_familiar_items(void);
 
 /* find_item_data_slot.c */
 int find_item_data_slot(int kind, int subtype);
@@ -153,7 +153,7 @@ struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *own
 void release_counted_entries(void **entries, s32 count);
 
 /* release_null_terminated_entries.c */
-/* The lists hold blocks from allocate_node_body of any kind: a part table, banks of parts and banks of positions. */
+/* The lists hold blocks from alloc_node_body of any kind: a part table, banks of parts and banks of positions. */
 void release_null_terminated_entries(void **entries);
 
 /* resolve_familiar_slot_value.c */

@@ -24,11 +24,10 @@ typedef struct ShopWindowWidgets {
     /* 0x78 */ ItemMenuPart *right_child;
 } ShopWindowWidgets;
 
-
 /* Shop window state for setup, display layout, item rows and buffer management. */
 typedef struct ShopWindow {
     /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ s32 active; /* set to 1 by initialize_shop_window_state */
+    /* 0x04 */ s32 active; /* set to 1 by init_shop_window_state */
     /* 0x08 */ s32 selected_entry;
     /* 0x0C */ s32 entry_count;
     /* 0x10 */ s32 page;
@@ -37,13 +36,13 @@ typedef struct ShopWindow {
     /* 0x1C */ s32 page_edge_flags; /* SHOP_PAGE_IS_ bits */
     /* 0x20 */ ObjectNodeHeader *owner;
     /* 0x24 */ DungeonItemEntry *items; /* five four-byte entries per displayed page */
-    /* 0x28 */ FrameState cursor_record; /* cursor stream initialize_shop_window_layout starts on the cursor widget */
+    /* 0x28 */ FrameState cursor_record; /* cursor stream init_shop_window_layout starts on the cursor widget */
     /* 0x34 */ ShopPanelCommands header_record; /* the header panel's command list (build_shop_panel_records) */
-    /* 0x94 */ MenuDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
+    /* 0x94 */ MenuDisplayBlock display; /* the window's display block (init_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
-    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (allocate_shop_window_widgets) */
+    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (alloc_shop_window_widgets) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
-    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle allocate_shop_window_widgets stores */
+    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle alloc_shop_window_widgets stores */
     /* 0xD0 */ void *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
@@ -51,10 +50,10 @@ extern SpritePartTexture shop_window_sprite_commands[];
 extern FrameNode shop_cursor_template;
 extern SpritePartTexture shop_row_highlight_commands[];
 extern char shop_price_suffix_text[];
-void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+void init_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
-void initialize_shop_window_layout(ShopWindow *ui);
-void initialize_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
+void init_shop_window_layout(ShopWindow *ui);
+void init_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
 
 /* The first index of ShopWindowWidgets.rows selects the component of each shop row. */
 enum ShopRowPart {

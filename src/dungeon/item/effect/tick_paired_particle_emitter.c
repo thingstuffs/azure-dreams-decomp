@@ -25,8 +25,8 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
     random_values[1] = rand();
     random_values[2] = rand();
     for (effect_index = ORBIT_PARTICLE_FLICKER; effect_index >= ORBIT_PARTICLE_STEADY; effect_index--) {
-        effect_item = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
-        if (effect_item != 0) {
+        effect_item = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+        if (effect_item != NULL) {
             effect_item->update_callback = animate_orbiting_effect_particle;
             effect_state = NODE_BODY(effect_item);
             register_node(effect_item, project_sprite_chain);

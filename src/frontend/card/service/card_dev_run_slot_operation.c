@@ -10,8 +10,7 @@
 
 /* Delete a slot's save file and wait for the card; for slots below 5 it also clears the cached marker and adds 3 free
  * blocks. Return 1 on success. */
-s32 card_dev_run_slot_operation(s32 slot_index)
-{
+s32 card_dev_run_slot_operation(s32 slot_index) {
     char path[32];
     s32 wait_frames;
     s32 erase_status;

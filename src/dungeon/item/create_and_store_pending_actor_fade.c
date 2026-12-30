@@ -10,5 +10,5 @@ s32 create_and_store_pending_actor_fade(void) {
 
     result = create_return_magic_ascent_effect(NODE_HEADER(return_magic_effect_object));
     return_magic_fade_object = result;
-    return result != 0;
+    return result != NULL;
 }

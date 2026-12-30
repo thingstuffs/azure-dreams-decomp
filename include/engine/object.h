@@ -42,7 +42,7 @@ void set_resident_bits_for_matching_key(s16 key);
 u8 *get_speaker_name(s32 person_id);
 
 /* initialize_attached_message_window_node.c */
-void initialize_attached_message_window_node(struct ObjectNodeHeader *node_storage, WindowModel *model, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
+void init_attached_message_window_node(struct ObjectNodeHeader *node_storage, WindowModel *model, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
 
 /* linked_sprite_model_rendering.c */
 #include "engine/object/linked_sprite_display.h"
@@ -75,7 +75,7 @@ void prepend_embedded_object_node(struct ScriptController *controller, struct Wi
 void prepend_owner_list_node(struct ScriptController *controller, struct RuntimeLinkedNode *node);
 
 /* draw_sprites_with_dimmed_copies.c */
-s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *current_sprite);
+s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* runtime_set_record_byte_three.c */
 void runtime_set_record_byte_three(struct ScriptController *controller, s32 text_speed);

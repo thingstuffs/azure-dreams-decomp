@@ -5,7 +5,6 @@
 #include "town/person/state.h"
 #include "town/person/object.h"
 
-
 /* Starts a 6-tick action: loads its animations, clears the motion ID and keeps motion_param as the variant of the
  * object it then creates. */
 void start_attached_variant_countdown(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {

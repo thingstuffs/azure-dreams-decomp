@@ -32,7 +32,7 @@ struct IntVector3;
 #include "script_symbols.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
-void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 raw_view_angle;
     s32 sprite_angle;
     ObjectPosition ground_probe;
@@ -60,14 +60,14 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     controls = &g_game_work;
     course = actor->course;
     progress = &actor->progress;
-    apply_actor_control_offsets(motion);
+    apply_actor_control_offsets(position);
     update_record_overlap_node(&town_motion_list);
-    add_motion_deltas_to_position(motion);
-    motion->x.v += actor->impulse_x;
-    motion->y.v += actor->impulse_y;
+    add_motion_deltas_to_position(position);
+    position->x.v += actor->impulse_x;
+    position->y.v += actor->impulse_y;
     actor->impulse_x >>= 1;
     actor->impulse_y >>= 1;
-    ground_probe = *motion;
+    ground_probe = *position;
     runner_zone = course->runner_zone[KEIMA_PLAYER_LANE];
     if ((runner_zone == 2) || (runner_zone == 6)) {
         ground_probe.z.v = KEIMA_HIGH_PROBE_Z;
@@ -77,7 +77,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         ground_height = 0;
     }
     if ((controls->controller.pressed & PAD_CIRCLE) && (actor->speed <= WORLD_UNITS(32))) {
-        spawn_person_radial_effects(motion);
+        spawn_person_radial_effects(position);
         actor->speed += WORLD_UNITS(8);
     }
     if (controls->controller.pressed & PAD_CROSS) {
@@ -116,10 +116,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         heading_or_speed = (u16)actor->facing + (ANGLE_FULL_TURN - 0x20);
         actor->facing = heading_or_speed & ANGLE_MASK;
     }
-    motion->velocity_x.v =
-        rsin(actor->facing) * (actor->speed >> 0xC);
-    motion->velocity_y.v =
-        rcos(actor->facing) * (actor->speed >> 0xC);
+    position->velocity_x.v =
+        rsin(actor->facing) * (actor->speed >> 12);
+    position->velocity_y.v =
+        rcos(actor->facing) * (actor->speed >> 12);
     angle_base = controls->view.camera_rotation.parts.viewAngle - ANGLE_HALF_TURN;
     player_heading = actor->facing;
     heading_delta_or_sector = player_heading - angle_base;
@@ -162,21 +162,21 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     controls->view.camera_rotation.parts.viewAngle = view_angle;
     raw_view_angle = (u16)controls->view.camera_rotation.parts.viewAngle;
     controls->view.camera_rotation.parts.viewAngle = (raw_view_angle + ANGLE_FULL_TURN) & ANGLE_MASK;
-    if (abs(heading_delta_or_sector) >= 0xA0 && ground_height <= motion->z.w.i + 2 &&
+    if (abs(heading_delta_or_sector) >= 0xA0 && ground_height <= position->z.w.i + 2 &&
         actor->speed > WORLD_UNITS(12)) {
-        spawn_person_radial_effects(motion);
+        spawn_person_radial_effects(position);
     }
     if (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) {
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
     }
-    if (motion->z.w.i > ground_height) {
-        motion->z.w.i = ground_height;
-        if (motion->velocity_z.v >= 0) {
-            motion->velocity_z.v = 0;
+    if (position->z.w.i > ground_height) {
+        position->z.w.i = ground_height;
+        if (position->velocity_z.v >= 0) {
+            position->velocity_z.v = 0;
         }
         if (actor->flags & KEIMA_LANDING_DUST) {
-            spawn_person_radial_effects(motion);
+            spawn_person_radial_effects(position);
         }
         speed_test_step_or_mask = -2;
         motion_flags = actor->flags & speed_test_step_or_mask;
@@ -184,35 +184,35 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         motion_flags = actor->flags | KEIMA_LANDING_DUST;
     }
     actor->flags = motion_flags;
-    if ((controls->controller.pressed & PAD_TRIANGLE) && (ground_height == motion->z.w.i)) {
-        motion->velocity_z.v = WORLD_UNITS(-20);
+    if ((controls->controller.pressed & PAD_TRIANGLE) && (ground_height == position->z.w.i)) {
+        position->velocity_z.v = WORLD_UNITS(-20);
     }
-    motion->velocity_z.v += WORLD_UNITS(2);
+    position->velocity_z.v += WORLD_UNITS(2);
     switch (actor->state) {
     case KEIMA_PLAYER_STANDS:
         actor->facing = 3 * ANGLE_QUARTER_TURN;
-        motion->z.v = 0;
+        position->z.v = 0;
         progress->checkpoint_index = 0;
         progress->lap_count = 0;
         controls->view.camera_rotation.parts.viewAngle = 3 * ANGLE_QUARTER_TURN;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         break;
     case KEIMA_PLAYER_SETS_OFF:
-        controls->view.camera_rotation.parts.viewAngle = ((0x20 - course->timer) << 5) + 3 * ANGLE_QUARTER_TURN;
+        controls->view.camera_rotation.parts.viewAngle = ((32 - course->timer) << 5) + 3 * ANGLE_QUARTER_TURN;
         actor->facing = 3 * ANGLE_QUARTER_TURN;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         break;
     case KEIMA_PLAYER_GALLOPS:
-        controls->view.camera_rotation.parts.viewAngle = (0x10 - course->timer) << 5;
+        controls->view.camera_rotation.parts.viewAngle = (16 - course->timer) << 5;
         waiting_lap = progress->lap_count;
         if (waiting_lap < KEIMA_LAPS) {
             course->times[waiting_lap]++;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         break;
     case KEIMA_PLAYER_RACES:
         previous_lap = progress->lap_count;
-        advance_path_waypoint(motion, progress);
+        advance_path_waypoint(position, progress);
         record_race_track_finisher_after_four_laps(course, progress, KEIMA_PLAYER_LANE);
         if (progress->lap_count != previous_lap) {
             s32 *best_time = &GAME_STATE->keima_best_time;
@@ -244,7 +244,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     heading_delta_or_sector = (sprite_angle & ANGLE_MASK) >> DIRECTION_SHIFT;
     actor->facing = (actor->facing + 2 * ANGLE_FULL_TURN) & ANGLE_MASK;
     if (actor->facing_sector != heading_delta_or_sector) {
-        if (sprite->frameTable != 0) {
+        if (sprite->frameTable != NULL) {
             texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, actor->direction_frames[heading_delta_or_sector], sprite->frame_index, 0);
         }
         actor->facing_sector = heading_delta_or_sector;
@@ -255,6 +255,6 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         sprite->flags &= ~SPRITE_FLIP_X;
     }
     step_actor_animation(sprite, 0);
-    copy_object_position_and_velocity(&town_position_reference_state, motion);
+    copy_object_position_and_velocity(&town_position_reference_state, position);
     town_position_reference_state.z.v = 0;
 }

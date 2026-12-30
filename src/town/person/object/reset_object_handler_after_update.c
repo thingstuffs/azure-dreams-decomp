@@ -9,5 +9,5 @@ void reset_object_handler_after_update(TownObjectRecord *object, ObjectPosition 
     set_direction_animations(object, sprite, object->descriptor->entries[2]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = interpolate_person_to_saved_position;
-    object->timer = 0x20;
+    object->timer = 32;
 }

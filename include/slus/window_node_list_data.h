@@ -3,7 +3,7 @@
 
 #include "engine/node/scene_slot.h"
 
-/* initialize_message_window_runtime_task clears a single node slot and
+/* init_message_window_runtime_task clears a single node slot and
  * installs the callback read by both town initializers. The rest of the
  * resident storage lies outside the cleared slot. */
 typedef struct WindowNodeStorage {

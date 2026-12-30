@@ -6,10 +6,8 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
 
-
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
-s32 project_linked_vertical_point_quads(DirectionalEffectWork *current_effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
-{
+s32 project_linked_vertical_point_quads(DirectionalEffectWork *current_effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
     DVECTOR screen_points[2];
     s32 projection_outputs[2]; /* the depth cue and the flag that RotTransPers returns both go to the first word,
@@ -38,7 +36,7 @@ loop:
     effect = current_effect;
     world_pos.vx = position->x.w.i;
     world_pos.vy = position->y.w.i;
-    world_pos.vz = position->z.w.i - 0x20;
+    world_pos.vz = position->z.w.i - 32;
     point_index = 0;
     screen_cursor = screen_base;
     while (point_index < 2) {
@@ -47,7 +45,7 @@ loop:
         ordering_index -= 8;
         screen_cursor++;
         point_index++;
-        world_pos.vz += 0x40;
+        world_pos.vz += 64;
     }
 
     height = screen_points[0].vy - screen_points[1].vy;
@@ -61,7 +59,7 @@ loop:
         SetPolyFT4(primitive);
         SetSemiTrans(primitive, GPU_SEMITRANS_ON);
         primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
-        primitive->clut = GetClut(0x20, EFFECT_PALETTE_ROW_Y);
+        primitive->clut = GetClut(32, EFFECT_PALETTE_ROW_Y);
 
         projection_outputs[0] = height >> 1;
         center_x = screen_points[0].vx;
@@ -90,11 +88,9 @@ loop:
     node = NODE_HEADER(current_effect)->chain_next;
     effect = NODE_BODY(node);
     current_effect = effect;
-    if (node != 0) {
+    if (node != NULL) {
         position = node->position;
         goto loop;
     }
-    {
-        return 0;
-    }
+    return 0;
 }

@@ -5,7 +5,6 @@
 #include "frontend/card/save.h"
 #include "main/data.h"
 
-
 /* Refresh the slot selection, recheck the card and resume load and management input. */
 void card_dev_update_save_slot_selection(CardSaveOperationBody *menu) {
     card_devkit_refresh_save_slot_selection(menu);

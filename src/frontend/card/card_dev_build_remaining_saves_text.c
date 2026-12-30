@@ -39,8 +39,8 @@ void card_dev_build_remaining_saves_text(CardDevSlotDetails *panel) {
     while (free_blocks < CARD_SAVE_BLOCKS ? line_index < 2 : line_index < 1) {
         text_entry = panel->entries[CARD_DETAIL_TITLE + line_index];
         text_entry->display.draw_commands = panel->text_buffers[line_index];
-        text_entry->display.block->fields.x = 0xA9;
-        text_entry->display.block->fields.y = (line_index * 0x10) + 0x110;
+        text_entry->display.block->fields.x = 169;
+        text_entry->display.block->fields.y = (line_index * 16) + 272;
         line_index += 1;
     }
 }

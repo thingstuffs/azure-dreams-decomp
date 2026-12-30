@@ -4,14 +4,11 @@
 #include "town/scene/collision.h"
 #include "common.h"
 
-
 /* clear_total_progress_state.c */
 void clear_total_progress_state(void);
 
-
 /* set_total_progress_state.c */
 void set_total_progress_state(void);
-
 
 /* copy_flag_state_to_target.c */
 /* One flag to copy: clear_listed_flag_pairs clears both. */
@@ -26,7 +23,6 @@ void set_script_flag_tt_pad82(void);
 /* Callback entry points. */
 struct MenuLineBody;
 
-
 /* Scene flag updates, choice tests and response selection. */
 void set_current_entry_script_flag(void);
 
@@ -40,7 +36,7 @@ s32 find_first_zero_choice_predicate(struct FlagPairObjectSet *set);
 
 void dispatch_current_choice_text(void);
 
-s32 apply_choice_after_selfy_dungeon_outcome(struct SceneObjectSet *set, s32 entry_index);
+s32 apply_choice_after_selfi_dungeon_outcome(struct SceneObjectSet *set, s32 entry_index);
 s32 dispatch_entry_for_active_flags(struct SceneObjectSet *set, s32 entry_index);
 u8 *select_kenka_override_data(struct SceneObjectSet *set, s32 unused, s32 person_id);
 s32 resolve_entry_flag(struct ScenePositionEntry *entries, struct SceneObjectSet *set, s32 entry_key);
@@ -54,12 +50,10 @@ s32 update_scene_action_flags(struct SceneObjectSet *row, s32 entry_index);
 
 struct TextGlyphBody;
 
-
 void clear_current_progress_state(void);
 void set_indexed_entry_flag(struct SceneObjectSet *set, s32 entry_index);
 void set_current_progress_state(void);
 s32 replace_record_flag_with_entry_flag(struct SceneObjectSet *set, s32 entry_index);
-
 
 extern s16 record_flag_global_guard_flag_id;
 
@@ -89,6 +83,5 @@ s32 passes_home_level_three_check(struct SceneObjectSet *set, s32 choice_index);
 struct MapRuntimeState;
 struct CdReadCommand;
 void invoke_scene_callback_unless_pool_event(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
-
 
 #endif

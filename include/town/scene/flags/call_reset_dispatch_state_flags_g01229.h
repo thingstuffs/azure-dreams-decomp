@@ -16,14 +16,11 @@ typedef s32 Callback(s32);
 /* A handler of one phase of the event: the object sets that the scene shows now, or 0 to go on to the next phase. */
 typedef SceneObjectSet *(*EventOpcodeHandler)(void);
 
-
 extern s32 func_8001E82C(void);
 
 void process_history_entries_by_mode(void);
 
-
 extern SceneObjectSet *home_event_active_sets;
-
 
 SceneObjectSet *advance_event_state_after_reset(void);
 SceneObjectSet *advance_home_event_after_sekkyo(void);

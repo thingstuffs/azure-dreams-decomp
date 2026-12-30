@@ -10,8 +10,7 @@
 /* Starts Selfi's script and log playback, turns on player survival and unlinks the familiars. Copy the first word
  * without assuming alignment; later reads use the original bytes.
  */
-void start_selfi_scene_and_unlink_familiars(void)
-{
+void start_selfi_scene_and_unlink_familiars(void) {
     GameState *game;
     s32 familiar_index;
     ActorRecord *boss_actor;
@@ -37,7 +36,7 @@ void start_selfi_scene_and_unlink_familiars(void)
     for (familiar_index = 0; familiar_index < 2; familiar_index++) {
         ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
 
-        if (familiar != 0) {
+        if (familiar != NULL) {
             clear_actor_pending_update_markers(familiar);
             unlink_entity_node(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);

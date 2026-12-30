@@ -27,4 +27,4 @@ void update_message_window(MessageWindow *window) {
         }
     } while (window->message_handler == handler);
 }
-MessageWindow *current_message_window_state = 0;
+MessageWindow *current_message_window_state = NULL;

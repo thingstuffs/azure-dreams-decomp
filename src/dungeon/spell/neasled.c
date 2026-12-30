@@ -19,7 +19,7 @@
 #include "sdk/abs.h"
 
 /* The module's entry pointer. The five-state switch table comes after it. */
-void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_neasled_spell;
+void (*const neasled_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_neasled_spell;
 
 /* spell.phase of the spell. */
 enum RangedSpellPhase {
@@ -31,7 +31,7 @@ enum RangedSpellPhase {
 };
 
 /* Updates a projectile effect through launch, flight, impact particles, and fading. */
-void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner = effect->spell.caster;
     ObjectNodeHeader *owner_object = NODE_HEADER(owner);
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
@@ -57,13 +57,13 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
-        if (get_sprite_attachment_offset(owner_object->sprite->source, owner_object->sprite, &launch, 0) == 0) {
+        if (get_sprite_attachment_offset(owner_object->sprite->source, owner_object->sprite, &launch, 0) == NULL) {
             launch.vx = launch.vy = 0;
-            launch.vz = owner_sprite->flags & SPRITE_OFFSCREEN ? -0x30 : 0;
+            launch.vz = owner_sprite->flags & SPRITE_OFFSCREEN ? -48 : 0;
         }
-        motion->x.v = owner_object->position->x.v + (launch.vx << 16);
-        motion->y.v = owner_object->position->y.v + (launch.vy << 16);
-        motion->z.v = owner_object->position->z.v + (launch.vz << 16);
+        position->x.v = owner_object->position->x.v + (launch.vx << 16);
+        position->y.v = owner_object->position->y.v + (launch.vy << 16);
+        position->z.v = owner_object->position->z.v + (launch.vz << 16);
         object = NODE_HEADER(effect);
         register_node(object, project_sprite_chain);
         sprite->scale_x = sprite->scale_y = ONE;
@@ -76,7 +76,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         owner->creature.target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y,
             owner->creature.facing, get_spell_range(SPELL_NEASLED));
-        if (owner->creature.target == 0) {
+        if (owner->creature.target == NULL) {
             for (distance = 0; distance < get_spell_range(SPELL_NEASLED); distance++) {
                 i = tile_center(owner_sprite->tile_x + direction_x * distance);
                 j = tile_center(owner_sprite->tile_y + direction_y * distance);
@@ -101,18 +101,18 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
         }
         endpoint.x.w.i = tile_center(owner->creature.target_tile_x);
         endpoint.y.w.i = tile_center(owner->creature.target_tile_y);
-        if (owner->creature.target == 0) {
+        if (owner->creature.target == NULL) {
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
-                owner_object->position->z.w.i - 0x30);
+                owner_object->position->z.w.i - 48);
             if (endpoint.z.w.i >= TERRAIN_NO_FLOOR) {
                 endpoint.z.w.i = owner_object->position->z.w.i;
             }
-            endpoint.z.w.i -= 0x30;
+            endpoint.z.w.i -= 48;
         } else {
-            endpoint.z.w.i = object->position->z.w.i - 0x28;
+            endpoint.z.w.i = object->position->z.w.i - 40;
         }
-        i = endpoint.x.w.i - motion->x.w.i;
-        j = endpoint.y.w.i - motion->y.w.i;
+        i = endpoint.x.w.i - position->x.w.i;
+        j = endpoint.y.w.i - position->y.w.i;
         distance = abs(i);
         if (distance < abs(j)) {
             distance = abs(j);
@@ -130,10 +130,10 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
         effect->step_x = ((i << 16) - direction_x * travel) / distance;
         travel = effect->steps_left * 0x66666;
         effect->step_y = ((j << 16) - direction_y * travel) / distance;
-        effect->step_z = (endpoint.z.v - motion->z.v) / distance;
-        motion->velocity_x.v = direction_x * 0x66666 + effect->steps_left * effect->step_x;
-        motion->velocity_y.v = direction_y * 0x66666 + effect->steps_left * effect->step_y;
-        motion->velocity_z.v = effect->steps_left * effect->step_z;
+        effect->step_z = (endpoint.z.v - position->z.v) / distance;
+        position->velocity_x.v = direction_x * 0x66666 + effect->steps_left * effect->step_x;
+        position->velocity_y.v = direction_y * 0x66666 + effect->steps_left * effect->step_y;
+        position->velocity_z.v = effect->steps_left * effect->step_z;
         effect->initial_steps = effect->steps_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect->spell.phase++;
@@ -141,8 +141,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
 
     case RANGED_SPELL_FLY:
         for (i = 20; i >= 0; i--) {
-            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (object != 0) {
+            object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (object != NULL) {
                 part_sprite = object->sprite;
                 object->update_callback = update_sprite_fade_countdown_effect;
                 particle_offset.vx = -(rand() & 0x1FF);
@@ -166,15 +166,15 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
                 request.count = 1;
                 request.rotation_mode = VERTEX_ROT_MATRIX;
                 transform_rotated_vertices(&request);
-                object->position->x.v = motion->x.v + (((rand() & 0x1FF) - 0xFF) << 9);
-                object->position->y.v = motion->y.v + (((rand() & 0x1FF) - 0xFF) << 9);
-                object->position->z.v = motion->z.v + (((rand() & 0x1FF) - 0xFF) << 9);
+                object->position->x.v = position->x.v + (((rand() & 0x1FF) - 0xFF) << 9);
+                object->position->y.v = position->y.v + (((rand() & 0x1FF) - 0xFF) << 9);
+                object->position->z.v = position->z.v + (((rand() & 0x1FF) - 0xFF) << 9);
                 object->position->x.v += (particle_offset.vx << 12) + (direction_x << 21);
                 object->position->y.v += (particle_offset.vy << 12) + (direction_y << 21);
                 object->position->z.v += particle_offset.vz << 12;
-                object->position->velocity_x.v = motion->velocity_x.v >> 3;
-                object->position->velocity_y.v = motion->velocity_y.v >> 3;
-                object->position->velocity_z.v = motion->velocity_z.v >> 3;
+                object->position->velocity_x.v = position->velocity_x.v >> 3;
+                object->position->velocity_y.v = position->velocity_y.v >> 3;
+                object->position->velocity_z.v = position->velocity_z.v >> 3;
                 part_sprite->scale_x = part_sprite->scale_y = ONE / 2;
                 part_sprite->tpage_abr = BLEND_ADD_QUARTER;
                 part_sprite->frame_entry = directional_effect_entries;
@@ -188,12 +188,12 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
                 particle->phase = 0;
             }
         }
-        motion->velocity_x.v -= effect->step_x;
-        motion->velocity_y.v -= effect->step_y;
-        motion->velocity_z.v -= effect->step_z;
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->velocity_x.v -= effect->step_x;
+        position->velocity_y.v -= effect->step_y;
+        position->velocity_z.v -= effect->step_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->flags &= ~SPRITE_ANIM_DONE;
@@ -203,11 +203,11 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             sprite->frame_ticks = 0;
         }
         effect->steps_left--;
-        if ((motion->x.w.i / TILE_SIZE == owner->creature.target_tile_x
-                && motion->y.w.i / TILE_SIZE == owner->creature.target_tile_y
+        if ((position->x.w.i / TILE_SIZE == owner->creature.target_tile_x
+                && position->y.w.i / TILE_SIZE == owner->creature.target_tile_y
                 && effect->steps_left < 0)
-            || effect->steps_left < -0x20) {
-            if (owner->creature.target == 0) {
+            || effect->steps_left < -32) {
+            if (owner->creature.target == NULL) {
                 effect->spell.phase = RANGED_SPELL_FADE_OUT;
                 return;
             }
@@ -217,9 +217,9 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             sprite->frame_ticks = 0;
             sprite->color.word = COLOR_BRIGHT_GRAY;
             sprite->tpage_abr = BLEND_ADD;
-            motion->x.w.i = tile_center(owner->creature.target_tile_x);
-            motion->y.w.i = tile_center(owner->creature.target_tile_y);
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->x.w.i = tile_center(owner->creature.target_tile_x);
+            position->y.w.i = tile_center(owner->creature.target_tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             effect->spell.phase++;
         }
         return;
@@ -227,19 +227,19 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
     case RANGED_SPELL_HIT:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            if (owner->creature.target != 0) {
+            if (owner->creature.target != NULL) {
                 apply_attack_power_and_element_effects(owner->creature.target, 0xA, effect->spell.variant, ACTOR_ELEMENT_WATER,
                     owner->creature.facing, owner, 2);
                 for (i = 80; i >= 0; i--) {
-                    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                    if (object != 0) {
+                    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                    if (object != NULL) {
                         part_sprite = object->sprite;
                         object->update_callback = update_rising_damped_sprite_effect;
-                        object->position->x.v = motion->x.v + (((rand() & 0x3FF) - 0x1FF) << 13);
-                        object->position->y.v = motion->y.v + (((rand() & 0x3FF) - 0x1FF) << 13);
-                        object->position->z.v = motion->z.v + (((rand() & 0x3FF) - 0x1FF) << 12);
-                        object->position->velocity_x.v = (motion->x.v - object->position->x.v) >> 3;
-                        object->position->velocity_y.v = (motion->y.v - object->position->y.v) >> 3;
+                        object->position->x.v = position->x.v + (((rand() & 0x3FF) - 0x1FF) << 13);
+                        object->position->y.v = position->y.v + (((rand() & 0x3FF) - 0x1FF) << 13);
+                        object->position->z.v = position->z.v + (((rand() & 0x3FF) - 0x1FF) << 12);
+                        object->position->velocity_x.v = (position->x.v - object->position->x.v) >> 3;
+                        object->position->velocity_y.v = (position->y.v - object->position->y.v) >> 3;
                         object->position->velocity_z.v = -((rand() & 0x3FF) << 9);
                         part_sprite->scale_x = part_sprite->scale_y = ONE / 2;
                         part_sprite->tpage_abr = BLEND_ADD;
@@ -271,15 +271,14 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             effect->child_flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
         return;
     }
 }
 
 /* Move the effect, count down its timer, then fade its sprite to black. */
-void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 delta_y;
     s32 delta_z;
     s32 fade_step;
@@ -287,11 +286,11 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
 
     effect->owner->child_flags |= SPELL_PART_ALIVE;
 
-    delta_y = motion->velocity_y.v;
-    delta_z = motion->velocity_z.v;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += delta_y;
-    motion->z.v += delta_z;
+    delta_y = position->velocity_y.v;
+    delta_z = position->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += delta_y;
+    position->z.v += delta_z;
 
     switch (effect->phase) {
     case 0:
@@ -322,19 +321,17 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
     }
 }
 
-
-
 /* Move a burst sprite upward ever faster as its sideways speed dies, show it after a short delay, then fade it out
  * and remove it. */
-void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 fade_step;
     body->owner->child_flags |= SPELL_PART_ALIVE;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    motion->velocity_x.v -= motion->velocity_x.v >> 3;
-    motion->velocity_y.v -= motion->velocity_y.v >> 3;
-    motion->velocity_z.v -= rand() * 4 + 0x4000;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    position->velocity_x.v -= position->velocity_x.v >> 3;
+    position->velocity_y.v -= position->velocity_y.v >> 3;
+    position->velocity_z.v -= rand() * 4 + 0x4000;
 
     switch (body->phase) {
     case 0: {

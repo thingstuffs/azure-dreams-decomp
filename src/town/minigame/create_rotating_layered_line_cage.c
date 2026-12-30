@@ -4,11 +4,8 @@
 #include "sdk/libgte.h"
 #include "town/minigame.h"
 
-
-
 /* Draws three depth layers of a rotating four-corner effect with complementary grayscale colors. */
-void create_rotating_layered_line_cage(TownCollectionSequence *effect)
-{
+void create_rotating_layered_line_cage(TownCollectionSequence *effect) {
     ObjectPosition *origin;
     SVECTOR edge[2];
     SVECTOR corner[4];
@@ -25,12 +22,12 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
 
         corner[index].vx = origin->x.w.i + (rsin(effect->timer_or_angle + angle_offset) >> 6);
         corner[index].vy = origin->y.w.i + (rcos(effect->timer_or_angle + angle_offset) >> 6);
-        corner[index].vz = origin->z.w.i - 0xA0;
+        corner[index].vz = origin->z.w.i - 160;
     }
 
     center.vx = view_reference_entity.x.w.i;
     center.vy = view_reference_entity.y.w.i;
-    center.vz = view_reference_entity.z.w.i - 0x60;
+    center.vz = view_reference_entity.z.w.i - 96;
 
     index = (effect->angle_step >> 1) + 0x80;
     if (index < 0) {
@@ -50,7 +47,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
         }
 
         for (index = 3; index >= 0; index--) {
-            corner[index].vz += 0x20;
+            corner[index].vz += 32;
         }
     }
 }

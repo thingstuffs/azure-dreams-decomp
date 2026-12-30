@@ -3,14 +3,12 @@
 #include "town/scene/collision.h"
 #include "shared/direction.h"
 
-
 /*
  * Uses the angle table to select the source or an available alternate slot, rejecting entry types
  * one and three. Stores the selected pointer and returns two for the source, one for an alternate,
  * or zero with a cleared pointer.
  */
-s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates)
-{
+s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates) {
     s32 face;
     s32 mode;
     SceneCollider *entry;
@@ -23,7 +21,7 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
             entry = candidates->head.selected;
             mode = entry->mode;
             if (mode == COLLIDER_SCRIPT || mode == COLLIDER_FACE_NO_CARRY) {
-                destination->carried_object = 0;
+                destination->carried_object = NULL;
                 return ADJACENT_NONE;
             }
             destination->carried_object = entry;
@@ -40,6 +38,6 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
             }
         }
     }
-    destination->carried_object = 0;
+    destination->carried_object = NULL;
     return ADJACENT_NONE;
 }

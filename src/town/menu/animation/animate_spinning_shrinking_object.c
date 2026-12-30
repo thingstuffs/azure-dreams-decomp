@@ -7,11 +7,8 @@
 #include "town/menu/animation.h"
 #include "shared/direction.h"
 
-
-
 /* Spin and shrink the object, update both transforms, and mark completion at zero extent. */
-s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite)
-{
+s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s32 next_timer;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
     VECTOR *translation;
@@ -27,8 +24,8 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     next_timer = effect->timer + 5;
     effect->timer = next_timer;
     effect->intensity += 5;
-    if (next_timer >= 0xFF)
-        effect->timer = 0xFF;
+    if (next_timer >= 255)
+        effect->timer = 255;
 
     animation_time = effect->timer;
     if (animation_time < 0xC1)
@@ -50,9 +47,9 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
 
     translation = &scratch->translation;
     PushMatrix();
-    scratch->translation.vx = point->x.w.i;
-    scratch->translation.vy = point->y.w.i;
-    scratch->translation.vz = point->z.w.i - (effect->half_height / 2);
+    scratch->translation.vx = position->x.w.i;
+    scratch->translation.vy = position->y.w.i;
+    scratch->translation.vz = position->z.w.i - (effect->half_height / 2);
     scratch->scale.vx = effect->extent;
     scratch->scale.vy = effect->extent;
     scratch->scale.vz = effect->extent;

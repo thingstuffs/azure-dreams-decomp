@@ -20,11 +20,9 @@
 #include "shared/audio_commands.h"
 #include "shared/item_ids.h"
 
-
 /* Waits for other actions, fades and squashes the defeated actor, then gives experience and removes it; one not in
  * the party may drop its carried item. */
-void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
-{
+void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 fade_phase;
 
     fade_phase = body->action_phase;
@@ -38,10 +36,10 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
-        body->action_timer = 0xC;
+        body->action_timer = 12;
     /* fallthrough */
     case ACTOR_SHORT_DEFEAT_REMOVE:
         break;
@@ -65,23 +63,23 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
     }
 
-    if ((entity->creature.property_flags & ACTOR_STAND_IN) == 0) {
+    if ((actor->creature.property_flags & ACTOR_STAND_IN) == 0) {
         DungeonGlobalStatus *entity_tracker = &g_dungeon_status;
-        if (entity_tracker->pending_display_owner == NODE_HEADER(entity)) {
+        if (entity_tracker->pending_display_owner == NODE_HEADER(actor)) {
             entity_tracker->pending_display_owner = DISPLAY_OWNER_DONE(entity_tracker->pending_display_owner);
         }
     }
 
-    if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
-        distribute_experience_and_report_gains(entity);
-        detach_record_and_update_slot_state(entity);
-        if (entity->creature.carried_item.kind != ITEM_KIND_NONE &&
-            (entity->creature.carried_item.flags & ITEM_IN_USE) == 0) {
+    if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
+        distribute_experience_and_report_gains(actor);
+        detach_record_and_update_slot_state(actor);
+        if (actor->creature.carried_item.kind != ITEM_KIND_NONE &&
+            (actor->creature.carried_item.flags & ITEM_IN_USE) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
-                          entity->creature.ground_height, &entity->creature.carried_item);
+                          actor->creature.ground_height, &actor->creature.carried_item);
         }
-        if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            s32 entity_flags = entity->creature.state_flags;
+        if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            s32 entity_flags = actor->creature.state_flags;
             s32 tile_x = sprite->tile_x;
             s32 tile_y = sprite->tile_y;
             s32 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -90,18 +88,18 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
-        unlink_entity_node(entity);
-        NODE_MARK_REMOVE(entity);
+        unlink_entity_node(actor);
+        NODE_MARK_REMOVE(actor);
         return;
     }
 
-    if ((entity->creature.property_flags & ACTOR_STAND_IN) == 0) {
-        announce_familiar_defeat(entity);
+    if ((actor->creature.property_flags & ACTOR_STAND_IN) == 0) {
+        announce_familiar_defeat(actor);
     }
-    distribute_experience_and_report_gains(entity);
-    detach_record_and_update_slot_state(entity);
-    if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-        s32 entity_flags = entity->creature.state_flags;
+    distribute_experience_and_report_gains(actor);
+    detach_record_and_update_slot_state(actor);
+    if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        s32 entity_flags = actor->creature.state_flags;
         s32 tile_x = sprite->tile_x;
         s32 tile_y = sprite->tile_y;
         s32 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -110,7 +108,7 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     }
-    unlink_entity_node(entity);
-    NODE_MARK_REMOVE(entity);
+    unlink_entity_node(actor);
+    NODE_MARK_REMOVE(actor);
     play_sound_if_enabled(AUDIO_FAMILIAR_DEFEAT);
 }

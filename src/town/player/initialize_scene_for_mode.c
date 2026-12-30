@@ -38,8 +38,7 @@
 
 /* Sets up the player for a town scene; an alternate map state gets only a position and an idle node, scene 12 map 55
  * its own setup. */
-void initialize_scene_for_mode(void)
-{
+void spawn_town_player(void) {
     ObjectPosition *player_position;
     SpriteFrameState *render;
     MapRuntimeState *map_state;
@@ -52,6 +51,7 @@ void initialize_scene_for_mode(void)
     u16 y_offset;
     u16 y_coord;
     u16 facing;
+    TownRectangle *position_entry;
 
     player_position = &view_reference_entity;
     camera_height_mode[0] = 0;
@@ -60,7 +60,7 @@ void initialize_scene_for_mode(void)
     render = &reference_tile_object;
     zero_words(render, SPRITE_FRAME_STATE_WORDS);
     render->animation_resource = loaded_sprite_bundle_attributes;
-    initialize_circular_list_head();
+    init_circular_list_head();
 
     bounds = &view_reference_bounds;
     init_scene_list_node(&town_actor_control.collider.head, player_position, bounds);
@@ -73,60 +73,53 @@ void initialize_scene_for_mode(void)
         return;
     }
 
-    object = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, TOWN_PLAYER_NODE_WORDS);
+    object = init_scene_object_in_buffer(0, &scene_object_list_anchor, TOWN_PLAYER_NODE_WORDS);
     object->position = player_position;
     object->sprite = render;
 
     if (map_state->no_player != 0) {
-        TownRectangle *position_entry;
-
-        object->update_callback = no_op_town_player_update;
-        position_entry = map_state->position;
-        player_position->x.w.i = map_state->x_offset + position_entry->origin_x;
-        player_position->y.w.i = map_state->y_offset + position_entry->origin_y;
+        object->update_callback = noop_update;
+        player_position->x.w.i = map_state->x_offset + map_state->position->origin_x;
+        player_position->y.w.i = map_state->y_offset + map_state->position->origin_y;
         player_position->z.w.i = 0;
         copy_object_position_and_velocity(&town_position_reference_state, player_position);
         return;
     }
 
-    {
-        TownRectangle *position_entry;
+    object->update_callback = update_town_player;
+    register_node(object, draw_player_with_terrain_overlay);
+    neutral_color = COLOR_NEUTRAL;
+    render->scale_x = render->scale_y = ONE;
 
-        object->update_callback = update_town_player;
-        register_node(object, draw_player_with_terrain_overlay);
-        neutral_color = COLOR_NEUTRAL;
-        render->scale_x = render->scale_y = ONE;
+    position_entry = map_state->position;
+    x_offset = map_state->x_offset;
+    x_coord = position_entry->origin_x;
+    render->color.word = neutral_color;
+    player_position->x.w.i = x_offset + x_coord;
+    y_offset = map_state->y_offset;
+    y_coord = position_entry->origin_y;
+    player_position->z.w.i = -128;
+    player_position->y.w.i = y_offset + y_coord;
+    player_position->z.w.i = query_ground_height(player_position);
+    init_probe_sample_buffers();
+    sync_collision_motion_xyz(player_position);
 
-        position_entry = map_state->position;
-        x_offset = map_state->x_offset;
-        x_coord = position_entry->origin_x;
-        render->color.word = neutral_color;
-        player_position->x.w.i = x_offset + x_coord;
-        y_offset = map_state->y_offset;
-        y_coord = position_entry->origin_y;
-        player_position->z.w.i = -0x80;
-        player_position->y.w.i = y_offset + y_coord;
-        player_position->z.w.i = query_ground_height(player_position);
-        init_probe_sample_buffers();
-        sync_collision_motion_xyz(player_position);
+    player = NODE_BODY(object);
+    player->facing_sector = TOWN_SECTOR_UNSET;
+    facing = map_state->facing_angle;
+    player->facing = facing;
+    player->display_facing = facing;
+    clear_resident_bitmap_bit(F_t_attack_enable);
 
-        player = NODE_BODY(object);
-        player->facing_sector = TOWN_SECTOR_UNSET;
-        facing = map_state->facing_angle;
-        player->facing = facing;
-        player->display_facing = facing;
-        clear_resident_bitmap_bit(F_t_attack_enable);
+    if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
+        player->sprite_mode = TOWN_SPRITE_NORMAL;
+    } else {
+        player->sprite_mode = TOWN_SPRITE_SWIMSUIT;
+    }
 
-        if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            player->sprite_mode = TOWN_SPRITE_NORMAL;
-        } else {
-            player->sprite_mode = TOWN_SPRITE_SWIMSUIT;
-        }
-
-        render->animation_resource = loaded_sprite_bundle_attributes;
-        if ((map_runtime_state.scene_selector != SCENE_PLACE) && (find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR) != 0)) {
-            create_kewne_follower();
-        }
+    render->animation_resource = loaded_sprite_bundle_attributes;
+    if ((map_runtime_state.scene_selector != SCENE_PLACE) && (find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR) != NULL)) {
+        create_kewne_follower();
     }
 }
 
@@ -139,7 +132,7 @@ void sync_player_swimsuit_sprite_and_run_init(void) {
     TownPlayerRecord *player = &town_player_record;
     TownSceneInitCallback callback;
 
-    if ((s32)NODE_HEADER(player)->update_callback != (s32)no_op_town_player_update) {
+    if ((s32)NODE_HEADER(player)->update_callback != (s32)noop_update) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
             s32 swimsuit_enabled;
 
@@ -168,15 +161,15 @@ void sync_player_swimsuit_sprite_and_run_init(void) {
             clear_resident_bitmap_bit(F_player_mizugi_old);
         }
         dispatch_selected_entry_if_nonzero(standing_direction_frames, player, player_sprite);
-        initialize_player_object(player);
+        init_player_object(player);
         save_player_pose_and_schedule_mode_dispatch(player, player_position, player_sprite);
         stand_player_and_schedule_mode_dispatch(player, player_position, player_sprite);
         callback = town_scene_init_callback;
         player->sub_callback = dispatch_player_setup_on_script_or_timeout;
-        player->timer = 0x10;
+        player->timer = 16;
         if (callback != NULL) {
             callback();
-            town_scene_init_callback = 0;
+            town_scene_init_callback = NULL;
         }
     }
 }
@@ -192,14 +185,14 @@ void plt_init_sleep_set(void) {
     town_scene_init_callback = &set_player_reset_frames;
 }
 
-/* Invokes initialize_scene_for_mode with no arguments. */
-void initialize_scene_render_state(void) {
-    initialize_scene_for_mode();
+/* A second entry for spawn_town_player. */
+void spawn_town_player_second(void) {
+    spawn_town_player();
 }
 
-/* Invokes initialize_scene_for_mode with no arguments. */
-void initialize_scene_render_object(void) {
-    initialize_scene_for_mode();
+/* A third entry for spawn_town_player. */
+void spawn_town_player_third(void) {
+    spawn_town_player();
 }
 
 /* Update the town player each frame: apply motion and collisions, run the action callback and turn the camera and the
@@ -235,7 +228,7 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
     motion_collider->angle = owner->facing;
     update_record_overlap_node(motion_collider);
     if (has_attached_state_type_1_or_3(motion_collider) != 0) {
-        owner->carried_object = 0;
+        owner->carried_object = NULL;
         run_town_object_script(motion_collider->selected);
 
         object = &window_node_list_storage.task.header;
@@ -246,12 +239,7 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
             if (collider->contact_counts[CONTACT_MAX_Z] == 0 ||
                 (slot_position = collider->slots[CONTACT_MAX_Z]->position)->velocity_x.v != 0 ||
                 slot_position->velocity_y.v != 0 || slot_position->velocity_z.v != 0) {
-                {
-                    struct SVECTOR **slope_vector;
-
-                    slope_vector = &position_query_scratch;
-                    set_height_and_slope_velocity(position, query_capped_surface_height(position, slope_vector), slope_vector);
-                }
+                set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch), &position_query_scratch);
             }
             sync_collision_motion_xyz(position);
             if (owner->action_callback != invoke_object_state_callback) {
@@ -271,7 +259,7 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
 }
 
 /* Updates camera rotation and facing after collision adjustment, then saves the reference position. */
-void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     TownStateHandler callback;
     s32 place_held_buttons;
@@ -279,7 +267,7 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
     s32 movement;
     s32 direction;
 
-    clear_blocked_motion(motion);
+    clear_blocked_motion(position);
 
     if (camera_turn_lock[0] == 0) {
         if ((u16)work->view.camera_rotation.parts.viewAngle >= ANGLE_HALF_TURN) {
@@ -291,8 +279,8 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
             is_runtime_script_or_map_change_pending() != 0) {
             if (map_runtime_state.scene_selector == SCENE_PLACE) {
                 to_camera_zero_00();
-            } else if (motion->y.w.i < 0x400) {
-                center_camera_angle_by_player_y(motion);
+            } else if (position->y.w.i < 1024) {
+                center_camera_angle_by_player_y(position);
             }
         } else if (map_runtime_state.scene_selector == SCENE_PLACE) {
             place_held_buttons = work->controller.held;
@@ -309,11 +297,11 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
             } else {
                 to_camera_zero_00();
             }
-        } else if (motion->y.w.i < 0x400) {
-            center_camera_angle_by_player_y(motion);
+        } else if (position->y.w.i < 1024) {
+            center_camera_angle_by_player_y(position);
         } else {
-            movement = estimate_vector_length(motion->velocity_x.v,
-                                     motion->velocity_y.v);
+            movement = estimate_vector_length(position->velocity_x.v,
+                                     position->velocity_y.v);
             if (movement == 0) {
                 work->view.camera_rotation.parts.viewAngle =
                     (work->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
@@ -346,28 +334,21 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
         player->facing_sector = direction;
     }
 
-    {
-
-        if (town_scene_effect_flips[direction] != 0) {
-            sprite->flags |= SPRITE_FLIP_X;
-        } else {
-            sprite->flags &= ~SPRITE_FLIP_X;
-        }
+    if (town_scene_effect_flips[direction] != 0) {
+        sprite->flags |= SPRITE_FLIP_X;
+    } else {
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
-    update_overlap_origin_for_player_action(player, motion, sprite);
+    update_overlap_origin_for_player_action(player, position, sprite);
     step_actor_animation(sprite, 0);
 
-    {
-        ObjectPosition *reference_position = &town_position_reference_state;
-
-        copy_object_position_and_velocity(reference_position, motion);
-        if (camera_height_mode[0] == 0) {
-            reference_position->z.v = 0;
-            return;
-        }
-        if (camera_height_mode[0] == 2) {
-            reference_position->z.v /= 2;
-        }
+    copy_object_position_and_velocity(&town_position_reference_state, position);
+    if (camera_height_mode[0] == 0) {
+        town_position_reference_state.z.v = 0;
+        return;
+    }
+    if (camera_height_mode[0] == 2) {
+        town_position_reference_state.z.v /= 2;
     }
 }
 
@@ -398,17 +379,17 @@ s32 to_camera_zero_00(void) {
     return camera_state->view.camera_rotation.parts.viewAngle;
 }
 
-/* Turn the camera angle back toward zero: at once when Y is below 0x200, by four steps a call below 0x300, else by
+/* Turn the camera angle back toward zero: at once when Y is below 512, by four steps a call below 768, else by
  * two. */
 void center_camera_angle_by_player_y(ObjectPosition *position) {
     s16 player_y = position->y.w.i;
     GameWork *game_work = &g_game_work;
 
-    if (player_y < 0x200) {
+    if (player_y < 512) {
         game_work->view.camera_rotation.parts.viewAngle = 0;
         return;
     }
-    if (player_y < 0x300) {
+    if (player_y < 768) {
         to_camera_zero_00();
         to_camera_zero_00();
     }
@@ -421,5 +402,5 @@ void noop_player_scene_action(void) {
 }
 
 /* Return without performing any work. */
-void no_op_scene_callback_b(void) {
+void noop_player_action(void) {
 }

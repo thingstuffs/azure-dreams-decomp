@@ -4,9 +4,6 @@
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
 
-
-
-
 /* Values of ColorCyclingPulseBody.phase_index. */
 enum PulseChannel {
     PULSE_CHANNEL_RED = 0, /* Emphasize red as the pulse wraps from blue, scaling all channels by lifetime */
@@ -44,14 +41,14 @@ void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unu
         blue = 0x54;
     }
     remaining = body->ticks_remaining;
-    if (remaining < 0x14) {
+    if (remaining < 20) {
         sprite->color.c.r = (red * remaining) / 20;
         sprite->color.c.g = (green * body->ticks_remaining) / 20;
         sprite->color.c.b = (blue * body->ticks_remaining) / 20;
     } else {
-        sprite->color.c.r = (red * (0x1E - remaining)) / 10;
-        sprite->color.c.g = (green * (0x1E - body->ticks_remaining)) / 10;
-        sprite->color.c.b = (blue * (0x1E - body->ticks_remaining)) / 10;
+        sprite->color.c.r = (red * (30 - remaining)) / 10;
+        sprite->color.c.g = (green * (30 - body->ticks_remaining)) / 10;
+        sprite->color.c.b = (blue * (30 - body->ticks_remaining)) / 10;
     }
     if (body->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(body);

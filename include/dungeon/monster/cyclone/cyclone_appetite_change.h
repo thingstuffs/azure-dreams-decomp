@@ -16,9 +16,6 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/player/object.h"
 
-
-
-
 extern u8 cyclone_appetite_direction_frames[];
 
 #include "engine/graphics/select_sprite_entry_api.h"

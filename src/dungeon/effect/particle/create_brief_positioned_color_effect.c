@@ -9,19 +9,18 @@
 #include "dungeon/effect.h"
 
 /* Creates an emitter at the source that spawns particles of the given color, with a lifetime of 30. */
-void create_brief_positioned_color_effect(ObjectNodeHeader *source, u32 color)
-{
+void create_brief_positioned_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
-    if (effect != 0) {
+    if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = emit_early_scattered_particles;
         effect->body.anchor = source;
-        effect->body.lifetime = 0x1E;
+        effect->body.lifetime = 30;
         render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 

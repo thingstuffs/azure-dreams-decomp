@@ -11,25 +11,22 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "shared/direction.h"
 #include "dungeon/effect.h"
 
-
 /* Spawn a particle with randomized position, rotation, and direction-based velocity. */
-void spawn_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite)
-{
+void spawn_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->remaining_ticks = 0xF;
-        effect->update_callback = advance_particle_with_collision;
+        motion->remaining_ticks = 15;
+        effect->update_callback = update_particle_with_collision;
         register_node(effect, project_sprite_chain);
 
         sprite = effect->sprite;

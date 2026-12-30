@@ -11,12 +11,12 @@ ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s
     ItemMenuInput *menu_input;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     if (object != NULL) {
         menu_input = NODE_BODY(object);
         menu_input->owner = owner;
         menu_input->callback_arg = item;
-        menu_input->display_config = item_index;
+        menu_input->item_index = item_index;
         bzero(menu_input->entry_ids, sizeof(menu_input->entry_ids));
         entry_count = set_single_item_menu_entry(menu_input->entry_ids, item);
         menu_input->entry_count = entry_count;
@@ -24,7 +24,7 @@ ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s
             object->update_callback = handle_item_menu_input;
             display_object = create_item_menu_child_at_position(object, x, y, item_index, menu_input->entry_count, menu_input->entry_ids);
             menu_input->list_node = display_object;
-            if (display_object == 0) {
+            if (display_object == NULL) {
                 release_item_menu_display(menu_input);
                 object = NULL;
             }

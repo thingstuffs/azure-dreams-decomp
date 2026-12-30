@@ -9,16 +9,11 @@
 #include "engine/scene.h"
 #include "shared/direction.h"
 
-enum { LINKED_CHAIN_NODE_COUNT = 18 };
-
-
-
-
+#define LINKED_CHAIN_NODE_COUNT 18
 
 /* Creates 18 linked sprites at the given position, a quarter turn past the angle; removes them all if one cannot be
  * made. */
-void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
-{
+void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle) {
     ObjectNodeHeader *objects[LINKED_CHAIN_NODE_COUNT];
     s32 i;
     ObjectPosition *position;
@@ -30,7 +25,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
         return NULL;
     }
     for (i = 0; i < LINKED_CHAIN_NODE_COUNT; i++) {
-        objects[i] = allocate_list_node(NODE_WITH_SPRITE, (i != 0) ? &objects[0]->next : &scene_object_list_anchor.next);
+        objects[i] = alloc_list_node(NODE_WITH_SPRITE, (i != 0) ? &objects[0]->next : &scene_object_list_anchor.next);
         if (objects[i] != NULL) {
             objects[i]->update_callback = update_linked_chain_fire_attack;
             position = objects[i]->position;
@@ -50,7 +45,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             if (i != 0) {
                 object_state->head = objects[0];
             }
-            object_state->ticks_left = 0x10;
+            object_state->ticks_left = 16;
             object_state->start_angle = angle;
             object_state->last_frame = LINKED_CHAIN_APPEAR_LAST_FRAME;
         } else {

@@ -8,10 +8,9 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/effect/shade.h"
 
-
 /* Bob the target without letting it sink past the terrain, and grow and fade the bolt sprite. Restore player
  * tracking at the end if the burst diverted the camera. */
-void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 initialized;
     s16 fade_ticks;
     s16 height_limit;
@@ -47,25 +46,25 @@ void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *positio
     effect->ticks_left--;
     effect->angle += 0x96;
     ticks_left = effect->ticks_left;
-    if (ticks_left >= 0x51) {
+    if (ticks_left >= 81) {
         effect->amplitude += 4;
-    } else if (ticks_left < 0x32) {
+    } else if (ticks_left < 50) {
         effect->amplitude -= 5;
         if (effect->amplitude < 0) {
             effect->amplitude = 0;
         }
     }
     fade_ticks = effect->ticks_left;
-    if (fade_ticks < 0x14) {
+    if (fade_ticks < 20) {
         fade_numerator = fade_ticks << 7;
         fade_level = fade_numerator / 20;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = fade_level;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_level;
     }
-    scale = visual->scale_x;
-    visual->angle_z += 0x10;
+    scale = sprite->scale_x;
+    sprite->angle_z += 0x10;
     if (scale < 0x1000U) {
-        visual->scale_x = scale + 0x100;
-        visual->scale_y += 0x100;
+        sprite->scale_x = scale + 0x100;
+        sprite->scale_y += 0x100;
     }
     angle = effect->angle;
     angle_step = effect->angle_step;

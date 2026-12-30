@@ -15,15 +15,8 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/menu/window.h"
 
-
-
-
-
-
-
-
 /* Initialize an effect with a random angle and spawn its particle and textured children. */
-void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused) {
+void init_effect_with_random_angle(TownObjectRecord *effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s32 child_index;
     TownSpawnEntry *spawn_entry;
     s32 particle_y;
@@ -43,7 +36,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
 
     effect->work_97 = 0;
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(effect)->next);
+        child_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(effect)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
@@ -63,8 +56,8 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             mesh->mesh_index = child_index + 0x1A;
             mesh->color.c.b = particle_blue;
             child_pos = child_obj->position;
-            child_pos->x.v = origin->x.v;
-            particle_y = origin->y.v;
+            child_pos->x.v = position->x.v;
+            particle_y = position->y.v;
             child_pos->z.v = 0;
             child_pos->y.v = particle_y;
             init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_bounds[child_index]);
@@ -72,7 +65,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
     }
 
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(effect)->next);
+        child_obj = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(effect)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
@@ -89,8 +82,8 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             child_sprite->angle_z = effect->work_66 + (child_index << 10);
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_pos = child_obj->position;
-            child_pos->x.v = origin->x.v;
-            sprite_y = origin->y.v;
+            child_pos->x.v = position->x.v;
+            sprite_y = position->y.v;
             child_pos->z.v = WORLD_UNITS(-212);
             sprite_y += 0x200000;
             child_pos->y.v = sprite_y;
@@ -98,7 +91,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
     }
 
     child_list = &NODE_HEADER(effect)->next;
-    child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
+    child_obj = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
@@ -114,14 +107,14 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         child_sprite->angle_z = effect->work_66;
         child_sprite->scale_x = child_sprite->scale_y = ONE;
         child_pos = child_obj->position;
-        child_pos->x.v = origin->x.v;
-        overlay_y = origin->y.v;
+        child_pos->x.v = position->x.v;
+        overlay_y = position->y.v;
         child_pos->z.v = WORLD_UNITS(-212);
         overlay_y += 0x200000;
         child_pos->y.v = overlay_y;
     }
 
-    child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
+    child_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);
@@ -139,8 +132,8 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         mesh->color.c.b = g_game_work.view.tint.parts.b;
         child_pos = child_obj->position;
         mesh->mesh_index = 0x19;
-        child_pos->x.v = origin->x.v;
-        center_y = origin->y.v;
+        child_pos->x.v = position->x.v;
+        center_y = position->y.v;
         child_pos->z.v = 0;
         child_pos->y.v = center_y;
     }

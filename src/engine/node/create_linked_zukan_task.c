@@ -4,12 +4,11 @@
 #include "engine/scene.h"
 
 /* Allocates a scene-load task node linked to the parent node, or returns NULL. */
-void *create_linked_zukan_task(ObjectNodeHeader *parent)
-{
-    ObjectNodeHeader *task = allocate_flagged_object_node(0);
+void *create_linked_zukan_task(ObjectNodeHeader *parent) {
+    ObjectNodeHeader *task = alloc_flagged_object_node(0);
     SceneLoadBody *load;
 
-    if (task != 0) {
+    if (task != NULL) {
         load = NODE_BODY(task);
         load->parent = parent;
         task->flags &= ~NODE_TASK_DONE;

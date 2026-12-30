@@ -28,7 +28,7 @@ extern TownOverlapBox *active_attachment_box;
 void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void clear_town_overlap_origin(void);
 void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
-struct SpritePartCommand *lookup_entry_by_byte_index(struct SpriteFrameState *sprite, u8 *direction_frames, s32 index);
+struct SpritePartCommand *get_direction_frame_commands(struct SpriteFrameState *sprite, u8 *direction_frames, s32 index);
 struct SpritePartCommand *get_sprite_frame_commands(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused);
 
 #endif

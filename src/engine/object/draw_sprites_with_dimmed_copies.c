@@ -22,7 +22,7 @@
 enum {
     ORIGINAL_PASS = 0,
     DIMMED_COPIES = 4,
-    COPY_RANGE = 0x330,
+    COPY_RANGE = 816,
     COPY_DEPTH = 10,
     COPY_RGB_DIVISOR = 4,
     COPY_FOCAL_LENGTH = 512,
@@ -32,8 +32,7 @@ enum {
 static __inline__ void project_sprite_and_set_depths(SpriteLinkedScratch *scratch,
                                                      const ObjectPosition *position,
                                                      SpriteFrameState *render_state,
-                                                     MATRIX *fixed_transform, MATRIX *effect_view)
-{
+                                                     MATRIX *fixed_transform, MATRIX *effect_view) {
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
@@ -54,21 +53,18 @@ static __inline__ void project_sprite_and_set_depths(SpriteLinkedScratch *scratc
 }
 
 /* Scale this copy's amplitude by the sine of the viewing angle on one axis. */
-static __inline__ s32 copy_displacement(s32 distance, s32 pass)
-{
+static __inline__ s32 copy_displacement(s32 distance, s32 pass) {
     s32 sine = rsin(ratan2(distance, COPY_FOCAL_LENGTH));
 
     return sprite_copy_offset_amplitudes[pass] * sine / ONE;
 }
 
-static __inline__ void compose_sprite_view(SpriteLinkedScratch *scratch, MATRIX *view)
-{
+static __inline__ void compose_sprite_view(SpriteLinkedScratch *scratch, MATRIX *view) {
     CompMatrix(view, &scratch->work_matrix, &scratch->matrix.transform);
 }
 
 static __inline__ void set_sprite_transform(SpriteLinkedScratch *scratch, const SpriteFrameState *render_state,
-                                            s32 pass)
-{
+                                            s32 pass) {
     scratch->work_angles.vx = render_state->angle_x;
     scratch->work_angles.vy = render_state->angle_y;
     scratch->work_angles.vz = render_state->angle_z;
@@ -92,20 +88,17 @@ static __inline__ void set_sprite_transform(SpriteLinkedScratch *scratch, const 
     SetRotMatrix(&scratch->matrix.transform);
 }
 
-static __inline__ void set_sprite_columns(SpriteLinkedScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_sprite_columns(SpriteLinkedScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vx = scratch->vertices[2].vx = first;
     scratch->vertices[1].vx = scratch->vertices[3].vx = second;
 }
 
-static __inline__ void set_sprite_rows(SpriteLinkedScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_sprite_rows(SpriteLinkedScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vy = scratch->vertices[1].vy = first;
     scratch->vertices[2].vy = scratch->vertices[3].vy = second;
 }
 
-static __inline__ void build_sprite_vertices(SpriteLinkedScratch *scratch, const SpritePartCommand *record)
-{
+static __inline__ void build_sprite_vertices(SpriteLinkedScratch *scratch, const SpritePartCommand *record) {
     s16 x_edge;
     s16 y_edge;
 
@@ -141,8 +134,7 @@ static __inline__ void build_sprite_vertices(SpriteLinkedScratch *scratch, const
     (out_y) = (work)->screen[index].point.y + (work)->screen_origin.point.y; \
 }
 
-static __inline__ void project_sprite_quad(SpriteQuadPacket *prim, SpriteLinkedScratch *scratch)
-{
+static __inline__ void project_sprite_quad(SpriteQuadPacket *prim, SpriteLinkedScratch *scratch) {
     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
                   &scratch->vertices[2], &scratch->vertices[3],
                   &scratch->screen[0].word, &scratch->screen[1].word,
@@ -159,8 +151,7 @@ static __inline__ void project_sprite_quad(SpriteQuadPacket *prim, SpriteLinkedS
 #undef PLACE_SPRITE_CORNER
 
 /* Back up just one texel when bit 8 is set, even for sums above 256. */
-static __inline__ void store_sprite_uv_end(s32 *extent, s32 end)
-{
+static __inline__ void store_sprite_uv_end(s32 *extent, s32 end) {
     *extent = end;
     if (*extent & SPRITE_UV_OVERFLOW_BIT) {
         (*extent)--;
@@ -169,8 +160,7 @@ static __inline__ void store_sprite_uv_end(s32 *extent, s32 end)
 
 static __inline__ void set_sprite_uv1_and_page(SpriteQuadPacket *prim, const SpriteLinkedScratch *scratch,
                                                const SpriteFrameState *render_state,
-                                               const SpritePartCommand *record, u16 blend_bits)
-{
+                                               const SpritePartCommand *record, u16 blend_bits) {
     prim->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
 
     /* Apply any sprite blend override before setting the extra bit for copies. */
@@ -183,8 +173,7 @@ static __inline__ void set_sprite_uv1_and_page(SpriteQuadPacket *prim, const Spr
 
 static __inline__ void set_sprite_color_and_code(SpriteQuadPacket *prim, const SpriteLinkedScratch *scratch,
                                                  SpriteFrameState *render_state,
-                                                 const SpritePartCommand *record, s32 pass)
-{
+                                                 const SpritePartCommand *record, s32 pass) {
     /* Force the semi-transparency bit on copies. The original allows a sprite override. */
     render_state->color.c.cd = record->code;
     if (pass != ORIGINAL_PASS) {
@@ -214,8 +203,7 @@ static __inline__ void set_sprite_color_and_code(SpriteQuadPacket *prim, const S
 
 static __inline__ void fill_sprite_packet(SpriteQuadPacket *prim, SpriteLinkedScratch *scratch,
                                           SpriteFrameState *render_state, const SpritePartCommand *record,
-                                          s32 pass)
-{
+                                          s32 pass) {
     /* Reuse the size slots for the far edges, then pack V above U. */
     store_sprite_uv_end(&scratch->uv_u_extent, scratch->uv_u_extent + scratch->uv_u_start);
     store_sprite_uv_end(&scratch->uv_v_extent, scratch->uv_v_extent + scratch->uv_v_start);
@@ -248,8 +236,7 @@ static __inline__ void fill_sprite_packet(SpriteQuadPacket *prim, SpriteLinkedSc
 }
 
 static __inline__ void draw_sprite_parts_for_pass(SpriteLinkedScratch *scratch,
-                                                  SpriteFrameState *render_state, s32 pass)
-{
+                                                  SpriteFrameState *render_state, s32 pass) {
     SpritePartCommand *part;
 
     /* Callback entries have no texture, but can still end the list. */
@@ -283,8 +270,7 @@ static __inline__ void draw_sprite_parts_for_pass(SpriteLinkedScratch *scratch,
 
 /* Every image draws the same parts at its own screen origin. The original uses the projection matrix,
  * each copy one of the two other view matrices as its flag says. */
-static __inline__ void draw_sprite_passes(SpriteLinkedScratch *scratch, SpriteFrameState *render_state)
-{
+static __inline__ void draw_sprite_passes(SpriteLinkedScratch *scratch, SpriteFrameState *render_state) {
     u16 base_x;
     s16 base_y;
     s32 pass_count = 1;
@@ -319,8 +305,7 @@ static __inline__ void draw_sprite_passes(SpriteLinkedScratch *scratch, SpriteFr
 }
 
 /* Follow the draw chain even when a sprite fails the depth test. */
-s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *current_sprite)
-{
+s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
     GpuContext *draw_context = work->draw_buffer;
@@ -333,22 +318,22 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     for (;;) {
         ObjectNodeHeader *next_node;
 
-        project_sprite_and_set_depths(scratch, position, current_sprite,
+        project_sprite_and_set_depths(scratch, position, sprite,
                                       &sprite_fixed_transform_matrix, &effect_view_matrix);
 
         /* The unsigned limit also rejects negative buckets. */
         if (scratch->ordering_depth < GPU_ORDER_DEPTH_LIMIT) {
-            draw_sprite_passes(scratch, current_sprite);
+            draw_sprite_passes(scratch, sprite);
         }
 
         next_node = NODE_HEADER(node_data)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
 
         node_data = NODE_BODY(next_node);
         position = next_node->position;
-        current_sprite = next_node->sprite;
+        sprite = next_node->sprite;
     }
 
     work->draw_buffer->packetCursor = scratch->packet_cursor;

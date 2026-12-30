@@ -59,7 +59,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         if (body->height_offset.parts.high >= height_delta) {
             body->height_offset.parts.high = height_delta;
         } else {
-            body->height_offset.parts.high += 0xC;
+            body->height_offset.parts.high += 12;
             if (height_delta < body->height_offset.parts.high) {
                 body->height_offset.parts.high = height_delta;
             }
@@ -76,7 +76,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         if (body->action_timer != 1) {
             return;
         }
-        effect = allocate_list_node(NODE_WITH_SPRITE, &NODE_HEADER(body)->next);
+        effect = alloc_list_node(NODE_WITH_SPRITE, &NODE_HEADER(body)->next);
         if (effect == NULL) {
             return;
         }
@@ -119,7 +119,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         next_phase = body->action_phase;
-        body->action_timer = 0x1E;
+        body->action_timer = 30;
         body->tail.scratch.u_boat.ticks = 0;
         body->tail.scratch.u_boat.step = U_BOAT_SEARCH_SCAN;
         body->tail.scratch.u_boat.substep = U_BOAT_SCAN_CHECK;
@@ -149,7 +149,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
                 set_sprite_group_frame(sprite, facing_frames[view_dir], sprite->frame_index);
                 body->sprite_direction = view_dir;
             }
-            if (body->action_timer < 0x10) {
+            if (body->action_timer < 16) {
                 return;
             }
             body->action_timer = 0;
@@ -195,8 +195,8 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         sprite->depth_bias = 0;
         spend_actor_mp(actor, MP_POINTS(16));
-        body->action_callback.handler = update_actor_turn_and_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_u_boat_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }

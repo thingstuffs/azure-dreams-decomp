@@ -6,9 +6,8 @@
 #include "shared/object_flags.h"
 
 /* Asks for the removal of the object, if there is one. */
-void set_object_cleanup_flag(ObjectNodeHeader *object)
-{
-    if (object != 0) {
+void set_object_cleanup_flag(ObjectNodeHeader *object) {
+    if (object != NULL) {
         u16 flags = object->flags;
         int global_flags = object_flag_block.flags;
         object->flags = flags | NODE_REMOVE;

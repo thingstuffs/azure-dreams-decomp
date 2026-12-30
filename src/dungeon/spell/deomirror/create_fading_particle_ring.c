@@ -11,12 +11,9 @@ typedef struct ParticleOrigin ParticleOrigin;
 #include "dungeon/spell/demirror.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 
-
-
 /* Creates an object at the origin under the owner and a ring of 16 trails running out from it. Returns the object, or
  * NULL. */
-void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, ActorRecord *target)
-{
+void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, ActorRecord *target) {
     ObjectNodeHeader *owner;
     s32 step;
     ObjectPosition *ring_position;
@@ -24,8 +21,8 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
     RadialColorEffectBody *body;
 
     owner = NODE_HEADER(owner_body);
-    object = allocate_list_node(NODE_SPRITE, &owner->next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_SPRITE, &owner->next);
+    if (object != NULL) {
         object->update_callback = expire_particle_ring_after_delay;
         register_node(object, draw_adjacent_row_quads);
 
@@ -38,7 +35,7 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
         body->target = target;
 
         do {
-            create_radial_shaded_line_segment(ring_position, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
+            create_radial_shaded_line_segment(ring_position, step << 8, 64, -256, &NODE_HEADER(owner_body)->next);
             step += 1;
         } while (step < PARTICLE_GRID_COLUMNS);
     }

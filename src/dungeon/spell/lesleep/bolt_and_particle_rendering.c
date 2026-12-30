@@ -9,17 +9,15 @@
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
 
-enum { STRIP_HALF_COUNT = 2 };
+#define STRIP_HALF_COUNT 2
 
 /* SPRITE_PART_LAST occupies the sign bit of the flags byte. */
-static __inline__ s32 is_last_sprite_part(s8 flags)
-{
+static __inline__ s32 is_last_sprite_part(s8 flags) {
     return flags < 0;
 }
 
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
-void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset)
-{
+void draw_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset) {
     SpriteQuadScratch *layout;
     SpritePartCommand *part;
     SpriteQuadPacket *packet;
@@ -117,13 +115,13 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                         half_height = part->data.texture.height >> 1;
                         layout->uv_v_extent = half_height;
                     }
-                    left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                    left_z = (rsin(angle) * geometry->amplitude) >> 16;
                     layout->vertices[0].vz = layout->vertices[2].vz = left_z;
                     angle += geometry->angle_step;
                     if (angle > ANGLE_FULL_TURN) {
                         angle -= ANGLE_FULL_TURN;
                     }
-                    right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                    right_z = (rsin(angle) * geometry->amplitude) >> 16;
                     layout->vertices[1].vz = layout->vertices[3].vz = right_z;
                     angle -= geometry->angle_step;
                     if (angle < 0) {
@@ -253,7 +251,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
             SpritePartCallback callback;
 
             callback = part->data.callback;
-            if (callback != 0) {
+            if (callback != NULL) {
                 callback(geometry, position, sprite, part);
             }
         }
@@ -270,9 +268,9 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
 s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     for (;;) {
-        render_textured_effect_parts(body, position, sprite, sprite->depth_bias);
+        draw_textured_effect_parts(body, position, sprite, sprite->depth_bias);
         node = NODE_HEADER(body)->chain_next;
-        if (node == 0) {
+        if (node == NULL) {
             break;
         }
         body = NODE_BODY(node);
@@ -283,8 +281,7 @@ s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFra
 }
 
 /* Project each linked point and queue a pixel at valid depth, scaling its color by its brightness. */
-s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     JitteredCountdownParticleBody *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -328,13 +325,13 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;

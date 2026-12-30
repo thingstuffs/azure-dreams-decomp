@@ -6,7 +6,6 @@
 #include "dungeon/monster/baloon.h"
 #include "dungeon/actor/state_ids.h"
 
-
 struct SpriteFrameState;
 
 /* Starts Baloon's hop to a tile with the takeoff frames for its facing. */

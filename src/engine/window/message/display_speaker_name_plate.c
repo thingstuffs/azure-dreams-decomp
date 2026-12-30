@@ -20,11 +20,11 @@ void display_speaker_name_plate(AttachedMessageWindowBody *window) {
         return;
     }
     window->speaker_id = speaker_id;
-    fill_vram_rect(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 0x30, 0x10, 0, 0, 0);
+    fill_vram_rect(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 48, 16, 0, 0, 0);
     speaker_name = get_speaker_name(window->speaker_id);
     draw_glyph_row(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 1, speaker_name);
     sound_entry = find_speaker_resource_state(window->speaker_id);
-    if (sound_entry != 0) {
+    if (sound_entry != NULL) {
         window->speaker_resource_index = sound_entry->current;
         if (has_speaker_resource_data(window->speaker_id, window->speaker_resource_index) != 0) {
             sound_entry->current = sound_entry->fallback;

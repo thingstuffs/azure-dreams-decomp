@@ -8,7 +8,6 @@
 #include "town/scene/weapon_shop_scene_data.h"
 #include "town/scene/position_entries.h"
 
-
 /* Chooses the weapon shop's reply: the level ten fallback once the entry's repeat flag is set. From deepest floor 10
  * on it sets the current entry's script flag first. */
 u8 *select_weapon_shop_floor_10_response(SceneObjectSet *set, s32 unused, s32 selection) {

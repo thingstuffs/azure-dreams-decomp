@@ -22,27 +22,27 @@ void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition 
 }
 
 /* Create a tinted sprite effect at the supplied position with a random variant. */
-void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosition *position_data, SpriteFrameState *unused_sprite) {
+void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     TintedSpriteEffectBody *effect_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     ObjectPosition *effect_pos;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->remaining_ticks = 0xF;
+        effect_state->remaining_ticks = 15;
         effect->update_callback = &update_tinted_sprite_effect;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;
-        effect_state->origin_x = position_data->x.v;
-        effect_state->origin_y = position_data->y.v;
-        effect_pos->x.w.i = position_data->x.w.i;
-        effect_pos->y.w.i = position_data->y.w.i;
-        effect_pos->z.w.i = position_data->z.w.i;
+        effect_state->origin_x = position->x.v;
+        effect_state->origin_y = position->y.v;
+        effect_pos->x.w.i = position->x.w.i;
+        effect_pos->y.w.i = position->y.w.i;
+        effect_pos->z.w.i = position->z.w.i;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.b = UNICORN_SPARK_BLUE;
@@ -68,11 +68,11 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     position->y.v = effect->center_y + (rsin(effect->angle) * 0x280);
     position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
-    if ((effect->remaining_ticks < 0x11) && (effect->pulse_state == 0) && !(rand() & 0xF)) {
+    if ((effect->remaining_ticks < 17) && (effect->pulse_state == 0) && !(rand() & 0xF)) {
         create_tinted_sprite_effect_at(effect, position, sprite);
     }
     life = effect->remaining_ticks;
-    if (life < 0xA) {
+    if (life < 10) {
         sprite->color.c.r = (effect->red * life) / 9;
         sprite->color.c.g = (effect->green * effect->remaining_ticks) / 9;
         sprite->color.c.b = (effect->blue * effect->remaining_ticks) / 9;
@@ -93,11 +93,11 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
     ObjectPosition *position;
     s16 wrapped_angle;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     wrapped_angle = angle;
-    if (effect != 0) {
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->remaining_ticks = 0x14;
+        effect_state->remaining_ticks = 20;
         effect_state->angle = angle;
         effect->update_callback = &update_orbit_height_and_fade_effect;
         register_node(effect, project_sprite_chain);

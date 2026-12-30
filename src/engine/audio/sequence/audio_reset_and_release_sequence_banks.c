@@ -13,8 +13,7 @@ void noop_audio_init_hook(char *unused_table, s16 unused_1, s16 unused_2) {
 
 /* Resets all voices, closes the timer event if it was in use, frees the sound RAM of used banks among the first
  * eight and resets the slot tables. */
-void audio_reset_and_release_sequence_banks(void)
-{
+void audio_reset_and_release_sequence_banks(void) {
     s32 slot_index;
 
     audio_reset_all_voices();

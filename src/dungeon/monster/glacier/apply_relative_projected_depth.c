@@ -9,9 +9,6 @@
 #include "dungeon/monster/glacier.h"
 #include "sdk/libgte.h"
 
-
-
-
 #include "dungeon/effect/depth_projection_work.h"
 #include "dungeon/effect/sprite/directional_depth_bias.h"
 

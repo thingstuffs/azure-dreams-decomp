@@ -11,7 +11,7 @@ void init_message_window(ScriptController *controller, u8 mode) {
     copy_window_rect(&window->texture_rect, &message_window_object_template);
     window->spacing = 1;
     window->column_count = 0x20;
-    window->width = 0xFC;
+    window->width = 252;
     window->x_offset = 0;
     window->scroll_offset = 0;
     window->cursor = message_window_default_script;

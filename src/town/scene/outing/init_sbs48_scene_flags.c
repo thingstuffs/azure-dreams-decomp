@@ -8,7 +8,6 @@
 
 #include "town/scene/hooks.h"
 
-
 /* Sets or clears four Vivian outing flags by akichi_vivian_chk, F_sbs48_pad06 by event_fountain_chk, and
  * F_sbs48_pad07 while the deepest floor is under 5 or Ftt_fkoya_isaku_scene01_ok is set. */
 #include "modules/town_ovl_4d9100.h"

@@ -9,12 +9,9 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 
-
-
 /* Stops the player in standing frames, clears town_player_target_adjustment and sets init_player_halfway_move_action
  * to run next. */
-void initialize_global_player_object(void)
-{
+void init_global_player_object(void) {
     TownPlayerRecord *object;
     ObjectNodeHeader *object_header;
     SpriteFrameState *sprite;

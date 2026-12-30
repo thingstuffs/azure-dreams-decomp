@@ -3,8 +3,7 @@
 #include "engine/menu.h"
 
 /* Initializes menu backdrop nodes, their pointer table and shared position from the display defaults. */
-void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count)
-{
+void init_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count) {
     s32 i;
     s32 w0;
 

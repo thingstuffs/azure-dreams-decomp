@@ -6,5 +6,4 @@ struct MovingCollider;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-
 #endif

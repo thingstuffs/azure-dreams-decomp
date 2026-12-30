@@ -23,21 +23,21 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
     ObjectNodeHeader *effect;
 
     direction = FACING_DIRECTION(angle);
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;
         effect->update_callback = update_fading_effect_motion;
         register_node(effect, project_sprite_chain);
         direction_index = direction;
-        motion->x.w.i = source_motion->x.w.i - (dir_step_x[direction_index] * 0x10);
-        motion->y.w.i = source_motion->y.w.i - (*(&dir_step_y[direction_index]) * 0x10);
+        motion->x.w.i = source_motion->x.w.i - (dir_step_x[direction_index] * 16);
+        motion->y.w.i = source_motion->y.w.i - (*(&dir_step_y[direction_index]) * 16);
         motion->z.w.i = source_motion->z.w.i;
         velocity_x = 0 - (source_motion->velocity_x.v * ((rand() & 1) + 2));
         launch = NODE_BODY(effect);
         motion->velocity_x.v = (velocity_x / 16);
         motion->velocity_y.v = (0 - (source_motion->velocity_y.v * ((rand() & 1) + 2))) / 16;
-        motion->velocity_z.v = ((~rand() & 1) << 0xF);
+        motion->velocity_z.v = ((~rand() & 1) << 15);
         select_record_entry_and_value(sprite, &map_animation_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = ONE;
@@ -46,7 +46,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer = launch_speed;
-        motion->velocity_z.v = (0 - (launch_speed << 0x10));
+        motion->velocity_z.v = (0 - (launch_speed << 16));
         stored_speed = launch->timer;
         launch->velocity_z_acceleration = stored_speed * stored_speed / 2;
     }
@@ -91,7 +91,7 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
             velocity_y <<= 5;
             source_motion.velocity_y.v = velocity_y;
             object = create_reverse_motion_effect(record_ptr, (s16)angle);
-            if (object != 0) {
+            if (object != NULL) {
                 launch_speed = rsin(angle) << 5;
                 if (launch_speed < 0) {
                     launch_speed = -launch_speed;

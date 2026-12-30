@@ -5,7 +5,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
 /* Body of Kraken's recoil particle: update_kraken_recoil allocates the node, sets the
  * lifetime and installs update_linear_motion_effect, which counts it down and removes the node at zero. */
 typedef struct KrakenParticleBody {
@@ -14,31 +13,27 @@ typedef struct KrakenParticleBody {
     s16 lifetime;
 } KrakenParticleBody;
 
-void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-
-void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_sleeping_kraken(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kraken_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_kraken_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kraken_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 kraken_spell_effect_direction_frames[];
 
 extern u8 kraken_charge_windup_direction_frames[];
 extern u8 kraken_spell_direction_frames[];
 
-void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 kraken_hop_direction_frames[];
 
 /* Animation group of the hidden child sprite in the Kraken sleep action. */
-enum KrakenChildGroup {
-    KRAKEN_SLEEP_CHILD_GROUP = 0x27, /* Select the same clip at creation and whenever the sleeping child reappears */
-};
+#define KRAKEN_SLEEP_CHILD_GROUP 0x27 /* Select the same clip at creation and whenever the sleeping child reappears */
 
 #endif

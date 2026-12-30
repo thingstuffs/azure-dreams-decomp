@@ -56,14 +56,11 @@ enum {
     SPARK_SPHERE_REMOVE = 7
 };
 
-void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dewall_spell;
-
-
+void (*const dewall_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dewall_spell;
 
 /* Gives the target water protection for some turns unless its mirror catches the spell. Party members get a
  * message. */
-void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *caster)
-{
+void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *caster) {
     void *message_start;
     void *message_end;
 
@@ -93,11 +90,8 @@ void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *c
     }
 }
 
-
-
 /* Projects a textured quad and queues it for drawing, or calls its sprite part callback. */
-void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
-{
+void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     SpriteQuadPacket *packet;
     u32 combined_clut;
@@ -234,7 +228,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
         }
     } else {
         callback = part->data.callback;
-        if (callback != 0) {
+        if (callback != NULL) {
             callback(quad, position, sprite, part);
         }
     }
@@ -248,7 +242,7 @@ s32 project_linked_quad_record(RotatingEffectQuadBody *quad, ObjectPosition *pos
     for (;;) {
         project_textured_quad_or_callback(quad, position, sprite, 0);
         node = NODE_HEADER(quad)->chain_next;
-        if (node == 0) {
+        if (node == NULL) {
             return 0;
         }
         quad = NODE_BODY(node);
@@ -459,7 +453,7 @@ s32 draw_chained_sphere_meshes(TexturedSparkSphereBody *mesh, ObjectPosition *po
     for (;;) {
         draw_textured_sphere_mesh(mesh, position, sprite, 0);
         node = NODE_HEADER(mesh)->chain_next;
-        if (node == 0) {
+        if (node == NULL) {
             return 0;
         }
         mesh = NODE_BODY(node);
@@ -468,10 +462,8 @@ s32 draw_chained_sphere_meshes(TexturedSparkSphereBody *mesh, ObjectPosition *po
     }
 }
 
-
 /* Draws a chain of points as translucent additive dots, their color scaled by the intensity. */
-s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
@@ -513,14 +505,14 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
         next_node = NODE_HEADER(render_data)->chain_next;
         render_data = NODE_BODY(next_node);
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         position = next_node->position;
@@ -530,8 +522,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
 }
 
 /* Moves a fading point by its Z velocity while it is above the ground, and removes it once faded out. */
-void advance_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPosition *position)
-{
+void update_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPosition *position) {
     sphere_particle_effect_updated = 1;
     if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
         position->z.v += body->z_velocity;
@@ -543,7 +534,6 @@ void advance_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPo
     }
 }
 
-
 /* Spawn and initialize an effect at a randomly offset position relative to the source. */
 void create_terrain_seeking_point_effect(
     ObjectNodeHeader *source_obj,
@@ -552,16 +542,15 @@ void create_terrain_seeking_point_effect(
     s16 intensity,
     s16 x_offset,
     s16 y_offset,
-    s16 z_offset)
-{
+    s16 z_offset) {
     TerrainSeekingPointBody *body;
     ObjectNodeHeader *effect_obj;
     u16 jitter;
     u16 effect_pos;
 
-    effect_obj = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source_obj->next);
+    effect_obj = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source_obj->next);
     if (effect_obj != NULL) {
-        effect_obj->update_callback = advance_point_effect_toward_terrain;
+        effect_obj->update_callback = update_point_effect_toward_terrain;
         jitter = rand() & 0x1F;
         effect_pos = source_obj->position->x.w.i + jitter;
         effect_pos += x_offset - 0x10;
@@ -586,8 +575,6 @@ void create_terrain_seeking_point_effect(
     }
 }
 
-
-
 /* TargetParticleStatusSpellBody.burst_started signals the spark burst to the spell. */
 enum WaterProtectBurst {
     DEWALL_BURST_PENDING = 0, /* Keep the spell waiting until its child starts the burst */
@@ -595,8 +582,7 @@ enum WaterProtectBurst {
 };
 
 /* Runs a textured spark sphere: it widens, shrinks, throws out 32 sparks, then fades and is removed. */
-void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 previous_u;
     s16 opening_radius;
     s16 closing_radius;
@@ -616,8 +602,8 @@ void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition
         sphere->radius.w.frac = 0;
         sphere->radius.w.i = opening_radius;
         previous_u = sphere->sprite_source.rect.u0; sphere->sprite_source.rect.u0 += 2;
-        if ((u8)(previous_u + 2) >= 0xE0) {
-            sphere->sprite_source.rect.u0 = previous_u - 0x1E;
+        if ((u8)(previous_u + 2) >= 224) {
+            sphere->sprite_source.rect.u0 = previous_u - 30;
         }
         sphere->latitude_span += 0x28;
         if (sphere->latitude_span < ANGLE_HALF_TURN) {
@@ -628,8 +614,8 @@ void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition
 
     case SPARK_SPHERE_HOLD_OPEN:
         previous_u = sphere->sprite_source.rect.u0; sphere->sprite_source.rect.u0 += 2;
-        if ((u8)(previous_u + 2) >= 0xE0) {
-            sphere->sprite_source.rect.u0 = previous_u - 0x1E;
+        if ((u8)(previous_u + 2) >= 224) {
+            sphere->sprite_source.rect.u0 = previous_u - 30;
         }
         sphere->timer++;
         if (sphere->timer >= 11) {
@@ -644,8 +630,8 @@ void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition
 
     case SPARK_SPHERE_CONTRACT:
         previous_u = sphere->sprite_source.rect.u0; sphere->sprite_source.rect.u0 += 2;
-        if ((u8)(previous_u + 2) >= 0xE0) {
-            sphere->sprite_source.rect.u0 = previous_u - 0x1E;
+        if ((u8)(previous_u + 2) >= 224) {
+            sphere->sprite_source.rect.u0 = previous_u - 30;
         }
         if (sphere->radius.w.i < 31) {
             sphere->timer = 0; sphere->mode++;
@@ -659,8 +645,8 @@ void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition
 
     case SPARK_SPHERE_HOLD_SMALL:
         previous_u = sphere->sprite_source.rect.u0; sphere->sprite_source.rect.u0 += 2;
-        if ((u8)(previous_u + 2) >= 0xE0) {
-            sphere->sprite_source.rect.u0 = previous_u - 0x1E;
+        if ((u8)(previous_u + 2) >= 224) {
+            sphere->sprite_source.rect.u0 = previous_u - 30;
         }
         sphere->timer++;
         if (sphere->timer >= 31) {
@@ -717,8 +703,6 @@ void update_dewall_sphere_effect(TexturedSparkSphereBody *sphere, ObjectPosition
     }
 }
 
-
-
 /* spell.phase of the water-protection spell, which guards its target against fire. */
 enum WaterProtectSpellPhase {
     WATER_PROTECT_BEGIN = 0, /* set colour, size and direction */
@@ -732,7 +716,7 @@ enum WaterProtectSpellPhase {
 };
 
 /* Update the effect quad, copy its position and color, and flag completion based on owner state. */
-void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position_out, SpriteFrameState *sprite) {
+void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_factor;
     s16 next_angle;
     u16 angle;
@@ -747,18 +731,18 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         y_factor = rsin(effect->angle);
         effect->vertex_y[0] = (effect->radius * y_factor) >> 12;
         effect->vertex_z[0] = 0;
-        effect->vertex_x[1] = effect->vertex_x[0] + 0x10;
+        effect->vertex_x[1] = effect->vertex_x[0] + 16;
         effect->vertex_x[2] = effect->vertex_x[0];
-        effect->vertex_x[3] = effect->vertex_x[0] + 0x10;
+        effect->vertex_x[3] = effect->vertex_x[0] + 16;
         effect->vertex_y[1] = effect->vertex_y[0];
         effect->vertex_y[2] = effect->vertex_y[0];
         effect->vertex_y[3] = effect->vertex_y[0];
         effect->vertex_z[1] = effect->vertex_z[0];
-        effect->vertex_z[2] = effect->vertex_z[0] + 0x10;
-        effect->vertex_z[3] = effect->vertex_z[0] + 0x10;
-        position_out->x.v = effect->source_position->x.v;
-        position_out->y.v = effect->source_position->y.v;
-        position_out->z.v = effect->source_position->z.v;
+        effect->vertex_z[2] = effect->vertex_z[0] + 16;
+        effect->vertex_z[3] = effect->vertex_z[0] + 16;
+        position->x.v = effect->source_position->x.v;
+        position->y.v = effect->source_position->y.v;
+        position->z.v = effect->source_position->z.v;
         sprite->color.c.r = effect->source_sprite->color.c.r;
         sprite->color.c.g = effect->source_sprite->color.c.g;
         sprite->color.c.b = effect->source_sprite->color.c.b;
@@ -776,26 +760,20 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-
-
-
-
 const EffectDirectionOffsets textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, -8}, {0, -8}, {8, -8} }};
 
-static __inline__ void advance_dewall_flicker(TargetParticleStatusSpellBody *effect)
-{
+static __inline__ void advance_dewall_flicker(TargetParticleStatusSpellBody *effect) {
     if (effect->flicker_phase == 0) {
         effect->flicker_phase = 1;
-        effect->sprite_part.rect.u0 += 0x18;
+        effect->sprite_part.rect.u0 += 24;
     } else {
-        effect->sprite_part.rect.u0 -= 0x18;
+        effect->sprite_part.rect.u0 -= 24;
         effect->flicker_phase = 0;
     }
 }
 
 /* Moves an effect toward its target, emits particles, changes target colors, and applies a timed status. */
-void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     EffectDirectionOffsets direction_steps;
     ActorRecord *caster;
@@ -845,18 +823,18 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
                 return;
             }
         }
-        motion->x.w.i = caster_position->x.w.i;
-        motion->y.w.i = caster_position->y.w.i;
+        position->x.w.i = caster_position->x.w.i;
+        position->y.w.i = caster_position->y.w.i;
         caster_z = caster_position->z.w.i;
-        motion->z.w.i = caster_z;
+        position->z.w.i = caster_z;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta.vx;
-            motion->y.w.i += delta.vy;
-            motion->z.w.i += delta.vz;
+            position->x.w.i += delta.vx;
+            position->y.w.i += delta.vy;
+            position->z.w.i += delta.vz;
         } else {
 L0_adjust_z:
                                        /* This separate branch for z is written this way to match the original. */
-            motion->z.w.i = caster_z - 0x40;
+            position->z.w.i = caster_z - 64;
         }
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
@@ -868,12 +846,12 @@ L0_adjust_z:
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->render_flags |= 4;
         }
-        if (caster->creature.target != 0) {
+        if (caster->creature.target != NULL) {
             SpriteFrameState *caster_sprite;
             target_position = NODE_HEADER(caster->creature.target)->position;
             effect->dest_x = target_position->x.w.i;
             effect->dest_y = target_position->y.w.i;
-            effect->dest_z = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species] - 0x60;
+            effect->dest_z = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species] - 96;
             caster_sprite = NODE_HEADER(caster)->sprite;
             effect->front_tile_x = caster_sprite->tile_x +
                 dir_step_x[effect->direction];
@@ -881,32 +859,32 @@ L0_adjust_z:
                 dir_step_y[effect->direction];
             target_position = NODE_HEADER(caster->creature.target)->position;
             if (caster->creature.target_tile_x != caster_sprite->tile_x) {
-                effect->travel_ticks = abs(motion->x.w.i - target_position->x.w.i) /
+                effect->travel_ticks = abs(position->x.w.i - target_position->x.w.i) /
                     abs(direction_steps.entries[effect->direction].x);
             } else {
-                effect->travel_ticks = abs(motion->y.w.i - target_position->y.w.i) /
+                effect->travel_ticks = abs(position->y.w.i - target_position->y.w.i) /
                     abs(direction_steps.entries[effect->direction].y);
             }
         } else {
-            effect->travel_ticks = 0x80;
-            effect->dest_x = motion->x.w.i +
+            effect->travel_ticks = 128;
+            effect->dest_x = position->x.w.i +
                 direction_steps.entries[effect->direction].x * effect->travel_ticks;
-            effect->dest_y = motion->y.w.i +
+            effect->dest_y = position->y.w.i +
                 direction_steps.entries[effect->direction].y * effect->travel_ticks;
-            effect->dest_z = caster->creature.ground_height - 0x50;
+            effect->dest_z = caster->creature.ground_height - 80;
         }
-        motion->velocity_x.v = direction_steps.entries[effect->direction].x << 16;
-        motion->velocity_y.v = direction_steps.entries[effect->direction].y << 16;
-        motion->velocity_z.v =
-            ((effect->dest_z << 16) - motion->z.v) /
+        position->velocity_x.v = direction_steps.entries[effect->direction].x << 16;
+        position->velocity_y.v = direction_steps.entries[effect->direction].y << 16;
+        position->velocity_z.v =
+            ((effect->dest_z << 16) - position->z.v) /
             effect->travel_ticks;
         effect->phase_timer = 0;
         effect->quad_marker = 55;
         effect->spell.phase++;
         for (i = 0; i < 8; i++) {
             ObjectNodeHeader *spawn;
-            spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
-            if (spawn != 0) {
+            spawn = alloc_flagged_object_node(NODE_WITH_SPRITE);
+            if (spawn != NULL) {
                 s32 scale;
                 s32 brightness;
                 RotatingEffectQuadBody *quad;
@@ -914,7 +892,7 @@ L0_adjust_z:
                 quad_or_sphere = NODE_BODY(spawn);
                 quad = quad_or_sphere;
                 quad->source_actor = caster;
-                quad->source_position = motion;
+                quad->source_position = position;
                 quad->source_sprite = sprite;
                 quad->owner = effect;
                 spawn->update_callback = update_effect_quad_and_completion;
@@ -932,7 +910,7 @@ L0_adjust_z:
                 child_position->x.v = (quad->radius * trig_value) << 4;
                 trig_value = rsin(quad->angle);
                 child_position->y.v = (quad->radius * trig_value) << 4;
-                child_position->z.w.i = motion->z.w.i;
+                child_position->z.w.i = position->z.w.i;
                 child_sprite = spawn->sprite;
                 scale = ONE;
                 child_sprite->scale_x = child_sprite->scale_y = scale;
@@ -946,11 +924,11 @@ L0_adjust_z:
 
     case WATER_PROTECT_FLY:
         advance_dewall_flicker(effect);
-        over_gap = is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
-                               motion->z.w.i, caster->creature.target);
+        over_gap = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
+                               position->z.w.i, caster->creature.target);
         if (over_gap == 0) {
             target = caster->creature.target;
-            if (target == 0) {
+            if (target == NULL) {
                 sprite->color.c.r -= 4;
                 sprite->color.c.g -= 4;
                 sprite->color.c.b -= 4;
@@ -962,13 +940,13 @@ L0_adjust_z:
             if (travel_left > 0) {
                 goto L1_calc;
             }
-            if (caster->creature.target != 0) {
+            if (caster->creature.target != NULL) {
                 effect->spell.phase = WATER_PROTECT_ARRIVE;
                 effect->phase_timer = 0;
                 target_position = NODE_HEADER(caster->creature.target)->position;
-                motion->x.w.i = target_position->x.w.i;
-                motion->y.w.i = target_position->y.w.i;
-                motion->z.w.i = effect->dest_z;
+                position->x.w.i = target_position->x.w.i;
+                position->y.w.i = target_position->y.w.i;
+                position->z.w.i = effect->dest_z;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
             }
@@ -981,23 +959,23 @@ L0_adjust_z:
         return;
 
 L1_calc:
-        motion->velocity_x.v =
-            ((effect->dest_x << 16) - motion->x.v) / travel_left;
-        motion->velocity_y.v =
-            ((effect->dest_y << 16) - motion->y.v) /
+        position->velocity_x.v =
+            ((effect->dest_x << 16) - position->x.v) / travel_left;
+        position->velocity_y.v =
+            ((effect->dest_y << 16) - position->y.v) /
             effect->travel_ticks;
-        motion->velocity_z.v =
-            ((effect->dest_z << 16) - motion->z.v) /
+        position->velocity_z.v =
+            ((effect->dest_z << 16) - position->z.v) /
             effect->travel_ticks;
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         return;
 
     case WATER_PROTECT_ARRIVE:
         advance_dewall_flicker(effect);
-        second_spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
-        if (second_spawn != 0) {
+        second_spawn = alloc_flagged_object_node(NODE_WITH_SPRITE);
+        if (second_spawn != NULL) {
             quad_or_sphere = NODE_BODY(second_spawn);
             sphere = quad_or_sphere;
             sphere->timer = 0;
@@ -1010,7 +988,7 @@ L1_calc:
             sphere->longitude_offset = 0;
             sphere->unk_12 = 0;
             sphere->unk_1C = 0;
-            sphere->current_radius = 0x40;
+            sphere->current_radius = 64;
             target_position = NODE_HEADER(caster->creature.target)->position;
             second_spawn->update_callback = update_dewall_sphere_effect;
             register_node(second_spawn, draw_chained_sphere_meshes);
@@ -1099,7 +1077,7 @@ L1_calc:
         parts_updated = sphere_particle_effect_updated;
         effect->phase_timer = old_phase_timer;
         if (parts_updated == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(effect);
             return;
         }

@@ -21,13 +21,12 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* Hops Baloon to its tile without gravity and shows the landing pose; when the action timer runs out, centers
  * Baloon, spends the step's MP and checks for a trap. */
-void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
+    s32 target_x;
+    s32 x_offset;
     s32 y_offset;
 
     switch (body->action_phase) {
@@ -46,10 +45,9 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     case ACTOR_HOP_AIRBORNE:
         body->height_offset.value -= body->action_data.height;
         if (body->tail.scratch.baloon.timer != 0) {
-            position->velocity_x.v =
-                ((tile_origin(sprite->tile_x) -
-                  ({ position->x.w.i - TILE_SIZE / 2; })) << 16) /
-                body->tail.scratch.baloon.timer;
+            target_x = tile_origin(sprite->tile_x);
+            x_offset = position->x.w.i - TILE_SIZE / 2;
+            position->velocity_x.v = ((target_x - x_offset) << 16) / body->tail.scratch.baloon.timer;
             y_offset = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - y_offset) << 16) /
@@ -60,7 +58,7 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->height_offset.value += body->action_data.height;
         body->tail.scratch.baloon.timer--;
         if (body->tail.scratch.baloon.timer < 0) {
-            body->height_offset.parts.high = -0x10;
+            body->height_offset.parts.high = -16;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -111,7 +109,7 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_baloon_turn_action;
+            body->action_callback.handler = update_baloon_turn;
             on_actor_status_updated(actor);
         }
     }

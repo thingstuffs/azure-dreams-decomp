@@ -12,19 +12,9 @@
 #include "dungeon/actor/status.h"
 #include "sdk/libgte.h"
 
-
-
-
-
-
-
-
-
-
-
 struct SpriteFrameState;
 
 extern u8 noise_hop_direction_frames[];
 extern u8 noise_landing_direction_frames[];
-void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

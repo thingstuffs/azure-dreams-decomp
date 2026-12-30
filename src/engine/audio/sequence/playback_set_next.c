@@ -1,17 +1,14 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
 
-
 /* Set the track's end offset to its start plus its length. */
-static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step)
-{
+static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step) {
     track->end_position = position + step;
 }
 
 /* Finds the track by its tag, reads its length and sets its start and end positions. Returns 1 if there is no tag,
  * else 0. */
-s32 find_track_and_set_bounds(SequenceTrack *track)
-{
+s32 find_track_and_set_bounds(SequenceTrack *track) {
     s32 updated_position;
 
     updated_position = find_sequence_tag(track->position);

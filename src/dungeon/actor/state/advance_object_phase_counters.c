@@ -3,8 +3,7 @@
 #include "dungeon/actor/phase_body.h"
 
 /* Advance the object counters and wrapped phase according to its state. */
-void advance_object_phase_counters(ObjectPhaseBody *obj)
-{
+void update_object_phase_counters(ObjectPhaseBody *obj) {
     s16 phase;
     s32 offset;
     s32 tick;

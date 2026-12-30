@@ -11,7 +11,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/audio_commands.h"
@@ -34,7 +33,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         return 0;
     }
 
-    if ((mode == FEED_GAIN_LARGE) && (item != 0)) {
+    if ((mode == FEED_GAIN_LARGE) && (item != NULL)) {
         if ((item->kind == ITEM_KIND_FRUIT) && (item->subtype == ITEM_PITA_FRUIT)) {
             mode = FEED_GAIN_MEDIUM;
         } else if ((item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
@@ -57,7 +56,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         break;
     case FEED_GAIN_MEDIUM:
         message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(actor, message));
-        if ((item != 0) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
+        if ((item != NULL) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
             mp_fixed += MP_POINTS(10);
         } else {
             mp_fixed += MP_POINTS(50);
@@ -69,7 +68,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         break;
     }
 
-    if (item != 0) {
+    if (item != NULL) {
         clear_byte_and_advance(message);
         display_text_with_fullwidth_adjustment(base_message);
     } else if (mode == FEED_GAIN_NONE) {

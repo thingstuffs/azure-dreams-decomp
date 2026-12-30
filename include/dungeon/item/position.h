@@ -23,7 +23,7 @@ s32 find_neighbor_outside_room(struct SpriteFrameState *sprite, s16 *direction);
 s32 find_neighbor_inside_room(struct SpriteFrameState *sprite, s16 *direction_out);
 
 /* calculate_planar_heading.c */
-s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
+s32 compute_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 
 /* get_rounded_facing_and_rounding_flag.c */
 s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s16 end_y, u16 *flags);

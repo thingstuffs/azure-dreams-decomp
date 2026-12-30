@@ -7,8 +7,7 @@
 
 /* Run one frame of the change from the detail view back to the grid: turn the grid parts about Y and lay the grid out
  * again at frame 12. */
-void animate_catalog_detail_to_grid(CatalogDisplay *display)
-{
+void animate_catalog_detail_to_grid(CatalogDisplay *display) {
     s32 object_index;
     ItemMenuPart *object;
     ItemMenuDisplayPosition *vector;

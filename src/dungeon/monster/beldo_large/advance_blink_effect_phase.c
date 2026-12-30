@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
 
-
 void advance_blink_effect_phase(void) {
     SecondaryEncounterObjectBody *blink_effect;
 

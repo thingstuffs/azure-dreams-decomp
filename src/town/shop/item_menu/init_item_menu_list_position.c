@@ -22,20 +22,20 @@ void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLin
     position->words.offset_yz = vector_defaults->offset_yz;
     config->position = position;
     config->display = &display->fields;
-    config->draw_commands = 0;
+    config->draw_commands = NULL;
     config->position->position.rotation_y = -ANGLE_QUARTER_TURN;
     config->display->x = x;
     config->display->y = y;
-    config->display->depth = 0x400;
+    config->display->depth = 1024;
     config->display->order = MENU_DISPLAY_ORDER_DEFAULT;
     motion->initial_x = x;
     motion->initial_y = y;
-    motion->initial_depth = 0x400;
+    motion->initial_depth = 1024;
     if (x < 0) {
-        motion->distance_x = 0x30 - x;
+        motion->distance_x = 48 - x;
     } else {
-        motion->distance_x = -0x60 - x;
+        motion->distance_x = -96 - x;
     }
-    motion->distance_y = -0x40 - y;
-    motion->distance_depth = -0x200;
+    motion->distance_y = -64 - y;
+    motion->distance_depth = -512;
 }

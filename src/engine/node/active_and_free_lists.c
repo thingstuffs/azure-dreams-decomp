@@ -11,66 +11,62 @@ void unlink_active_node(ObjectNodeHeader *node) {
 
     node->flags &= ~NODE_ACTIVE;
 
-    if (prev_link != 0) {
+    if (prev_link != NULL) {
         next = node->next;
-        if (next != 0) {
+        if (next != NULL) {
             next->pprev = prev_link;
         }
         *prev_link = next;
     } else {
         next = node->next;
         active_node_list_head = next;
-        if (next != 0) {
-            next->pprev = 0;
+        if (next != NULL) {
+            next->pprev = NULL;
         }
     }
 
-    node->next = 0;
-    node->pprev = 0;
+    node->next = NULL;
+    node->pprev = NULL;
 }
 
 /* Push a node onto the free list and clear its second word. */
-void push_node_onto_free_list(ObjectNodeHeader *node)
-{
+void push_node_onto_free_list(ObjectNodeHeader *node) {
     void *old_head;
     old_head = free_node_list_head;
     free_node_list_head = node;
-    node->pprev = 0;
+    node->pprev = NULL;
     node->next = old_head;
 }
 
 /* Flag every node in the active list to skip its update callback and its drawing. */
-void flag_all_active_nodes(void)
-{
+void flag_all_active_nodes(void) {
     ObjectNodeHeader *node = active_node_list_head;
 
-    if (node != 0) {
+    if (node != NULL) {
         do {
             node->flags |= NODE_SKIP_CALLBACK | NODE_SKIP_DRAW;
             node = node->next;
-        } while (node != 0);
+        } while (node != NULL);
     }
 }
 
 /* Clear NODE_SKIP_CALLBACK and NODE_SKIP_DRAW in every node of the active list. */
-void unflag_all_active_nodes(void)
-{
+void unflag_all_active_nodes(void) {
     ObjectNodeHeader *node = active_node_list_head;
 
-    if (node != 0) {
+    if (node != NULL) {
         do {
             node->flags &= ~(NODE_SKIP_CALLBACK | NODE_SKIP_DRAW);
             node = node->next;
-        } while (node != 0);
+        } while (node != NULL);
     }
 }
 
 /* Return the target if it is in the active list, otherwise null. */
-ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target)
-{
+ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target) {
     ObjectNodeHeader *node = active_node_list_head;
 
-    while (node != 0) {
+    while (node != NULL) {
         if (node == target) {
             break;
         }

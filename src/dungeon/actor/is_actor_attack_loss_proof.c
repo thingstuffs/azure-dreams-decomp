@@ -5,9 +5,6 @@
 #include "dungeon/actor.h"
 #include "shared/actor_property_flags.h"
 
-
-
-
 /* Returns 1 when the attack of the creature may not be lowered, for a party member by the ability of either familiar. */
 s32 is_actor_attack_loss_proof(ActorRecord *entity) {
     s32 slot_index;
@@ -16,7 +13,7 @@ s32 is_actor_attack_loss_proof(ActorRecord *entity) {
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             linked_entity = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-            if ((linked_entity != 0) && ((linked_entity->creature.talent_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
+            if ((linked_entity != NULL) && ((linked_entity->creature.talent_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
                 return 1;
             }
         }

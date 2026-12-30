@@ -14,8 +14,7 @@ enum {
 };
 
 /* Applies a pending intensity change to three channels and clears completed state. */
-void update_view_gray_level(void)
-{
+void update_view_gray_level(void) {
     s32 target_level;
     GameWork *game_work;
     u32 change_mode;

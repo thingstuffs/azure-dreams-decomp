@@ -5,7 +5,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item/effect.h"
 
-
 /* After a delay, gives the target its new ground height, removes itself and ends the pending action. */
 void tick_height_restore_effect(HeightRestoreTask *task) {
     ActorRecord *destination;

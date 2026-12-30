@@ -20,9 +20,8 @@ void *choose_fusion_form_and_element(struct ActorRecord *first, struct ActorReco
 void install_object_handler_after_countdown(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 has_blindness_protection(ActorRecord *entity);
 
-
-void initialize_object_with_seven_tick_counter(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_object_with_six_tick_counter(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_object_with_seven_tick_counter(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_object_with_six_tick_counter(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, struct ActorRecord *target);
 
@@ -37,16 +36,16 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
 struct ObjectPosition;
 
 /* Linked copy of install_object_handler_after_countdown. */
-void func_800CB570(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void reset_linked_object_animations_after_countdown(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* Linked copies of install_object_handler_after_countdown. */
-void func_800C68E0(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void reset_fur_sweeping_animations_after_countdown(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void reset_mia_tables_after_countdown(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 void apply_actor_status_effect(ActorRecord *actor, s32 status_type);
 
 struct TownPlayerRecord;
 void init_radial_effects_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void begin_town_player_throw(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_interaction_fallback_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_interaction_fallback_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #endif

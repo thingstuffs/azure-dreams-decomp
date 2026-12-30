@@ -5,10 +5,8 @@
 #include "slus/data.h"
 #include "town/map.h"
 
-
 /* Choose a fallback pair based on the required building slots and submit the item description or its fallback. */
-void submit_item_description_by_building_slots(struct DungeonItemEntry *item)
-{
+void submit_item_description_by_building_slots(struct DungeonItemEntry *item) {
     int has_required_slots = check_required_building_slots();
     char **selected_array;
 

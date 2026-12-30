@@ -5,11 +5,9 @@
 #include "shared/item_ids.h"
 #include "shared/actor_status_flags.h"
 
-
 /* Copies a monster's stats, abilities, statuses, name and carried item to another record and recalculates its
  * effects. */
-void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record)
-{
+void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record) {
     s32 index;
     dst_record->creature.attack = src_record->attack;
     dst_record->creature.defense = src_record->defense;
@@ -49,7 +47,7 @@ void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record)
     }
     if (src_record->carried_item.kind == ITEM_KIND_SWORD) {
         __builtin_memcpy(&dst_record->creature.carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
-        if (src_record->weapon != 0) {
+        if (src_record->weapon != NULL) {
             dst_record->creature.weapon = &dst_record->creature.carried_item;
         }
     }

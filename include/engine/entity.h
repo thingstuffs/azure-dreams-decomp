@@ -17,7 +17,7 @@ extern s32 monster_native_trait_masks[];
 
 /* Cumulative experience needed for each level, 100 words filling 0x800835E8..0x80083777 up to
  * entity_cubic_table_constant. BSS: build_cubic_cumulative_table builds it once at start-up
- * (initialize_hardware_and_game_state); the EXE bytes at this address lie past the loaded image
+ * (init_hardware_and_game_state); the EXE bytes at this address lie past the loaded image
  * and never reach RAM, so values read from the file there are not the table. */
 #include "engine/entity/experience_data.h"
 
@@ -46,9 +46,9 @@ void init_monster_from_stats(struct ActorRecord *actor, s16 monsterId);
 
 short enqueue_audio_command(u16 command);
 s32 clamp_sound_value_to_seven_bits(s16 value);
-s32 lookup_level_experience_threshold(struct ActorRecord *actor, s16 index_offset);
-struct SpritePartCommand *lookup_patterned_display_icon(s32 index);
-struct SpritePartCommand *lookup_unpatterned_display_icon(s32 index);
+s32 get_level_experience_threshold(struct ActorRecord *actor, s16 index_offset);
+struct SpritePartCommand *get_patterned_display_icon(s32 index);
+struct SpritePartCommand *get_unpatterned_display_icon(s32 index);
 void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
 void set_audio_channel_program(unsigned char entry_index, unsigned char program);

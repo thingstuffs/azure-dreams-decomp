@@ -11,10 +11,8 @@
 #include "slus.h"
 #include "dungeon/effect.h"
 
-
 /* Set up a half-size additive fading particle at the supplied position, retaining the emitter and copying its color. */
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_config;
     SpriteFrameState *render_data;
     ObjectPosition *object_position;

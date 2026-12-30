@@ -13,7 +13,6 @@
 #include "dungeon/item.h"
 #include "engine/object.h"
 
-
 #include "engine/sprite/set_sprite_group_frame.h"
 #include "slus.h"
 #include "engine/texture.h"
@@ -21,14 +20,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 
-
-
-
-
-
 /* Updates actor callbacks, facing, movement, and floor contact. */
-void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler update_callback;
     ActorRecord *actor = entity;
     s16 previous_turn_updates;
@@ -60,7 +53,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     if (system_update_flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-            if (familiar != 0) {
+            if (familiar != NULL) {
                 (NODE_HEADER(familiar)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
         }
@@ -68,8 +61,8 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         early_callback = entity->action_callback.handler;
-        if (early_callback == dispatch_selfi_actions) {
-            early_callback(entity, motion, sprite, actor);
+        if (early_callback == update_selfi_turn) {
+            early_callback(entity, position, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -77,18 +70,18 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     }
 
     previous_turn_updates = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, actor) != 0) {
         return;
     }
 
     update_callback = entity->action_callback.handler;
-    if (update_callback != 0) {
-        update_callback(entity, motion, sprite, actor);
+    if (update_callback != NULL) {
+        update_callback(entity, position, sprite, actor);
     }
-    ghosh_selfi_action_handlers[entity->action_id](entity, motion, sprite, actor);
+    ghosh_selfi_action_handlers[entity->action_id](entity, position, sprite, actor);
 
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(entity, motion, sprite, actor);
+        try_move_actor_to_valid_position(entity, position, sprite, actor);
     }
 
     sprite_flags = sprite->flags;
@@ -100,7 +93,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         direction_copy = view_direction;
         if (previous_direction != direction_value) {
             direction_frames = sprite->frameTable;
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 frame_entry = direction_frames + direction_value;
                 set_sprite_group_frame(sprite,
                     *frame_entry,
@@ -134,19 +127,19 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         sprite->flags = updated_flags;
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (entity->action_state_flags & ACTION_NO_GRAVITY) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += motion->velocity_z.v;
+    entity->height_offset.value += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
@@ -158,7 +151,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
                 } else {
                     entity->height_offset.parts.high = floor_height - ground_height;
                 }
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             }
@@ -176,6 +169,6 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     } else {
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

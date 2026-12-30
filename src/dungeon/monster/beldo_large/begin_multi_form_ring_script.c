@@ -31,7 +31,7 @@ void begin_multi_form_ring_script(void) {
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
     game->log.head.write_index = 0;
-    g_dungeon_status.active_actor = 0;
+    g_dungeon_status.active_actor = NULL;
     beldo_script_timer = 0;
     dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags = (GAME_STATE->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
@@ -40,7 +40,7 @@ void begin_multi_form_ring_script(void) {
     script_actor->tail.scratch.beldo_large.script_index = 0;
     do {
         familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             unlink_entity_node(familiar);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[slot_index]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;

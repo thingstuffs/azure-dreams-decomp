@@ -5,13 +5,5 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 
-
-
-
-
-
-
-
-
 #include "shared/view_direction_depth_data.h"
 #endif

@@ -8,7 +8,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 s32 refresh_actor_facing_and_lifecycle(struct ActorRecord *body, struct ObjectPosition *position,
-    struct SpriteFrameState *sprite, struct ActorRecord *entity);
+    struct SpriteFrameState *sprite, struct ActorRecord *actor);
 void begin_actor_fade_draw(struct ActorRecord *body, struct ObjectPosition *unused_position,
     struct SpriteFrameState *sprite, struct ActorRecord *actor);
 

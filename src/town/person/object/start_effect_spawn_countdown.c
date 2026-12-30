@@ -7,7 +7,6 @@
 
 #include "shared/object_index_slots.h"
 
-
 /* Load the animations, clear the motion ID and have spawn_effect_after_timeout create a bouncing effect after 21
  * ticks. */
 void start_effect_spawn_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {

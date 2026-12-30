@@ -7,38 +7,38 @@
 
 /* Try up to 16 random directions with room to move. Keep the old heading if none succeeds, then start bounded
  * movement. */
-void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
+void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
     TownAnimationSource *entries;
 
-    motion->velocity_x.v = 0;
-    motion->velocity_y.v = 0;
+    position->velocity_x.v = 0;
+    position->velocity_y.v = 0;
 
     for (attempt = 0; attempt < 16; attempt++) {
         direction = scale_random_by_limit(ROAM_DIRECTION_COUNT) & 0xFFFF;
 
         if (direction == ROAM_POSITIVE_X) {
-            if (motion->x.w.i <
+            if (position->x.w.i <
                 entity->origin_x + entity->roam_range_x) {
                 entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
         } else if (direction == ROAM_POSITIVE_Y) {
-            if (motion->y.w.i <
+            if (position->y.w.i <
                 entity->origin_y + entity->roam_range_y) {
                 entity->heading = 0;
                 break;
             }
         } else if (direction == ROAM_NEGATIVE_X) {
             if (entity->origin_x - entity->roam_range_x <
-                motion->x.w.i) {
+                position->x.w.i) {
                 entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
             }
         } else {
             if (entity->origin_y - entity->roam_range_y <
-                motion->y.w.i) {
+                position->y.w.i) {
                 entity->heading = ANGLE_HALF_TURN;
                 break;
             }
@@ -47,5 +47,5 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
 
     entries = entity->animation_tables.lists[1];
     set_direction_animations(entity, sprite, entries);
-    entity->state_callback = advance_bounded_motion;
+    entity->state_callback = update_bounded_motion;
 }

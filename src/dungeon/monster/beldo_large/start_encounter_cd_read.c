@@ -14,6 +14,6 @@ void start_encounter_cd_read(s32 resource_index) {
 
     descriptor = prepare_encounter_resource_descriptor(resource_index);
     encounter_cd_ready = 0;
-    Control_CD(CdlReadN, descriptor, 0);
+    Control_CD(CdlReadN, descriptor, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &encounter_cd_ready);
 }

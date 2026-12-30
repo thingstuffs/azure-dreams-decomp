@@ -10,7 +10,7 @@
 extern u8 stealth_attack_direction_frames[];
 extern u8 stealth_defeat_direction_frames[];
 extern u8 stealth_disappear_direction_frames[9];
-void update_entity_callbacks_and_floor(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_stealth_motion_and_facing(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern u8 stealth_sleep_direction_frames[];
 
 extern ActorActionHandler stealth_callbacks[];
@@ -21,8 +21,6 @@ struct ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
 
 void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum StealthState {
-    STEALTH_STATE_DISAPPEAR = 0x17, /* fade out and stay unseen until the floor shows its monsters; reveals nothing itself */
-};
+#define STEALTH_STATE_DISAPPEAR 0x17 /* fade out and stay unseen until the floor shows its monsters; reveals nothing itself */
 
 #endif

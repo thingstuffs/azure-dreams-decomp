@@ -3,8 +3,7 @@
 #include "town/shop/item.h"
 
 /* Arrange the ten objects in two columns of five. */
-void layout_item_menu_lower_item_columns(ItemMenuPart **parts)
-{
+void layout_item_menu_lower_item_columns(ItemMenuPart **parts) {
     s32 layoutIndex;
 
     for (layoutIndex = ITEM_PART_NAME_BASE; layoutIndex < ITEM_PART_LABEL_BASE; layoutIndex++) {

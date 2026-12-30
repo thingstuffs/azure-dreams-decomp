@@ -3,7 +3,6 @@
 #include "dungeon/monster/beldo.h"
 #include "shared/action_log_codes.h"
 
-
 /* Starts playback of the chosen Beldo entry script as a scripted scene, from its beginning. */
 void start_scene_script(s32 entry_index) {
     GameState *game = GAME_STATE;

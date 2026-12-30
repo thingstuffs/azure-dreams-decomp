@@ -3,7 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 
-
 /* Sends the voice's pitch to the SPU when modulation or bend calls for it or it is forced; drops vibrato once the
  * voice is off. */
 void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {

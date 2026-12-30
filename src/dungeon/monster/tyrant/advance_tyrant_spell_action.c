@@ -9,7 +9,7 @@ enum {
 };
 
 /* Tyrant scans ahead for every ordinary spell, even one with a chosen target. */
-void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *position,
+void update_tyrant_spell_cast(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -26,12 +26,12 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *position,
             } else {
                 scan_for_spell_target(actor, sprite);
             }
-            try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
+            cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_tyrant_behavior);
+        return_from_empty_spell(body, actor, update_tyrant_turn);
         return;
     }
 
@@ -54,7 +54,7 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, update_tyrant_behavior);
+        finish_turn_spending_if_left(body, sprite, actor, update_tyrant_turn);
         return;
     }
 }

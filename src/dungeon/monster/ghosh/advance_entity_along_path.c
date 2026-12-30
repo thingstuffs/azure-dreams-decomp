@@ -16,13 +16,11 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Advance the entity along its path and update its heading and movement state. */
 void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 heading;
     s32 x_result_or_steps;
     s32 y;
-
 
     if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
@@ -68,7 +66,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
         body->action_id = ACTOR_STATE_WALK;
     }
 
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;

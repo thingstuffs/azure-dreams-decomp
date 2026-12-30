@@ -21,7 +21,7 @@
 #include "shared/item_ids.h"
 #include "shared/monster_ids.h"
 
-enum { SPELL_CACHE_ID_MASK = 0x3F };
+#define SPELL_CACHE_ID_MASK 0x3F
 
 /*
  * Returns the effect module of a spell put on the weapon. The finger spells belong to the bare hand: with a weapon in the
@@ -49,8 +49,7 @@ s16 resolve_spell_effect_resource_id(s16 spell_or_module) {
 /* Returns the spell whose alternate name and element apply to a spell put on the weapon: a finger spell gives its
  * element's Breath (bare hand) or Brid (weapon). */
 
-s16 get_weapon_spell_id(s32 spell_id)
-{
+s16 get_weapon_spell_id(s32 spell_id) {
     s16 weapon_spell_id;
     s32 module_id;
 
@@ -105,7 +104,7 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
     SpriteFrameState *reference_sprite;
 
     caster_sprite = NODE_HEADER(actor)->sprite;
-    effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    effect = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         u8 entry_variant;
 
@@ -228,7 +227,7 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
             }
             read_descriptor = &spell_effect_module_read_descriptor;
             pack_tagged_resource_descriptor(SPELL_EFFECT_SECTORS, module, read_descriptor, start_sector);
-            Control_CD(CdlReadN, read_descriptor, 0);
+            Control_CD(CdlReadN, read_descriptor, NULL);
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &spell_resource_load_state);
             spell_effect_selector_cache = selection_id | (alternate_table << 6);
         }
@@ -246,7 +245,7 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
         }
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cue_base, audio_cues[(s16)doubled_index],
                                     audio_cues[(s16)doubled_index + 1]);
-        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
 
         change_result = changed;
         if (change_result != 0) {

@@ -4,7 +4,6 @@
 #include "engine/message.h"
 #include "engine/script/vm.h"
 
-
 /* Cycle through the six buffers, skipping addresses queued in variables 10 through 14. */
 void *get_unused_text_buffer(void) {
     s32 buffer_index;

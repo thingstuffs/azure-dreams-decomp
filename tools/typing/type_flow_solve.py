@@ -497,7 +497,7 @@ class Runtime:
         self.pooled = set()
         if kp.exists():
             for k in json.load(open(kp))['kinds']:
-                if str(k.get('allocator', '')).startswith('allocate_flagged_object_node') or k.get('role') == 'pool':
+                if str(k.get('allocator', '')).startswith('alloc_flagged_object_node') or k.get('role') == 'pool':
                     self.pooled.add(k['id'])
                 for rc in k.get('receivers', []):
                     key = fn_key(graph, rc['function'], rc.get('file', ''))

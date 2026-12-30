@@ -5,10 +5,8 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/system.h"
 
-
 /* Shows the actor's name followed by Cyclone's alternate message if asked, else by its primary one. */
-void show_entity_message(s32 alternate_message, ActorRecord *entity)
-{
+void show_entity_message(s32 alternate_message, ActorRecord *entity) {
     void *text_ctx;
 
     text_ctx = get_unused_text_buffer();

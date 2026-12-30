@@ -10,8 +10,7 @@
 #include "sdk/libgpu_packets.h"
 
 /* Draw the sprite list as textured quads with optional horizontal and vertical flips. */
-void draw_sprite_list(void)
-{
+void draw_sprite_list(void) {
     SpriteQuadScratch *scratch;
     SpriteQuadPacket *prim;
     SpritePartCommand *sprite;
@@ -25,8 +24,8 @@ void draw_sprite_list(void)
     PushMatrix();
 
     sprite = scene_sprite_draw_list;
-    scratch->translation.vx = 0x100;
-    scratch->translation.vy = 0xB0;
+    scratch->translation.vx = 256;
+    scratch->translation.vy = 176;
     scratch->rotation.vector.vz = scratch->rotation.vector.vy = scratch->rotation.vector.vx = 0;
     TransMatrix(&scratch->matrix_50, &scratch->translation);
     RotMatrix(&scratch->rotation.vector, &scratch->matrix_50);

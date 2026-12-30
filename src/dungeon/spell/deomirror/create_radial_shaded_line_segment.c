@@ -10,11 +10,6 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-
-
-
-
-
 /* Creates a green line from the origin outward at the given angle, its far end not below the target height, and
  * stores the origin in the quad vertices of its slot while there is room. */
 void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
@@ -26,13 +21,13 @@ void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 r
     GradientLineParticleBody *color_or_particle;
     u32 *color;
 
-    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
-    if (object != 0) {
+    object = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
+    if (object != NULL) {
         object->update_callback = emit_particle_then_wait_for_path_release;
         register_node(object, queue_shaded_line_chain);
         positions = object->position;
-        positions->x.w.i = origin->x.w.i + (rcos(angle) * radius >> 0xF);
-        positions->y.w.i = origin->y.w.i + (rsin(angle) * radius >> 0xF);
+        positions->x.w.i = origin->x.w.i + (rcos(angle) * radius >> 15);
+        positions->y.w.i = origin->y.w.i + (rsin(angle) * radius >> 15);
         positions->z.w.i = height = origin->z.w.i + (height_offset >> 3);
         limit = particle_target_height->target_height;
         if (limit < height) {

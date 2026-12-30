@@ -4,18 +4,12 @@
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-
-
-
 /* The SEQ reader starts at the timing division within the file header. */
-enum SeqHeaderOffset {
-    SEQ_DIVISION_OFFSET = 8, /* Skip the file identifier and version to read the timing division */
-};
+#define SEQ_DIVISION_OFFSET 8 /* Skip the file identifier and version to read the timing division */
 
 /* Reads the sequence header for the current format and sets track count, timing and limits. Returns 0 if the MIDI
  * header tag is not found, else 1. */
-s32 init_sequence_playback(void)
-{
+s32 init_sequence_playback(void) {
     SequenceTrack *slot = &audio_sequence_tracks[0];
     s32 stream_offset = 0;
     s32 entry_index;
@@ -71,7 +65,7 @@ s32 init_sequence_playback(void)
         scaled_rate = (playback_rate * 100) / 115;
         slot->tick_step = scaled_rate;
         if (scaled_rate >= 0x100) {
-            slot->tick_step = 0xFF;
+            slot->tick_step = 255;
         }
         switch (audio_sequence_timing_division) {
         case SEQ_HALF_STEP_24_PPQN:

@@ -20,7 +20,7 @@
 #include "sdk/libapi.h"
 
 /* Initialize memory card services and disable automatic pad interrupt clearing. */
-void initialize_memory_card_services(s32 enable_pad) {
+void init_memory_card_services(s32 enable_pad) {
     InitCARD(enable_pad);
     StartCARD();
     _bu_init();
@@ -32,11 +32,12 @@ void initialize_memory_card_services(s32 enable_pad) {
  * saved_option_color, saved_option_draw_mode and saved_option_toggle_flags keep copies of
  * the option_color, draw_mode and toggle_flags values.
  */
-void initialize_hardware_and_game_state(void)
-{
+void init_hardware_and_game_state(void) {
     GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     s32 reply_index;
     GpuContext *draw_buffer;
+    u32 option_color;
+    u8 draw_mode, toggle_flags;
 
     SetVideoMode(0);
     CdInit();
@@ -55,7 +56,7 @@ void initialize_hardware_and_game_state(void)
     InitPAD(controller_port_one_reply, PAD_REPLY_LENGTH, controller_port_two_reply, PAD_REPLY_LENGTH);
 
     StartPAD();
-    initialize_memory_card_services(1);
+    init_memory_card_services(1);
     SetGraphDebug(0);
     InitGeom();
 
@@ -64,22 +65,18 @@ void initialize_hardware_and_game_state(void)
 
     reset_game_state_preserving_session_fields();
 
-    {
-        u32 option_color = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0x080808);
-        u8 draw_mode, toggle_flags;
-
-        GAME_STATE->options.option_color = option_color;
-        saved_option_color = option_color;
-        draw_mode = BLEND_ADD;
-        GAME_STATE->options.draw_mode = draw_mode;
-        saved_option_draw_mode = draw_mode;
-        toggle_flags = OPTION_TOGGLE_DEFAULTS;
-        GAME_STATE->options.toggle_flags = toggle_flags;
-        saved_option_toggle_flags = toggle_flags;
-        GAME_STATE->familiar_direction[COLLAR_SLOT_RED] = 5;
-        GAME_STATE->message_speed = 0;
-        GAME_STATE->familiar_ai_mode[COLLAR_SLOT_RED] = FAMILIAR_SUPPORTS;
-    }
+    option_color = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0x080808);
+    GAME_STATE->options.option_color = option_color;
+    saved_option_color = option_color;
+    draw_mode = BLEND_ADD;
+    GAME_STATE->options.draw_mode = draw_mode;
+    saved_option_draw_mode = draw_mode;
+    toggle_flags = OPTION_TOGGLE_DEFAULTS;
+    GAME_STATE->options.toggle_flags = toggle_flags;
+    saved_option_toggle_flags = toggle_flags;
+    GAME_STATE->familiar_direction[COLLAR_SLOT_RED] = 5;
+    GAME_STATE->message_speed = 0;
+    GAME_STATE->familiar_ai_mode[COLLAR_SLOT_RED] = FAMILIAR_SUPPORTS;
     build_cubic_cumulative_table();
 
     draw_buffer = upper_draw_context;

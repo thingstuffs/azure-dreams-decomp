@@ -5,7 +5,6 @@
 #include "frontend/card/load.h"
 #include "main/data.h"
 
-
 /* Highlight the save destination, recheck the card and resume menu input. */
 void card_dev_update_save_destination_highlight(CardDevSaveDestinationScreen *screen) {
     card_devkit_highlight_save_destination(screen);

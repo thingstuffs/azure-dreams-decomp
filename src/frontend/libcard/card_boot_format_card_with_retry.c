@@ -2,8 +2,6 @@
 #include "frontend/libcard/format_operation.h"
 #include "frontend/libcard/state.h"
 
-
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard.h"
 #include "main/data.h"

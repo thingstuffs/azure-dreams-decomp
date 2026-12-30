@@ -13,9 +13,9 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* actor_render_callbacks[8] receives the same actor in both body slots. */
-/* Once the actor's animation ends or it goes off screen, distribute experience and detach the actor. Update its
- * side's tile count, unlink it and mark it for removal. */
-void award_experience_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* The defeat of the item disguise: once its animation ends or it goes off screen, distribute experience and detach the
+ * actor. Update its side's tile count, unlink it and mark it for removal. */
+void remove_defeated_manoeva_item_disguise(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *target_body;
     s32 update_mask;
     s32 target_flags;

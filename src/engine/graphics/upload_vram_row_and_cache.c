@@ -7,9 +7,9 @@
 #include "sdk/libgpu_types.h"
 #include "slus.h"
 
-enum { VRAM_CACHE_ROW_MASK = 0x3F };
-enum { VRAM_CACHE_ADDRESS_MASK = 0xFFFFFF };
-enum { VRAM_CACHE_COUNT_SHIFT = 24 };
+#define VRAM_CACHE_ROW_MASK 0x3F
+#define VRAM_CACHE_ADDRESS_MASK 0xFFFFFF
+#define VRAM_CACHE_COUNT_SHIFT 24
 
 /* Clears all 128 vram_row_upload_cache words from the last entry to the first. */
 void clear_vram_row_upload_cache(void) {
@@ -29,8 +29,7 @@ enum PaletteCacheLayout {
 
 /* Uploads a palette row of block_count * 16 colors and keeps its source and block count in the cache; flags skip
  * either. */
-void upload_vram_row_and_cache(void *colors, s32 clut_id, s32 block_count, s32 skip_flags)
-{
+void upload_vram_row_and_cache(void *colors, s32 clut_id, s32 block_count, s32 skip_flags) {
     s32 flags = skip_flags;
     s32 slot = (clut_id - 0x7000) >> CLUT_Y_SHIFT;
 

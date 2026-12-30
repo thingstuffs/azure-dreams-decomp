@@ -11,7 +11,6 @@
 #include "sdk/libgte.h"
 #include "town/player/overlay_height_data.h"
 
-
 /* Packets that follow the first sprite quad: its second copy, the shade drawn under both, and the draw mode and clip
  * area. */
 typedef struct ViewportCopyPackets {
@@ -28,8 +27,7 @@ typedef struct ViewportStartPackets {
 } ViewportStartPackets;
 
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
-s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     GpuContext *draw_buffer = game_work->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
@@ -76,8 +74,8 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     SetRotMatrix(&scratch->transform);
     SetTransMatrix(&scratch->transform);
 
-    scratch->center_offset.vx = 0x20 - sprite->offset_x;
-    scratch->center_offset.vy = 0x20 - sprite->offset_y;
+    scratch->center_offset.vx = 32 - sprite->offset_x;
+    scratch->center_offset.vy = 32 - sprite->offset_y;
     scratch->center_offset.vz = 0;
     RotTransSV(&scratch->center_offset, &scratch->center, &scratch->gte_flags);
 
@@ -145,8 +143,8 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     packets = packet_cursor = sprite_quad;
     packet_cursor = &packets->shade;
     copied_quad = sprite_quad;
-    copied_quad->v0 = (copied_quad->v1 += 0x40);
-    copied_quad->v2 = (copied_quad->v3 += 0x40);
+    copied_quad->v0 = (copied_quad->v1 += 64);
+    copied_quad->v2 = (copied_quad->v3 += 64);
     copied_quad->tpage |= 0x100;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
@@ -175,7 +173,7 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     AddPrim(scratch->ordering_table + position->z.w.i,
                   packet_cursor);
     packet_cursor = &packets->mode;
-    SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_SUBTRACT, 0);
+    SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_SUBTRACT, NULL);
     AddPrim(scratch->ordering_table + position->z.w.i,
                   packet_cursor);
 

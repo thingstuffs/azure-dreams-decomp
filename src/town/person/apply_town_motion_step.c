@@ -2,7 +2,6 @@
 #include "town/event/motion_step_data.h"
 #include "town/player/position.h"
 
-
 /* Applies the global offsets scaled by 64 to the object and updates it. */
 #include "town/person.h"
 

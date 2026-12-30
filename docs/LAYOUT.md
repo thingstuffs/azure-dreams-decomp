@@ -9,7 +9,7 @@ The [glossary](GLOSSARY.md) explains the words this page uses.
 
 | Path | Contents and authority |
 | --- | --- |
-| `src/` | Editable reconstructed C, including initialized tables and a small number of local headers |
+| `src/` | Editable reconstructed C, including initialized tables; no headers |
 | `include/` | Shared records, constants, subsystem interfaces and project SDK declaration stand-ins |
 | `config/` | Symbol names, compiler/assembler recipes, module and placement manifests, split/link descriptions |
 | `ledger/` | Registered rows, source-layout mappings, coverage and machine-maintained evidence/quality records |
@@ -38,7 +38,7 @@ to create them from your own disc.
 | `src/main/` | No C: only the generated MAIN row index, which links each MAIN row to its file in `src/frontend/` (or to a shared town home) | [MAIN](guide/main.md) |
 | `src/town/` | Scene, map, building, dialogue, shop, character and minigame features | [Town](guide/town.md) |
 | `src/dungeon/` | Floor generation, actors, player actions, monster callbacks, items and effects | [Dungeon](guide/dungeon.md) |
-| `src/ovmovie/` | OVMOVIE game playback and display restoration in one merged file, plus its module headers | [Movie](guide/movie.md) |
+| `src/ovmovie/` | OVMOVIE game playback and display restoration in one file; its header is `include/ovmovie/movie_player.h` | [Movie](guide/movie.md) |
 
 Features can have deeper folders: `src/engine/node/` owns list-node helpers,
 `src/town/shop/` owns shop behavior, and `src/dungeon/monster/<name>/` groups

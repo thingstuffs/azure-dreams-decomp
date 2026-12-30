@@ -7,13 +7,13 @@
 #include "town/map/motion.h"
 
 /* Update effect motion, fade its primitive, and flag expiration when its timer ends. */
-void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 shade;
 
-    motion->velocity_z.v += effect->velocity_z_acceleration;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->velocity_z.v += effect->velocity_z_acceleration;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
     advance_sprite_animation_and_textures(sprite);
     shade = sprite->color.c.r;
     if (shade != 0) {

@@ -3,10 +3,8 @@
 #include "town/scene/motion.h"
 #include "town/scene/motion/overlap_data.h"
 
-
 /* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
-CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider *second_box)
-{
+CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider *second_box) {
     s32 *a_bounds = &first_box->bounds->offset_x;
     s32 *b_bounds = &second_box->head.bounds->offset_x;
     s32 *a_position = &first_box->position->x.v;
@@ -20,31 +18,31 @@ CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider 
     b_min_x = b_position[0] + b_bounds[0];
     overlap_x = a_min_x - (b_min_x + b_bounds[3]);
     if (overlap_x > 0)
-        return 0;
+        return NULL;
     a_max_x = a_min_x + a_bounds[3];
     overlap_x_alt = a_max_x - b_min_x;
     x_shallower_z = 0;
     if (overlap_x_alt < 0)
-        return 0;
+        return NULL;
 
     a_min_y = a_position[1] + a_bounds[1];
     b_min_y = b_position[1] + b_bounds[1];
     overlap_y = a_min_y - (b_min_y + b_bounds[4]);
     if (overlap_y > 0)
-        return 0;
+        return NULL;
     overlap_y_alt = (a_min_y + a_bounds[4]) - b_min_y;
     x_shallower_z = 0;
     if (overlap_y_alt < 0)
-        return 0;
+        return NULL;
 
     a_min_z = a_position[2] + a_bounds[2];
     b_min_z = b_position[2] + b_bounds[2];
     overlap_z = a_min_z - (b_min_z + b_bounds[5]);
     if (overlap_z > 0)
-        return 0;
+        return NULL;
     overlap_z_alt = (a_min_z + a_bounds[5]) - b_min_z;
     if (overlap_z_alt < 0)
-        return 0;
+        return NULL;
 
     /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
@@ -64,13 +62,13 @@ CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider 
 
     if (overlap_x == 0) {
         if (overlap_y == 0)
-            return 0;
+            return NULL;
         if (overlap_z == 0)
-            return 0;
+            return NULL;
     }
     if (overlap_y == 0) {
         if (overlap_z == 0)
-            return 0;
+            return NULL;
     }
 
     depth_x = __builtin_abs(overlap_x);

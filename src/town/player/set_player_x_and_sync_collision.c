@@ -4,8 +4,6 @@
 #include "town/player.h"
 #include "town/data.h"
 
-
-
 /* Puts the player at the given X, stops the X motion, sets player_x_sync_flag and copies the X to the collision
  * motion. */
 void set_player_x_and_sync_collision(ObjectPosition *motion, s32 x) {

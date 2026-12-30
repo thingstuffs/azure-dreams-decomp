@@ -12,10 +12,9 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/direction.h"
 
-
 /* Rotate the spot and track U-Boat. Fade on surfacing, recall, removal, hurt or end frames, or a motion hold
  * outside fusion. Remove immediately for frog status. */
-void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *entity;
     ActorRecord *entity_saved;
     ObjectPosition *source_position;
@@ -30,16 +29,16 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
 
     entity = effect->owner;
     source_position = effect->source;
-    old_angle = visual->angle_z;
+    old_angle = sprite->angle_z;
     owner_header = NODE_HEADER(entity);
     owner_sprite = owner_header->sprite;
     depth_bias = owner_sprite->depth_bias;
     new_angle = old_angle + 0x190;
     entity_saved = entity;
-    visual->angle_z = new_angle;
-    visual->depth_bias = depth_bias;
+    sprite->angle_z = new_angle;
+    sprite->depth_bias = depth_bias;
     if (new_angle > ANGLE_FULL_TURN) {
-        visual->angle_z = old_angle + 0x190 - ANGLE_FULL_TURN;
+        sprite->angle_z = old_angle + 0x190 - ANGLE_FULL_TURN;
     }
 
     state = effect->phase;
@@ -53,9 +52,9 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         fade_step = effect->ticks + 1;
         intensity = ((s16)fade_step << 7) / effect->duration;
         effect->ticks = fade_step;
-        visual->color.c.r = intensity;
-        visual->color.c.g = intensity;
-        visual->color.c.b = intensity;
+        sprite->color.c.r = intensity;
+        sprite->color.c.g = intensity;
+        sprite->color.c.b = intensity;
         if (effect->ticks >= 5) {
             effect->phase++;
         }
@@ -65,30 +64,30 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         if ((entity_saved->action_id == U_BOAT_STATE_SURFACE) ||
             (entity_saved->tail.scratch.u_boat.submerged == U_BOAT_SURFACED)) {
             effect->phase = state_bits + 1;
-            effect->duration = 0x14;
-            effect->ticks = 0x14;
+            effect->duration = 20;
+            effect->ticks = 20;
         }
         if (entity->action_id == ACTOR_STATE_RECALL) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
-            effect->duration = 0x14;
-            effect->ticks = 0x14;
+            effect->duration = 20;
+            effect->ticks = 20;
         }
         if ((entity_saved->creature.property_flags & ACTOR_MOTION_HELD) &&
             (dungeon_player_actor->actor.action_id != PLAYER_STATE_FUSE_FAMILIARS)) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
-            effect->duration = 0x14;
-            effect->ticks = 0x14;
+            effect->duration = 20;
+            effect->ticks = 20;
         }
         if (owner_header->flags & NODE_REMOVE) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
-            effect->duration = 0x14;
-            effect->ticks = 0x14;
+            effect->duration = 20;
+            effect->ticks = 20;
         }
         frame_table = owner_sprite->frameTable;
         if ((frame_table == uboat_hurt_direction_frames) || (frame_table == uboat_effect_end_frames)) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
-            effect->duration = 0x14;
-            effect->ticks = 0x14;
+            effect->duration = 20;
+            effect->ticks = 20;
         }
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
@@ -98,8 +97,8 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
-        visual->scale_x = owner_sprite->scale_x;
-        visual->scale_y = owner_sprite->scale_y;
+        sprite->scale_x = owner_sprite->scale_x;
+        sprite->scale_y = owner_sprite->scale_y;
     /* fallthrough */
     case U_BOAT_SPOT_FADE:
     {
@@ -109,9 +108,9 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         fade_step = effect->ticks - 1;
         intensity = ((s16)fade_step << 7) / effect->duration;
         effect->ticks = fade_step;
-        visual->color.c.r = intensity;
-        visual->color.c.g = intensity;
-        visual->color.c.b = intensity;
+        sprite->color.c.r = intensity;
+        sprite->color.c.g = intensity;
+        sprite->color.c.b = intensity;
         if (effect->ticks <= 0) {
             NODE_MARK_REMOVE(effect);
             return;

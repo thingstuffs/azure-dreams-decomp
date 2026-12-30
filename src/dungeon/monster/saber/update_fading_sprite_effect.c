@@ -4,7 +4,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/saber.h"
 
-
 /* Updates the sprite's motion and color fade, and removes it when it is less than 16 X units from its target or the
  * fade is over. */
 void update_fading_sprite_effect(FadingApproachEffectBody *effect, ObjectPosition *position) {

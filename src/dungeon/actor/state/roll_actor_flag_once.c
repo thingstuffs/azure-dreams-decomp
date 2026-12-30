@@ -3,7 +3,6 @@
 #include "shared/entity.h"
 #include "shared/actor_property_flags.h"
 
-
 /* Once per turn, rolls a one in divisor chance and keeps the result in ACTION_ROLL_WON. */
 void roll_actor_flag_once(ActorRecord *body, s32 divisor) {
     s32 property_flags;

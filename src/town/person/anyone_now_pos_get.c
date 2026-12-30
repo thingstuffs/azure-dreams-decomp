@@ -13,7 +13,7 @@ void anyone_now_pos_get(s32 person_id) {
 
     if (person_id != 0) {
         actor = object_index_slots[person_id].node;
-        if (actor != 0) {
+        if (actor != NULL) {
             position = actor->position;
             controller->script_data.variables[1] = position->x.w.i;
             controller->script_data.variables[2] = position->y.w.i;

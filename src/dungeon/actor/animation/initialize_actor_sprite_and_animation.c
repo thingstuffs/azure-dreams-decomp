@@ -23,10 +23,8 @@ struct ObjectNodeHeader;
 #include "dungeon/level/tile.h"
 #include "shared/monster_ids.h"
 
-
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
-void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
-{
+void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags) {
     u8 *frame_table;
     s16 extra_flags;
     s32 mode;
@@ -61,7 +59,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
 
     entity_data->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 0x20);
+                      position->z.w.i - 32);
 
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);

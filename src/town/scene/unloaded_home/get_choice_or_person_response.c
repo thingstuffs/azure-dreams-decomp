@@ -6,7 +6,6 @@
 #include "town/scene/mode_data.h"
 #include "town/scene/position_entries.h"
 
-
 /* Returns the speaker's response: the player's follows scene_choice_index, anyone else's comes from the lookup
  * table. */
 u8 *get_choice_or_person_response(SceneObjectSet *set, s32 unused, s32 person_id) {

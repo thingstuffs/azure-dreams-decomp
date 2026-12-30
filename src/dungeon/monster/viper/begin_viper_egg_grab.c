@@ -7,7 +7,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/viper.h"
@@ -18,7 +17,7 @@ void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, Sp
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_id = VIPER_STATE_GRAB_EGG;
         body->action_phase = 0;
         if (actor->creature.state_flags & ACTOR_CONFUSED) {

@@ -4,10 +4,7 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-
-
 #include "town/data.h"
-
 
 /* Copy the script variable TOWN_VAR_ROW into carpenter_cached_row_index. */
 void cache_player_lookup_index(void) {

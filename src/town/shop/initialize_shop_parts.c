@@ -5,7 +5,7 @@
 
 /* Copy the default display block and position into the shop parts, link them to the owner and set its starting
  * place, depth and drawing order. */
-void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+void init_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;
@@ -20,11 +20,11 @@ void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *displa
     position->words.offset_yz = vector_defaults->offset_yz;
     owner->display = &display->fields;
     owner->position = position;
-    owner->draw_commands = 0;
+    owner->draw_commands = NULL;
     owner->display->x = 0;
-    owner->display->y = -0x6C;
-    owner->display->depth = 0x200;
+    owner->display->y = -108;
+    owner->display->depth = 512;
     owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
     owner->display->scale_y = 0;
-    owner->position->position.offset_y = 0x30;
+    owner->position->position.offset_y = 48;
 }

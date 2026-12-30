@@ -12,8 +12,7 @@
  * While a direction is held, trims the velocity across that direction by a small step, unless that would carry it to
  * the other side.
  */
-void step_perpendicular_to_input(ObjectPosition *position_data)
-{
+void step_perpendicular_to_input(ObjectPosition *position_data) {
     VECTOR direction;
     IntVector3 step;
     VECTOR velocity;

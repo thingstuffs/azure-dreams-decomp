@@ -18,12 +18,12 @@ void release_monster_status_entries(ItemMenuPart **entries) {
         entry_type = position->type;
         if (entry_type == MENU_PART_LABEL_GLYPHS) {
             flag_optional_object_for_removal(entry->handler);
-            entries[entry_index]->handler = 0;
+            entries[entry_index]->handler = NULL;
             position = entries[entry_index]->position;
             position->type = MENU_PART_NO_OWNED_TEXT;
         } else if (entry_type == MENU_PART_PARSED_STRING) {
             flag_object_for_removal(entry->handler);
-            entries[entry_index]->handler = 0;
+            entries[entry_index]->handler = NULL;
             position = entries[entry_index]->position;
             position->type = MENU_PART_NO_OWNED_TEXT;
         }
@@ -32,11 +32,10 @@ void release_monster_status_entries(ItemMenuPart **entries) {
 }
 
 /* Releases what the monster status display holds and asks for its removal, if there is one. */
-void destroy_monster_status_object(ObjectNodeHeader *object)
-{
+void remove_monster_status_object(ObjectNodeHeader *object) {
     ShopFirstCallbackObject *objectState;
 
-    if (object != 0) {
+    if (object != NULL) {
         objectState = NODE_BODY(object);
         release_null_terminated_entries(objectState->allocations);
         release_monster_status_entries(objectState->parts);

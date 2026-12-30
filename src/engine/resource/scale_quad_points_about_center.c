@@ -3,11 +3,10 @@
 #include "engine/resource.h"
 #include "sdk/libc.h"
 
-enum { QUAD_VERTEX_COUNT = 4 };
+#define QUAD_VERTEX_COUNT 4
 
 /* Scale four XYZ points about their center, capping coordinates at 0x7FFF. */
-void scale_quad_points_about_center(s16 *points, s32 scale_num, s32 scale_den)
-{
+void scale_quad_points_about_center(s16 *points, s32 scale_num, s32 scale_den) {
     s32 center[4];
     s32 point_idx;
     s32 coord;

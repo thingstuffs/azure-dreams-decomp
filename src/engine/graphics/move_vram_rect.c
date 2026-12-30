@@ -5,8 +5,7 @@
 #include "sdk/libgpu_types.h"
 
 /* Pass the source rectangle and absolute destination coordinates to MoveImage. */
-void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y)
-{
+void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y) {
     RECT rect;
 
     rect.x = x;

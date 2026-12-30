@@ -11,8 +11,8 @@ void create_fade_manager_node(void) {
     ObjectNodeHeader *node;
     FadeManagerBody *manager;
 
-    node = initialize_scene_object_in_buffer(0x15, &callback_node_storage, SCENE_NODE_WORDS);
+    node = init_scene_object_in_buffer(0x15, &callback_node_storage, SCENE_NODE_WORDS);
     node->update_callback = &update_fade_manager;
     manager = NODE_BODY(node);
-    manager->step = 0;
+    manager->step = NULL;
 }

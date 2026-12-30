@@ -10,14 +10,10 @@
 
 /* Resource flag and load helpers. */
 
-
 /* Marks the node that holds this body for removal; a null body is ignored. */
-void mark_object_removal_for_inner_release(void *body)
-{
-    unsigned short *flags;
-    if (body != 0) {
-        flags = &NODE_HEADER(body)->flags;
-        *flags |= NODE_REMOVE;
+void mark_object_removal_for_inner_release(void *body) {
+    if (body != NULL) {
+        NODE_SET_REMOVE(body);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -25,25 +21,19 @@ void mark_object_removal_for_inner_release(void *body)
 /*
  * Adds the amount to the global accumulator, the size of the ring buffer in use.
  */
-void adjust_gpu_scratch_ring_size(int amount)
-{
+void adjust_gpu_scratch_ring_size(int amount) {
     gpu_scratch_ring_size += amount;
 }
 
 /* Passes the global buffer to file_load_com. */
-void load_scene_texture_resource(void)
-{
+void load_scene_texture_resource(void) {
     file_load_com(&scene_texture_data_resource);
 }
 
-
 /* Marks the node that holds this body for removal; a null body is ignored. */
-void flag_object_for_removal(void *body)
-{
-    unsigned short *flags;
-    if (body != 0) {
-        flags = &NODE_HEADER(body)->flags;
-        *flags |= NODE_REMOVE;
+void flag_object_for_removal(void *body) {
+    if (body != NULL) {
+        NODE_SET_REMOVE(body);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -6,13 +6,10 @@
 #include "sdk/libgpu.h"
 
 /* The centre and both edges of a shaded horizontal line share an ordering table entry. */
-enum ShadedLineOrder {
-    SHADED_LINE_ORDER = 112, /* Queue the centre line and its two dim edges at the same depth */
-};
+#define SHADED_LINE_ORDER 112 /* Queue the centre line and its two dim edges at the same depth */
 
 /* Draw a shaded horizontal line with dimmer translucent lines above and below. */
-void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
-{
+void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step) {
     FlatLineXYPacket *center_line;
     FlatLineXYPacket *upper_line;
     FlatLineXYPacket *lower_line;

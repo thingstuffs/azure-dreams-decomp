@@ -19,7 +19,7 @@ void load_scene_resource_and_clear_views(void);
 void *alloc_gpu_scratch_ring(s32 size);
 
 /* allocate_node_body.c */
-void *allocate_node_body(int value);
+void *alloc_node_body(int value);
 struct SpriteBundle **queue_cd_resource(s32 id);
 
 /* active_and_free_lists.c */
@@ -103,8 +103,6 @@ void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *
 extern u8 *image_load_data_base;
 
 /* The scaled outline stores one padded SVECTOR per point in a halfword array. */
-enum OutlinePointStride {
-    OUTLINE_POINT_HALFWORDS = 4, /* Step over X, Y, Z and padding to reach the next point */
-};
+#define OUTLINE_POINT_HALFWORDS 4 /* Step over X, Y, Z and padding to reach the next point */
 
 #endif

@@ -24,16 +24,7 @@ struct SpriteFrameState;
 #include "dungeon/system.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-
-
-
-
-
-
-
-
-
-/* Body of the selection menu node (update_familiar_formation_menu; render_three_by_three_terrain_grid draws it):
+/* Body of the selection menu node (update_familiar_formation_menu; draw_three_by_three_terrain_grid draws it):
  * the objects the controller allocates for it, then its state halfwords. */
 typedef struct Objects {
     u8 pad0[8];
@@ -55,8 +46,6 @@ typedef struct SelectionBlinkBody {
     u8 pad_04[0x6];
     s16 move_ticks;
 } SelectionBlinkBody;
-
-
 
 /* Body of the main sprite node, linked to the selection menu at +0x58. */
 typedef struct DirectionalPreview {
@@ -107,13 +96,11 @@ typedef struct SelectionController {
     s16 selected;
 } SelectionController;
 
-
 typedef struct {
     u16 face_list_index;
     s16 bias; /* taken off the height of the four corners; cleared after its cell is drawn; then the centre cell is set to -2, for the next draw, while the main (player) preview exists */
     u16 pad;
 } MenuMeshCell;
-
 
 typedef struct {
     u8 pad0[0x20];
@@ -142,7 +129,7 @@ typedef struct {
 
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
 void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, SpriteFrameState *sprite);
-void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *position, SpriteFrameState *sprite);
 void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 void update_selection_menu_controller(SelectionController *controller);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
@@ -157,8 +144,8 @@ typedef struct MenuFadeRect {
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position);
-s32 render_three_by_three_terrain_grid(Objects *formation_menu, struct ObjectPosition *position, struct LitMeshSprite *mesh);
-void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
+s32 draw_three_by_three_terrain_grid(Objects *formation_menu, struct ObjectPosition *position, struct LitMeshSprite *mesh);
+void draw_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 s32 queue_four_shaded_quadrants(MenuFadeRect *rect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 #include "engine/graphics/sprite_animation.h"

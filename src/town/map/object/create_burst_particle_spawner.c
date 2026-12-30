@@ -12,15 +12,14 @@
 #include "town/map/object.h"
 #include "script_symbols.h"
 
-s32 create_burst_particle_spawner(struct ObjectPosition *origin)
-{
+s32 create_burst_particle_spawner(struct ObjectPosition *origin) {
     ObjectNodeHeader *object;
     void (*update_callback)();
     ObjectNodeHeader **list_head;
     clear_resident_bit(F_selfy_magic_trg);
     list_head = &scene_object_list_anchor.next;
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, list_head);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, list_head);
+    if (object != NULL) {
         update_callback = spawn_burst_particles_around_origin;
         object->update_callback = update_callback;
         object->position->x.v = origin->x.v;

@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 /* Advance the animation tick and upload the selected frame to VRAM. */
-void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
+void update_building_animation_frame(BuildingSelectionHandlerBody *body) {
     RECT *rect;
 
     body->animation_tick++;

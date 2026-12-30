@@ -5,7 +5,6 @@
 #include "common.h"
 #include "engine/texture.h"
 
-
 extern s8 monster_resource_cache_ids[];
 
 /* The bank's first word is a spawn entry; a load that waits for the read also stores it in the slot (factory). */
@@ -27,9 +26,7 @@ typedef struct MonsterResourceSlot {
 } MonsterResourceSlot;
 
 /* MonsterResourceSlot.resource_id holds a loaded species ID or a free slot marker. */
-enum MonsterResourceId {
-    MONSTER_RESOURCE_FREE = 0, /* The slot has no assigned monster module and can accept a new resource */
-};
+#define MONSTER_RESOURCE_FREE 0 /* The slot has no assigned monster module and can accept a new resource */
 
 extern MonsterResourceSlot monster_resource_cache_slots[]; /* the six cached banks */
 extern MonsterResourceSlot monster_fixed_resource_slot[]; /* the bank of type 2 */
@@ -61,8 +58,6 @@ enum MonsterCacheIndex {
 };
 
 /* Numbers of MonsterResourceSlot records reserved for floor monsters and familiars. */
-enum MonsterSlotCapacity {
-    MONSTER_FAMILIAR_SLOTS = 2, /* Reserve slots for both familiars before the fixed summon slot */
-};
+#define MONSTER_FAMILIAR_SLOTS 2 /* Reserve slots for both familiars before the fixed summon slot */
 
 #endif

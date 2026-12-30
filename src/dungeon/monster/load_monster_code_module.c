@@ -9,7 +9,6 @@
 #include "shared/disc_layout.h"
 #include "shared/monster_ids.h"
 
-
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */
 MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *entry, s32 wait_for_read) {
     s16 asset_id = resource_id;
@@ -48,7 +47,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
             sector = module_sector + slot_sector;
         }
         pack_tagged_resource_descriptor(sector_count, module, &monster_module_read_descriptor, sector);
-        Control_CD(CdlReadN, &monster_module_read_descriptor, 0);
+        Control_CD(CdlReadN, &monster_module_read_descriptor, NULL);
         if ((s16)wait != MONSTER_MODULE_QUEUE) {
             drain_cd_command_queue();
             if (entry->type != MONSTER_SLOT_SUMMONED) {

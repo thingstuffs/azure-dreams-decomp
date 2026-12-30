@@ -6,14 +6,7 @@
 #include "frontend/card/server_imports.h"
 #include "engine/text.h"
 
-enum { DEV_DETAIL_ICON_COUNT = 0xA };
-
-
-
-
-
-
-
+#define DEV_DETAIL_ICON_COUNT 0xA
 
 /* Build the selected slot's text fields and position its status icons. */
 void card_build_selected_slot_details(CardDevSlotDetails *panel) {
@@ -50,14 +43,14 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     slot_text = panel->text_buffers[CARD_TEXT_TITLE];
     func_80051B50(slot_text, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = slot_text;
-    widget->block->fields.x = 0xA9;
-    widget->block->fields.y = 0x110;
+    widget->block->fields.x = 169;
+    widget->block->fields.y = 272;
     widget = &panel->entries[CARD_DETAIL_FIXED_TEXT]->display;
     memcpy(text_buf, card_slot_details_text_source, 0x2A);
     func_80051B50(panel->text_buffers[CARD_TEXT_FIXED], text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = panel->text_buffers[CARD_TEXT_FIXED];
-    widget->block->fields.x = 0xBC;
-    widget->block->fields.y = 0x110;
+    widget->block->fields.x = 188;
+    widget->block->fields.y = 272;
     if (card_slot_header_cache[panel->selected_slot].saved_mode.word != 0) {
         widget = &panel->entries[CARD_DETAIL_FLOOR]->display;
         card_server_strcpy(text_buf, card_slot_extra_detail_prefix_strings[0]);
@@ -67,8 +60,8 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
         detail_text = panel->text_buffers[CARD_TEXT_FLOOR];
         func_80051B50(detail_text, text_buf, CARD_TEXT_NORMAL);
         widget->draw_commands = detail_text;
-        widget->block->fields.x = 0xBC;
-        widget->block->fields.y = 0x140;
+        widget->block->fields.x = 188;
+        widget->block->fields.y = 320;
     }
     widget = &panel->entries[CARD_DETAIL_MONEY]->display;
     func_80051804(card_slot_header_cache[panel->selected_slot].saved_money, CARD_MONEY_DIGITS, text_buf);
@@ -76,8 +69,8 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     money_glyphs = panel->text_buffers[CARD_TEXT_MONEY];
     card_server_build_positioned_text_glyphs(money_glyphs, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = money_glyphs;
-    widget->block->fields.x = 0x140;
-    widget->block->fields.y = 0x110;
+    widget->block->fields.x = 320;
+    widget->block->fields.y = 272;
     widget = &panel->entries[CARD_DETAIL_PLAY_TIME]->display;
     func_80051898(card_slot_header_cache[panel->selected_slot].play_frames, text_buf);
     hours = card_slot_header_cache[panel->selected_slot].play_frames / 216000;
@@ -96,16 +89,16 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     time_text = panel->text_buffers[CARD_TEXT_PLAY_TIME];
     card_server_build_positioned_text_glyphs(time_text, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = time_text;
-    widget->block->fields.x = 0x147;
-    widget->block->fields.y = 0x120;
+    widget->block->fields.x = 327;
+    widget->block->fields.y = 288;
     widget = &panel->entries[CARD_DETAIL_TOWER_COUNT]->display;
     func_80051804(card_slot_header_cache[panel->selected_slot].tower_entry_count, 4, text_buf);
     card_server_convert_string_digits_to_small_glyphs(text_buf);
     count_text = panel->text_buffers[CARD_TEXT_TOWER_COUNT];
     card_server_build_positioned_text_glyphs(count_text, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = count_text;
-    widget->block->fields.x = 0xF2;
-    widget->block->fields.y = 0x120;
+    widget->block->fields.x = 242;
+    widget->block->fields.y = 288;
     widget = &panel->entries[CARD_DETAIL_FOOTER]->display;
     memcpy(text_buf, card_slot_details_footer_source, 3);
     footer_buf = text_buf;
@@ -116,12 +109,12 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     bit_one = 1;
     icon_table = card_slot_status_icon_payloads;
     inactive_icon = icon_table + 10;
-    icon_y = 0xB0;
-    icon_x = 0x38;
+    icon_y = 176;
+    icon_x = 56;
     icon_cursor = icon_table;
     widget->draw_commands = footer_text;
-    widget->block->fields.x = 0x180;
-    widget->block->fields.y = 0x130;
+    widget->block->fields.x = 384;
+    widget->block->fields.y = 304;
     do {
         widget = &panel->entries[CARD_DETAIL_FIRST_ICON + icon_index]->display;
         if ((bit_one << icon_index) & card_slot_header_cache[panel->selected_slot].icon_flags) {
@@ -134,6 +127,6 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
         icon_index += 1;
         widget->block->fields.x = icon_x;
         widget->block->fields.y = icon_y;
-        icon_x += 0x10;
+        icon_x += 16;
     } while (icon_index < DEV_DETAIL_ICON_COUNT);
 }

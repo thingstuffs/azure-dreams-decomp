@@ -21,7 +21,7 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
     ObjectPosition *position;
     FamiliarDeploymentOverlayBody *effect_state;
 
-    effect = allocate_list_node(NODE_ANIMATION | NODE_POSITION | NODE_EVICTABLE, &owner_node->next);
+    effect = alloc_list_node(NODE_ANIMATION | NODE_POSITION | NODE_EVICTABLE, &owner_node->next);
     if (effect != NULL) {
         position = effect->position;
         effect->update_callback = &update_familiar_deployment_overlay;
@@ -40,7 +40,7 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
         register_node(effect, project_sprite_chain);
         effect_state = NODE_BODY(effect);
         effect_state->owner_sprite = source_sprite;
-        effect_state->ticks_left = 0x10;
+        effect_state->ticks_left = 16;
         sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
         effect_state->overlay_variant = DEPLOY_OVERLAY_REMOVE_ON_SAVE;
     }

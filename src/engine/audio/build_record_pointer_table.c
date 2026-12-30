@@ -4,8 +4,7 @@
 #include "engine/audio/sequence.h"
 
 /* Fill the selection table, repeating the first payload in the unused slots. */
-void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index)
-{
+void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index) {
     s32 row = table_index;
     u32 offset = sizeof(AudioSelectionBlock);
     s32 count;

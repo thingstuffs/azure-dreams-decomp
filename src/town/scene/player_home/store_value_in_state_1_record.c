@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/scene.h"
 
-
 /* In selection mode 1 attach the home spawn list built with no selection and return 0. Otherwise return 1. */
 s32 store_value_in_state_1_record(SceneObjectSet *set, s32 record_index) {
     if (town_event_state->selection_mode == HOME_EVENT_NO_SELECTION) {

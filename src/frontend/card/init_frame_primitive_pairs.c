@@ -3,8 +3,7 @@
 #include "main/data.h"
 
 /* Initializes four pairs of records from card_dialog_frame_flags and marks the final pair. */
-ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDialogDisplay *dialog)
-{
+ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDialogDisplay *dialog) {
     u8 corner_flags[4];
     s32 i;
     u32 width;

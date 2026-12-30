@@ -6,18 +6,15 @@
 #include "sdk/libc.h"
 #include "dungeon/effect.h"
 
-
-
 /* Creates an additive sprite with a random rotation for a spell, keeping the source object and the spell's context. */
-void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell_context)
-{
+void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell_context) {
     s32 random_value;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     FollowSeekSpriteBody *effect;
 
-    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    if (object != NULL) {
         object->update_callback = follow_source_then_seek_target;
         effect = NODE_BODY(object);
         effect->phase = 0;

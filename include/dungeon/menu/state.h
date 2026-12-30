@@ -39,7 +39,7 @@ enum DungeonMenuRequest {
 };
 
 /* argument, and action_param of the actor, when the menu is opened for the player and not for a familiar. */
-enum { MENU_ACTOR_PLAYER = 2 };
+#define MENU_ACTOR_PLAYER 2
 extern DungeonMenuAction dungeon_menu_action_state;
 
 /* The menu stores its subject, second item and request in a separate selection record. */
@@ -86,7 +86,6 @@ void release_entity_and_flag_removal(ItemViewBody *view);
 
 void clear_dungeon_menu_flag(void);
 void set_menu_display_flag_unless_switched_off(void);
-
 
 extern u8 menu_cursor_marker_widget_resource[9];
 #endif

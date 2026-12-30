@@ -48,8 +48,7 @@ enum MandaraSpinPhase {
 
 /* Mandara looks ahead for an actor, spins it amid green particles (off screen the spin is skipped), then spends MP
  * and tries to confuse it. */
-void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_mandara_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     RECT clip_rect = {832, 256, 64, 128};
     SignedPair16 center;
     ActorRecord *target;
@@ -65,6 +64,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     void *message_cursor;
     s16 height;
     ActorRecord *actor_alias;
+    u32 color;
+    s32 countdown;
+    u16 start_z;
 
     switch (body->action_phase) {
     case MANDARA_SPIN_BEGIN:
@@ -79,8 +81,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         body->action_phase = MANDARA_SPIN_SPIN;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        if (actor->creature.target == 0) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        if (actor->creature.target == NULL) {
             return;
         }
 
@@ -99,8 +101,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         center.y = clip_rect.y + (clip_rect.h >> 1);
         draw_transformed_sprite_with_clip_rect(body, &clip_rect, &center, CLIP_CLEAR_BACKGROUND, CLIP_KEEP_PRIORITY);
 
-        effect_alloc = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (effect_alloc == 0) {
+        effect_alloc = alloc_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (effect_alloc == NULL) {
             return;
         }
         register_node(effect_alloc, draw_layered_wavy_object_strips);
@@ -109,27 +111,22 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         strip_state = effect_body;
         strip_state->position.vx = tile_center(sprite->tile_x);
         strip_state->position.vy = tile_center(sprite->tile_y);
-        {
-            u32 color;
-            s32 countdown;
-            u16 start_z;
-            color = COLOR_NEUTRAL;
-            start_z = motion->z.w.i;
-            countdown = 0x3C;
-            strip_state->color = color;
-            strip_state->ticks_remaining = countdown;
-            strip_state->position.vz = start_z;
-            body->action_timer = countdown;
-            return;
-        }
+        color = COLOR_NEUTRAL;
+        start_z = position->z.w.i;
+        countdown = 60;
+        strip_state->color = color;
+        strip_state->ticks_remaining = countdown;
+        strip_state->position.vz = start_z;
+        body->action_timer = countdown;
+        return;
 
     case MANDARA_SPIN_SPIN:
         rotating_object = actor->creature.target;
-        if ((rotating_object != 0) && (body->action_timer < 0x34)) {
+        if ((rotating_object != NULL) && (body->action_timer < 52)) {
             rotating_object->creature.facing =
                 (rotating_object->creature.facing + ANGLE_STEP) & 0x3FFF;
-            effect_alloc = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (effect_alloc != 0) {
+            effect_alloc = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (effect_alloc != NULL) {
                 s32 tile_x;
                 s32 tile_y;
                 s32 height_random;
@@ -153,7 +150,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 height = sample_terrain_surface_height(particle_pos->x.w.i, particle_pos->y.w.i, TERRAIN_FROM_TOP);
                 height_random = rand();
                 height -= height_random % 95;
-                height -= 0x20;
+                height -= 32;
                 effect_alloc->position->z.w.i = height;
 
                 target_or_particle->scale_x = target_or_particle->scale_y = 0xC04;
@@ -183,8 +180,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         spend_actor_mp(actor, MP_POINTS(8));
         actor_alias = actor;
-        body->action_callback.handler = update_mandara_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_mandara_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor_alias);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -193,8 +190,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         target = actor->creature.target;
-        if (target != 0) {
-            try_apply_confusion_status(target, CONFUSION_MANDARA_THRESHOLD, 0x10);
+        if (target != NULL) {
+            try_apply_confusion_status(target, CONFUSION_MANDARA_THRESHOLD, 16);
         }
 
         return;

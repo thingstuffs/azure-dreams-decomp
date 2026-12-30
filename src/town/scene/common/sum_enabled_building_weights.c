@@ -6,8 +6,8 @@
 #include "shared/game_state.h"
 #include "town/map/building_display_data.h"
 
-enum { TOWN_WEIGHT_COUNT = 8 };
-enum { TOWN_WEIGHT_INDEX_MASK = 7 };
+#define TOWN_WEIGHT_COUNT 8
+#define TOWN_WEIGHT_INDEX_MASK 7
 
 /* Returns the sum of the weights of the finished buildings with type flag 1 on the 34 lots. */
 s32 sum_enabled_building_weights(void) {

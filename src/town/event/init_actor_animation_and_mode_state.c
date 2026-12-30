@@ -5,7 +5,6 @@
 #include "town/data.h"
 #include "town/event/state.h"
 
-
 /* Assign the town actor's animation table and use its mode to choose the sprite commands and initialize the
  * collider. */
 void init_actor_animation_and_mode_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

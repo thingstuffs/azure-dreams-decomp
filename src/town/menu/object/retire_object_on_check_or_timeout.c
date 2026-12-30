@@ -6,16 +6,13 @@
 #include "town/menu.h"
 #include "engine/node.h"
 
-
-
 /* Removes the object when its timer runs out, or once its spawn flag or the window rules it out. */
-void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition *position)
-{
+void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition *position) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
     } else {

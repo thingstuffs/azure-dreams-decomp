@@ -5,20 +5,15 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-
 /* When the task it started is done, loads the variant textures, tells its parent the same and asks to be removed. */
-void reload_variant_textures_and_finish_task(SceneLoadBody *body)
-{
+void reload_variant_textures_and_finish_task(SceneLoadBody *body) {
     ObjectNodeHeader *parent;
 
     if (body->task->flags & NODE_TASK_DONE) {
         load_variant_texture_set();
         parent = body->parent;
         parent->flags |= NODE_TASK_DONE;
-        {
-            u16 *flags = &NODE_HEADER(body)->flags;
-            *flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(body);
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

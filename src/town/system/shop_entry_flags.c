@@ -7,8 +7,6 @@
 #include "town/system.h"
 #include "shared/item_ids.h"
 
-
-
 /* Toggles the selected mark on the chosen item entry, unless that entry is unavailable. */
 void toggle_selected_entry_flag(GridMenuObject *grid) {
     DungeonItemEntry *entries = grid->entry_base;
@@ -18,7 +16,6 @@ void toggle_selected_entry_flag(GridMenuObject *grid) {
         entries[index].flags = flags ^ SHOP_ENTRY_SELECTED;
     }
 }
-
 
 /* Sum the prices of the selected entries, buy prices in mode 0 and sell prices otherwise, up to the first empty
  * entry. */

@@ -4,13 +4,12 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
-enum { SLOT_LABEL_DIGITS = 5 };
-enum { SLOTS_BET_UNIT = 100 };
+#define SLOT_LABEL_DIGITS 5
+#define SLOTS_BET_UNIT 100
 
 /* Updates the display value and retires the label once it leaves the screen.
  * The second increment adds a quarter of the signed step. */
-void update_slot_value_label(SlotValueLabel *label)
-{
+void update_slot_value_label(SlotValueLabel *label) {
     SlotMachineBody *machine;
     s16 state;
 

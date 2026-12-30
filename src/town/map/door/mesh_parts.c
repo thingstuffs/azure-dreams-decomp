@@ -7,14 +7,14 @@
 #include "shared/object_node.h"/* Allocate an object and initialize its payload, display transform, and color. */
 #include "town/menu/position_callbacks_api.h"
 #include "town/menu/state_callbacks_api.h"
-struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
+struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize) {
-    ObjectNodeHeader *obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(owner)->next);
+    ObjectNodeHeader *obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(owner)->next);
     SpriteFrameState *mesh;
     DoorDisplayBody *payload;
 
-    if (obj == 0) {
-        return 0;
+    if (obj == NULL) {
+        return NULL;
     }
     mesh = obj->sprite;
     obj->update_callback = update;
@@ -43,7 +43,7 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
     index = count;
     do {
         index -= 1;
-        if (allocate_and_initialize_display_object(owner, spawn_entry, origin, index, &run_door_part_while_spawn_active, &initialize_mirrored_door_mesh_part) == 0) {
+        if (create_door_display_object(owner, spawn_entry, origin, index, &run_door_part_while_spawn_active, &init_mirrored_door_mesh_part) == NULL) {
             index += 1;
             break;
         }
@@ -52,12 +52,11 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
 }
 
 /* Marks the door part for removal once its spawn entry is inactive, else runs its callback. */
-void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh)
-{
+void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh) {
     TownSpawnEntry *spawn_entry;
 
     spawn_entry = door->spawn_entry;
-    if (spawn_entry != 0 && spawn_entry->active == 0) {
+    if (spawn_entry != NULL && spawn_entry->active == 0) {
         NODE_MARK_REMOVE(door);
         return;
     }
@@ -66,8 +65,8 @@ void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *pos
 
 /* Set up a door part at its origin: part 0 goes 144 to the plus X side, any other 144 to the minus X side with its
  * mesh flipped. */
-void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
-    mesh_sprite->frame_entry = 0;
+void init_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+    mesh_sprite->frame_entry = NULL;
     mesh_sprite->frame_index = 0;
     mesh_sprite->frame_ticks = 0;
     register_node(NODE_HEADER(door), draw_linked_lit_meshes);
@@ -79,12 +78,12 @@ void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *p
         s32 mesh_index;
         mesh_index = 1;
         mesh_sprite->mesh_index = mesh_index;
-        position->x.w.i += 0x90;
+        position->x.w.i += 144;
     } else {
         s32 flags = mesh_sprite->flags;
         mesh_sprite->mesh_index = 1;
         mesh_sprite->flags = flags | SPRITE_FLIP_X;
-        position->x.w.i -= 0x90;
+        position->x.w.i -= 144;
     }
     mesh_sprite->rotation[2] = 0;
 }
@@ -101,7 +100,7 @@ void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPositio
 }
 
 /* Creates a display object with the default update (flag_inactive_object_or_run_callback) and setup
- * (initialize_door_mesh_to_follow_heading). */
+ * (init_door_mesh_to_follow_heading). */
 struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index) {
-    return allocate_and_initialize_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback, initialize_door_mesh_to_follow_heading);
+    return create_door_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback, init_door_mesh_to_follow_heading);
 }

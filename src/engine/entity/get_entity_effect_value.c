@@ -6,8 +6,7 @@
 #include "shared/actor_status_ids.h"
 
 /* Returns an effect value, 0x100 for a zero-valued match, or a type-specific fallback. */
-s16 get_entity_effect_value(FamiliarRecord *creature, s32 effect_id)
-{
+s16 get_entity_effect_value(FamiliarRecord *creature, s32 effect_id) {
     s8 type = effect_id;
     s32 i;
 

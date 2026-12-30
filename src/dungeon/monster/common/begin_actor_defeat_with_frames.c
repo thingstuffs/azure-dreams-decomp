@@ -14,9 +14,9 @@
 void begin_actor_defeat_with_frames(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *display, u8 *facing_variants) {
     actor->action_id = ACTOR_STATE_DEFEAT;
     actor->action_phase = 0;
-    actor->action_callback.handler = 0;
+    actor->action_callback.handler = NULL;
     display->frameTable = facing_variants;
-    if (facing_variants != 0) {
+    if (facing_variants != NULL) {
         select_sprite_entry(display, facing_variants[(g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2)
             >> DIRECTION_SHIFT & DIRECTION_MASK], 0);
     }
@@ -26,5 +26,5 @@ void begin_actor_defeat_with_frames(ActorRecord *actor, ObjectPosition *unused_p
         actor->creature.species = actor->tail.scratch.frog.saved_species;
         take_status_slot_value(actor, STATUS_FROG);
     }
-    actor->action_timer = 0x40;
+    actor->action_timer = 64;
 }

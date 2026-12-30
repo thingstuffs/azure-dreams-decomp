@@ -10,13 +10,13 @@
 
 void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
-void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void dispatch_kewne_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 kewne_direction_frames[];
@@ -45,20 +45,20 @@ typedef struct EllipseDrawRegion {
     s16 center_y;
 } EllipseDrawRegion;
 
-void advance_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position);
+void update_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position);
 void spawn_randomized_motion_sprite(struct ObjectNodeHeader *parent, s16 direction, s32 color);
 void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_ellipse_ring_effect(struct ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase);
-void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
+void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void start_kewne_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/dungeon_moving_views.h"
 /* Each linked trail sprite follows its source after a different number of samples. */
@@ -79,7 +79,7 @@ typedef struct SpriteTrailHistory {
 void create_three_trail_objects(struct ObjectNodeHeader *parent, s16 *source_facing);
 void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-void try_begin_kewne_idle_turn(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_kewne_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];
@@ -98,14 +98,14 @@ extern u8 kewne_spell_direction_frames[];
 extern u8 kewne_combined_spell_id;
 extern u8 kewne_spell_duration_table[];
 void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor);
+s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
 /* create_ellipse_ring_effect at 0x8017586C. */
-void create_parent_attached_effect(struct ObjectNodeHeader *, s16 *, u8 *);
+void create_uncached_ellipse_ring_effect(struct ObjectNodeHeader *, s16 *, u8 *);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum KewneState {
@@ -145,8 +145,6 @@ enum KewneAttackMode {
 };
 
 /* Offscreen finish timer for the Kewne ellipse attack. */
-enum KewneEllipseTimer {
-    KEWNE_ELLIPSE_SKIP_WAIT = 0x100, /* Skip the final wait by starting the timer past the finish threshold */
-};
+#define KEWNE_ELLIPSE_SKIP_WAIT 256 /* Skip the final wait by starting the timer past the finish threshold */
 
 #endif

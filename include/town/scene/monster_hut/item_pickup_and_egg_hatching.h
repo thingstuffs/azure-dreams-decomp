@@ -16,13 +16,10 @@ struct SpriteFrameState;
 #include "shared/dungeon_delay_views.h"
 #include "shared/slus_callbacks.h"
 
-
 struct SceneCollider;
-
 
 struct TownPlayerRecord;
 #include "engine/node.h"
-
 
 #include "town/data.h"
 

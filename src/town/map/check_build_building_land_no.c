@@ -7,8 +7,7 @@
 #include "town/menu/window.h"
 
 /* CheckBuildBuildingLandNo collects eligible land slots for a building and returns their count. */
-s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
-{
+s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
     TownBuildingRecord *records_2;
     u8 *slots_start;
     TownBuildingRecord *record;

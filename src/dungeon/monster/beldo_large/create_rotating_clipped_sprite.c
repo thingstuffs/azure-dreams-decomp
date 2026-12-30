@@ -12,11 +12,11 @@ void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
     RotatingClippedSpriteBody *body;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         body = NODE_BODY(object);
-        body->ticks_remaining = 0x1E;
-        body->unk_1A = 0x1E;
+        body->ticks_remaining = 30;
+        body->unk_1A = 30;
         if (variant == CLIPPED_SPRITE_INCREASE_ANGLE) {
             object->update_callback = tick_rotating_rect_effect;
         } else {

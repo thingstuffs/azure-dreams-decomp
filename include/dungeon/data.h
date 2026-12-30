@@ -29,7 +29,6 @@
 
 struct DungeonParameters;
 
-
 /* Data declarations. */
 extern struct DungeonParameters dungeon_ellipse_parameters;
 extern u8 manoeva_defeat_direction_frames[ ];
@@ -159,13 +158,11 @@ extern u8 picket_dash_direction_frames[ ];
 extern u8 ashra_hop_start_direction_frames[ ];
 extern u8 ashra_landing_direction_frames[ ];
 
-
 extern s32 beldo_old_transition_flags[ 3 ];
 extern u8 garuda_away_text[ 16 ];
 extern u8 golem_reset_direction_frames[];
 extern u8 golem_charged_punch_direction_frames[ 8 ];
 #include "dungeon/monster/troll_frames.h"
-
 
 extern SpritePartCommand uboat_dark_spot_sprite_source[];
 
@@ -268,7 +265,6 @@ extern const u8 went_berserk_message_slot_c[32];
 extern const u8 went_berserk_message_slot_d[32];
 
 extern ObjectNodeHeader *dungeon_menu_object;
-
 
 extern u8 ability_list_heading_text[];
 extern u8 atrocious_ability_text[];
@@ -418,9 +414,7 @@ enum LinkedChainStatus {
 };
 
 /* The frame_index for a throw starts the directional animation at release. */
-enum PlayerThrowFrame {
-    /* Start the throw animation at the release pose when the carried object leaves the player */
-    PLAYER_THROW_RELEASE_FRAME = 5,
-};
+/* Start the throw animation at the release pose when the carried object leaves the player */
+#define PLAYER_THROW_RELEASE_FRAME 5
 
 #endif

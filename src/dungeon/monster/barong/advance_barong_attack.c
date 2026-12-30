@@ -14,11 +14,8 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
 /* Runs Barong's attack: winds up and strikes (at once off screen), then spends 1 MP and returns to choosing actions. */
-void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_barong_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
     state = body->action_phase;
@@ -33,9 +30,9 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -73,8 +70,8 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_TIMED_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = update_barong_turn_action;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_barong_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

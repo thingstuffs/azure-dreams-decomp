@@ -7,19 +7,16 @@
 #include "town/menu/catalog_cursor_data.h"
 #include "town/menu/catalog_grid_data.h"
 
-enum { CATALOG_FINAL_PAGE_ENTRIES = 2 };
-enum { CATALOG_UNUSED_NUMBER_PARTS = 21 };
-
+#define CATALOG_FINAL_PAGE_ENTRIES 2
+#define CATALOG_UNUSED_NUMBER_PARTS 21
 
 /* Returns the number of an entry on the page: each column holds eight rows. */
-static __inline__ s32 menu_entry_index(s16 column, s16 row)
-{
+static __inline__ s32 menu_entry_index(s16 column, s16 row) {
     return (column << CATALOG_COLUMN_SHIFT) + row;
 }
 
 /* Updates the numbered menu entries and selection sprite. */
-void refresh_catalog_entry_grid(CatalogDisplay *menu)
-{
+void refresh_catalog_entry_grid(CatalogDisplay *menu) {
     s32 sprite_slot;
     s16 entry_number;
     s32 entry_index;
@@ -59,12 +56,12 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
                 }
             } else {
                 menu->parts[sprite_slot++]->handler = catalog_unavailable_marker;
-                menu->parts[sprite_slot++]->handler = 0;
-                menu->parts[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = NULL;
+                menu->parts[sprite_slot++]->handler = NULL;
             }
 
             for (blank_count = 0; blank_count < CATALOG_UNUSED_NUMBER_PARTS; blank_count++) {
-                menu->parts[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = NULL;
             }
         }
 
@@ -95,8 +92,8 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
                 }
             } else {
                 menu->parts[sprite_slot++]->handler = catalog_unavailable_marker;
-                menu->parts[sprite_slot++]->handler = 0;
-                menu->parts[sprite_slot++]->handler = 0;
+                menu->parts[sprite_slot++]->handler = NULL;
+                menu->parts[sprite_slot++]->handler = NULL;
             }
 
         }

@@ -2,15 +2,14 @@
 #include "engine/graphics.h"
 #include "shared/runtime_dispatch.h"
 
-
 /* Uploads the indexed entry's VRAM rows when the entry has work lists and a row list. */
 void upload_dispatch_entry_vram_rows(u16 entry_index) {
     DispatchResourceRecord *entry = &dispatch_resource_records[entry_index & 0xFFFF];
     DispatchEntryHandlers *handlers = entry->handlers;
 
-    if (handlers != 0) {
+    if (handlers != NULL) {
         DispatchVramRow *rows = handlers->vram_rows;
-        if (rows != 0) {
+        if (rows != NULL) {
             upload_vram_entry_array(rows);
         }
     }

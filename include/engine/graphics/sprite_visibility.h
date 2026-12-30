@@ -4,8 +4,7 @@
 #include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 
-static __inline__ s32 sprite_has_visible_corner(const SpriteQuadPacket *quad)
-{
+static __inline__ s32 sprite_has_visible_corner(const SpriteQuadPacket *quad) {
     /* Only the corners are tested: a quad that covers the screen with all four outside the margin is not drawn. */
     return SPRITE_ON_SCREEN(quad->xy0.parts.x, quad->xy0.parts.y) |
            SPRITE_ON_SCREEN(quad->xy1.parts.x, quad->xy1.parts.y) |

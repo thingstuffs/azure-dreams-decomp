@@ -85,11 +85,9 @@ enum CatalogEntry {
 };
 
 /* CatalogDisplay.loaded_detail_entries records which picture each cache slot holds. */
-enum CatalogDetailSlot {
-    CATALOG_EMPTY_SLOT = 0xFF, /* Mark a slot that has no detail texture yet */
-};
+#define CATALOG_EMPTY_SLOT 0xFF /* Mark a slot that has no detail texture yet */
 
-void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
+void init_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record);
 struct ObjectNodeHeader *create_catalog_display_node(struct ObjectNodeHeader *owner);
 void handle_catalog_grid_input(CatalogDisplay *display);
@@ -109,7 +107,7 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state);
 void draw_catalog_secondary_detail(CatalogDisplay *display);
 void swap_catalog_paired_entries(CatalogDisplay *display);
 
-s32 initialize_catalog_display_nodes(CatalogDisplay *display);
+s32 init_catalog_display_nodes(CatalogDisplay *display);
 
 s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination);
 #include "shared/catalog_text.h"
@@ -144,8 +142,6 @@ enum CatalogEntryBits {
 };
 
 /* The catalog grid wraps page_index after moving past either end. */
-enum CatalogPageBits {
-    CATALOG_PAGE_MASK = 3, /* Wrap horizontal page movement using the two page bits */
-};
+#define CATALOG_PAGE_MASK 3 /* Wrap horizontal page movement using the two page bits */
 
 #endif

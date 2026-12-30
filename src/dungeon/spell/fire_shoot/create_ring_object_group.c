@@ -33,8 +33,8 @@ ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 cente
         if (radius_scale != 0) {
             object_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
         }
-        object = allocate_flagged_object_node(object_flags);
-        if (object != 0) {
+        object = alloc_flagged_object_node(object_flags);
+        if (object != NULL) {
             object->update_callback = update_ring_effect;
             register_node(object, draw_linked_sprites_clipped);
             angle = ring_index << 8;
@@ -56,10 +56,10 @@ ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 cente
             transform->source = &ring_sprite_command;
             transform->scale_x = ONE;
             transform->angle_z = angle + ANGLE_QUARTER_TURN;
-            neg_y_fixed = 0 - (rsin(angle) << 0xC);
-            transform->angle_x = (neg_y_fixed / 6) >> 0xC;
-            x_fixed = rcos(angle) << 0xC;
-            transform->angle_y = (x_fixed / 6) >> 0xC;
+            neg_y_fixed = 0 - (rsin(angle) << 12);
+            transform->angle_x = (neg_y_fixed / 6) >> 12;
+            x_fixed = rcos(angle) << 12;
+            transform->angle_y = (x_fixed / 6) >> 12;
             body->target_x = pos_x;
             body->target_y = pos_y;
             body->target_z = center_z;

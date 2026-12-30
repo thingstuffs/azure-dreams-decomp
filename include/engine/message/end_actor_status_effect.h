@@ -6,16 +6,12 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-
 struct ObjectNodeHeader;
 #include "common.h"
 #include "shared/entity.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-
-
-
 
 #include "dungeon/player/familiar_record.h"
 
@@ -39,6 +35,5 @@ extern u8 status_end_action_20_text[];
 #include "dungeon/item/message/text.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/level/unlink_entity_node_api.h"
-
 
 #endif

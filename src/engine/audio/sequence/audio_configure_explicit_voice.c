@@ -8,8 +8,7 @@
 
 /* Initialize a sound voice with the requested volume, pitch, and note. */
 s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume,
-    u16 right_volume)
-{
+    u16 right_volume) {
     SpuVoiceAttr voice_attr;
     s32 key_status;
     audio_update_guard = AUDIO_UPDATE_BUSY;

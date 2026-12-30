@@ -13,7 +13,6 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "sdk/rand.h"
 
-
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
@@ -23,22 +22,6 @@
 #include "engine/node/registration.h"
 struct ObjectNodeHeader;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-void advance_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
-
-
-
+void update_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
 
 #endif

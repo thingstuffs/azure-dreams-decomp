@@ -9,10 +9,8 @@
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
-void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *coords_out, SpriteFrameState *sprite)
-{
+void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *linked_obj;
     LinkedGraphicTrailBody *linked_data;
     SpriteFrameState *reference_sprite;
@@ -51,7 +49,7 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
     obj->history[0].y = y_or_final_z;
     obj->history[0].z = z;
 
-    if (linked_obj == 0) {
+    if (linked_obj == NULL) {
         switch (obj->state) {
         case 0:
             direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
@@ -59,12 +57,12 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
             x_adjust = &dir_step_x[direction];
 
             x_target = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
-            x_origin = obj->position.x.w.i - 0x20;
+            x_origin = obj->position.x.w.i - 32;
             obj->position.x.w.i += (x_target - x_origin) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
             y_target = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
-            y_origin = obj->position.y.w.i - 0x20;
+            y_origin = obj->position.y.w.i - 32;
             obj->position.y.w.i += (y_target - y_origin) / obj->timer;
             obj->position.z.v +=
                 (view_reference_entity.z.v -
@@ -130,12 +128,12 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
         }
     }
 copy_out:
-    coords_out->x.w.i = obj->previous.x.w.i;
-    coords_out->y.w.i = obj->previous.y.w.i;
-    coords_out->z.w.i = obj->previous.z.w.i;
-    coords_out->velocity_x.w.i = obj->position.x.w.i;
-    coords_out->velocity_y.w.i = obj->position.y.w.i;
-    coords_out->velocity_z.w.i = obj->position.z.w.i;
+    position->x.w.i = obj->previous.x.w.i;
+    position->y.w.i = obj->previous.y.w.i;
+    position->z.w.i = obj->previous.z.w.i;
+    position->velocity_x.w.i = obj->position.x.w.i;
+    position->velocity_y.w.i = obj->position.y.w.i;
+    position->velocity_z.w.i = obj->position.z.w.i;
     obj->ticks++;
 
 }

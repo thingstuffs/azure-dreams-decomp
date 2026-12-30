@@ -7,15 +7,15 @@
 /* Initializes an object and replaces the callbacks in the active table entries. */
 void install_map_trigger_handlers(void) {
     map_trigger_record *entry = town_map_callback_entries;
-    ObjectNodeHeader *object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
+    ObjectNodeHeader *object = alloc_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
 
-    if (object != 0) {
+    if (object != NULL) {
         object->update_callback = run_map_trigger_callbacks;
-        if (entry->handler != 0) {
+        if (entry->handler != NULL) {
             do {
                 entry->handler = play_trigger_sound_when_player_near;
                 entry++;
-            } while (entry->handler != 0);
+            } while (entry->handler != NULL);
         }
     }
 }
@@ -23,10 +23,10 @@ void install_map_trigger_handlers(void) {
 /* Invoke each callback with its entry address until the null terminator. */
 void run_map_trigger_callbacks(void) {
     map_trigger_record *entry = town_map_callback_entries;
-    if (entry->handler != 0) {
+    if (entry->handler != NULL) {
         do {
             entry->handler(entry);
             entry++;
-        } while (entry->handler != 0);
+        } while (entry->handler != NULL);
     }
 }

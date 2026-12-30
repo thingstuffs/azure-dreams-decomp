@@ -10,16 +10,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/direction.h"
 
-
-
-
-
-
-
-
 /* Updates effect position and animated scales, flagging invalid or fully expanded effects. */
-void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, ObjectPosition *out_position, SpriteFrameState *sprite)
-{
+void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *owner_base;
     ActorRecord *owner;
     ObjectPosition *source_position;
@@ -67,9 +59,9 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
         }
 
         if (height_scale >= 0xF81) {
-            out_position->x.w.i = source_position->x.w.i;
-            out_position->y.w.i = effect->owner_position->y.w.i;
-            out_position->z.w.i = sampled_height;
+            position->x.w.i = source_position->x.w.i;
+            position->y.w.i = effect->owner_position->y.w.i;
+            position->z.w.i = sampled_height;
 
             scale_goal = target_scale;
             if (scale_goal == ONE) {

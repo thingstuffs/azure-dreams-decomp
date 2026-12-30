@@ -5,8 +5,7 @@
 
 /* Set F_sbs24_pad08 and return 1 when the conditions of the hospital scene hold; else clear two first-meeting flags
  * of Cherrl and Nadia and return 0. */
-s32 check_hospital_scene04_prerequisites(void)
-{
+s32 check_hospital_scene04_prerequisites(void) {
     if ((get_script_flag_mask(F_sbs24_top) != 0) &&
         (get_script_flag_mask(F_sbs24_pad00) == 0) &&
         (get_script_flag_mask(Fr_hospital_scene04) != 0) &&

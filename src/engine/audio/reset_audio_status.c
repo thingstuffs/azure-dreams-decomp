@@ -8,7 +8,7 @@
 #include "sdk/libcd.h"
 
 /* Set a sound task's ramp level and mode to their defaults, clear its fade mode and set both fade steps to 10. */
-void initialize_audio_ramp_defaults(SoundTask *task) {
+void init_audio_ramp_defaults(SoundTask *task) {
     task->ramp_level = 0x80;
     task->ramp_mode = SOUND_FADE_DONE;
     task->fade_mode = SOUND_FADE_NONE;
@@ -42,9 +42,9 @@ void reset_audio_status(void) {
     g_volume_scale[2] = VOLUME_SCALE_UNITY;
 
     audio_queue_drain_count[0] = 0;
-    initialize_audio_ramp_defaults(&sound_sequence_task);
+    init_audio_ramp_defaults(&sound_sequence_task);
 
-    initialize_audio_ramp_defaults(&sound_stream_task);
+    init_audio_ramp_defaults(&sound_stream_task);
 
     sound_sequence_task.callback = apply_scaled_sound_slot_volume;
     sound_sequence_task.fade_level = SEQUENCE_DEFAULT_VOLUME;

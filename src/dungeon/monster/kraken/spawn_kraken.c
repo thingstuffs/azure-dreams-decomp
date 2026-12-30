@@ -23,15 +23,12 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Attachment ID used to draw the Kraken child sprite. */
-enum KrakenAttachment {
-    KRAKEN_CHILD_ATTACHMENT = 0, /* Register the child quad callback under the source ID stored in the child */
-};
+#define KRAKEN_CHILD_ATTACHMENT 0 /* Register the child quad callback under the source ID stored in the child */
 
 /* Spawn Kraken with its directional frames and a grey child sprite using frame 0 of group 39 and an adjusted
  * palette. Low bits 1 mean party member, 2 or 3 another ally. With no flags, a nonresistant Kraken has a half
  * chance of sleeping. */
-ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ActorRecord *spawned_actor;
     s8 saved_tile_x;
@@ -54,12 +51,12 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     u16 child_flags;
     u16 elem_flags;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
-        obj->update_callback = update_actor_callbacks_movement_and_terrain;
+        obj->update_callback = update_kraken_motion_and_facing;
         spawned_actor->creature.species = MONSTER_KRAKEN;
         register_node(obj, project_sprite_chain);
         actor = spawned_actor;
@@ -94,11 +91,11 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
             }
         }
 
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_actor_animation_and_dispatch;
+        actor->action_callback.handler = update_kraken_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
         action_state_flags = actor->action_state_flags;
@@ -108,9 +105,9 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
         child_index = 0;
         do {
-            child_obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            child_obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             actor->action_data.nodes[child_index] = child_obj;
-            if (child_obj != 0) {
+            if (child_obj != NULL) {
                 BlockSpriteBody *child;
 
                 child = NODE_BODY(child_obj);
@@ -130,7 +127,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
                     elem->clut = sprite->clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                     elem->color.word = COLOR_BRIGHT_GRAY;
-                    actor->action_data.nodes[child_index]->update_callback = advance_block_sprite_entries;
+                    actor->action_data.nodes[child_index]->update_callback = update_block_sprite_entries;
 
                     select_sprite_entry(elem, KRAKEN_SLEEP_CHILD_GROUP, 0);
 

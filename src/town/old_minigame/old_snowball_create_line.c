@@ -5,14 +5,13 @@
 
 /* Register a two-color line owned by the collection sequence. */
 void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
-                                        const SpriteColor *colors, TownCollectionSequence *owner)
-{
+                                        const SpriteColor *colors, TownCollectionSequence *owner) {
     ObjectNodeHeader *object;
     TownCollectionLine *line;
     s32 index;
 
     object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-    if (object != 0) {
+    if (object != NULL) {
         line = NODE_BODY(object);
         line->sequence = owner;
         for (index = 1; index >= 0; index--) {

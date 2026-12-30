@@ -9,21 +9,21 @@
 
 /* Try four scattered, rising particles per tick for the first 19 ticks, then wait for the emitter's lifetime to
  * expire. */
-void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
+void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *header;
     EmitterParticleNode *particle;
     ObjectPosition *motion;
 
     header = self->anchor;
-    origin->x.w.i = header->position->x.w.i + self->offset_x;
-    origin->y.w.i = header->position->y.w.i + self->offset_y;
-    origin->z.w.i = header->position->z.w.i + self->offset_z;
+    position->x.w.i = header->position->x.w.i + self->offset_x;
+    position->y.w.i = header->position->y.w.i + self->offset_y;
+    position->z.w.i = header->position->z.w.i + self->offset_z;
     if (++self->age < 20) {
         for (particle_index = 0; particle_index < 4; particle_index++) {
             particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (particle != 0) {
-                func_7010D810(particle, self, origin, sprite);
+            if (particle != NULL) {
+                func_7010D810(particle, self, position, sprite);
                 particle->body.remaining_ticks = 32;
                 particle->body.initial_ticks = 32;
                 particle->header.update_callback = func_8010D440;

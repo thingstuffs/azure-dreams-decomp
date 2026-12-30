@@ -20,9 +20,7 @@
 #include "slus.h"
 
 /* Steps of the player's input handlers, with free hands and while carrying. */
-enum {
-    WAIT_BUTTONS = PAD_TRIANGLE | PAD_CIRCLE
-};
+#define WAIT_BUTTONS (PAD_TRIANGLE | PAD_CIRCLE)
 
 static __inline__ void start_player_frames(SpriteFrameState *sprite, u8 *frames,
                                           const ActorRecord *actor) {

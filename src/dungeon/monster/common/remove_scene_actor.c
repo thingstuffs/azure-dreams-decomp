@@ -20,7 +20,7 @@ void remove_scene_actor(void) {
 
     active_slot = &beldo_active_entity;
     active_obj = *active_slot;
-    if (active_obj != 0) {
+    if (active_obj != NULL) {
         ActorRecord *actor = NODE_BODY(active_obj);
         SpriteFrameState *sprite = active_obj->sprite;
         s32 tile_x;
@@ -37,7 +37,7 @@ void remove_scene_actor(void) {
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(actor);
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        *active_slot = 0;
+        *active_slot = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

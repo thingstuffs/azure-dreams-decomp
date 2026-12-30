@@ -7,8 +7,7 @@
 
 /* Moves the person to 96 units beyond the town target on Y until the countdown ends, then goes on with the normal
  * update. */
-void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     TownOffsetTargetCoords *coords;
     s32 coord_x;
     s32 base_y;
@@ -23,7 +22,7 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     base_y = coords->y;
     countdown = --actor->timer;
     ticks_left = countdown;
-    coord_y = base_y + 0x60;
+    coord_y = base_y + 96;
     target_x = coord_x << 16;
     coord_x = target_x;
     target_y = coord_y << 16;

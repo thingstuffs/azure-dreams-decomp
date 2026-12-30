@@ -5,8 +5,7 @@
 #include "slus.h"
 
 /* Read the next byte and mark the reader finished if its position exceeds the limit. */
-s32 read_sequence_byte(SequenceTrack *reader)
-{
+s32 read_sequence_byte(SequenceTrack *reader) {
     s32 byte_value;
     s32 byte_count;
 
@@ -21,8 +20,7 @@ s32 read_sequence_byte(SequenceTrack *reader)
 }
 
 /* Reads a variable-length integer from the stream, most significant 7-bit group first. */
-s32 read_base_128_vlq(SequenceTrack *stream)
-{
+s32 read_base_128_vlq(SequenceTrack *stream) {
     s32 byte;
     s32 value;
 
@@ -43,8 +41,7 @@ s32 read_base_128_vlq(SequenceTrack *stream)
 }
 
 /* Pack the low bytes of four values into a word, most significant byte first. */
-unsigned int pack_big_endian_word(int byte_3, int byte_2, int byte_1, int byte_0)
-{
+unsigned int pack_big_endian_word(int byte_3, int byte_2, int byte_1, int byte_0) {
     unsigned int packed;
 
     packed = byte_3 & 0xFF;
@@ -58,14 +55,12 @@ unsigned int pack_big_endian_word(int byte_3, int byte_2, int byte_1, int byte_0
 }
 
 /* Pack two low bytes into a halfword value. */
-int pack_big_endian_halfword(int high, int low)
-{
+int pack_big_endian_halfword(int high, int low) {
     return ((high & 0xFF) << 8) | (low & 0xFF);
 }
 
 /* Reads four bytes from the stream and packs them into a word. */
-u32 read_big_endian_word(SequenceTrack *stream)
-{
+u32 read_big_endian_word(SequenceTrack *stream) {
     s32 first_byte, second_byte, third_byte, fourth_byte;
 
     first_byte = read_sequence_byte(stream);
@@ -76,8 +71,7 @@ u32 read_big_endian_word(SequenceTrack *stream)
 }
 
 /* Combines the low bytes of two successive calls with the same input and returns the low 16 bits. */
-int read_sequence_halfword(SequenceTrack *track)
-{
+int read_sequence_halfword(SequenceTrack *track) {
     int high_byte;
     int low_byte;
 

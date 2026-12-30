@@ -26,14 +26,14 @@ void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count) 
             entry_index += 1;
         } while (entry_index < entry_count);
     }
-    *output = 0;
+    *output = NULL;
 }
 
 /* Count the item pointers before the list terminator. */
 s32 count_nonzero_entries(DungeonItemEntry **entries) {
     s32 count = 0;
 
-    while (entries[count] != 0) {
+    while (entries[count] != NULL) {
         count++;
     }
     return count;
@@ -41,13 +41,13 @@ s32 count_nonzero_entries(DungeonItemEntry **entries) {
 
 /* Allocates the storage item list, fills it up to the selected capacity and counts its entries; returns the list, or
  * null. */
-DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu) {
+DungeonItemEntry **create_item_pointer_list(ItemMenuInputObject *menu) {
     DungeonItemEntry **storage_list;
     s32 storage_capacity;
 
-    storage_list = allocate_node_body(0x100);
+    storage_list = alloc_node_body(0x100);
     menu->lists[1] = storage_list;
-    if (storage_list != 0) {
+    if (storage_list != NULL) {
         storage_capacity = get_storage_capacity_by_home_rank();
         menu->storage_capacity = storage_capacity;
         collect_storage_item_pointers(menu->lists[ITEM_MOVE_MENU_STORAGE], storage_capacity);
@@ -64,16 +64,16 @@ void write_back_item_table(ItemMenuInputObject *menu) {
     DungeonItemEntry *item;
     s32 i;
 
-    if (menu->lists[1] != 0) {
+    if (menu->lists[1] != NULL) {
         for (i = 0; i < menu->storage_capacity; i++) {
             item = menu->lists[ITEM_MOVE_MENU_STORAGE][i];
-            if (item == 0) {
+            if (item == NULL) {
                 break;
             }
             saved_items[i] = *item;
         }
         for (i = 0; i < menu->storage_capacity; i++) {
-            if (menu->lists[1][i] == 0) {
+            if (menu->lists[1][i] == NULL) {
                 break;
             }
             GAME_STATE->storage_items[i] = saved_items[i];
@@ -101,22 +101,22 @@ void * open_twin_souko(s32 option) {
     ItemMenuInputObject *menu;
     ObjectNodeHeader *task;
 
-    task = allocate_flagged_object_node(0);
+    task = alloc_flagged_object_node(0);
     menu = NODE_BODY(task);
-    if (task == 0 ||
+    if (task == NULL ||
         (init_item_list_group(menu),
-         allocate_item_pointer_list(menu) != 0 &&
+         create_item_pointer_list(menu) != NULL &&
          (set_item_move_source_and_destination(menu, 0),
           command_menu = create_storage_item_menu(task),
           menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
-          command_menu != 0) &&
+          command_menu != NULL) &&
          (items_menu = func_800B3924(task),
-          menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != 0 ? &items_menu->header : 0,
-          items_menu != 0) &&
+          menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != NULL ? &items_menu->header : NULL,
+          items_menu != NULL) &&
          (storage_menu = create_storage_owner_menu(task),
           menu->menus[ITEM_MOVE_MENU_STORAGE] = storage_menu,
-          storage_menu != 0))) {
-        if (task != 0) {
+          storage_menu != NULL))) {
+        if (task != NULL) {
             came_bright_set(5);
             obj_disp23_cancel_sw_set(1);
             menu->option = option;
@@ -125,12 +125,11 @@ void * open_twin_souko(s32 option) {
         return task;
     }
     close_item_move_menu(menu);
-    return 0;
+    return NULL;
 }
 
 /* Close the menus of the item move screen, mark its task for removal and write the items back to storage. */
-void close_item_move_menu(ItemMenuInputObject *menu)
-{
+void close_item_move_menu(ItemMenuInputObject *menu) {
     func_800B3A80(menu->menus[ITEM_MOVE_MENU_ITEMS]);
     release_storage_owner_menu(menu->menus[ITEM_MOVE_MENU_STORAGE]);
     release_storage_item_menu(menu->menus[ITEM_MOVE_MENU_COMMANDS]);

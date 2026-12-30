@@ -13,14 +13,10 @@ typedef struct CachedLinkedActorMenu {
 } CachedLinkedActorMenu;
 
 /* Number of pointers in CachedLinkedActorPanel.resources. */
-enum CommandResourceCapacity {
-    COMMAND_RESOURCE_SLOTS = 12, /* Clear and search every resource pointer owned by the command panel */
-};
+#define COMMAND_RESOURCE_SLOTS 12 /* Clear and search every resource pointer owned by the command panel */
 
 /* Row capacity of each group of parts in CachedLinkedActorPanel. */
-enum CommandRowCapacity {
-    COMMAND_ROW_CAPACITY = 12, /* Reserve a highlight and a transform for each command row and clear all row labels */
-};
+#define COMMAND_ROW_CAPACITY 12 /* Reserve a highlight and a transform for each command row and clear all row labels */
 
 /* The 50-part command panel uses two controls and four groups of twelve rows. */
 typedef struct CachedLinkedActorPanel {
@@ -63,7 +59,7 @@ extern const char cached_linked_actor_strings[];
 extern CachedActorActionText cached_linked_actor_action_text[28];
 
 void show_cached_linked_actor_notice(void);
-void initialize_linked_actor_panel_packets(struct OutlinedGradientCommands *packets);
+void init_linked_actor_panel_packets(struct OutlinedGradientCommands *packets);
 void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu);
 void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu);
 void release_cached_linked_actor_children(CachedLinkedActorMenu *menu);
@@ -94,8 +90,8 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel);
 void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel);
 void animate_actor_command_change(CachedLinkedActorPanel *panel);
 void apply_actor_command(CachedLinkedActorPanel *panel);
-void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index);
-void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel);
+void init_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index);
+void init_actor_command_row_layout(CachedLinkedActorPanel *panel);
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common);
 #include "slus/menu_count_template.h"
@@ -104,9 +100,9 @@ extern const char *const cached_actor_command_labels[6];
 void reset_actor_command_row_positions(CachedLinkedActorPanel *panel);
 s32 is_actor_command_input_disabled(ActorRecord *actor);
 void run_actor_command_input(CachedLinkedActorPanel *panel);
-void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel);
+void update_actor_command_grid_opening(CachedLinkedActorPanel *panel);
 s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count);
-void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
+void init_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
                                                 MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void *create_actor_command_label(s32 action, ActorRecord *actor);
 void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor);

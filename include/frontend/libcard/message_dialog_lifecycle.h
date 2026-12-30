@@ -12,5 +12,4 @@
 #include "engine/menu/backdrop_node_data.h"
 #include "sdk/memory.h"
 
-
 #endif

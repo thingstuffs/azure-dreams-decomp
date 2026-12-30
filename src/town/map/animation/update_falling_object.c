@@ -8,10 +8,8 @@
 #include "town/map/state.h"
 #include "town/data.h"
 
-
 /* Moves the object through its animation states, spawns an effect, and marks completion. */
-void update_falling_object(TownMapFallingObject *object)
-{
+void update_falling_object(TownMapFallingObject *object) {
     s32 state;
     ObjectNodeHeader *effect;
     SpriteFrameState *effect_sprite;
@@ -44,8 +42,8 @@ void update_falling_object(TownMapFallingObject *object)
             return;
         }
         object->motion.z.w.i = 0;
-        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (effect != 0) {
+        effect = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (effect != NULL) {
             effect->update_callback = fade_sprite_until_animation_ends;
             register_node(effect, project_sprite_chain);
             effect_sprite = effect->sprite;

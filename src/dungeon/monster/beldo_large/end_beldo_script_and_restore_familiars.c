@@ -13,7 +13,6 @@ struct ObjectNodeHeader;
 #include "shared/actor_action_flags.h"
 #include "shared/action_log_codes.h"
 
-
 /* End Beldo's script: clear its pending action and the playback flags, put the familiars back into the actor ring and
  * call restore_actor_script. */
 void end_beldo_script_and_restore_familiars(void) {
@@ -29,7 +28,7 @@ void end_beldo_script_and_restore_familiars(void) {
     body->tail.scratch.beldo_large.script_active = 0;
     do {
         familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
         familiar_index++;

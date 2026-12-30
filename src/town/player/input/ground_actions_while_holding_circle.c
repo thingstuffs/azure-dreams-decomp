@@ -17,7 +17,7 @@ void update_actor_ground_and_input(TownPlayerRecord *player, ObjectPosition *pos
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     } else {
@@ -36,22 +36,22 @@ void update_actor_ground_and_input(TownPlayerRecord *player, ObjectPosition *pos
 
 /* Runs the ground and input update; if the action stays, ends it when Circle is up, or starts the input fallback when
  * the player is not moving. */
-void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *game_work = &g_game_work;
 
     previous_action = player->action_callback;
-    update_actor_ground_and_input(player, (motion), sprite);
+    update_actor_ground_and_input(player, (position), sprite);
 
     if (previous_action == player->action_callback) {
         if (!(game_work->controller.held & PAD_CIRCLE)) {
-            start_player_standing(player, motion, sprite);
+            start_player_standing(player, position, sprite);
             return;
         }
 
-        if ((motion->velocity_x.v == 0) &&
-            (motion->velocity_y.v == 0)) {
-            init_input_action_fallback(player, motion, sprite);
+        if ((position->velocity_x.v == 0) &&
+            (position->velocity_y.v == 0)) {
+            start_player_standing_while_circle_held(player, position, sprite);
         }
     }
 }

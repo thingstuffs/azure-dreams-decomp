@@ -5,8 +5,7 @@
 #include "engine/script/vm.h"
 
 /* Opcode 0x1E: Send the 16-bit operand to SD_Call. */
-void script_sound_command(MessageWindow *window)
-{
+void script_sound_command(MessageWindow *window) {
     u8 *cursor = window->cursor;
     u8 low = cursor[0];
     u8 high = cursor[1];

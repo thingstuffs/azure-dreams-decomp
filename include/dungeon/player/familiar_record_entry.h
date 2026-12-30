@@ -103,15 +103,11 @@ enum MpFixedLimit {
 };
 
 /* Ability lookups return an index into FamiliarRecord.abilities or a failure marker. */
-enum AbilitySlotResult {
-    ABILITY_SLOT_NOT_FOUND = -1, /* No occupied slot matches the requested spell group or status effect */
-};
+#define ABILITY_SLOT_NOT_FOUND (-1) /* No occupied slot matches the requested spell group or status effect */
 
 /* The menus compare FamiliarRecord.town_monster_slot with this threshold. */
-enum TownMonsterMenuLimit {
-    /* At or above this slot, offer Free and use the alternate species name style */
-    TOWN_MONSTER_FREE_THRESHOLD = 0x41,
-};
+/* At or above this slot, offer Free and use the alternate species name style */
+#define TOWN_MONSTER_FREE_THRESHOLD 0x41
 
 /* Bounds for the byte stats of FamiliarRecord. */
 enum ActorStatLimit {

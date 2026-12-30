@@ -9,8 +9,7 @@
 #include "town/minigame/snowball.h"
 /* Snowball round score text: keep the number formatted, show it after its delay and mark it for removal when the game
  * is finished. */
-void old_snowball_update_round_text(TextGlyphBody *text)
-{
+void old_snowball_update_round_text(TextGlyphBody *text) {
     s16 selector;
     s16 countdown;
     TownCollectionSequence *sequence;
@@ -28,8 +27,7 @@ void old_snowball_update_round_text(TextGlyphBody *text)
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *flags = &NODE_HEADER(text)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(text);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

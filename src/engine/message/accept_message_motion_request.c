@@ -7,7 +7,6 @@
 #include "engine/message.h"
 #include "shared/object_node.h"
 
-
 /* Stores a motion and its target for an idle slot's object. Returns 0 if the slot is active, else 1, even when
  * nothing is stored. */
 s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, s32 packed_index) {
@@ -21,7 +20,7 @@ s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, 
     if (entry->active == 0) {
         if (entry_index != 0) {
             body = ms_mot_accpt_ow(entry_index);
-            if (body != 0) {
+            if (body != NULL) {
                 header = NODE_HEADER(body);
                 entry->motion_id = packed_index >> 8;
                 entry->active = 1;

@@ -1,13 +1,11 @@
 #include "dungeon/menu_cache.h"
 #include "dungeon/menu/state.h"
 
-static inline PlayerRecord *menu_player(void)
-{
+static inline PlayerRecord *menu_player(void) {
     return (PlayerRecord *)primary_actor_record;
 }
 
-s32 get_menu_actor_index(ActorRecord *actor)
-{
+s32 get_menu_actor_index(ActorRecord *actor) {
     if (actor == primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED]) {
         return MENU_ACTOR_R2_FAMILIAR;
     }
@@ -25,8 +23,7 @@ s32 get_menu_actor_index(ActorRecord *actor)
     return MENU_ACTOR_NO_FAMILIAR_SLOT;
 }
 
-ActorRecord *get_menu_actor(s32 index)
-{
+ActorRecord *get_menu_actor(s32 index) {
     ActorRecord *actor;
     if (index == MENU_ACTOR_PLAYER) {
         actor = primary_actor_record;
@@ -36,47 +33,42 @@ ActorRecord *get_menu_actor(s32 index)
     return actor;
 }
 
-s32 get_menu_actor_mask(void)
-{
-    s32 mask = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != 0;
-    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != 0) {
+s32 get_menu_actor_mask(void) {
+    s32 mask = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != NULL;
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != NULL) {
         mask |= MENU_ACTOR_MASK_L2;
     }
     return mask;
 }
 
-s32 list_menu_actor_records(ActorRecord **records, s32 include_primary)
-{
+s32 list_menu_actor_records(ActorRecord **records, s32 include_primary) {
     s32 count = 0;
     if (include_primary) {
         records[0] = primary_actor_record;
         count = 1;
     }
-    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != 0) {
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != NULL) {
         records[count] = primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE];
         count++;
     }
-    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != 0) {
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != NULL) {
         records[count] = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED];
         count++;
     }
     return count;
 }
 
-s32 list_menu_actor_records_with_primary(ActorRecord **records)
-{
+s32 list_menu_actor_records_with_primary(ActorRecord **records) {
     return list_menu_actor_records(records, 1);
 }
 
-s32 list_menu_linked_actor_records(ActorRecord **records)
-{
+s32 list_menu_linked_actor_records(ActorRecord **records) {
     return list_menu_actor_records(records, 0);
 }
 
 static const u8 cached_familiar_count_by_mask[4] = {0, 1, 1, 2};
 
 /* Count the menu's familiar slots whose state is not 0, unavailable ones included. */
-s32 count_menu_familiars(void)
-{
+s32 count_menu_familiars(void) {
     return cached_familiar_count_by_mask[get_familiar_menu_state_mask()];
 }

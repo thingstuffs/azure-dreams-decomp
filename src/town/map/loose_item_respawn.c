@@ -29,9 +29,9 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     ObjectPosition *coords;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
-        return 0;
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
+        return NULL;
     }
     coords = object->position;
     render = object->sprite;
@@ -42,14 +42,14 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     render->scale_x = render->scale_y = ONE;
     render->color.word = COLOR_NEUTRAL;
     item_object->creation_argument.value = 0;
-    item_object->spawn_entry = 0;
+    item_object->spawn_entry = NULL;
     item_object->shared_animation = 0;
     item_object->item.subtype = config->subtype;
     item_object->item.kind = config->kind;
     item_object->item.amount = config->amount;
     item_object->item.flags = config->flags;
     init_scene_node_mode_4(&item_object->collider.head, coords, &item_object_bounds);
-    initialize_optional_object_state(item_object, coords, render, item_object_state_handlers);
+    init_optional_object_state(item_object, coords, render, item_object_state_handlers);
     type = item_object->item.kind;
     if (type == ITEM_KIND_EGG) {
         item_object->collider.head.bounds = &tall_item_object_bounds;
@@ -57,7 +57,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     if (type == ITEM_KIND_EGG && type == item_object->item.kind) {
         render->source = item_effect_descriptor;
     } else {
-        render->source = lookup_item_category_mapped_value(item_object->item.kind, item_object->item.subtype);
+        render->source = get_item_icon(item_object->item.kind, item_object->item.subtype);
     }
     object->update_callback = &update_item_or_suspend_offscreen_collider;
     start_item_object_motion(item_object, item_object, coords, render);
@@ -125,15 +125,14 @@ void spawn_queued_item_object(ObjectPosition *position) {
 
     record = get_first_town_respawn_item();
     record_type = record->kind;
-    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) && (create_item_object_at(record, position) != 0)) {
+    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) && (create_item_object_at(record, position) != NULL)) {
         dequeue_town_respawn_item();
     }
 }
 
 /* Outside the monster hut, queues for respawn the item of each mode-4 object that has no spawn entry and whose
  * state_index is not -1. */
-void enqueue_unlinked_item_entries(void)
-{
+void enqueue_unlinked_item_entries(void) {
     SceneCollider *link = town_actor_control.collider.head.next;
     TownObjectRecord *object;
 
@@ -144,7 +143,7 @@ void enqueue_unlinked_item_entries(void)
     for (; link != &town_actor_control.collider.head; link = link->next) {
         /* A ring member's body continues as its town object. */
         object = (TownObjectRecord *)link;
-        if (link->mode == COLLIDER_ITEM && object->state_index != TOWN_ITEM_NO_HANDLERS && object->spawn_entry == 0) {
+        if (link->mode == COLLIDER_ITEM && object->state_index != TOWN_ITEM_NO_HANDLERS && object->spawn_entry == NULL) {
             enqueue_town_item_for_respawn(&object->item);
         }
     }

@@ -11,11 +11,9 @@
 #include "town/data.h"
 #include "shared/direction.h"
 
-
 /* Bounces the object up while the parent's angle is in its sector, then in shrinking hops; removes it once its spawn
  * entry is inactive. */
-void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *position)
-{
+void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *position) {
     s16 angle;
     s16 decay_angle;
     s32 sector;

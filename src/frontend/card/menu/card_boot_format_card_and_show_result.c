@@ -6,7 +6,6 @@
 #include "shared/object_node.h"
 #include "frontend/libcard/state.h"
 
-
 /* Formats the selected card, trying up to seven times while it fails, then shows the success, no card or format
  * failure notice. */
 void card_boot_format_card_and_show_result(CardChooserBody *chooser) {

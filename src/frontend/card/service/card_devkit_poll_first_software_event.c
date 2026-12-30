@@ -3,7 +3,6 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Returns which of the software events of a card has come, enum CardEvent. */
 s32 card_devkit_poll_first_software_event(void) {
     s32 result;

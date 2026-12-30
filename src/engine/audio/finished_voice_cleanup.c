@@ -11,8 +11,7 @@ void set_sound_flag_update_suppression(short value) {
 }
 
 /* Unless suppressed, key off and free sound voices that are keyed on but repeatedly found with a silent envelope. */
-void key_off_finished_sound_voices(void)
-{
+void key_off_finished_sound_voices(void) {
     s32 entry_index;
     s32 finished_voice_mask;
 
@@ -46,7 +45,6 @@ void key_off_finished_sound_voices(void)
 }
 
 /* Invokes key_off_finished_sound_voices with no arguments. */
-void flush_pending_sound_voice_flags(void)
-{
+void flush_pending_sound_voice_flags(void) {
     key_off_finished_sound_voices();
 }

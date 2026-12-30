@@ -12,8 +12,7 @@
 
 /* The first face in map slot four supplies the tile effect texture coordinates. */
 /* Transform grid tiles into quads and add visible ones to the ordering table. */
-void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *globals = &g_game_work;
     LitMeshFace *face;

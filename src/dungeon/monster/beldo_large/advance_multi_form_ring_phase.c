@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
 
-
 /* Reset the timer and advance each ring segment to its next phase. */
 void advance_multi_form_ring_phase(void) {
     s32 object_index;

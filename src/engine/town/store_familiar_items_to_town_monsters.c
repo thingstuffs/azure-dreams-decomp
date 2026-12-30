@@ -6,7 +6,6 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_ids.h"
 
-
 /* Stores the carried familiar items and their monster records in the town's monster hut, each in its recorded slot,
  * if it has one. */
 void store_familiar_items_to_town_monsters(void) {
@@ -18,7 +17,7 @@ void store_familiar_items_to_town_monsters(void) {
     s8 slot_code;
     s32 record_code;
 
-    if (GAME_STATE->item_list[0] != 0) {
+    if (GAME_STATE->item_list[0] != NULL) {
         game = GAME_STATE;
         cursor = GAME_STATE->item_list;
         do {
@@ -34,7 +33,7 @@ void store_familiar_items_to_town_monsters(void) {
             }
             cursor++;
 
-            repeat = (*cursor != 0);
+            repeat = (*cursor != NULL);
         } while (repeat);
     }
 }

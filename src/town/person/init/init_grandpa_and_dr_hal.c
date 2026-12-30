@@ -6,8 +6,7 @@
 #include "town/person/object.h"
 
 /* Sets up the object as TOWN_PERSON_GRANDPA using the librarian's shared tables. */
-void init_grandpa_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+void init_grandpa_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     register_object_slot_with_tables(object, TOWN_PERSON_GRANDPA, grandpa_and_dr_hal_state_handlers, grandpa_and_dr_hal_indexed_handlers, grandpa_and_dr_hal_animation_tables, grandpa_and_dr_hal_descriptor);
 }
 

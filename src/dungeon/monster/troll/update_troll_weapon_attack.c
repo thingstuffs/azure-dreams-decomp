@@ -14,17 +14,16 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 
-
 /* Run Troll's attack by its weapon: a sword or hammer strike, or a Bow Gun shot with its effects, then spend 1 MP and
  * return to its behavior. */
-void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
 
     case TROLL_ATTACK_BEGIN:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -39,15 +38,15 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         body->action_timer = 0;
         body->action_phase++;
-        switch (entity->creature.carried_item.subtype) {
+        switch (actor->creature.carried_item.subtype) {
         case ITEM_TROLL_SWORD:
-            SELECT_VIEW_FRAMES(sprite, troll_sword_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_sword_attack_direction_frames, actor->creature.facing);
             return;
         case ITEM_HAMMER:
-            SELECT_VIEW_FRAMES(sprite, troll_hammer_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_hammer_attack_direction_frames, actor->creature.facing);
             return;
         case ITEM_BOW_GUN:
-            SELECT_VIEW_FRAMES(sprite, troll_bow_gun_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_bow_gun_attack_direction_frames, actor->creature.facing);
             body->action_phase = TROLL_ATTACK_SHOOT;
             play_sound_if_enabled(AUDIO_TROLL_SHOOT);
             return;
@@ -58,7 +57,7 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     case TROLL_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing, ATTACK_ADJACENT_TILE);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -70,11 +69,11 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
 
     case TROLL_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            spend_actor_mp(entity, MP_POINTS(1));
-            body->action_callback.handler = update_troll_behavior;
-            g_dungeon_status.active_actor = 0;
-            advance_status_timers(entity);
-            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            spend_actor_mp(actor, MP_POINTS(1));
+            body->action_callback.handler = update_troll_turn;
+            g_dungeon_status.active_actor = NULL;
+            advance_status_timers(actor);
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
 
@@ -83,12 +82,12 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if ((body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-            create_targeted_motion_effect(body, motion, sprite, entity);
-            create_troll_ranged_target_effect(body, motion, sprite, entity);
+            create_targeted_motion_effect(body, position, sprite, actor);
+            create_troll_ranged_target_effect(body, position, sprite, actor);
         }
         if ((body->action_timer == 12) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing,
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
                 body->tail.scratch.troll.travel_steps);
         }
         if ((body->action_timer == 20) ||

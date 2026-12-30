@@ -12,7 +12,7 @@ void begin_baloon_teleport(ActorRecord *body, ObjectPosition *unused_position, S
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)
         && (try_claim_dungeon_action_slot(actor) == 0)) {
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_id = BALOON_STATE_TELEPORT;
         body->action_phase = 0;
         body->action_timer = 0;

@@ -14,8 +14,7 @@
 
 /* Picks the reply in Nico's house; talking to Nico can also step a four-state counter at F_sbs34_pad16 and override
  * the reply. */
-u8 *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *event_table;
     void *result;
     s32 state_index;
@@ -25,7 +24,7 @@ u8 *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 per
     }
 
     result = get_nico_house_response_for_high_anchor(person_id);
-    if (result != 0) {
+    if (result != NULL) {
         return result;
     }
 

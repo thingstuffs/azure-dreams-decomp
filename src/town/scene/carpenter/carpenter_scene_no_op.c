@@ -2,5 +2,5 @@
 #include "town.h"
 
 /* Does nothing. No reference to it was found. */
-void carpenter_scene_no_op(void) {
+void noop_carpenter_scene(void) {
 }

@@ -8,8 +8,7 @@
 
 /* Try the first fully off SPU voice, then the first inactive record. Return the started voice index or -1. */
 s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
-    s16 left_gain, s16 right_gain)
-{
+    s16 left_gain, s16 right_gain) {
     s32 slot;
 
     audio_update_guard = AUDIO_UPDATE_BUSY;

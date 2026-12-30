@@ -4,7 +4,7 @@
 
 ## Seed, fixed layouts and generated layouts
 
-Verified by reading `build_dungeon_floor`, `setup_dungeon_floor_encounters`
+Verified by reading `build_dungeon_floor`, `choose_floor_layout_and_load_encounters`
 and `load_dungeon_layout` in
 [`generate.c`](../../../src/dungeon/level/generate.c).
 After a tower save, setup adds to the saved seed the first random number drawn
@@ -25,7 +25,7 @@ rules below are not claims about every tutorial/event map.
 
 ## Floors that are not left to chance
 
-Verified by reading `setup_dungeon_floor_encounters` in
+Verified by reading `choose_floor_layout_and_load_encounters` in
 [`generate.c`](../../../src/dungeon/level/generate.c). This is about the first tower
 only.
 
@@ -153,7 +153,7 @@ appears in the final map.
 
 ## Monster tables and spawning
 
-Verified by reading `load_floor_spawn_tables`, `setup_dungeon_floor_encounters`
+Verified by reading `load_floor_spawn_tables`, `choose_floor_layout_and_load_encounters`
 and [`spawn_floor_monster_from_table`](../../../src/dungeon/item/spawn_floor_monster_from_table.c).
 The floor resource at index `floor + 0x3f5e` supplies 32 bytes copied into
 `monster_spawn_table`, 32 bytes copied into `floor_species_pool`, and a terrain

@@ -13,5 +13,4 @@ struct ObjectNodeHeader;
 
 #include "slus/animation_tick_data.h"
 
-
 #endif

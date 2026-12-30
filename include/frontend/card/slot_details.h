@@ -34,9 +34,9 @@ typedef struct CardDevInfoNode {
 
 extern CardDevInfoNode card_dev_info_object;
 
-void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
-void initialize_menu_item_positions(CardDevSlotDetails *panel);
-void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings);
+void init_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
+void init_menu_item_positions(CardDevSlotDetails *panel);
+void init_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings);
 MenuDisplayNode *link_card_info_panel_entries(CardDevMenuEntry **entries);
 
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;

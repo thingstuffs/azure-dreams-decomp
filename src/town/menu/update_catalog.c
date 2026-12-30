@@ -2,9 +2,6 @@
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-
-
-
 /* Runs the phase's first handler, works out the selected entry from page, column and row, then runs the phase's
  * second handler. */
 void update_catalog(CatalogDisplay *display) {

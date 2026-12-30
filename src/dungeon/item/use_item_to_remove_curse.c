@@ -26,8 +26,7 @@ struct DroppedObjectMotionBody;
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
 s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown)
-{
+    struct DroppedObjectMotionBody *thrown) {
     DungeonItemEntry *equipment;
     void *message_buf;
     s32 uncursed;

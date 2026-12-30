@@ -33,18 +33,15 @@ void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *motion);
 
 extern u8 ifrit_direction_frames[];
 
-
-
 void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void tick_object_motion_and_expire(struct ActorImpactEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+s32 draw_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void tick_object_motion_and_expire(struct ActorImpactEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
+void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];

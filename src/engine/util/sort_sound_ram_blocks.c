@@ -5,8 +5,7 @@
 #include "engine/audio/ram_block.h"
 
 /* Sort up to 16 entries before the first zero key in ascending key order. */
-void sort_sound_ram_blocks(void)
-{
+void sort_sound_ram_blocks(void) {
     SoundRamBlock saved_entry;
     s32 entry_count;
     s32 entry_index;

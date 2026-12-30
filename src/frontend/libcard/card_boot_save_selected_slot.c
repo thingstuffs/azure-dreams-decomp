@@ -11,8 +11,6 @@
 #include "main/data.h"
 #include "slus.h"
 
-
-
 /* Saves the game to the selected slot: shows the failure notice, or refreshes the slot display, then returns to input
  * or, for a dungeon save, changes scene. */
 void card_boot_save_selected_slot(CardSaveMenuBody *menu) {

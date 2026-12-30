@@ -9,6 +9,6 @@
 void clear_object_slot_and_mark_removed(TownObjectRecord *object) {
     s32 slot = object->slot;
 
-    object_index_slots[slot].node = 0;
+    object_index_slots[slot].node = NULL;
     NODE_MARK_REMOVE(object);
 }

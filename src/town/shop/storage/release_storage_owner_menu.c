@@ -6,12 +6,10 @@
 #include "town/shop/state.h"
 #include "town/shop/storage_menu.h"
 
-
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
 #include "town/menu/storage/item_transfer_menu.h"
 
-void release_storage_owner_menu(ObjectNodeHeader *object)
-{
+void release_storage_owner_menu(ObjectNodeHeader *object) {
     StorageMenuObject *menu;
     u16 objectFlags;
     s32 globalFlags;

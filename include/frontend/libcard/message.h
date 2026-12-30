@@ -147,9 +147,7 @@ void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s
 void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 /* The saved money line uses the same field width in both detail panels. */
-enum CardMoneyField {
-    CARD_MONEY_DIGITS = 0xA, /* Pad the money field on the left with spaces before converting its digits */
-};
+#define CARD_MONEY_DIGITS 0xA /* Pad the money field on the left with spaces before converting its digits */
 
 /* CardShadedPanelPackets uses two vertex colours in each quadrant. */
 enum CardPanelColor {
@@ -158,9 +156,7 @@ enum CardPanelColor {
 };
 
 /* CardShadedPanelPackets contains one shaded quad for each quadrant. */
-enum CardPanelSize {
-    CARD_PANEL_QUADS = 4, /* Build four half-width, half-height quads between the draw mode commands */
-};
+#define CARD_PANEL_QUADS 4 /* Build four half-width, half-height quads between the draw mode commands */
 
 /* The detail panels use matching text_buffers indices for their seven lines of glyphs. */
 enum CardDetailTextBuffer {

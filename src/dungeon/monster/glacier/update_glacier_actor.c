@@ -13,7 +13,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/glacier.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -23,11 +22,8 @@ struct SpriteFrameState;
 #include "shared/gpu_packets.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Runs entity callbacks, updates monster appearance, and advances motion with floor collision. */
-void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler callback;
     SpriteFrameState *sprite_alias = sprite;
     ActorRecord *actor = body;
@@ -48,8 +44,8 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         ActorActionHandler first_callback;
 
         first_callback = body->action_callback.handler;
-        if (first_callback == update_glacier_actor_behavior) {
-            first_callback(body, motion, sprite, body);
+        if (first_callback == update_glacier_turn) {
+            first_callback(body, position, sprite, body);
             return;
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -57,7 +53,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
     } else {
         call_entity = body;
-        call_motion = motion;
+        call_motion = position;
         call_sprite = sprite_alias;
         previous_turn_updates = body->creature.pending_turn_updates;
         call_actor = body;
@@ -68,13 +64,13 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
-        callback(body, motion, sprite_alias, body);
+    if (callback != NULL) {
+        callback(body, position, sprite_alias, body);
     }
-    glacier_callbacks[body->action_id](body, motion, sprite_alias, body);
+    glacier_callbacks[body->action_id](body, position, sprite_alias, body);
 
     if (previous_turn_updates != body->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite_alias, body);
+        try_move_actor_to_valid_position(body, position, sprite_alias, body);
     }
 
     sprite_flags = sprite_alias->flags;
@@ -86,7 +82,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (body->sprite_direction != direction_index) {
             u8 *direction_frames = sprite_alias->frameTable;
 
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite_alias, direction_frames[direction_index],
                               sprite_alias->frame_index);
             }
@@ -140,32 +136,32 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     }
 
 flags_done:
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         (body->fall_ticks)++;
     }
 
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
-    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(motion->x.w.i,
-        motion->y.w.i,
+    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(position->x.w.i,
+        position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         ground_height = actor->creature.ground_height;
         if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
         } else if (floor_height >= ground_height) {
             body->height_offset.value = 0;
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         } else {
             body->height_offset.parts.high = floor_height - actor->creature.ground_height;
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
@@ -180,7 +176,7 @@ flags_done:
     } else {
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite_alias->flags |= SPRITE_UPDATED_THIS_FRAME;
 

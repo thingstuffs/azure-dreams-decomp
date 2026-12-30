@@ -7,12 +7,11 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 
-s32 menu_has_familiar(void)
-{
+s32 menu_has_familiar(void) {
     s32 active = 0;
 
-    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != 0 ||
-        primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != 0) {
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != NULL ||
+        primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != NULL) {
         active = 1;
     }
     return active;
@@ -40,8 +39,7 @@ enum CachedItemOption {
 };
 
 /* Populate the available actions for the current item and its source. */
-void build_item_action_options(CachedPagedMenu *menu)
-{
+void build_item_action_options(CachedPagedMenu *menu) {
     s32 index = 0;
     s32 format = itemCategoryTable[menu->item->kind].name_format;
 
@@ -122,7 +120,6 @@ void build_item_action_options(CachedPagedMenu *menu)
     menu->motion.entry_count = index;
 }
 
-const char *get_paged_item_action_label(s32 action)
-{
+const char *get_paged_item_action_label(s32 action) {
     return cached_paged_item_action_labels[action];
 }

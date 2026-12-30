@@ -20,7 +20,7 @@ void shuffle_category_item_data(s32 category) {
         record = records;
         do {
             unidentified_name = record->unidentified_name;
-            if (unidentified_name != 0) {
+            if (unidentified_name != NULL) {
                 shuffle.slots[ptr_count] = unidentified_name;
                 ptr_count += 1;
             }
@@ -46,7 +46,7 @@ void shuffle_category_item_data(s32 category) {
         ItemDataShuffle *shuffle_buf = &shuffle;
         do {
             unidentified_name = records[index].unidentified_name;
-            if (unidentified_name != 0) {
+            if (unidentified_name != NULL) {
                 unidentified_name = shuffle_buf->slots[shuffle_buf->indices[ptr_count]];
                 ptr_count += 1;
                 records[index].unidentified_name = unidentified_name;

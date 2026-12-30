@@ -62,3 +62,7 @@ Words that the pages, tables and comments of this project use in a fixed sense.
 | `w_8003D5A4` | A row of the executable, named after its address |
 | `unk_1C` | A field at offset 0x1C whose meaning is not known |
 | `S_` or `Rec_` and an address | A record layout made by a tool. It waits for a real type. |
+| `cherrl` and `cheriru`, `cheril` | One person, Cherrl. The flags of the game spell the name in several ways, and a flag keeps its spelling. |
+| `selfi` and `selfy`, `slefy` | One person, Selfi; the other spellings are those of the flags. |
+| `nico` and `niko` | One person, Nico; `niko` is the spelling of the flags. |
+| `patty` and `paty` | One person, Patty; `paty` is the spelling of the flags. |

@@ -8,7 +8,6 @@
 #include "shared/game_work.h"
 #include "town/shop.h"
 
-
 #include "engine/menu.h"
 #include "slus.h"
 extern void confirm_selected_entry(GridMenuObject *grid);

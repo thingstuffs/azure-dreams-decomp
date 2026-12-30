@@ -4,11 +4,9 @@
 #include "town/map.h"
 #include "town/data.h"
 
-
 /* Run the camera and view offset callbacks, then update brightness. Outside SCENE_PLACE, enable wide culling when
  * the view's Y is below 0x600 and disable it otherwise. */
-void update_town_camera_and_view(void)
-{
+void update_town_camera_and_view(void) {
     TownCameraState *camera;
     MapSecondaryCallbackState *view_state;
     TownCameraCallback callback;

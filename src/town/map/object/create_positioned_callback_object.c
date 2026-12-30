@@ -8,22 +8,21 @@
 #include "shared/entity.h"
 
 /* Create an object at the supplied position and initialize its callback and display data. */
-void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source)
-{
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     TimedColorFadeObject *body;
     s32 neutral_color;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (object != NULL) {
         body = NODE_BODY(object);
         object->update_callback = callback;
         object->position->x.w.i = position->x;
         object->position->y.w.i = position->y;
         register_node(object, draw_linked_sprites);
         neutral_color = COLOR_NEUTRAL;
-        body->timer = 0x1E;
+        body->timer = 30;
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = source;

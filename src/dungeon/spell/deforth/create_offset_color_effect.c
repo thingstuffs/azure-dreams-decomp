@@ -6,17 +6,15 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
 
-
 /* Creates a ramping color effect at the origin, shifted in Z by three quarters of the offset, that grows up to that
  * offset. */
-ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset)
-{
+ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset) {
     ObjectPosition *position;
     ObjectNodeHeader *obj;
     SpriteFrameState *scale_state;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         OffsetColorEffectBody *init_state;
 
         obj->update_callback = update_ramping_color_effect;

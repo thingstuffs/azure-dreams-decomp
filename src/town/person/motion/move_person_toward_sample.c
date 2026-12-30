@@ -25,6 +25,6 @@ void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *positio
     if (object->work_90 >= 0x64) {
         object->state_callback = approach_person_sample;
         object->heading = 0;
-        object->timer = 0xA;
+        object->timer = 10;
     }
 }

@@ -31,8 +31,7 @@
 #include "shared/spell_ids.h"
 #include "dungeon/effect.h"
 
-enum { BLUME_SPELL_BRIGHT_MASK = 7 };
-
+#define BLUME_SPELL_BRIGHT_MASK 7
 
 /* The spell animation uses action_sprite->frame_index to release the effect and hold the pose. */
 enum BlumeSpellFrame {
@@ -42,8 +41,7 @@ enum BlumeSpellFrame {
 
 /* Runs Blume's spell action: casts the chosen ability, scatters randomly colored particles until the cast pose, then
  * stands again and ends the turn. */
-void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body)
-{
+void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body) {
     ActorAbility *ability;
     s16 use_player;
     ActorRecord *target_actor;
@@ -74,7 +72,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 ability = &actor_body->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -89,7 +87,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 ability = &actor_body->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -108,7 +106,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             } else {
                 if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                     target_actor = actor_body->creature.target;
-                    if (target_actor != 0) {
+                    if (target_actor != NULL) {
                         target_sprite = NODE_HEADER(target_actor)->sprite;
                         actor_body->creature.target_tile_x = target_sprite->tile_x;
                         actor_body->creature.target_tile_y = target_sprite->tile_y;
@@ -127,7 +125,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 }
             }
 
-            if (create_actor_spell_effect(actor_body, ability, use_player, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor_body, ability, use_player, &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_phase++;
@@ -136,7 +134,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_body);
         actor_body->creature.pending_turn_updates--;
@@ -160,8 +158,8 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         for (; effect_count < 1; effect_count++) {
             ObjectNodeHeader *effect_node;
 
-            effect_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (effect_node != 0) {
+            effect_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            if (effect_node != NULL) {
                 BlumeFadingMotionBody *effect_data;
                 SpriteFrameState *sprite;
                 ObjectPosition *effect_pos;
@@ -170,10 +168,10 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 s32 color_bits;
 
                 effect_data = NODE_BODY(effect_node);
-                effect_data->ticks_left = 0x13;
+                effect_data->ticks_left = 19;
                 effect_data->unk_00 = 0;
                 effect_node->update_callback = update_fading_motion_effect;
-                register_node(effect_node, render_visible_sprite_chain);
+                register_node(effect_node, draw_visible_sprite_chain);
 
                 sprite = effect_node->sprite;
                 sprite->tpage_abr = BLEND_ADD;
@@ -227,14 +225,14 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             action_sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x14;
+            body->action_timer = 20;
             body->action_phase++;
             return;
         }
         return;
 
     case ACTOR_HELD_SPELL_FINISH:
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             body->action_timer = 0;
         }
         body->action_timer--;
@@ -251,7 +249,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             SELECT_VIEW_FRAMES(action_sprite, blume_direction_frames, actor_body->creature.facing);
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

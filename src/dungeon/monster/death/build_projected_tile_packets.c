@@ -9,8 +9,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Draws each point of the chain as one pixel with additive blending. */
-s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
-{
+s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
@@ -23,10 +22,10 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, str
     for (;;) {
         ObjectNodeHeader *next_node;
 
-        scratch->position.vx = coords->x.w.i;
+        scratch->position.vx = position->x.w.i;
         packet = scratch->packet_cursor;
-        scratch->position.vy = coords->y.w.i;
-        scratch->position.vz = coords->z.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
 
         scratch->packet_cursor = packet + 1;
         ot_index = RotTransPers(&scratch->position, &packet->xy,
@@ -53,17 +52,17 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, str
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
 
-        if (next_node == 0)
+        if (next_node == NULL)
             break;
         point = NODE_BODY(next_node);
-        coords = next_node->position;
+        position = next_node->position;
     }
 
     globals->draw_buffer->packetCursor = scratch->packet_cursor;
@@ -72,7 +71,7 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, str
 
 /* Accelerate the point inward and fade it. Remove it when both horizontal distances are below 16 units or the fade
  * runs out. */
-void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition *position) {
+void update_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition *position) {
     s16 fade_level;
     s32 scaled_red;
     s32 scaled_green;
@@ -87,9 +86,9 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     effect->velocity_y += effect->acceleration_y;
     effect->velocity_z += effect->acceleration_z;
     x_distance = abs(effect->target_x - position->x.w.i);
-    if (x_distance < 0x10) {
+    if (x_distance < 16) {
         y_distance = abs(effect->target_y - position->y.w.i);
-        if (y_distance < 0x10) {
+        if (y_distance < 16) {
             NODE_MARK_REMOVE(effect);
         }
     }
@@ -109,7 +108,7 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
 
 /* Moves the effect with halved velocity each frame, fades its color, and removes it when its timer
  * expires. */
-void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPosition *motion) {
+void update_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPosition *motion) {
     s32 red, green, blue;
     s16 remaining;
     motion->x.v += motion->velocity_x.v;
@@ -134,14 +133,13 @@ void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPositio
 /* Creates a fading point effect at an offset from a spot 100 units above its parent, flying in toward that spot. */
 void create_parent_return_effect(
     ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 fade_level,
-    s16 offset_x, s16 offset_y, s16 offset_z)
-{
+    s16 offset_x, s16 offset_y, s16 offset_z) {
     ObjectNodeHeader *effect;
     ParentReturnEffectBody *effect_data;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent_obj->next);
-    if (effect != 0) {
-        effect->update_callback = advance_effect_toward_target;
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent_obj->next);
+    if (effect != NULL) {
+        effect->update_callback = update_effect_toward_target;
 
         effect->position->x.w.i =
             parent_obj->position->x.w.i + offset_x;
@@ -174,14 +172,13 @@ void create_parent_return_effect(
 
 /* Creates a short-lived colored point effect offset from its owner with randomized velocity. */
 void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, s16 angle, s32 color,
-    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z)
-{
+    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z) {
     DampedFadeBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
-        effect->update_callback = advance_damped_motion_and_fade_effect;
+        effect->update_callback = update_damped_motion_and_fade_effect;
         effect->position->x.w.i = parent->position->x.w.i + offset_x;
         effect->position->y.w.i = parent->position->y.w.i + offset_y;
         effect->position->z.w.i = parent->position->z.w.i + offset_z - 100;
@@ -201,8 +198,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, s16 angl
 
 /* Shrinks and rotates the effect, updates its color and projected depth, and removes it when its timer
  * expires. */
-void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     DepthProjectionWork projection;
 
     sprite->scale_x -= 500;

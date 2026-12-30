@@ -37,11 +37,11 @@ typedef struct MandaraParticleBody {
     u8 unread_byte; /* both creators clear it, no routine reads it */
 } MandaraParticleBody;
 
-void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity);
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -71,7 +71,6 @@ void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
 
 struct ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-
 extern u8 mandara_attack_direction_frames[];
 extern u8 mandara_defeat_direction_frames[];
 extern u8 mandara_hop_direction_frames[];
@@ -82,8 +81,8 @@ extern u8 mandara_hurt_direction_frames[];
 void mandara_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 mandara_spell_direction_frames[];
 
-s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -93,9 +92,7 @@ struct SpriteFrameState;
 #define MANDARA_SPIN_CHOSEN 0x8000 /* the next attack is MANDARA_STATE_SPIN */
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum MandaraState {
-    MANDARA_STATE_SPIN = 0x17, /* turn the actor found ahead round and round and try to confuse it */
-};
+#define MANDARA_STATE_SPIN 0x17 /* turn the actor found ahead round and round and try to confuse it */
 
 /* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
 enum MandaraSleepPhase {
@@ -108,10 +105,10 @@ enum MandaraSleepPhase {
 /* Layout of the source and blended colors for the Mandara sleep effect. */
 enum MandaraPaletteLayout {
     MANDARA_SLEEP_COLOR_OFFSET = 0x30, /* Find the sleep colors three palette blocks beyond the waking colors */
-    MANDARA_BLEND_SLEEP_Y = 0x100, /* Use these rows for the transition into sleep */
+    MANDARA_BLEND_SLEEP_Y = 256, /* Use these rows for the transition into sleep */
     MANDARA_PALETTE_COLORS = 0x100, /* Keep the source row, copy limit and blend buffer the same size */
-    MANDARA_BLEND_WAKE_Y = 0x102, /* Use the next pair of rows when waking up */
-    MANDARA_BLEND_X = 0x340, /* Place the blended rows at the base X used by the sprite CLUT lookup */
+    MANDARA_BLEND_WAKE_Y = 258, /* Use the next pair of rows when waking up */
+    MANDARA_BLEND_X = 832, /* Place the blended rows at the base X used by the sprite CLUT lookup */
 };
 
 #endif

@@ -74,13 +74,13 @@ void raise_counted_animated_sprite(ColoredOffsetSpriteBody *body, ObjectPosition
 ObjectNodeHeader *create_colored_offset_sprite(FacingTravelSpell *owner, ObjectPosition *origin, s32 color, RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite);
-s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *sprite);
+s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin);
-void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
 struct ObjectNodeHeader *spawn_owner_random_variant_effect(FacingTravelSpell *owner, ObjectPosition *transform);
-void advance_spinning_effect_motion(TravelSpinBody *particle, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_spinning_effect_motion(TravelSpinBody *particle, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *spawn_owned_spinning_effect(FacingTravelSpell *owner, ObjectPosition *origin);
-void update_deaforth_spell(FacingTravelSpell *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deaforth_spell(FacingTravelSpell *body, ObjectPosition *position, SpriteFrameState *sprite);
 #include "engine/graphics/sprite_animation.h"
 extern u8 seven_color_sprite_data[];
 #include "dungeon/effect/screen.h"
@@ -91,16 +91,16 @@ extern u8 seven_color_sprite_data[];
 
 /* The radial band triangles and quads sample these inclusive texture edges. */
 enum BandTextureBounds {
-    BAND_V_TOP = 0x40, /* Sample the first row of the band texture */
-    BAND_V_BOTTOM = 0x7F, /* Sample the last row of the band texture */
-    BAND_U_LEFT = 0xC0, /* Sample the left edge of the band texture */
-    BAND_U_RIGHT = 0xFF, /* Sample the last column of the band texture */
+    BAND_V_TOP = 64, /* Sample the first row of the band texture */
+    BAND_V_BOTTOM = 127, /* Sample the last row of the band texture */
+    BAND_U_LEFT = 192, /* Sample the left edge of the band texture */
+    BAND_U_RIGHT = 255, /* Sample the last column of the band texture */
 };
 
 /* The radial band quad and triangle drawers sample the same texture page. */
 enum MeshBandPage {
-    MESH_BAND_PAGE_Y = 0x100, /* Use the radial band texture page at this VRAM Y coordinate */
-    MESH_BAND_PAGE_X = 0x300, /* Use the radial band texture page at this VRAM X coordinate */
+    MESH_BAND_PAGE_Y = 256, /* Use the radial band texture page at this VRAM Y coordinate */
+    MESH_BAND_PAGE_X = 768, /* Use the radial band texture page at this VRAM X coordinate */
 };
 
 #endif

@@ -8,11 +8,8 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
-
-/* Copy the shot settings and spawn a hidden projectile at the supplied Y, X 0x538 and Z -32. */
-void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_position, s32 unused)
-{
+/* Copy the shot settings and spawn a hidden projectile at the supplied Y, X 1336 and Z -32. */
+void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_position, s32 unused) {
     ObjectPosition *position;
     ObjectNodeHeader *object;
     TakoProjectileBody *body;
@@ -26,7 +23,7 @@ void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_posit
         old_minigame_register_node(object, old_minigame_project_sprite_chain);
         position = object->position;
         sprite = object->sprite;
-        position->x.v = WORLD_UNITS(0x538);
+        position->x.v = WORLD_UNITS(1336);
         position->y.v = y_position;
         position->z.v = WORLD_UNITS(-32);
         sprite->scale_x = sprite->scale_y = ONE;

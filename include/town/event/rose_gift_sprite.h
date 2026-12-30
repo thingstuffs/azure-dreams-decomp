@@ -10,7 +10,6 @@
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 
-
 struct IntVector3;
 
 #include "engine/node.h"

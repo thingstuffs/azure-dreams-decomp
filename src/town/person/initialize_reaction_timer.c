@@ -3,10 +3,8 @@
 #include "engine/window.h"
 #include "town/person.h"
 
-
-
 /* Call start_reaction_countdown and store the result of scale_random_by_limit(3) plus one. */
-void initialize_reaction_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_reaction_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     start_reaction_countdown(object, position, sprite);
     object->work_90 = scale_random_by_limit(3) + 1;
 }

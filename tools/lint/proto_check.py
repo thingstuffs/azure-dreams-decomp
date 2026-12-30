@@ -56,7 +56,7 @@ def census(root: Path):
             kind = ('different_contracts' if len(signatures) > 1 else
                     'same_body_copies' if len(hashes) == 1 and None not in hashes else 'identity_review')
             # These two collisions were independently identified by creator/updater review.
-            if name in {'try_halve_actor_attack', 'update_lograve_spell'}:
+            if name in {'halve_actor_attack_unless_reflected', 'update_lograve_spell'}:
                 kind = 'different_functions'
             duplicates.append(dict(name=name, classification=kind, definitions=entries))
         if len(defs) != 1 or name in floors:

@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "shared/dungeon_item_entries.h"
 
-
 u32 get_circuit_building_price(s32 unused_query, s32 unused_param) {
     DungeonItemEntry building;
 

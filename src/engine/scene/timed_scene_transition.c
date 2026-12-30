@@ -9,8 +9,7 @@ s16 transition_runtime_slot_index = 0;
 
 /* Loads the current entry's images and files and runs its callbacks; then ends the scene if they ask for it, else
  * fades in. */
-void load_scene_dispatch_resources(void)
-{
+void load_scene_dispatch_resources(void) {
     struct SlotTransitionState *dispatch;
 
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
@@ -25,23 +24,21 @@ void load_scene_dispatch_resources(void)
     } else {
         runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;
         transition_runtime_slot_index = reserve_transition_slot(SCREEN_FADE_IN, 8);
-        set_scene_phase_callback(render_scene_until_slot_idle);
+        set_scene_phase_callback(run_scene_until_slot_idle);
     }
 }
 
 /* Runs the state update and registers the next callback when the current slot becomes inactive. */
-void render_scene_until_slot_idle(void)
-{
-    render_scene_frame_with_timing();
+void run_scene_until_slot_idle(void) {
+    run_scene_frame_with_timing();
     if (runtime_transition_slots[transition_runtime_slot_index].type == SCREEN_FADE_FREE) {
-        set_scene_phase_callback(render_scene_until_fade_out_requested);
+        set_scene_phase_callback(run_scene_until_fade_out_requested);
     }
 }
 
 /* Draws the scene until a transition is requested, then starts a fade out if the slot is free and waits for it. */
-void render_scene_until_fade_out_requested(void)
-{
-    render_scene_frame_with_timing();
+void run_scene_until_fade_out_requested(void) {
+    run_scene_frame_with_timing();
     if (runtime_dispatch_state.transition_requested != 0) {
         if (runtime_transition_slots[transition_runtime_slot_index].type == SCREEN_FADE_FREE) {
             transition_runtime_slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 8);
@@ -53,9 +50,8 @@ void render_scene_until_fade_out_requested(void)
 }
 
 /* Runs the state update, then marks the scene as loading and invokes save_previous_scene_and_load_next when the current slot is inactive. */
-void finish_scene_when_slot_idle(void)
-{
-    render_scene_frame_with_timing();
+void finish_scene_when_slot_idle(void) {
+    run_scene_frame_with_timing();
     if (runtime_transition_slots[transition_runtime_slot_index].type == SCREEN_FADE_FREE) {
         runtime_dispatch_state.status_flags |= SCENE_IS_LOADING;
         save_previous_scene_and_load_next();

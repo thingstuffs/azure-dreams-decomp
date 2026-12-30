@@ -12,7 +12,6 @@
 #include "dungeon/item/state.h"
 #include "dungeon/player/object.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/awareness.h"
@@ -20,7 +19,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
-s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 resolved_x;
     u16 resolved_y;
     s32 contact_tile_mask;
@@ -37,29 +36,29 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
 
     move_ticks = body->action_timer;
     if (move_ticks != 0) {
-        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10) / move_ticks;
-        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10) / body->action_timer;
+        position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / move_ticks;
+        position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
     }
     body->action_timer--;
     if (body->action_timer <= 0) {
-        hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, ATTACK_OWN_TILE, 0);
+        hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, ATTACK_OWN_TILE, NULL);
         if (hit_object != NULL) {
-            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing + ANGLE_HALF_TURN, 0, 1);
-            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing, 0, 1);
+            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing + ANGLE_HALF_TURN, NULL, 1);
+            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing, NULL, 1);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
             body->route_room = sprite->room_index;
             sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
-                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                begin_actor_random_warp(body, motion, sprite, actor);
+                set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+                begin_actor_random_warp(body, position, sprite, actor);
                 return 0;
             } else {
                 sprite->tile_x = resolved_x;
                 sprite->tile_y = resolved_y;
-                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+                set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
                 contact_flags = actor->creature.state_flags;
                 contact_x = sprite->tile_x;
                 contact_y = sprite->tile_y;
@@ -75,19 +74,19 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 return 1;
             }
         }
-        if (check_neighbor_tile_blocking(actor->creature.movement_facing, motion, sprite) != 0 && --actor->creature.action_param > 0) {
+        if (check_neighbor_tile_blocking(actor->creature.movement_facing, position, sprite) != 0 && --actor->creature.action_param > 0) {
             sprite->tile_x += dir_step_x[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             sprite->tile_y += dir_step_y[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             body->action_timer = 2;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->route_room = sprite->room_index;
             sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                motion->z.w.i - 0x20);
+                position->z.w.i - 32);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high = 0;
                 actor->creature.ground_height = ground_height;
@@ -96,13 +95,13 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_timer = 0;
             actor->creature.state_flags = (actor->creature.state_flags | ACTOR_REFRESH_GROUND) & ~ACTOR_THROW_ACTIVE;
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
-                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                begin_actor_random_warp(body, motion, sprite, actor);
+                set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+                begin_actor_random_warp(body, position, sprite, actor);
                 return 0;
             } else {
                 sprite->tile_x = resolved_x;
                 sprite->tile_y = resolved_y;
-                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+                set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
                 stop_flags = actor->creature.state_flags;
                 stop_x = sprite->tile_x;
                 stop_y = sprite->tile_y;

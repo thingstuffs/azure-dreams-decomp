@@ -1,11 +1,9 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-
 
 /* Advances the person evenly toward its origin; when the countdown expires, applies the normal setup and puts it
  * there. */

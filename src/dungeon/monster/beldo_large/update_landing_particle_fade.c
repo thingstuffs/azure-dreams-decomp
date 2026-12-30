@@ -7,7 +7,6 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/landing_sparks.h"
 
-
 /* ScatterLandingSparksOnGridBody.phase controls motion, landing and removal. */
 enum LandingSparkPhase {
     LANDING_SPARK_FLY = 0, /* Move under gravity until the spark lands or times out */
@@ -19,8 +18,7 @@ enum LandingSparkPhase {
 
 /* Flies a spark until it lands, then enlarges it, waits for encounter_blink_update_flag and fades it out; one that
  * stays in the air is removed. */
-void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
     s32 counter_check;
     s32 next_tick;
@@ -28,17 +26,17 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
 
     switch (body->phase) {
     case LANDING_SPARK_FLY:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
 
-        height = motion->z.w.i;
-        motion->velocity_z.v += body->gravity;
-        if ((sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i - 4) - 15) < height) {
+        height = position->z.w.i;
+        position->velocity_z.v += body->gravity;
+        if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 15) < height) {
             body->unk_54 = 0;
-            motion->z.w.i =
-                sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i - 4) - 2;
-            motion->z.w.frac = 0;
+            position->z.w.i =
+                sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 2;
+            position->z.w.frac = 0;
             body->ticks = 0;
             body->phase++;
         }

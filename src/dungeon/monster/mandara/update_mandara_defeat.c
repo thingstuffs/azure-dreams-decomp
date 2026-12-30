@@ -8,8 +8,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
@@ -20,7 +18,7 @@
 
 /* Fade the defeated Mandara on screen, distribute experience and update its tile occupancy before unlinking it and
  * marking it for removal. */
-void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity) {
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 entity_flags;
     ObjectNodeHeader *owner_node;
     s32 tile_x;
@@ -35,54 +33,54 @@ void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, S
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        entity_flags = entity->creature.property_flags;
+        entity_flags = actor->creature.property_flags;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & ACTOR_STAND_IN)) {
-                announce_familiar_defeat(entity);
+                announce_familiar_defeat(actor);
             }
         }
         body->action_timer = 6;
         body->action_phase++;
-        visual_data->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+        sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         body->action_timer--;
         if (body->action_timer <= 0) {
-            if (visual_data->color.c.r >= 0x10U) {
-                visual_data->color.word += 0xFFEFEFF0;
+            if (sprite->color.c.r >= 0x10U) {
+                sprite->color.word += 0xFFEFEFF0;
             }
-            visual_data->tpage_abr = BLEND_ADD;
-            visual_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         } else {
-            visual_data->color.word = COLOR_NEUTRAL;
+            sprite->color.word = COLOR_NEUTRAL;
         }
 
         if (body->action_timer == 0) {
             play_sound_if_enabled(AUDIO_DEFEAT);
         }
-        if (!(visual_data->flags & SPRITE_OFFSCREEN)) {
-            if (visual_data->color.c.r >= 0x10U) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
+            if (sprite->color.c.r >= 0x10U) {
                 return;
             }
         }
 
         owner_node = g_dungeon_status.pending_display_owner;
-        if (owner_node == NODE_HEADER(entity)) {
+        if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        distribute_experience_and_report_gains(entity);
-        detach_record_and_update_slot_state(entity);
+        distribute_experience_and_report_gains(actor);
+        detach_record_and_update_slot_state(actor);
 
-        tile_x = visual_data->tile_x;
-        tile_y = visual_data->tile_y;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-        unlink_entity_node(entity);
-        NODE_MARK_REMOVE(entity);
+        unlink_entity_node(actor);
+        NODE_MARK_REMOVE(actor);
         break;
     default:
         return;

@@ -8,12 +8,12 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Start the player's landing, with the carrying or normal frames, unless gravity or landing is turned off. */
-void begin_player_landing(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (!(entity->action_state_flags & (ACTION_NO_GRAVITY | ACTION_NO_LANDING))) {
-        entity->action_id = PLAYER_STATE_LANDING;
-        entity->action_phase = 0;
-        entity->action_callback.handler = 0;
-        entity->action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
+void begin_player_landing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (!(body->action_state_flags & (ACTION_NO_GRAVITY | ACTION_NO_LANDING))) {
+        body->action_id = PLAYER_STATE_LANDING;
+        body->action_phase = 0;
+        body->action_callback.handler = NULL;
+        body->action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
         if (actor->creature.state_flags & ACTOR_CARRYING) {
             if (sprite->frameTable != player_alternate_motion_frames) {
                 sprite->frameTable = player_alternate_motion_frames;

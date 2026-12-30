@@ -11,22 +11,12 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-
-
-
-
-
-
-
 #include "shared/object_flags.h"
 #include "shared/actor_action.h"
-
-
-
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/monster/unicorn.h"
 extern u8 unicorn_defeat_direction_frames[];
-void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_unicorn_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

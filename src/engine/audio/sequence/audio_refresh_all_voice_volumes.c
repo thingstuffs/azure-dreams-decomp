@@ -2,11 +2,8 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-
-
 /* Recomputes and applies the stereo volume of every voice, up to the voice count, from its channel's controls. */
-void audio_refresh_all_voice_volumes(void)
-{
+void audio_refresh_all_voice_volumes(void) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {

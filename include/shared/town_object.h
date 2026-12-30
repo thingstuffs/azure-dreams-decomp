@@ -18,7 +18,7 @@ typedef union TownAnimationSource {
 } TownAnimationSource;
 
 /* TownObjectRecord: the body of a pooled TOWN scene object (the 0x20-byte ObjectNodeHeader of shared/object_node.h is
- * in front of it). spawn_town_entry_object allocates these nodes with allocate_list_node(0x136), installs its update
+ * in front of it). spawn_town_entry_object allocates these nodes with alloc_list_node(0x136), installs its update
  * routine (for a callback_id with both top bits set one of town_object_callbacks[]: persons, doors, shop and map
  * objects) and seeds the shared fields below (+0x48, +0x6E, +0x70..+0x72, +0x84, +0x86, +0x93..+0x98). The other town
  * creators (create_town_effect_object 0x116, the yorozu map items 0x132, minigame and effect creators 0x136) allocate
@@ -157,9 +157,7 @@ enum PersonTurnStep {
 };
 
 /* TownObjectRecord.phase wraps after the return signal in the nearby interaction cycle. */
-enum NearbyPhaseCycle {
-    NEARBY_PHASE_MASK = 3, /* Return to waiting for the outward trip after the return signal clears */
-};
+#define NEARBY_PHASE_MASK 3 /* Return to waiting for the outward trip after the return signal clears */
 
 /* TownObjectRecord.phase cycles the white points through four changes in radius and height. */
 enum WhitePointsPhase {
@@ -170,9 +168,7 @@ enum WhitePointsPhase {
 };
 
 /* The low bit of TownObjectRecord.phase signals a trip to the linked child. */
-enum NearbyPhaseBit {
-    NEARBY_ACTIVE_BIT = 1, /* Start the outward or return trip while the parent holds an odd phase */
-};
+#define NEARBY_ACTIVE_BIT 1 /* Start the outward or return trip while the parent holds an odd phase */
 
 /* For item objects, TownObjectRecord.state_index chooses the item data and handlers. */
 enum TownItemState {

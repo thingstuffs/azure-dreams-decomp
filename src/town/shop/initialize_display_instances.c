@@ -3,7 +3,7 @@
 #include "shared/item_menu.h"
 
 /* Initialize and attach the display block and display position from the defaults, then apply their placement values. */
-void initialize_display_instances(ItemMenuDisplayLinks *owner, MenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
+void init_display_instances(ItemMenuDisplayLinks *owner, MenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;
@@ -20,12 +20,12 @@ void initialize_display_instances(ItemMenuDisplayLinks *owner, MenuDisplayBlock 
 
     owner->display = &block->fields;
     owner->position = position;
-    owner->draw_commands = 0;
+    owner->draw_commands = NULL;
 
     owner->display->x = -60;
     owner->display->y = -92;
-    owner->display->depth = 0x200;
+    owner->display->depth = 512;
     owner->display->scale_y = 0;
-    owner->position->position.offset_y = 0x30;
+    owner->position->position.offset_y = 48;
     owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

@@ -8,16 +8,16 @@
 
 /* Apply gravity until the person's whole Z passes the landing limit. Clamp it there and restore the normal animation
  * and script handler. */
-void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 limit;
 
-    motion->z.v += motion->velocity_z.v;
-    limit = get_clamped_transform_coordinate(motion);
-    if (limit < motion->z.w.i) {
-        limit = get_clamped_transform_coordinate(motion);
-        motion->z.w.i = limit;
-        reset_person_animation_and_script_handler(object, motion, sprite);
+    position->z.v += position->velocity_z.v;
+    limit = get_clamped_transform_coordinate(position);
+    if (limit < position->z.w.i) {
+        limit = get_clamped_transform_coordinate(position);
+        position->z.w.i = limit;
+        reset_person_animation_and_script_handler(object, position, sprite);
         return;
     }
-    add_vertical_gravity(motion);
+    add_vertical_gravity(position);
 }

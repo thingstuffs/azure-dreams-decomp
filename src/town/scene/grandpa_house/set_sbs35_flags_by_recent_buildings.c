@@ -9,8 +9,7 @@
 
 /* Flags in F_sbs35_pad04 to pad10 the listed kinds among two recent buildings, pad11 if neither is one; returns how
  * many are. */
-s32 set_sbs35_flags_by_recent_buildings(void)
-{
+s32 set_sbs35_flags_by_recent_buildings(void) {
     s32 match_count;
     s32 entry_index;
     s32 entry_code;

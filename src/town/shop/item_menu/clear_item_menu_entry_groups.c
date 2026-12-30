@@ -9,10 +9,10 @@ void clear_item_menu_entry_groups(ItemMenuPart **parts) {
 
     for (i = ITEM_PART_NAME_BASE; i < ITEM_PART_LABEL_BASE; i++) {
         flag_optional_object_for_removal(parts[i]->handler);
-        parts[i]->handler = 0;
+        parts[i]->handler = NULL;
     }
     for (i = ITEM_PART_LABEL_BASE; i < ITEM_PART_R2_MARKER; i++) {
         flag_optional_object_for_removal(parts[i]->handler);
-        parts[i]->handler = 0;
+        parts[i]->handler = NULL;
     }
 }

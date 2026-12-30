@@ -2,8 +2,6 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-
-
 /*
  * Steps oscillation and ramps for all 16 audio channels, then updates vibrato, tremolo, and pitch
  * for voices whose channel index is below 16.

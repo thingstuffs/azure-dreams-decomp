@@ -2,8 +2,7 @@
 #include "modules/town_ovl_3ef1c8.h"
 #include "town/scene.h"
 
-void take_octopus_dumplings_from_player(void)
-{
+void take_octopus_dumplings_from_player(void) {
     s32 lookup_result;
 
     if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS) != 0) {

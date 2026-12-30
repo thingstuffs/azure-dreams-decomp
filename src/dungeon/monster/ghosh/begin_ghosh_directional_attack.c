@@ -11,8 +11,6 @@
 
 typedef struct Ent Ent;
 
-
-
 /* Start Ghosh's attack the way it faces if it gets the action slot, which uses a pending turn. Normal accuracy and a
  * bonus of 6 are set only after the hit has been worked out. */
 void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -20,11 +18,11 @@ void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position,
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 6;
         }

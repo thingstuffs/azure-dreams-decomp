@@ -10,8 +10,6 @@
 #include "town/shop/twin_shop_input.h"
 #include "shared/item_ids.h"
 
-
-
 /* Shop confirm: toggles an item if the limits allow, refuses a locked or over limit one, and on the pay button closes
  * the shop. */
 void confirm_selected_entry(GridMenuObject *grid) {

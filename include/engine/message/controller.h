@@ -79,9 +79,7 @@ struct ScriptController {
 };
 
 /* ScriptController.script_data.variables reserves a slot for the result of a script operation. */
-enum ScriptVariable {
-    SCRIPT_RESULT_SLOT = 15, /* Store the return value of a call or the result of a subtraction */
-};
+#define SCRIPT_RESULT_SLOT 15 /* Store the return value of a call or the result of a subtraction */
 
 typedef struct MessageWindowLinks {
     MessageWindow *window;

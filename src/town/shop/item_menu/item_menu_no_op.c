@@ -2,5 +2,5 @@
 #include "town/shop/item.h"
 
 /* Return without performing any work. */
-void item_menu_no_op(struct ItemMenuPart **parts, struct ItemMenuObject *object) {
+void noop_item_menu_page(struct ItemMenuPart **parts, struct ItemMenuObject *object) {
 }

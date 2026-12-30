@@ -15,7 +15,6 @@
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 
-
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
@@ -26,8 +25,7 @@
 
 /* Start holding an item: take it off if equipped, move it to the held slot and begin the lift. Returns 0 if holding
  * another or if it is cursed on. */
-ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
-{
+ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item) {
     s32 item_word;
     void *message;
 
@@ -52,7 +50,7 @@ print_message:
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
 
-        return 0;
+        return NULL;
     }
 
     if (item->flags & ITEM_IN_USE) {
@@ -66,7 +64,7 @@ print_message:
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_start);
 
-            return 0;
+            return NULL;
         }
 
         text_cursor = append_item_name_with_value(item, text_cursor);
@@ -81,15 +79,15 @@ print_message:
     }
 
     held_item_node = create_item_render_object(&NODE_HEADER(player)->next, item, 0, 0, 0);
-    if (held_item_node == 0) {
-        return 0;
+    if (held_item_node == NULL) {
+        return NULL;
     }
 
     held_item_node->update_callback = update_held_item_attachment;
     item_position = held_item_node->position;
     item_position->x.w.i = tile_center(sprite->tile_x);
     item_position->y.w.i = tile_center(sprite->tile_y);
-    item_position->z.w.i = actor_state->creature.ground_height - 0x30;
+    item_position->z.w.i = actor_state->creature.ground_height - 48;
 
     attachment = NODE_BODY(held_item_node);
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
@@ -102,7 +100,7 @@ print_message:
     player->action_item = item;
     held_word = *(s32 *)item;
     attachment->item = &held_item_record;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
     player->carried_or_pushed_object = NULL;
     *(s32 *)&held_item_record = held_word;
     player->actor.action_id = PLAYER_STATE_LIFT;
@@ -119,5 +117,5 @@ print_message:
     clear_item_slot(item);
     return held_item_node;
 
-    return 0;
+    return NULL;
 }

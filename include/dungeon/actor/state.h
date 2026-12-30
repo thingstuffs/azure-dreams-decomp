@@ -12,19 +12,18 @@ void update_actor_status_and_mp(ActorRecord *entity);
 struct SpriteFrameState;
 struct ActorRecord;
 void create_circular_segment_object(s16 package_index);
-void begin_actor_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void begin_salaman_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 struct ObjectPosition;
-void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 check_grounded_and_enable_hover(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
-
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
 void begin_player_item_target_state(struct ActorRecord *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
-void begin_player_frog_landing_state(ActorRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void begin_player_frog_landing_state(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -42,7 +41,7 @@ s32 is_actor_abduct_proof(ActorRecord *actor);
 s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity, s16 near_range, s16 far_range, s8 *route_room);
 s32 try_begin_actor_sleep(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames);
 
-s32 render_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 draw_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 

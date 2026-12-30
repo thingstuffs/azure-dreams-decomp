@@ -3,8 +3,7 @@
 #include "engine/audio/spu.h"
 
 /* Reads the left and right volume of an SPU voice as 7-bit values. Returns 0. */
-s32 get_spu_voice_volume_7bit(s16 voice_index, s16 *out_left, s16 *out_right)
-{
+s32 get_spu_voice_volume_7bit(s16 voice_index, s16 *out_left, s16 *out_right) {
     SpuVoiceAttr request;
 
     request.mask = 0;

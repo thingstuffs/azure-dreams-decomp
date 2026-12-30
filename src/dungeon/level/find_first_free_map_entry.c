@@ -3,7 +3,6 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_ids.h"
 
-
 /* Returns the first of 32 floor objects whose kind is zero, or -1 when none is free. */
 s32 find_first_free_map_entry(void) {
     s32 entry_index;

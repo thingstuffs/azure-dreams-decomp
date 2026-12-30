@@ -11,21 +11,21 @@
 
 /* Apply gravity in flight. On landing, decrement the count and stop at zero. Otherwise jump again unless script or
  * map-change handling takes over. */
-void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->z.v += motion->velocity_z.v;
-    if (query_ground_height(motion) < motion->z.w.i) {
-        motion->z.w.i = query_ground_height(motion);
+void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->z.v += position->velocity_z.v;
+    if (query_ground_height(position) < position->z.w.i) {
+        position->z.w.i = query_ground_height(position);
         entity->work_90--;
         if (entity->work_90 <= 0) {
-            motion->velocity_z.v = 0;
-            func_800CDF94(entity, motion, sprite);
+            position->velocity_z.v = 0;
+            start_random_wait_before_spinning_jump(entity, position, sprite);
             return;
         }
-        if (select_object_setup_path(entity, motion, sprite) == 0) {
-            start_actor_reaction_jump(entity, motion, sprite);
+        if (select_object_setup_path(entity, position, sprite) == 0) {
+            start_actor_reaction_jump(entity, position, sprite);
             return;
         }
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
 }

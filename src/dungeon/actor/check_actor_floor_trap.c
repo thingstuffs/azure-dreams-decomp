@@ -9,15 +9,12 @@
 #include "shared/object_node.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/actor/state.h"
 #include "shared/object_node_flags.h"
 
-
 /* Return 0 after queuing a hidden trap under an actor with MP whose room index matches the player's or whose
  * distance is at most six tiles. Otherwise return 1. */
-s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
-{
+s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target) {
     SpriteFrameState *player;
     DungeonGlobalStatus *dungeon_state;
     DungeonItemEntry *entries;

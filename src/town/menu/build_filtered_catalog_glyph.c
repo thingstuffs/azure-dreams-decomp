@@ -29,8 +29,7 @@ enum CatalogGlyphLayout {
 
 #define GLYPH_PAIR_OFFSET(row, pair) ((row) * GLYPH_GRID_STRIDE + (pair))
 
-static __inline__ void unpack_glyph_bit(FilteredGlyphScratch *scratch, int pair, int low_bit, int nibble)
-{
+static __inline__ void unpack_glyph_bit(FilteredGlyphScratch *scratch, int pair, int low_bit, int nibble) {
     u8 pixels = scratch->pixels[pair];
 
     if ((scratch->word >> (low_bit + nibble)) & 1) {
@@ -41,8 +40,7 @@ static __inline__ void unpack_glyph_bit(FilteredGlyphScratch *scratch, int pair,
 
 /* The low byte supplies the first four pairs. In each byte higher bits lie farther left.
  * The high nibble holds the left pixel of each pair, the low nibble the right. */
-static __inline__ void unpack_row_bits(FilteredGlyphScratch *scratch, s16 nibble)
-{
+static __inline__ void unpack_row_bits(FilteredGlyphScratch *scratch, s16 nibble) {
     unpack_glyph_bit(scratch, 0,  6, nibble);
     unpack_glyph_bit(scratch, 1,  4, nibble);
     unpack_glyph_bit(scratch, 2,  2, nibble);
@@ -66,14 +64,12 @@ enum GlyphNeighborBit {
 
 /* Measure x from the left pixel of the current pair. The shift takes -1
  * to the previous byte and 2 to the next. Odd x selects the low nibble. */
-static __inline__ int glyph_pixel_is_set(FilteredGlyphScratch *scratch, int x, int dy)
-{
+static __inline__ int glyph_pixel_is_set(FilteredGlyphScratch *scratch, int x, int dy) {
     return (scratch->grid_cursor[GLYPH_PAIR_OFFSET(dy, x >> 1)] &
             ((x & 1) ? GLYPH_RIGHT_MASK : GLYPH_LEFT_MASK)) != 0;
 }
 
-static __inline__ void count_glyph_neighbor(FilteredGlyphScratch *scratch, int x, int dy, int bit)
-{
+static __inline__ void count_glyph_neighbor(FilteredGlyphScratch *scratch, int x, int dy, int bit) {
     if (glyph_pixel_is_set(scratch, x, dy)) {
         scratch->neighbor_mask |= 1 << bit;
         scratch->neighbor_count++;
@@ -81,8 +77,7 @@ static __inline__ void count_glyph_neighbor(FilteredGlyphScratch *scratch, int x
 }
 
 /* The copy has no border. Leave the other pixel in its pair intact. */
-static __inline__ void thicken_pixel(FilteredGlyphScratch *scratch, int x, int dy)
-{
+static __inline__ void thicken_pixel(FilteredGlyphScratch *scratch, int x, int dy) {
     u8 *pair = &scratch->cell_cursor[dy * GLYPH_ROW_PAIRS + (x >> 1)];
 
     if (x & 1) {
@@ -93,8 +88,7 @@ static __inline__ void thicken_pixel(FilteredGlyphScratch *scratch, int x, int d
 }
 
 /* A single neighbor is known by its mask. The two-neighbor loop visits bit numbers. */
-static __inline__ void thicken_only_neighbor(FilteredGlyphScratch *scratch, int x)
-{
+static __inline__ void thicken_only_neighbor(FilteredGlyphScratch *scratch, int x) {
     switch (scratch->neighbor_mask) {
     case 1 << GLYPH_NW: thicken_pixel(scratch, x - 1, -1); break;
     case 1 << GLYPH_N:  thicken_pixel(scratch, x,     -1); break;
@@ -107,8 +101,7 @@ static __inline__ void thicken_only_neighbor(FilteredGlyphScratch *scratch, int 
     }
 }
 
-static __inline__ void thicken_neighbor_by_bit(FilteredGlyphScratch *scratch, int x, int bit)
-{
+static __inline__ void thicken_neighbor_by_bit(FilteredGlyphScratch *scratch, int x, int bit) {
     switch (bit) {
     case GLYPH_NW: thicken_pixel(scratch, x - 1, -1); break;
     case GLYPH_N:  thicken_pixel(scratch, x,     -1); break;
@@ -121,8 +114,7 @@ static __inline__ void thicken_neighbor_by_bit(FilteredGlyphScratch *scratch, in
     }
 }
 
-static __inline__ void thicken_stroke(FilteredGlyphScratch *scratch, int x)
-{
+static __inline__ void thicken_stroke(FilteredGlyphScratch *scratch, int x) {
     switch (scratch->neighbor_count) {
     case 0: /* Isolated dot. */
         thicken_pixel(scratch, x, 0);
@@ -167,8 +159,7 @@ static __inline__ void thicken_stroke(FilteredGlyphScratch *scratch, int x)
     }
 }
 
-static __inline__ void filter_glyph_pixel(FilteredGlyphScratch *scratch, int x)
-{
+static __inline__ void filter_glyph_pixel(FilteredGlyphScratch *scratch, int x) {
     if (!glyph_pixel_is_set(scratch, x, 0)) {
         return;
     }
@@ -187,15 +178,13 @@ static __inline__ void filter_glyph_pixel(FilteredGlyphScratch *scratch, int x)
     thicken_stroke(scratch, x);
 }
 
-static __inline__ void put_glyph_blend(FilteredGlyphScratch *scratch, unsigned x, int index)
-{
+static __inline__ void put_glyph_blend(FilteredGlyphScratch *scratch, unsigned x, int index) {
     scratch->out_words[x / PIXELS_PER_WORD] |=
         catalog_glyph_blend_table[index] << ((x % PIXELS_PER_WORD) * BITS_PER_PIXEL);
 }
 
 /* On both sides of a group, the outer pixel selects the table row. */
-static __inline__ void blend_glyph_edge(FilteredGlyphScratch *scratch, unsigned x, int outer, int inner)
-{
+static __inline__ void blend_glyph_edge(FilteredGlyphScratch *scratch, unsigned x, int outer, int inner) {
     int index = scratch->pixels[outer] * GLYPH_LEVELS + scratch->pixels[inner];
 
     put_glyph_blend(scratch, x, index);
@@ -203,8 +192,7 @@ static __inline__ void blend_glyph_edge(FilteredGlyphScratch *scratch, unsigned 
 
 /* Four pixels A B C D give three blends, or two at the right end of the row. The left edge uses A then B,
  * the middle uses the sum of B and C, and the right edge uses D then C. */
-static __inline__ void blend_glyph_group(FilteredGlyphScratch *scratch, unsigned x)
-{
+static __inline__ void blend_glyph_group(FilteredGlyphScratch *scratch, unsigned x) {
     int middle_index;
 
     scratch->word = *scratch->cell_words++;
@@ -223,8 +211,7 @@ static __inline__ void blend_glyph_group(FilteredGlyphScratch *scratch, unsigned
 }
 
 /* Build a 12 by 16 catalog tile. Return the cache slot, or null if the font lookup fails. */
-s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination)
-{
+s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination) {
     u8 frame_pad[32]; /* BYTES: Removing this halves the stack frame without changing the glyph. */
     s16 index;
     s16 column;
@@ -235,7 +222,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination)
     /* Save the lookup result even on failure. Only a valid code can use the override. */
     scratch->source = (u16 *)glyph_addr;
     if (glyph_addr == KROM_GLYPH_MISSING) {
-        return 0;
+        return NULL;
     }
     if (glyph_code == GLYPH_OVERRIDE_CODE) {
         scratch->source = catalog_override_glyph;

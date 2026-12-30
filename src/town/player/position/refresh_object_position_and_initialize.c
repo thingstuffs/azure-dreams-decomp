@@ -8,7 +8,6 @@
 #include "town/scene/collision.h"
 #include "town/map/surface_queries.h"
 
-
 /* Conditionally refreshes object data before passing it to stand_player_and_schedule_mode_dispatch. */
 void refresh_object_position_and_initialize(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *collider_position;

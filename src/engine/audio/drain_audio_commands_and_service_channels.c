@@ -4,9 +4,6 @@
 #include "engine/audio.h"
 #include "engine/audio/data.h"
 
-
-
-
 /* Dispatch commands by type until a zero code, then finalize processing. */
 void drain_audio_commands_and_service_channels(void) {
     s32 command_code;

@@ -11,8 +11,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 
-
-
 #include "dungeon/data.h"
 
 #include "dungeon/player/item.h"
@@ -39,7 +37,7 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 
     }
     if (entity == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
-        begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, 0);
+        begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, NULL);
         return 0;
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
@@ -59,7 +57,7 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 
         sprite = NODE_HEADER(entity)->sprite;
         if (create_five_point_effect(sprite->tile_x, sprite->tile_y,
                           entity->creature.ground_height, return_effect_sprite_source,
-                          0x2800, RETURN_EFFECT_COLOR, begin_return_magic_for_player_and_familiars) == 0) {
+                          0x2800, RETURN_EFFECT_COLOR, begin_return_magic_for_player_and_familiars) == NULL) {
             return 0;
         }
         display_formatted_context_message(return_magic_cast_message);

@@ -4,7 +4,6 @@
 #include "town/person/object.h"
 #include "dungeon/actor/object.h"
 
-
 /* When the countdown runs out, restore the person's animation table, select the directional animation and install
  * the script handler. */
 void install_object_handler_after_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

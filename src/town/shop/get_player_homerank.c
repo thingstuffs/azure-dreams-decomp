@@ -4,7 +4,6 @@
 #include "shared/game_state.h"
 #include "town/shop.h"
 
-
 /* get_player_homerank: Return the index of the player home value or the first zero in the four-byte table. */
 s32 get_player_homerank(void) {
     u8 home_values[4] = {

@@ -10,10 +10,6 @@
 #include "town/system/clear_object_status_and_dispatch_target_api.h"
 #include "shared/slus_callbacks.h"
 
-
-
-
-
 #include "town/menu.h"
 
 extern struct CollisionBounds person_default_collision_bounds;
@@ -24,6 +20,6 @@ extern struct CollisionBounds person_fallback_collision_bounds;
 
 void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void update_person_state_and_facing_sprite(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite);
-void initialize_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *animation);
+void init_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

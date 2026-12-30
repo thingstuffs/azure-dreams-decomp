@@ -8,7 +8,6 @@
 #include "shared/object_flags.h"
 #include "town/minigame/snowball.h"
 
-
 /* Waits for a delay, passes the eight-entry sum to old_minigame_format_decimal_field_space_padded, and handles a linked cleanup flag. */
 void old_snowball_update_total_text(TextGlyphBody *text) {
     s16 *round_count;
@@ -44,8 +43,7 @@ void old_snowball_update_total_text(TextGlyphBody *text) {
     case 1:
         old_minigame_format_decimal_field_space_padded(total, old_minigame_strlen(text->text), text->text);
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *node_flags = &NODE_HEADER(text)->flags;
-            *node_flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(text);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         return;

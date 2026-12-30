@@ -29,7 +29,6 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
     DungeonItemEntry *linked_item;
     u8 *text_start;
 
-
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
@@ -43,7 +42,7 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
 
     if (!ITEM_TARGET_IS_RESUMED(target_addr)) {
         display_actor_item_status_message(target_addr, item);
-        if (feed_actor_restore_mp(target_addr, species_feed_gains[target_addr->creature.species] & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(target_addr, species_feed_gains[target_addr->creature.species] & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target_addr, item);
             return 1;
         }
@@ -53,7 +52,7 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
     }
 
     linked_item = dungeon_player_actor->actor.creature.shield;
-    if (linked_item != 0) {
+    if (linked_item != NULL) {
         u8 *text_end;
         u8 *name_start;
 

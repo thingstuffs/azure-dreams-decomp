@@ -3,6 +3,7 @@
 import contextlib
 import io
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -79,6 +80,90 @@ class BareIds(unittest.TestCase):
             self.assertEqual(self.run_main(d)[0], 1)
             self.assertEqual(self.run_main(d, '--write-known')[0], 0)
             self.assertEqual(known.read_text(), 'file\troutine\ttext\tcount\treason\n')
+
+    def test_faults_of_a_list(self):
+        row = ('src/a.c', 'f', 'lot == 4', 1, 'a bound')
+        self.assertEqual(B.list_faults([row], 3), [])
+        self.assertEqual(len(B.list_faults([row, row], 3)), 1)
+        self.assertEqual(len(B.list_faults([row[:4] + (' ',)], 3)), 1)
+
+    @staticmethod
+    def git(d, *a):
+        subprocess.run(['git', '-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)
+
+    def base(self, d, *sources):
+        """The tree of the revision HEAD: src/a.c, src/b.c ... with these texts"""
+        self.git(d, 'init', '-q')
+        self.now(d, *sources)
+        self.git(d, 'add', '-A')
+        self.git(d, 'commit', '-qm', 'base')
+
+    def now(self, d, *sources):
+        self.tree(d, sources[0] or '')
+        for name, text in zip('abc', sources):
+            (Path(d) / ('src/%s.c' % name)).write_text(text or '')
+            if text is None:
+                (Path(d) / ('src/%s.c' % name)).unlink()
+
+    def test_a_list_that_grew(self):
+        row = ('src/a.c', 'f', 'lot == 4', 1, 'a bound')
+        moved, named, both, other = ('src/b.c',) + row[1:], ('src/a.c', 'g') + row[2:], ('src/b.c', 'g') + row[2:], row[:2] + ('lot == 5',) + row[3:]
+        f, g = 'void f(int lot) { }\n', 'void g(int lot) { }\n'
+
+        def faults(d, *rows):
+            return len(B.grown(rows, [row], 3, B.renamed(d, 0, 1, 'HEAD')))
+        with tempfile.TemporaryDirectory() as d:
+            self.base(d, f)
+            self.now(d, g)                                            # f is g now
+            self.assertEqual([faults(d, row), faults(d), faults(d, named)], [0, 0, 0])
+            self.assertEqual(faults(d, moved), 1)                     # src/a.c is still there
+            self.assertEqual(faults(d, both), 1)
+            self.assertEqual(faults(d, other), 1)                     # another text is another place
+            self.assertEqual(faults(d, row[:3] + (2, 'x')), 1)
+            self.assertEqual(faults(d, row, named), 1)
+            self.now(d, g + f)
+            self.assertEqual(faults(d, named), 1)                     # f is still there
+            self.now(d, '/* once f */\n' + g)
+            self.assertEqual(faults(d, named), 0)                     # a comment is no routine
+            self.now(d, None, f)
+            self.assertEqual([faults(d, moved), faults(d, both)], [0, 1])
+            self.now(d, None, g)
+            self.assertEqual([faults(d, both), faults(d, moved)], [0, 0])
+
+    def test_a_deleted_routine_leaves_its_row_to_nobody(self):
+        row = ('src/a.c', 'f', 'lot == 4', 1, 'a bound')
+        f, g = 'void f(int lot) { }\n', 'void g(int lot) { }\n'
+
+        def faults(d, file, name):
+            return len(B.grown([(file, name) + row[2:]], [row], 3, B.renamed(d, 0, 1, 'HEAD')))
+        with tempfile.TemporaryDirectory() as d:
+            self.base(d, f + g, '/* h */\n')
+            self.now(d, g, '')
+            self.assertEqual(faults(d, 'src/a.c', 'g'), 1)            # g stood beside f
+            self.now(d, None, f)
+            self.assertEqual(faults(d, 'src/b.c', 'f'), 1)            # src/b.c stood beside src/a.c
+            self.now(d, None, None, g)
+            self.assertEqual(faults(d, 'src/c.c', 'g'), 1)            # the file is new, the routine is not
+            self.now(d, None, None, 'void h(int lot) { }\n')
+            self.assertEqual(faults(d, 'src/c.c', 'h'), 0)            # h stood in a comment only
+
+    def test_the_list_against_the_base(self):
+        with tempfile.TemporaryDirectory() as d:
+            def check(*rows):
+                (Path(d) / B.KNOWN).write_text(''.join('\t'.join(r) + '\n' for r in rows))
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    return B.main(['--root', d, '--base', 'HEAD']), 'not compared' in out.getvalue()
+            f, g = 'void f(int lot) {\n    if (lot == 4) { }\n}\n', 'void g(int lot) {\n    if (lot == 4) { }\n}\n'
+            (Path(d) / B.KNOWN).parent.mkdir(parents=True)
+            self.base(d, f)
+            self.assertEqual(check(('src/a.c', 'f', 'lot == 4', '1', 'a bound')), (0, True))     # HEAD has no list, and that is said
+            self.git(d, 'add', '-A')
+            self.git(d, 'commit', '-qm', 'a list')
+            self.assertEqual(check(('src/a.c', 'f', 'lot == 4', '1', 'a bound')), (0, False))
+            self.now(d, g)
+            self.assertEqual(check(('src/a.c', 'g', 'lot == 4', '1', 'a bound')), (0, False))
+            self.now(d, g + f.replace('4', 'LOT_BANK'))               # the row was given to g, and f still stands
+            self.assertEqual(check(('src/a.c', 'g', 'lot == 4', '1', 'a bound')), (1, False))
 
 
 if __name__ == '__main__':

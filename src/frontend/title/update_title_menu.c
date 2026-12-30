@@ -19,7 +19,7 @@ enum {
     TITLE_CHOICE_NEW_GAME = 1,
     TITLE_CHOICE_SETTINGS = 2
 };
-enum { ATTRACT_INDEX_MASK = 7 };
+#define ATTRACT_INDEX_MASK 7
 
 /* What the attract loop shows, attract_scene_index[0]. */
 enum AttractSlot {
@@ -54,7 +54,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             menu->state = TITLE_SKIP_BEGIN;
             return;
         }
-        if (render_screen_fade_decreasing_intensity(&menu->fade)) {
+        if (draw_screen_fade_decreasing_intensity(&menu->fade)) {
             menu->flags &= ~TITLE_REMOVE_CHILDREN;
             menu->state = TITLE_PICTURE_SLIDES;
         }
@@ -132,7 +132,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         menu->state = TITLE_SKIP_FADE_OUT;
         /* fallthrough */
     case TITLE_SKIP_FADE_OUT:
-        if (render_screen_fade_increasing_intensity(&menu->fade)) {
+        if (draw_screen_fade_increasing_intensity(&menu->fade)) {
             position->y.v = 0;
             menu->fade.elapsed_frames = 0;
             menu->state = TITLE_SKIP_FADE_IN;
@@ -140,7 +140,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         return;
 
     case TITLE_SKIP_FADE_IN:
-        if (render_screen_fade_decreasing_intensity(&menu->fade)) {
+        if (draw_screen_fade_decreasing_intensity(&menu->fade)) {
             menu->fade.elapsed_frames = 0;
             menu->state = TITLE_SHOW_ENTRIES;
         }
@@ -168,7 +168,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         menu->flags = menu_flags | TITLE_REMOVE_CHILDREN;
         switch (menu->selected_item) {
         case TITLE_CHOICE_TRANSITION:
-            child = allocate_flagged_object_node(NODE_ANIMATION);
+            child = alloc_flagged_object_node(NODE_ANIMATION);
             if (child == NULL) {
                 break;
             }
@@ -194,15 +194,11 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         return;
 
     case TITLE_CLOSE:
-    {
-        /* BYTES: NODE_MARK_REMOVE written through a flags pointer keeps the byte store before the halfword one. */
-        u16 *node_flags = &NODE_HEADER(menu)->flags;
-
+        /* BYTES: The scale is stored before the mark. With NODE_MARK_REMOVE the mark comes first. */
         animation_tick_scale = 2;
-        *node_flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(menu);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
-    }
 
     case TITLE_START_DEMO:
     {

@@ -6,7 +6,7 @@
 
 /* Advances Death's hop and shrink, saves the action height in saved_motion, and clears the height's whole units, the
  * velocity and the acceleration. */
-void update_death_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_death_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 saved_motion;
 
     update_actor_hop_and_shrink(body, position, sprite, actor);

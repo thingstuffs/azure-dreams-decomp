@@ -3,8 +3,7 @@
 #include "frontend/libcard/message.h"
 
 /* Gives each dialog draw node its own copy of the default display block and links all of them to one default vector. */
-void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *dialog, s32 node_count)
-{
+void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *dialog, s32 node_count) {
     s32 i;
     s32 w0;
     s32 w1;

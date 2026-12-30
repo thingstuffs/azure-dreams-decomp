@@ -12,5 +12,4 @@ typedef void (*TownPlayerStateCallback)(struct TownPlayerRecord *, struct Object
 
 extern TownPlayerStateCallback slot_status_callbacks[];
 
-
 #endif

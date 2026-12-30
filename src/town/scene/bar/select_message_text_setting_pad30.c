@@ -11,8 +11,7 @@
 
 /* Returns the bar text for the person; Vivian's call also sets F_sbs32_pad30, and hunters get
  * get_bar_milestone_reward. */
-u8 *select_message_text_setting_pad30(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
-{
+u8 *select_message_text_setting_pad30(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
         return scene_choice_text;

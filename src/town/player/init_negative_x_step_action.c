@@ -5,11 +5,8 @@
 #include "town.h"
 #include "town/player/motion.h"
 
-
-
-
 /* Selects direction frame set 6, clears the motion of the player's object slot and sets step_actor_minus_x_for_timer
- * for 0x20 updates.
+ * for 32 updates.
  */
 #include "town/player/action_initializers.h"
 
@@ -17,5 +14,5 @@ void init_negative_x_step_action(TownPlayerRecord *player, struct ObjectPosition
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[6], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = step_actor_minus_x_for_timer;
-    player->timer = 0x20;
+    player->timer = 32;
 }

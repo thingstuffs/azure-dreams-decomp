@@ -10,12 +10,10 @@
 #include "engine/node.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-enum { GLOW_NODE_COUNT = 0x30 };
-
+#define GLOW_NODE_COUNT 0x30
 
 /* Creates three groups of sixteen objects at the supplied coordinates. */
-void *create_effect_object_groups(s16 x, s16 y, s16 z)
-{
+void *create_effect_object_groups(s16 x, s16 y, s16 z) {
     s32 group_index;
     s32 object_index;
     s32 object_flags;
@@ -29,7 +27,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     void *texture;
 
     if (has_enough_available_nodes(GLOW_NODE_COUNT) == 0) {
-        return 0;
+        return NULL;
     }
     group_index = 2;
 
@@ -42,8 +40,8 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
             if (object_index != 0) {
                 object_flags = NODE_SPRITE | NODE_EVICTABLE;
             }
-            object = allocate_flagged_object_node(object_flags);
-            if (object != 0) {
+            object = alloc_flagged_object_node(object_flags);
+            if (object != NULL) {
                 object->update_callback = callback;
                 register_node(object, draw_linked_segment_aligned_quads);
                 coords = object->position;
@@ -54,7 +52,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 coords->velocity_z.w.i = z;
                 coords->z.w.i = z;
                 render = object->sprite;
-                render->depth_bias = 0x10;
+                render->depth_bias = 16;
                 if (group_index != 0) {
                     render->scale_y = 0x100;
                 } else {

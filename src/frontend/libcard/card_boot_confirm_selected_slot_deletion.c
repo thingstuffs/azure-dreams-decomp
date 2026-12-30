@@ -5,7 +5,6 @@
 #include "frontend/libcard.h"
 #include "main/data.h"
 
-
 /* Asks to confirm deleting the selected save, or shows the no saved game notice for an empty slot, then waits for the
  * dialog. */
 void card_boot_confirm_selected_slot_deletion(CardSlotMenuState *menu) {

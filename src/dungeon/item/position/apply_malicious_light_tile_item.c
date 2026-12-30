@@ -43,14 +43,14 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
                                 actor->creature.ground_height, -1, item->subtype);
-    if (object_addr != 0) {
+    if (object_addr != NULL) {
         play_sound_if_enabled(AUDIO_MALICIOUS_LIGHT);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
                                     actor->creature.ground_height, TRAP_ID_CHAOS, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->slot_index = entry_index;
-        entries[entry_index].sprite_source = 0;
+        entries[entry_index].sprite_source = NULL;
         text_cursor = get_unused_text_buffer();
         message_start = text_cursor;
 
@@ -65,7 +65,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         }
 
         display_formatted_context_message(malicious_light_follow_up_message);
-        try_apply_confusion_status(actor, CONFUSION_LIGHT_THRESHOLD, 0x10);
+        try_apply_confusion_status(actor, CONFUSION_LIGHT_THRESHOLD, 16);
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_MALICIOUS_LIGHT);
         clear_item_slot(item);
         counter_base = &g_dungeon_status;

@@ -7,9 +7,6 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-
-
-
 /* Creates a sprite one tile from Ghosh in the -X direction, which rises in timed stages, and stores it in
  * ghosh_side_sprite_node. */
 void create_sprite_beside_actor(void) {
@@ -20,8 +17,8 @@ void create_sprite_beside_actor(void) {
     SpriteFrameState *sprite;
 
     source_pos = ghosh_actor_node->position;
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         obj->update_callback = raise_ghosh_side_sprite_in_stages;
         register_node(obj, project_sprite_chain);
         position = obj->position;

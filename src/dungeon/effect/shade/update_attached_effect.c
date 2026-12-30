@@ -6,7 +6,6 @@
 #include "engine/entity.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-
 /* Updates an attached effect's position, color, growth, and removal flags. */
 void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *target;
@@ -18,7 +17,7 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
     target_header = NODE_HEADER(target);
     position->x.w.i = target_position->x.w.i;
     position->y.w.i = target_position->y.w.i;
-    position->z.w.i = target_position->z.w.i - 0x32;
+    position->z.w.i = target_position->z.w.i - 50;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x28;
     sprite->angle_z += 0x190;
     if (effect->color_mask & 1) {

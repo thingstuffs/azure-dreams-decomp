@@ -27,10 +27,9 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 
-
 /* Dispatches Beldo's movement and spells, replays stored commands in scripted mode, and maintains idle
  * animation and facing. */
-void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 turn_flags = g_dungeon_status.flags;
     s32 state_flags;
     s32 found_room;
@@ -41,7 +40,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 
     if (turn_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_queued_movement_step(body, motion, sprite, actor);
+        advance_queued_movement_step(body, position, sprite, actor);
         return;
     }
 
@@ -49,18 +48,18 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (sprite->frameTable == beldo_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = HOVERING_SLEEP_SINK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(body, motion, sprite, beldo_reset_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, beldo_reset_direction_frames) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, motion, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
@@ -78,7 +77,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, motion, sprite, beldo_hurt_direction_frames) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, beldo_hurt_direction_frames) != 0) {
                 return;
             }
         }
@@ -87,18 +86,18 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             u16 height_offset;
             u16 bob_offset;
 
-            begin_carried_actor_state(body, motion, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             height_offset = body->height_offset.parts.high;
             bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
             body->height_offset.parts.high = height_offset - bob_offset;
-            finish_actor_parent_motion(body, motion, sprite, actor);
+            update_carried_actor_until_set_down(body, position, sprite, actor);
             return;
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            apply_pending_actor_level_up(body, motion, sprite, actor);
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
 
@@ -112,7 +111,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            func_80171BE0(body, motion, sprite, actor);
+            func_80171BE0(body, position, sprite, actor);
             return;
         }
 
@@ -127,7 +126,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
                 u8 path_length;
 
-                replay_actor_direction_commands(body, motion, sprite);
+                replay_actor_direction_commands(body, position, sprite);
                 path_length = actor->creature.movement_queue_state;
                 actor_alias = actor;
                 path_length &= PATH_LENGTH_MASK;
@@ -137,12 +136,12 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                 return;
             }
 
-            if (resolve_monster_turn_choice(body, motion, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
             if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
-                func_80171BE0(body, motion, sprite, actor);
+                func_80171BE0(body, position, sprite, actor);
                 return;
             }
         }
@@ -158,7 +157,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
             actor_alias = actor;
-            body->action_callback.handler = update_beldo_turn_action;
+            body->action_callback.handler = update_beldo_turn;
             update_actor_status_and_mp(actor_alias);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
@@ -166,14 +165,14 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, motion, sprite, 0, update_beldo_turn_action);
+            begin_actor_spell_action(body, position, sprite, NULL, update_beldo_turn);
             return;
 
         case TURN_ACTION_UNUSED:
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            func_80171BE0(body, motion, sprite, actor);
+            func_80171BE0(body, position, sprite, actor);
             return;
         }
     }

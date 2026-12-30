@@ -3,9 +3,8 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-
 /* Propagate the high flag bit and process each entry in the block. */
-void advance_block_sprite_entries(BlockSpriteBody *block) {
+void update_block_sprite_entries(BlockSpriteBody *block) {
     s32 entry_index;
 
     if (*block->owner_flags & 0x8000) {

@@ -17,16 +17,13 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/item_ids.h"
 
-
 struct ObjectNodeHeader;
-
 
 /*
  * Creates Ghosh and its companion one tile to the right, stores both nodes, and retains the
  * companion's resources.
  */
-ActorRecord *initialize_actor_and_companion(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_ghosh_and_companion(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *actor;
     ObjectNodeHeader *object;
     ActorRecord *spawned_actor;
@@ -36,12 +33,12 @@ ActorRecord *initialize_actor_and_companion(s16 spawn_flags, s16 tile_x, s16 til
     ActorRecord *selfi_actor;
     s32 spawn_side;
 
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         spawned_actor = NODE_BODY(object);
         ghosh_actor_node = object;
-        object->update_callback = update_ghosh_actor;
+        object->update_callback = update_ghosh_motion_and_facing;
         spawned_actor->creature.species = MONSTER_GHOSH;
         register_node(object, project_sprite_chain);
 
@@ -63,7 +60,7 @@ ActorRecord *initialize_actor_and_companion(s16 spawn_flags, s16 tile_x, s16 til
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
@@ -80,7 +77,7 @@ ActorRecord *initialize_actor_and_companion(s16 spawn_flags, s16 tile_x, s16 til
         spawned_actor->creature.carried_item.flags = COIN_VALUE_TENS;
     }
 
-    selfi_actor = create_selfi_actor(spawn_flags, tile_x + 1, tile_y, spawn_height);
+    selfi_actor = spawn_selfi(spawn_flags, tile_x + 1, tile_y, spawn_height);
     retain_spawn_resource(selfi_actor->creature.species, MONSTER_SLOT_FLOOR);
     init_monster_from_stats(selfi_actor, selfi_actor->creature.species);
     selfi_actor->creature.town_monster_slot = TOWN_MONSTER_NONE;

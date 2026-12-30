@@ -20,8 +20,7 @@ enum UnicornAttackPhase {
 
 /* Run Unicorn's leaping attack: rise, lunge and strike on the way down (at once off screen), then return to its tile
  * center and spend 1 MP. */
-void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_x;
     s32 direction_y;
     s32 direction;
@@ -56,19 +55,19 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
               VIEW_DIRECTION(actor->creature.facing)),
             0);
         launch_step_x = direction_x << 19;
-        motion->velocity_x.v = (direction_x << 17) - launch_step_x;
+        position->velocity_x.v = (direction_x << 17) - launch_step_x;
         launch_step_y = direction_y << 19;
-        motion->velocity_y.v = (direction_y << 17) - launch_step_y;
+        position->velocity_y.v = (direction_y << 17) - launch_step_y;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_timer = 4;
-        motion->velocity_z.v = WORLD_UNITS(-4);
+        position->velocity_z.v = WORLD_UNITS(-4);
         body->action_phase++;
         return;
 
     case UNICORN_ATTACK_RISE:
-        body->height_offset.value += motion->velocity_z.v;
-        motion->velocity_z.v += motion->velocity_z.v >> 2;
+        body->height_offset.value += position->velocity_z.v;
+        position->velocity_z.v += position->velocity_z.v >> 2;
         if (body->action_timer > 0) {
             return;
         }
@@ -83,32 +82,32 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case UNICORN_ATTACK_BRAKE:
-        velocity_x = motion->velocity_x.v;
-        velocity_y = motion->velocity_y.v;
-        velocity_z = motion->velocity_z.v;
+        velocity_x = position->velocity_x.v;
+        velocity_y = position->velocity_y.v;
+        velocity_z = position->velocity_z.v;
 
-        motion->velocity_x.v = velocity_x - (velocity_x >> 3);
-        motion->velocity_y.v = velocity_y - (velocity_y >> 3);
-        motion->velocity_z.v = velocity_z - (velocity_z >> 3);
+        position->velocity_x.v = velocity_x - (velocity_x >> 3);
+        position->velocity_y.v = velocity_y - (velocity_y >> 3);
+        position->velocity_z.v = velocity_z - (velocity_z >> 3);
         if (body->action_timer == 4) {
-            motion->velocity_x.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_z.v = 0;
+            position->velocity_x.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_z.v = 0;
         }
         if (body->action_timer > 0) {
             return;
         }
         body->action_timer = 4;
-        motion->velocity_x.v = direction_x << 18;
-        motion->velocity_y.v = direction_y << 18;
+        position->velocity_x.v = direction_x << 18;
+        position->velocity_y.v = direction_y << 18;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
         body->action_phase++;
         return;
 
     case UNICORN_ATTACK_DROP:
         body->height_offset.value += 0xC0000;
-        motion->velocity_x.v += direction_x << 18;
-        motion->velocity_y.v += direction_y << 18;
+        position->velocity_x.v += direction_x << 18;
+        position->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
             return;
         }
@@ -127,7 +126,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             *(unicorn_attack_landing_direction_frames +
               VIEW_DIRECTION(actor->creature.facing)),
             0);
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         body->height_offset.value = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -136,19 +135,19 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     case UNICORN_ATTACK_RETURN:
         tile_origin_x = tile_origin(sprite->tile_x);
-        current_origin_x = motion->x.w.i - TILE_SIZE / 2;
-        motion->velocity_x.v = ((tile_origin_x - current_origin_x) << 15) >> 1;
+        current_origin_x = position->x.w.i - TILE_SIZE / 2;
+        position->velocity_x.v = ((tile_origin_x - current_origin_x) << 15) >> 1;
         tile_origin_y = tile_origin(sprite->tile_y);
-        current_origin_y = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = ((tile_origin_y - current_origin_y) << 15) >> 1;
+        current_origin_y = position->y.w.i - TILE_SIZE / 2;
+        position->velocity_y.v = ((tile_origin_y - current_origin_y) << 15) >> 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

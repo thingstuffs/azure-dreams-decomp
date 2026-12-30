@@ -60,7 +60,7 @@ static __inline__ void carry_out_noise_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 noise_spell_direction_frames, update_noise_behavior);
+                                 noise_spell_direction_frames, update_noise_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -71,7 +71,7 @@ static __inline__ void carry_out_noise_action(enum TurnActionCode action,
 }
 
 /* The flute has its own action. The idle delay is rolled only on entry. */
-void update_noise_behavior(ActorRecord *body, ObjectPosition *position,
+void update_noise_turn(ActorRecord *body, ObjectPosition *position,
                            SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);

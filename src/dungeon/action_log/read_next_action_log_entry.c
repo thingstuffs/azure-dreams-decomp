@@ -8,11 +8,9 @@
 #include "slus.h"
 #include "shared/action_log_codes.h"
 
-
 /* Returns the current entry of the action log, following repeats and relative jumps. At the end returns null: a
  * scripted scene is marked as ended, else log, view and camera go back to normal. */
-ActionLogEntry *read_next_action_log_entry(void)
-{
+ActionLogEntry *read_next_action_log_entry(void) {
     ActionLog *log;
     ActionLogEntry *entry;
     u8 opcode;
@@ -25,15 +23,15 @@ ActionLogEntry *read_next_action_log_entry(void)
     if (opcode == 0) {
         if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
             log->head.flags |= LOG_SCRIPT_ENDED;
-            return 0;
+            return NULL;
         }
         log->head.cursor = 0;
         log->head.flags &= LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR;
         bind_view_triplet_source(&view_reference_entity);
-        g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
+        g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
         queue_view_slot(1);
-        set_camera_targets(0, &dungeon_camera_targets.rotation, 8);
-        return 0;
+        set_camera_targets(NULL, &dungeon_camera_targets.rotation, 8);
+        return NULL;
     }
 
     if (opcode == LOG_ACTION_JUMP_BACK) {

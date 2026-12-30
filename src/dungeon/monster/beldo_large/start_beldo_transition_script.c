@@ -11,11 +11,9 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/monster/ghosh.h"
 
-
-/* Start Beldo's transition scene: queue its script, return the controller to update_multi_form_actor_control and let
+/* Start Beldo's transition scene: queue its script, return the controller to update_beldo_large_turn and let
  * the familiars run. */
-void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
-{
+void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     GameState *gs = GAME_STATE;
     s32 familiar_index;
     ObjectNodeHeader *familiar_node;
@@ -32,11 +30,11 @@ void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_pos
     queue_pool_service_script(encounter_transition_pool_script);
     actor->creature.pending_turn_updates = 0;
     body->action_phase = 0;
-    body->action_callback.handler = update_multi_form_actor_control;
+    body->action_callback.handler = update_beldo_large_turn;
 
     for (familiar_index = 0; familiar_index < 2; familiar_index++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             clear_actor_action_markers(familiar);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;

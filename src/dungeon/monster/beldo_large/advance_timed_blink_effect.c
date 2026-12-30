@@ -15,7 +15,7 @@ enum {
 };
 
 /* Advances a timed blinking effect, triggers sounds, and sets completion flags. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 bright_shade;
     u16 dim_shade;
     u16 frame;

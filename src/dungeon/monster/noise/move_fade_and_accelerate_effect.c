@@ -11,8 +11,7 @@
 #include "shared/object_node.h"
 
 /* Move and fade the effect, apply vertical acceleration, and flag it when its lifetime ends. */
-void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position)
-{
+void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position) {
     s16 life_left;
     s32 red;
     s32 green;
@@ -51,7 +50,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     NoiseDriftingPointBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect == NULL) {
         return;
     }
@@ -72,8 +71,8 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     position_y->y.v += effect_state->velocity_y * 2;
     effect_state->acceleration_z = 0x8000;
     effect_state->effect_id = effect_id;
-    effect_state->remaining = 0x14;
-    effect_state->duration = 0x14;
+    effect_state->remaining = 20;
+    effect_state->duration = 20;
     register_node(effect, &queue_projected_points_with_additive_blend);
     effect_state->base_color.word = color;
     effect_state->output_color = color;
@@ -81,8 +80,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
 
 /* Creates Noise at a tile. The spawn flags choose its side; with no flag set it starts asleep half of the time
  * unless it resists sleep. */
-ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ActorRecord *spawned_actor;
     ActorRecord *actor;
@@ -98,14 +96,14 @@ ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     s8 saved_tile_x;
     s8 saved_tile_y;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         actor = NODE_BODY(obj);
         spawned_actor = actor;
-        obj->update_callback = update_entity_callbacks_and_floor_motion;
+        obj->update_callback = update_monster_motion_and_facing_second;
         spawned_actor->creature.species = MONSTER_NOISE;
         register_node(obj, project_sprite_chain);
 
@@ -142,10 +140,10 @@ ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_noise_behavior;
+        actor->action_callback.handler = update_noise_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;

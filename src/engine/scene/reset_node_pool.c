@@ -3,10 +3,8 @@
 #include "slus.h"
 #include "engine/node/scene_slot.h"
 
-
 /* Initialize the node pool free list and reset the pointer tables. */
-void reset_node_pool(void)
-{
+void reset_node_pool(void) {
     s32 index;
     SceneNodeSlot *free_node;
 
@@ -21,12 +19,12 @@ void reset_node_pool(void)
         free_node++;
     }
 
-    free_node->header.next = 0;
-    active_node_list_head = 0;
+    free_node->header.next = NULL;
+    active_node_list_head = NULL;
     free_node_list_head = &scene_node_pool[0].header;
 
     for (index = DRAW_CALLBACK_COUNT - 1; index >= 0; index--) {
-        registered_draw_callbacks[index] = 0;
-        registered_draw_objects[index] = 0;
+        registered_draw_callbacks[index] = NULL;
+        registered_draw_objects[index] = NULL;
     }
 }

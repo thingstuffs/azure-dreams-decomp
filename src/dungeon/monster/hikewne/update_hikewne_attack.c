@@ -25,8 +25,7 @@ enum HikewneAttackPhase {
 
 /* Runs Hikewne's attack: after a short pause and landing, resolves the strike (at once off screen), then spends 1 MP
  * and returns to its behavior. */
-void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
-{
+void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     s16 timer;
 
@@ -48,7 +47,7 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, hikewne_attack_direction_frames, actor_data->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_attack_direction_frames, actor->creature.facing);
         state = body->action_phase;
         body->action_timer = 0;
         body->action_work.parts.high = 0;
@@ -59,7 +58,7 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     case HIKEWNE_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->creature.facing, ATTACK_ADJACENT_TILE);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -76,11 +75,11 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor_data, MP_POINTS(1));
-        body->action_callback.handler = update_hikewne_actor_behavior;
-        g_dungeon_status.active_actor = 0;
-        advance_status_timers(actor_data);
-        actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        spend_actor_mp(actor, MP_POINTS(1));
+        body->action_callback.handler = update_hikewne_turn;
+        g_dungeon_status.active_actor = NULL;
+        advance_status_timers(actor);
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

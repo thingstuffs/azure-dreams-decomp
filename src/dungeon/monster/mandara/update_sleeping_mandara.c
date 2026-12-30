@@ -17,8 +17,6 @@
 #include "sdk/libgpu.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -62,9 +60,9 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         SELECT_VIEW_FRAMES(sprite, mandara_sleep_direction_frames, actor->creature.facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
+        effect = alloc_list_node(NODE_POSITION, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
-        if (effect != 0) {
+        if (effect != NULL) {
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
             clut_row_bits = body->tail.scratch.mandara.part_clut_row;
@@ -123,9 +121,9 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
             SELECT_VIEW_FRAMES(sprite, mandara_sleep_direction_frames, actor->creature.facing);
 
-            effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
+            effect = alloc_list_node(NODE_POSITION, &scene_object_list_anchor.next);
             effect_state = NODE_BODY(effect);
-            if (effect != 0) {
+            if (effect != NULL) {
                 effect->update_callback = mandara_object_callback;
                 effect_state->source_rect.x = 0;
                 clut_row_bits = body->tail.scratch.mandara.part_clut_row;
@@ -149,7 +147,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
@@ -207,9 +205,9 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
 
         SELECT_VIEW_FRAMES(sprite, mandara_sleep_direction_frames, actor->creature.facing);
 
-        effect = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
+        effect = alloc_list_node(NODE_POSITION, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
-        if (effect != 0) {
+        if (effect != NULL) {
             s16 clut_bits;
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
@@ -245,7 +243,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
-        body->action_callback.handler = update_mandara_behavior;
+        body->action_callback.handler = update_mandara_turn;
         sprite->clut = body->tail.scratch.mandara.palette;
     }
     }

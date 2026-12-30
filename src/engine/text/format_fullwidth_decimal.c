@@ -5,8 +5,7 @@
 #include "engine/text.h"
 
 /* Writes value as fullwidth decimal digits and returns a pointer to the null terminator. */
-char *format_fullwidth_decimal(u32 value, char *out)
-{
+char *format_fullwidth_decimal(u32 value, char *out) {
     u8 digits[16];
     u8 *digit = digits;
     s32 digit_count = 0;

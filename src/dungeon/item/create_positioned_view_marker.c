@@ -75,7 +75,6 @@ void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *
     advance_sprite_animation_and_textures(sprite);
 }
 
-
 /* Creates and initializes an object at the given coordinates with adjusted height. */
 void create_positioned_view_marker(s16 x, s16 y) {
     SpriteFrameState *render_state;
@@ -83,7 +82,7 @@ void create_positioned_view_marker(s16 x, s16 y) {
     ObjectNodeHeader *object;
     u32 tint;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = animate_view_marker_sprite;
         register_node(object, project_sprite_chain);
@@ -101,9 +100,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
         position->z.w.i = sample_terrain_surface_height(x & 0xFFFF, y & 0xFFFF, TERRAIN_FROM_TOP) - 8;
     }
 }
-
-
-
 
 /* Byte size and final action log index of the door transition script. */
 enum MarkerScriptSize {
@@ -186,10 +182,10 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
     case MARKER_SEEK_AND_SHAKE:
         if (body->slot == MARKER_CUE_SLOT) {
             sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
-            Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
+            Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         }
-        body->turn_steps = 0x60;
-        body->shake_timer = 0x60;
+        body->turn_steps = 96;
+        body->shake_timer = 96;
         /* fallthrough */
     case MARKER_RETURN_FAST:
         body->state = MARKER_WAIT_RETURN_CD;
@@ -211,14 +207,14 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
     if (body->state != MARKER_IDLE) {
         return;
     }
-    if (reference_tile_object.tile_y >= 0x3D) {
+    if (reference_tile_object.tile_y >= 61) {
         return;
     }
     if (body->target_angle == body->rest_angle) {
         return;
     }
     body->state = MARKER_SEEK_AND_SHAKE;
-    cells[(0x3E << map->shiftX) + 0x1F].flags |= TILE_BLOCKED;
+    cells[(62 << map->shiftX) + 31].flags |= TILE_BLOCKED;
 }
 
 const PackedDirectionOffsets dungeon_7ce800_directions = {{
@@ -228,11 +224,9 @@ const PackedDirectionOffsets dungeon_7ce800_directions = {{
 struct ObjectPosition;
 
 /* LitMeshSprite.mesh_index used for both tower door leaves. */
-enum MarkerMesh {
-    MESH_TOWER_DOOR = 0x70, /* Draw each rotating leaf of the tower entrance with this mesh */
-};
+#define MESH_TOWER_DOOR 0x70 /* Draw each rotating leaf of the tower entrance with this mesh */
 
-/* Creates a turning lit mesh 0xC0 above the ground at this point and stores it in its slot; the one of slot 1 is
+/* Creates a turning lit mesh 192 above the ground at this point and stores it in its slot; the one of slot 1 is
  * turned half around. */
 void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
     ObjectNodeHeader *object;
@@ -242,7 +236,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
     s16 height;
     s32 color;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = update_view_marker_turn_and_block_cell;
         register_node(object, draw_linked_lit_meshes);
@@ -255,7 +249,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
         position = object->position;
         position->x.w.i = x;
         position->y.w.i = y;
-        height = sample_terrain_surface_height(x, y, TERRAIN_FROM_TOP) - 0xC0;
+        height = sample_terrain_surface_height(x, y, TERRAIN_FROM_TOP) - 192;
         body = NODE_BODY(object);
         position->z.w.i = height;
         body->base_z = height;
@@ -269,8 +263,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
 }
 
 /* At log repeat count 3, cursor 0, sets the turn state of both view markers and removes itself. */
-void trigger_view_marker_rotation(MarkerTransitionBody *transition)
-{
+void trigger_view_marker_rotation(MarkerTransitionBody *transition) {
     SlotViewMarkerBody **state_slot;
     SlotViewMarkerBody **state_table;
     SlotViewMarkerBody *marker;
@@ -285,7 +278,7 @@ void trigger_view_marker_rotation(MarkerTransitionBody *transition)
         state_slot = state_table + MARKER_OPPOSITE_SLOT;
         while (slot_index >= 0) {
             marker = *state_slot;
-            if (marker != 0) {
+            if (marker != NULL) {
                 state = MARKER_SEEK_AND_SHAKE;
                 if (dungeon_status->flags & TURN_FAST) {
                     state = MARKER_RETURN_FAST;
@@ -320,19 +313,19 @@ void start_view_marker_transition(void) {
     state_table = view_marker_slots;
     state_slot = state_table + MARKER_OPPOSITE_SLOT;
     dispatch = &runtime_dispatch_state;
-    dispatch->spawn_x = 0x1F;
-    dispatch->spawn_y = 0x3E;
+    dispatch->spawn_x = 31;
+    dispatch->spawn_y = 62;
     dispatch->entry_flags |= 1;
     do {
         marker = *state_slot;
-        if (marker != 0) {
+        if (marker != NULL) {
             marker->state = state_code;
         }
         index -= 1;
         state_slot -= 1;
     } while (index >= 0);
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (effect != NULL) {
         GameState *game;
         MarkerTransitionBody *transition = NODE_BODY(effect);
 
@@ -347,13 +340,12 @@ void start_view_marker_transition(void) {
             game->log.head.flags |= LOG_PLAYBACK;
         }
     }
-    for (index = 0x1E; index < 0x21; index++) {
-        cells[index + (0x3E << map_grid->shiftX)].flags |= TILE_BLOCKED;
+    for (index = 30; index < 33; index++) {
+        cells[index + (62 << map_grid->shiftX)].flags |= TILE_BLOCKED;
     }
 }
 
-
-/* Lets every Selfi on the floor know that the next scene is due, and puts the reference tile at column 0x1F. */
+/* Lets every Selfi on the floor know that the next scene is due, and puts the reference tile at column 31. */
 void mark_selfi_actors(void) {
     void *first_entity;
     ActorRecord *entity;
@@ -366,7 +358,7 @@ void mark_selfi_actors(void) {
         }
         entity = NODE_BODY(entity->creature.next_actor_header);
     } while (entity != first_entity);
-    reference_tile_object.tile_x = 0x1F;
+    reference_tile_object.tile_x = 31;
 }
 
 /* The mode of lift_scripted_map_boundary. */
@@ -395,12 +387,12 @@ void lift_scripted_map_boundary(void *body) {
     if (dungeon_player_actor->actor.creature.property_flags & ACTOR_MOTION_HELD) {
         return;
     }
-    if (reference_tile_object.tile_y != 0x24) {
+    if (reference_tile_object.tile_y != 36) {
         return;
     }
-    if (reference_tile_object.tile_x == 0x1F) {
+    if (reference_tile_object.tile_x == 31) {
         mode = BOUNDARY_LIFT_LEFT;
-    } else if (reference_tile_object.tile_x == 0x20) {
+    } else if (reference_tile_object.tile_x == 32) {
         mode = BOUNDARY_LIFT_RIGHT;
     }
     if (mode == BOUNDARY_LIFT_NONE) {
@@ -415,25 +407,25 @@ void lift_scripted_map_boundary(void *body) {
     game->log.head.write_index = 0;
     game->log.head.flags |= LOG_PLAYBACK;
 
-    cells[(0x23 << map->shiftX) + 0x1F].flags &= ~TILE_BLOCKED;
-    cells[(0x23 << map->shiftX) + 0x20].flags &= ~TILE_BLOCKED;
+    cells[(35 << map->shiftX) + 31].flags &= ~TILE_BLOCKED;
+    cells[(35 << map->shiftX) + 32].flags &= ~TILE_BLOCKED;
 
-    for (i = 0x10; i < 0x1D; i++) {
-        cells[i + (0x11 << map->shiftX)].flags &= ~TILE_BLOCKED;
+    for (i = 16; i < 29; i++) {
+        cells[i + (17 << map->shiftX)].flags &= ~TILE_BLOCKED;
     }
 
-    for (i = 0x23; i < 0x30; i++) {
-        cells[i + (0x11 << map->shiftX)].flags &= ~TILE_BLOCKED;
+    for (i = 35; i < 48; i++) {
+        cells[i + (17 << map->shiftX)].flags &= ~TILE_BLOCKED;
     }
 
-    for (row = 0x12; row < 0x20; row++) {
-        cells[(row << map->shiftX) + 0x10].flags &= ~TILE_BLOCKED;
-        cells[(row << map->shiftX) + 0x2F].flags &= ~TILE_BLOCKED;
+    for (row = 18; row < 32; row++) {
+        cells[(row << map->shiftX) + 16].flags &= ~TILE_BLOCKED;
+        cells[(row << map->shiftX) + 47].flags &= ~TILE_BLOCKED;
     }
 
-    for (i = 0x10; i < 0x30; i++) {
-        cells[i + (0x20 << map->shiftX)].flags &= ~TILE_BLOCKED;
-        cells[i + (0x21 << map->shiftX)].flags &= ~TILE_BLOCKED;
+    for (i = 16; i < 48; i++) {
+        cells[i + (32 << map->shiftX)].flags &= ~TILE_BLOCKED;
+        cells[i + (33 << map->shiftX)].flags &= ~TILE_BLOCKED;
     }
 
     clear_scripted_boundary_cells();
@@ -441,7 +433,7 @@ void lift_scripted_map_boundary(void *body) {
     player = primary_actor_record;
     for (i = 0; i < 2; i++) {
         familiar = player->tail.player.familiars[i];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             familiar->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
@@ -450,13 +442,12 @@ void lift_scripted_map_boundary(void *body) {
 
 /* Set the new object's update callback to lift_scripted_map_boundary. */
 void create_boundary_lift_updater(void) {
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
     node->update_callback = lift_scripted_map_boundary;
 }
 
 /* Mark fixed dungeon cells and initialize global coordinates and flags. */
-void mark_scripted_map_boundary(void)
-{
+void mark_scripted_map_boundary(void) {
     MapGrid *dungeon;
     DungeonGenerationCell *cells;
     RuntimeDispatchState *dispatch;
@@ -465,40 +456,39 @@ void mark_scripted_map_boundary(void)
     dungeon = &g_game_work.map;
     cells = dungeon->cells;
 
-    for (coord = 0x10; coord < 0x1D; coord++) {
-        cells[coord + (0x11 << dungeon->shiftX)].flags |= TILE_BLOCKED;
+    for (coord = 16; coord < 29; coord++) {
+        cells[coord + (17 << dungeon->shiftX)].flags |= TILE_BLOCKED;
     }
 
-    for (coord = 0x23; coord < 0x30; coord++) {
-        cells[coord + (0x11 << dungeon->shiftX)].flags |= TILE_BLOCKED;
+    for (coord = 35; coord < 48; coord++) {
+        cells[coord + (17 << dungeon->shiftX)].flags |= TILE_BLOCKED;
     }
 
-    for (coord = 0x12; coord < 0x20; coord++) {
-        cells[(coord << dungeon->shiftX) + 0x10].flags |= TILE_BLOCKED;
-        cells[(coord << dungeon->shiftX) + 0x2F].flags |= TILE_BLOCKED;
+    for (coord = 18; coord < 32; coord++) {
+        cells[(coord << dungeon->shiftX) + 16].flags |= TILE_BLOCKED;
+        cells[(coord << dungeon->shiftX) + 47].flags |= TILE_BLOCKED;
     }
 
-    for (coord = 0x10; coord < 0x30; coord++) {
-        cells[coord + (0x20 << dungeon->shiftX)].flags |= TILE_BLOCKED;
-        cells[coord + (0x21 << dungeon->shiftX)].flags |= TILE_BLOCKED;
+    for (coord = 16; coord < 48; coord++) {
+        cells[coord + (32 << dungeon->shiftX)].flags |= TILE_BLOCKED;
+        cells[coord + (33 << dungeon->shiftX)].flags |= TILE_BLOCKED;
     }
 
-    cells[(0x23 << dungeon->shiftX) + 0x1F].flags |= TILE_BLOCKED;
-    cells[(0x23 << dungeon->shiftX) + 0x20].flags |= TILE_BLOCKED;
+    cells[(35 << dungeon->shiftX) + 31].flags |= TILE_BLOCKED;
+    cells[(35 << dungeon->shiftX) + 32].flags |= TILE_BLOCKED;
 
     mark_scripted_boundary_cells();
 
     dispatch = &runtime_dispatch_state;
-    dispatch->spawn_x = 0x1F;
-    dispatch->spawn_y = 0x39;
+    dispatch->spawn_x = 31;
+    dispatch->spawn_y = 57;
     scripted_boundary_active = 1;
     dispatch->entry_flags |= 1;
     dungeon_floor_flags |= FLOOR_NO_SPAWNS;
 }
 
 /* Returns the direction from the given position toward the player, or 9 when they coincide. */
-s32 get_direction_to_player(ObjectPosition *target)
-{
+s32 get_direction_to_player(ObjectPosition *target) {
     if (view_reference_entity.x.w.i == target->x.w.i && view_reference_entity.y.w.i == target->y.w.i) {
         return MAP_DIR_COINCIDENT;
     }
@@ -526,8 +516,7 @@ s32 get_direction_to_player(ObjectPosition *target)
     return MAP_DIR_NEG_Y;
 }
 /* Return the base of the next Pulunpa in the ring, or null if absent. */
-ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity)
-{
+ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity) {
     ObjectNodeHeader *entity_base;
     ActorRecord *first_entity;
     ObjectNodeHeader *next_base;
@@ -544,11 +533,11 @@ ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity)
             entity = NODE_BODY(entity->creature.next_actor_header);
         } while (entity != first_entity);
     }
-    return 0;
+    return NULL;
 }
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
-s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     GpuContext *draw_buffer = g_game_work.draw_buffer;
     void *packet_cursor = draw_buffer->packetCursor;
     POLY_G4 *quad;
@@ -561,10 +550,10 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
     body->drawn_count = 0;
     scratch = SPRITE_SCRATCH;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->position.vx = origin->x.w.i;
-    scratch->position.vy = origin->y.w.i;
+    scratch->position.vx = position->x.w.i;
+    scratch->position.vy = position->y.w.i;
     projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
-    scratch->position.vz = origin->z.w.i;
+    scratch->position.vz = position->z.w.i;
     for (; particle_index < LINKED_PARTICLE_COUNT; particle_index++) {
         s16 random;
         s16 intensity;
@@ -630,7 +619,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += sizeof(POLY_G4);
-        SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_ADD_QUARTER, 0);
+        SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_ADD_QUARTER, NULL);
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += DR_MODE_BYTES;
@@ -640,7 +629,6 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
     return 0;
 }
 
-
 /* LinkedParticleEffectBody.state controls the particle controller update. */
 enum LinkedParticleState {
     LINKED_PARTICLES_INIT = 0, /* Seed random levels and register the draw callback before the first update */
@@ -649,8 +637,7 @@ enum LinkedParticleState {
 
 /* Sets random levels on the first update, advances the cycle and level count, and removes itself once nothing
  * was drawn. */
-void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
-{
+void update_linked_particle_effect_state(LinkedParticleEffectBody *body) {
     s16 state;
     s16 buf_index;
 
@@ -690,9 +677,9 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
     ObjectNodeHeader *linkedObject;
     LinkedParticleEffectBody *body;
 
-    linkedObject = allocate_list_node(NODE_SPRITE, &NODE_HEADER(source_actor)->next);
-    if (linkedObject != 0) {
-        linkedObject->update_callback = advance_linked_particle_effect_state;
+    linkedObject = alloc_list_node(NODE_SPRITE, &NODE_HEADER(source_actor)->next);
+    if (linkedObject != NULL) {
+        linkedObject->update_callback = update_linked_particle_effect_state;
         body = NODE_BODY(linkedObject);
         body->owner = source_actor;
         linkedObject->position = NODE_HEADER(source_actor)->position;
@@ -700,8 +687,6 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
         play_sound_if_enabled(AUDIO_SPELL_CAST);
     }
 }
-
-
 
 /* Advances position and selected color channels toward their targets and flags completion. */
 void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -731,10 +716,6 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
     }
 }
 
-
-
-
-
 /* Spawns an effect near the origin with color channels selected by the source flags. */
 void create_converging_color_particle(ObjectNodeHeader *list_head, ObjectPosition *origin, ActorRecord *actor) {
     SpriteFrameState *sprite;
@@ -742,7 +723,7 @@ void create_converging_color_particle(ObjectNodeHeader *list_head, ObjectPositio
     ObjectNodeHeader *effect;
     ConvergingColorParticleBody *effect_state;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &list_head->next);
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &list_head->next);
     if (effect != NULL) {
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
@@ -778,8 +759,7 @@ enum OwnerColorPhase {
 };
 
 /* Position the effect and fade its selected color channels in, then out. */
-void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *effect_base;
     Vec3s offset;
     ObjectPosition *source_pos;
@@ -841,8 +821,6 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
     }
 }
 
-
-
 /* Creates a child object, initializes its state, and loads its graphics. */
 void create_owner_attached_color_effect(ActorRecord *owner) {
     GpuRectBuffer texture_rect;
@@ -852,8 +830,8 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
     SpriteFrameState *render_state;
     OwnerAttachedColorBody *child_data;
 
-    child = allocate_list_node(NODE_SPRITE, &NODE_HEADER(owner)->next);
-    if (child != 0) {
+    child = alloc_list_node(NODE_SPRITE, &NODE_HEADER(owner)->next);
+    if (child != NULL) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
         rect_origin = 0x01000340;
@@ -865,8 +843,8 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child_data = NODE_BODY(child);
         child_data->owner = owner;
         child_data->owner_facing = owner->creature.facing;
-        child_data->ticks_left = 0x30;
-        texture_rect.words[1] = RECT_WORD(0x20, 0x20);
+        child_data->ticks_left = 48;
+        texture_rect.words[1] = RECT_WORD(32, 32);
         texture_rect.words[0] = rect_origin;
         draw_textured_ellipse(owner_attached_color_effect_ellipse_parameters, rect_ptr, ELLIPSE_CLEAR_RECT,
                               ELLIPSE_OPAQUE);
@@ -874,7 +852,7 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
 }
 
 /* Updates position using decaying speed and sets completion flags when speed expires. */
-void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, ObjectPosition *position) {
+void update_reverse_direction_particle(ReverseDirectionParticleBody *motion, ObjectPosition *position) {
     if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
         position->x.v -= (dir_step_x[motion->direction] * motion->speed) << 11;
         position->y.v -= (dir_step_y[motion->direction] * motion->speed) << 11;
@@ -887,18 +865,15 @@ void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, Ob
     }
 }
 
-
-
-
 /* Creates an effect at a randomized offset from the source and initializes its state. */
 void create_reverse_direction_particle(ObjectNodeHeader *source, s16 direction, s32 color) {
     ReverseDirectionParticleBody *effect_state;
     ObjectNodeHeader *effect;
     SpriteFrameState *render_data;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source->next);
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source->next);
     if (effect != NULL) {
-        effect->update_callback = advance_reverse_direction_particle;
+        effect->update_callback = update_reverse_direction_particle;
         register_node(effect, project_sprite_chain);
         effect->position->x.w.i =
             source->position->x.w.i + (rand() & 0x3F) - 0x20;
@@ -916,7 +891,6 @@ void create_reverse_direction_particle(ObjectNodeHeader *source, s16 direction, 
         effect_state->speed = (rand() & 0xFF) | 0x80;
     }
 }
-
 
 /* Starts Kewne's scripted talk: counts a pending action, marks a scripted scene and makes the next spell load its
  * code again. */
@@ -942,8 +916,6 @@ void finish_kewne_scripted_event(void) {
     system_update_flags &= ~LOG_SCRIPTED_SCENE;
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
 }
-
-
 
 /* ActorRecord.action_phase of the walk to a tile beside the player. */
 enum ActorJoinPlayerPhase {
@@ -1051,7 +1023,6 @@ s32 move_actor_beside_player(void) {
     return 0;
 }
 
-
 /* Clears the action timer and action phase of the actor of active_action_object. */
 void reset_active_object_action(void) {
     ActorRecord *actor;
@@ -1066,7 +1037,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing) {
     TerrainParticleEmitterBody *body;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_SPRITE);
+    object = alloc_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = emit_scattered_animated_particles;
         register_node(object, draw_particle_emitter_quads);
@@ -1079,11 +1050,8 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing) {
     }
 }
 
-
 /* Shared tint of the terrain emitter's animated particles and flame vertices. */
-enum TerrainFlameColor {
-    TERRAIN_FLAME_RGB = 0xA0A0A0, /* Use the same gray for the scattered sprites and the bright end of the flame */
-};
+#define TERRAIN_FLAME_RGB 0xA0A0A0 /* Use the same gray for the scattered sprites and the bright end of the flame */
 
 /* Spawn a particle near the emitter with randomized motion every other update. */
 void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
@@ -1093,16 +1061,16 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 
     emitter->tick_count++;
     if (emitter->tick_count & 1) {
-        particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (particle != NULL) {
             particle->update_callback = move_sprite_until_animation_finishes;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
-            particle->position->x.w.i = emitter->origin_x + rand() % 48 - 0x18;
-            particle->position->y.w.i = emitter->origin_y + rand() % 48 - 0x18;
+            particle->position->x.w.i = emitter->origin_x + rand() % 48 - 24;
+            particle->position->y.w.i = emitter->origin_y + rand() % 48 - 24;
             particle->position->z.w.i = emitter->height - (rand() & 7);
-            particle->position->velocity_x.v = ((rand() & 0xFF) - 0x7F) << 0xA;
-            particle->position->velocity_y.v = ((rand() & 0xFF) - 0x7F) << 0xA;
+            particle->position->velocity_x.v = ((rand() & 0xFF) - 0x7F) << 10;
+            particle->position->velocity_y.v = ((rand() & 0xFF) - 0x7F) << 10;
             sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->frame_entry = &scattered_particle_sprite_source;
@@ -1116,7 +1084,6 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
     }
 }
 
-
 /* Where the frame of the flame stands in its texture, for draw_particle_emitter_quads. */
 enum FlameFrameLayout {
     FLAME_ROW_SHIFT = 2, /* Discard the two column bits to select the top or bottom row of flame frames */
@@ -1124,9 +1091,9 @@ enum FlameFrameLayout {
     FLAME_FRAME_MASK = 7, /* The flame cycles through eight texture frames as the tick counter advances */
     FLAME_FRAME_SIZE = 32, /* Each flame frame spans 32 texels horizontally and vertically */
     /* The flame's upper vertices use the last V coordinate of the selected texture row, 223 or 255 */
-    FLAME_V_END_OFFSET = 0x21,
+    FLAME_V_END_OFFSET = 33,
     /* The flame's lower vertices use the first V coordinate of the selected texture row, 192 or 224 */
-    FLAME_V_START_OFFSET = 0x40,
+    FLAME_V_START_OFFSET = 64,
 };
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
@@ -1165,14 +1132,14 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
                 vertex = &pair[1];
                 pair_start_or_origin_y = effect->origin_y;
                 if (i < 2) {
-                    vertex->vy = pair_start_or_origin_y - 0x20;
+                    vertex->vy = pair_start_or_origin_y - 32;
                 } else {
-                    vertex->vy = pair_start_or_origin_y + 0x20;
+                    vertex->vy = pair_start_or_origin_y + 32;
                 }
                 pair[0].vy = vertex->vy;
                 height = effect->height;
                 corners[pair_index_or_unused_out + 1].vz = height;
-                corners[pair_index_or_unused_out].vz = height + effect->tick_count % 5 - 0x36;
+                corners[pair_index_or_unused_out].vz = height + effect->tick_count % 5 - 54;
             }
         } else {
             for (i = 0; i < FLAME_CORNER_COUNT; i += 2) {
@@ -1181,15 +1148,15 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
                 vertex = &corners[i] + 1;
                 x = effect->origin_x;
                 if (i < 2) {
-                    vertex->vx = x - 0x20;
+                    vertex->vx = x - 32;
                 } else {
-                    vertex->vx = x + 0x20;
+                    vertex->vx = x + 32;
                 }
                 corners[i].vx = vertex->vx;
                 corners[i].vy = corners[i + 1].vy = effect->origin_y;
                 height = effect->height;
                 corners[i + 1].vz = height;
-                corners[i].vz = height + effect->tick_count % 5 - 0x36;
+                corners[i].vz = height + effect->tick_count % 5 - 54;
             }
         }
 
@@ -1205,8 +1172,8 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
         flame->color1.word = flame->color3.word = TERRAIN_FLAME_RGB;
         SetPolyGT4(flame);
         SetSemiTrans(flame, GPU_SEMITRANS_ON);
-        flame->uv1.halves.attr = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
-        flame->uv0.halves.attr = GetClut(0x90, DUNGEON_EFFECT_CLUT_Y);
+        flame->uv1.halves.attr = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 640, 256);
+        flame->uv0.halves.attr = GetClut(144, DUNGEON_EFFECT_CLUT_Y);
         corner_point_or_left_u = screen_xy[0];
         flame->xy0.word = corner_point_or_left_u;
         flame->xy1.word = screen_xy[1];
@@ -1216,8 +1183,8 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
         frame_v_or_glow_color = (u16)effect->tick_count;
         frame_v_or_glow_color &= FLAME_FRAME_MASK;
         texture_coord = (frame_v_or_glow_color & FLAME_COLUMN_MASK) * FLAME_FRAME_SIZE;
-        corner_point_or_left_u = texture_coord - 0x80;
-        texture_coord -= 0x61;
+        corner_point_or_left_u = texture_coord - 128;
+        texture_coord -= 97;
         frame_v_or_glow_color >>= FLAME_ROW_SHIFT;
         frame_v_or_glow_color *= FLAME_FRAME_SIZE;
         flame->uv2.bytes.u = flame->uv3.bytes.u = texture_coord;
@@ -1234,15 +1201,15 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
         for (i = 3; i >= 0; i--) {
             x = effect->origin_x;
             if (i < 2) {
-                corners[i].vx = x - 0x20;
+                corners[i].vx = x - 32;
             } else {
-                corners[i].vx = x + 0x20;
+                corners[i].vx = x + 32;
             }
             pair_start_or_origin_y = effect->origin_y;
             if (i & 1) {
-                corners[i].vy = pair_start_or_origin_y + 0x20;
+                corners[i].vy = pair_start_or_origin_y + 32;
             } else {
-                corners[i].vy = pair_start_or_origin_y - 0x20;
+                corners[i].vy = pair_start_or_origin_y - 32;
             }
             corners[i].vz = effect->height;
             colors[i].c.r = colors[i].c.g = colors[i].c.b = ((u8)effect->tick_count & 3) * 8;
@@ -1288,7 +1255,7 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
 
             draw_mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], draw_mode);
         }
 
@@ -1302,12 +1269,10 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
     return 0;
 }
 
-
-
 /* Advance motion and propagate update flags to the object and global state. */
-void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;

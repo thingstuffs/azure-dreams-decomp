@@ -22,7 +22,7 @@ extern char hp_mp_stat_line_separator[8];
 #include "town/shop/position.h"
 
 #include "town/shop/stat_panel_callbacks_api.h"
-void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *texture);
+void init_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *texture);
 char *get_monster_status_label(ActorRecord *actor);
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel);
 

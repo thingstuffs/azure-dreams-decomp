@@ -19,8 +19,7 @@ enum ActorFadeOutPhase {
 };
 
 /* Fades the actor to black, frees its place on the tile and marks it for removal. */
-void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
-{
+void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor) {
     s32 actor_status;
     s32 actor_flags;
     s32 tile_mask;

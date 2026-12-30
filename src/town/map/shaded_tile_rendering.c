@@ -21,9 +21,9 @@ void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 text
     u8 bottom_v;
 
     uv->uv0_clut.bytes.u = uv->uv2.bytes.u = texture_u;
-    right_u = texture_u + 0x1F;
+    right_u = texture_u + 31;
     uv->uv0_clut.bytes.v = uv->uv1_tpage.bytes.v = texture_v;
-    bottom_v = texture_v + 0x1F;
+    bottom_v = texture_v + 31;
     uv->uv1_tpage.bytes.u = uv->uv3.bytes.u = right_u;
     uv->uv2.bytes.v = uv->uv3.bytes.v = bottom_v;
     uv->uv1_tpage.halves.attr = texture_page;
@@ -133,7 +133,7 @@ static __inline__ void start_tile_row(MapScanScratch *scan) {
 }
 
 /* Beyond each side of the map, repeat that side's four columns. */
-static __inline__ void find_tile_model(MapScanScratch *scan, const u16 *cells) {
+static __inline__ void select_tile_model(MapScanScratch *scan, const u16 *cells) {
     if (scan->column < 0) {
         scan->cell_index = scan->row_base + (scan->column & TOWN_REPEAT_MASK);
     } else if (scan->column >= scan->column_mask) {
@@ -358,7 +358,7 @@ static __inline__ void finish_town_tiles(GameWork *work, LitMeshQuadPacket *pack
 }
 
 /* Scan the camera footprint one tile row at a time and queue the visible faces of each model. */
-void render_shaded_map_tiles(void) {
+void draw_shaded_map_tiles(void) {
     MapVertex *vertices;
     SVECTOR *normals;
     u16 *tile_map;
@@ -366,6 +366,21 @@ void render_shaded_map_tiles(void) {
     MapGrid *map_data;
     ScratchAddress scratch;
     GameWork *render_state;
+    GameView *view;
+    SVECTOR *outline;
+    ScanEdge *edges;
+    u16 *edge_count;
+    s32 tint;
+    GpuContext *buffer;
+    u32 *ordering_table;
+    s32 width_shift;
+    s32 height_shift;
+    s32 max_column;
+    s32 max_row;
+    GameState *game;
+    s32 flat_color;
+    u8 draw_mode;
+    u32 blend_enabled;
 
     render_state = &g_game_work;
     map_data = &render_state->map;
@@ -374,60 +389,48 @@ void render_shaded_map_tiles(void) {
     normals = map_data->surface_planes;
 
     /* Load the lighting and fog, build the ground-plane outline and set up the scan. */
-    {
-        GameView *view;
-        SVECTOR *outline;
-        ScanEdge *edges;
-        u16 *edge_count;
-        s32 tint;
-        GpuContext *buffer;
+    SetColorMatrix(&render_state->view.color_matrix);
+    view = &render_state->view;
+    SetFogFar(view->fog_far, view->projection_distance);
+    scratch = (ScratchAddress) { (ShadedTileScratch *)0x1F800000 };
+    SetLightMatrix(&render_state->view.light_matrix);
+    outline = build_tile_outline(render_state);
 
-        SetColorMatrix(&render_state->view.color_matrix);
-        view = &render_state->view;
-        SetFogFar(view->fog_far, view->projection_distance);
-        scratch = (ScratchAddress) { (ShadedTileScratch *)0x1F800000 };
-        SetLightMatrix(&render_state->view.light_matrix);
-        outline = build_tile_outline(render_state);
+    /* BYTES: Direct member addresses compile to other code. */
+    edges = (ScanEdge *)(scratch.address | TOWN_EDGES_OFFSET);
+    tint = render_state->view.tint.word;
+    edge_count = (u16 *)(scratch.address | TOWN_EDGE_COUNT_OFFSET);
+    scratch.ptr->scan.color = tint;
 
-        /* BYTES: Direct member addresses compile to other code. */
-        edges = (ScanEdge *)(scratch.address | TOWN_EDGES_OFFSET);
-        tint = render_state->view.tint.word;
-        edge_count = (u16 *)(scratch.address | TOWN_EDGE_COUNT_OFFSET);
-        scratch.ptr->scan.color = tint;
+    /* Snapshot the grid bounds and drawing options before updating the scan. */
+    ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    width_shift = map_data->shiftX;
+    height_shift = map_data->shiftY;
+    max_column = map_data->maskX;
+    max_row = map_data->maskY;
+    game = GAME_STATE;
+    flat_color = game->options.option_color;
+    draw_mode = game->options.draw_mode;
+    blend_enabled = game->options.blend_enabled;
+    scratch.ptr->scan.x_shift = width_shift;
+    scratch.ptr->blend_enabled = blend_enabled;
+    scratch.ptr->scan.ordering_table = ordering_table;
+    scratch.ptr->scan.y_shift = height_shift;
+    scratch.ptr->scan.map_width = TILE_SIZE << scratch.ptr->scan.x_shift;
+    scratch.ptr->scan.column_mask = max_column;
+    scratch.ptr->scan.row_mask = max_row;
+    scratch.ptr->scan.flat_color = flat_color;
+    scratch.ptr->draw_mode = draw_mode;
 
-        /* Snapshot the grid bounds and drawing options before updating the scan. */
-        {
-            u32 *ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-            s32 width_shift = map_data->shiftX;
-            s32 height_shift = map_data->shiftY;
-            s32 max_column = map_data->maskX;
-            s32 max_row = map_data->maskY;
-            GameState *game = GAME_STATE;
-            s32 flat_color = game->options.option_color;
-            u8 draw_mode = game->options.draw_mode;
-            u32 blend_enabled = game->options.blend_enabled;
+    buffer = render_state->draw_buffer;
+    scratch.ptr->scan.map_height = TILE_SIZE << scratch.ptr->scan.y_shift;
 
-            scratch.ptr->scan.x_shift = width_shift;
-            scratch.ptr->blend_enabled = blend_enabled;
-            scratch.ptr->scan.ordering_table = ordering_table;
-            scratch.ptr->scan.y_shift = height_shift;
-            scratch.ptr->scan.map_width = TILE_SIZE << scratch.ptr->scan.x_shift;
-            scratch.ptr->scan.column_mask = max_column;
-            scratch.ptr->scan.row_mask = max_row;
-            scratch.ptr->scan.flat_color = flat_color;
-            scratch.ptr->draw_mode = draw_mode;
-        }
-
-        buffer = render_state->draw_buffer;
-        scratch.ptr->scan.map_height = TILE_SIZE << scratch.ptr->scan.y_shift;
-
-        packet = buffer->packetCursor;
-        scratch.ptr->scan.last_normal = TOWN_INITIAL_NORMAL;
-        scratch.ptr->edge_count = TOWN_OUTLINE_EDGES;
-        /* The map may use 80 percent of the packet storage from this cursor. */
-        scratch.ptr->packet_limit = (u8 *)packet + sizeof(buffer->packets) * 80 / 100;
-        scratch.ptr->scan.scan_y = init_polygon_edges(outline, edges, edge_count);
-    }
+    packet = buffer->packetCursor;
+    scratch.ptr->scan.last_normal = TOWN_INITIAL_NORMAL;
+    scratch.ptr->edge_count = TOWN_OUTLINE_EDGES;
+    /* The map may use 80 percent of the packet storage from this cursor. */
+    scratch.ptr->packet_limit = (u8 *)packet + sizeof(buffer->packets) * 80 / 100;
+    scratch.ptr->scan.scan_y = init_polygon_edges(outline, edges, edge_count);
 
     if (scratch.ptr->edge_count != 0) {
         s32 edge_index;
@@ -454,7 +457,7 @@ void render_shaded_map_tiles(void) {
             start_tile_row(&scratch.ptr->scan);
 
             while (scratch.ptr->scan.min_x.word <= scratch.ptr->scan.max_x) {
-                find_tile_model(&scratch.ptr->scan, tile_map);
+                select_tile_model(&scratch.ptr->scan, tile_map);
                 if (scratch.ptr->scan.tile_index != 0) {
                     LitMeshFace *polygon;
 

@@ -7,7 +7,7 @@
 s16 read_terminal_tagged_entry_value(SpritePartTexture *entries) {
     s32 entry_count;
 
-    if (entries == 0) {
+    if (entries == NULL) {
         return 0;
     }
     entry_count = count_tagged_records(entries);

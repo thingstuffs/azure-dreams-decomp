@@ -35,24 +35,18 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     s16 height;
     s32 action_result;
     s32 interaction_result;
-    struct SVECTOR **slope_vector;
     GameWork *input_state = &g_game_work;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
-    {
-        ObjectPosition *position_alias = position;
-
-        slope_vector = &position_query_scratch;
-        height = query_capped_surface_height(position_alias, slope_vector);
-    }
+    height = query_capped_surface_height(position, &position_query_scratch);
     if ((height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(actor, position, sprite);
+            init_action_object(actor, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-        set_height_and_slope_velocity((position), height, slope_vector);
+        set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
     if (input_state->controller.pressed & PAD_TRIANGLE) {
         begin_town_player_jump(actor, (position), sprite);
@@ -78,7 +72,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
             if (interaction_result == DIRECTION_ENTRY_SCRIPT) {
                 store_input_angle(actor);
                 save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
-                actor->carried_object = 0;
+                actor->carried_object = NULL;
                 run_town_object_script(town_actor_control.collider.head.selected);
                 return;
             }
@@ -88,7 +82,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
 
         /* A held direction starts ordinary movement only when no interaction was selected. */
         if (input_state->controller.held & PAD_DIRECTIONS) {
-            initialize_motion_action(actor, position, sprite);
+            init_motion_action(actor, position, sprite);
         }
     }
 }

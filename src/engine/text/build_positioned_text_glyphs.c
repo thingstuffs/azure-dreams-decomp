@@ -6,8 +6,7 @@
 
 /* Sets a glyph entry's palette (its part command's clut) from the low five style bits: one of sixteen in
  * row 498, or in row 500 for style bit 0x10. */
-void set_glyph_style_index(SpritePartTexture *glyph, int index)
-{
+void set_glyph_style_index(SpritePartTexture *glyph, int index) {
     short packed = (index & GLYPH_STYLE_INDEX_MASK) + CLUT_ID(0, GLYPH_CLUT_ROW);
     packed += (index & GLYPH_STYLE_ALTERNATE) << 3;
     glyph->clut = packed;
@@ -21,8 +20,7 @@ char *read_decimal_digit_value(char *text, int *digit) {
 
 /* Builds positioned glyph records from text and embedded formatting commands: \n next line, \tN skips N characters, \tsN sets
  * the space between characters, \bN the style, \fN skips N pixels. */
-CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 style)
-{
+CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 style) {
     SpritePartTexture *first_glyph;
     s32 x;
     s32 y;
@@ -79,9 +77,9 @@ CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text,
                 if (style & GLYPH_STYLE_SEMI_TRANS) {
                     draw_code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                 }
-                glyph->offset_x = x - 0x80;
+                glyph->offset_x = x - 128;
                 glyph->code = draw_code;
-                glyph->offset_y = y - 0x80;
+                glyph->offset_y = y - 128;
                 glyph->tpage = ((style & GLYPH_STYLE_BLEND_MASK) >> 3) | GLYPH_PAGE_SMALL;
                 set_glyph_style_index(glyph, style);
                 decode_glyph_fields(glyph, *text);
@@ -98,7 +96,7 @@ CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text,
         glyphs[-1].flags |= SPRITE_PART_LAST;
     }
     else {
-        first_glyph = 0;
+        first_glyph = NULL;
     }
     /* The glyphs are textured parts, one kind of the commands that a list may hold. */
     return (CommandSlot *)first_glyph;

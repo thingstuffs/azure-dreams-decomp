@@ -6,5 +6,4 @@ struct TownObjectRecord;
 void turn_kewne_follower_by_steps(struct TownObjectRecord *object);
 void update_person_countdown_state(struct TownObjectRecord *object);
 
-
 #endif

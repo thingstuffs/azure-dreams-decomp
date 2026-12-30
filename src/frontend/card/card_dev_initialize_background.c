@@ -6,8 +6,7 @@
  * Devkit card screen background setup: stores the owner, sets up the templates from the display blocks, then builds
  * its packets and entries.
  */
-void card_dev_initialize_background(CardBackgroundBody *background, ObjectNodeHeader *owner)
-{
+void card_dev_initialize_background(CardBackgroundBody *background, ObjectNodeHeader *owner) {
     card_background_set_word(background, owner);
     func_80404708(&background->template_node, &background->template_block, &background->template_vector);
     card_background_init_components(background);

@@ -27,6 +27,6 @@ typedef struct SpiralingSpriteEffectBody {
 } SpiralingSpriteEffectBody;
 
 #include "dungeon/data.h"
-void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFrameState *effect_sprite);
+void update_lebind_spell(TimedSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

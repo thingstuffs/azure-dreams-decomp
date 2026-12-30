@@ -6,8 +6,7 @@
 #include "shared/monster_ids.h"
 
 /* Create red markers at the owner positions of active list entries. */
-void draw_monster_map_markers(void)
-{
+void draw_monster_map_markers(void) {
     ActorRecord *node;
     SpriteFrameState *sprite;
     s32 marker_index;

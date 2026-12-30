@@ -18,7 +18,6 @@
 #include "dungeon/spell/deaforth.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* spell.phase of the healing spell. */
 enum FacingTravelSpellPhase {
     FACING_TRAVEL_BEGIN = 0, /* set the ticks */
@@ -98,13 +97,13 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
             motion->y.w.i += work.offset.vy;
             motion->z.w.i += work.offset.vz;
         } else {
-            motion->z.w.i = source_z - 0x40;
+            motion->z.w.i = source_z - 64;
         }
         if (!(*travel->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             s32 y_delta;
 
             travel->target = owner->creature.target;
@@ -170,7 +169,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
             target_pos->x.w.i = dest_x;
             dest_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[travel->direction] + 1) << 5);
             target_pos->y.w.i = dest_y;
-            target_pos->z.w.i = motion->z.w.i + 0x20;
+            target_pos->z.w.i = motion->z.w.i + 32;
             work.offset.vx = abs(target_pos->x.w.i - motion->x.w.i);
             work.offset.vy = abs(target_pos->y.w.i - motion->y.w.i);
             work.offset.vz = abs(target_pos->z.w.i - motion->z.w.i);
@@ -200,7 +199,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
         break;
 
     case FACING_TRAVEL_ARRIVE:
-        if (travel->timer < 0x10) {
+        if (travel->timer < 16) {
             break;
         }
         travel->spell.phase++;
@@ -208,7 +207,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
         break;
 
     case FACING_TRAVEL_HEAL:
-        if (travel->timer < 0x30) {
+        if (travel->timer < 48) {
             break;
         }
         add_hp_delta_and_show_popup(owner->creature.target, travel->spell.variant, owner);
@@ -220,7 +219,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
         if (travel->child_updates != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(travel);
         break;
 

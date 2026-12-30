@@ -9,5 +9,5 @@ void start_timed_person_animation(TownObjectRecord *object, ObjectPosition *unus
     set_direction_animations(object, sprite, object->descriptor->entries[3]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
-    object->timer = 0x15;
+    object->timer = 21;
 }

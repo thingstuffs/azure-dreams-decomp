@@ -14,7 +14,7 @@ void submit_item_description_or_fallback(DungeonItemEntry *item, char *const *fa
     ItemCategory *category;
     ItemCategory *category_table;
 
-    if ((item == 0) || (item->kind == ITEM_KIND_NONE)) {
+    if ((item == NULL) || (item->kind == ITEM_KIND_NONE)) {
         item_text = fallbacks[1];
     } else if (read_item_category_flag_ten(item) != 0) {
         item_text = fallbacks[0];

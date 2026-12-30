@@ -16,8 +16,7 @@
 #include "shared/slus_callbacks.h"
 /* Try to create the timed object at ground level at (x, y) with the given timer and variant. The snf_truth test
  * always passes. */
-void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
-{
+void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y) {
     s16 start_timer = timer;
     s16 start_variant = variant;
     s16 start_x = x;
@@ -28,8 +27,8 @@ void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
     SpriteFrameState *sprite;
     if (test_resident_bitmap_bit(snf_truth) == 0)
         return;
-    node = create_town_effect_object(&scene_object_list_anchor, 0, run_object_state_and_facing_sprite, turn_object_after_timeout);
-    if (node == 0)
+    node = create_town_effect_object(&scene_object_list_anchor, NULL, run_object_state_and_facing_sprite, turn_object_after_timeout);
+    if (node == NULL)
         return;
     position = node->position;
     sprite = node->sprite;

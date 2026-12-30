@@ -10,13 +10,11 @@ struct ObjectPosition;
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
 /* Index of the position-th entry counted back from the end; position starts at 1. */
-static __inline__ s32 from_end(s32 length, s32 position)
-{
+static __inline__ s32 from_end(s32 length, s32 position) {
     return length - position;
 }
 
 /* Build a textured quad grid for each object in the linked list. */
 
-
-s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 #endif

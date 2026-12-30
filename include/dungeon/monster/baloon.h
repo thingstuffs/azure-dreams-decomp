@@ -12,16 +12,13 @@
 struct ObjectNodeHeader;
 void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
 
-
 void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* As Baloon rises during teleport, create a translucent copy that follows it for four updates. */
@@ -56,19 +53,17 @@ typedef struct OriginMotionEffectBody {
     s32 acceleration_z;
 } OriginMotionEffectBody;
 
-
-
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect,
-    ObjectPosition *position, SpriteFrameState *visual);
+    ObjectPosition *position, SpriteFrameState *sprite);
 
 void begin_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_baloon_teleport(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct SpriteDecayState;
 
@@ -88,7 +83,7 @@ extern u8 dungeon_baloon_ascent_impossible_message[];
 extern u8 dungeon_baloon_ascent_top_floor_message[];
 extern u8 dungeon_baloon_ascent_with_infix_message[];
 struct AnchoredDirectionalObjectBody;
-void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *, ObjectPosition *, SpriteFrameState *);
+void update_damped_fading_effect(DirectionalRandomVelocityEffectBody *, ObjectPosition *, SpriteFrameState *);
 void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 /* Baloon bobs once in 21 updates; the bob starts again with the idle animation. */
@@ -100,7 +95,7 @@ extern ActorActionHandler baloon_callbacks[];
 
 void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 duration);
 
-void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;

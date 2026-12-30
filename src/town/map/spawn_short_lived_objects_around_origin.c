@@ -20,7 +20,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
 
         do {
             ObjectNodeHeader *object;
-            void *node_or_body = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            void *node_or_body = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
 
             if (node_or_body != NULL) {
                 SpriteFrameState *sprite;

@@ -7,8 +7,7 @@
 #include "engine/graphics/image_scratch.h"
 
 /* Decode into the second half of the reservation and expand into the first. */
-void decode_compressed_image_to_vram(void *src, RECT *rect)
-{
+void decode_compressed_image_to_vram(void *src, RECT *rect) {
     s32 vram_word_count;
     s32 image_bytes;
 

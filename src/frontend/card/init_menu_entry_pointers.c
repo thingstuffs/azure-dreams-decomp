@@ -3,9 +3,6 @@
 #include "frontend/card/menu_defaults.h"
 #include "frontend/card.h"
 
-
-
-
 /* Initialize entry pointers, per-entry defaults, and shared state defaults. */
 void init_menu_entry_pointers(CardDevDialogDisplay *dialog, s32 entry_count) {
     s32 entry_index;

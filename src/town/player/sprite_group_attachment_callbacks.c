@@ -10,8 +10,7 @@ AnimationFrameEntry *get_player_sprite_group_entries(s32 index) {
 }
 
 /* Walks active records and installs the callback in each command with SPRITE_PART_CALLBACK. */
-void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartCallback callback)
-{
+void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartCallback callback) {
     s32 entryIndex;
     s32 lastEntryFlag;
 
@@ -36,7 +35,7 @@ void set_player_sprite_group_callback(s32 index, SpritePartCallback callback) {
     SpritePartCommand **pending_state;
     set_flagged_sprite_part_callbacks(get_player_sprite_group_entries(index & 0xFF), callback);
     pending_state = pending_sprite_part_commands;
-    *pending_state = 0;
+    *pending_state = NULL;
 }
 
 /* Set the callback on flagged parts in the selected town sprite group and clear pending_sprite_part_commands[0]. */
@@ -46,5 +45,5 @@ void set_town_sprite_group_callback(s32 index, SpritePartCallback callback) {
     entries = (*loaded_town_sprite_bundle_slots[0])->parts.list.groups;
 
     set_flagged_sprite_part_callbacks(entries[group_index].entries, callback);
-    pending_sprite_part_commands[0] = 0;
+    pending_sprite_part_commands[0] = NULL;
 }

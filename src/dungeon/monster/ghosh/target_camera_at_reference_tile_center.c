@@ -17,6 +17,6 @@ void target_camera_at_reference_tile_center(void) {
         tile_origin(reference_tile_object.tile_y) | TILE_SIZE / 2,
         dungeon_player_actor->actor.creature.ground_height,
         1,
-        0x400
+        1024
         );
 }

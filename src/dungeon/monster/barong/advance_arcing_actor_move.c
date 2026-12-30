@@ -20,9 +20,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Updates an actor's arcing move to its tile and finishes the action when its timer expires. */
-void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -58,14 +57,14 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
         body->height_offset.value -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
-            pos_x = motion->x.w.i;
+            pos_x = position->x.w.i;
             target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
+            position->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
-            pos_y = motion->y.w.i;
+            pos_y = position->y.w.i;
             pos_y -= TILE_SIZE / 2;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - pos_y) << 16) /
                 body->action_count;
 
@@ -91,8 +90,8 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
 
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             phase_anims = barong_jump_landing_frames;
             SELECT_VIEW_FRAMES(sprite, phase_anims, actor->creature.facing);
             sprite->scale_y = ONE * 3 / 4;
@@ -114,9 +113,9 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
     sprite->scale_y = ONE;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 3);
     advance_status_timers(actor);
 
@@ -144,7 +143,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = update_barong_turn_action;
+        body->action_callback.handler = update_barong_turn;
         on_actor_status_updated(actor);
     }
 }

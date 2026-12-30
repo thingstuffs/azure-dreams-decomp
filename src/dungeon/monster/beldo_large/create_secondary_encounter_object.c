@@ -10,7 +10,6 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-
 /* Creates a blinking copy of Beldo's sprite with the encounter's frames, offset from the player's position in Y. */
 void create_secondary_encounter_object(void) {
     s32 table_index;
@@ -21,12 +20,12 @@ void create_secondary_encounter_object(void) {
     SecondaryEncounterObjectBody *body;
 
     source_data = beldo_actor_node->sprite;
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION);
     if (object != NULL) {
         render_data = object->sprite;
         body = NODE_BODY(object);
         body->frame = 0;
-        object->update_callback = advance_timed_blink_effect;
+        object->update_callback = update_timed_blink_effect;
         *render_data = *source_data;
         render_data->flags =
             (render_data->flags & ~SPRITE_HIDDEN) | SPRITE_DOUBLE_OFFSETS;
@@ -38,7 +37,7 @@ void create_secondary_encounter_object(void) {
         render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;
         position->x.w.i = view_reference_entity.x.w.i;
-        position->y.w.i = view_reference_entity.y.w.i - 0x400;
+        position->y.w.i = view_reference_entity.y.w.i - 1024;
         position->z.w.i = view_reference_entity.z.w.i;
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;

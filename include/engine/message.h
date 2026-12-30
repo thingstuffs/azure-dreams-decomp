@@ -10,18 +10,17 @@
 
 s32 is_message_skip_inactive(MessageWindow *window);
 
-
 /* advance_message_on_confirm_flag.c */
-void advance_message_on_confirm_flag(MessageWindow *window);
+void update_message_confirm_wait(MessageWindow *window);
 
 /* advance_message_on_flag.c */
-void advance_message_on_flag(MessageWindow *window);
+void update_message_flag_wait(MessageWindow *window);
 
 /* advance_message_on_input_flag.c */
-void advance_message_on_input_flag(MessageWindow *window);
+void update_message_input_wait(MessageWindow *window);
 
 /* advance_message_on_ready_flag.c */
-void advance_message_on_ready_flag(MessageWindow *window);
+void update_message_ready_wait(MessageWindow *window);
 
 /* resume_message_after_stream_start.c */
 void resume_message_after_stream_start(MessageWindow *window);
@@ -67,7 +66,7 @@ void fade_cd_and_resume_message(MessageWindow *window);
 void process_message_control_bytes(MessageWindow *window);
 
 /* render_message_glyphs.c */
-void render_message_glyphs(MessageWindow *window);
+void draw_message_glyphs(MessageWindow *window);
 
 /* run_message_opcode_handler.c */
 void run_message_opcode_handler(MessageWindow *window);

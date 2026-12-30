@@ -64,7 +64,7 @@ extern u8 town_map_resource_buffer[ ];
 extern u8 upper_frame_packet_limit[ 12 ];
 extern u8 lower_frame_packet_limit[ 12 ];
 /* WINDOW_NODE_STORAGE: 0x124-byte static storage of one runtime node (the four are 0x124 apart from 0x800820A8);
- * initialize_runtime_node_storage clears 0x49 words, links the leading ObjectNodeHeader and carves the position
+ * init_runtime_node_storage clears 0x49 words, links the leading ObjectNodeHeader and carves the position
  * and sprite records from the tail.  Declared as an unsized array so no .extern size reaches the assembly. */
 extern ObjectNodeHeader attached_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct WindowModel attached_window_object_storage[];
@@ -296,7 +296,6 @@ extern s16 view_facing_angle_alias;
 /* Halfword coordinates copied from game work and scaled for town windows. */
 extern u16 scaled_window_quad_points[24];
 
-
 extern u8 opening_step_icon_ids[];
 
 /* audio_update_guard prevents timer callbacks from entering a sound update in progress. */
@@ -312,8 +311,6 @@ enum SequenceStreamLimit {
 };
 
 /* The low two bits select an initial heading from town_facing_angles. */
-enum TownFacingIndex {
-    TOWN_FACING_INDEX_MASK = 3, /* Keep the facing index within the four town headings */
-};
+#define TOWN_FACING_INDEX_MASK 3 /* Keep the facing index within the four town headings */
 
 #endif

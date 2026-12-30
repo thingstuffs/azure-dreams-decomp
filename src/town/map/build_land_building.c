@@ -4,8 +4,7 @@
 #include "town/map.h"
 
 /* BuildLandBuilding: order a building for a lot. All but the homes and huts are also entered as the one ordered last. */
-void BuildLandBuilding(s32 lot, s16 building_id)
-{
+void BuildLandBuilding(s32 lot, s16 building_id) {
     s16 lot_index = lot;
 
     switch (building_id) {
@@ -24,10 +23,8 @@ void BuildLandBuilding(s32 lot, s16 building_id)
     case TOWN_BUILDING_PLAYER_HOME:
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED:
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED_2:
-        {
-            GAME_STATE->building_slots[(s16)lot][BUILDING_SLOT_PENDING] = building_id;
-            return;
-        }
+        GAME_STATE->building_slots[(s16)lot][BUILDING_SLOT_PENDING] = building_id;
+        return;
     case TOWN_BUILDING_MONSTER_HUT:
     case TOWN_BUILDING_HUT:
     case TOWN_BUILDING_HUT_2:

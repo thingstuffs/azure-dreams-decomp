@@ -8,22 +8,17 @@
 #include "town/data.h"
 #include "shared/object_node.h"
 
-
-
-
-
 /* Cycle the slot jackpot palettes in VRAM for 120 ticks and then mark the animation for removal. */
-void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim)
-{
+void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim) {
     RECT rect;
     s16 phase;
 
-    rect.w = 0x10;
+    rect.w = 16;
     rect.h = 1;
 
     switch (anim->state) {
     case JACKPOT_START:
-        anim->timer = 0x78;
+        anim->timer = 120;
         anim->state++;
         break;
     case JACKPOT_CYCLE:
@@ -32,46 +27,42 @@ void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim)
         return;
     }
 
-    rect.y = 0x1D0;
+    rect.y = 464;
     if ((anim->timer >> 1) & 1) {
         u32 *image = minigame_palette_backup_second_half_alias;
 
-        rect.x = 0x40;
+        rect.x = 64;
         LoadImage(&rect, image);
-        rect.x = 0x50;
+        rect.x = 80;
         LoadImage(&rect, image - 8);
     } else {
         u32 *image = minigame_palette_backup;
 
-        rect.x = 0x40;
+        rect.x = 64;
         LoadImage(&rect, image);
-        rect.x = 0x50;
+        rect.x = 80;
         LoadImage(&rect, image + 8);
     }
 
-    rect.y = 0x1F8;
+    rect.y = 504;
     phase = anim->timer % SLOT_STRIP_PHASE_COUNT;
     switch (phase) {
     case SLOT_STRIPS_LAST_FIRST:
-    {
-        rect.x = 0xC0;
+        rect.x = 192;
         LoadImage(&rect, minigame_image_backup + 16);
-        rect.x = 0xD0;
+        rect.x = 208;
         rect.w = JACKPOT_PAIR_COLORS;
         LoadImage(&rect, minigame_image_backup);
         break;
-    }
     case SLOT_STRIPS_FIRST_LAST:
-    {
-        rect.x = 0xE0;
+        rect.x = 224;
         LoadImage(&rect, minigame_image_backup);
-        rect.x = 0xC0;
+        rect.x = 192;
         rect.w = JACKPOT_PAIR_COLORS;
         LoadImage(&rect, minigame_image_backup + 8);
         break;
-    }
     case SLOT_STRIPS_ORIGINAL:
-        rect.x = 0xC0;
+        rect.x = 192;
         rect.w = JACKPOT_TRIO_COLORS;
         LoadImage(&rect, minigame_image_backup);
         break;

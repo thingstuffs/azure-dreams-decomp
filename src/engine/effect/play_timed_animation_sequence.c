@@ -8,8 +8,7 @@
 #include "engine/effect/cd_cue_effect_triggers.h"
 
 /* Trigger the cue sequence only while its callback owns this node. */
-void trigger_timed_animation_sequence(ObjectNodeHeader *node)
-{
+void trigger_timed_animation_sequence(ObjectNodeHeader *node) {
     if (node->update_callback == play_timed_animation_sequence) {
         CdCueSequenceBody *sequence = NODE_BODY(node);
 
@@ -19,8 +18,7 @@ void trigger_timed_animation_sequence(ObjectNodeHeader *node)
 
 /* Once triggered, shows pairs of text lines on their cue ticks; 400 ticks after the last cue, marks its 16 line
  * effects and itself for removal. */
-void play_timed_animation_sequence(CdCueSequenceBody *sequence)
-{
+void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
     s16 *state_ptr;
     s16 elapsed_ticks;
     s16 entity_slot;
@@ -51,8 +49,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 anim = NODE_BODY(anim_entity);
                 if (anim->activation_state == CUE_LINE_IDLE) {
                     anim->activation_state = CUE_LINE_REQUESTED;
-                    anim->x = sequence->frame->x - 0x180;
-                    anim->line_x = sequence->frame->x - 0x180;
+                    anim->x = sequence->frame->x - 384;
+                    anim->line_x = sequence->frame->x - 384;
                     anim->y = sequence->frame->y;
                     anim->line_width = (sequence->frame->line_units * 12) + 12;
                     clear_and_draw_paired_text_rows(sequence->slot_index, sequence->frame);
@@ -71,8 +69,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
         break;
 
     case 2:
-        if (elapsed_ticks >= 0x190) {
-            sequence->owner->cue_sequence_node = 0;
+        if (elapsed_ticks >= 400) {
+            sequence->owner->cue_sequence_node = NULL;
             sequence->owner->finished++;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];
@@ -81,10 +79,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity->flags |= NODE_REMOVE;
             }
 
-            {
-                u16 *flags = &NODE_HEADER(sequence)->flags;
-                *flags |= NODE_REMOVE;
-            }
+            NODE_SET_REMOVE(sequence);
             object_flag_block_tail_alias = cleanup_flags;
         }
         break;

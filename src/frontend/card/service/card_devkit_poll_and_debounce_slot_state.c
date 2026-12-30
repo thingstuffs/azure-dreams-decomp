@@ -5,8 +5,7 @@
 
 /* Returns the card's current poll result; separately settles the channel's stable state, after repeats for
  * unformatted, failed or no card. */
-s32 card_devkit_poll_and_debounce_slot_state(void)
-{
+s32 card_devkit_poll_and_debounce_slot_state(void) {
     s32 state;
     s32 slot_index;
 

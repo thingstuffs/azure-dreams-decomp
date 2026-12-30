@@ -3,7 +3,7 @@
 #include "frontend/libcard/save_file_load_and_write.h"
 #include "frontend/card.h"
 
-enum { CARD_SLOT_PATH_BYTES = 32 };
+#define CARD_SLOT_PATH_BYTES 32
 
 /* Checks the stored checksum against the XOR of 6014 data words. */
 s32 card_boot_verify_save_xor_checksum(CardSaveImage *save) {

@@ -5,7 +5,6 @@
 #include "town/person/object.h"
 #include "town/person/state.h"
 
-
 #include "shared/object_node.h"
 
 // Once the animation is done, loads the next one, clears the motion ID and hands over to restore_handler_when_animation_done.

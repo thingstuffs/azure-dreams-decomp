@@ -12,7 +12,6 @@
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
@@ -21,7 +20,7 @@
 
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1
  * while busy. */
-s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor) {
+s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *frame_table;
     u8 new_action;
     s32 selected_mode;
@@ -40,7 +39,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return KEWNE_ATTACK_BUSY;
     }
 
-    target = probe_directional_neighbor(actor, visual_data->tile_x, visual_data->tile_y,
+    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
         actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return KEWNE_ATTACK_NONE;
@@ -74,34 +73,34 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     selected_mode = action_mode;
     body->action_phase = 0;
     if (selected_mode == KEWNE_ATTACK_TRAIL) {
-        body->action_callback.handler = 0;
-        visual_data->frameTable = kewne_trail_attack_start_direction_frames;
+        body->action_callback.handler = NULL;
+        sprite->frameTable = kewne_trail_attack_start_direction_frames;
         new_action = ACTOR_STATE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
     } else if (selected_mode == KEWNE_ATTACK_ELLIPSE) {
-        body->action_callback.handler = 0;
-        visual_data->frameTable = kewne_ellipse_attack_start_direction_frames;
+        body->action_callback.handler = NULL;
+        sprite->frameTable = kewne_ellipse_attack_start_direction_frames;
         new_action = KEWNE_STATE_ELLIPSE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
     } else {
-        body->action_callback.handler = 0;
-        visual_data->frameTable = kewne_frame_set;
+        body->action_callback.handler = NULL;
+        sprite->frameTable = kewne_frame_set;
         body->action_id = KEWNE_STATE_LUNGE_ATTACK;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
     }
 
-    frame_table = visual_data->frameTable;
-    select_sprite_entry(visual_data, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
+    frame_table = sprite->frameTable;
+    select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, visual_data, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     height_offset = body->height_offset.parts.high;
     bob_offset = body->action_work.parts.high;
     body->action_work.parts.high = 0;

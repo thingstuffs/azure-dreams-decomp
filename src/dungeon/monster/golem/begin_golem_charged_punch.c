@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-
 /* Combat parameters for begin_golem_charged_punch. */
 enum GolemPunchParameters {
     GOLEM_PUNCH_ATTACK_BONUS = 8, /* Add the charged punch bonus to the attack */
@@ -90,7 +89,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         if (next_height > TERRAIN_NO_FLOOR) {
             break;
         }
-        if ((u16)(next_height - actor->creature.ground_height + 0x3F) >= 0x7F) {
+        if ((u16)(next_height - actor->creature.ground_height + 63) >= 127) {
             break;
         }
 
@@ -99,7 +98,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         next_tile_x = (u16)(tile_x + next_tile_x);
         next_tile_y = (u16)(tile_y + next_tile_y);
         target = find_eligible_entry_at_coordinates(actor, next_tile_x, next_tile_y);
-        if (target != 0) {
+        if (target != NULL) {
             body->tail.scratch.golem.charge_state = GOLEM_PUNCH_TARGET_LOCKED;
             body->tail.scratch.golem.punch_distance = step_count + 1;
             actor->creature.target = target;
@@ -115,7 +114,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
 
     body->action_id = GOLEM_STATE_CHARGED_PUNCH;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     body->action_timer = 8;
     actor->creature.accuracy = GOLEM_PUNCH_ACCURACY;
     actor->creature.attack_bonus = GOLEM_PUNCH_ATTACK_BONUS;

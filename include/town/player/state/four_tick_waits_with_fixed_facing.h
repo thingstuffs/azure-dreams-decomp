@@ -11,7 +11,6 @@ struct ObjectPosition;
 #include "shared/town_handler.h"
 #include "town/player/object/entity_record_fields.h"
 
-
 #include "town/player/action_reset_data.h"
 
 void start_facing_zero_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);

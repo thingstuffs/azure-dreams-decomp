@@ -2,16 +2,14 @@
 #include "common.h"
 #include "engine/scene.h"
 
-
 /* Return the last callback part whose clut is the wanted value, or NULL; store its index, or 0, less half the number
  * of parts. */
-SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 target_id, u16 *idx_out)
-{
+SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 target_id, u16 *idx_out) {
     u32 entry_count;
     SpritePartCommand *match_address;
     u8 entry_flags;
 
-    match_address = 0;
+    match_address = NULL;
     *idx_out = 0;
     entry_count = 0;
 

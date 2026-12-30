@@ -10,8 +10,7 @@
  * Acts on the delete prompt: a nonzero answer returns to the menu; 0 deletes the slot's save and updates the windows,
  * or shows the failure.
  */
-void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
-{
+void card_dev_handle_delete_answer(CardSaveOperationBody *menu) {
     s32 window_index;
 
     if (menu->dialog_answer != 0) {
@@ -27,7 +26,7 @@ void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
     } else {
         menu->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_delete_failure_notice(NODE_HEADER(menu));
-        NODE_HEADER(menu)->update_callback = func_80405A64;
+        NODE_HEADER(menu)->update_callback = card_dev_poll_status_and_dismiss_dialog;
     }
 
 }

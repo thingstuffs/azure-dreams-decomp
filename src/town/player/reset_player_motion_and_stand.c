@@ -5,9 +5,6 @@
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
-
-
-
 #include "town/player/sprite_frames_by_mode_and_view_angle.h"
 
 /* Select the player's frame set at index 5 and clear the slot's motion ID. Stop in standing pose and schedule

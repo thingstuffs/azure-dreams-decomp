@@ -22,76 +22,68 @@ static const CachedMenuPanelResume resume_panel[2] = {
 };
 
 /* Release the active item or storage panel through its matching callback. */
-void release_menu_pair_active_panel(ObjectNodeHeader *node)
-{
+void release_menu_pair_active_panel(ObjectNodeHeader *node) {
     CachedItemList *menu = NODE_BODY(node);
     ObjectNodeHeader *panel = menu->panels[menu->active_panel];
 
-    if (panel != 0) {
+    if (panel != NULL) {
         menu->panels[menu->active_panel] = release_panel[menu->active_panel](panel);
     }
 }
 
 /* Release the active panel before queuing the close message. */
-void release_menu_pair_and_queue_message(CachedItemList *body)
-{
+void release_menu_pair_and_queue_message(CachedItemList *body) {
     release_menu_pair_active_panel(NODE_HEADER(body));
     enqueue_script_message_command();
 }
 
-ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node)
-{
+ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node) {
     CachedItemList *list = NODE_BODY(node);
 
     release_menu_pair_and_queue_message(list);
     return remove_menu_and_get_owner(node, &list->owner);
 }
 
-void start_menu_pair_close(CachedItemList *list)
-{
+void start_menu_pair_close(CachedItemList *list) {
     release_menu_pair_and_queue_message(list);
-    if (ensure_menu_pair_close(list) == 0) {
+    if (ensure_menu_pair_close(list) == NULL) {
         NODE_HEADER(list)->update_callback = (void (*)())ensure_menu_pair_close;
     }
 }
 
-void finish_menu_pair_cleanup(ObjectNodeHeader *node)
-{
+void finish_menu_pair_cleanup(ObjectNodeHeader *node) {
     CachedItemList *list = NODE_BODY(node);
 
     release_menu_pair_node(node);
-    destroy_selection_menu_and_release_owner(list->owner);
+    remove_selection_menu_and_owner(list->owner);
 }
 
 /* Release the storage panel's resources and parts, mark its node for removal and return 0 for the caller to store. */
-ObjectNodeHeader *release_storage_display(ObjectNodeHeader *node)
-{
+ObjectNodeHeader *release_storage_display(ObjectNodeHeader *node) {
     CachedStoragePanel *panel = NODE_BODY(node);
 
-    if (node != 0) {
+    if (node != NULL) {
         release_null_terminated_entries(panel->resources);
         release_storage_components(panel);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
 /* Refresh the active panel through its item or storage handler. */
-void resume_menu_pair_panel(ObjectNodeHeader *node)
-{
+void resume_menu_pair_panel(ObjectNodeHeader *node) {
     CachedItemList *list = NODE_BODY(node);
     s32 index = list->active_panel;
     ObjectNodeHeader *panel = list->panels[index];
 
-    if (panel != 0) {
+    if (panel != NULL) {
         resume_panel[index](panel);
     }
 }
 
-void resume_menu_pair_for_second_item(ObjectNodeHeader *node)
-{
+void resume_menu_pair_for_second_item(ObjectNodeHeader *node) {
     CachedItemList *list = NODE_BODY(node);
 
     list->selecting_second_item = 1;
@@ -99,19 +91,16 @@ void resume_menu_pair_for_second_item(ObjectNodeHeader *node)
     submit_script_with_registered_context(cached_use_on_item_prompt);
 }
 
-s32 is_familiar_item(const DungeonItemEntry *item)
-{
+s32 is_familiar_item(const DungeonItemEntry *item) {
     return item->kind == ITEM_KIND_FAMILIAR;
 }
 
-void refresh_storage_panel(CachedStoragePanel *panel)
-{
+void refresh_storage_panel(CachedStoragePanel *panel) {
     refresh_storage_cursor(panel);
     populate_storage_panel_rows(panel);
 }
 
-void resume_storage_display(ObjectNodeHeader *node)
-{
+void resume_storage_display(ObjectNodeHeader *node) {
     CachedStoragePanel *panel = NODE_BODY(node);
 
     panel->enabled = 1;
@@ -120,14 +109,13 @@ void resume_storage_display(ObjectNodeHeader *node)
 }
 
 /* Select the item or storage panel from the current inventory index. */
-s32 create_cached_pair_panel(CachedItemList *list)
-{
+s32 create_cached_pair_panel(CachedItemList *list) {
     s32 ready = 1;
     s32 extra_count;
     ObjectNodeHeader *window;
 
-    extra_count = list->extra_entries[0] != 0;
-    if (list->extra_entries[1] != 0) {
+    extra_count = list->extra_entries[0] != NULL;
+    if (list->extra_entries[1] != NULL) {
         extra_count++;
     }
     if ((list->position < list->count - extra_count) || list->count == 0) {
@@ -139,21 +127,20 @@ s32 create_cached_pair_panel(CachedItemList *list)
         window = create_storage_display_node(NODE_HEADER(list));
         list->panels[1] = window;
     }
-    if (window == 0) {
+    if (window == NULL) {
         ready = 0;
     }
     return ready;
 }
 
 /* Reopen the panel for this index, skipping the opening animation for the item display. */
-s32 reopen_cached_pair_panel(CachedItemList *list)
-{
+s32 reopen_cached_pair_panel(CachedItemList *list) {
     s32 ready = 1;
     s32 extra_count;
     ObjectNodeHeader *window;
 
-    extra_count = list->extra_entries[0] != 0;
-    if (list->extra_entries[1] != 0) {
+    extra_count = list->extra_entries[0] != NULL;
+    if (list->extra_entries[1] != NULL) {
         extra_count++;
     }
     if ((list->position + extra_count < list->count) || list->count == 0) {
@@ -165,18 +152,19 @@ s32 reopen_cached_pair_panel(CachedItemList *list)
         window = create_storage_display_node(NODE_HEADER(list));
         list->panels[1] = window;
     }
-    if (window == 0) {
+    if (window == NULL) {
         ready = 0;
     }
     return ready;
 }
 
-
 /* Select the initial page and include the two optional item entries. */
-void initialize_menu_pair(CachedItemList *list, s32 position,
-                                       ObjectNodeHeader *owner, s32 mode)
-{
+void init_menu_pair(CachedItemList *list, s32 position,
+                                       ObjectNodeHeader *owner, s32 mode) {
     DungeonItemEntry *selected;
+    s32 initial_position;
+    s32 count;
+    s32 page;
 
     selected = get_selected_item_data();
     list->owner = owner;
@@ -187,17 +175,14 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
     if (list->count != 0) {
         list->last_page = (list->count - 1) / ITEM_MENU_PAGE_SIZE;
     }
-    {
-        s32 initial_position = list->position;
-        s32 count = list->count;
-        s32 page;
-        if (initial_position < count) {
-            page = initial_position / ITEM_MENU_PAGE_SIZE;
-        } else {
-            page = (count - 1) / ITEM_MENU_PAGE_SIZE;
-        }
-        list->page = page;
+    initial_position = list->position;
+    count = list->count;
+    if (initial_position < count) {
+        page = initial_position / ITEM_MENU_PAGE_SIZE;
+    } else {
+        page = (count - 1) / ITEM_MENU_PAGE_SIZE;
     }
+    list->page = page;
     if (held_item_record.kind != ITEM_KIND_NONE) {
         list->extra_entries[1] = &held_item_record;
     }
@@ -206,13 +191,13 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
     }
     /* BUG: With both extra entries empty, retail reads the kind through the
      * null second pointer. Address 1 holds zero on the console. */
-    if (list->extra_entries[0] != 0 || list->extra_entries[1]->kind != ITEM_KIND_NONE) {
+    if (list->extra_entries[0] != NULL || list->extra_entries[1]->kind != ITEM_KIND_NONE) {
         list->last_page++;
-        if (list->extra_entries[0] != 0) {
+        if (list->extra_entries[0] != NULL) {
             list->count++;
             list->excluded_count++;
         }
-        if (list->extra_entries[1] != 0) {
+        if (list->extra_entries[1] != NULL) {
             list->count++;
             list->excluded_count++;
         }
@@ -220,36 +205,33 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
 }
 
 /* Create the menu pair node. If its panel cannot be made, queue a message, mark the node for removal and return 0. */
-ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode)
-{
-    ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
+ObjectNodeHeader *create_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode) {
+    ObjectNodeHeader *node = alloc_list_node(0, &owner->next);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedItemList *list = NODE_BODY(node);
 
         set_message_mode(MESSAGE_MODE_MENU);
         call_message_mode_handler();
-        initialize_menu_pair(list, position, owner, mode);
+        init_menu_pair(list, position, owner, mode);
         if (create_cached_pair_panel(list) != 0) {
             return node;
         }
         release_menu_pair_and_queue_message(list);
         NODE_HEADER(list)->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
-s32 reopen_menu_pair(ObjectNodeHeader *node)
-{
+s32 reopen_menu_pair(ObjectNodeHeader *node) {
     CachedItemList *list = NODE_BODY(node);
 
     return reopen_cached_pair_panel(list);
 }
 
-ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 index)
-{
+ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 index) {
     s32 dialog_index = index;
     DungeonItemEntry *selected = get_selected_item_data();
 
@@ -258,10 +240,9 @@ ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 i
             return create_item_action_dialog(owner, dialog_index);
         }
     }
-    return allocate_menu_pair(owner, count_pointer_list_entries(GAME_STATE->item_list), 1);
+    return create_menu_pair(owner, count_pointer_list_entries(GAME_STATE->item_list), 1);
 }
 
-void schedule_menu_pair_close(ObjectNodeHeader *node)
-{
+void schedule_menu_pair_close(ObjectNodeHeader *node) {
     node->update_callback = start_menu_pair_close;
 }

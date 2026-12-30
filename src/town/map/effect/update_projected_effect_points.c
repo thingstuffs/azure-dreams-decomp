@@ -5,10 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/map.h"
 
-
-
-
-
 /* Updates three offset points, their projected coordinates, and phase-based intensities. */
 void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position, SpriteFrameState *sprite) {
     u32 phase_bits;

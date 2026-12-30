@@ -4,8 +4,7 @@
 
 /* Steps a sound task's fade up or down and calls its callback; when a fade-out reaches 0 it returns -1 without
  * calling it, otherwise it returns 0. */
-s32 update_audio_fade(SoundTask *task)
-{
+s32 update_audio_fade(SoundTask *task) {
     s16 next_value;
 
     switch (task->fade_mode) {
@@ -29,7 +28,7 @@ s32 update_audio_fade(SoundTask *task)
         return 0;
     }
 
-    if (task->callback != 0) {
+    if (task->callback != NULL) {
         task->callback();
     }
     return 0;

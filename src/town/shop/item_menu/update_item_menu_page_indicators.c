@@ -4,8 +4,7 @@
 #include "town/shop/storage/bag_page_slots_and_indicators.h"
 
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the page flags. */
-void update_item_menu_page_indicators(ItemMenuObject *obj)
-{
+void update_item_menu_page_indicators(ItemMenuObject *obj) {
     ItemMenuState *menu_state;
     s32 clear_mask;
 
@@ -17,7 +16,7 @@ void update_item_menu_page_indicators(ItemMenuObject *obj)
         flags &= ~2;
         obj->page_flags = flags;
     } else {
-        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = 0;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = NULL;
         obj->page_flags |= 2;
     }
     menu_state = obj->menu;
@@ -28,6 +27,6 @@ void update_item_menu_page_indicators(ItemMenuObject *obj)
         return;
     }
 
-    obj->parts[ITEM_PART_NEXT_PAGE]->handler = 0;
+    obj->parts[ITEM_PART_NEXT_PAGE]->handler = NULL;
     obj->page_flags |= 1;
 }

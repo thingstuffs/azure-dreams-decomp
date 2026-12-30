@@ -8,7 +8,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* An item handler puts its work off when the target is the player (only feed_egg_to_monster does not ask).
- * advance_category_action_callback then calls it again with ITEM_TARGET_RESUMED: the player's address in the uncached
+ * update_category_action then calls it again with ITEM_TARGET_RESUMED: the player's address in the uncached
  * mirror of RAM. The comparison with the player's pointer fails this time and ITEM_TARGET_IS_RESUMED holds: the effect on
  * the player runs. Every other actor comes with its plain address. */
 #define KSEG1_BASE 0xA0000000 /* start of the uncached mirror */
@@ -33,7 +33,7 @@ typedef struct CompletionCountdownBody {
 } CompletionCountdownBody;
 
 /* Body of the linked particle controller node: create_linked_particle_controller allocates the node and installs
- * advance_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
+ * update_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
  * as the same node's draw callback. */
 typedef struct LinkedParticleEffectBody {
     ActorRecord *owner;     /* 0x00: the actor the controller was created for; its property_flags bits 1/4/2 select the red/green/blue channels */
@@ -80,14 +80,10 @@ void select_item_window_final_action(struct ObjectNodeHeader *node);
 void restore_action_log_data_pointer(void);
 void tick_monster_spawn_timer(void);
 
-
-
-
 s32 use_item_to_apply_poison(ActorRecord *entity, struct DungeonItemEntry *item, s16 action_type);
 
 void fade_cd_audio_fast(void);
 void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing);
-
 
 #include "dungeon/item/position.h"
 #include "dungeon/item/monster_slot_types.h"
@@ -102,8 +98,7 @@ typedef struct ReturnMagicEffectBody {
     s16 phase;
     s16 ticks_left;
 } ReturnMagicEffectBody;
-void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-
+void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 u8 *append_article_n_before_fullwidth_vowel(u8 *dst, const u8 *character);
 /* Functions and data declared for other files. */
@@ -115,7 +110,6 @@ struct ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted
 struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
 s32 retain_spawn_resource(s32 species, s16 slot_type);
-
 
 #include "shared/dungeon_item_entries.h"
 
@@ -249,8 +243,6 @@ extern u8 resolved_item_effect_message[];
 
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_actors_player_awareness(s16 near_limit, s16 far_limit);
-
-
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;

@@ -5,8 +5,7 @@
 #include "slus/data.h"
 
 /* Interpolate table values into each target's fields with scales of 30 and 12 and fixed offsets. */
-void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *menu)
-{
+void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *menu) {
     s32 entry_index;
     u8 *key_row;
     ObjectNodeHeader *entry;

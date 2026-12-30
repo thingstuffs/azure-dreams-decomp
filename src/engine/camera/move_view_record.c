@@ -6,5 +6,5 @@
 void move_view_record(ViewSlot *dst, ViewSlot *src) {
     dst->callback = src->callback;
     __builtin_memcpy(&dst->work, &src->work, sizeof(*dst) - sizeof(dst->callback));
-    src->callback = 0;
+    src->callback = NULL;
 }

@@ -4,8 +4,7 @@
 #include "slus/data.h"
 
 /* The sorter passes the addresses of two item pointers in the list. */
-s32 compare_record_sort_weights(void *left, void *right)
-{
+s32 compare_record_sort_weights(void *left, void *right) {
     DungeonItemEntry **left_slot = left;
     DungeonItemEntry **right_slot = right;
 

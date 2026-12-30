@@ -12,7 +12,7 @@ void audio_handle_stream_control_event(s32 event) {
     switch (opcode) {
     case AUDIO_STOP_CD:
         set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
-        Control_CD(CdlPause, 0, 0);
+        Control_CD(CdlPause, NULL, NULL);
         sound_playback_state.flags00 &= ~SOUND_STREAM_PLAYING;
         if (sound_playback_state.paused_sector == 0) {
             audio_sequence_task_mode.ramp_mode = SOUND_FADE_UP;
@@ -28,7 +28,7 @@ void audio_handle_stream_control_event(s32 event) {
 
     case AUDIO_PAUSE_STREAM:
         if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
-            Control_CD(CdlPause, 0, 0);
+            Control_CD(CdlPause, NULL, NULL);
             return;
         }
         if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {

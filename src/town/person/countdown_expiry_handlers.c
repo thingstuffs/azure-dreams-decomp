@@ -5,9 +5,6 @@
 #include "town/system/object_hooks.h"
 #include "shared/town_object.h"
 
-
-
-
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 #include "town/system.h"
@@ -18,9 +15,6 @@ void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *
         reset_person_animation_and_script_handler(object, position, sprite);
     }
 }
-
-
-
 
 /* Counts the timer down; at zero or below, replaces the handler with run_person_script_motion and clears the slot's
  * active flag. */

@@ -16,22 +16,19 @@
 #include "dungeon/monster/pulunpa/pulunpa_alternate_frames.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
 
-
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
 
 /* Keep Pulunpa down while its MP is zero, handling pushes, lifts and turns, then wake it and return to its turn
  * routine. */
-void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *active_frames;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
     {
         u8 *facing_frames;
-
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
@@ -65,7 +62,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             }
 
             if ((actor->creature.hp_delta != 0) &&
-                apply_healing_or_begin_recoil(body, position, sprite, 0)) {
+                apply_healing_or_begin_recoil(body, position, sprite, NULL)) {
                 return;
             }
 
@@ -80,7 +77,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
 
             if (actor->creature.state_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                update_pulunpa_parent_motion(body, position, sprite, actor);
+                update_carried_pulunpa(body, position, sprite, actor);
                 return;
             }
 
@@ -129,8 +126,6 @@ increment_state:
         return;
 
     case ACTOR_REST_END:
-    {
-
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
@@ -138,11 +133,10 @@ increment_state:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
         if (body->action_data.bytes[3] != 0) {
-            body->action_callback.handler = update_pulunpa_behavior;
+            body->action_callback.handler = update_pulunpa_turn;
         } else {
             body->action_callback.handler = dispatch_monster_actions_without_special;
         }
         return;
-    }
     }
 }

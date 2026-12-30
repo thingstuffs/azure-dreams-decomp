@@ -22,7 +22,7 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 duration, s16 
     angle = source_motion->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
     radius_fixed = source_motion->velocity_x.v;
     trig_factor = rcos(angle);
-    radius = radius_fixed >> 0xC;
+    radius = radius_fixed >> 12;
     component = radius * trig_factor;
     source_motion->velocity_x.v = component;
     angle = source_motion->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
@@ -30,7 +30,7 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 duration, s16 
 
     component = radius * trig_factor;
     source_motion->velocity_y.v = component;
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         position = object->position;
         object->update_callback = &spawn_short_lived_objects_around_origin;

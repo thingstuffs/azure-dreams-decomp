@@ -4,8 +4,7 @@
 #include "town/menu/catalog.h"
 
 /* Load the scene data, store the allocated node, and return it to the task dispatcher. */
-ObjectNodeHeader *load_scene_and_create_catalog_display(SceneLoadBody *scene)
-{
+ObjectNodeHeader *load_scene_and_create_catalog_display(SceneLoadBody *scene) {
     ObjectNodeHeader *node;
 
     load_scene_texture_and_data(&scene->load_status);

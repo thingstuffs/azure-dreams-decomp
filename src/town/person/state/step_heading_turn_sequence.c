@@ -2,11 +2,8 @@
 #include "town/person/state.h"
 #include "shared/direction.h"
 
-
-
 /* Steps a timed four-phase value sequence and counts completed cycles. */
-void step_heading_turn_sequence(TownObjectRecord *sequence)
-{
+void step_heading_turn_sequence(TownObjectRecord *sequence) {
     s32 heading;
     s32 next_phase;
     s32 ticks_left;

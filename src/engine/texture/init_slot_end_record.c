@@ -5,8 +5,7 @@
 
 /* End a frame group with a jump: the last entry before the next group (or the list end) continues at an entry of another
  * group. */
-AnimationFrameEntry *init_slot_end_record(SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index)
-{
+AnimationFrameEntry *init_slot_end_record(SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index) {
     SpritePartList *table = &(*sprite->animation_resource)->parts;
     AnimationFrameEntry *record;
     AnimationFrameEntry *base;

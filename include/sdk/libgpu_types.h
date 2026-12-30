@@ -14,7 +14,6 @@ typedef struct GpuLinkTag {
     unsigned int len : 8; /* number of following GPU command words, in 32-bit words */
 } GpuLinkTag;
 
-
 /* Psy-Q RECT: a VRAM or screen rectangle (LoadImage, StoreImage, MoveImage, ClearImage, SetDrawArea). */
 typedef struct RECT {
     s16 x;

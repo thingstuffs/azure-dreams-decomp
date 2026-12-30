@@ -44,9 +44,9 @@ class Respell(unittest.TestCase):
             fh.write('name\tgroup\tclass\tcallers\tdetail\n'
                      'D_80092320\tnever_called\tC_SAME\t\ttown/engine func_80092320 -> update_actor_movement_actions rows x\n'
                      'D_80098104\tnever_called\tC_COPY\t\ttown/engine func_80097EC0 -> tick_countdown rows y\n'
-                     'func_8003fc64\tbound_other\tC_SAME\t\tslus func_8003FC64 -> allocate_flagged_object_node\n')
+                     'func_8003fc64\tbound_other\tC_SAME\t\tslus func_8003FC64 -> alloc_flagged_object_node\n')
         self.assertEqual(AR.mapping(fh.name), {'D_80092320': 'update_actor_movement_actions',
-                                               'func_8003fc64': 'allocate_flagged_object_node'})
+                                               'func_8003fc64': 'alloc_flagged_object_node'})
 
 
 class Holds(unittest.TestCase):
@@ -90,7 +90,7 @@ class Holds(unittest.TestCase):
 
     def test_delete_held_when_an_include_follows(self):
         text = 'extern void D_800A7CC4();\n#include "dungeon/effect.h"\nvoid f(T *t) { t->cb = &D_800A7CC4; }\n'
-        self.assertEqual(AR.respell_text(text, 'D_800A7CC4', 'render_floor_items', True), (text, None))
+        self.assertEqual(AR.respell_text(text, 'D_800A7CC4', 'draw_floor_items', True), (text, None))
 
     def test_placeholder_detail_parsing(self):
         import tempfile

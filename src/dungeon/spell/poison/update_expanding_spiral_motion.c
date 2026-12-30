@@ -6,10 +6,8 @@
 #include "slus.h"
 #include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 
-
 /* Moves a sprite out in a spiral that turns faster and faster, and drops a spark once every eight updates. */
-void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 next_angle;
     u16 cycle_tick;
     s16 next_tick;

@@ -4,7 +4,6 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Bind the heading and marker commands, then give each row shared sprites and highlight packets and its own label. */
 void card_dev_init_row_tables(CardDevCommandPanel *panel) {
     s32 slot_index;

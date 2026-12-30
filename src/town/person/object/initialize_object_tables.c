@@ -8,7 +8,7 @@
 
 /* Give the person the handlers, animations and descriptor of Cherrl and Chappie; its normal setup is applied when the first
  * animation ends. */
-void initialize_object_tables(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_object_tables(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object_index_slots[object->slot].motion_id = 0;
     object->state_handlers = cherrl_chappie_state_handlers;
     object->indexed_handlers = cherrl_chappie_indexed_handlers;

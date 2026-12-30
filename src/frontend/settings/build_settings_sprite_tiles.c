@@ -6,11 +6,8 @@
 #include "frontend/settings.h"
 #include "sdk/libgpu.h"
 
-
-
 /* Builds layered sprite tiles and texture-page commands for each linked node. */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
-{
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s32 layer_offset;
     s32 tile_row;
     s32 tile_col;
@@ -43,8 +40,8 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     screen_x += layer_offset;
                     sprite->x = screen_x;
                     scroll_y = position->y.w.i;
-                    sprite->width = 0x100;
-                    sprite->height = 0x100;
+                    sprite->width = 256;
+                    sprite->height = 256;
                     sprite->tex.halves.uv = 0;
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
@@ -55,7 +52,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     draw_mode = ctx->packetCursor;
                     ctx->packetCursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                                  GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (0x200 + tile_col * 0x80), tile_y) & 0xFFFF, 0);
+                                  GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (512 + tile_col * 128), tile_y) & 0xFFFF, NULL);
                     tile_col -= 1;
                     addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], draw_mode);
                 } while (tile_col >= 0);
@@ -65,7 +62,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
         } while (layer_offset >= 0);
 
         next_node = NODE_HEADER(node_data)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         node_data = NODE_BODY(next_node);

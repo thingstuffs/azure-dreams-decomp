@@ -8,5 +8,4 @@ struct ObjectPosition;
 
 struct SpriteFrameState;
 
-
 #endif

@@ -6,10 +6,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/effect.h"
 
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
-
 
 /* Values of OwnerLinkedPulseBody.phase. */
 enum OwnerPulsePhase {
@@ -49,8 +46,8 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     effect->pulse_tick++;
     if (phase == OWNER_PULSE_GROW) {
         effect->height_offset -= 8;
-        if (effect->height_offset < -0x80) {
-            effect->height_offset = -0x80;
+        if (effect->height_offset < -128) {
+            effect->height_offset = -128;
         }
 
         position->z.w.i =
@@ -68,10 +65,10 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         }
 
         effect->scale_ticks = 0;
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
-        if (g_dungeon_status.pending_display_owner != 0) {
+        if (g_dungeon_status.pending_display_owner != NULL) {
             return;
         }
         if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
@@ -85,7 +82,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     }
 
     if (phase == OWNER_PULSE_WAIT_FOR_SPELL) {
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
 

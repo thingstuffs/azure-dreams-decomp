@@ -10,10 +10,8 @@
 #include "town/scene.h"
 #include "town/scene/position_entries.h"
 
-
 /* Looks up an entry and applies conditional overrides for variants 45 through 47. */
-u8 *lookup_variant_with_flag_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_response_with_flag_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *default_result;
 
     default_result = update_entry_flags_and_get_response(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, set, person_id);

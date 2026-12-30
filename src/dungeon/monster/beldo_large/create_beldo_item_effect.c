@@ -8,16 +8,12 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-
-
 #include "engine/menu.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Creates an item effect sprite a little above Beldo and offset in Y, stores it in beldo_linked_item_effect_object
  * and starts its vertical motion. */
-void create_beldo_item_effect(void)
-{
+void create_beldo_item_effect(void) {
     u16 source_z;
     ObjectPosition *source_pos;
     LinkedObjectPositionBody *body;
@@ -29,7 +25,7 @@ void create_beldo_item_effect(void)
 
     source_pos = beldo_actor_node->position;
     source_actor = NODE_BODY(beldo_actor_node);
-    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_actor_node->next);
+    object = alloc_list_node(NODE_WITH_SPRITE, &beldo_actor_node->next);
     if (object != NULL) {
         object->update_callback = update_hikewne_egg_and_place_on_landing;
         body = NODE_BODY(object);
@@ -43,8 +39,8 @@ void create_beldo_item_effect(void)
         object_pos->z.w.i =
             source_pos->z.w.i;
         source_z = source_pos->z.w.i;
-        object_pos->y.w.i -= 0x140;
-        object_pos->velocity_z.w.i = source_z; object_pos->z.w.i -= 0x20;
+        object_pos->y.w.i -= 320;
+        object_pos->velocity_z.w.i = source_z; object_pos->z.w.i -= 32;
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = 6;

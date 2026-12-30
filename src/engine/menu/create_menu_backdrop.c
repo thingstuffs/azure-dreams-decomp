@@ -11,13 +11,12 @@
 #include "frontend/libcard_callbacks_api.h"
 
 /* Initialize or reset the shared node, link its owner and state, and select its active sub-object. */
-ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection)
-{
+ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection) {
     ObjectNodeHeader *node = &menu_backdrop_node_storage.header;
     SevenEntryMenuBackdropBody *body = &menu_backdrop_node_storage.body;
 
-    if (find_active_list_node(node) == 0) {
-        node = initialize_scene_object_in_buffer(0, node, 0xCF);
+    if (find_active_list_node(node) == NULL) {
+        node = init_scene_object_in_buffer(0, node, 0xCF);
         register_node(node, card_boot_render_panel_hierarchy);
     } else {
         set_object_cleanup_flag(node);
@@ -31,12 +30,12 @@ ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *sele
     upper_draw_context[1].draw.r0 = 0;
     upper_draw_context[1].draw.g0 = 0;
     upper_draw_context[1].draw.b0 = 0;
-    initialize_menu_backdrop_display_nodes(body, 7);
+    init_menu_backdrop_display_nodes(body, 7);
 
     node->sprite = (SpriteFrameState *)&body->display;
     body->display.next = link_menu_backdrop_display_nodes(&body->node_pointers[0]);
     body->selection = selection;
-    initialize_menu_backdrop_layout(body, owner);
+    init_menu_backdrop_layout(body, owner);
     node->update_callback = update_menu_backdrop_variant;
     update_menu_backdrop_variant(body);
     return node;

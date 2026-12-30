@@ -5,13 +5,12 @@
 /* Familiar slot markers: an empty slot's follows its stored state, a deployed familiar's follows whether it is aware
  * of the player. */
 static SpritePartCommand *cached_familiar_slot_markers[3][3] = {
-    {0, &cached_available_slot_markers[COLLAR_SLOT_RED], &cached_unavailable_slot_markers[COLLAR_SLOT_RED]},
-    {0, &cached_available_slot_markers[COLLAR_SLOT_BLUE], &cached_unavailable_slot_markers[COLLAR_SLOT_BLUE]},
-    {0, 0, 0},
+    {NULL, &cached_available_slot_markers[COLLAR_SLOT_RED], &cached_unavailable_slot_markers[COLLAR_SLOT_RED]},
+    {NULL, &cached_available_slot_markers[COLLAR_SLOT_BLUE], &cached_unavailable_slot_markers[COLLAR_SLOT_BLUE]},
+    {NULL, NULL, NULL},
 };
 
-s32 get_familiar_menu_state_mask(void)
-{
+s32 get_familiar_menu_state_mask(void) {
     PlayerRecord *player = dungeon_player_actor;
     s32 mask = player->familiar_slot_state[COLLAR_SLOT_RED] != COLLAR_LOCKED;
 
@@ -21,13 +20,11 @@ s32 get_familiar_menu_state_mask(void)
     return mask;
 }
 
-SpritePartCommand *get_familiar_slot_marker(s32 slot)
-{
+SpritePartCommand *get_familiar_slot_marker(s32 slot) {
     return cached_familiar_slot_markers[slot][dungeon_player_actor->familiar_slot_state[slot]];
 }
 
-SpritePartCommand *get_assigned_familiar_marker(s32 slot)
-{
+SpritePartCommand *get_assigned_familiar_marker(s32 slot) {
     s32 state = 0;
 
     if (slot != MENU_ACTOR_NO_FAMILIAR_SLOT) {

@@ -3,8 +3,7 @@
 #include "engine/audio/spu.h"
 
 /* Pass the left and right volumes directly to the SPU without scaling. */
-s32 set_spu_voice_volume_raw(s16 voice_index, s16 left_volume, s16 right_volume)
-{
+s32 set_spu_voice_volume_raw(s16 voice_index, s16 left_volume, s16 right_volume) {
     SpuVoiceAttr request;
 
     request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;

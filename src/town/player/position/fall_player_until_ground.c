@@ -10,17 +10,16 @@
 #include "shared/sprite_frame_state.h"
 #include "town/map/surface_queries.h"
 
-
 /* Let the player fall under gravity until passing below the surface, then land on it and return to standing. */
-void fall_player_until_ground(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+void fall_player_until_ground(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 limit;
 
-    motion->z.v += motion->velocity_z.v;
-    limit = query_capped_surface_height(motion, &position_query_scratch);
-    if (limit < motion->z.w.i) {
-        set_height_and_slope_velocity((motion), limit, &position_query_scratch);
-        stand_player_and_schedule_mode_dispatch(player, (motion), sprite);
+    position->z.v += position->velocity_z.v;
+    limit = query_capped_surface_height(position, &position_query_scratch);
+    if (limit < position->z.w.i) {
+        set_height_and_slope_velocity((position), limit, &position_query_scratch);
+        stand_player_and_schedule_mode_dispatch(player, (position), sprite);
         return;
     }
-    add_vertical_gravity(motion);
+    add_vertical_gravity(position);
 }

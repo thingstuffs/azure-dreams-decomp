@@ -11,7 +11,6 @@
 
 #include "dungeon/data.h"
 
-
 /* Bring the sprite to neutral colour and show it opaque in the other palette until the watched value equals 0x14.
  * Restore translucency, black it out on the next tick and remove it after the delay. */
 void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 unused, SpriteFrameState *sprite) {

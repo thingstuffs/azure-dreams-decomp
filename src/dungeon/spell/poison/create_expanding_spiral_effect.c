@@ -8,11 +8,8 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-
-
 /* Creates an effect at an indexed radial offset from the supplied position. */
-ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index)
-{
+ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index) {
     s16 phase_index;
     s32 phase_step;
     SpriteFrameState *sprite;
@@ -20,7 +17,7 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
     ExpandingSpiralBody *spiral;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         phase_step = effect_index * 3;
         spiral = NODE_BODY(effect);
@@ -28,7 +25,7 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         effect->update_callback = update_expanding_spiral_motion;
         phase_index = phase_step % 8;
         spiral->angle = phase_index << 9;
-        spiral->radius = 0x20;
+        spiral->radius = 32;
         spiral->angle_step = 0;
         spiral->cycle_tick = -8;
         spiral->cycle_index = phase_index;
@@ -54,5 +51,5 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         effect_position->z.w.i = spiral->center_z - 8;
         return effect;
     }
-    return 0;
+    return NULL;
 }

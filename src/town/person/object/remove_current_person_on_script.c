@@ -9,7 +9,6 @@
 #include "town/player.h"
 #include "town/scene/list_setup.h"
 
-
 /* During a script or pending map change, remove the current transform object if the player's action is
  * invoke_object_state_callback. */
 void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {

@@ -21,14 +21,12 @@ struct ObjectNodeHeader;
 #include "dungeon/item/message.h"
 #include "dungeon/effect/shade.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 
 /* After a successful feed, try to double the monster's MP drain for 32-63 turns. Resumed player use only displays a
  * message before consuming the item. */
-s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
-{
+s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind) {
     if (target == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
@@ -38,7 +36,7 @@ s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, message_kind);
         if (feed_actor_restore_mp(
-                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

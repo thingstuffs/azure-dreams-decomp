@@ -7,7 +7,7 @@ s16 get_clamped_defense_bonus(ActorRecord *entity) {
     s16 adjusted_value;
 
     adjusted_value = entity->creature.defense_bonus;
-    if (entity->creature.shield != 0) {
+    if (entity->creature.shield != NULL) {
         adjusted_value += entity->creature.shield->amount;
     }
     if (adjusted_value < 0) {

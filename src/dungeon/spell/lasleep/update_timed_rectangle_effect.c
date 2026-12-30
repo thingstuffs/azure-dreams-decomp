@@ -5,9 +5,6 @@
 #include "dungeon/effect/rectangle_effect_updated_data.h"
 #include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 
-
-
-
 #include "dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
 
 #include "dungeon/data.h"
@@ -20,8 +17,7 @@ enum OrbRectangleState {
 };
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
-void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GpuRectBuffer clip;
     SignedPair16 pos;
     s16 frame;
@@ -38,12 +34,12 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     default:
         return;
     }
-    clip.rect.x = 0x340;
-    clip.rect.y = 0x100;
-    clip.rect.w = 0x60;
-    clip.rect.h = 0x40;
-    pos.x = 0x370;
-    pos.y = 0x120;
+    clip.rect.x = 832;
+    clip.rect.y = 256;
+    clip.rect.w = 96;
+    clip.rect.h = 64;
+    pos.x = 880;
+    pos.y = 288;
     draw_effect_and_restore_clip(effect->ramp, &clip, &pos, 1, 1);
     frame = effect->ticks;
     if (frame < 0x15) {
@@ -51,13 +47,13 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
         sprite->color.c.g = (effect->ticks << 7) / 20;
         sprite->color.c.r = (effect->ticks << 7) / 20;
     }
-    if (effect->ticks >= 0x51) {
-        sprite->color.c.b = ((0x64 - effect->ticks) << 7) / 20;
-        sprite->color.c.g = ((0x64 - effect->ticks) << 7) / 20;
-        sprite->color.c.r = ((0x64 - effect->ticks) << 7) / 20;
+    if (effect->ticks >= 81) {
+        sprite->color.c.b = ((100 - effect->ticks) << 7) / 20;
+        sprite->color.c.g = ((100 - effect->ticks) << 7) / 20;
+        sprite->color.c.r = ((100 - effect->ticks) << 7) / 20;
     }
     effect->ticks++;
-    if (effect->ticks >= 0x65) {
+    if (effect->ticks >= 101) {
         effect->ticks = 0;
         effect->state++;
         effect->spell->flash_done = 1;

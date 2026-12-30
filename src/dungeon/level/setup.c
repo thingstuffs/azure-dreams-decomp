@@ -40,8 +40,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Writes opposing (x, y, x) and (-x, -y, -x) light vectors and clears the third vector. */
-static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y)
-{
+static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y) {
     view_state->light_matrix.m[0][0] = x;
     view_state->light_matrix.m[0][1] = y;
     view_state->light_matrix.m[0][2] = x;
@@ -59,8 +58,8 @@ void init_dungeon_view(void) {
     GameView *render_state = &render_data->view;
     void *light_matrix;
 
-    render_state->projection_distance = 0x200;
-    SetGeomScreen(0x200);
+    render_state->projection_distance = 512;
+    SetGeomScreen(512);
 
     render_state->far_color_r = 0;
     render_state->far_color_g = 0;
@@ -92,22 +91,20 @@ void init_dungeon_view(void) {
     (&upper_draw_context[1].draw)->r0 = 0;
     (&upper_draw_context[1].draw)->g0 = 0;
     (&upper_draw_context[1].draw)->b0 = 0;
-    SetGeomOffset(0xA0, 0x78);
+    SetGeomOffset(160, 120);
 
-    render_data->view.clip_x = -0xBC;
-    render_data->view.clip_y = -0x88;
-    render_data->view.clip_width = 0x172;
-    render_data->view.clip_height = 0x19A;
+    render_data->view.clip_x = -188;
+    render_data->view.clip_y = -136;
+    render_data->view.clip_width = 370;
+    render_data->view.clip_height = 410;
     g_dungeon_status.monster_spawn_table = monster_spawn_records;
 }
 
 /* Initial MapGrid.shiftX and shiftY before an optional fixed layout overrides them. */
-enum InitialGridScale {
-    DUNGEON_INITIAL_GRID_SHIFT = 6, /* Use a width and height of 64 cells for the initial map */
-};
+#define DUNGEON_INITIAL_GRID_SHIFT 6 /* Use a width and height of 64 cells for the initial map */
 
 /* Sets map dimensions and cell storage, generates the floor, and resets camera transition state. */
-void initialize_map_and_build_dungeon_floor(void) {
+void init_map_and_build_dungeon_floor(void) {
     u32 color_command = COLOR_NEUTRAL_FT4;
     GameWork *game_work = &g_game_work;
     MapGrid *map = &game_work->map;
@@ -118,8 +115,8 @@ void initialize_map_and_build_dungeon_floor(void) {
     map->maskX = tile_mask;
     shift_y = DUNGEON_INITIAL_GRID_SHIFT;
     map->shiftY = shift_y;
-    map->spanX = 0x180;
-    map->spanY = 0x180;
+    map->spanX = 384;
+    map->spanY = 384;
     map->maskY = tile_mask;
     game_work->view.tint.word = color_command;
     map->cells = generation_cells;
@@ -130,9 +127,7 @@ void initialize_map_and_build_dungeon_floor(void) {
 }
 
 /* Size of dungeon_ground_items in bytes. */
-enum GroundItemPoolSize {
-    GROUND_ITEM_POOL_BYTES = 0x100, /* Clear every item record on the ground when resetting the floor */
-};
+#define GROUND_ITEM_POOL_BYTES 0x100 /* Clear every item record on the ground when resetting the floor */
 
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
 void reset_dungeon_runtime_state(void) {
@@ -144,8 +139,8 @@ void reset_dungeon_runtime_state(void) {
     g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = 0;
     g_dungeon_status.trap_counts.pending_trap_count = 0;
-    g_dungeon_status.active_actor = 0;
-    g_dungeon_status.pending_display_owner = 0;
+    g_dungeon_status.active_actor = NULL;
+    g_dungeon_status.pending_display_owner = NULL;
     g_dungeon_status.turn_scale = 0x100;
     g_dungeon_status.flags = 0;
     g_dungeon_status.monster_count = 0;
@@ -192,21 +187,19 @@ enum DemoFloorDiscLayout {
 };
 
 /* Size of the live familiar record storage in bytes. */
-enum FamiliarStorageSize {
-    FAMILIAR_STORAGE_BYTES = 0xAF0, /* Clear all live familiar records when initializing a run */
-};
+#define FAMILIAR_STORAGE_BYTES 0xAF0 /* Clear all live familiar records when initializing a run */
 
 /*
  * Sets up the dungeon run: a new one starts on floor 1 with new random seeds, a restore or playback takes the saved
  * floor. A demo entry also reads its floor from disc.
  */
-void initialize_dungeon_floor_state(void) {
+void init_dungeon_floor_state(void) {
     CdReadCommand floor_request;
     s32 entry_index;
     RuntimeDispatchState *dungeon_state;
     GameState *globals;
 
-    initialize_monster_resource_cache_slots();
+    init_monster_resource_cache_slots();
     clear_monster_resource_cache_ids();
     bzero(familiar_record_storage, FAMILIAR_STORAGE_BYTES);
     selected_item_record_alias.request = MENU_REQUEST_NONE;
@@ -239,7 +232,7 @@ void initialize_dungeon_floor_state(void) {
         request_scene_dispatch_state(SCENE_DUNGEON_FLOOR);
         pack_tagged_resource_descriptor(DEMO_FLOOR_SECTORS, GAME_STATE, &floor_request,
                       (entry_index * DEMO_FLOOR_SECTORS) + DEMO_FLOOR_FIRST_SECTOR);
-        Control_CD(CdlReadN, &floor_request, 0);
+        Control_CD(CdlReadN, &floor_request, NULL);
         drain_cd_command_queue();
         demo_floor_value = 900;
         globals->log.head.flags |= LOG_DEMO_FLOOR | LOG_PLAYBACK;
@@ -253,18 +246,14 @@ void initialize_dungeon_floor_state(void) {
 }
 
 /* Initial cached sprite_direction of the dungeon player. */
-enum SpriteDirectionSentinel {
-    SPRITE_DIRECTION_UNSET = -1, /* Force the first view direction to select its sprite frames */
-};
+#define SPRITE_DIRECTION_UNSET (-1) /* Force the first view direction to select its sprite frames */
 
 /* Word count cleared for the dungeon player scene node. */
-enum PlayerSceneStorage {
-    /* Clear the player node and its body before binding the external position and sprite */
-    PLAYER_SCENE_NODE_WORDS = 0x53,
-};
+/* Clear the player node and its body before binding the external position and sprite */
+#define PLAYER_SCENE_NODE_WORDS 0x53
 
 /* Creates the player at a chosen tile, restores inventory and familiars, and sets up sprites and camera. */
-void initialize_dungeon_player_and_camera(void) {
+void spawn_dungeon_player_and_init_camera(void) {
     u8 setup_x;
     u8 setup_y;
     s32 clear_flag_mask;
@@ -307,7 +296,7 @@ void initialize_dungeon_player_and_camera(void) {
 
     game_work = &g_game_work;
     random_pickup_enabled = 1;
-    allocation = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, PLAYER_SCENE_NODE_WORDS);
+    allocation = init_scene_object_in_buffer(0, &scene_object_list_anchor, PLAYER_SCENE_NODE_WORDS);
     allocation->update_callback = update_player_and_actor_turns;
     register_node(allocation, project_sprite_chain);
     reference_position = &view_reference_entity;
@@ -448,7 +437,7 @@ retry_position:
     camera_targets = &dungeon_camera_targets;
     camera_targets->rotation.z = 0;
     camera_targets->rotation.y = game_work->view.camera_rotation.parts.camera_rotation_y;
-    dungeon_menu_action_state.open = 0;
+    dungeon_menu_action_state.open = NULL;
     turn_flags = dungeon_status->flags;
     dungeon_menu_action_state.owner = allocation;
     dungeon_menu_action_state.argument = 0;
@@ -483,8 +472,7 @@ enum TileKindFlags {
 };
 
 /* Applies tile-kind flags to a map rectangle, marking adjacent cells for kinds that require it. */
-void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height)
-{
+void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height) {
     s32 tile_y;
     s32 tile_x;
     DungeonGenerationCell *tiles_base;
@@ -503,7 +491,7 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
     game_work = &g_game_work;
     map = &game_work->map;
     flag_table = map->tile_kind_flags;
-    if (flag_table != 0) {
+    if (flag_table != NULL) {
         row = 0;
         tiles_base = game_work->map.cells;
         tile_flags = flag_table;
@@ -561,8 +549,7 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
 }
 
 /* Applies the tile-kind flags to the whole map. */
-void apply_tile_kind_flags_across_map(void)
-{
+void apply_tile_kind_flags_across_map(void) {
     GameWork *game_work = &g_game_work;
     MapGrid *map = &game_work->map;
 
@@ -573,8 +560,7 @@ void apply_tile_kind_flags_across_map(void)
 /* Initialise seven empty monster cache slots in order, four for floor monsters, two for familiars and one for a
  * summoned monster.
  */
-void initialize_monster_resource_cache_slots(void)
-{
+void init_monster_resource_cache_slots(void) {
     s16 next_type1_count;
     s16 next_type3_count;
     s16 type1_count;
@@ -594,7 +580,7 @@ void initialize_monster_resource_cache_slots(void)
         record_index += 1;
         record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
-        record->factory = 0;
+        record->factory = NULL;
         record++;
     }
     while (next_type1_count < MONSTER_CACHE_FLOOR_SLOTS);
@@ -608,7 +594,7 @@ void initialize_monster_resource_cache_slots(void)
         record_index += 1;
         record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
-        record->factory = 0;
+        record->factory = NULL;
         record++;
     }
     while (next_type3_count < MONSTER_FAMILIAR_SLOTS);
@@ -616,7 +602,7 @@ void initialize_monster_resource_cache_slots(void)
     record->resource_id = MONSTER_RESOURCE_FREE;
     record->ref_count = 0;
     record->cache_index = record_index;
-    record->factory = 0;
+    record->factory = NULL;
 }
 
 /* Empties the monster resource cache records and gives each its type and cache index; the last one also loses its
@@ -658,7 +644,7 @@ void reset_monster_resource_slots(void) {
     record->resource_id = MONSTER_RESOURCE_FREE;
     record->ref_count = 0;
     record->cache_index = record_id;
-    record->factory = 0;
+    record->factory = NULL;
 }
 
 /* Clears monster_resource_cache_ids[0..6], the cached sprite id of each monster resource slot. */
@@ -685,14 +671,11 @@ void clear_saved_view_vectors(void) {
 }
 
 /* Initial state_flags of the carried player record. */
-enum PlayerStartFlags {
-    PLAYER_INITIAL_STATE_FLAGS = 0x6000, /* Start on the player side as a party member */
-};
+#define PLAYER_INITIAL_STATE_FLAGS 0x6000 /* Start on the player side as a party member */
 
 /* Sets Koh's starting stats, restores the stored familiars and copies the items and familiars into the run's carried
  * data. */
-void init_koh_properties_and_entry_tables(void)
-{
+void init_koh_properties_and_entry_tables(void) {
     FamiliarRecord *familiar;
     s32 i;
 
@@ -772,17 +755,17 @@ void start_camera_approach_from_random_angle(ObjectPosition *target_position, s1
         } else if (camera_y >= map->spanY) {
             view->camera_position.vy = map->spanY - 1;
         }
-        view->camera_position.vz = target_position->z.w.i - 0x400;
+        view->camera_position.vz = target_position->z.w.i - 1024;
         view->camera_rotation.parts.camera_rotation_x = 0;
         view->camera_rotation.parts.viewAngle = (rand() & 1) ? ANGLE_HALF_TURN : -ANGLE_HALF_TURN;
         camera->vector = &camera->target_point;
         camera->mode = VIEW_OPENING_APPROACH;
-        camera->transition_frames_left = 0x40;
+        camera->transition_frames_left = 64;
         camera->target = target_position;
         camera->phase = VIEW_MOVE_IN;
         camera->target_view_offset_z = base_offset;
         view->slot[VIEW_SLOT_POSITION].callback = ease_camera_to_target_then_follow_player;
-        depth_offset = base_offset + (camera->transition_frames_left + 1) * 0x30;
+        depth_offset = base_offset + (camera->transition_frames_left + 1) * 48;
         view->view_offset.parts.vz = depth_offset;
         camera->depth_offset = depth_offset;
         g_dungeon_status.activity_counts.parts.pending_action_count++;

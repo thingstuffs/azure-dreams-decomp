@@ -4,9 +4,7 @@
 #include "sdk/libsnd.h"
 #include "engine/audio/spu.h"
 
-enum { VAB_DECAY_MASK = 0xF0 };
-
-
+#define VAB_DECAY_MASK 0xF0
 
 /* AudioChannelControl.tone_value controls envelope rates and sustain direction. */
 enum ToneControlRange {
@@ -15,9 +13,7 @@ enum ToneControlRange {
 };
 
 /* The low nibble of AudioChannelControl.nrpn_high selects a tone within a program. */
-enum VabToneSelector {
-    VAB_TONE_INDEX_MASK = 0xF, /* Keep the tone index used to look up the record for a parameter change */
-};
+#define VAB_TONE_INDEX_MASK 0xF /* Keep the tone index used to look up the record for a parameter change */
 
 /*
  * Changes a selected tone's fields and envelope bits, or configures SPU reverb from a channel command.

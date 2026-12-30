@@ -5,7 +5,6 @@
 #include "slus/data.h"
 #include "engine/audio/data.h"
 
-
 /* Timer step of the sound: advances the sequence tracks, more times at division 480, and updates the voices. Guarded
  * against reentry. */
 void sound_run_guarded_sequence_update(void) {

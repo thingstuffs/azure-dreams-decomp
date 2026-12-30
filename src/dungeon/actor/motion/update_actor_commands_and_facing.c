@@ -33,11 +33,8 @@ struct SpriteFrameState;
 #include "sdk/abs.h"
 #include "dungeon/level/floor_flags.h"
 
-
-
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
-void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
-{
+void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s16 hp_delta;
     s16 input_angle;
     s32 status_flags;
@@ -97,7 +94,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
             }
 
             command = read_next_action_log_entry();
-            if (command != 0) {
+            if (command != NULL) {
                 input_angle = (command->action & DIRECTION_MASK) << DIRECTION_SHIFT;
                 actor_data->creature.facing &= ANGLE_MASK;
                 if (actor_data->creature.facing != input_angle) {
@@ -160,11 +157,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
                 begin_player_menu_action(&player->actor, motion, sprite, create_animated_selection_menu_owner);
                 selected_item_record_alias.subject.item = NULL;
-                {
-
-                    player->wait_object = 0;
-                    player->selected_familiar = 0;
-                }
+                player->wait_object = NULL;
+                player->selected_familiar = NULL;
                 return;
             }
 

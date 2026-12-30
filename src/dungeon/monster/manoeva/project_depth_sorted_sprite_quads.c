@@ -10,11 +10,9 @@
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 
-
 /* Projects textured sprite quads and queues visible packets for depth-sorted drawing. */
 void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
-    s16 depth_bias)
-{
+    s16 depth_bias) {
     u32 depth;
     u32 sort_depth;
     u32 base_sort_depth;
@@ -56,8 +54,8 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
     if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
-        scratch->screen_origin.point.x -= 0xA0;
-        scratch->screen_origin.point.y -= 0x78;
+        scratch->screen_origin.point.x -= 160;
+        scratch->screen_origin.point.y -= 120;
         scratch->input.vx = render_globals->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;

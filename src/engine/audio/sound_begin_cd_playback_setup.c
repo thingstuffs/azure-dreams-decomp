@@ -22,6 +22,6 @@ void sound_begin_cd_playback_setup(void) {
 
     set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
     set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, 0, 0);
-    Control_CD(CdlSetmode, 0, &status->cd_mode);
+    Control_CD(CdlSetmode, NULL, &status->cd_mode);
     Control_CD(CdlSetfilter, (void *)status->stream_start_sector, &status->cd_filter_file);
 }

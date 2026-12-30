@@ -12,8 +12,7 @@
 
 /* Puts Manoeva on its tile: sets room, ground height, scale and color, links it into the actor ring and counts it on
  * the tile. */
-void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
-{
+void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused) {
     ActorRecord *actor = NODE_BODY(node);
 
     sprite->room_index =
@@ -22,7 +21,7 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 
     actor->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 0x20);
+                      position->z.w.i - 32);
 
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
@@ -41,8 +40,7 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 /* Creates a Manoeva on a tile with the given sprite parts; the spawn flags set whether it joins the player's side.
  * Returns its record, or NULL. */
 void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
-                    SpritePartCommand *sprite_source)
-{
+                    SpritePartCommand *sprite_source) {
     s16 saved_tile_x;
     SpriteFrameState *sprite;
     s16 saved_height;
@@ -57,14 +55,14 @@ void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 
     ObjectNodeHeader *obj;
     ActorRecord *spawned_actor;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_height = spawn_height;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
-        obj->update_callback = update_actor_motion_and_rendering;
+        obj->update_callback = update_manoeva_item_disguise_motion;
         spawned_actor->creature.species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
 

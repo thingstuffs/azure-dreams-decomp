@@ -69,8 +69,8 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         }
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame(&NODE_HEADER(actor)->next) != 0) {
-            set_no_op_scene_handler(actor, position, sprite);
+        if (create_item_menu_unless_minigame(&NODE_HEADER(actor)->next) != NULL) {
+            set_noop_player_action(actor, position, sprite);
             town_player_action_callback = &begin_town_actor_interaction;
             return;
         }
@@ -82,7 +82,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == DIRECTION_ENTRY_SCRIPT) && (is_in_monster_hut_map() == 0)) {
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
-            init_motion_action_callback(actor, position, sprite);
+            save_player_pose_and_stop(actor, position, sprite);
             carried = actor->carried_object;
             carried_state_callback = carried->state_callback;
             if ((carried_state_callback != &update_motion_toward_shared_target) && (carried_state_callback != update_motion_toward_town_target)) {
@@ -92,7 +92,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             }
             response_script = select_response_text(town_actor_control.collider.head.selected,
                 actor->carried_object);
-            if (response_script != 0) {
+            if (response_script != NULL) {
                 call_script(response_script);
             } else {
                 run_town_object_script(town_actor_control.collider.head.selected);
@@ -101,7 +101,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             return;
         }
         if (input->controller.held & PAD_DIRECTIONS) {
-            initialize_actor_position_interaction_action(actor, (position), sprite);
+            init_actor_position_interaction_action(actor, (position), sprite);
         }
     }
 }

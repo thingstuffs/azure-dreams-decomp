@@ -59,8 +59,8 @@ void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (body->action_state_flags & TYRANT_WILD)
             mp_cost = MP_POINTS(8);
         spend_actor_mp(actor, mp_cost);
-        body->action_callback.handler = update_tyrant_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_tyrant_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

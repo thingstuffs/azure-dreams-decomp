@@ -18,9 +18,7 @@ enum {
 };
 
 /* The boot command panel and its cursor use the same number of visible rows. */
-enum CardCommandCount {
-    CARD_COMMAND_ROWS = 3, /* Lay out and navigate the load, copy and delete commands */
-};
+#define CARD_COMMAND_ROWS 3 /* Lay out and navigate the load, copy and delete commands */
 
 typedef struct CardCommandPanelBody {
     struct ObjectNodeHeader *owner;
@@ -49,8 +47,8 @@ typedef struct CardCommandPanelNode {
 extern CardCommandPanelNode card_command_panel_object;
 
 /* The routines that release the slot details, a slot window and the heading. */
-void func_80024EEC(struct ObjectNodeHeader *);
+void card_boot_destroy_slot_details(struct ObjectNodeHeader *);
 void func_80024184(struct ObjectNodeHeader *);
-void func_80027458(struct ObjectNodeHeader *);
+void card_boot_destroy_save_heading(struct ObjectNodeHeader *);
 
 #endif

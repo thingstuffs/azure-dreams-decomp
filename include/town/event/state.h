@@ -18,7 +18,7 @@ struct SpriteFrameState;
 void init_object_sprite_collider_without_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* initialize_optional_object_state.c */
-void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, TownStateHandler *state_handlers);
+void init_optional_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, TownStateHandler *state_handlers);
 
 /* init_seraphim_sword_pickup_check.c */
 void init_seraphim_sword_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
@@ -36,8 +36,8 @@ void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *colli
 void break_object_into_queued_item(struct TownObjectRecord *object, s32 unused, ObjectPosition *position);
 void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, struct SpriteFrameState *unused_dispatch_param);
 struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, ObjectPosition *position, void (*update_callback)(), TownStateHandler state_callback);
-void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void spawn_randomized_effect_parts(struct TownObjectRecord *source_data, ObjectPosition *origin);
 

@@ -3,12 +3,10 @@
 #include "dungeon/monster/garuda_frames.h"
 #include "shared/spell_ids.h"
 
-enum {
-    GARUDA_SPELL_RELEASE_FRAME = 3
-};
+#define GARUDA_SPELL_RELEASE_FRAME 3
 
 /* Garuda creates the two rows before requesting the cast sound and releases without a hold. */
-void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *position,
+void update_garuda_spell_cast(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -36,7 +34,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, dispatch_garuda_actions);
+        return_from_empty_spell(body, actor, update_garuda_turn);
         return;
     }
 
@@ -63,7 +61,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, dispatch_garuda_actions);
+        finish_turn_spending_if_left(body, sprite, actor, update_garuda_turn);
         return;
     }
 }

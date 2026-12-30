@@ -5,7 +5,7 @@
 
 /* After a short countdown, switch to the twin shop input if dispatch_mode is set, else show the item name and switch
  * to grid input. */
-void advance_dispatch_when_countdown_expires(GridMenuObject *grid) {
+void update_shop_input_delay(GridMenuObject *grid) {
     void *handler;
 
     if (--grid->repeat_ticks == 0) {

@@ -25,9 +25,6 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
 
-
-
-
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum PicketSpellPhase {
     PICKET_SPELL_CAST = 0, /* start the spell and leap back, or end when the ability slot is empty */
@@ -41,19 +38,19 @@ enum PicketSpellPhase {
 };
 
 /* The sprite frame that cues spell release for Picket. */
-enum PicketSpellFrame {
-    PICKET_SPELL_RELEASE_FRAME = 4, /* Release the spell and start moving forward during the leap */
-};
+#define PICKET_SPELL_RELEASE_FRAME 4 /* Release the spell and start moving forward during the leap */
 
 /* Starts a targeted spell with two effect groups, animates a backward leap and landing squash, then
  * returns to its tile. */
-void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 direction_or_spell;
     s32 dir_x;
     s32 dir_y;
     ActorAbility *ability;
     s16 combined_cast;
     u16 position[3];
+    s32 ticks_or_scale;
+    s32 ticks_squared;
 
     direction_or_spell = FACING_DIRECTION(actor->creature.facing);
     dir_x = dir_step_x[direction_or_spell];
@@ -89,7 +86,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 break;
             case TURN_ACTION_UNUSED:
             default:
-                ability = 0;
+                ability = NULL;
             }
         } else {
             u16 action_kind;
@@ -106,7 +103,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
             }
         }
 
@@ -114,6 +111,8 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             ActorRecord *target;
             SpriteFrameState *target_sprite;
             ObjectNodeHeader *spell_effect;
+            s32 back_x;
+            s32 back_y;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (combined_cast) {
@@ -126,7 +125,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 direction_or_spell = ability->id;
                 if (spell_definitions[direction_or_spell].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -155,31 +154,24 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->height_offset.value = 0;
             body->action_timer = 2;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            {
-                s32 back_x;
-                s32 back_y;
-
-                back_x = -dir_x;
-                back_y = -dir_y;
-                motion->velocity_x.v =
-                    (back_x << 18) + (back_x << 19);
-                motion->velocity_y.v =
-                    (back_y << 18) + (back_y << 19);
-            }
+            back_x = -dir_x;
+            back_y = -dir_y;
+            motion->velocity_x.v =
+                (back_x << 18) + (back_x << 19);
+            motion->velocity_y.v =
+                (back_y << 18) + (back_y << 19);
             motion->velocity_z.v = WORLD_UNITS(-13);
-            {
-                body->action_phase++;
-                return;
-            }
+            body->action_phase++;
+            return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_picket_behavior;
+        body->action_callback.handler = update_picket_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -197,10 +189,8 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_x.v = dir_x << 18;
             motion->velocity_y.v = dir_y << 18;
             motion->velocity_z.v = WORLD_UNITS(-13);
-            {
-                body->action_phase++;
-                return;
-            }
+            body->action_phase++;
+            return;
         }
         motion->velocity_x.v *= 2;
         motion->velocity_y.v *= 2;
@@ -221,13 +211,11 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
         }
-        {
-            motion->velocity_x.v = dir_x << 19;
-            motion->velocity_y.v = dir_y << 19;
-            body->action_state_flags |= ACTION_SPELL_RELEASED;
-            body->action_phase++;
-            return;
-        }
+        motion->velocity_x.v = dir_x << 19;
+        motion->velocity_y.v = dir_y << 19;
+        body->action_state_flags |= ACTION_SPELL_RELEASED;
+        body->action_phase++;
+        return;
 
     case PICKET_SPELL_FALL:
         motion->velocity_z.v += WORLD_UNITS(2);
@@ -245,16 +233,11 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case PICKET_SPELL_SQUASH:
-    {
-        s32 ticks_or_scale;
-        s32 ticks_squared;
-
-        ticks_or_scale = body->action_timer;
-        ticks_squared = ticks_or_scale * ticks_or_scale;
-        ticks_or_scale = ONE + ticks_squared * 300;
-        sprite->scale_x = ticks_or_scale;
-        sprite->scale_y = ONE - ticks_squared * 200;
-    }
+    ticks_or_scale = body->action_timer;
+    ticks_squared = ticks_or_scale * ticks_or_scale;
+    ticks_or_scale = ONE + ticks_squared * 300;
+    sprite->scale_x = ticks_or_scale;
+    sprite->scale_y = ONE - ticks_squared * 200;
         if (body->action_timer > 0) {
             return;
         }
@@ -275,30 +258,27 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case PICKET_SPELL_FINISH:
-    {
-
-        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            return;
-        }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != picket_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
-        }
-        if (g_dungeon_status.active_actor != 0) {
-            return;
-        }
-        g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = update_picket_behavior;
-        advance_status_timers(actor);
-        if (actor->creature.pending_turn_updates > 0) {
-            actor->creature.pending_turn_updates--;
-        }
-        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+    if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        return;
     }
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    if (sprite->frameTable != picket_direction_frames) {
+        SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
+    }
+    if (g_dungeon_status.active_actor != NULL) {
+        return;
+    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
+    sprite->flags &= ~SPRITE_ANIM_PAUSED;
+    body->action_callback.handler = update_picket_turn;
+    advance_status_timers(actor);
+    if (actor->creature.pending_turn_updates > 0) {
+        actor->creature.pending_turn_updates--;
+    }
+    actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     /* fallthrough */
     default:
         return;

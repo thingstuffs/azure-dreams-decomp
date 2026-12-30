@@ -121,6 +121,4 @@ extern DispatchResourceRecord dispatch_resource_records[35];
 /* Byte at +0x0B, addressed independently by scene and overlay dispatchers. */
 extern unsigned char current_scene;
 
-
-
 #endif

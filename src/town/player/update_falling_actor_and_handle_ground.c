@@ -9,7 +9,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/map/surface_queries.h"
 
-
 /* Let the player fall under gravity and, on reaching the surface, land and return to standing. */
 void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ground_height;

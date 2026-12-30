@@ -8,7 +8,6 @@
 #include "slus.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
 
-
 /* OrbitingEffectParticleBody.phase drives the swarm particle motion and color. */
 enum OrbitParticlePhase {
     ORBIT_PARTICLE_LAUNCH = 0, /* Pick a height, radial speed and starting angle */
@@ -21,7 +20,7 @@ enum OrbitParticlePhase {
 };
 
 /* Updates a rotating effect's motion, color, and lifetime. */
-void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height_offset;
     SpriteFrameState *particle_sprite = sprite;
     s32 angle_step;
@@ -32,22 +31,22 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     advance_sprite_animation_and_textures(particle_sprite);
     switch (effect->phase) {
     default:
-        motion->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
-            >> 0xC);
-        motion->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
-            >> 0xC);
+        position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
+            >> 12);
+        position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
+            >> 12);
         return;
     case ORBIT_PARTICLE_LAUNCH:
-        effect->ticks = 0x10;
-        height_offset = (rand() % 96) - 0x30;
-        motion->velocity_z.v = (height_offset << 0x10) / effect->ticks;
+        effect->ticks = 16;
+        height_offset = (rand() % 96) - 48;
+        position->velocity_z.v = (height_offset << 16) / effect->ticks;
         effect->radius_step = (SquareRoot0(0x900 - (height_offset * height_offset))
-            << 0x10) / effect->ticks;
+            << 16) / effect->ticks;
         effect->angle = rand();
         effect->phase++;
     /* fallthrough */
     case ORBIT_PARTICLE_EXPAND:
-        motion->z.v += motion->velocity_z.v;
+        position->z.v += position->velocity_z.v;
         effect->radius.v += effect->radius_step;
         particle_sprite->color.word += 0x00040404;
         ticks_left = effect->ticks;
@@ -58,7 +57,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         if (effect->ticks >= 0) {
             break;
         }
-        effect->ticks = 0x14;
+        effect->ticks = 20;
         effect->phase++;
         break;
     case ORBIT_PARTICLE_CRUISE:
@@ -66,14 +65,14 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         if (effect->ticks > 0) {
             break;
         }
-        effect->ticks = 0x1C;
+        effect->ticks = 28;
         effect->phase++;
         break;
     case ORBIT_PARTICLE_CONTRACT:
-        motion->z.v -= motion->velocity_z.v >> 1;
+        position->z.v -= position->velocity_z.v >> 1;
         effect->radius.v -= effect->radius_step >> 1;
         particle_sprite->color.word += 0x30303;
-        effect->angle += (((0x1C - effect->ticks) * 8) + 0x140) * effect->turn_direction;
+        effect->angle += (((28 - effect->ticks) * 8) + 0x140) * effect->turn_direction;
         if (effect->ticks > 0) {
             break;
         }
@@ -87,12 +86,12 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
             break;
         }
         particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
-        motion->velocity_z.w.i = 0 - (rand() & 3);
+        position->velocity_z.w.i = 0 - (rand() & 3);
         effect->phase++;
         break;
     case ORBIT_PARTICLE_RISE_AND_FADE:
-        motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v -= (rand() & 0xFFF) << 6;
+        position->z.v += position->velocity_z.v;
+        position->velocity_z.v -= (rand() & 0xFFF) << 6;
         effect->radius.v -= 0x8000;
         effect->angle += (((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction;
         particle_sprite->color.word += 0xFFE7E7E8;
@@ -104,8 +103,8 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     case ORBIT_PARTICLE_REMOVE:
         NODE_MARK_REMOVE(effect);
     }
-    motion->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
-        >> 0xC);
-    motion->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
-        >> 0xC);
+    position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
+        >> 12);
+    position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
+        >> 12);
 }

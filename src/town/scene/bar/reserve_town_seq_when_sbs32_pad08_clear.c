@@ -9,7 +9,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
 /* Set F_sbs32_pad34 and return 1 if pad08 is set. Otherwise suppress the sound effect, reserve stream 14 and return
  * 0. */
 s32 reserve_town_seq_when_sbs32_pad08_clear(void) {

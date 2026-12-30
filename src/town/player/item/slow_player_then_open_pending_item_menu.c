@@ -23,7 +23,7 @@ void slow_player_then_open_pending_item_menu(TownPlayerRecord *player, ObjectPos
     if (player->timer < 0) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (town_interaction_pending != 0 && create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != 0) {
+        if (town_interaction_pending != 0 && create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != NULL) {
             dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
             suspend_player_action(player, position, sprite);
             return;

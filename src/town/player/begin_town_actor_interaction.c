@@ -13,7 +13,7 @@ void begin_town_actor_interaction(TownPlayerRecord *actor, ObjectPosition *posit
     s32 action_result;
 
     cached_entry = actor->carried_object;
-    if (cached_entry != 0) {
+    if (cached_entry != NULL) {
         town_actor_control.collider.head.selected = cached_entry;
         town_actor_control.collider.selected_face = CONTACT_MIN_Z;
         begin_town_player_carry(actor, position, sprite);

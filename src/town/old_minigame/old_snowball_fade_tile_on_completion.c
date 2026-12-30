@@ -40,8 +40,7 @@ void old_snowball_fade_tile_on_completion(MenuLineBody *panel) {
     case 2:
         panel->panel.color += 0xFFF7F7F8;
         if (panel->panel.color <= 0x80808) {
-            u16 *node_flags = &NODE_HEADER(panel)->flags;
-            *node_flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(panel);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         break;

@@ -26,13 +26,13 @@ enum {
     BRID_PART_FADE = 1,
     BRID_PART_PLAY_OUT = 2
 };
-enum { BRID_COLUMN_MASK = 3 };
+#define BRID_COLUMN_MASK 3
 
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_1858800_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
+void (*const brid_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_brid_spell;
 
 /* spell.phase of the spell with the projectile. */
@@ -46,8 +46,7 @@ enum TimedProjectileSpellPhase {
 };
 
 /* Updates a projectile effect, spawning particles and moving toward its target before impact and cleanup. */
-void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
-{
+void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite) {
     ActorRecord *caster;
     ObjectNodeHeader *child;
     SpriteFrameState *sprite;
@@ -78,8 +77,8 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
 
     if (effect->spell.phase >= TIMED_PROJECTILE_START && effect->spell.phase <= TIMED_PROJECTILE_HIT) {
         for (index_or_x = 9; index_or_x >= 0; index_or_x--) {
-            child = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (child != 0) {
+            child = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (child != NULL) {
                 sprite = child->sprite;
                 child->update_callback = move_and_fade_projectile_particle;
                 child->position->x.v =
@@ -132,7 +131,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
             return;
         }
         if (get_sprite_attachment_offset(caster_obj->sprite->source,
-                          caster_obj->sprite, &launch_offset, 0) == 0) {
+                          caster_obj->sprite, &launch_offset, 0) == NULL) {
             launch_offset.vx = launch_offset.vy = 0;
             launch_offset.vz = (caster_sprite->flags & SPRITE_OFFSCREEN) ? -48 : 0;
         }
@@ -146,7 +145,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
                                        caster_sprite->tile_y,
                                        caster->creature.facing, range);
         caster->creature.target = target;
-        if (target == 0) {
+        if (target == NULL) {
             for (distance = 0; distance < get_spell_range(SPELL_BRID); distance++) {
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
                 tile_x_probe_y_or_dy = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
@@ -227,7 +226,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (caster->creature.target != 0) {
+        if (caster->creature.target != NULL) {
             apply_attack_power_and_element_effects(caster->creature.target, 10, effect->spell.variant, ACTOR_ELEMENT_FIRE,
                           caster->creature.facing, caster, 2);
         }
@@ -249,15 +248,14 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         if (effect->travel_ticks > 0) {
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
         return;
     }
 }
 
 /* Advance the animation and enqueue a textured quad at the projected position. */
-s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SVECTOR world_point;
     DVECTOR screen[2];
     GameWork *render_state = &g_game_work;
@@ -316,7 +314,7 @@ next_record:
     }
 
     next = NODE_HEADER(render_record)->chain_next;
-    if (next != 0) {
+    if (next != NULL) {
         render_record = NODE_BODY(next);
         position = next->position;
         goto next_record;
@@ -329,7 +327,7 @@ next_record:
 
 /* Runs a particle of the spell and marks it alive for its parent: after a delay it shrinks and dims, stops at the
  * target tile, plays a last animation and is removed. */
-void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 state;
     s32 world_x;
     s32 world_y;
@@ -343,20 +341,20 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     u8 green_blue;
     TimedSpriteSpellBody *owner;
 
-    pos_x = motion->x.v;
-    vel_x = motion->velocity_x.v;
-    vel_y = motion->velocity_y.v;
-    vel_z = motion->velocity_z.v;
-    motion->x.v = pos_x + vel_x;
-    motion->y.v += vel_y;
-    motion->z.v += vel_z;
+    pos_x = position->x.v;
+    vel_x = position->velocity_x.v;
+    vel_y = position->velocity_y.v;
+    vel_z = position->velocity_z.v;
+    position->x.v = pos_x + vel_x;
+    position->y.v += vel_y;
+    position->z.v += vel_z;
     owner = effect->parent;
     owner->child_flags |= SPELL_PART_ALIVE;
-    world_x = motion->x.w.i;
+    world_x = position->x.w.i;
     if ((world_x / TILE_SIZE) == effect->target_tile_x) {
-        world_y = motion->y.w.i;
+        world_y = position->y.w.i;
         if ((world_y / TILE_SIZE) == effect->target_tile_y) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         }
     }
     state = effect->phase;
@@ -364,7 +362,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     effect->timer = timer;
     switch (state) {
     case BRID_PART_DELAY:
-        timer_shift = timer << 0x10;
+        timer_shift = timer << 16;
         if (timer_shift > 0) {
             return;
         }
@@ -378,9 +376,9 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {
-            motion->velocity_x.v *= 5;
-            motion->velocity_y.v *= 5;
-            motion->velocity_z.v *= 8;
+            position->velocity_x.v *= 5;
+            position->velocity_y.v *= 5;
+            position->velocity_z.v *= 8;
             sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
             sprite->color.word *= 4;
             if (effect->timer & 1) {

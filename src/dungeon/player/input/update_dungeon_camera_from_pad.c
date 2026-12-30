@@ -11,9 +11,6 @@
 #include "dungeon/player/camera_pitch_presets_data.h"
 #include "slus/animation_tick_data.h"
 
-
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player.h"
 #include "engine/camera.h"
@@ -24,9 +21,8 @@
 #include "script_symbols.h"
 /* Return 0 during camera lock, scripts, demos, playback, menus or pending activity. Otherwise read camera input and
  * return 1, skipping rotation and pitch while view slot 2 is busy. */
-s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
-    SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
-{
+s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_position,
+    SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
     GameWork *game_work;
     short stopped;
     short camera_input_allowed;
@@ -42,11 +38,11 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     else {
         log_flags = GAME_STATE->log.head.flags;
-        if (((log_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (log_flags & LOG_PLAYBACK)) || (actor->action_id == PLAYER_STATE_MENU)) {
+        if (((log_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (log_flags & LOG_PLAYBACK)) || (body->action_id == PLAYER_STATE_MENU)) {
             stopped = 1;
         }
         else
-            if (has_pending_dungeon_activity(0) == 0) {
+            if (has_pending_dungeon_activity(NULL) == 0) {
                 camera_input_allowed = 1;
             }
             else {
@@ -54,7 +50,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
             }
     }
     if (stopped == 0) {
-        if (g_game_work.view.slot[VIEW_SLOT_ROTATION].callback == 0) {
+        if (g_game_work.view.slot[VIEW_SLOT_ROTATION].callback == NULL) {
             if ((game_work->controller.held & PAD_TRIANGLE) == 0) {
                 if (game_work->controller.held & PAD_R1) {
                     changed = 1;
@@ -75,9 +71,9 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 }
             }
             if (changed != 0) {
-                g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
+                g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
                 queue_view_slot(1);
-                set_camera_targets(0, &dungeon_camera_targets.rotation, 1);
+                set_camera_targets(NULL, &dungeon_camera_targets.rotation, 1);
             }
         }
         if (game_work->controller.held & PAD_TRIANGLE) {

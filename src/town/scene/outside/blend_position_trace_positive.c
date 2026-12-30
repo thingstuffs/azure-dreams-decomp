@@ -2,7 +2,6 @@
 #include "town/scene/outside/blend_position_trace_positive.h"
 #include "town/scene.h"
 
-
 /* Calls blend_position_and_trace with the fixed parameters (7, 1, 1, 2). */
 void blend_position_trace_positive(void) {
     blend_position_and_trace(7, 1, 1, 2);

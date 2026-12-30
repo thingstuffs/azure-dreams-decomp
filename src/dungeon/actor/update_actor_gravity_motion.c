@@ -5,15 +5,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
-
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Runs object callbacks, applies movement and gravity, and updates ground height. */
-void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 render_flags;
     ActorRecord *update_obj = body;
     ActorActionHandler callback;
@@ -34,10 +31,10 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     }
 
     callback = update_obj->action_callback.handler;
-    if (callback != 0) {
-        callback(update_obj, motion, sprite, update_obj);
+    if (callback != NULL) {
+        callback(update_obj, position, sprite, update_obj);
     }
-    gravity_motion_callbacks[update_obj->action_id](update_obj, motion, sprite, update_obj);
+    gravity_motion_callbacks[update_obj->action_id](update_obj, position, sprite, update_obj);
 
     render_flags = sprite->flags;
     if (!(render_flags & SPRITE_OFFSCREEN)) {
@@ -46,25 +43,25 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
         }
     }
 
-    x = motion->x.v;
-    dx = motion->velocity_x.v;
-    y = motion->y.v;
-    dy = motion->velocity_y.v;
-    motion->x.v = x + dx;
-    motion->y.v = y + dy;
+    x = position->x.v;
+    dx = position->velocity_x.v;
+    y = position->y.v;
+    dy = position->velocity_y.v;
+    position->x.v = x + dx;
+    position->y.v = y + dy;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
     fall_offset = body->height_offset.value;
-    fall_speed = motion->velocity_z.v;
+    fall_speed = position->velocity_z.v;
     fall_flags = body->action_state_flags;
     body->height_offset.value = fall_offset + fall_speed;
 
-    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             (update_obj->creature.ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         base_height_u = (u16)update_obj->creature.ground_height;
         base_height = update_obj->creature.ground_height;
@@ -77,7 +74,7 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
             } else {
                 body->height_offset.parts.high = ground_height - base_height_u;
             }
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             update_obj->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
@@ -94,7 +91,7 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
         update_obj->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i = (update_obj->creature.ground_height) + body->height_offset.parts.high;
+    position->z.w.i = (update_obj->creature.ground_height) + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     update_obj->creature.state_flags |= ACTOR_ASLEEP;
 }

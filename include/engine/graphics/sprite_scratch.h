@@ -26,7 +26,7 @@ typedef union SpriteLinkedCorner {
  * UNION: update_rotating_effect_fade adds the three halfwords to a position; draw_transformed_sprite_parts moves x and y
  * into its packet as one word; build_elliptical_triangle_fan writes x and y and copies them as one word;
  * transform_shade_and_queue_model_quads copies x and y of a model's vertex as one word and gives RotAverage4 the vector;
- * render_three_by_three_terrain_grid clears x and y as one word and gives RotTransPers and RotAverageNclip4 the vectors. */
+ * draw_three_by_three_terrain_grid clears x and y as one word and gives RotTransPers and RotAverageNclip4 the vectors. */
 typedef union RotatedCorner {
     SVECTOR vector;
     PackedQuadVertex packed;
@@ -60,7 +60,7 @@ typedef struct SpriteQuadScratch {
     /* 0x0B8 */ SpriteLinkedCorner screen_origin;
     /* 0x0BC */ u8 pad_BC[4];
     /* 0x0C0 */ s32 sort_depth;
-    /* 0x0C4 */ s32 second_depth; /* second vertex depth in transform_mesh_and_append_draw_packets; depth base in render_three_by_three_terrain_grid */
+    /* 0x0C4 */ s32 second_depth; /* second vertex depth in transform_mesh_and_append_draw_packets; depth base in draw_three_by_three_terrain_grid */
     /* 0x0C8 */ s32 third_depth;
     /* 0x0CC */ s32 depth_offset;
     /* 0x0D0 */ MATRIX matrix_D0; /* RotMatrix output in most renderers; composed matrix set into the GTE in three */
@@ -137,7 +137,6 @@ typedef struct SpriteLinkedScratch {
 } SpriteLinkedScratch;
 #define LINKED_SPRITE_SCRATCH ((SpriteLinkedScratch *)0x1F800000)
 
-
 /* RotTransPersN output arrays: screen points, depths, and one halfword array that receives both the
  * interpolation and flag outputs. */
 typedef struct PointListScratch {
@@ -154,15 +153,14 @@ enum SpriteQuadConstant {
     SPRITE_Z_PER_OTZ = 4,
     SPRITE_UV_COMPONENT_BITS = 8,
     SPRITE_UV_OVERFLOW_BIT = 1 << SPRITE_UV_COMPONENT_BITS,
-    SPRITE_UV_LIMIT = 0x100 /* First coordinate past the texture page */
+    SPRITE_UV_LIMIT = 256 /* First coordinate past the texture page */
 };
 
 /* A projected corner counts as on screen up to 32 dots outside the 320 x 224 picture. */
-#define SPRITE_ON_SCREEN(x, y) (((x) >= -0x20 && (x) <= 0x160) && ((y) >= -0x20 && (y) <= 0x100))
+#define SPRITE_ON_SCREEN(x, y) (((x) >= -32 && (x) <= 352) && ((y) >= -32 && (y) <= 256))
 
 /* Turn a width or height into the last texel. Bit 8 triggers a single decrement, so an end of 257 becomes 256. */
-static __inline__ void mesh_extent_to_last_texel(s32 *extent, s32 first)
-{
+static __inline__ void mesh_extent_to_last_texel(s32 *extent, s32 first) {
     *extent += first - 1;
     if (*extent & SPRITE_UV_OVERFLOW_BIT) {
         (*extent)--;
@@ -177,8 +175,6 @@ enum ShadowClutPacked {
 };
 
 /* The sprite renderers adjust the far texture edge when its axis reaches the scale threshold. */
-enum SpriteUvTrim {
-    SPRITE_UV_TRIM_SCALE = 0x1800, /* From this axis scale on the last corner is drawn one texel shorter */
-};
+#define SPRITE_UV_TRIM_SCALE 0x1800 /* From this axis scale on the last corner is drawn one texel shorter */
 
 #endif

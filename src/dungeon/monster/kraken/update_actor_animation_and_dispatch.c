@@ -23,7 +23,6 @@
 
 #include "dungeon/monster/kewne.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
@@ -57,7 +56,7 @@ static __inline__ void carry_out_kraken_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
                                  kraken_spell_direction_frames,
-                                 update_actor_animation_and_dispatch);
+                                 update_kraken_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -68,7 +67,7 @@ static __inline__ void carry_out_kraken_action(enum TurnActionCode action,
 }
 
 /* Lifting and starting idle frames both clear unk_A8. Idle also resets the integer height offset. */
-void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *position,
+void update_kraken_turn(ActorRecord *body, ObjectPosition *position,
                                          SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);

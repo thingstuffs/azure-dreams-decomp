@@ -5,7 +5,6 @@
 #include "town/map/resource.h"
 #include "town/map/town_sound_selection.h"
 
-
 /* Set sound bank 0xD as pending, then load the town sprite bundle and set up the town objects. */
 void init_town_runtime_with_sound_effect(void) {
     town_se_reserve(0xD, TOWN_SOUND_UNSET);

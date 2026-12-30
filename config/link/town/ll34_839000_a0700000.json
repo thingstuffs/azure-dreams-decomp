@@ -73,7 +73,7 @@
       "foff": "0x839394",
       "vma": "0xa0700394",
       "size": 152,
-      "evidence": "select_first_unset_devkit_entry calls this entry at TOWN +0x839468."
+      "evidence": "advance_clear_flag_row_step_152 calls this entry at TOWN +0x839468."
     },
     {
       "row": "town/func_808B942C",

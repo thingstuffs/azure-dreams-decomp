@@ -28,7 +28,7 @@ static void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 en
 void release_item_menu_list_object(ObjectNodeHeader *object) {
     ItemMenuTransition *display;
 
-    if (object != 0) {
+    if (object != NULL) {
         display = NODE_BODY(object);
         remove_item_menu_entry_objects(display->parts, display->motion.entry_count);
         release_null_terminated_entries(display->allocations);

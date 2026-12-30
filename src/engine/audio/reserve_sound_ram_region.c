@@ -5,8 +5,7 @@
 
 /* Use 0x1010 for the first block. For a free entry in a nonempty table, store the end address and return the start.
  * Return -1 if the end reaches the limit, or 0x1010 if the table is full. */
-s32 reserve_sound_ram_region(s32 size)
-{
+s32 reserve_sound_ram_region(s32 size) {
     u8 initial_reserve_index;
     s32 *initial_reserve_sizes;
     s32 memory_end;

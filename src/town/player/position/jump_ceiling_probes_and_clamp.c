@@ -28,7 +28,7 @@ void update_position_upper_bound(ObjectPosition *position) {
     s32 upper_bound;
 
     if (position_upper_bound_z_offset < 0) {
-        upper_bound = (query_position_upper_bound((position)) << 0x10) - 1;
+        upper_bound = (query_position_upper_bound((position)) << 16) - 1;
         if (upper_bound >= position->z.v) {
             set_player_z_and_sync_collision(position, upper_bound);
         }

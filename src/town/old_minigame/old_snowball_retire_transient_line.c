@@ -8,8 +8,7 @@
 
 void old_snowball_retire_transient_line(TownCollectionLine *line) {
     if (line->state == 0) {
-        u16 *flags = &NODE_HEADER(line)->flags;
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(line);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

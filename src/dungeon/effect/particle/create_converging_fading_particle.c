@@ -11,8 +11,7 @@
 /* Start a fading particle 40 units above the offset position and accelerate it back along the supplied offsets. */
 void create_converging_fading_particle(
     ObjectNodeHeader *source, s32 color, s32 fade_level, s32 offset_x,
-    s32 offset_y, s32 offset_z)
-{
+    s32 offset_y, s32 offset_z) {
     ObjectNodeHeader *object;
     ConvergingFadeBody *body;
     s32 velocity_term;
@@ -21,8 +20,8 @@ void create_converging_fading_particle(
     s32 quotient_z;
     s32 velocity_z_acceleration_or_color;
 
-    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
+    if (object != NULL) {
         object->update_callback = update_converging_fading_particle;
 
         object->position->x.w.i =

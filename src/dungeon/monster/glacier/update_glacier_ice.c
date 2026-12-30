@@ -12,21 +12,12 @@
 #include "dungeon/monster/glacier.h"
 #include "dungeon/data.h"
 
-
-
-
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-
-
 
 /* GlacierIceBody.phase. */
 enum IceBlockPhase {
@@ -38,26 +29,22 @@ enum IceBlockPhase {
     ICE_BLOCK_REMOVE = 12,
 };
 
-static __inline__ void step_pushed_actor_height(ActorRecord *actor, SpriteFrameState *sprite, ObjectPosition *position)
-{
+static __inline__ void step_pushed_actor_height(ActorRecord *actor, SpriteFrameState *sprite, ObjectPosition *position) {
     s32 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
         tile_center(sprite->tile_y), actor->creature.ground_height);
 
     if (position->z.w.i < floor_height) {
-        position->z.w.i += 0x10;
+        position->z.w.i += 16;
         actor->creature.ground_height = floor_height;
     }
 }
 
 /* Base power of the ice block hit against a trapped actor. */
-enum GlacierCrushPower {
-    GLACIER_CRUSH_BASE_POWER = 7, /* Apply water damage when the ice can no longer push its victim */
-};
+#define GLACIER_CRUSH_BASE_POWER 7 /* Apply water damage when the ice can no longer push its victim */
 
 /* Runs Glacier's ice: it slides tile by tile, taking actors along, and breaks when the way is blocked. An actor
  * pushed ahead is hit if that actor cannot go on. */
-void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 collision_flags;
     ActorRecord *owner;
     ObjectNodeHeader *pushed_actor_node;
@@ -92,14 +79,14 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         }
         effect->phase++;
         effect->timer = 0;
-        motion->velocity_x.v = glacier_direction_offsets[effect->direction].x << 20;
-        motion->velocity_y.v = glacier_direction_offsets[effect->direction].y << 20;
+        position->velocity_x.v = glacier_direction_offsets[effect->direction].x << 20;
+        position->velocity_y.v = glacier_direction_offsets[effect->direction].y << 20;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         return;
 
     case ICE_BLOCK_ADVANCE:
-        if (tile_center(effect->tile_x) == motion->x.w.i) {
-            if (tile_center(effect->tile_y) == motion->y.w.i) {
+        if (tile_center(effect->tile_x) == position->x.w.i) {
+            if (tile_center(effect->tile_y) == position->y.w.i) {
                 effect->next_tile_blocked = 0;
                 get_offset_map_cell_value_and_flags(effect->tile_x, effect->tile_y,
                               effect->direction, &collision_flags);
@@ -112,24 +99,24 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 probe_y = tile_center(effect->tile_y);
                 if (effect->next_tile_blocked == 0) {
                     if (is_position_blocked_or_without_floor(probe_x, probe_y,
-                                       motion->z.w.i) != 0) {
+                                       position->z.w.i) != 0) {
                         effect->next_tile_blocked = 1;
                     }
                     if (effect->next_tile_blocked == 0) {
                         if (find_wall_or_rock_on_tile(owner, effect->tile_x,
                                           effect->tile_y,
-                                          motion->z.w.i) != 0) {
+                                          position->z.w.i) != NULL) {
                             effect->next_tile_blocked = 1;
                         }
                     }
                     if (effect->next_tile_blocked == 0) {
                         floor_height = sample_terrain_surface_height(probe_x, probe_y,
-                                              motion->z.w.i - HEIGHT_STEP);
+                                              position->z.w.i - HEIGHT_STEP);
                         if (floor_height >= TERRAIN_NO_FLOOR) {
                             effect->next_tile_blocked = 1;
-                        } else if (floor_height > motion->z.w.i + HEIGHT_STEP) {
+                        } else if (floor_height > position->z.w.i + HEIGHT_STEP) {
                             effect->next_tile_blocked = 1;
-                        } else if (floor_height < motion->z.w.i) {
+                        } else if (floor_height < position->z.w.i) {
                             effect->next_tile_blocked = 1;
                         }
                     }
@@ -137,10 +124,10 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 if (effect->next_tile_blocked == 1) {
                     effect->phase = ICE_BLOCK_BREAK;
                     effect->timer = 0;
-                    motion->velocity_y.v = 0;
-                    motion->velocity_x.v = 0;
+                    position->velocity_y.v = 0;
+                    position->velocity_x.v = 0;
                     pushed_actor_node = effect->start_tile_actor;
-                    if (pushed_actor_node == 0) {
+                    if (pushed_actor_node == NULL) {
                         return;
                     }
                     carried_actor = NODE_BODY(pushed_actor_node);
@@ -154,12 +141,12 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     return;
                 }
 
-                if (effect->actor_ahead == 0) {
+                if (effect->actor_ahead == NULL) {
                     effect->actor_ahead = find_eligible_actor_on_tile(owner,
                                 (u16)effect->tile_x,
                                 (u16)effect->tile_y,
-                                motion->z.w.i);
-                    if (effect->actor_ahead != 0) {
+                                position->z.w.i);
+                    if (effect->actor_ahead != NULL) {
                         pushed_actor_node = effect->actor_ahead;
                         carried_actor = NODE_BODY(pushed_actor_node);
                         pushed_actor_sprite = pushed_actor_node->sprite;
@@ -170,7 +157,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 }
             }
         }
-        if (effect->actor_ahead != 0) {
+        if (effect->actor_ahead != NULL) {
             pushed_actor_node = effect->actor_ahead;
             pushed_actor_sprite = pushed_actor_node->sprite;
             pushed_actor_position = pushed_actor_node->position;
@@ -194,7 +181,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     if (!blocked) {
                         if (find_wall_or_rock_on_tile(owner, pushed_actor_sprite->tile_x,
                                           pushed_actor_sprite->tile_y,
-                                          motion->z.w.i) != 0) {
+                                          position->z.w.i) != NULL) {
                             blocked = 1;
                         }
                     }
@@ -211,7 +198,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     }
 
                     if (find_eligible_actor_on_tile(carried_actor, pushed_actor_sprite->tile_x,
-                                      pushed_actor_sprite->tile_y, carried_actor->creature.ground_height) != 0) {
+                                      pushed_actor_sprite->tile_y, carried_actor->creature.ground_height) != NULL) {
                         blocked = 1;
                     }
                     if (blocked == 1) {
@@ -226,12 +213,12 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                         refresh_actor_proximity_state(carried_actor);
                         effect->phase = ICE_BLOCK_BREAK;
                         effect->timer = 0;
-                        motion->velocity_y.v = 0;
-                        motion->velocity_x.v = 0;
+                        position->velocity_y.v = 0;
+                        position->velocity_x.v = 0;
                         apply_attack_power_and_element_effects(carried_actor, GLACIER_CRUSH_BASE_POWER, owner->creature.level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                       owner->creature.facing, ATTACKER_WITH_IMPACT_1(owner), 2);
 
-                        if (effect->start_tile_actor == 0) {
+                        if (effect->start_tile_actor == NULL) {
                             return;
                         }
                         pushed_actor_node = effect->start_tile_actor;
@@ -253,12 +240,12 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 pushed_actor_position->y.w.i) {
                 step_pushed_actor_height(carried_actor, pushed_actor_sprite, pushed_actor_position);
             }
-            pushed_actor_position->x.v += motion->velocity_x.v;
-            pushed_actor_position->y.v += motion->velocity_y.v;
+            pushed_actor_position->x.v += position->velocity_x.v;
+            pushed_actor_position->y.v += position->velocity_y.v;
 
         }
 
-        if (effect->start_tile_actor != 0) {
+        if (effect->start_tile_actor != NULL) {
             pushed_actor_node = effect->start_tile_actor;
             pushed_actor_sprite = pushed_actor_node->sprite;
             pushed_actor_position = pushed_actor_node->position;
@@ -272,35 +259,35 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
             } else {
                 step_pushed_actor_height(carried_actor, pushed_actor_sprite, pushed_actor_position);
             }
-            pushed_actor_position->x.v += motion->velocity_x.v;
-            pushed_actor_position->y.v += motion->velocity_y.v;
+            pushed_actor_position->x.v += position->velocity_x.v;
+            pushed_actor_position->y.v += position->velocity_y.v;
         }
 
         tile_x = effect->tile_x;
         if (tile_center(tile_x - glacier_direction_offsets[effect->direction].x) ==
-                motion->x.w.i &&
+                position->x.w.i &&
             tile_center(effect->tile_y - glacier_direction_offsets[effect->direction].y) ==
-                motion->y.w.i) {
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
+                position->y.w.i) {
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
             return;
         }
         probe_x = tile_center(tile_x);
         probe_y = tile_center(effect->tile_y);
-        floor_height = sample_terrain_surface_height(probe_x, probe_y, motion->z.w.i);
-        if (motion->z.w.i < floor_height) {
-            motion->z.w.i += 0x10;
+        floor_height = sample_terrain_surface_height(probe_x, probe_y, position->z.w.i);
+        if (position->z.w.i < floor_height) {
+            position->z.w.i += 16;
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         return;
 
     case ICE_BLOCK_BREAK:
         for (burst_index = 0; burst_index < 16; burst_index++) {
-            spawn_directional_particle(effect, motion, sprite);
+            spawn_directional_particle(effect, position, sprite);
         }
         for (burst_index = 0; burst_index < 16; burst_index++) {
-            spawn_brief_directional_particle(effect, motion, sprite);
+            spawn_brief_directional_particle(effect, position, sprite);
         }
         play_sound_if_enabled(AUDIO_ICE_BREAK);
         effect->timer = 0;

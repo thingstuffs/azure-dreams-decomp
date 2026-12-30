@@ -10,8 +10,7 @@
 
 /* Applies Troll's pending HP change; at 0 HP starts the defeat with the frames of its weapon, otherwise plays the
  * recoil, returns Troll to its tile and hands back to its behavior. */
-void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_troll_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 weapon_subtype;
     s16 timer;
     s16 old_timer;
@@ -22,17 +21,17 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFra
         body->action_timer = 6;
         body->action_phase++;
         if (actor->creature.hp == 0) {
-            transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             weapon_subtype = actor->creature.carried_item.subtype;
             switch (weapon_subtype) {
             case ITEM_TROLL_SWORD:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_sword_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_sword_hurt_direction_frames);
                 break;
             case ITEM_HAMMER:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_hammer_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_hammer_hurt_direction_frames);
                 break;
             case ITEM_BOW_GUN:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_bow_gun_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_bow_gun_hurt_direction_frames);
                 break;
             }
         } else {
@@ -46,14 +45,14 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFra
     case ACTOR_RECOIL_RETURN_KNOCK_BACK:
         timer = --body->action_timer;
         if (timer > 0) {
-            transform->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-            transform->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
         } else if (timer == 0) {
-            transform->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-            transform->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
             body->action_timer = 12;
             body->action_phase++;
@@ -61,43 +60,43 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFra
         break;
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (actor->creature.hp == 0) {
-            transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             weapon_subtype = actor->creature.carried_item.subtype;
             switch (weapon_subtype) {
             case ITEM_TROLL_SWORD:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_sword_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_sword_hurt_direction_frames);
                 break;
             case ITEM_HAMMER:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_hammer_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_hammer_hurt_direction_frames);
                 break;
             case ITEM_BOW_GUN:
-                begin_actor_defeat_with_frames(body, transform, sprite, troll_bow_gun_hurt_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, troll_bow_gun_hurt_direction_frames);
                 break;
             }
         } else {
             timer = body->action_timer;
             if (timer != 0) {
-                s32 velocity_x = (distance_to_tile_center(sprite->tile_x, transform->x.w.i) << 16) / timer;
-                s32 current_y = transform->y.w.i;
+                s32 velocity_x = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
+                s32 current_y = position->y.w.i;
 
-                transform->velocity_x.v = velocity_x;
-                transform->velocity_y.v = (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
+                position->velocity_x.v = velocity_x;
+                position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
             }
 
             old_timer = body->action_timer--;
             if (old_timer <= 0) {
-                transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
+                position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
                 body->action_phase++;
             }
         }
         break;
     case ACTOR_RECOIL_RETURN_SETTLE:
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_turn;
         break;
     }
 }

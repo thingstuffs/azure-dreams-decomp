@@ -5,19 +5,17 @@
 #include "engine/node.h"
 #include "dungeon/effect/mesh.h"
 
-
 /* Creates an object with 30 randomized entries spread across six angular directions. */
-void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
-{
+void create_radial_spell_vertex_strip(ObjectNodeHeader *line) {
     s32 entry_index;
     ObjectNodeHeader *object;
     ShadedVertexStripRecord *strip;
     InterpolatedLineBody *motion;
 
-    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     entry_index = 0;
     if (object != NULL) {
-        object->update_callback = advance_rotating_spell_vertex_strip;
+        object->update_callback = update_rotating_spell_vertex_strip;
         strip = NODE_BODY(object);
         motion = NODE_BODY(line);
         strip->spell = motion->spell;

@@ -25,15 +25,9 @@
 
 typedef __SIZE_TYPE__ uptr;
 
-
-
-
-
-
 /* Select Manoeva's spell and target and play the charge and release animations. Recenter Manoeva and resume normal
  * actions afterward. */
-void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     s32 combined_cast;
     s32 action_code;
@@ -48,7 +42,7 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         ActorRecord *target;
         ActorAbility *ability;
 
-        ability = 0;
+        ability = NULL;
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
@@ -102,7 +96,7 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             actor->creature.target_tile_y = target_sprite->tile_y;
         } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
             target = actor->creature.target;
-            if (target != 0) {
+            if (target != NULL) {
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
@@ -167,11 +161,11 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         dungeon_status = &g_dungeon_status;
-        if (dungeon_status->active_actor != 0) {
+        if (dungeon_status->active_actor != NULL) {
             return;
         }
         dungeon_status->activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_manoeva_behavior;
+        body->action_callback.handler = update_manoeva_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.pending_turn_updates--;

@@ -4,8 +4,7 @@
 
 /* Use one sector for a zero count. Add a quarter turn to the camera angle, subtract the reference angle, add half
  * the integer sector width, wrap to one turn and divide by that width. */
-s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
-{
+s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount) {
     GameWork *sharedState = &g_game_work;
     s16 effectiveSectorCount;
     s16 sectorAngle;

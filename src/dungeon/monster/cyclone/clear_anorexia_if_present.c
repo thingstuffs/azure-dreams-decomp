@@ -3,7 +3,6 @@
 #include "engine/entity.h"
 #include "dungeon/monster/cyclone.h"
 
-
 /* Clears anorexia effect slots when the status is present and returns one on success. */
 s32 clear_anorexia_if_present(ActorRecord *actor) {
     if (get_entity_effect_value(&actor->creature, STATUS_ANOREXIA) != 0) {

@@ -12,8 +12,6 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/position.h"
 
-
-
 /* Build a trail of up to six linked sprites, stopping if allocation fails. Start all eight history samples for each
  * sprite at the source position. */
 
@@ -36,7 +34,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
 
     previous_object = NULL;
     for (object_index = 0; object_index < 6; object_index++) {
-        object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
         if (object == NULL) {
             break;
         }
@@ -63,7 +61,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         effect_state = NODE_BODY(object);
         effect_state->owner = owner;
         effect_state->target = source_pos;
-        effect_state->timer = 0x20;
+        effect_state->timer = 32;
         effect_state->shade_offset = object_index;
         fixed_x = position->x.v;
         effect_state->previous.x.v = fixed_x;

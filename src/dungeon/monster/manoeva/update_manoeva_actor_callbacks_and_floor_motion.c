@@ -10,7 +10,6 @@
 #include "engine/texture.h"
 #include "dungeon/actor.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -18,11 +17,8 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Updates actor callbacks, facing, movement, and floor contact. */
-void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_manoeva_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s16 previous_turn_updates;
     s16 view_direction;
@@ -37,7 +33,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
-        if (early_callback == update_manoeva_behavior) {
+        if (early_callback == update_manoeva_turn) {
             early_callback(body, position, sprite, body);
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -54,7 +50,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
+    if (callback != NULL) {
         callback(body, position, sprite, actor);
     }
 

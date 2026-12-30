@@ -10,17 +10,13 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/glacier/direction_frames.h"
 
-
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-
 /* Runs Glacier's attack: it winds up and strikes, then spends MP and gives control back to Glacier's behavior. */
-void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)
-{
+void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr) {
     ActorRecord *actor;
     s32 state;
     void *call_actor;
@@ -60,8 +56,8 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x140);
             call_actor = actor;
-            body->action_callback.handler = update_glacier_actor_behavior;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_glacier_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(call_actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

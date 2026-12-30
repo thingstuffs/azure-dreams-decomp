@@ -45,14 +45,14 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
                     controller->actor.action_callback.player_handler = handle_player_input;
                 }
             }
-        } else if ((get_sprite_attachment_offset(sprite->source, sprite, &query_result, 0) != 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        } else if ((get_sprite_attachment_offset(sprite->source, sprite, &query_result, 0) != NULL) || (sprite->flags & SPRITE_OFFSCREEN)) {
             create_radial_effect_controller(controller->upgrade_effect_color);
             controller->actor.action_phase++;
         }
         break;
     case DIRECTED_POSE_WAIT_ACTIONS:
         if ((sprite->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
-            if (controller->pending_item_action != 0) {
+            if (controller->pending_item_action != NULL) {
                 begin_deferred_player_item_effect(&controller->actor, position, sprite, actor);
                 return;
             }
@@ -62,12 +62,10 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
         }
         break;
     case DIRECTED_POSE_HOLD_POSE:
-    {
         controller->actor.action_timer--;
         if (controller->actor.action_timer <= 0) {
             begin_player_directed_pose(controller, position, sprite, player_facing_camera_end_direction_frames, 0);
         }
         break;
-    }
     }
 }

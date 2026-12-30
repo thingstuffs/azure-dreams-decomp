@@ -15,7 +15,7 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     SpriteBundle *resource;
 
     entry = &indexed_sprite_bundle_records[resource_id];
-    Control_CD(CdlReadN, entry->command, 0);
+    Control_CD(CdlReadN, entry->command, NULL);
     drain_cd_command_queue();
     resource = entry->resource;
     payload = (u8 *)resource + resource->palette_offset;
@@ -31,19 +31,16 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
 }
 
 /* Load dungeon sprite bundle 0, upload its palettes and return the slot that points to it. */
-SpriteBundle **load_dungeon_sprite_bundle(void)
-{
+SpriteBundle **load_dungeon_sprite_bundle(void) {
     return load_indexed_sprite_bundle(0);
 }
 
 /* Load town sprite bundle 1, upload its palettes and return the slot that points to it. */
-SpriteBundle **load_town_sprite_bundle(void)
-{
+SpriteBundle **load_town_sprite_bundle(void) {
     return load_indexed_sprite_bundle(1);
 }
 
 /* Load the alternate town sprite bundle 2, upload its palettes and return the slot that points to it. */
-SpriteBundle **load_alternate_town_sprite_bundle(void)
-{
+SpriteBundle **load_alternate_town_sprite_bundle(void) {
     return load_indexed_sprite_bundle(2);
 }

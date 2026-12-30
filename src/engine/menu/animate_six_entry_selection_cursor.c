@@ -2,8 +2,7 @@
 #include "engine/menu.h"
 
 /* The next lower value; 0 stays 0. */
-static __inline__ s32 step_down(s32 value)
-{
+static __inline__ s32 step_down(s32 value) {
     if (value != 0) {
         value--;
     }
@@ -21,7 +20,7 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
 
     start = anim->previous_selection;
     step = ((anim->selected_entry - start) * (anim->animation_tick << 4)) / anim->animation_frames;
-    step -= 0x28;
+    step -= 40;
     widgets->rows[SELECTION_CURSOR]->block->fields.y = start * 16 + step;
     widgets->rows[SELECTION_SECONDARY_CURSOR]->block->fields.y =
         widgets->rows[SELECTION_CURSOR]->block->fields.y;
@@ -38,7 +37,7 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
             : step_down(old_highlight);
         highlight = anim->highlight[i];
         widgets->rows[SELECTION_FIRST_ENTRY + i]->block->fields.x = highlight;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.x = highlight + 0x1E;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.x = highlight + 30;
         widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.color.c.r =
             anim->highlight[i] * 5 + SELECTION_BASE_SHADE;
         widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.color.c.g =

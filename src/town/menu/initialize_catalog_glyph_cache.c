@@ -7,7 +7,7 @@
 #include "town/menu/catalog_glyph_data.h"
 
 /* Initializes the entry list with cleared states and values spaced by 48. */
-void initialize_catalog_glyph_cache(void) {
+void init_catalog_glyph_cache(void) {
     s16 entry_index;
 
     catalog_lookup_count = 0;
@@ -16,7 +16,7 @@ void initialize_catalog_glyph_cache(void) {
         if (entry_index != CATALOG_GLYPH_NODE_COUNT - 1) {
             catalog_cache_nodes[entry_index].next = &catalog_cache_nodes[entry_index + 1];
         } else {
-            catalog_cache_nodes[entry_index].next = 0;
+            catalog_cache_nodes[entry_index].next = NULL;
         }
         catalog_cache_nodes[entry_index].pixel_offset = entry_index * 48;
         catalog_cache_nodes[entry_index].char_code = 0;

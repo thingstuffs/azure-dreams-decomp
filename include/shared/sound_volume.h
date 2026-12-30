@@ -83,9 +83,7 @@ typedef struct SoundPlaybackState {
 } SoundPlaybackState;
 
 /* SoundPlaybackState.pending_selection holds a packed request or the empty marker. */
-enum SoundSelection {
-    SOUND_SELECTION_NONE = -1, /* Leave no pending sequence to start */
-};
+#define SOUND_SELECTION_NONE (-1) /* Leave no pending sequence to start */
 
 /* Both D_80084858 and D_800848F8 are passed to the same initializer. Their
  * +00 callback is installed by sound init, then called by the update routine.
@@ -108,7 +106,7 @@ enum SoundFadeMode {
 };
 
 /* Audio fade and parameter-ramp state for the sequence and CD stream tasks.
- * reset_audio_status calls initialize_audio_ramp_defaults, installs callbacks and sets task-specific limits. */
+ * reset_audio_status calls init_audio_ramp_defaults, installs callbacks and sets task-specific limits. */
 typedef struct SoundTask {
     /* 0x00 */ sound_task_callback_fn callback; /* applies changed audio values; called after each step of a fade or ramp, except the last step of a fade-out */
     /* 0x04 */ int fade_mode; /* primary fade: enum SoundFadeMode */
@@ -123,18 +121,12 @@ typedef struct SoundTask {
 } SoundTask;
 
 /* The sequence SoundTask uses this default level and fade target. */
-enum SequenceFadeLevel {
-    SEQUENCE_DEFAULT_VOLUME = 0x64, /* Level after a reset, and when no bank header is at hand */
-};
+#define SEQUENCE_DEFAULT_VOLUME 0x64 /* Level after a reset, and when no bank header is at hand */
 
 /* The CD stream task starts its fade at the level selected by the cue. */
-enum StreamFadeLevel {
-    STREAM_ATTENUATED_LEVEL = 0x5F, /* Use the reduced stream level for attenuation mode one */
-};
+#define STREAM_ATTENUATED_LEVEL 0x5F /* Use the reduced stream level for attenuation mode one */
 
 /* Each g_volume_scale entry is a gain factor with the same unity divisor. */
-enum VolumeScale {
-    VOLUME_SCALE_UNITY = 0x7FFF, /* Preserve the input level when applying the saved volume scale */
-};
+#define VOLUME_SCALE_UNITY 0x7FFF /* Preserve the input level when applying the saved volume scale */
 
 #endif

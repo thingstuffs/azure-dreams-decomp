@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/level.h"
 
-
 #include "dungeon/level/floor_object_positions.h"
 #include "shared/item_ids.h"
 

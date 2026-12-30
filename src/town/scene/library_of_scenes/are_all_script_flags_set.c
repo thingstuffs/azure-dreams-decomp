@@ -4,7 +4,6 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene.h"
 
-
 /* Returns whether every entry in a zero-terminated list passes get_script_flag_mask. */
 s32 are_all_script_flags_set(s16 *flag_ids) {
     s16 *flag_cursor;

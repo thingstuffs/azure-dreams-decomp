@@ -15,7 +15,6 @@
 #include "town/data.h"
 #include "town/person/motion.h"
 
-
 /* Creates the follower for a player carrying Kewne: it starts at the player's position, raised by the map step, and
  * moves by history samples. */
 void create_kewne_follower(void) {
@@ -24,7 +23,7 @@ void create_kewne_follower(void) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
 
-    object = create_town_effect_object(0, 0, update_kewne_follower, 0);
+    object = create_town_effect_object(NULL, NULL, update_kewne_follower, NULL);
     body = NODE_BODY(object);
     if (object != NULL) {
         position = object->position;

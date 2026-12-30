@@ -7,11 +7,9 @@
 #include "shared/item_ids.h"
 #include "town/shop.h"
 
-
 /* Moves each familiar in the item list that has a town monster slot into that slot and deletes its item. */
-void return_slotted_familiars_to_town(void)
-{
-    if (GAME_STATE->item_list[0] != 0) {
+void return_slotted_familiars_to_town(void) {
+    if (GAME_STATE->item_list[0] != NULL) {
         GameState *game = GAME_STATE;
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];
 
@@ -31,6 +29,6 @@ void return_slotted_familiars_to_town(void)
                 }
             }
             entry_slot++;
-        } while (*entry_slot != 0);
+        } while (*entry_slot != NULL);
     }
 }

@@ -9,7 +9,6 @@
 #include "town/scene/nico_house_scene_data.h"
 #include "town/scene/position_entries.h"
 
-
 /* Selects a request result and conditionally advances a three-state cursor. */
 u8 *select_request_data_and_cycle(SceneObjectSet *set, s32 unused, s32 person_id) {
     u8 *result;

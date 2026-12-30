@@ -31,7 +31,7 @@ HistoryVertex *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant
     s32 delta;
 
     if (group >= 10) {
-        return 0;
+        return NULL;
     }
     vertex_count = group_history_slots[group][lookup_variant].entry_count;
     head = town_scene_root->town_state->goods_history_heads[group];

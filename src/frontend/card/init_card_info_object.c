@@ -17,21 +17,21 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 selected_slot) {
     panel = NODE_BODY(base);
     if (card_server_find_active_list_node(base) == 0) {
         base = card_server_initialize_scene_object_in_buffer(0, base, 0x387);
-        if (base == 0) {
+        if (base == NULL) {
             card_server_printf(card_info_assert_format, card_info_assert_filename, 0x1A0);
             card_server_exit(1);
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
-        card_dev_refresh_info_object(base);
+        card_dev_destroy_slot_details(base);
         card_dev_info_object.flags &= 0x7FFF;
         card_server_bzero(panel, 0xDFC);
     }
     panel->selected_slot = selected_slot;
-    initialize_menu_primitive_entries(panel, 0x15);
+    init_menu_primitive_entries(panel, 0x15);
     base->template_node = &panel->template_node;
     panel->template_node.next = link_card_info_panel_entries(panel->entries);
     card_dev_initialize_slot_details(panel, owner);
-    base->update_callback = 0;
+    base->update_callback = NULL;
     return base;
 }

@@ -3,8 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-void adjust_scene_position_after_slot_queries(void)
-{
+void adjust_scene_position_after_slot_queries(void) {
     ScriptVariableBlock *position;
     s32 direction;
 

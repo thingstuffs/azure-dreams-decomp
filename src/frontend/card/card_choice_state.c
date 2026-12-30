@@ -5,8 +5,6 @@
 #include "frontend/card.h"
 /* Update the paired card choice selection and animation state. */
 
-
-
 /* Stores a value in the object's embedded state and processes that state. */
 void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 selection) {
     CardChoiceOwner *choice = NODE_BODY(object_addr);

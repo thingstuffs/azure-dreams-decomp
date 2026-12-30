@@ -25,8 +25,7 @@
  * player's side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep.
  * The palette row of its first part without SPRITE_PART_CALLBACK is copied one line up. In that copy the 16 colours at
  * x = 0x30, 0x70, 0xB0 and 0xF0 are copied to the place 0x30 to the left. */
-ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ActorRecord *actor;
     ActorRecord *body;
@@ -39,7 +38,7 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s32 part_index;
 
     actor = NULL;
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         body = NODE_BODY(node);
         actor = body;
@@ -71,13 +70,13 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
         }
 
-        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(node, position, sprite, spawn_flags);
 
         part_index = 0;
         palette = sprite->clut;
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = ROUTE_ROOM_NONE;
-        body->action_callback.handler = update_mandara_behavior;
+        body->action_callback.handler = update_mandara_turn;
         body->tail.scratch.mandara.palette = palette;
 
         part = sprite->source;
@@ -99,7 +98,7 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         palette_strip.y--;
         do {
             MoveImage(&palette_strip, palette_strip.x - MANDARA_SLEEP_COLOR_OFFSET, palette_strip.y);
-            palette_strip.x += 0x40;
+            palette_strip.x += 64;
         } while (palette_strip.x < MANDARA_PALETTE_COLORS);
 
         try_move_actor_to_valid_position(body, position, sprite, actor);

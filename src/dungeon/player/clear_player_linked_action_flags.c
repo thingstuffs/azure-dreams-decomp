@@ -6,8 +6,6 @@
 #include "dungeon/player.h"
 #include "dungeon/player/held_item_kind_data.h"
 
-
-
 /* Clear the root and linked object flags, saving and resetting held_item_record when the root flag is set. */
 void clear_player_linked_action_flags(void) {
     PlayerRecord *root;
@@ -18,7 +16,7 @@ void clear_player_linked_action_flags(void) {
     root = dungeon_player_actor;
     if (root->actor.creature.state_flags & ACTOR_CARRYING) {
         linkedObject = root->carried_or_pushed_object;
-        if (linkedObject != 0) {
+        if (linkedObject != NULL) {
             linkedObject->creature.state_flags &= ~ACTOR_LIFTED;
         }
         rootFlags = root->actor.creature.state_flags;

@@ -64,10 +64,10 @@ void init_large_editor_descriptor(ColorCommand *packet);
 void init_small_editor_descriptor(ColorCommand *packet);
 void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *patch,
                                        ItemMenuDisplayPosition *position);
-void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts);
-void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text);
+void init_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts);
+void init_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text);
 void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text);
-s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count);
+s32 alloc_item_window_buffers(ItemWindowBody *window, s32 entry_count);
 void release_item_window_handle(struct ItemMenuPart **parts);
 void enable_item_window(ObjectNodeHeader *node);
 #endif

@@ -9,23 +9,14 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/object.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
-
-
-
-
 /* Handles a recall of the chosen item's familiar: without ACTOR_PLAYER_AWARE it only shows a message, else removes it
  * (a stand-in fades out). */
-void try_begin_familiar_removal(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection)
-{
+void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection) {
     ActorRecord *removed_actor;
     PlayerRecord *player = player_data;
 
@@ -74,6 +65,6 @@ void try_begin_familiar_removal(void *player_data, ObjectPosition *unused_positi
         removed_actor->action_id = ACTOR_STATE_REMOVAL;
     }
     removed_actor->action_phase = 0;
-    removed_actor->action_callback.handler = 0;
+    removed_actor->action_callback.handler = NULL;
     player->pending_item_action = selection;
 }

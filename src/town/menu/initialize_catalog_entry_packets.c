@@ -3,8 +3,7 @@
 #include "town/menu/catalog_grid_data.h"
 
 /* Initializes 16 entries with fixed attributes and coordinates in a three-column grid. */
-void initialize_catalog_entry_packets(void)
-{
+void init_catalog_entry_packets(void) {
     s32 grid_row;
     s32 grid_col;
     s32 entry_index;
@@ -22,10 +21,10 @@ void initialize_catalog_entry_packets(void)
         grid_row = entry_index / CATALOG_TEXTURE_COLUMNS;
         grid_col = entry_index % CATALOG_TEXTURE_COLUMNS;
         entry_index += 1;
-        entry->data.texture.u0 = grid_col * 0x48;
-        entry->data.texture.v0 = (grid_row * 0x10) - 0x80;
-        entry->data.texture.width = 0x48;
-        entry->data.texture.height = 0x10;
+        entry->data.texture.u0 = grid_col * 72;
+        entry->data.texture.v0 = (grid_row * 16) - 128;
+        entry->data.texture.width = 72;
+        entry->data.texture.height = 16;
         entry += 1;
     }
 }

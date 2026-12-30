@@ -38,8 +38,7 @@ enum SlotCoinPlace {
     SLOTS_HUNDREDS
 };
 
-static __inline__ void update_slot_bet_repeat(SlotMachineBody *machine, u32 buttons)
-{
+static __inline__ void update_slot_bet_repeat(SlotMachineBody *machine, u32 buttons) {
     if (buttons & (PAD_UP | PAD_DOWN)) {
         if (machine->ticks-- < 0) {
             machine->ticks = 0;
@@ -49,15 +48,13 @@ static __inline__ void update_slot_bet_repeat(SlotMachineBody *machine, u32 butt
     }
 }
 
-static __inline__ void begin_slot_close(SlotMachineBody *machine)
-{
+static __inline__ void begin_slot_close(SlotMachineBody *machine) {
     machine->ticks = SLOTS_CLOSE_DELAY;
     machine->state = SLOTS_CLOSE;
 }
 
 /* During the spin, ticks counts how many reels have received stop requests. */
-static __inline__ void stop_next_slot_reel(SlotMachineBody *machine)
-{
+static __inline__ void stop_next_slot_reel(SlotMachineBody *machine) {
     machine->reels[machine->ticks]->body.state = SLOT_REEL_STOPS;
     machine->stop_delay = SLOTS_STOP_DELAY;
     machine->ticks++;
@@ -65,8 +62,7 @@ static __inline__ void stop_next_slot_reel(SlotMachineBody *machine)
 
 static __inline__ void pay_slot_line(SlotMachineBody *machine, const s16 *payouts,
                                      const s32 symbols[][SLOTS_ROWS],
-                                     s32 column, s32 row, u16 line)
-{
+                                     s32 column, s32 row, u16 line) {
     s32 symbol_value;
 
     machine->win_flags |= line;
@@ -78,8 +74,7 @@ static __inline__ void pay_slot_line(SlotMachineBody *machine, const s16 *payout
 }
 
 static __inline__ void score_slot_row(SlotMachineBody *machine, const s16 *payouts,
-                                      const s32 symbols[][SLOTS_ROWS], u16 line, s32 row)
-{
+                                      const s32 symbols[][SLOTS_ROWS], u16 line, s32 row) {
     if (symbols[0][row] != symbols[1][row] || symbols[0][row] != symbols[2][row]) {
         return;
     }
@@ -108,16 +103,14 @@ static __inline__ void score_slot_row(SlotMachineBody *machine, const s16 *payou
 /* The three row numbers follow the reels from left to right. */
 static __inline__ void score_slot_diagonal(SlotMachineBody *machine, const s16 *payouts,
                                            const s32 symbols[][SLOTS_ROWS], u16 line,
-                                           s32 left, s32 middle, s32 right)
-{
+                                           s32 left, s32 middle, s32 right) {
     if (symbols[0][left] == symbols[1][middle] && symbols[2][right] == symbols[0][left]) {
         pay_slot_line(machine, payouts, symbols, 1, middle, line);
     }
 }
 
 /* If the prize has few coins, change one hundred into ten tens or, without hundreds, one ten into ten ones. */
-static __inline__ void make_slot_change(s16 *digits, s32 digit_sum)
-{
+static __inline__ void change_slot_coins(s16 *digits, s32 digit_sum) {
     if (digit_sum < SLOTS_CHANGE_THRESHOLD) {
         if (digits[SLOTS_HUNDREDS] > 0) {
             digits[SLOTS_HUNDREDS]--;
@@ -129,8 +122,7 @@ static __inline__ void make_slot_change(s16 *digits, s32 digit_sum)
     }
 }
 
-static __inline__ void launch_slot_coin(ObjectNodeHeader *coin, const ObjectPosition *position)
-{
+static __inline__ void launch_slot_coin(ObjectNodeHeader *coin, const ObjectPosition *position) {
     ObjectPosition *coin_position;
 
     coin->position->x.v = position->x.v - WORLD_UNITS(320U);

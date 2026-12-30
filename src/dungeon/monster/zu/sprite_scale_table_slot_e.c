@@ -1,7 +1,5 @@
 #include "common.h"
 
-
-
 const u32 zu_slot_e_bark_scale_steps[6] __attribute__((aligned(4))) = {
     0x0C001000,
     0x18001000,

@@ -22,8 +22,7 @@ struct ObjectPosition;
 
 /* Starts U-Boat's spell once it has the action slot, or joins the player's attack when allowed; shows the facing
  * frames, if given, and counts the action as pending. */
-void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
-{
+void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler) {
     ActorRecord *self;
     ActorRecord *player;
     SpellDefinition *spell_table;
@@ -104,9 +103,9 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
     }
 
     entity->action_phase = 0;
-    entity->action_callback.handler = 0;
+    entity->action_callback.handler = NULL;
 
-    if (frame_table != 0) {
+    if (frame_table != NULL) {
         action_sprite->frameTable = frame_table;
         view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(action_sprite, frame_table[view_direction & DIRECTION_MASK], 0);

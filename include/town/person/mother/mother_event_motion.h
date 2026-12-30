@@ -8,7 +8,7 @@
 #include "shared/town_object.h"
 #include "town/person/object/set_direction_animations.h"
 
-extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
+extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #include "town/person/object_setup.h"
 extern TownAnimationSource mother_event_idle_heading_entries[];
 
@@ -20,6 +20,5 @@ void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *pos
 void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_arg);
 void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void start_mother_event_return(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
-
 
 #endif

@@ -3,7 +3,6 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Closes the eight software and hardware card events and asserts on any failed close. */
 void card_dev_close_events(void) {
     card_server_EnterCriticalSection();

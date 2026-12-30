@@ -21,8 +21,7 @@
 
 /* Uses a slowing item: the player's use is deferred (returns 0). A monster that eats it may be slowed; one that
  * refuses it drops it. */
-s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind)
-{
+s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind) {
     if (target == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
@@ -32,7 +31,7 @@ s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, use_kind);
         if (feed_actor_restore_mp(
-                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }

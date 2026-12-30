@@ -19,7 +19,6 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Values of ManoevaSplitBody.phase. */
 enum ManoevaSplitPhase {
     MANOEVA_SPLIT_FLY = 0, /* Manoeva's split copy flies in an arc and lands at the center of its destination tile */
@@ -28,14 +27,11 @@ enum ManoevaSplitPhase {
 };
 
 /* Free nodes required to spawn a split Manoeva. */
-enum ManoevaSplitLimit {
-    MANOEVA_SPLIT_NODE_MINIMUM = 3, /* Nodes that the split needs, free or evictable */
-};
+#define MANOEVA_SPLIT_NODE_MINIMUM 3 /* Nodes that the split needs, free or evictable */
 
 /* Flies Manoeva's split copy in an arc to its tile, then tries to spawn a Manoeva there with half the parent's HP and
  * max HP, rounded up. */
-void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 state;
     s32 height_offset;
     ActorRecord *created;
@@ -57,7 +53,7 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
     u32 child_properties;
     u32 child_state_flags;
     u32 inherited_flags;
-    u8 *spawn_variant = 0;
+    u8 *spawn_variant = NULL;
     u16 side_and_element;
     u16 removal_flags;
 
@@ -104,8 +100,8 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
 
     case MANOEVA_SPLIT_WAIT_TO_SPAWN:
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
-            if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR) == 0) {
-                if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FAMILIAR) == 0) {
+            if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR) == NULL) {
+                if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FAMILIAR) == NULL) {
                     return;
                 }
             }
@@ -132,7 +128,9 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
                 motion->target_tile_x,
                 motion->target_tile_y,
                 motion->target_height);
-            if (created != 0) {
+            if (created != NULL) {
+                u8 *facing_frames;
+
                 init_monster_from_stats(created, MONSTER_MANOEVA);
                 created->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
                 child_properties = created->creature.property_flags;
@@ -157,13 +155,13 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
                 if (source->creature.property_flags & ACTOR_PARTY_MEMBER) {
                     created->action_data.nodes[0] = motion->parent_node;
                 } else {
-                    if (source->action_data.nodes[0] != 0) {
+                    if (source->action_data.nodes[0] != NULL) {
                         created->action_data.nodes[0] = source->action_data.nodes[0];
                     }
                 }
 
                 parent = (ActorNode *)child_actor->action_data.nodes[0];
-                if (parent != 0) {
+                if (parent != NULL) {
                     parent->body.tail.scratch.manoeva.linked_child_count++;
                 }
 
@@ -171,13 +169,11 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
                 created_sprite->frameTable = manoeva_action_finish_direction_frames;
                 created_sprite->flags |= SPRITE_ANIM_ENDED;
                 created_sprite->clut = motion->source_clut;
-                {
-                    u8 *facing_frames = created_sprite->frameTable;
-                    select_sprite_entry(created_sprite,
-                        facing_frames
-                            [VIEW_DIRECTION(created->creature.facing)],
-                        0);
-                }
+                facing_frames = created_sprite->frameTable;
+                select_sprite_entry(created_sprite,
+                    facing_frames
+                        [VIEW_DIRECTION(created->creature.facing)],
+                    0);
                 retain_spawn_resource(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR);
             }
         }

@@ -5,7 +5,7 @@
 #include "town/event/motion.h"
 
 /* Stop the object, turn its collider off, and start its motion toward the shared target with a timer of 7. */
-void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
+void init_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     collider->head.active = 0;
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;

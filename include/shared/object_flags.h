@@ -26,7 +26,6 @@ extern ObjectFlagBlock object_flag_block;
  * store the member. */
 extern s32 object_removal_flags;
 
-
 #include "shared/object_node_flags.h"
 
 /* update_nodes_and_render_frame tests this summary bit before removing marked nodes. */
@@ -35,5 +34,10 @@ extern s32 object_removal_flags;
 /* Asks update_nodes_and_render_frame to remove the object whose body is `body`: marks its node and the shared flag word.
  * Use it as a statement of its own inside braces. Needs shared/object_node.h. */
 #define NODE_MARK_REMOVE(body) { NODE_HEADER(body)->flags |= NODE_REMOVE; object_flag_block.flags |= OBJECT_REMOVE_PENDING; }
+
+/* Marks the node of `body` for removal and leaves the shared flag word to the caller, for code that keeps this word as a variable
+ * of its own, sets it later, or stores something just before the mark. The mark goes through a pointer: as a member it would change
+ * places with that read or store. Use it as a statement of its own inside braces. Needs shared/object_node.h. */
+#define NODE_SET_REMOVE(body) { u16 *remove_flags = &NODE_HEADER(body)->flags; *remove_flags |= NODE_REMOVE; }
 
 #endif

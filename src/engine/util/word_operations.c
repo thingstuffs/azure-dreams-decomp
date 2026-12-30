@@ -26,8 +26,7 @@ void copy_words_forward(void *dst, const void *src, int count) {
 }
 
 /* Swap two words. */
-void swap_int_values(int *left, int *right)
-{
+void swap_int_values(int *left, int *right) {
     int saved = *left;
     *left = *right;
     *right = saved;

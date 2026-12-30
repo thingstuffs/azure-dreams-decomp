@@ -4,8 +4,7 @@
 #include "frontend/settings.h"
 
 /* Read the signed effect state. */
-static __inline__ s16 load_signed_state(ColorEffect *effect)
-{
+static __inline__ s16 load_signed_state(ColorEffect *effect) {
     s16 value;
 
     value = effect->state;
@@ -13,8 +12,7 @@ static __inline__ s16 load_signed_state(ColorEffect *effect)
 }
 
 /* Cycles a timed color fade and marks the effect for removal when its owner is flagged. */
-void update_settings_color_cycle(ColorEffect *effect)
-{
+void update_settings_color_cycle(ColorEffect *effect) {
     s16 state;
     s32 initial_state;
     s16 timer;

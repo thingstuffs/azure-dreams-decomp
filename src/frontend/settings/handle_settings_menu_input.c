@@ -31,8 +31,7 @@ enum {
 };
 
 /* Handles the options menu, adjusting audio levels and applying display settings. */
-void handle_settings_menu_input(SettingsScreenBody *menu)
-{
+void handle_settings_menu_input(SettingsScreenBody *menu) {
     GameWork *game_work = &g_game_work;
     s32 buttons;
     s32 step_or_mode;
@@ -44,7 +43,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         menu->state++;
         /* fallthrough */
     case SETTINGS_FADE_IN:
-        if (render_screen_fade_decreasing_intensity(&menu->fade) == 0) {
+        if (draw_screen_fade_decreasing_intensity(&menu->fade) == 0) {
             return;
         }
         menu->timer = 300;
@@ -155,11 +154,11 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
     case SETTINGS_BEGIN_EXIT:
         SD_Call(AUDIO_SEQUENCE_STOP_REQUEST);
         menu->fade.elapsed_frames = 0;
-        menu->fade.duration = 0x10;
+        menu->fade.duration = 16;
         menu->state++;
         /* fallthrough */
     case SETTINGS_FADE_OUT:
-        if (render_screen_fade_increasing_intensity(&menu->fade) == 0) {
+        if (draw_screen_fade_increasing_intensity(&menu->fade) == 0) {
             return;
         }
         create_title_menu();

@@ -4,8 +4,6 @@
 #include "town/shop/item_menu_scene_state_data.h"
 #include "town/shop/item.h"
 
-
-
 /* Save the selected item for phase 5 and return request code 1. */
 s32 set_item_menu_record_state_five(struct DungeonItemEntry *item) {
     item_menu_scene_state.item = item;

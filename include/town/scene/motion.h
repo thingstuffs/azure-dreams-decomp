@@ -89,7 +89,7 @@ void reset_camera_chase_with_repeated_x(void);
 
 /* old_tako_update_tinted_particle.c */
 struct SpriteFrameState;
-void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
+void old_tako_update_tinted_particle(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void build_temple_on_temple_lot(void);
 

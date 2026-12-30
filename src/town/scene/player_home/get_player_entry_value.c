@@ -6,7 +6,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-
 /* Returns the player's value for the selected entry, first setting F_sbs01_pad12 if that entry's condition is zero. */
 s32 get_player_entry_value(void) {
     TownEventState *same_event_state;

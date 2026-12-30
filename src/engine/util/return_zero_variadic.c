@@ -2,7 +2,6 @@
 #include "common.h"
 #include "slus.h"
 
-s32 return_zero_variadic(const char *format, ...)
-{
+s32 return_zero_variadic(const char *format, ...) {
     return 0;
 }

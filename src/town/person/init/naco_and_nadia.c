@@ -5,8 +5,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Register Naco with the same tables as Nadia. */
-void init_naco_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+void init_naco_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     register_object_slot_with_tables(object, TOWN_PERSON_NACO, town_slots_26_36_state_handlers, town_slots_26_36_indexed_handlers, town_slots_26_36_animation_tables, town_slots_26_36_descriptor);
 }
 

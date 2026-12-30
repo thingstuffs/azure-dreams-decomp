@@ -6,10 +6,6 @@
 #include "town/person/motion.h"
 #include "town/person/state_updates.h"
 
-
-
-
-
 /* Fill the position history and set the person to follow it, starting at the player's position raised by one map
  * cell step. */
 void init_kewne_follower(TownObjectRecord *object, ObjectPosition *position) {

@@ -3,7 +3,6 @@
 #include "town/devkit/shop_selection_data.h"
 #include "town/devkit/state.h"
 
-
 /* Read the selected row value and process entry 2 before returning it. */
 s32 read_flag_row_report_2(void) {
     s32 row_index;

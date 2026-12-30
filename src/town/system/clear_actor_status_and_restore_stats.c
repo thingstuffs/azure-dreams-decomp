@@ -5,8 +5,7 @@
 #include "shared/actor_status_ids.h"
 
 /* Clears the actor's statuses, refills HP and MP, resets attack and defense to their base and reapplies its effects. */
-void clear_actor_status_and_restore_stats(ActorRecord *actor)
-{
+void clear_actor_status_and_restore_stats(ActorRecord *actor) {
     s32 entry_index;
 
     for (entry_index = ACTOR_LAST_STATUS_SLOT; entry_index >= 0; entry_index--) {

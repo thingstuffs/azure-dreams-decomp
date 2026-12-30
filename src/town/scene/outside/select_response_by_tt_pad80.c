@@ -5,7 +5,6 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 
-
 /* Returns one response while script flag Ftt_pad80 is set and another while it is clear. */
 u8 *select_response_by_tt_pad80(void) {
     if (get_script_flag_mask(Ftt_pad80) != 0) {

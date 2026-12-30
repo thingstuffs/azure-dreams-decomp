@@ -31,8 +31,7 @@
 #include "engine/entity.h"
 
 /* Searches all 64 ground-item slots for a nonempty item at X/Y, excluding the supplied slot. */
-s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y)
-{
+s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y) {
     s32 slot;
 
     for (slot = 0; slot < GROUND_ITEM_COUNT; slot++) {
@@ -47,8 +46,7 @@ s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y)
 }
 
 /* Restores loaded item tiles or places random floor items, applies special drops, and sets their heights. */
-void populate_floor_item_records(void)
-{
+void populate_floor_item_records(void) {
     u8 tile_x;
     u8 tile_y;
     u8 item_category;
@@ -285,8 +283,7 @@ void clear_dungeon_ground_items(void) {
 }
 
 /* Builds cumulative category weights from eligible item definitions and their rarity flags. */
-void build_cumulative_item_weights(void)
-{
+void build_cumulative_item_weights(void) {
     s32 total_weight;
     s32 category_index;
     s32 item_index;
@@ -376,8 +373,7 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
 
 /* Spends a random budget, larger on higher floors, on coin drops; a coin meant for a tile that already holds an item
  * is lost. */
-void scatter_random_coins_on_floor(void)
-{
+void scatter_random_coins_on_floor(void) {
     u8 x;
     u8 y;
     s32 budget;
@@ -569,7 +565,7 @@ void restore_spawns_and_place_floor_traps(void) {
             }
             dungeon_floor_object_positions[slot].flags |= SPRITE_ANIM_PAUSED;
         }
-        dungeon_floor_object_positions[slot].attached_node = 0;
+        dungeon_floor_object_positions[slot].attached_node = NULL;
     }
 }
 /* Clears the 32 words of floor_objects in reverse order. */
@@ -583,20 +579,19 @@ void clear_dungeon_object_entries(void) {
 
 /* Creates a label sprite 640 pixels right of the given position, which it then slides to, with a normal or alternate
  * tint. */
-void create_floor_label_sprite(s16 x, s16 y, s16 tinted, SpritePartCommand *sprite_source)
-{
+void create_floor_label_sprite(s16 x, s16 y, s16 tinted, SpritePartCommand *sprite_source) {
     u16 flags;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
     FloorLabelTransitionBody *transition;
 
-    object = allocate_flagged_object_node(NODE_SPRITE);
+    object = alloc_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = update_effect_position_and_scale_transition;
         register_node(object, draw_linked_sprites);
         position = object->position;
-        position->x.w.i = x + 0x280;
+        position->x.w.i = x + 640;
         position->y.w.i = y;
         position->z.w.i = 1;
         render_state = object->sprite;
@@ -612,22 +607,21 @@ void create_floor_label_sprite(s16 x, s16 y, s16 tinted, SpritePartCommand *spri
         render_state->tpage_abr = BLEND_ADD;
         transition = NODE_BODY(object);
         render_state->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        transition->ticks_left = 0x18;
+        transition->ticks_left = 24;
         transition->target_x = x;
     }
 }
 
 /* Creates the floor label and number sprites, tinted in the second tower; floor 40 outside the second tower gets
  * only a special label. */
-void create_floor_label_and_number_sprites(void)
-{
+void create_floor_label_and_number_sprites(void) {
     u8 digits[3];
     u8 *digit_ptr;
     SpritePartCommand *special_label;
     s32 draw_mode;
     s16 draw_x;
     s32 draw_y_fixed;
-    special_label = 0;
+    special_label = NULL;
     if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) {
         if (current_dungeon_floor == DUNGEON_TOP_FLOOR) {
             special_label = special_floor_label_sprite_source;
@@ -637,18 +631,18 @@ void create_floor_label_and_number_sprites(void)
         draw_mode = FLOOR_LABEL_TINTED;
     }
 
-    if (special_label != 0) {
-        create_floor_label_sprite(0xAA, 0x78, FLOOR_LABEL_NORMAL, special_label);
+    if (special_label != NULL) {
+        create_floor_label_sprite(170, 120, FLOOR_LABEL_NORMAL, special_label);
         return;
     }
 
-    create_floor_label_sprite(0xAA, 0x78, draw_mode, floor_label_sprite_source);
+    create_floor_label_sprite(170, 120, draw_mode, floor_label_sprite_source);
     digit_ptr = digits;
     uint_to_dec_str(current_dungeon_floor, digit_ptr);
 
-    draw_x = 0xC8;
+    draw_x = 200;
     if (digits[1] == 0) {
-        draw_x = 0xDA;
+        draw_x = 218;
     }
 
     if (digits[0] != 0) {
@@ -658,7 +652,7 @@ void create_floor_label_and_number_sprites(void)
                 create_floor_label_sprite(draw_x, draw_y_fixed >> 16, draw_mode, floor_digit_sprite_sources[*digit_ptr]);
             }
             digit_ptr++;
-            draw_x += 0x12;
+            draw_x += 18;
         } while (*digit_ptr != 0);
     }
 }

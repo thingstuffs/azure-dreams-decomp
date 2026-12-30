@@ -10,10 +10,9 @@
 #include "town/player/input.h"
 #include "town.h"
 
-
 void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);
-    player->action_callback = update_movement_and_expire_state;
+    player->action_callback = update_player_jump_wind_up;
     player->timer = 3;
 }
 
@@ -43,7 +42,7 @@ void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unu
 
 /* Select action_object_direction_frames and install update_airborne_object_with_land_effects as the town player's
  * action callback. */
-void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_airborne_object_with_land_effects;
 }
@@ -52,7 +51,7 @@ void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_p
  * Faces the player the way the pad points (if it does), selects movement_action_direction_frames, and installs
  * update_actor_movement_actions with count 6.
  */
-void initialize_movement_actions(TownPlayerRecord *player, s32 setup_arg, SpriteFrameState *sprite, s32 setup_extra) {
+void init_movement_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(movement_action_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_actions;
@@ -69,7 +68,7 @@ void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *un
 }
 
 /* Selects interaction_fallback_direction_frames and installs dispatch_actor_interaction_with_fallback with count 6. */
-void initialize_interaction_fallback_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_interaction_fallback_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(interaction_fallback_direction_frames, player, sprite);
     player->action_callback = dispatch_actor_interaction_with_fallback;
     player->timer = 6;
@@ -95,7 +94,7 @@ void begin_town_player_carry(TownPlayerRecord *player, ObjectPosition *unused_po
 
 /* Sets the step sound timer to six and updates the player's facing if a direction is held. Selects the interaction
  * frames and starts update_actor_position_and_interaction. */
-void initialize_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
@@ -132,8 +131,8 @@ void begin_town_player_throw(TownPlayerRecord *player, ObjectPosition *unused_po
     player->timer = 6;
 }
 
-/* Installs update_actor_interaction_actions and sets the action counter to 0x13. */
+/* Installs update_actor_interaction_actions and sets the action counter to 19. */
 void install_actor_interaction_handler(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     player->action_callback = update_actor_interaction_actions;
-    player->timer = 0x13;
+    player->timer = 19;
 }

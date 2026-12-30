@@ -152,7 +152,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_bo
             }
         } else {
             callback = part->data.callback;
-            if (callback != 0) {
+            if (callback != NULL) {
                 callback(callback_body, position, sprite, part);
             }
         }

@@ -9,7 +9,6 @@ struct TownObjectRecord;
 #include "town/person/object/set_direction_animations.h"
 #include "shared/object_index_slots.h"
 
-
 #include "town/map/object.h"
 #include "town/person/object_setup.h"
 extern TownAnimationSource brighten_object_heading_entries[];

@@ -26,11 +26,11 @@ extern s16 randomized_effect_base_angles[];
 extern u8 *randomized_effect_sprite_sources[];
 
 extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotionBody *state,
-                                                 ObjectPosition *unused_context, SpriteFrameState *appearance);
+                                                 ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 extern SpriteSourceEntry *randomized_effect_animation_lists[];
 
-void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
+void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
+void update_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

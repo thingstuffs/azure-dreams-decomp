@@ -9,10 +9,8 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-
 /* Set up the first fade-in/out visual in black at unit scale at (56, 40, 144) and register it for drawing. */
-void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
-{
+void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner) {
     CdCueEffectBody *effect;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;

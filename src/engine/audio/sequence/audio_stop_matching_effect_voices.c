@@ -4,10 +4,8 @@
 #include "slus.h"
 #include "slus/data.h"
 
-
 /* Stops every active effect voice that plays the given note of the given bank and program. */
-void audio_stop_matching_effect_voices(s32 bank_program, s32 note_pitch)
-{
+void audio_stop_matching_effect_voices(s32 bank_program, s32 note_pitch) {
     s32 matching_voice_mask;
     s32 slot_index;
 

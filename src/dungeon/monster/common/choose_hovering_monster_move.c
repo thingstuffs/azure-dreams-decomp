@@ -33,8 +33,6 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
-
 /* A closed choice can attack or spend the turn. An open choice can queue at most one step. */
 void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position,
                                   SpriteFrameState *sprite, ActorRecord *actor) {

@@ -12,9 +12,8 @@ enum {
     CYCLING_SPRITE_EMIT = 2
 };
 
-
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
-void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 color_step;
     s32 color_index;
     s16 color_bits;
@@ -43,30 +42,30 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         color_step = effect->color_step;
         color_step %= 7;
         color_step += 1;
-        color_shifted = color_step << 0x10;
-        color_bits = color_shifted >> 0x10;
+        color_shifted = color_step << 16;
+        color_bits = color_shifted >> 16;
         color_quarter_bias = color_bits;
         if (color_bits < 0) {
             color_quarter_bias += 3;
         }
-        color_half = (s32)(color_bits + (color_shifted >> 0x1F)) >> 1;
+        color_half = (s32)(color_bits + (color_shifted >> 31)) >> 1;
         sprite->color.c.r = ((color_quarter_bias >> 2) << 7) + 0x40;
         sprite->color.c.g = ((((s16)color_half - (((s32)((s16)color_half
-            + ((u32)(color_half << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) + 0x40;
-        sprite->color.c.b = (((color_bits - (color_half * 2)) << 0x10) >> 9) + 0x40;
+            + ((u32)(color_half << 16) >> 31)) >> 1) * 2)) << 16) >> 9) + 0x40;
+        sprite->color.c.b = (((color_bits - (color_half * 2)) << 16) >> 9) + 0x40;
     }
     sprite->angle_z += 0x300;
     switch (effect->phase) {
     case CYCLING_SPRITE_FLY:
-        pos_x = motion->x.v;
-        vel_x = motion->velocity_x.v;
-        vel_y = motion->velocity_y.v;
-        vel_z = motion->velocity_z.v;
-        motion->x.v = pos_x + vel_x;
-        pos_y = motion->y.v;
-        pos_z = motion->z.v;
-        motion->y.v = pos_y + vel_y;
-        motion->z.v = pos_z + vel_z;
+        pos_x = position->x.v;
+        vel_x = position->velocity_x.v;
+        vel_y = position->velocity_y.v;
+        vel_z = position->velocity_z.v;
+        position->x.v = pos_x + vel_x;
+        pos_y = position->y.v;
+        pos_z = position->z.v;
+        position->y.v = pos_y + vel_y;
+        position->z.v = pos_z + vel_z;
         if (effect->elapsed_ticks < effect->duration) {
             return;
         }
@@ -77,26 +76,26 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
     case CYCLING_SPRITE_SHRINK:
         sprite->clut = 0;
         sprite->flags &= ~SPRITE_OWN_CLUT;
-        scale = (0x19 - effect->elapsed_ticks) << 8;
+        scale = (25 - effect->elapsed_ticks) << 8;
         sprite->scale_x = sprite->scale_y = scale;
-        if (effect->elapsed_ticks < 0x10) {
+        if (effect->elapsed_ticks < 16) {
             return;
         }
         color_index = rand();
         height_offsets = entity_height_offsets;
         triple_height = height_offsets[effect->target->creature.species] * 3;
-        create_channel_tinted_effect(effect, motion, color_index, 0 - (triple_height / 4));
-        create_offset_color_effect(effect, motion, height_offsets[effect->target->creature.species]);
+        create_channel_tinted_effect(effect, position, color_index, 0 - (triple_height / 4));
+        create_offset_color_effect(effect, position, height_offsets[effect->target->creature.species]);
         effect->elapsed_ticks = 0;
         effect->phase++;
         return;
 
     case CYCLING_SPRITE_EMIT:
-        create_phase_colored_effect(effect, motion, rand() % 7, effect->orbit_angle);
-        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + ANGLE_QUARTER_TURN));
-        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + ANGLE_HALF_TURN));
-        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0xC00));
-        if (effect->elapsed_ticks < 0x30) {
+        create_phase_colored_effect(effect, position, rand() % 7, effect->orbit_angle);
+        create_phase_colored_effect(effect, position, rand() % 7, (s16)(effect->orbit_angle + ANGLE_QUARTER_TURN));
+        create_phase_colored_effect(effect, position, rand() % 7, (s16)(effect->orbit_angle + ANGLE_HALF_TURN));
+        create_phase_colored_effect(effect, position, rand() % 7, (s16)(effect->orbit_angle + 0xC00));
+        if (effect->elapsed_ticks < 48) {
             return;
         }
         effect->elapsed_ticks = 0;

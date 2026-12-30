@@ -39,8 +39,8 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
         dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
         begin_player_menu_action(&controller->actor, motion, sprite, &create_animated_selection_menu_owner);
         selected_item_record_alias.subject.item = NULL;
-        controller->wait_object = 0;
-        controller->selected_familiar = 0;
+        controller->wait_object = NULL;
+        controller->selected_familiar = NULL;
         return;
     }
     if ((controller->actor.action_id != ACTOR_STATE_ASLEEP) && (actor->creature.state_flags & ACTOR_ASLEEP)) {

@@ -7,8 +7,6 @@
 #include "shared/town_root.h"
 #include "shared/dungeon_item_entries.h"
 
-
-
 /* Ask the town service for the temple building's price, keep it in scene_item_buy_price and return it. */
 s32 store_temple_buy_price(void) {
     DungeonItemEntry building;

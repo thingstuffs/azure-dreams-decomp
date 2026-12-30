@@ -3,8 +3,8 @@
 #include "sdk/libgpu.h"
 #include "slus/data.h"
 
-enum { GRADIENT_CHANNEL_MASK = 0x3E0 };
-enum { GRADIENT_SLOT_MASK = 0xF };
+#define GRADIENT_CHANNEL_MASK 0x3E0
+#define GRADIENT_SLOT_MASK 0xF
 
 /* color_index divides the gradient palette into two ramps after the blank entry. */
 enum GradientBoundary {
@@ -14,8 +14,7 @@ enum GradientBoundary {
 
 /* Uploads a palette of eight colors that blend from the first color through the second to the third, after an empty
  * entry. The other seven entries sent are not set. */
-void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end)
-{
+void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end) {
     s16 colors[PALETTE_COLORS];
     s32 color_index;
     s32 start_weight;

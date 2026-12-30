@@ -3,9 +3,7 @@
 #include "common.h"
 #include "frontend/libcard/message.h"
 
-
-
 /* Stop this node by clearing its header update callback. */
 void card_boot_stop_slot_window_updates(struct CardSlotWindow *window) {
-    NODE_HEADER(window)->update_callback = 0;
+    NODE_HEADER(window)->update_callback = NULL;
 }

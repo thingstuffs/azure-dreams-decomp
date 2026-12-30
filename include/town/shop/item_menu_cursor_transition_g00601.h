@@ -21,7 +21,7 @@ enum {
 typedef struct ItemMenuTransition {
     ItemMenuListMotion motion;
     u8 pad_2C[8];
-    s32 display_config; /* of the menu that made it; copied, not read */
+    s32 item_index; /* position of the chosen item in the item menu; stored, not read */
     u8 *entry_ids; /* selected callback indices in the display controller */
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands row_panel; /* +0x40: drawn behind every text row */

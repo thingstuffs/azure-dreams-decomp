@@ -11,9 +11,6 @@
 #include "dungeon/effect.h"
 #include "engine/node/registration.h"
 
-
-
-
 /* Spawns a sprite behind the source with its X and Y velocities reversed and enlarged, and a random Z velocity. */
 void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
     s16 *y_offset;
@@ -26,7 +23,7 @@ void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
 
     direction_bits >>= DIRECTION_SHIFT;
     direction = direction_bits & DIRECTION_MASK;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;
@@ -37,15 +34,15 @@ void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
         y_offset = &dir_step_y[direction];
         motion->x.w.i =
             (source->x.w.i -
-                  (x_offsets[direction] * 0x10));
+                  (x_offsets[direction] * 16));
         motion->y.w.i =
-            (source->y.w.i - (*y_offset * 0x10));
+            (source->y.w.i - (*y_offset * 16));
         motion->z.w.i = source->z.w.i;
         motion->velocity_x.v =
             0 - (source->velocity_x.v * ((rand() & 1) + 2));
         motion->velocity_y.v =
             0 - (source->velocity_y.v * ((rand() & 1) + 2));
-        motion->velocity_z.v = (~rand() & 1) << 0xF;
+        motion->velocity_z.v = (~rand() & 1) << 15;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = ONE;

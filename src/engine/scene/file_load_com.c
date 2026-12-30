@@ -8,11 +8,9 @@
 #include "engine/audio/sound_set_resources.h"
 #include "engine/cd_commands.h"
 
-
 /* Reads a file from disc to its destination, or to the GPU scratch buffer if it names none, and runs its image load
  * commands. */
-void file_load_com(CdReadCommand *descriptor)
-{
+void file_load_com(CdReadCommand *descriptor) {
     s32 destination;
     u32 *scratch;
     void *offset_base;
@@ -31,7 +29,7 @@ void file_load_com(CdReadCommand *descriptor)
         gpu_scratch_write_pointer = scratch_base;
         scratch = scratch_base;
     }
-    Control_CD(CdlReadN, descriptor, 0);
+    Control_CD(CdlReadN, descriptor, NULL);
     drain_cd_command_queue();
     run_image_load_commands((CdImageStreamCommand *)destination, scratch);
 }

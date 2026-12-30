@@ -9,8 +9,8 @@ void tcame_lock(void) {
 
     select_target = town_camera_chase_state.select_target;
     track_target = town_camera_chase_state.track_target;
-    town_camera_chase_state.select_target = 0;
-    town_camera_chase_state.track_target = 0;
+    town_camera_chase_state.select_target = NULL;
+    town_camera_chase_state.track_target = NULL;
     saved_camera_callbacks[0] = select_target;
     saved_camera_callbacks[1] = track_target;
 }
@@ -27,5 +27,5 @@ void tcame_return_plus(void) {
 
     tcame_return();
 
-    camera_state->previous_target = 0;
+    camera_state->previous_target = NULL;
 }

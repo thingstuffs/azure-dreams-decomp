@@ -39,31 +39,24 @@ enum WeadogFlightPhase {
     WEADOG_FLIGHT_SHRINK_AND_FALL = 2,
 };
 
-
-
-
-void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_weadog_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord *spawn_weadog(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_random_color_offset_effect(struct ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 timer, s16 offset_x, s16 offset_y, s16 offset_z);
-void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
+void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* The flight callbacks use the velocity high halves as landing targets. */
-void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *unused_actor);
+void update_weadog_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *unused_actor);
 
 extern SpritePartCommand weadog_projectile_sprite_source[];
 void weadog_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/turn_dispatch.h"
 
-
-void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity);
+void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum WeadogState {
-    WEADOG_STATE_THROW_MEAT = 0x17, /* throw a piece of meat */
-};
+#define WEADOG_STATE_THROW_MEAT 0x17 /* throw a piece of meat */
 
 #endif

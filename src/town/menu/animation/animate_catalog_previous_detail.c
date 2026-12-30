@@ -11,8 +11,7 @@
 /* The previous-detail transition temporarily clears the catalog handlers.
  * The display argument is passed through both calls while the slots are saved globally. */
 
-void animate_catalog_previous_detail(CatalogDisplay *display)
-{
+void animate_catalog_previous_detail(CatalogDisplay *display) {
     s32 object_index;
     ItemMenuPart *target_object;
     ItemMenuDisplayPosition *vector;
@@ -25,7 +24,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
 
     switch (display->transition_frame) {
     case 1:
-        display->parts[CATALOG_GRID_BASE]->handler = 0;
+        display->parts[CATALOG_GRID_BASE]->handler = NULL;
         bind_catalog_detail_parts_turned_away();
         refresh_catalog_secondary_detail(display);
         store_cached_value_at_pointer();
@@ -39,7 +38,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
         while (clear_index < CATALOG_SECONDARY_CONTENT) {
             clear_entry = *clear_cursor++;
             clear_index += 1;
-            clear_entry->handler = 0;
+            clear_entry->handler = NULL;
         }
         return;
     case 8:
@@ -76,7 +75,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
         while (clear_index < CATALOG_GRID_BASE) {
             clear_entry_2 = *clear_cursor++;
             clear_index += 1;
-            clear_entry_2->handler = 0;
+            clear_entry_2->handler = NULL;
         }
     /* fallthrough */
     case 20:

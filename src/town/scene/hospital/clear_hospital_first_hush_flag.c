@@ -3,7 +3,6 @@
 #include "common.h"
 #include "town/scene/event.h"
 
-
 /* Clears F_shospital_first_hush and returns zero. */
 s32 clear_hospital_first_hush_flag(void) {
     clear_script_flag_bit(F_shospital_first_hush);

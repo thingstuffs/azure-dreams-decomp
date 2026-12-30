@@ -4,7 +4,6 @@
 #include "town/scene/collision.h"
 #include "town/event.h"
 
-
 /*
  * Marks the collider active and installs the surface motion update as the object's state callback.
  */

@@ -18,10 +18,10 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartC
     SpriteFrameState *render_data;
     ObjectPosition *position;
 
-    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = &retire_effect_when_status_set;
-        register_node(object, &render_status_linked_sprite_chain);
+        register_node(object, &draw_status_linked_sprite_chain);
         position = object->position;
         position->x.w.i = source_pos->x.w.i;
         position->y.w.i = source_pos->y.w.i;

@@ -9,7 +9,7 @@
 #include "town/scene/list_setup.h"
 
 /* Move Weedy each call; once Weedy is off the screen, set F_act_wedy and remove Weedy from the scene. */
-void advance_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.v += WORLD_UNITS(4);
     position->y.v -= 0x15555;
     if (sprite->flags & SPRITE_OFFSCREEN) {

@@ -13,8 +13,7 @@ void old_mole_retire_label_on_completion(TextGlyphBody *label) {
     owner = label->owner;
     if (label->state == 0) {
         if (owner->flags & MOLE_GAME_OVER) {
-            u16 *flags = &NODE_HEADER(label)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(label);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

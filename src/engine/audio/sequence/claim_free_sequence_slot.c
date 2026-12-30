@@ -2,11 +2,9 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 
-
 /* Registers a recognized sequence header in the first free of the first eight slots, returning its index or -1 on
  * failure. */
-s16 claim_free_sequence_slot(SequenceData *header, s32 bank_slot)
-{
+s16 claim_free_sequence_slot(SequenceData *header, s32 bank_slot) {
     u32 magic = header->identifier;
     SoundSequenceSlot *slot;
     s32 slot_index;

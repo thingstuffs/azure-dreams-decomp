@@ -13,7 +13,6 @@ struct TownObjectRecord;
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-
 extern TownAnimationSource camera_chase_heading_entries[];
 extern TownAnimationSource *camera_chase_animation_lists[];
 extern PersonDescriptor camera_chase_descriptor;

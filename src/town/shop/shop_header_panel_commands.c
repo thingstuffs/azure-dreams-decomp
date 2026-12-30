@@ -7,7 +7,7 @@
 
 /* Fills the translucent flat quad for a rectangle and the draw mode after it that ends the list
  * (a FlatQuadCommands). */
-void initialize_shop_display_records(CommandSlot *slot, const RECT *rect) {
+void init_shop_display_records(CommandSlot *slot, const RECT *rect) {
     u8 width;
     u8 height;
 
@@ -30,5 +30,5 @@ void initialize_shop_display_records(CommandSlot *slot, const RECT *rect) {
 /* Build the shop header with a translucent flat quad behind the two-color panel. */
 void build_shop_panel_records(ShopPanelCommands *panel) {
     build_panel_rectangle_packets(panel->frame.slots, &shop_panel_rect_spec);
-    initialize_shop_display_records(panel->shade.slots, &shop_panel_rect_spec);
+    init_shop_display_records(panel->shade.slots, &shop_panel_rect_spec);
 }

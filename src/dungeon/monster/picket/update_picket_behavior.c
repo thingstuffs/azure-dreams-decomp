@@ -68,7 +68,7 @@ static __inline__ void carry_out_picket_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 picket_spell_direction_frames, update_picket_behavior);
+                                 picket_spell_direction_frames, update_picket_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -79,7 +79,7 @@ static __inline__ void carry_out_picket_action(enum TurnActionCode action,
 }
 
 /* A scripted boundary prevents theft. Picket can still drop its carried item. */
-void update_picket_behavior(ActorRecord *body, ObjectPosition *position,
+void update_picket_turn(ActorRecord *body, ObjectPosition *position,
                             SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);

@@ -67,11 +67,8 @@
 #include "town/shop/object.h"
 #include "engine/resource.h"
 
-
-
 /* Sets up the object to be drawn as the given lit mesh, at unit scale, unrotated and in the view's tint. */
-void initialize_and_register_lit_mesh(TownObjectRecord *body, LitMeshSprite *mesh, s32 mesh_index)
-{
+void init_and_register_lit_mesh(TownObjectRecord *body, LitMeshSprite *mesh, s32 mesh_index) {
     mesh->scale[0] = mesh->scale[1] = mesh->scale[2] = ONE;
     mesh->clut = 0;
     mesh->flags = 0;
@@ -83,7 +80,7 @@ void initialize_and_register_lit_mesh(TownObjectRecord *body, LitMeshSprite *mes
     mesh->rotation[2] = 0;
     mesh->rotation[1] = 0;
     mesh->rotation[0] = 0;
-    mesh->frame_entry = 0;
+    mesh->frame_entry = NULL;
     mesh->frame_index = 0;
     mesh->frame_ticks = 0;
     register_node(NODE_HEADER(body), draw_linked_lit_meshes);
@@ -93,14 +90,13 @@ void initialize_and_register_lit_mesh(TownObjectRecord *body, LitMeshSprite *mes
 /* Reset the cursor and terminate the empty rectangle list. */
 TownRectangle **reset_script_rect_list(void) {
     town_script_slot_cursor = town_script_state_slots;
-    town_script_state_slots[0] = 0;
+    town_script_state_slots[0] = NULL;
     return town_script_state_slots;
 }
 
 /* Scale the origin and dimensions by 64, then append the rectangle. */
 TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 height,
-                                                TownRectangle *rectangle)
-{
+                                                TownRectangle *rectangle) {
     if (rectangle != NULL) {
         TownRectangle **cursor = town_script_slot_cursor;
 
@@ -119,7 +115,7 @@ TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 h
 /* Create the controller that spawns town objects for the rectangles the window overlaps, then dispatch the script
  * slots and set the map extents. */
 void create_town_spawn_and_camera_controller(void) {
-    ObjectNodeHeader *controller = initialize_scene_object_in_buffer(NODE_WITH_PLAIN_SPRITE, &entry_builder_controller_buffer, SCENE_NODE_WORDS);
+    ObjectNodeHeader *controller = init_scene_object_in_buffer(NODE_WITH_PLAIN_SPRITE, &entry_builder_controller_buffer, SCENE_NODE_WORDS);
     controller->update_callback = &update_town_spawns_and_camera;
     init_player_motion_bounds(town_script_state_slots);
     update_map_world_extents();
@@ -135,9 +131,9 @@ void update_town_spawns_and_camera(void) {
 void reset_town_spawn_lists(void) {
     TownRectangle **rectangles = town_script_state_slots;
 
-    initialize_town_resource_context(rectangles);
+    init_town_resource_context(rectangles);
     clear_script_entry_statuses(rectangles);
-    town_overlap_slots[0] = 0;
+    town_overlap_slots[0] = NULL;
 }
 
 /* Collects the rectangles that overlap the window and processes each of their spawn groups at the rectangle's
@@ -157,14 +153,14 @@ void spawn_town_objects_in_view_rectangles(void) {
     collect_overlapping_rectangles(&maximum, &minimum,
         town_script_state_slots, town_overlap_slots);
     entry_cursor = town_overlap_slots;
-    if (town_overlap_slots[0] != 0) {
+    if (town_overlap_slots[0] != NULL) {
         do {
             entry = *entry_cursor;
             group_cursor = entry->entry_list;
             if (group_cursor != NULL) {
                 coord_x = entry->origin_x;
                 coord_y = entry->origin_y;
-                while (*group_cursor != 0) {
+                while (*group_cursor != NULL) {
                     spawn_eligible_town_objects(*group_cursor, window_points, coord_x, coord_y);
                     group_cursor++;
                 }
@@ -176,8 +172,7 @@ void spawn_town_objects_in_view_rectangles(void) {
 
 /* Classifies a town object: 1 if its spawn flag bit rules it out, 2 if it and its origin are outside the window,
  * else 0. With a spawn entry, TOWN_SPAWN_OUT_OF_VIEW or the place scene gives 0 instead of 2. */
-s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPosition *position)
-{
+s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPosition *position) {
     s32 result;
     s32 origin_in_view;
     TownSpawnEntry *spawn_entry;
@@ -232,8 +227,7 @@ s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPo
 
 /* Classifies a town object: 1 if its spawn flag rules it out, 2 if it and its origin are outside the window (unless
  * spawn flag 0x10 is set), else 0. */
-s32 classify_town_object_by_flag_and_view(TownObjectRecord *object, ObjectPosition *position)
-{
+s32 classify_town_object_by_flag_and_view(TownObjectRecord *object, ObjectPosition *position) {
     s32 result;
     s32 origin_in_view;
     TownSpawnEntry *spawn_entry;
@@ -277,8 +271,7 @@ s32 classify_town_object_by_flag_and_view(TownObjectRecord *object, ObjectPositi
 }
 
 /* Create an object, initialize its position and render state, and invoke its callback. */
-s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant, u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry)
-{
+s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant, u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry) {
     TownObjectCallback keyed_update;
     s32 saved_angle_index;
     ObjectNodeHeader *object;
@@ -295,8 +288,8 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
 
     saved_angle_index = angle_index;
     saved_state_index = state_index;
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
         return 0;
     }
     if (SPAWN_WORD_IS_KEY(callback.word)) {
@@ -330,27 +323,27 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     position->y.w.i = coord_y;
 
     if (height_mode == 0) {
-        position->z.w.i = -0x40;
+        position->z.w.i = -64;
     } else {
-        position->z.w.i = -0xC0;
+        position->z.w.i = -192;
     }
     position->z.w.i = query_ground_height(position);
-    if (position != 0) {
+    if (position != NULL) {
         color = COLOR_NEUTRAL;
     }
     else {
         color = COLOR_NEUTRAL;
     }
     object_state->origin_x = position->x.w.i;
-    if (position != 0) {
-        if (render_data != 0) {
+    if (position != NULL) {
+        if (render_data != NULL) {
             body = object_state;
         }
         else {
             body = object_state;
         }
     } else {
-        if (render_data != 0) {
+        if (render_data != NULL) {
             body = object_state;
         }
         else {
@@ -364,8 +357,8 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     body->state_index = saved_state_index;
     body->item_slot = item_slot;
     body->variant = variant;
-    if (position != 0) {
-        if (render_data != 0) {
+    if (position != NULL) {
+        if (render_data != NULL) {
             saved_argument = creation_argument;
         }
         else {
@@ -375,8 +368,8 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
         saved_argument = creation_argument;
     }
     body->creation_argument.value = saved_argument;
-    if (position != 0) {
-        if (render_data != 0) {
+    if (position != NULL) {
+        if (render_data != NULL) {
             saved_entry = entry;
         }
         else {
@@ -391,8 +384,8 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     body->heading = angle;
     body->origin_heading = angle;
     body->spawn_entry = saved_entry;
-    if (position != 0) {
-        if (render_data != 0) {
+    if (position != NULL) {
+        if (render_data != NULL) {
             callback_render = render_data;
         }
         else {
@@ -407,7 +400,7 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
 
 /* Fills town_resource_context if map_runtime_state.next_descriptor is set, then runs the callbacks of the listed
  * rectangles and starts the default script. */
-void initialize_town_resource_context(TownRectangle **entries) {
+void init_town_resource_context(TownRectangle **entries) {
     s16 mode;
     ScriptVariableBlock *variables;
     ScriptController *controller;
@@ -424,7 +417,7 @@ void initialize_town_resource_context(TownRectangle **entries) {
     } else {
         context->entry_index = 0;
     }
-    if (map_runtime_state.next_descriptor != 0) {
+    if (map_runtime_state.next_descriptor != NULL) {
         variables = &runtime_script_state.script_data;
         controller = &runtime_script_state;
         resource_context = &town_resource_context;
@@ -444,8 +437,8 @@ void initialize_town_resource_context(TownRectangle **entries) {
         reset_resource_entry(0);
         ensure_packed_resource_list(resource_context->resources);
     }
-    while ((entry = *entries) != 0) {
-        if (entry->callback != 0) {
+    while ((entry = *entries) != NULL) {
+        if (entry->callback != NULL) {
             entry->callback();
         }
         entries++;
@@ -463,12 +456,12 @@ void clear_script_entry_statuses(TownRectangle **entries) {
     if (*entry_ptr != NULL) {
         do {
             group_cursor = (*entry_ptr)->entry_list;
-            if ((group_cursor != NULL) && (*group_cursor != 0)) {
+            if ((group_cursor != NULL) && (*group_cursor != NULL)) {
                 do {
                     spawn_entries = *group_cursor;
                     group_cursor += 1;
                     clear_spawn_entry_active_flags(spawn_entries);
-                } while (*group_cursor != 0);
+                } while (*group_cursor != NULL);
             }
             entry_ptr++;
         } while (*entry_ptr != NULL);
@@ -586,8 +579,7 @@ void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *ver
 
 /* In each spawn group, tries the first inactive entry that its flag bit and the view allow, then skips the rest of
  * the group; marks the entry active if its object was made. */
-void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y)
-{
+void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y) {
     s32 test_x;
     s32 test_y;
     s16 entry_x;
@@ -681,8 +673,7 @@ void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *pos
 
 /* Run the object's state handler; unless it is marked for removal, update its collision responses and animate a
  * familiar. */
-void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 *flags = &NODE_HEADER(entity)->flags;
     TownStateHandler update;
 
@@ -732,17 +723,16 @@ void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *p
 
 /* Creates a town object for an inventory item at the given position, removes the item from the item list and returns
  * the object, or 0 on failure. */
-ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, Fixed1616 source_position[3], s32 use_alternate)
-{
+ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, Fixed1616 source_position[3], s32 use_alternate) {
     ObjectNodeHeader *created;
     SpriteFrameState *render_state;
     ObjectPosition *position;
     TownObjectRecord *object;
     u8 type;
 
-    created = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (created == 0) {
-        return 0;
+    created = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (created == NULL) {
+        return NULL;
     }
 
     position = created->position;
@@ -755,7 +745,7 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->color.word = COLOR_NEUTRAL;
     object->creation_argument.value = 0;
-    object->spawn_entry = 0;
+    object->spawn_entry = NULL;
     object->shared_animation = 0;
 
     object->item.subtype = item->subtype;
@@ -774,9 +764,9 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
 
     init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
     if (use_alternate != 0) {
-        initialize_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
+        init_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
     } else {
-        initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
+        init_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
 
     if (object->item.kind >= ITEM_KIND_EGG && object->item.kind <= ITEM_KIND_FAMILIAR) {
@@ -789,7 +779,7 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
     } else if (type == ITEM_KIND_FAMILIAR) {
         set_familiar_sprite_by_subtype_and_flags(object, render_state, object->item.subtype, town_familiar_clut_flags);
     } else {
-        render_state->source = lookup_item_category_mapped_value(
+        render_state->source = get_item_icon(
             object->item.kind, object->item.subtype);
     }
 
@@ -822,24 +812,23 @@ s32 open_monster_status_window(void) {
     struct ActorRecord *actor = &town_actor_scratch;
 
     restore_actor_stats_from_snapshot(&actor->creature, record_table + record_index);
-    monster_status_window = load_and_open_monster_status_display(actor, CACHED_STATUS_FIRST_ALLY_SLOT, 0x5C, -0x68,
-                                                                 0x200);
+    monster_status_window = load_and_open_monster_status_display(actor, CACHED_STATUS_FIRST_ALLY_SLOT, 92, -104,
+                                                                 512);
     return 0;
 }
 
-/* Destroys monster_status_window (destroy_monster_status_object) and returns zero. */
+/* Destroys monster_status_window (remove_monster_status_object) and returns zero. */
 s32 close_monster_status_window(void) {
-    destroy_monster_status_object(monster_status_window);
+    remove_monster_status_object(monster_status_window);
     return 0;
 }
 
 // Processes the selected town record and saves the returned result.
-s32 open_target_monster_item_view(void)
-{
+s32 open_target_monster_item_view(void) {
     s32 selectedRecordIndex = town_target_record->item.flags & TOWN_MONSTER_RECORD_MASK;
 
     active_item_view = create_item_view_for_entry(
-        0,
+        NULL,
         GAME_STATE->town_monsters[selectedRecordIndex].name,
         GAME_STATE->town_monster_entries[selectedRecordIndex].subtype);
     return 0;
@@ -852,7 +841,7 @@ s32 get_current_high_bit_flag(void) {
 
 /* kewn_namewin_open: Open the name window and store its handle. */
 s32 kewn_namewin_open(void) {
-    active_item_view = create_item_view_for_entry(0, GAME_STATE->town_monsters[0].name,
+    active_item_view = create_item_view_for_entry(NULL, GAME_STATE->town_monsters[0].name,
                                   GAME_STATE->town_monster_entries[0].subtype);
     return 0;
 }
@@ -866,7 +855,7 @@ s32 kewn_namewin_close_check(void) {
     if (close_flag != 0) {
         strcpy(GAME_STATE->kewne_name, GAME_STATE->town_monsters[0].name);
         matched_item = find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR);
-        if (matched_item != 0) {
+        if (matched_item != NULL) {
             strcpy(GAME_STATE->item_monsters[matched_item->flags & FAMILIAR_RECORD_MASK].name,
                    GAME_STATE->town_monsters[0].name);
         }
@@ -888,8 +877,7 @@ s32 t_soukowin_close_check(void) {
 
 /* Sets up a town item from its own fields or a town monster entry: collider, update callback and egg, familiar or
  * item graphics. */
-void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void init_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     void *resource;
     u8 mode;
     u8 type;
@@ -897,19 +885,19 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     mode = object->state_index;
     if (mode == TOWN_ITEM_STANDARD) {
         init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
-        initialize_optional_object_state(object, position, sprite, item_object_state_handlers);
+        init_optional_object_state(object, position, sprite, item_object_state_handlers);
         object->item.subtype = object->item_slot;
         object->item.kind = object->variant;
     } else
         if ((s8)mode == TOWN_ITEM_NO_HANDLERS) {
             init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
-            initialize_optional_object_state(object, position, sprite, 0);
+            init_optional_object_state(object, position, sprite, NULL);
             object->item.subtype = object->item_slot;
             object->item.kind = object->variant;
         } else {
 
             init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
-            initialize_optional_object_state(object, position, sprite, alternate_item_object_state_handlers);
+            init_optional_object_state(object, position, sprite, alternate_item_object_state_handlers);
 
             object->item.subtype = GAME_STATE->town_monster_entries[object->item_slot].subtype;
             object->item.kind = GAME_STATE->town_monster_entries[object->item_slot].kind;
@@ -940,7 +928,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
             game->town_monsters[game->town_monster_entries[object->item_slot].flags & TOWN_MONSTER_RECORD_MASK].property_flags);
         return;
     } else {
-        resource = lookup_item_category_mapped_value(object->item.kind, object->item.subtype);
+        resource = get_item_icon(object->item.kind, object->item.subtype);
     }
     sprite->source = resource;
 }
@@ -957,7 +945,7 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
     spawn_disabled = classify_town_object_by_flag_and_view(object, position) == TOWN_BOUNDS_SPAWN_DISABLED;
     if (classify_town_object_by_flag_and_view(object, position) == TOWN_BOUNDS_SPAWN_DISABLED) {
         TownSpawnEntry *spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -1109,25 +1097,25 @@ TownObjectCallback town_object_callbacks[172] = {
     init_horse_76_person, /* 77 */
     init_horse_77_person, /* 78 */
     init_horse_78_person, /* 79 */
-    initialize_door_variant, /* 80 */
-    initialize_person_resources, /* 81 */
-    initialize_town_object_by_mode, /* 82 */
+    init_door_variant, /* 80 */
+    init_person_resources, /* 81 */
+    init_town_object_by_mode, /* 82 */
     init_actor_animation_and_mode_state, /* 83 */
     init_object_sprite_collider_and_handlers, /* 84 */
-    initialize_object_resources_and_state, /* 85 */
+    init_object_resources_and_state, /* 85 */
     init_object_sprite_collider_without_handlers, /* 86 */
     select_object_state_by_mode_2, /* 87 */
-    initialize_optional_scene_state_a, /* 88 */
-    no_op_action_callback, /* 89 */
-    initialize_optional_scene_state_b, /* 90 */
-    initialize_optional_scene_state_c, /* 91 */
-    initialize_object_action_with_default_data, /* 92 */
-    initialize_transform_object, /* 93 */
-    initialize_white_points_effect, /* 94 */
+    init_object_sprite_collider_without_handlers_b, /* 88 */
+    noop_action_callback, /* 89 */
+    init_object_sprite_collider_without_handlers_c, /* 90 */
+    init_object_sprite_collider_without_handlers_d, /* 91 */
+    init_object_action_with_default_data, /* 92 */
+    init_transform_object, /* 93 */
+    init_white_points_effect, /* 94 */
     init_spinning_lit_mesh_30, /* 95 */
     init_player_spun_object, /* 96 */
-    initialize_effect_with_child_sprites, /* 97 */
-    initialize_effect_with_random_angle, /* 98 */
+    init_effect_with_child_sprites, /* 97 */
+    init_effect_with_random_angle, /* 98 */
     init_fur_with_follower_sprite, /* 99 */
     init_fur_sweeping_person, /* 100 */
     init_mia_sparkling_glasses_person, /* 101 */
@@ -1138,7 +1126,7 @@ TownObjectCallback town_object_callbacks[172] = {
     init_shiela_person, /* 106 */
     init_fire_ball_object, /* 107 */
     init_butler_person, /* 108 */
-    initialize_scaled_effect_object, /* 109 */
+    init_scaled_effect_object, /* 109 */
     init_granny_pool_person, /* 110 */
     init_barry_pool_person, /* 111 */
     init_see_pool_person, /* 112 */
@@ -1167,38 +1155,38 @@ TownObjectCallback town_object_callbacks[172] = {
     init_directional_sprite_loop, /* 135 */
     init_wandering_tori, /* 136 */
     init_okami_asleep_person, /* 137 */
-    no_op_secondary_effect_callback, /* 138 */
-    initialize_timed_scale_object, /* 139 */
-    initialize_effect_object, /* 140 */
+    noop_secondary_effect_callback, /* 138 */
+    init_timed_scale_object, /* 139 */
+    init_effect_object, /* 140 */
     init_bookshelf_fall_effect_object, /* 141 */
-    initialize_emote_animation, /* 142 */
+    init_emote_animation, /* 142 */
     init_pulsing_item_entity, /* 143 */
     start_random_radial_spawns, /* 144 */
     init_paired_radial_effect_spawner, /* 145 */
-    initialize_washed_dish_effect, /* 146 */
+    init_washed_dish_effect, /* 146 */
     init_shaded_ring_prop_and_map_tiles, /* 147 */
-    initialize_item_effect_sprite, /* 148 */
-    initialize_animated_town_sprite, /* 149 */
+    init_item_effect_sprite, /* 148 */
+    init_animated_town_sprite, /* 149 */
     replace_active_table_callbacks, /* 150 */
     init_random_wander_object, /* 151 */
     spawn_turning_mesh_with_picture_swap, /* 152 */
     spawn_turning_mesh_with_player_push, /* 153 */
-    initialize_actor_with_visual_child, /* 154 */
+    init_actor_with_visual_child, /* 154 */
     init_semitransparent_actor_action, /* 155 */
-    initialize_projected_sprite_chain_a, /* 156 */
-    initialize_projected_sprite_chain_b, /* 157 */
-    initialize_projected_sprite_chain_c, /* 158 */
-    initialize_flagged_actor_action_a, /* 159 */
-    initialize_flagged_actor_action_b, /* 160 */
-    initialize_flagged_actor_action_c, /* 161 */
-    initialize_flagged_actor_action_d, /* 162 */
+    init_animated_town_sprite_b, /* 156 */
+    init_animated_town_sprite_c, /* 157 */
+    init_animated_town_sprite_d, /* 158 */
+    init_semitransparent_actor_action_b, /* 159 */
+    init_semitransparent_actor_action_c, /* 160 */
+    init_semitransparent_actor_action_d, /* 161 */
+    init_semitransparent_actor_action_e, /* 162 */
     init_default_sprite_object, /* 163 */
-    initialize_actor_action_with_default_data, /* 164 */
+    init_actor_action_with_default_data, /* 164 */
     init_ground_object_without_state_callback, /* 165 */
     init_spinning_lit_mesh_14, /* 166 */
     init_lit_mesh_sprite, /* 167 */
     create_spinning_mesh_and_sprite_group, /* 168 */
-    initialize_random_particle_effect, /* 169 */
+    init_random_particle_effect, /* 169 */
     init_seraphim_sword_pickup_check, /* 170 */
     init_hikewne_egg_pickup_check, /* 171 */
 };

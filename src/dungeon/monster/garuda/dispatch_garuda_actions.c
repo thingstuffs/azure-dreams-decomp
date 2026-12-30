@@ -77,7 +77,7 @@ static __inline__ void carry_out_garuda_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 garuda_spell_direction_frames, dispatch_garuda_actions);
+                                 garuda_spell_direction_frames, update_garuda_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -89,7 +89,7 @@ static __inline__ void carry_out_garuda_action(enum TurnActionCode action,
 
 /* The special order carries off the actor ahead. With nobody there, or one that cannot be carried away,
  * Garuda moves instead. */
-void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position,
+void update_garuda_turn(ActorRecord *body, ObjectPosition *position,
                                       SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);

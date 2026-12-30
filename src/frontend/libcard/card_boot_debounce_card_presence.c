@@ -2,15 +2,8 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
-
 /* Updates the indexed flag after four consecutive repeats of a nonzero state. */
-s32 *card_boot_debounce_card_presence(void)
-{
+s32 *card_boot_debounce_card_presence(void) {
     s32 event;
     s32 channel;
 

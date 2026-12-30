@@ -6,21 +6,19 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/beldo_large/timed_offset_motion.h"
 
-
 /* Advances motion and byte state, flagging completion near the target or when the timer expires. */
-void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *pos, SpriteFrameState *sprite)
-{
-    pos->x.v += obj->velocity_x;
-    pos->y.v += obj->velocity_y;
-    pos->z.v += obj->velocity_z;
+void update_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.v += obj->velocity_x;
+    position->y.v += obj->velocity_y;
+    position->z.v += obj->velocity_z;
 
     obj->velocity_x += obj->acceleration_x;
     obj->velocity_y += obj->acceleration_y;
     obj->velocity_z += obj->acceleration_z;
 
-    if (abs(obj->target_x - pos->x.w.i) < 16 &&
-        abs(obj->target_y - pos->y.w.i) < 16 &&
-        abs(obj->target_z - pos->z.w.i) < 16) {
+    if (abs(obj->target_x - position->x.w.i) < 16 &&
+        abs(obj->target_y - position->y.w.i) < 16 &&
+        abs(obj->target_z - position->z.w.i) < 16) {
         NODE_MARK_REMOVE(obj);
     }
 

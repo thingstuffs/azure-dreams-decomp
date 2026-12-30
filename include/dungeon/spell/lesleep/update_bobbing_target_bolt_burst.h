@@ -4,6 +4,6 @@
 #include "dungeon/effect/spell_effect.h"
 
 #include "dungeon/spell/lesleep/jittered_trail_particles.h"
-void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual);
+void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

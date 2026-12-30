@@ -9,17 +9,14 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 
-
-
 /* Create the hidden emitter of a staged particle effect at the player's position. */
-void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite)
-{
+void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader * object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     PlayerCenteredSequenceEffectBody *effect_state;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
         effect_state = NODE_BODY(object);
         effect_state->frame = 0;

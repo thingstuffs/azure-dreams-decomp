@@ -5,12 +5,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/item.h"
 
-
-
-
-
-
-
 /* Turns Kewne by the octant found for the given position (code 9 copies the player's facing), then puts that position
  * on the player's X and Y.
  */

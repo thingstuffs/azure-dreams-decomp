@@ -2,11 +2,8 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Wait for both card slots, select channel 0 or 16 by selected_channel and start an information request. */
-void card_boot_select_channel_mode(s32 selected_channel)
-{
+void card_boot_select_channel_mode(s32 selected_channel) {
     s32 *state_base;
 
     card_boot_drain_software_events();

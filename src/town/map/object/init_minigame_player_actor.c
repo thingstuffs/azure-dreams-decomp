@@ -8,8 +8,6 @@
 #include "town/data.h"
 #include "shared/direction.h"
 
-
-
 /* Sets up the player for the minigame: its motion handler, facing and direction frames, and callbacks hooked into two
  * sets of flagged sprite commands. */
 void init_minigame_player_actor(TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {

@@ -11,8 +11,7 @@
 #include "town/event/carried_item_responses.h"
 
 /* Opcode 0x0F: Set actor motion/expression (u8 actor, u8 motion; no motion byte for actor 0); waits while the actor is busy. */
-void script_set_actor_motion(MessageWindow *window)
-{
+void script_set_actor_motion(MessageWindow *window) {
     u8 *cursor = window->cursor;
     u8 *motion_cursor;
     u8 index_byte = *cursor;
@@ -38,7 +37,7 @@ void script_set_actor_motion(MessageWindow *window)
         do {
             object = ms_mot_accpt_ow(entry_index);
         } while (0);
-        if (object != 0) {
+        if (object != NULL) {
             TownObjectRecord *person;
 
             object_header = NODE_HEADER(object);
@@ -64,7 +63,7 @@ void script_set_actor_motion(MessageWindow *window)
         } else {
             window->message_handler = wait_message_motion_accept;
             window->entry_index = index_byte;
-            window->motion_timer = 0x10;
+            window->motion_timer = 16;
             window->cursor -= 2;
         }
     } else {

@@ -22,15 +22,13 @@ enum {
     POOL_CLEAN_FADE_BACK = 4,
     POOL_CLEAN_RESTORE = 5
 };
-enum { POOL_CHANNEL_MASK = 0x1F };
-enum { POOL_PARTICLE_GRAY = 0x606060 };
-enum { POOL_PALETTE_INDEX_MASK = 0xF };
-
+#define POOL_CHANNEL_MASK 0x1F
+#define POOL_PARTICLE_GRAY 0x606060
+#define POOL_PALETTE_INDEX_MASK 0xF
 
 /* Runs the pool cleaning: the thrown object flies in an arc and bursts into up to 16 particles, then the pool's
  * palette brightens, flickers and returns to its backup. */
-void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
-{
+void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite) {
     u16 colors[PALETTE_COLORS];
     s32 index;
     s32 red;
@@ -57,8 +55,8 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
 
         SD_Call(AUDIO_TOWN_MOVEMENT);
         for (index = 15; index >= 0; index--) {
-            particle = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-            if (particle != 0) {
+            particle = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+            if (particle != NULL) {
                 particle->update_callback = retire_finished_town_sprite_effect;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
@@ -81,7 +79,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
             break;
         }
         effect_sprite->flags |= SPRITE_HIDDEN;
-        effect->timer = 0x40;
+        effect->timer = 64;
         effect->state++;
         break;
 
@@ -106,9 +104,9 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
             index--;
         }
 
-        if (effect->timer < 0x30) {
+        if (effect->timer < 48) {
             index = 0;
-            while (index < 0x10 - (effect->timer >> 2)) {
+            while (index < 16 - (effect->timer >> 2)) {
                 index++;
                 red = (rand() % 3) * 8 + 0xF;
                 green = (rand() % 3) * 8 + 0xF;
@@ -120,7 +118,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         LoadImage(&pool_palette_rect_2, (u32 *)colors);
         DrawSync(GPU_SYNC_WAIT);
         if (effect->timer <= 0) {
-            effect->timer = 0x1E;
+            effect->timer = 30;
             effect->state++;
         }
         break;
@@ -136,7 +134,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         LoadImage(&pool_palette_rect_2, (u32 *)colors);
         DrawSync(GPU_SYNC_WAIT);
         if (effect->timer <= 0) {
-            effect->timer = 0x20;
+            effect->timer = 32;
             effect->state++;
         }
         break;

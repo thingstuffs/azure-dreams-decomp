@@ -3,7 +3,6 @@
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 
-
 #include "shared/entity.h"
 #include "shared/runtime_dispatch.h"
 #include "town/player/motion.h"
@@ -14,5 +13,5 @@ void start_timed_player_move_to_target(TownPlayerRecord *player, struct ObjectPo
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[2], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = &move_player_toward_target_with_timer;
-    player->timer = 0x20;
+    player->timer = 32;
 }

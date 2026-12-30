@@ -15,10 +15,9 @@
 #include "dungeon/monster/weadog.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
-void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *call_actor;
     SpriteFrameState *call_sprite;
 
@@ -27,7 +26,6 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         return;
 
     case ACTOR_TIMED_ATTACK_BEGIN:
-    {
         call_actor = actor;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
@@ -37,12 +35,11 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
                                               ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, weadog_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
-    }
 
     case ACTOR_TIMED_ATTACK_WIND_UP:
         if (++body->action_timer == 5) {
@@ -89,7 +86,7 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = dispatch_monster_actions_with_special;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

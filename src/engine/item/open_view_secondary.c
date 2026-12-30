@@ -5,9 +5,8 @@
 #include "slus.h"
 
 /* Runs the CD read for item views and waits for the CD queue, then opens the item's view in mode 2. */
-struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item)
-{
+struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item) {
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    return allocate_item_without_data_override(owner, list_index, 2, item);
+    return create_item_view_without_data_override(owner, list_index, 2, item);
 }

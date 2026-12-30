@@ -10,7 +10,6 @@
 #include "slus.h"
 #include "dungeon/actor/effect.h"
 
-
 /* Snapshot records and state fields, converting stored pointers to table indices. */
 void snapshot_inventory_and_familiars(PlayerRecord *player_record) {
     PlayerRecord *player = player_record; /* BYTES: the parameter itself would take another register */

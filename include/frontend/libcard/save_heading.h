@@ -36,5 +36,4 @@ typedef struct CardSaveHeadingNode {
 } CardSaveHeadingNode;
 extern CardSaveHeadingNode card_save_heading_object;
 
-
 #endif

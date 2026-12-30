@@ -11,10 +11,6 @@
 #include "shared/direction.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
-
 /* Create the hidden sword sprite for the scripted equip sequence. Offset it from Kewne by six times the step in his
  * facing direction. */
 void create_scripted_sword_equip_sprite(void) {
@@ -33,7 +29,7 @@ void create_scripted_sword_equip_sprite(void) {
 
     owner_pos = beldo_script_node->position;
     owner_state = NODE_BODY(beldo_script_node);
-    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_script_node->next);
+    object = alloc_list_node(NODE_WITH_SPRITE, &beldo_script_node->next);
     if (object != NULL) {
         object->update_callback = &update_scripted_sword_and_equip_player;
         offset_body = NODE_BODY(object);

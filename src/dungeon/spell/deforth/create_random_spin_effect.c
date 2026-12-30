@@ -9,20 +9,17 @@
 #include "dungeon/data.h"
 #include "dungeon/effect.h"
 
-
-
 /* Create a quarter-size sprite at the origin with the spell's target and duration and random starting color step,
  * orbit angle and rotation. */
-ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosition *origin)
-{
+ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosition *origin) {
     ObjectNodeHeader *object;
     ColorCyclingShrinkEffect *body;
     SpriteFrameState *sprite;
     s32 variant_random;
     s32 roll;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
 
         body = NODE_BODY(object);
         object->update_callback = update_color_cycling_shrink_effect;

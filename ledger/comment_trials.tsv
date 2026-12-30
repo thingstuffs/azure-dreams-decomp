@@ -2,27 +2,27 @@
 file	function	trials	comment
 src/dungeon/actor/effect/effect.c	select_random_eligible_item_entry	P20-3b	BYTES: A scalar update changes the subtype store.
 src/dungeon/actor/effect/effect.c	select_random_eligible_item_entry	P20-4b	BYTES: A scalar update changes the kind store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-10b	BYTES: Copying zero changes the color clear.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-11b	BYTES: A word copy changes the color store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-12b	BYTES: A word copy changes the color store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-5b	BYTES: A temporary changes the UV store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-6b	BYTES: A temporary changes the UV store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-7b	BYTES: A temporary changes the UV store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-8b	BYTES: A temporary changes the UV store.
-src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-9b	BYTES: Copying zero changes the color clear.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-10b	BYTES: Copying zero changes the color clear.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-11b	BYTES: A word copy changes the color store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-12b	BYTES: A word copy changes the color store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-5b	BYTES: A temporary changes the UV store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-6b	BYTES: A temporary changes the UV store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-7b	BYTES: A temporary changes the UV store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-8b	BYTES: A temporary changes the UV store.
+src/dungeon/actor/effect/render_actor_sprite_parts.c	draw_actor_sprite_parts	P20-9b	BYTES: Copying zero changes the color clear.
 src/dungeon/menu/textured_quad_batches.c	transform_linked_quad_batches	B20-277a	BYTES: Packing the three screen points from their components changes the facing test.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-114a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-115a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-116a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-118a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-119a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-120a B20-120b	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-121a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-123a B20-123b	BYTES: Writing the palette separately changes the UV transfer.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-124a B20-124b	BYTES: Writing the texture page separately changes the UV transfer.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-125a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-126a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-114a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-115a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-116a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-118a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-119a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-120a B20-120b	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-121a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-123a B20-123b	BYTES: Writing the palette separately changes the UV transfer.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-124a B20-124b	BYTES: Writing the texture page separately changes the UV transfer.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-125a	BYTES: Separate U and V stores change the texture setup.
+src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	B20-126a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-128a B20-128b	BYTES: Writing the texture page separately changes the UV transfer.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-129a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	B20-130a	BYTES: Separate U and V stores change the texture setup.
@@ -43,8 +43,8 @@ src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	by
 src/dungeon/monster/troll/troll_flash_effects.c	create_targeted_motion_effect	bytes-20261221-m42	BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order.
 src/dungeon/player/frame_render.c	queue_framebuffer_strip_quads	B20-170a B20-170b	BYTES: Channel stores change the quad setup.
 src/dungeon/player/frame_render.c	queue_framebuffer_strip_quads	B20-171a	BYTES: Channel stores change the quad setup.
-src/engine/effect/render_screen_fade_decreasing_intensity.c	render_screen_fade_decreasing_intensity	B20-176a B20-176b	BYTES: Writing the channels separately changes the quad setup.
-src/engine/effect/render_screen_fade_increasing_intensity.c	render_screen_fade_increasing_intensity	B20-177a	BYTES: Writing the channels separately changes the quad setup.
+src/engine/effect/render_screen_fade_decreasing_intensity.c	draw_screen_fade_decreasing_intensity	B20-176a B20-176b	BYTES: Writing the channels separately changes the quad setup.
+src/engine/effect/render_screen_fade_increasing_intensity.c	draw_screen_fade_increasing_intensity	B20-177a	BYTES: Writing the channels separately changes the quad setup.
 src/engine/scene/init_double_buffered_gpu_environments.c	init_double_buffered_gpu_environments	B20-187a B20-187b	BYTES: Clearing the three channels separately changes the draw environment setup.
 src/frontend/libcard/card_boot_select_channel_mode.c	card_boot_select_channel_mode	B20-274a	BYTES: Naming the selected channel changes the store sequence.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf1	BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit.

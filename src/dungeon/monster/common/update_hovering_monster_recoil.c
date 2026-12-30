@@ -11,15 +11,13 @@
 #include "dungeon/monster/kid.h"
 #include "dungeon/monster/kid_frames.h"
 
-
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
 /* The monster takes a hit: applies the HP change, makes it slide and returns it to hovering on its tile, or starts
  * its defeat at zero HP. */
-void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 flight_timer;
     s32 direction;
 
@@ -121,7 +119,7 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_turn;
         return;
 
     default:

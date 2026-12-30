@@ -2,8 +2,7 @@
 #include "engine/menu.h"
 
 /* Initialize seven slots with coordinate pairs and pointers to embedded buffers. */
-void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
-{
+void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host) {
     AnimatedPanelLink *slot;
     void *shared_buffer;
     s16 right_x;
@@ -11,7 +10,7 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
 
     slot = host->node_pointers[BACKDROP_ELLIPSE];
     slot->block->fields.x = 6;
-    slot->block->fields.y = 0x10;
+    slot->block->fields.y = 16;
     slot->draw_commands = host->ellipse_glow;
 
     slot = host->node_pointers[BACKDROP_LEFT_GLOW];
@@ -20,13 +19,13 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
     slot->draw_commands = host->left_glow;
 
     slot = host->node_pointers[BACKDROP_RIGHT_GLOW];
-    slot->block->fields.x = 0x68;
+    slot->block->fields.x = 104;
     slot->block->fields.y = 0;
     slot->draw_commands = host->right_glow;
 
     slot = host->node_pointers[BACKDROP_BOTTOM_RIGHT];
-    right_x = 0xA0;
-    bottom_y = 0x70;
+    right_x = 160;
+    bottom_y = 112;
     slot->block->fields.x = right_x;
     shared_buffer = host->tile_page_commands;
     slot->block->fields.y = bottom_y;

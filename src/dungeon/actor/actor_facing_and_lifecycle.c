@@ -22,7 +22,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor);
 #include "shared/actor_action_flags.h"
 
 static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
-    if (NODE_HEADER(actor)->sprite->frame_entry == 0) {
+    if (NODE_HEADER(actor)->sprite->frame_entry == NULL) {
         return 1;
     }
 
@@ -30,17 +30,17 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
-s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *active_entity;
     s32 property_flags;
     s32 direction;
     s32 action_type;
     u16 action_flags;
 
-    if (entity->creature.property_flags & ACTOR_MOTION_HELD) {
-        direction = VIEW_DIRECTION(entity->creature.facing);
+    if (actor->creature.property_flags & ACTOR_MOTION_HELD) {
+        direction = VIEW_DIRECTION(actor->creature.facing);
         if (body->sprite_direction != direction) {
-            if (has_direct_actor_sprite_frames(entity) != 0) {
+            if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
                               sprite->frame_index);
@@ -61,13 +61,13 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         return 1;
     }
 
-    if (entity->creature.state_flags & ACTOR_CONFUSED) {
-        action_flags = entity->creature.action_flags;
+    if (actor->creature.state_flags & ACTOR_CONFUSED) {
+        action_flags = actor->creature.action_flags;
         if (action_flags & ACTOR_ACTION_PENDING) {
             if (!(action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_type = action_flags & ACTOR_ACTION_CODE_MASK;
                 if ((action_type >= TURN_ACTION_COMBINED_1 && action_type <= TURN_ACTION_COMBINED_3) || (action_type == TURN_ACTION_WAIT)) {
-                    entity->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+                    actor->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
                 }
             }
         }
@@ -75,8 +75,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (body->action_state_flags & ACTION_WAS_OFFSCREEN) {
-            direction = VIEW_DIRECTION(entity->creature.facing);
-            if (has_direct_actor_sprite_frames(entity) != 0) {
+            direction = VIEW_DIRECTION(actor->creature.facing);
+            if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
                               sprite->frame_index);
@@ -91,42 +91,42 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         body->action_state_flags |= ACTION_WAS_OFFSCREEN;
     }
 
-    if ((entity->creature.state_flags & ACTOR_PLAYER_SIDE) ||
-        (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+    if ((actor->creature.state_flags & ACTOR_PLAYER_SIDE) ||
+        (actor->creature.property_flags & ACTOR_PARTY_MEMBER)) {
         if (body->action_id < ACTOR_STATE_FADE_IN || body->action_id > ACTOR_STATE_FADE_OUT) {
-            if (entity->creature.pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
-                    if (has_pending_dungeon_activity(entity) != 0) {
+                    if (has_pending_dungeon_activity(actor) != 0) {
                         return 0;
                     }
                 } else {
                     active_entity = g_dungeon_status.active_actor;
-                    if (active_entity != entity) {
-                        if ((g_dungeon_status.pending_display_owner == 0) && (active_entity == 0) &&
+                    if (active_entity != actor) {
+                        if ((g_dungeon_status.pending_display_owner == NULL) && (active_entity == NULL) &&
                             (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
                             !(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) &&
-                            (entity->creature.town_monster_slot == TOWN_MONSTER_SPLIT_BODY)) {
-                            g_dungeon_status.active_actor = entity;
+                            (actor->creature.town_monster_slot == TOWN_MONSTER_SPLIT_BODY)) {
+                            g_dungeon_status.active_actor = actor;
                         } else {
                             return 0;
                         }
                     }
-                    if (entity->creature.town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
+                    if (actor->creature.town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
                         return 0;
                     }
                 }
-                if (entity->creature.state_flags & ACTOR_LEAVE_PENDING) {
+                if (actor->creature.state_flags & ACTOR_LEAVE_PENDING) {
                     u32 party_bit_or_action;
 
-                    body->action_callback.handler = 0;
-                    property_flags = entity->creature.property_flags;
-                    entity->creature.state_flags &= ~ACTOR_LEAVE_PENDING;
+                    body->action_callback.handler = NULL;
+                    property_flags = actor->creature.property_flags;
+                    actor->creature.state_flags &= ~ACTOR_LEAVE_PENDING;
                     if (property_flags & ACTOR_STAND_IN) {
-                        entity->creature.property_flags = property_flags | ACTOR_LEAVE_AFTER_FADE;
-                        begin_actor_fade_out(body, position, sprite, entity);
+                        actor->creature.property_flags = property_flags | ACTOR_LEAVE_AFTER_FADE;
+                        begin_actor_fade_out(body, position, sprite, actor);
                         return 0;
                     }
-                    entity->creature.property_flags = property_flags & ~ACTOR_LEAVE_AFTER_FADE;
+                    actor->creature.property_flags = property_flags & ~ACTOR_LEAVE_AFTER_FADE;
                     party_bit_or_action = property_flags & ACTOR_PARTY_MEMBER;
                     if (party_bit_or_action) {
                         party_bit_or_action = ACTOR_STATE_RECALL;
@@ -135,12 +135,12 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                     }
                     body->action_id = party_bit_or_action;
                     body->action_phase = 0;
-                } else if (entity->creature.state_flags & ACTOR_ARRIVE_PENDING) {
-                    body->action_callback.handler = 0;
-                    entity->creature.movement_queue_state = 0;
-                    entity->creature.state_flags &= ~ACTOR_ARRIVE_PENDING;
-                    if (entity->creature.property_flags & ACTOR_STAND_IN) {
-                        begin_actor_fade_draw(body, position, sprite, entity);
+                } else if (actor->creature.state_flags & ACTOR_ARRIVE_PENDING) {
+                    body->action_callback.handler = NULL;
+                    actor->creature.movement_queue_state = 0;
+                    actor->creature.state_flags &= ~ACTOR_ARRIVE_PENDING;
+                    if (actor->creature.property_flags & ACTOR_STAND_IN) {
+                        begin_actor_fade_draw(body, position, sprite, actor);
                         return 0;
                     }
                     body->action_id = ACTOR_STATE_ARRIVE;

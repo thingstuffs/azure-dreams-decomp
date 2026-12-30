@@ -9,15 +9,14 @@
 #include "frontend/libcard/message.h"
 
 /* Creates or resets the object, initializes its state, and runs its update callback. */
-ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner)
-{
+ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;
     CardCommandPanelBody *panel;
 
     object = &card_command_panel_object.header;
     panel = NODE_BODY(object);
-    if (find_active_list_node(object) == 0) {
-        object = initialize_scene_object_in_buffer(0, object, 0x112);
+    if (find_active_list_node(object) == NULL) {
+        object = init_scene_object_in_buffer(0, object, 0x112);
         register_node(object, card_boot_render_panel_hierarchy);
     } else {
         card_boot_destroy_command_panel(object);

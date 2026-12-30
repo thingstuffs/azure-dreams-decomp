@@ -5,7 +5,6 @@
 #include "frontend/card/load.h"
 #include "frontend/card/menu.h"
 
-
 /* Closes the card chooser and passes the request on: mode 0 opens the screen that loads, copies or deletes saves, any
  * other mode the screen that saves. */
 void card_boot_open_save_or_load_screen(CardChooserBody *menu) {

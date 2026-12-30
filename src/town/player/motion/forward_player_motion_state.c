@@ -5,7 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/state.h"
 
-
 /* Forward the player, position and sprite to stand_player_and_schedule_mode_dispatch. */
 void forward_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     stand_player_and_schedule_mode_dispatch(player, position, sprite);

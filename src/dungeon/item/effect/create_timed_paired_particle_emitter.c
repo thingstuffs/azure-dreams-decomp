@@ -8,7 +8,6 @@
 #include "dungeon/system.h"
 #include "engine/node.h"
 
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/data.h"
@@ -18,8 +17,7 @@
  * Draws the effect initialization ellipse and starts a 64-tick particle emitter at the source
  * position.
  */
-void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor)
-{
+void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor) {
     GpuRectBuffer texture_rect;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -29,19 +27,19 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_col
     u16 component_y;
     u16 component_z;
 
-    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object == NULL) {
         return;
     }
 
     color = &dungeon_ellipse_parameters.center_color.word;
     *color = center_color;
-    texture_rect.words[0] = RECT_WORD(0x340, 0x100);
-    texture_rect.words[1] = RECT_WORD(0x20, 0x20);
+    texture_rect.words[0] = RECT_WORD(832, 256);
+    texture_rect.words[1] = RECT_WORD(32, 32);
     draw_textured_ellipse(&dungeon_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
     emitter = NODE_BODY(object);
-    emitter->ticks_left = 0x40;
+    emitter->ticks_left = 64;
     object->update_callback = tick_paired_particle_emitter;
     position = object->position;
     component_x = origin->x.w.i;

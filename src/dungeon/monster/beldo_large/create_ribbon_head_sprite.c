@@ -8,7 +8,6 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/motion.h"
@@ -20,7 +19,7 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = retire_finished_sprite_effect;
         register_node(object, project_sprite_chain);
@@ -29,9 +28,9 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         render_state->depth_bias = 0;
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = object->position;
-        position->x.v = origin->x.v + (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 0x11);
-        position->y.v = origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 0x11);
-        position->z.v = origin->z.v + (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 0x11);
+        position->x.v = origin->x.v + (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 17);
+        position->y.v = origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 17);
+        position->z.v = origin->z.v + (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 17);
         render_state = object->sprite;
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;

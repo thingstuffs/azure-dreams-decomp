@@ -10,7 +10,7 @@
 
 /* Install Cherrl's object sets and choose the dummy flags by naming status. Before naming, install the pre-name
  * script. Set F_kangofu to the inverse of Fp_cheriru_kangofu. */
-void update_cheril_door_and_nurse_flags(void) {
+void update_cherrl_door_and_nurse_flags(void) {
     cherrl_house_active_sets = cherrl_house_object_set_data;
     set_script_flag_bit(F_sb24_door_dummy);
     clear_script_flag_bit(F_sb24_nd_dummy0);

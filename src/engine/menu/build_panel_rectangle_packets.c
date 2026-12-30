@@ -5,8 +5,7 @@
 
 /* Builds the two-colour panel list for a rectangle (a PanelRectangleCommands: the halves' colours are
  * swapped) and returns its first slot. */
-CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
-{
+CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect) {
     s16 span;
     s32 half_span;
 

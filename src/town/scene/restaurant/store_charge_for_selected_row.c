@@ -7,7 +7,6 @@
 #include "town/data.h"
 #include "shared/dungeon_item_entries.h"
 
-
 /* Prices the selected dish, stores the charge and dish row in the current progress entry and returns the charge. */
 s32 store_charge_for_selected_row(void) {
     DungeonItemEntry meal;

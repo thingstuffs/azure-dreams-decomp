@@ -7,21 +7,18 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 
-
 #include "dungeon/effect/sprite/ribbon_entries.h"
 
-enum { RIBBON_FRAME_MASK = 3 };
+#define RIBBON_FRAME_MASK 3
 
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */
-static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)
-{
+static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start) {
     s16 value = start + delta * step / RIBBON_SEGMENT_COUNT;
     return value;
 }
 
 /* Builds seven colored effect segments from interpolated coordinates and decrements their source effect lifetime. */
-void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite)
-{
+void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     RibbonSegmentBody *segment;
     ObjectPosition *position;
@@ -53,7 +50,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     }
     effect->frame_counter--;
     for (row = 0; row < RIBBON_SEGMENT_COUNT; row++) {
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node != NULL) {
             segment = NODE_BODY(node);
             segment->ticks_left = 1;

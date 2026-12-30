@@ -8,7 +8,6 @@
 
 #include "town/player/object/entity_record_fields.h"
 
-
 /* Stop the player and schedule a conditional ground height refresh followed by standing. */
 void stop_player_before_ground_refresh(TownPlayerRecord *player, ObjectPosition *position) {
     clear_object_velocity((position));

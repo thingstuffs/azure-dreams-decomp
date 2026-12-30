@@ -7,7 +7,7 @@ services. For example,
 [`card_boot_create_slot_selection_menu`](../../src/frontend/libcard/card_boot_create_slot_selection_menu.c)
 creates a scene object, initializes its request, refreshes card-directory
 information, creates child panels and installs an update callback.
-[`initialize_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c)
+[`create_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c)
 builds settings labels, panels and sliders and installs input/drawing callbacks.
 
 ## Folder map
@@ -19,7 +19,7 @@ builds settings labels, panels and sliders and installs input/drawing callbacks.
 | `card/load/` | The screen that loads, copies or deletes saves: [`card_devkit_build_save_slot_windows`](../../src/frontend/card/load/card_devkit_build_save_slot_windows.c) constructs slot windows |
 | `card/menu/`, `card/message/`, `card/service/` | Further UI and operation helpers; use their [folder headers](../../include/frontend/card/) and follow calls from the selected screen |
 | `libcard/` and its `message/`, `resource/`, `state/` folders | Another card-menu cohort: [`card_boot_create_slot_selection_menu`](../../src/frontend/libcard/card_boot_create_slot_selection_menu.c) and [`card_boot_handle_overwrite_answer`](../../src/frontend/libcard/card_boot_handle_overwrite_answer.c) |
-| `settings/` | [`initialize_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c) and [`handle_settings_menu_input`](../../src/frontend/settings/handle_settings_menu_input.c) |
+| `settings/` | [`create_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c) and [`handle_settings_menu_input`](../../src/frontend/settings/handle_settings_menu_input.c) |
 
 `card` and `libcard` are source-folder names, not a claim that one is wholly
 Sony library code. The implementations above construct game UI and use game
@@ -28,7 +28,7 @@ state; SDK stand-in declarations live separately in
 
 ## Follow one screen
 
-[`initialize_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c)
+[`create_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c)
 restores three volume-slider levels, sets up the palette and allocates the
 settings object. It installs `handle_settings_menu_input` at the object
 callback slot and registers `build_settings_sprite_tiles` for drawing.
@@ -42,7 +42,7 @@ The input function receives the screen's
 For card storage use [`CardSaveImage`](../../include/frontend/card/save_image.h)
 and the views in [`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h),
 not the settings record. Object headers and payloads are explained by
-[`allocate_list_node`](../../src/engine/node/allocate_list_node.c) and
+[`alloc_list_node`](../../src/engine/node/allocate_list_node.c) and
 [`ObjectNodeHeader`](../../include/shared/object_node.h).
 
 ## Loading and callbacks

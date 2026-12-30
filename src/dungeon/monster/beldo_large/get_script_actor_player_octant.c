@@ -5,7 +5,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "shared/direction.h"
 
-
 /* Return the direction from the reference position to the node position. */
 s32 get_script_actor_player_octant(void) {
     ObjectPosition *node_pos = beldo_actor_node->position;

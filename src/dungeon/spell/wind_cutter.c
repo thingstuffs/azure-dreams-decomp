@@ -16,11 +16,10 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/system.h"
 
-enum { WIND_TRAIL_CORNERS = 4 };
+#define WIND_TRAIL_CORNERS 4
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
-void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
-{
+void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -56,7 +55,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
     mode = game_work->draw_buffer->packetCursor;
     game_work->draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, NULL);
     addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = game_work->draw_buffer;
@@ -112,7 +111,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -127,7 +126,7 @@ s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *p
         project_vertex_shaded_effect_quad(quad, position, sprite, 0);
         node = NODE_HEADER(quad)->chain_next;
         quad = NODE_BODY(node);
-        if (node == 0) break;
+        if (node == NULL) break;
         position = node->position;
         sprite = node->sprite;
     }
@@ -136,8 +135,7 @@ s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *p
 
 /* Steps the two sprite parts through their texture frames as the countdown runs, moves them apart, cuts their
    height near the end and removes the effect at zero. */
-void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
-{
+void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body) {
     s16 timer;
 
     timer = body->prefix.ticks_left;
@@ -145,17 +143,17 @@ void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
     switch (timer) {
     case 6:
     case 10:
-        body->sprite_source[0].rect.u0 -= 0x60;
-        body->sprite_source[1].rect.u0 -= 0x60;
-        body->sprite_source[0].rect.v0 += 0x20;
-        body->sprite_source[1].rect.v0 += 0x20;
+        body->sprite_source[0].rect.u0 -= 96;
+        body->sprite_source[1].rect.u0 -= 96;
+        body->sprite_source[0].rect.v0 += 32;
+        body->sprite_source[1].rect.v0 += 32;
         break;
     case 7:
     case 9:
     case 11:
     case 12:
-        body->sprite_source[0].rect.u0 += 0x20;
-        body->sprite_source[1].rect.u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 32;
+        body->sprite_source[1].rect.u0 += 32;
         body->sprite_source[0].offset_x -= 1;
         body->sprite_source[1].offset_x += 1;
         break;
@@ -164,8 +162,8 @@ void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
         body->sprite_source[1].rect.height = 24;
         body->sprite_source[0].offset_y = -12;
         body->sprite_source[1].offset_y = -12;
-        body->sprite_source[0].rect.u0 += 0x20;
-        body->sprite_source[1].rect.u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 32;
+        body->sprite_source[1].rect.u0 += 32;
         break;
     case 3:
         body->sprite_source[0].rect.height = 16;
@@ -176,8 +174,8 @@ void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
     case 4:
     case 8:
     case 13:
-        body->sprite_source[0].rect.u0 += 0x20;
-        body->sprite_source[1].rect.u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 32;
+        body->sprite_source[1].rect.u0 += 32;
         break;
     }
     body->prefix.ticks_left--;
@@ -191,8 +189,7 @@ const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {
 const SpriteDirectionSteps linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
-void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 brightness;
     s32 x;
     s32 y;
@@ -207,12 +204,12 @@ void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *moti
     brightness = (effect->ticks_left << 7) /
             effect->duration;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-    x = motion->x.v;
-    dx = motion->velocity_x.v;
-    y = motion->y.v;
-    dy = motion->velocity_y.v;
-    motion->x.v = x + dx;
-    motion->y.v = y + dy;
+    x = position->x.v;
+    dx = position->velocity_x.v;
+    y = position->y.v;
+    dy = position->velocity_y.v;
+    position->x.v = x + dx;
+    position->y.v = y + dy;
     if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
@@ -220,8 +217,7 @@ void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *moti
 
 /* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. What creates this
  * sprite is not known. */
-void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 brightness;
     s16 remainingTicks;
 
@@ -237,8 +233,7 @@ void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, O
 
 /* Scales four saved vertex colors by the remaining lifetime and removes the effect when the countdown
    ends. */
-void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade)
-{
+void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade) {
     s32 color_index;
     s16 ticks_left;
 
@@ -308,8 +303,7 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
 
 /* Fades and rotates a sprite while moving its first part one unit left a tick, then removes it when its
    countdown ends. */
-void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite)
-{
+void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite) {
     s32 intensity;
     s16 ticks_left;
 
@@ -346,8 +340,7 @@ void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosi
 
 /* Offset the sprite from the saved origin and give it the selected direction step. */
 void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosition *unused_position,
-                                        SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z)
-{
+                                        SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     SpriteDirectionSteps direction_table;
     ObjectNodeHeader *node;
     SpriteFrameState *part;
@@ -355,8 +348,8 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
     EntityEffectSequencePrefix *setup;
 
     direction_table = rotating_sprite_direction_steps;
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         setup = NODE_BODY(node);
         setup->ticks_left = 5;
         setup->duration = 5;
@@ -434,65 +427,55 @@ enum {
 };
 
 /* Attachment zero supplies both the initial burst and the moving end of the trail. */
-static __inline__ SpritePartCommand *read_trail_attachment(LinkedTrailSpellBody *trail)
-{
+static __inline__ SpritePartCommand *read_trail_attachment(LinkedTrailSpellBody *trail) {
     return get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
                                         (SVECTOR *)&trail->attachment, 0);
 }
 
-static __inline__ void place_at_trail_attachment(ObjectPosition *pos, const LinkedTrailSpellBody *trail)
-{
+static __inline__ void place_at_trail_attachment(ObjectPosition *pos, const LinkedTrailSpellBody *trail) {
     pos->x.w.i = trail->attachment.x + view_reference_entity.x.w.i;
     pos->y.w.i = trail->attachment.y + view_reference_entity.y.w.i;
     pos->z.w.i = trail->attachment.z + view_reference_entity.z.w.i;
 }
 
-static __inline__ void place_at_trail_origin(ObjectPosition *pos, const LinkedTrailSpellBody *trail)
-{
+static __inline__ void place_at_trail_origin(ObjectPosition *pos, const LinkedTrailSpellBody *trail) {
     pos->x.w.i = trail->base.x;
     pos->y.w.i = trail->base.y;
     pos->z.w.i = trail->base.z;
 }
 
-static __inline__ void set_trail_lifetime(EntityEffectSequencePrefix *part, s16 ticks)
-{
+static __inline__ void set_trail_lifetime(EntityEffectSequencePrefix *part, s16 ticks) {
     part->ticks_left = ticks;
     part->duration = ticks;
 }
 
-static __inline__ void set_trail_blend(SpriteFrameState *sprite, u16 blend)
-{
+static __inline__ void set_trail_blend(SpriteFrameState *sprite, u16 blend) {
     sprite->tpage_abr = blend;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 }
 
-static __inline__ void set_trail_scale_and_tint(SpriteFrameState *sprite)
-{
+static __inline__ void set_trail_scale_and_tint(SpriteFrameState *sprite) {
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 }
 
-static __inline__ void set_trail_appearance(EntityEffectSequenceBody *part, SpriteFrameState *sprite)
-{
+static __inline__ void set_trail_appearance(EntityEffectSequenceBody *part, SpriteFrameState *sprite) {
     set_trail_scale_and_tint(sprite);
     part->sprite_source[0] = linked_effect_sprite_command[0];
     sprite->source = part->sprite_source;
 }
 
-static __inline__ SpriteFrameState *register_trail_sprite(ObjectNodeHeader *node, void (*update)())
-{
+static __inline__ SpriteFrameState *register_trail_sprite(ObjectNodeHeader *node, void (*update)()) {
     node->update_callback = update;
     register_node(node, project_sprite_chain);
     return node->sprite;
 }
 
-static __inline__ u16 trail_particle_angle(void)
-{
+static __inline__ u16 trail_particle_angle(void) {
     return (rand() & (TRAIL_ANGLE_STEPS - 1)) * (ANGLE_FULL_TURN / TRAIL_ANGLE_STEPS);
 }
 
-static __inline__ void set_burst_particle_appearance(EntityEffectSequenceBody *part, SpriteFrameState *sprite)
-{
+static __inline__ void set_burst_particle_appearance(EntityEffectSequenceBody *part, SpriteFrameState *sprite) {
     set_trail_scale_and_tint(sprite);
     sprite->angle_x = trail_particle_angle();
     sprite->angle_y = trail_particle_angle();
@@ -502,8 +485,7 @@ static __inline__ void set_burst_particle_appearance(EntityEffectSequenceBody *p
 }
 
 /* Sample zero anchors the trail. Each strip is numbered for the sample where it ends. */
-static __inline__ s32 trail_pair_index(s16 timer)
-{
+static __inline__ s32 trail_pair_index(s16 timer) {
     s32 pair = 0;
 
     if (timer == TRAIL_FIRST_STRIP_AT) {
@@ -520,8 +502,7 @@ static __inline__ s32 trail_pair_index(s16 timer)
 
 /* The projector doubles these offsets from the saved origin. Even rows trace the attachment,
  * odd rows the midpoint between the player and the attachment. Each division rounds separately. */
-static __inline__ void sample_trail_pair(LinkedTrailSpellBody *trail, s32 pair)
-{
+static __inline__ void sample_trail_pair(LinkedTrailSpellBody *trail, s32 pair) {
     trail->path[pair * 2][0] = trail->attachment.x / 2 + (view_reference_entity.x.w.i - trail->base.x) / 2;
     trail->path[pair * 2][1] = trail->attachment.y / 2 + (view_reference_entity.y.w.i - trail->base.y) / 2;
     trail->path[pair * 2][2] = trail->attachment.z / 2 + (view_reference_entity.z.w.i - trail->base.z) / 2;
@@ -530,16 +511,14 @@ static __inline__ void sample_trail_pair(LinkedTrailSpellBody *trail, s32 pair)
     trail->path[pair * 2 + 1][2] = trail->attachment.z / 4 + (view_reference_entity.z.w.i - trail->base.z) / 2;
 }
 
-static __inline__ s16 trail_coordinate(const LinkedTrailSpellBody *trail, s32 row, s32 axis)
-{
+static __inline__ s16 trail_coordinate(const LinkedTrailSpellBody *trail, s32 row, s32 axis) {
     /* BYTES: Reading the path in place compiles to other code. */
     return trail->path[row][axis];
 }
 
 /* Both edges run from the newer sample back to the preceding sample. */
 static __inline__ void set_trail_edges(EntityEffectSequencePrefix *quad, const LinkedTrailSpellBody *trail,
-                                      s32 outer, s32 inner)
-{
+                                      s32 outer, s32 inner) {
     quad->vertices[0].x = trail_coordinate(trail, outer, 0);
     quad->vertices[0].y = trail_coordinate(trail, outer, 1);
     quad->vertices[0].z = trail_coordinate(trail, outer, 2);
@@ -555,8 +534,7 @@ static __inline__ void set_trail_edges(EntityEffectSequencePrefix *quad, const L
     quad->vertices[3].z = trail_coordinate(trail, inner - 2, 2);
 }
 
-static __inline__ void copy_trail_colors(EntityEffectSequencePrefix *quad)
-{
+static __inline__ void copy_trail_colors(EntityEffectSequencePrefix *quad) {
     quad->colors[0].word = quad->initial_colors[0].word;
     quad->colors[1].word = quad->initial_colors[1].word;
     quad->colors[2].word = quad->initial_colors[2].word;
@@ -564,8 +542,7 @@ static __inline__ void copy_trail_colors(EntityEffectSequencePrefix *quad)
 }
 
 static __inline__ SpriteFrameState *register_trail_strip(ObjectNodeHeader *node,
-                                                        EntityEffectSequenceBody *part)
-{
+                                                        EntityEffectSequenceBody *part) {
     set_trail_lifetime(&part->prefix, TRAIL_PART_TICKS);
     node->update_callback = fade_quad_vertex_colors;
     register_node(node, draw_linked_effect_chain);
@@ -574,8 +551,7 @@ static __inline__ SpriteFrameState *register_trail_strip(ObjectNodeHeader *node,
 
 static __inline__ SpriteFrameState *register_shaded_strip(ObjectNodeHeader *node,
                                                          EntityEffectSequenceBody *part,
-                                                         u32 bright_color, u32 dim_color)
-{
+                                                         u32 bright_color, u32 dim_color) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     quad->initial_colors[0].word = bright_color;
@@ -587,15 +563,13 @@ static __inline__ SpriteFrameState *register_shaded_strip(ObjectNodeHeader *node
 }
 
 static __inline__ void configure_trail_strip(EntityEffectSequenceBody *part, SpriteFrameState *sprite,
-                                            const LinkedTrailSpellBody *trail, s32 pair)
-{
+                                            const LinkedTrailSpellBody *trail, s32 pair) {
     set_trail_blend(sprite, BLEND_ADD);
     set_trail_edges(&part->prefix, trail, pair * 2, pair * 2 + 1);
 }
 
 static __inline__ SpriteFrameState *register_trail_sweep(ObjectNodeHeader *node,
-                                                        EntityEffectSequenceBody *part)
-{
+                                                        EntityEffectSequenceBody *part) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     set_trail_lifetime(quad, TRAIL_PART_TICKS);
@@ -613,8 +587,7 @@ static __inline__ SpriteFrameState *register_trail_sweep(ObjectNodeHeader *node,
 /* Start both edges on the outer span. The update moves only vertices 0 and 1. */
 static __inline__ void configure_trail_sweep(EntityEffectSequenceBody *part, SpriteFrameState *sprite,
                                             const LinkedTrailSpellBody *trail, s32 pair,
-                                            const SpriteDirectionSteps *offsets)
-{
+                                            const SpriteDirectionSteps *offsets) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     set_trail_blend(sprite, BLEND_ADD);
@@ -627,15 +600,13 @@ static __inline__ void configure_trail_sweep(EntityEffectSequenceBody *part, Spr
     quad->sweep[1].z = 0;
 }
 
-static __inline__ s32 trail_spark_offset(s32 start, s32 end, s32 fraction)
-{
+static __inline__ s32 trail_spark_offset(s32 start, s32 end, s32 fraction) {
     return start * 2 + (end - start) * fraction / TRAIL_SPARK_COUNT;
 }
 
 /* Row 6 is the last outer point, row 2 the second. Convert back to world scale. */
 static __inline__ void spawn_trail_spark(LinkedTrailSpellBody *trail, ObjectPosition *position,
-                                         SpriteFrameState *effect_sprite, s32 sample_index)
-{
+                                         SpriteFrameState *effect_sprite, s32 sample_index) {
     s32 fraction;
     s32 trail_x;
     s32 trail_y;
@@ -652,8 +623,7 @@ static __inline__ void spawn_trail_spark(LinkedTrailSpellBody *trail, ObjectPosi
  * and adds nothing to the picture. At one tick left, sweep
  * the last two spans in the release direction, scatter sparks and mark the player's target. */
 void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effect_pos,
-                              SpriteFrameState *effect_sprite)
-{
+                              SpriteFrameState *effect_sprite) {
     SpriteDirectionSteps sweep_offsets = *linked_effect_octant_offsets;
 
     trail->age++;
@@ -663,7 +633,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
         ActorRecord *player = primary_actor_record;
 
         /* Save the player's position now. The sweep direction comes from the facing at release. */
-        ((PlayerRecord *)player)->trail_sprite_source = 0;
+        ((PlayerRecord *)player)->trail_sprite_source = NULL;
         player->action_timer = TRAIL_ACTION_TICKS;
         reference_tile_object.depth_bias = TRAIL_PLAYER_BIAS;
         trail->spell.phase++;
@@ -711,10 +681,10 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
         }
 
         /* Query the attachment separately for the spinning particles and the quarter-additive sprite. */
-        if (trail->timer == TRAIL_BURST_AT && read_trail_attachment(trail) != 0) {
+        if (trail->timer == TRAIL_BURST_AT && read_trail_attachment(trail) != NULL) {
             for (spawn_index = 0; spawn_index < TRAIL_BURST_COUNT; spawn_index++) {
-                node = allocate_flagged_object_node(TRAIL_PART_FLAGS);
-                if (node == 0) {
+                node = alloc_flagged_object_node(TRAIL_PART_FLAGS);
+                if (node == NULL) {
                     continue;
                 }
                 part = NODE_BODY(node);
@@ -729,9 +699,9 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
             }
         }
 
-        if (trail->timer == TRAIL_BURST_AT && read_trail_attachment(trail) != 0) {
-            node = allocate_flagged_object_node(TRAIL_PART_FLAGS);
-            if (node != 0) {
+        if (trail->timer == TRAIL_BURST_AT && read_trail_attachment(trail) != NULL) {
+            node = alloc_flagged_object_node(TRAIL_PART_FLAGS);
+            if (node != NULL) {
                 part = NODE_BODY(node);
                 set_trail_lifetime(&part->prefix, TRAIL_PART_TICKS);
                 sprite = register_trail_sprite(node, rotate_and_fade_timed_sprite);
@@ -749,7 +719,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
             (trail->timer <= TRAIL_FIRST_SAMPLE_AT && trail->timer != TRAIL_SKIP_AT)) {
             s32 pair = trail_pair_index(trail->timer);
 
-            if (read_trail_attachment(trail) != 0) {
+            if (read_trail_attachment(trail) != NULL) {
                 /* BYTES: Local color words give the same gradient with the original load order. */
                 u32 dim_color;
 
@@ -757,7 +727,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
 
                 /* The first strip keeps the zero colors it was created with. Only the next two get a gradient. */
                 if (trail->timer == TRAIL_FIRST_STRIP_AT &&
-                    (node = allocate_flagged_object_node(TRAIL_PART_FLAGS)) != 0) {
+                    (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
                     part = NODE_BODY(node);
                     sprite = register_trail_strip(node, part);
                     configure_trail_strip(part, sprite, trail, 1);
@@ -768,7 +738,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
                 }
 
                 if (trail->timer == TRAIL_SECOND_STRIP_AT &&
-                    (node = allocate_flagged_object_node(TRAIL_PART_FLAGS)) != 0) {
+                    (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
                     u32 bright_color;
 
                     part = NODE_BODY(node);
@@ -784,7 +754,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
 
                 /* The four steps of the last tick are independent: a failed allocation skips only its own part. */
                 if (trail->timer == TRAIL_FINISH_AT &&
-                    (node = allocate_flagged_object_node(TRAIL_PART_FLAGS)) != 0) {
+                    (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
                     u32 bright_color;
 
                     part = NODE_BODY(node);
@@ -800,7 +770,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
 
                 /* Each of the last two outer spans can produce a separate moving quad. */
                 if (trail->timer == TRAIL_FINISH_AT &&
-                    (node = allocate_flagged_object_node(TRAIL_PART_FLAGS)) != 0) {
+                    (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
                     part = NODE_BODY(node);
                     sprite = register_trail_sweep(node, part);
                     configure_trail_sweep(part, sprite, trail, 2, &sweep_offsets);
@@ -811,7 +781,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
                 }
 
                 if (trail->timer == TRAIL_FINISH_AT &&
-                    (node = allocate_flagged_object_node(TRAIL_PART_FLAGS)) != 0) {
+                    (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
                     part = NODE_BODY(node);
                     sprite = register_trail_sweep(node, part);
                     configure_trail_sweep(part, sprite, trail, 3, &sweep_offsets);
@@ -832,12 +802,12 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
 
         /* A missing attachment still allows the two-part sprite on the target. */
         target = primary_actor_record->creature.target;
-        if (target == 0 || trail->timer != TRAIL_FINISH_AT) {
+        if (target == NULL || trail->timer != TRAIL_FINISH_AT) {
             break;
         }
 
-        node = allocate_flagged_object_node(TRAIL_PART_FLAGS);
-        if (node != 0) {
+        node = alloc_flagged_object_node(TRAIL_PART_FLAGS);
+        if (node != NULL) {
             ObjectPosition *target_pos;
 
             part = NODE_BODY(node);
@@ -869,7 +839,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
     case LINKED_TRAIL_WAIT_PARTS:
         /* Fade callbacks signal even on their last tick. A tick without a signal releases the action. */
         if (linked_effect_update_flag[0] == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             NODE_MARK_REMOVE(trail);

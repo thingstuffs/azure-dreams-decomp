@@ -29,7 +29,6 @@
 #include "shared/audio_commands.h"
 #include "dungeon/player.h"
 
-
 struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
 s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 action_type,

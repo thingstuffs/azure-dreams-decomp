@@ -17,10 +17,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_floor.h"
 
-
-
 #include "dungeon/actor/active_action_data.h"
-void update_actor_scripts_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_kewne_uncached_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "shared/dir_step.h"
 #include "shared/tile_object.h"

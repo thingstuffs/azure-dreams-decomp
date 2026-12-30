@@ -9,17 +9,13 @@
 #include "dungeon/menu_callbacks_api.h"
 #include "dungeon/level/floor_flags.h"
 
-
-
-
-
 /* Unless FLOOR_MAP_VIEW_CREATED is set, create the map view node, at size zero with the saved scale and place as its
  * targets, and set that flag. */
 void create_viewport_transition_object(void) {
     ObjectNodeHeader *object;
 
     if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_CREATED)) {
-        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        object = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {
             u16 center_x;
             u16 center_y;

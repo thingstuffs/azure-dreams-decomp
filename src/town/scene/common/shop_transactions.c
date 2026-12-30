@@ -15,8 +15,7 @@ void set_water_medal_sold_flag(DungeonItemEntry *item) {
 
 /* Skip furniture and unselected entries. In mode 0 add the items to inventory. Otherwise flag any Water Medal sale
  * and remove the items. Compact the inventory list afterward. */
-void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
-{
+void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode) {
     s32 mode_or_kind;
     DungeonItemEntry *entry;
     s32 entry_index;

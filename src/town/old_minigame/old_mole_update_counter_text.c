@@ -17,8 +17,7 @@ void old_mole_update_counter_text(TextGlyphBody *label) {
         old_minigame_format_decimal_field_space_padded(*label->number, old_minigame_strlen(label->text),
             label->text);
         if (owner->flags & MOLE_GAME_OVER) {
-            u16 *flags = &NODE_HEADER(label)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(label);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

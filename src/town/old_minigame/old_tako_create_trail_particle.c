@@ -6,7 +6,6 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 /* Spawn a half-size additive trail particle just off the source, with half its x speed and a random vertical speed. */
 void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     u32 color;
@@ -17,7 +16,7 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     ObjectNodeHeader *slot;
 
     slot = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (slot != 0) {
+    if (slot != NULL) {
         slot->update_callback = old_tako_move_particle_until_animation_ends;
         old_minigame_register_node(slot, old_minigame_project_sprite_chain);
         motion = slot->position;
@@ -26,7 +25,7 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
         motion->y.v = source_motion->y.v + (-0x30000);
         motion->z.v = source_motion->z.v;
         motion->velocity_x.v = source_motion->velocity_x.v >> 1;
-        motion->velocity_z.v = ((old_minigame_rand() & 0x1FF) - 0x100) << 0xA;
+        motion->velocity_z.v = ((old_minigame_rand() & 0x1FF) - 0x100) << 10;
         color = 0x00800000;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->tpage_abr = BLEND_ADD_QUARTER;

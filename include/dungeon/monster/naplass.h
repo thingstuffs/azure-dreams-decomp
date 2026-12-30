@@ -36,8 +36,7 @@ extern u8 naplass_wake_effect_direction_frames[];
 extern u8 naplass_sleep_start_direction_frames[8];
 #include "dungeon/monster/turn_dispatch.h"
 
-
-void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);
+void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* ActorRecord.action_state_flags of this monster. */

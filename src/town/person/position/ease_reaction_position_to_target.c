@@ -2,7 +2,6 @@
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 #include "town/person/position.h"

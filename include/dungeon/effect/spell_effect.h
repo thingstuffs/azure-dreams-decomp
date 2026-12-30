@@ -288,7 +288,7 @@ typedef struct TargetTintWork {
 enum SpellAstrayLimit {
     SPELL_ASTRAY_TILE_LIMIT = 8, /* Tiles that a spell without a target flies */
     /* Allow this much rise above the caster as smaller height coordinates mean higher ground */
-    SPELL_ASTRAY_MAX_RISE = 0x3F,
+    SPELL_ASTRAY_MAX_RISE = 63,
 };
 
 /* The shrinking field of pulsing spell bodies selects the scale change for this half cycle. */
@@ -298,9 +298,7 @@ enum PulseDirection {
 };
 
 /* The flags byte of a pulsing projectile records registration of its sprite. */
-enum PulsingSpellFlags {
-    PULSING_SPRITE_REGISTERED = 4, /* Set after registering the sprite to prevent a second registration */
-};
+#define PULSING_SPRITE_REGISTERED 4 /* Set after registering the sprite to prevent a second registration */
 
 /* Summoned walls use the same limits for creature.hp and creature.max_hp. */
 enum SpellWallHpLimit {

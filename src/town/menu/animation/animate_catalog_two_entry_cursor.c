@@ -7,8 +7,7 @@
 
 /* Catalog cursor step, by transition frame: shows the cursor and the number of an available entry, hides the cursor,
  * or moves it to the top row. */
-void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
-{
+void animate_catalog_two_entry_cursor(CatalogDisplay *obj) {
     s32 side_offset;
     s32 entry_index;
     s32 slot_index;

@@ -6,7 +6,6 @@
 #include "town/devkit/host_services.h"
 #include "town/scene/list_setup.h"
 
-
 extern DevkitFlagPair devkit_flag_id_pairs[];
 extern TownSpawnEntry *devkit_grid_scene_row_tables[];
 extern s32 devkit_grid_list_busy_flag;

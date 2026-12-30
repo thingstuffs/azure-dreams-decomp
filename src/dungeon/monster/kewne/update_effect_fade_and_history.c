@@ -5,10 +5,8 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/kewne.h"
 
-
 /* Updates an effect's color fade and delayed position history. */
-void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 delay;
     s32 sample_index;
 

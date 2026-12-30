@@ -5,11 +5,8 @@
 #include "town/player/state.h"
 #include "town/scene/collision.h"
 
-
-
 /* Clear motion along blocked directions and update the affected axes. */
-void clear_blocked_motion(ObjectPosition *motion)
-{
+void clear_blocked_motion(ObjectPosition *motion) {
     if (town_actor_control.collider.contact_counts[CONTACT_MIN_X] != 0 && motion->velocity_x.v < 0) {
         motion->velocity_x.v = 0;
         copy_x_to_collision_motion(motion);

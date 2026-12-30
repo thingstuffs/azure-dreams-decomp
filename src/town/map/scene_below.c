@@ -9,21 +9,17 @@
 #include "town/data.h"
 #include "town/map/variant_data.h"
 
-
 #include "slus/data.h"
 
-static __inline__ s16 scene_below(s32 tile_entry, s32 bound)
-{
+static __inline__ s16 scene_below(s32 tile_entry, s32 bound) {
     return tile_entry < bound;
 }
 
 /* The special map palette is saved as a single strip in building_upload_rect. */
-enum BuildingPaletteBackup {
-    BUILDING_FRAME_PALETTE_COLORS = 0x30, /* Save three palettes together for the three-frame palette animation */
-};
+#define BUILDING_FRAME_PALETTE_COLORS 48 /* Save three palettes together for the three-frame palette animation */
 
 /* Initialize town asset state and load graphics for the current scene. */
-void initialize_building_scene_assets(void) {
+void init_building_scene_assets(void) {
     s32 special_kind;
     s32 below_kind_38;
     s32 single_row;
@@ -50,8 +46,8 @@ void initialize_building_scene_assets(void) {
     map->maskY = TOWN_GRID_MASK;
     map->spanY = TOWN_GRID_SPAN;
     shared_state = &runtime_dispatch_state;
-    building_upload_rect.x = 0x328;
-    upload_rect->y = 0x80;
+    building_upload_rect.x = 808;
+    upload_rect->y = 128;
     upload_rect->w = BUILDING_FRAME_WORDS;
     upload_rect->h = BUILDING_STRIP_ROWS;
     shared_state->entry_flags |= TOWN_ENTRY_PLACE_MAP;
@@ -66,21 +62,21 @@ void initialize_building_scene_assets(void) {
         if (!scene_below(kind, 0x21) && kind < 0x29) {
             below_kind_38 = kind < 0x26;
             if (!below_kind_38) {
-                building_upload_rect.x = 0x330;
-                upload_rect->y = 0x80;
+                building_upload_rect.x = 816;
+                upload_rect->y = 128;
                 upload_rect->w = BUILDING_FRAME_WORDS;
                 upload_rect->h = BUILDING_STRIP_ROWS;
                 StoreImage(upload_rect, building_texture_backup);
                 building_upload_rect.x = 0;
-                upload_rect->y = 0x1FB;
+                upload_rect->y = 507;
                 upload_rect->w = BUILDING_CYCLE_COLORS;
                 upload_rect->h = single_row;
                 StoreImage(upload_rect, building_palette_backup);
             }
         }
     } else {
-        building_upload_rect.x = 0x10;
-        upload_rect->y = 0x1C1;
+        building_upload_rect.x = 16;
+        upload_rect->y = 449;
         upload_rect->w = BUILDING_FRAME_PALETTE_COLORS;
         upload_rect->h = single_row;
         StoreImage(upload_rect, building_palette_frame_zero);

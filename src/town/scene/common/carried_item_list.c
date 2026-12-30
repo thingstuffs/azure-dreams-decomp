@@ -6,8 +6,7 @@
 
 /* Erases the familiar held by the item: its snapshot species, town monster entry and monster species, after checking
  * the species match. */
-void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref)
-{
+void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref) {
     TownResourceContext *context;
     GameState *game;
     TownSlotSnapshot *snapshots;
@@ -61,7 +60,7 @@ void compact_lshop_entry_list(void) {
     removed_entry = SHOP_ITEM_SLOT_EMPTY;
     for (; read_index < CARRIED_ITEM_COUNT; read_index += 1) {
         entry = entries[read_index];
-        if (entry == 0) {
+        if (entry == NULL) {
             break;
         }
         if (entry != removed_entry) {
@@ -71,18 +70,17 @@ void compact_lshop_entry_list(void) {
             write_index += 1;
         }
     }
-    entries[write_index] = 0;
+    entries[write_index] = NULL;
 }
 
 /* Return the first unused item slot, asserting on duplicate entries or a full pool. */
-DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
-{
+DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list) {
     u8 used_slots[0x100];
     DungeonItemEntry *items = town_scene_root->town_state->items;
     s32 slot;
 
     clear_bytes(used_slots, CARRIED_ITEM_COUNT);
-    while (*slot_list != 0) {
+    while (*slot_list != NULL) {
         if (used_slots[((u8 *)*slot_list - (u8 *)items) / sizeof(*items)] != 0) {
             town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x71);
             town_scene_root->services->assert_exit(1);
@@ -102,22 +100,21 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
 }
 
 /* Copies an item into a free slot, clears its selected and unavailable flags, and appends it to the item list. */
-void append_town_item(const DungeonItemEntry *item)
-{
+void append_town_item(const DungeonItemEntry *item) {
     DungeonItemEntry **slot;
     DungeonItemEntry *entry;
 
     slot = town_scene_root->town_state->item_list;
     entry = find_unused_item_slot(slot);
-    if (entry == 0) {
+    if (entry == NULL) {
         town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x80);
         town_scene_root->services->assert_exit(1);
     }
     *entry = *item;
     entry->flags &= ~(SHOP_ENTRY_UNAVAILABLE | SHOP_ENTRY_SELECTED);
-    while (*slot != 0) {
+    while (*slot != NULL) {
         slot++;
     }
     slot[0] = entry;
-    slot[1] = 0;
+    slot[1] = NULL;
 }

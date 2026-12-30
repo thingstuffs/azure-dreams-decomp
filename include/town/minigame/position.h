@@ -34,9 +34,7 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
 
 extern RECT spin_phase_icon_upload_rect[];
 /* The winning lights cycle through the spin_phase_icon_pixel_frames table. */
-enum WheelIconFrames {
-    WHEEL_ICON_FRAME_COUNT = 3, /* Wrap each winning light's animation to the first frame after the last image */
-};
+#define WHEEL_ICON_FRAME_COUNT 3 /* Wrap each winning light's animation to the first frame after the last image */
 
 extern u32 spin_phase_icon_pixel_frames[WHEEL_ICON_FRAME_COUNT][8];
 

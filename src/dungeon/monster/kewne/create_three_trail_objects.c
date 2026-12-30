@@ -11,13 +11,10 @@
 #include "dungeon/data.h"
 #include "engine/texture/sprite_part_list.h"
 
-enum { KEWNE_TRAIL_COUNT = 3 };
-
+#define KEWNE_TRAIL_COUNT 3
 
 /* Horizontal extent of the palette row loaded for Kewne trails. */
-enum KewneTrailPalette {
-    KEWNE_TRAIL_PALETTE_END_X = 0x100, /* Stop copying palette blocks at the end of the trail row */
-};
+#define KEWNE_TRAIL_PALETTE_END_X 256 /* Stop copying palette blocks at the end of the trail row */
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
@@ -38,7 +35,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     object_index = 0;
     object_callback = &update_effect_fade_and_history;
     while (object_index < KEWNE_TRAIL_COUNT) {
-        object = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
+        object = alloc_list_node(NODE_WITH_SPRITE, &parent->next);
         if (object != NULL) {
             trail = NODE_BODY(object);
             object->update_callback = object_callback;

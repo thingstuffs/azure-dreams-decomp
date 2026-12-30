@@ -17,7 +17,7 @@ void card_devkit_build_save_slot_windows(CardSaveOperationBody *base) {
             base->window_index++;
         } else {
             base->completion_callback = card_dev_update_save_slot_selection;
-            initialize_card_message_object_with_code_0xb(NODE_HEADER(base));
+            card_dev_show_load_failure_notice(NODE_HEADER(base));
             NODE_HEADER(base)->update_callback = install_pending_completion_callback;
         }
     }

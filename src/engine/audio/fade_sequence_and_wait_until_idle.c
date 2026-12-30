@@ -7,8 +7,7 @@
 #include "slus.h"
 
 /* Waits until the sequence is silent, asking it to fade out first and servicing sound while it waits. */
-void fade_sequence_and_wait_until_idle(void)
-{
+void fade_sequence_and_wait_until_idle(void) {
     s32 first_poll_done = 0;
     s32 poll_state;
     s32 frame_value;

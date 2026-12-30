@@ -7,7 +7,6 @@
 #include "town/player.h"
 #include "town/player/begin_town_player_actions.h"
 
-
 /* Shows the landing frames and installs handle_interactions_until_idle_timeout with a count of 6. */
 void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);

@@ -33,7 +33,7 @@ s16 apply_pending_actor_level_up(ActorRecord *body, ObjectPosition *position, Sp
 
     replacement_due = 0;
     if (dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) {
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             if (g_dungeon_status.active_actor == actor) {
                 if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
                     if (!(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
@@ -55,7 +55,7 @@ s16 apply_pending_actor_level_up(ActorRecord *body, ObjectPosition *position, Sp
                         if (can_entity_gain_level(actor) != 0) {
                             return 0;
                         }
-                        g_dungeon_status.active_actor = 0;
+                        g_dungeon_status.active_actor = NULL;
                     } else {
                         return 0;
                     }

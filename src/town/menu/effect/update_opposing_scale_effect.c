@@ -4,11 +4,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/menu/effect.h"
 
-
-
-
-
-
 /* Update opposing scale offsets until the countdown ends, then restore unit scale. */
 void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_3) {
     s16 ticks_left;
@@ -19,7 +14,7 @@ void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *posi
     ticks_left = --object->timer;
     if (ticks_left <= 0) {
         sprite->scale_x = sprite->scale_y = ONE;
-        initialize_randomized_scale_timer(object, position, sprite);
+        init_randomized_scale_timer(object, position, sprite);
         return;
     }
     scale_wave = rsin(ticks_left * 0xBA);

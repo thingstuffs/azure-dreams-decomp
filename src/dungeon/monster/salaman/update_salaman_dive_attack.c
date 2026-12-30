@@ -16,7 +16,6 @@
 #include "shared/direction.h"
 #include "dungeon.h"
 
-
 /* ActorRecord.action_phase of the attack with the flames. */
 enum FlameDivePhase {
     FLAME_DIVE_BEGIN = 0, /* off screen do the damage at once and go to FINISH, else save the facing */
@@ -113,7 +112,7 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
         if (phase_or_ticks == 0) {
             return;
         }
-        phase_or_ticks = restore_ticks_left << 0x10;
+        phase_or_ticks = restore_ticks_left << 16;
         if (phase_or_ticks > 0) {
             return;
         }
@@ -123,14 +122,14 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
     case FLAME_DIVE_FINISH:
         body->action_work.parts.high = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
         body->tail.scratch.salaman.cycles_left--;
         if (body->tail.scratch.salaman.cycles_left <= 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-            begin_actor_defeat(body, position, sprite);
+            begin_salaman_defeat(body, position, sprite);
         } else {
-            body->action_callback.handler = dispatch_actor_behavior_state;
+            body->action_callback.handler = update_salaman_turn;
         }
         return;
     default:

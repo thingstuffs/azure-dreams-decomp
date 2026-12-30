@@ -8,8 +8,7 @@
 #include "frontend/libcard/message_callbacks_api.h"
 
 /* Record the longest of the five lines and the line count up to the last nonempty one, at least 1. */
-void card_boot_measure_five_line_message(CardMenuEntry *entry)
-{
+void card_boot_measure_five_line_message(CardMenuEntry *entry) {
     u8 **strings;
     u8 *text;
     u8 *next_text;
@@ -62,8 +61,7 @@ void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, O
 }
 
 /* Initialize the object from its table entry and select its callback. */
-void card_boot_activate_message_dialog(CardMessageDialogBody *dialog)
-{
+void card_boot_activate_message_dialog(CardMessageDialogBody *dialog) {
     void *callback;
 
     card_boot_build_message_window_packets(dialog->window_packets, dialog);
@@ -90,8 +88,8 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *own
 
     base = &card_boot_message_dialog_node.header;
     dialog = NODE_BODY(base);
-    if (find_active_list_node(base) == 0) {
-        base = initialize_scene_object_in_buffer(0, base, 0x27A);
+    if (find_active_list_node(base) == NULL) {
+        base = init_scene_object_in_buffer(0, base, 0x27A);
         register_node(base, card_boot_render_panel_hierarchy);
     } else {
         card_boot_close_message_dialog(dialog->mode != CARD_DIALOG_PROGRESS);

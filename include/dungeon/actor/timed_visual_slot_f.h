@@ -9,7 +9,7 @@
 extern u8 zu_slot_f_bark_return_direction_frames[];
 extern u8 zu_slot_f_bark_wait_direction_frames[];
 
-void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
 extern const ParameterRecord5 zu_slot_f_bark_scale_x_steps;

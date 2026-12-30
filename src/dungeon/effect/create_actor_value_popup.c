@@ -47,7 +47,7 @@ void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amou
     ObjectPosition *source_position;
     ObjectPosition *anchor;
 
-    new_object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    new_object = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     saved_flags = flags_or_letter;
     object = new_object;
     saved_value = amount_or_label_code;
@@ -72,7 +72,7 @@ void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amou
         popup->fade.anchor_z = anchor_z;
         popup_sprite->source = popup->glyphs;
         glyph_list = popup_sprite->source;
-        popup_sprite->depth_bias = 0x20;
+        popup_sprite->depth_bias = 32;
         if (flags_or_letter & POPUP_FLASHING) {
             popup->fade.flashing = 1;
         }
@@ -154,7 +154,7 @@ void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amou
         } else {
             glyph_or_index = ~amount_or_label_code;
             if (glyph_or_index > 0) {
-                popup->fade.start_delay = 0x18;
+                popup->fade.start_delay = 24;
             }
             build_positioned_text_glyphs(glyph_list, value_popup_label_texts[glyph_or_index], text_style);
         }
@@ -171,7 +171,7 @@ void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amou
             last_glyph_record = find_record_list_end(glyph_list);
             glyphs = popup->glyphs;
         }
-        offset_record_coordinates(glyphs, 0x80 - ((last_glyph_record->offset_x + 0x88) / 2),
+        offset_record_coordinates(glyphs, 128 - ((last_glyph_record->offset_x + 136) / 2),
             (s16) ((0 - popup->glyphs[0].offset_y) - 4));
         or_record_list_halfword_flags(glyphs, BLEND_ADD);
     }

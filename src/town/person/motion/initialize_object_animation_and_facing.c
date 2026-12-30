@@ -9,7 +9,7 @@
 #include "town/person/object.h"
 
 /* Load animation set 5, clear the motion ID and face the target point; the next call restores the normal setup. */
-void initialize_object_animation_and_facing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_object_animation_and_facing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, object->descriptor->entries[5]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = apply_object_setup_update;

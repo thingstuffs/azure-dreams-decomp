@@ -25,26 +25,26 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
     SpriteFrameState *sprite;
     u8 *facing_frames;
 
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (node != 0) {
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (node != NULL) {
         actor = NODE_BODY(node);
         actor->creature.species = MONSTER_PULUNPA;
         node->update_callback = update_facing_sprite_actor;
         register_node(node, project_sprite_chain);
         position = node->position;
-        position->z.w.i = z - 0x18;
+        position->z.w.i = z - 24;
         sprite = node->sprite;
         sprite->frameTable = ghosh_pulunpa_direction_frames;
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
         sprite->depth_bias = -4;
-        initialize_actor_sprite_and_animation(node, position, sprite, 0);
+        init_actor_sprite_and_animation(node, position, sprite, 0);
         actor->creature.facing = ANGLE_STEP;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
-        position->x.w.i -= 0x10;
-        position->y.w.i -= 0x10;
+        position->x.w.i -= 16;
+        position->y.w.i -= 16;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);

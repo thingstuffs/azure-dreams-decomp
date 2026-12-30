@@ -17,11 +17,6 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
-
-
 /* ActorRecord.action_phase of the attack with a projectile. */
 enum WeadogThrowPhase {
     WEADOG_THROW_WIND_UP = 0, /* wait twenty ticks, then set the frames; off screen go on at once */
@@ -49,21 +44,21 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
     case WEADOG_THROW_WIND_UP:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_timer++;
-        if ((body->action_timer < 0x14) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer < 20) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         animations = weadog_projectile_attack_direction_frames;
         SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
-        body->action_timer = 0x14;
+        body->action_timer = 20;
         body->action_phase++;
     /* fallthrough */
     case WEADOG_THROW_THROW:
-        if ((body->action_timer == 0x13) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 19) || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(AUDIO_ATTACK_LAUNCH);
             }
-            projectile_node = allocate_flagged_object_node(NODE_WITH_SPRITE);
-            if (projectile_node != 0) {
+            projectile_node = alloc_flagged_object_node(NODE_WITH_SPRITE);
+            if (projectile_node != NULL) {
                 projectile_node->update_callback = weadog_object_callback;
                 spawned_work = NODE_BODY(projectile_node);
                 register_node(projectile_node, project_sprite_chain);
@@ -73,9 +68,9 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_pos = projectile_node->position;
                 spawned_pos->x.w.i = position->x.w.i;
                 spawned_pos->y.w.i = position->y.w.i;
-                spawned_pos->z.w.i = position->z.w.i - 0x20;
-                spawned_work->velocity_x = direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 0x13;
-                spawned_work->velocity_y = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 0x13;
+                spawned_pos->z.w.i = position->z.w.i - 32;
+                spawned_work->velocity_x = direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 19;
+                spawned_work->velocity_y = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 19;
                 spawned_work->velocity_z = -0xE0000;
                 spawned_work->gravity = 0x14900;
                 spawned_work->direction = FACING_DIRECTION(actor->creature.facing);
@@ -90,7 +85,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_sprite->source = weadog_projectile_sprite_source;
             }
         }
-        if ((body->action_timer == 0x12) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 18) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         body->action_timer--;
@@ -104,7 +99,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
         if (((sprite->frame_index == state) && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x23;
+            body->action_timer = 35;
         }
         body->action_timer--;
         if ((body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -130,7 +125,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
         if (body->action_data.halves.low != WEADOG_THROW_IN_FLIGHT) {
             spend_actor_mp(actor, MP_POINTS(32));
             body->action_callback.handler = dispatch_monster_actions_with_special;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }

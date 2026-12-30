@@ -4,10 +4,9 @@
 #include "engine/graphics.h"
 #include "engine/text.h"
 
-
 /* If both flags are set, wait for readiness and return the selected callback's result; otherwise return zero. */
 ObjectNodeHeader *dispatch_when_images_and_sound_ready(ResourceTransitionBody *body) {
-    ObjectNodeHeader *result = 0;
+    ObjectNodeHeader *result = NULL;
 
     if (body->image_ready != 0) {
         if (body->data_ready != 0) {

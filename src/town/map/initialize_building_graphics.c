@@ -10,8 +10,7 @@
 
 /* Set up the town map grid, save the building textures and palette from video memory, update the active buildings and
  * load the map resources. */
-void initialize_building_graphics(void)
-{
+void init_building_graphics(void) {
     GameWork *game_work;
     RuntimeDispatchState *dispatch_state;
     RECT *image_rect, *first_rect, *palette_rect;
@@ -37,23 +36,23 @@ void initialize_building_graphics(void)
     map->spanY = width;
     dispatch_state = &runtime_dispatch_state;
 
-    building_upload_rect.x = 0x328;
-    image_rect->y = 0x80;
+    building_upload_rect.x = 808;
+    image_rect->y = 128;
     image_width = BUILDING_FRAME_WORDS;
     image_rect->w = image_width;
     image_rect->h = BUILDING_STRIP_ROWS;
     dispatch_state->entry_flags &= TOWN_ENTRY_CLEAR_PLACE_MAP;
     StoreImage(first_rect, image_data);
 
-    building_upload_rect.x = 0x330;
-    image_rect->y = 0x80;
+    building_upload_rect.x = 816;
+    image_rect->y = 128;
     image_rect->w = image_width;
     image_rect->h = BUILDING_STRIP_ROWS;
     StoreImage(image_rect, building_texture_backup);
 
     palette_rect = &building_upload_rect;
     building_upload_rect.x = 0;
-    palette_rect->y = 0x1FB;
+    palette_rect->y = 507;
     palette_rect->w = BUILDING_CYCLE_COLORS;
     palette_rect->h = 1;
     StoreImage(palette_rect, building_palette_backup);

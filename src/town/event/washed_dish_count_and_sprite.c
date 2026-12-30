@@ -11,11 +11,11 @@
 #include "town/menu/object_setup.h"
 #include "shared/slus_callbacks.h"
 
-void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     SpritePartCommand *resource_base;
 
     NODE_HEADER(object)->update_callback = &select_washed_dish_record_or_retire;
-    dish_counter = 0x14;
+    dish_counter = 20;
     resource_base = washed_dish_sprite_sources;
     sprite->source = &resource_base[20];
     register_node_if_unregistered(object, (project_sprite_chain));
@@ -23,13 +23,12 @@ void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unu
 
 /* Retires the dish once its spawn flag or the window rules it out; otherwise keeps dish_counter within 0 to 20 and
  * sets the dish sprite. */
-void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);

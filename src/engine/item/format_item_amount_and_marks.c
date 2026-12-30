@@ -11,15 +11,12 @@
 #include "sdk/libc.h"
 
 /* The temporary text for item amounts and status marks includes a terminating byte. */
-enum ItemModifierBuffer {
-    /* Reserve the modifier string and fill it with spaces before placing digits and marks */
-    ITEM_MODIFIER_TEXT_BYTES = 0x20,
-};
+/* Reserve the modifier string and fill it with spaces before placing digits and marks */
+#define ITEM_MODIFIER_TEXT_BYTES 0x20
 
 /* Builds the text glyphs for an item's amount, percent, gold, plus or minus and status marks. Returns 0 for items
  * that get none. */
-CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItemEntry *item)
-{
+CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItemEntry *item) {
     u8 text[ITEM_MODIFIER_TEXT_BYTES];
     s32 category;
     s32 name_format;
@@ -28,13 +25,13 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
     text[0x1F] = 0;
 
     if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_dungeon_item_identification_flags(item) != 0)) {
-        return 0;
+        return NULL;
     }
 
     category = item->kind;
     name_format = itemCategoryTable[category].name_format;
     if (name_format >= ITEM_FORMAT_TRAP) {
-        return 0;
+        return NULL;
     }
 
     if (name_format == ITEM_FORMAT_FAMILIAR) {

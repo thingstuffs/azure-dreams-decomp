@@ -7,11 +7,10 @@
 #include "slus/data.h"
 
 /* Mark the panel, its template buffer and its label for removal. */
-void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused)
-{
+void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused) {
     AnimatedMenuPanelBody *inner;
 
-    if (obj != 0) {
+    if (obj != NULL) {
         obj->header.flags |= NODE_REMOVE;
         inner = &obj->body;
         object_flag_block_store_alias = object_flag_block.flags | OBJECT_REMOVE_PENDING;

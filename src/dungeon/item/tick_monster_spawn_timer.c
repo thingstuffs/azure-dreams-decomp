@@ -4,7 +4,6 @@
 
 #include "dungeon/level/room_count_data.h"
 
-
 /* On floors with rooms, counts down to the next monster; when the timer runs out, resets it to 32 to 63 and tries to
  * spawn a floor monster. */
 void tick_monster_spawn_timer(void) {

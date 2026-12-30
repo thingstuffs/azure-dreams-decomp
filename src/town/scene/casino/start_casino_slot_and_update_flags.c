@@ -13,8 +13,7 @@
 #include "modules/town_ovl_5ff1d0.h"
 #include "shared/town_building_ids.h"
 
-void start_casino_slot_and_update_flags(void)
-{
+void start_casino_slot_and_update_flags(void) {
     casino_slot_active_sets = casino_slot_object_sets;
     town_scene_root->services->scr_func_sn_casino_slot(0);
 

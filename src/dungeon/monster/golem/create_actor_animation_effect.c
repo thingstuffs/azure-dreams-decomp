@@ -9,21 +9,18 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/golem.h"
 
-
-
 #include "dungeon/data.h"
 
 /* Creates an additive effect sprite at the actor's position plus its sprite's attachment offset. Returns the node, or
  * 0 if none. */
-void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectPosition *effect_position;
     SpriteFrameState *effect_sprite;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = golem_object_callback;
         register_node(object, project_sprite_chain);
 
@@ -40,12 +37,12 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         *effect_position = *position;
 
         offsets.vx = offsets.vy = offsets.vz = 0;
-        if (get_sprite_attachment_offset(sprite->source, sprite, &offsets, GOLEM_EFFECT_ATTACHMENT) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
             effect_position->x.w.i += offsets.vx;
             effect_position->y.w.i += offsets.vy;
             effect_position->z.w.i += offsets.vz;
         }
         return object;
     }
-    return 0;
+    return NULL;
 }

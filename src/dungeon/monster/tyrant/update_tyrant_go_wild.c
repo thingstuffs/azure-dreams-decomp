@@ -33,7 +33,7 @@ enum TyrantGoWildPhase {
 
 /* Tyrant hops twice on its tile, then goes wild: it takes any actor for a target, its own side too, and
  * STATUS_GO_WILD starts for 8 to 15 turns. */
-void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     enum { ANIMATION_STOP_FLAGS = SPRITE_ANIM_DONE | SPRITE_OFFSCREEN };
     s32 state;
     s32 timer;
@@ -53,7 +53,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         SELECT_VIEW_FRAMES(sprite, tyrant_hop_start_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = WORLD_UNITS(-16);
+        position->velocity_z.v = WORLD_UNITS(-16);
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_timer = 10;
@@ -64,8 +64,8 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         timer = body->action_timer;
         body->height_offset.value -= body->action_work.height;
         if (timer != 0) {
-            body->action_work.height += motion->velocity_z.v;
-            motion->velocity_z.v += WORLD_UNITS(3);
+            body->action_work.height += position->velocity_z.v;
+            position->velocity_z.v += WORLD_UNITS(3);
         }
         timer = body->action_timer;
         body->height_offset.value += body->action_work.height;
@@ -80,8 +80,8 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case TYRANT_GO_WILD_FIRST_LAND:
     case TYRANT_GO_WILD_SECOND_LAND:
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         SELECT_VIEW_FRAMES(sprite, tyrant_landing_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
@@ -101,7 +101,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         advance_status_timers(actor);
         actor->creature.pending_turn_updates = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = update_tyrant_behavior;
+        body->action_callback.handler = update_tyrant_turn;
         body->action_state_flags |= TYRANT_WILD;
         body->tail.scratch.tyrant.duration = (generate_random_value() & 7) + 8;
         set_or_clear_actor_status_slot(actor, STATUS_GO_WILD, body->tail.scratch.tyrant.duration);

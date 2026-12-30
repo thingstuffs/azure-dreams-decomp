@@ -12,10 +12,9 @@ enum {
     BOUNDED_BACK_Y = 4
 };
 
-
 /* Moves the object along its path when the linked object asks; on one leg, town money ending in 777 makes a sprite
  * effect appear. */
-void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
+void update_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
     ObjectPosition event_pos;
     u16 linked_state;
     TownObjectRecord *linked = object->linked_object;
@@ -27,7 +26,7 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
     case BOUNDED_OUT_Y:
         position->y.v += WORLD_UNITS(4);
         if (position->y.v > 0x023FFFFF) {
-            position->y.v = WORLD_UNITS(0x240);
+            position->y.v = WORLD_UNITS(576);
             object->movement_state++;
             return;
         }
@@ -35,16 +34,16 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
 
     case BOUNDED_OUT_X:
         position->x.v += WORLD_UNITS(4);
-        if (position->x.v == WORLD_UNITS(0x1000)) {
+        if (position->x.v == WORLD_UNITS(4096)) {
             if ((GAME_STATE->town_money % 1000U) == 777U) {
-                event_pos.x.v = WORLD_UNITS(0xFA0);
+                event_pos.x.v = WORLD_UNITS(4000);
                 event_pos.y.v = position->y.v;
                 event_pos.z.v = WORLD_UNITS(-8);
                 create_directional_sprite_effect(&event_pos, ANGLE_STEP);
             }
         }
         if (position->x.v > 0x105FFFFF) {
-            position->x.v = WORLD_UNITS(0x1060);
+            position->x.v = WORLD_UNITS(4192);
             object->movement_state = BOUNDED_IDLE;
             return;
         }
@@ -52,8 +51,8 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
 
     case BOUNDED_BACK_X:
         position->x.v += WORLD_UNITS(-4);
-        if (position->x.v <= WORLD_UNITS(0xFA0)) {
-            position->x.v = WORLD_UNITS(0xFA0);
+        if (position->x.v <= WORLD_UNITS(4000)) {
+            position->x.v = WORLD_UNITS(4000);
         } else {
             return;
         }
@@ -62,9 +61,9 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
 
     case BOUNDED_BACK_Y:
         position->y.v += WORLD_UNITS(-4);
-        if (position->y.v > WORLD_UNITS(0x230))
+        if (position->y.v > WORLD_UNITS(560))
             return;
-        position->y.v = WORLD_UNITS(0x230);
+        position->y.v = WORLD_UNITS(560);
         object->movement_state = BOUNDED_IDLE;
         return;
     case BOUNDED_IDLE:

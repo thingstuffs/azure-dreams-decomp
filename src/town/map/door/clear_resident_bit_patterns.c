@@ -7,8 +7,7 @@
 /* Processes the terminated ID list, 54 evenly spaced IDs, and ID 0xD31. */
 #include "town/map/door/entry_and_transitions.h"
 
-void clear_resident_bit_patterns(void)
-{
+void clear_resident_bit_patterns(void) {
     s32 list_index;
     s32 range_index;
 

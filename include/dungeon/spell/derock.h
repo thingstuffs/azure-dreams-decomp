@@ -62,7 +62,7 @@ extern SpritePartCommand random_rotation_particle_source[];
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];
 extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];
 extern u8 sprite_effect_with_data_sprite_sources[];
-void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 lifetime);
 void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
@@ -70,5 +70,5 @@ void update_derock_arrival_sprite(CountedSpriteEffectBody *body, ObjectPosition 
 void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
 void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_ice_wall_spell_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
-void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part);
+void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

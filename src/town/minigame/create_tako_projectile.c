@@ -9,15 +9,14 @@
 
 /* Creates a tako projectile with a copy of the given data at the given y, at a fixed x and height, its sprite
  * hidden. */
-void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg)
-{
+void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg) {
     ObjectNodeHeader *obj;
     TakoProjectileBody *projectile;
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (obj != NULL) {
         projectile = NODE_BODY(obj);
         *projectile = *init_data;
         obj->update_callback = update_tako_shot;
@@ -25,7 +24,7 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
 
         position = obj->position;
         sprite = obj->sprite;
-        position->x.v = WORLD_UNITS(0x538);
+        position->x.v = WORLD_UNITS(1336);
         position->z.v = WORLD_UNITS(-32);
         position->y.v = pos_y;
         sprite->scale_x = sprite->scale_y = ONE;

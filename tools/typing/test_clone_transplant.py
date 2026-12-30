@@ -304,10 +304,10 @@ class Names(unittest.TestCase):
         tsv = ('0x80172944\tfunc_80172944\tfinish_linked_motion_and_trap\tAdvances linked motion.\n'
                '0x8015A944\tfunc_8015A944\tfinish_block_linked_motion_slot_c\tsrc/dungeon/modules/ovl_ccb000.c; '
                'runs linked motion\n')
-        out = N.names_row(tsv, 'func_8015A944', 'finish_block_linked_motion_slot_c', 'finish_linked_motion_and_trap',
+        out = N.names_row(tsv, 'func_8015A944', 'finish_block_linked_motion_slot_c', 'update_pushed_block',
                           'func_80172944', 25, 'src/dungeon/monster/block/block.c')
         row = out.splitlines()[1].split('\t')
-        self.assertEqual(row[2], 'finish_linked_motion_and_trap')
+        self.assertEqual(row[2], 'update_pushed_block')
         self.assertTrue(row[3].startswith('copy_of=0x80172944; src/dungeon/modules/ovl_ccb000.c: runs linked motion'))
         self.assertIn('(renamed from finish_block_linked_motion_slot_c)', row[3])
         with self.assertRaises(ValueError):

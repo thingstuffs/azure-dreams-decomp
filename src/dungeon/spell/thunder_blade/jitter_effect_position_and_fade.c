@@ -23,7 +23,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
 
     anchor = effect->anchor;
     target_tint_part_updates++;
-    if (anchor != 0) {
+    if (anchor != NULL) {
         position->velocity_x.w.i = anchor->x.w.i;
         position->velocity_y.w.i = effect->anchor->y.w.i;
         position->velocity_z.w.i = effect->anchor->z.w.i;

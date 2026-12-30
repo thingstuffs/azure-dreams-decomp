@@ -8,8 +8,7 @@
 #include "dungeon/menu.h"
 #include "shared/pad_state.h"
 
-static __inline__ void set_catalog_grid_position(CatalogDisplay *display)
-{
+static __inline__ void set_catalog_grid_position(CatalogDisplay *display) {
     /* The last page has one entry in each column. */
     if (display->selected_entry == CATALOG_LAST_PAGE_RIGHT) {
         display->column_index = 1;
@@ -29,23 +28,20 @@ static __inline__ void set_catalog_grid_position(CatalogDisplay *display)
     }
 }
 
-static __inline__ void switch_catalog_detail_slot(CatalogDisplay *display)
-{
+static __inline__ void switch_catalog_detail_slot(CatalogDisplay *display) {
     SD_Call(AUDIO_CATALOG_PAGE_TURN);
     reset_catalog_scroll_indicators(display);
     display->active_detail_slot ^= 1;
     select_active_and_alternate_catalog_values(display);
 }
 
-static __inline__ void start_catalog_slide(CatalogDisplay *display, u8 phase)
-{
+static __inline__ void start_catalog_slide(CatalogDisplay *display, u8 phase) {
     display->phase = phase;
     display->transition_frame = 1;
-    display->transition_duration = 0x19;
+    display->transition_duration = 25;
 }
 
-static __inline__ void show_catalog_neighbour(CatalogDisplay *display)
-{
+static __inline__ void show_catalog_neighbour(CatalogDisplay *display) {
     u8 current_index;
     u8 previous_index;
 
@@ -72,8 +68,7 @@ static __inline__ void show_catalog_neighbour(CatalogDisplay *display)
 }
 
 /* Handles selection navigation, scrolling, transitions, and the idle toggle timer. */
-void handle_catalog_detail_input(CatalogDisplay *display)
-{
+void handle_catalog_detail_input(CatalogDisplay *display) {
     u32 buttons;
     s32 max_scroll;
 

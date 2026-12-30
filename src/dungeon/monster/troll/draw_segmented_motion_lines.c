@@ -13,8 +13,7 @@
 /* Divide the vector into at least one flat line, one per full 16 units on the longer horizontal axis. Both
  * transparency flags must be set for blending. Insert the draw mode ahead of the last segment. */
 void draw_segmented_motion_lines(FlashLineBody *body,
-    ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
-{
+    ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias) {
     GpuContext **context_ref = &g_game_work.draw_buffer;
     GpuContext *initial_context = *context_ref;
     SegmentedLineScratch *scratch = SEGMENTED_LINE_SCRATCH;
@@ -77,7 +76,7 @@ void draw_segmented_motion_lines(FlashLineBody *body,
     draw_mode = (*context_ref)->packetCursor;
     (*context_ref)->packetCursor = draw_mode + 1;
     draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     PopMatrix();
 }

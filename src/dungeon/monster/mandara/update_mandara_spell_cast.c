@@ -33,7 +33,7 @@ void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_mandara_behavior);
+        return_from_empty_spell(body, actor, update_mandara_turn);
         return;
     }
 
@@ -56,7 +56,7 @@ void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, update_mandara_behavior);
+        finish_turn_spending_if_left(body, sprite, actor, update_mandara_turn);
         return;
     }
 }

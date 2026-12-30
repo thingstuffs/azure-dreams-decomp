@@ -8,6 +8,4 @@ struct SpriteFrameState;
 #include "town/map/state.h"
 #include "town/map/effect.h"
 
-
-
 #endif

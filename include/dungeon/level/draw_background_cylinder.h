@@ -17,7 +17,7 @@ struct ObjectPosition;
 
 enum {
     DEPTH_STRIP_COUNT = 14,
-    DEPTH_STRIP_HEIGHT = 0xE00,
+    DEPTH_STRIP_HEIGHT = 3584,
     DEPTH_STRIP_SHADE_STEP = 0x10,
     DEPTH_STRIP_START_SHADE = 0xE0
 };

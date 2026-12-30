@@ -5,22 +5,21 @@
 #include "town/menu/state.h"
 #include "engine/node.h"
 
-/* Creates one child of the door transition effect, set up by initialize_door_projection_sprite; returns it, or 0. */
-ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin)
-{
+/* Creates one child of the door transition effect, set up by init_door_projection_sprite; returns it, or 0. */
+ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin) {
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     DoorProjectionChild *payload;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
-        return 0;
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
+        return NULL;
     }
 
     object->update_callback = update_door_projection_sprite;
     display = object->sprite;
     payload = NODE_BODY(object);
-    payload->update = initialize_door_projection_sprite;
+    payload->update = init_door_projection_sprite;
     payload->parent = parent;
     payload->index = index;
 

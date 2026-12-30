@@ -12,15 +12,13 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect.h"
 
-
 static inline s32 wrap_angle(s32 angle) {
     return angle % ANGLE_FULL_TURN;
 }
 
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
 s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *unused_sprite, s16 rotation,
-                  s32 height, s16 radius, u8 blend_mode, u8 brightness)
-{
+                  s32 height, s16 radius, u8 blend_mode, u8 brightness) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s16 edge_z;
     s16 segment;
@@ -48,24 +46,20 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
         prim->code = GPU_POLY_GT4;
 
         if (blend_mode == CYLINDER_OPAQUE) {
-            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x280, 0x100);
+            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 640, 256);
         } else {
             prim->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
             prim->tpage =
-                GetTPage(TEXTURE_4BIT, blend_mode, 0x280, 0x100);
+                GetTPage(TEXTURE_4BIT, blend_mode, 640, 256);
         }
 
         prim->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
-        {
-            s32 texture_u_max = 0x3F;
-
-            prim->u0 = 0;
-            prim->v0 = 0x80;
-            prim->u1 = texture_u_max;
-            prim->v1 = 0x80;
-            prim->u2 = 0;
-            prim->u3 = texture_u_max;
-        }
+        prim->u0 = 0;
+        prim->v0 = 128;
+        prim->u1 = 63;
+        prim->v1 = 128;
+        prim->u2 = 0;
+        prim->u3 = 63;
         prim->r0 = 0;
         prim->g0 = 0;
         prim->b0 = 0;
@@ -80,8 +74,8 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
         prim->b3 = brightness;
 
         angle_offset = segment * 0x100;
-        prim->v2 = 0xBF;
-        prim->v3 = 0xBF;
+        prim->v2 = 191;
+        prim->v3 = 191;
         angle = wrap_angle(angle_offset + rotation);
 
         scratch->vertices[2].vx = center->x.w.i +

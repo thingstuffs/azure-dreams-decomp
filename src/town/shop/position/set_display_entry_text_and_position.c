@@ -8,9 +8,9 @@ void set_display_entry_text_and_position(ItemMenuPart *part, const char *text, s
     void *old_text;
 
     old_text = part->handler;
-    if (old_text != 0) {
+    if (old_text != NULL) {
         flag_optional_object_for_removal(old_text);
-        part->handler = 0;
+        part->handler = NULL;
     }
     part->position->x = x;
     part->position->y = y;

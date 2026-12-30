@@ -24,8 +24,8 @@ enum {
     KEIMA_ZONE_FOUND = -1, /* first search only, after committing the index */
     KEIMA_BOX_TOP_Z = -32,
     KEIMA_EDGE_INSET = 8,
-    KEIMA_OUTER_CUT = 0x100,
-    KEIMA_INNER_CUT = 0x70,
+    KEIMA_OUTER_CUT = 256,
+    KEIMA_INNER_CUT = 112,
     KEIMA_LIGHT_PUSH = WORLD_UNITS(8),
     KEIMA_MEDIUM_PUSH = WORLD_UNITS(16),
     KEIMA_HEAVY_PUSH = WORLD_UNITS(32),

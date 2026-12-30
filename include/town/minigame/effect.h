@@ -37,7 +37,7 @@ extern s32 casino_idle_field_mesh_ids[];
 void move_particle_until_animation_ends(void *, ObjectPosition *, struct SpriteFrameState *);
 struct BriefRandomParticleBody;
 struct ObjectPosition;
-void advance_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
+void update_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* The color argument of create_tinted_animated_particle selects the particle behavior. */
 enum TakoParticleColor {

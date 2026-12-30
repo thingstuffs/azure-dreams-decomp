@@ -6,7 +6,6 @@
 #include "town/menu.h"
 #include "shared/town_person_ids.h"
 
-
 /* Shows the action frames, clears slot 1's motion ID and active flag, restores state dispatch and creates the item's
  * sprite. */
 void create_player_item_effect(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {

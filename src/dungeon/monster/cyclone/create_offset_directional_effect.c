@@ -6,7 +6,6 @@
 #include "engine/node.h"
 #include "engine/graphics.h"
 
-
 #include "dungeon/monster/cyclone.h"
 #include "shared/direction.h"
 
@@ -20,9 +19,9 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
     s16 angle;
     s32 angle_copy;
 
-    effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (effect != NULL) {
-        effect->update_callback = &advance_cyclone_frame_effect;
+        effect->update_callback = &update_cyclone_frame_effect;
         register_node(effect, project_sprite_chain);
         angle = body->creature.facing;
         direction_state = NODE_BODY(effect);
@@ -45,5 +44,5 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
         effect_position->y.v += effect_position->velocity_y.v;
         return effect;
     }
-    return 0;
+    return NULL;
 }

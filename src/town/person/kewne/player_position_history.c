@@ -21,8 +21,7 @@ void fill_position_history(void) {
 }
 
 /* Shifts the eight-record history and stores the current values in the first record. */
-void push_position_history(void)
-{
+void push_position_history(void) {
     TownPositionHistoryEntry *newest_record;
     s32 record_index;
 

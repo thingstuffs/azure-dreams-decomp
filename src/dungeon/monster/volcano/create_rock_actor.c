@@ -16,8 +16,6 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/callback.h"
 #include "dungeon/player/object.h"
 
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/monster/action_effects.h"
@@ -26,8 +24,7 @@ struct ObjectNodeHeader;
 
 /* Creates a rock on a tile, on the player's side if player_side is 1. It starts as a Wall of Ice; the caller makes it a
  * rock. Returns its actor record, or NULL. */
-ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectPosition *position;
     ActorRecord *entity = NULL;
     ObjectNodeHeader *object;
@@ -39,7 +36,7 @@ ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spaw
     u8 sprite_tile_x;
     u8 sprite_tile_y;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         entity = NODE_BODY(object);
         entity->creature.species = MONSTER_WALL_OF_ICE;
@@ -58,8 +55,8 @@ ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spaw
         sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, volcano_rock_sprite_sources, 0);
-        object->update_callback = &update_actor_motion_and_brightness;
-        entity->action_callback.handler = update_actor_turn_with_hp_decay;
+        object->update_callback = &update_volcano_rock;
+        entity->action_callback.handler = update_volcano_rock_turn;
         sprite->room_index =
             find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,

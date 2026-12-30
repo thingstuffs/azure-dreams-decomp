@@ -2,17 +2,14 @@
 #include "common.h"
 #include "engine/resource.h"
 
-enum { PIXEL_HIGH_MASK = 0xF0 };
-enum { PIXEL_LOW_MASK = 0xF };
+#define PIXEL_HIGH_MASK 0xF0
+#define PIXEL_LOW_MASK 0xF
 
 /* A zero length byte ends the linear pixel run stream. */
-enum LinearPixelMarker {
-    PIXEL_LINEAR_END = 0, /* Stop decoding linear runs and return the byte after the destination cursor */
-};
+#define PIXEL_LINEAR_END 0 /* Stop decoding linear runs and return the byte after the destination cursor */
 
 /* Copies raw bytes or decodes nibble RLE in linear or column order. */
-u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start)
-{
+u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start) {
     u8 *dst;
     u8 *first_row_end;
     u8 *dst_end;

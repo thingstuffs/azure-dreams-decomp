@@ -175,7 +175,7 @@ enum PlayerItemEffectPhase {
     PLAYER_ITEM_EFFECT_RUN = 0, /* run the effect of the kept item until it succeeds */
     PLAYER_ITEM_EFFECT_END_TURN = 1, /* end the turn, give control back */
     PLAYER_ITEM_EFFECT_RUN_AND_HOLD = 0x10, /* run the effect, then go to HOLD */
-    PLAYER_ITEM_EFFECT_HOLD = 0x11, /* advance_category_action_callback has no branch for it: the player holds */
+    PLAYER_ITEM_EFFECT_HOLD = 0x11, /* update_category_action has no branch for it: the player holds */
 };
 
 /* ActorRecord.action_phase tracks a lift attempt while the player is in PLAYER_STATE_LIFT. */

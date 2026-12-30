@@ -2,6 +2,6 @@
 #include "town/map.h"
 
 /* Performs no operation. */
-void no_op_map_callback(void) {
+void noop_map_callback(void) {
 
 }

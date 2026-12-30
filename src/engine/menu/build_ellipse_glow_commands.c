@@ -6,8 +6,7 @@
 
 /* Build the menu backdrop's full-ellipse glow: a shaded ellipse fan, then the additive draw-mode command
  * (no dithering) that ends the list.  Returns the next command slot. */
-CommandSlot *build_ellipse_glow_commands(CommandSlot *slot)
-{
+CommandSlot *build_ellipse_glow_commands(CommandSlot *slot) {
     s32 center_color;
     s32 edge_color;
 

@@ -7,8 +7,6 @@
 #include "town/shop/display_template_data.h"
 #include "town/shop/storage_menu.h"
 
-
-
 typedef struct EntityDisplayLayout {
     char *label;
     u16 frame_x;
@@ -19,8 +17,6 @@ typedef struct EntityDisplayLayout {
     u16 label_y;
     void *icon_handler;
 } EntityDisplayLayout;
-
-
 
 #include "engine/graphics.h"
 void update_slot_menu_elements(StorageMenuObject *, EntityDisplayLayout *, s32);
@@ -33,12 +29,12 @@ void func_800B426C(void *);
 
 extern EntityDisplayLayout storage_menu_command_layouts[5];
 extern u8 entity_display_gradient_color[3];
-/* initialize_storage_item_menu_display passes the links, display and position of its StorageMenuObject */
-void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector);
+/* init_storage_item_menu_display passes the links, display and position of its StorageMenuObject */
+void init_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector);
 
-void initialize_storage_menu_parts(StorageMenuObject *menu);
+void init_storage_menu_parts(StorageMenuObject *menu);
 void load_entity_display_data(StorageMenuObject *object);
 void bind_storage_menu_object_color_update(StorageMenuObject *object, ObjectNodeHeader *owner);
-void initialize_storage_item_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner);
+void init_storage_item_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner);
 
 #endif

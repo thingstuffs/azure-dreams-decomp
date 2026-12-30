@@ -47,12 +47,12 @@ such as "title menu" does not describe the file.
 
 | Game | Old start | Released start |
 | --- | --- | --- |
-| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mole_minigame](../../src/town/minigame/mole/initialize_mole_minigame.c) |
-| Tako (octopus) game | [old_tako_initialize](../../src/town/old_minigame/old_tako_initialize.c) | [initialize_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
-| Snowball | [old_snowball_initialize](../../src/town/old_minigame/old_snowball_initialize.c) | [initialize_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
-| Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [initialize_casino_minigame](../../src/town/minigame/initialize_casino_minigame.c) |
+| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [create_mole_minigame](../../src/town/minigame/mole/initialize_mole_minigame.c) |
+| Tako (octopus) game | [old_tako_initialize](../../src/town/old_minigame/old_tako_initialize.c) | [create_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
+| Snowball | [old_snowball_initialize](../../src/town/old_minigame/old_snowball_initialize.c) | [create_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
+| Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [create_casino_minigame](../../src/town/minigame/initialize_casino_minigame.c) |
 | Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [create_slot_machine_objects](../../src/town/minigame/slots/create_slot_machine_objects.c) |
-| Gym | [old_gym_initialize](../../src/town/old_minigame/old_gym_initialize.c), only a beginning: it counts up and has no game | [initialize_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
+| Gym | [old_gym_initialize](../../src/town/old_minigame/old_gym_initialize.c), only a beginning: it counts up and has no game | [create_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
 
 The monster race is not in the older image.
 
@@ -127,7 +127,7 @@ Its checksum covers four words more than the released one and so reads
 ## Draft scenes and test programs
 
 A table in `TOWN.BIN` lists 25 draft scenes. Five of them begin with a program
-that is linked at `0x80700000`; the other 20 hold script only. They are drafts for the theater, the library and the clinic. The only way to
+that is linked at `0x80700000`; the other 20 do not. They are drafts for the theater, the library and the clinic. The only way to
 them is call number 22, `S_flgtst` in the developers' own list. The shipped
 scripts never make that call. Older versions of these scenes (24 or all 25; the
 analyses differ), linked at address 0, are also on the disc. Nothing refers to those at all.
@@ -232,11 +232,11 @@ Many of the first kind are probably part of a common set that was built into
 every scene whether the scene needed it or not (inferred from the number of
 copies).
 
-For one more routine no caller was found in the town file or in the main program:
+For one more routine no caller was found in any of the five program files of the disc:
 [`store_normalized_building_code`](../../src/town/map/store_normalized_building_code.c).
-The other files of the disc and all packed data were not searched for it, so it is not
-in the ledger. It takes the number of a building and enters the
-building as ordered on the lot where it belongs:
+No jump, no stored or built address and no script call leads to it. The packed data were
+not searched for it, and it has no row in the ledger. It takes the number of a building
+and enters the building as ordered on the lot where it belongs:
 
 - The circuit, the temple, Koh's home, the fountain, the hospital, the library and the
   monster hut have a fixed lot. Four numbers that stand for no building are changed

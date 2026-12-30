@@ -6,8 +6,7 @@
 
 /* Packs a part list into video memory, narrow in the town and wide elsewhere, skipping callback and other-page parts;
  * data offsets stand before the list, backwards. */
-void pack_sprite_textures_for_scene(SpritePartCommand *entries, SpriteBundle **bundle_slot)
-{
+void pack_sprite_textures_for_scene(SpritePartCommand *entries, SpriteBundle **bundle_slot) {
     SpritePartCommand *entry = entries;
     SpriteBundle **bundle_alias = bundle_slot;
     s32 *data_offsets = (s32 *)entries;

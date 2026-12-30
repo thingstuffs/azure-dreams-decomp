@@ -9,7 +9,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 spawn_index;
@@ -26,8 +25,8 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
             particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 func_7010B864(particle, emitter, position, sprite);
-                particle->body.remaining_ticks = 0xA;
-                particle->body.initial_ticks = 0xA;
+                particle->body.remaining_ticks = 10;
+                particle->body.initial_ticks = 10;
                 particle->header.update_callback = D_8010B4EC;
                 particle_state = particle->header.position;
                 particle_state->velocity_x.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;

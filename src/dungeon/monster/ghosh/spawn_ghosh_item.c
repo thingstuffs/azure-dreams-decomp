@@ -9,11 +9,8 @@
 #include "shared/direction.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Spawns a medicinal herb 32 units above Ghosh with a velocity that follows Ghosh's facing. */
-void spawn_ghosh_item(void)
-{
+void spawn_ghosh_item(void) {
     s32 direction_x;
     s32 world_x;
     s32 direction_y;
@@ -30,8 +27,8 @@ void spawn_ghosh_item(void)
     owner_node = ghosh_actor_node;
     source_pos = ghosh_actor_node->position;
     owner_state = NODE_BODY(owner_node);
-    spawned_object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (spawned_object != 0) {
+    spawned_object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (spawned_object != NULL) {
         spawned_object->update_callback = update_object_motion_and_landing;
         object_state = NODE_BODY(spawned_object);
         register_node(spawned_object, project_sprite_chain);
@@ -41,7 +38,7 @@ void spawn_ghosh_item(void)
         spawn_pos = spawned_object->position;
         spawn_pos->x.w.i = source_pos->x.w.i;
         spawn_pos->y.w.i = source_pos->y.w.i;
-        spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
+        spawn_pos->z.w.i = source_pos->z.w.i - 32;
         direction_table = ghosh_effect_direction_offsets;
         direction_x = direction_table[FACING_DIRECTION(owner_state->creature.facing)].x;
         object_state->velocity_x = direction_x << 18;

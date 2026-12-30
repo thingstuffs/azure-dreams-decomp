@@ -8,10 +8,6 @@
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/effect.h"
 
-
-
-
-
 /* Create a sprite that shares the owner's palette and animation resource and tracks its position and action for
  * terrain scaling. */
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags) {
@@ -23,7 +19,7 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
 
     allocation_head_address = source;
     allocation_head = allocation_head_address;
-    effect = allocate_list_node(NODE_ANIMATION, allocation_head);
+    effect = alloc_list_node(NODE_ANIMATION, allocation_head);
     if (effect != NULL) {
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);

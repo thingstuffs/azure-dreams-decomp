@@ -4,10 +4,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
-
-
-
 /* Pass scene_service_map_change_input to the town service door_open_demo_set. */
 void open_scene_door(void) {
     town_scene_root->services->door_open_demo_set(&scene_service_map_change_input);

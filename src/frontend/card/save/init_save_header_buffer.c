@@ -6,11 +6,9 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card.h"
 
-
 /* Copy the save header and title templates, append the one-based slot number and mark the work buffer as a dungeon
  * save only in mode 2. */
-void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)
-{
+void init_save_header_buffer(CardDevSaveWork *save, int index, int mode) {
     unsigned char slot_number[16];
     CardDevSaveWork *dest_start;
 

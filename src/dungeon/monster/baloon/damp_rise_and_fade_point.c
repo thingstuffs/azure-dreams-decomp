@@ -8,8 +8,7 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Moves z by its velocity and keeps three quarters of that velocity. */
-static __inline__ void move_z_and_damp_velocity(ObjectPosition *motion)
-{
+static __inline__ void move_z_and_damp_velocity(ObjectPosition *motion) {
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v = motion->velocity_z.v * 3 / 4;
 }
@@ -17,8 +16,7 @@ static __inline__ void move_z_and_damp_velocity(ObjectPosition *motion)
 /* Move the rising point and cut its vertical speed to three quarters each tick. Fade its original color in
  * proportion to remaining life and remove it at expiry. */
 
-void damp_rise_and_fade_point(SpriteDecayState *effect, ObjectPosition *position)
-{
+void damp_rise_and_fade_point(SpriteDecayState *effect, ObjectPosition *position) {
     s16 frames_left;
 
     move_z_and_damp_velocity(position);

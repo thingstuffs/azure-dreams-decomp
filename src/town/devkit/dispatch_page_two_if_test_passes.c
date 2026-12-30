@@ -4,8 +4,7 @@
 
 /* Devkit flag page 2: if its check passes, clear its flag and run a page 2 callback; else set the flag and return the
  * passed value. */
-s32 dispatch_page_two_if_test_passes(s32 fallback_result)
-{
+s32 dispatch_page_two_if_test_passes(s32 fallback_result) {
     DevkitPageState *page_state;
     s32 result;
 

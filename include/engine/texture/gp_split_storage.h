@@ -4,9 +4,6 @@
 #include "common.h"
 #include "shared/game_work.h"
 
-
-
-
 /* Cursors for packing images into video memory: assign_sprite_pack_position advances them and starts them again in each
  * new frame. */
 

@@ -7,6 +7,6 @@
 void *take_pending_sprite_command(void) {
     SpritePartCommand *pending_command = pending_sprite_part_commands[0];
 
-    pending_sprite_part_commands[0] = 0;
+    pending_sprite_part_commands[0] = NULL;
     return SPRITE_PART_JUMP(pending_command);
 }

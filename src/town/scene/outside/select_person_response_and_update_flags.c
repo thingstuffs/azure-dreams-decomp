@@ -8,7 +8,6 @@
 #include "town/scene/event_buffer_data.h"
 #include "town/scene/flags.h"
 
-
 /* Return the response for the speaker; for the player also set Ftt_pad73, and for Guy the current entry's flag. */
 u8 *select_person_response_and_update_flags(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     void *result;

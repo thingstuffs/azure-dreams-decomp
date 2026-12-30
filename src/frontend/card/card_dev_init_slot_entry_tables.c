@@ -7,8 +7,7 @@
  * Devkit-server build of card_background_init_entry_tables: point every entry at its primitive words (copied from
  * the defaults) and at the shared settings, then copy the settings defaults.
  */
-void card_dev_init_slot_entry_tables(CardDevSlotMenu *menu, s32 entry_count)
-{
+void card_dev_init_slot_entry_tables(CardDevSlotMenu *menu, s32 entry_count) {
     s32 i;
 
     for (i = 0; i < entry_count; i++) {

@@ -1,8 +1,7 @@
 #include "town/scene/collision.h"
 
 /* Apply the Z response, increment its face count, and retain the other collider. */
-void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch)
-{
+void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch) {
     int corrected_coord;
     if (scratch->suppress_z_response == 0) {
         corrected_coord = position->z.v - scratch->z_near;

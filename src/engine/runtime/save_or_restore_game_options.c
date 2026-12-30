@@ -5,8 +5,7 @@
 #include "slus/runtime_saved_state_data.h"
 
 /* Save the option color, draw mode and toggle flags, or restore those three fields and clear the restore request. */
-void save_or_restore_game_options(void)
-{
+void save_or_restore_game_options(void) {
     if (runtime_state_restore_requested != 0) {
         u32 option_color;
         u8 draw_mode;

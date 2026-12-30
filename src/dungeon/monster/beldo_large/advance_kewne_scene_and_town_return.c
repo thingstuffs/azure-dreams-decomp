@@ -24,7 +24,6 @@
 #include "slus.h"
 #include "dungeon/level/generation_cell.h"
 
-
 /* Script actions in ActorRecord.action_id. The scene can also select or advance an action. */
 enum KewneSceneAction {
     KEWNE_INITIAL_WAIT = 0,
@@ -148,9 +147,9 @@ static __inline__ void tick_town_delay(ActorRecord *actor) {
     }
 }
 
-static __inline__ void hover_over_player(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    face_scripted_kewne_and_snap_to_player(actor, motion, sprite);
-    update_phase_driven_motion_offset(actor, motion, sprite);
+static __inline__ void hover_over_player(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+    face_scripted_kewne_and_snap_to_player(actor, position, sprite);
+    update_phase_driven_motion_offset(actor, position, sprite);
 }
 
 static __inline__ void snapshot_party_and_request_town(ActorRecord *actor) {
@@ -278,26 +277,26 @@ static __inline__ void turn_side_to_side(ActorRecord *actor, SpriteFrameState *s
 }
 
 /* Stops the rise, turns by a quarter and keeps the reached height as the offset from the ground. */
-static __inline__ void end_rise_in_hover(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite,
-                                         ActorRecord *kewne) {
+static __inline__ void end_rise_in_hover(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor) {
     u16 world_z;
     s16 ground_height;
     s16 facing_angle;
     u8 *frame_table;
 
-    world_z = motion->z.w.i;
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    ground_height = kewne->creature.ground_height;
-    actor->action_count = 0;
-    actor->action_work.height = 0;
-    actor->height_offset.parts.high = world_z - ground_height;
+    world_z = position->z.w.i;
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    ground_height = actor->creature.ground_height;
+    body->action_count = 0;
+    body->action_work.height = 0;
+    body->height_offset.parts.high = world_z - ground_height;
 
-    facing_angle = kewne->creature.facing;
+    facing_angle = actor->creature.facing;
     facing_angle += ANGLE_QUARTER_TURN;
     if (facing_angle >= ANGLE_FULL_TURN) {
         facing_angle -= ANGLE_FULL_TURN;
     }
-    kewne->creature.facing = facing_angle;
+    actor->creature.facing = facing_angle;
 
     frame_table = sprite->frameTable;
     select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(facing_angle)], 0);
@@ -324,7 +323,7 @@ static __inline__ void update_kewne_view(ActorRecord *actor, SpriteFrameState *s
 /* Advance one tick of Kewne's scene with Beldo, from the approach and sword
  * delivery to the flights and the request to return to town. The scene script
  * can select another action even when this callback only updates the hover. */
-void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     PackedDirectionOffsets beldo_steps = beldo_direction_steps;
     SignedPair16 steps[DIRECTION_COUNT] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
@@ -348,36 +347,36 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
     case KEWNE_INITIAL_WAIT:
         if (actor->action_timer++ >= 30) {
             next_kewne_action(actor);
-            motion->velocity_y.v = WORLD_UNITS(-8);
+            position->velocity_y.v = WORLD_UNITS(-8);
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_FIRST_APPROACH:
-        approach_along_y(actor, motion, 56);
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        approach_along_y(actor, position, 56);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_PAUSE:
         if (actor->action_timer++ >= 30) {
             next_kewne_action(actor);
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_TURN_AND_TURN_BACK:
         turn_and_turn_back(actor, kewne);
         if (actor->action_timer == 30) {
             next_kewne_action(actor);
-            motion->velocity_x.v = 0;
-            motion->velocity_y.v = WORLD_UNITS(-8);
+            position->velocity_x.v = 0;
+            position->velocity_y.v = WORLD_UNITS(-8);
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_SECOND_APPROACH:
-        approach_along_y(actor, motion, 16);
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        approach_along_y(actor, position, 16);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     /* Trigger the effects at Beldo on tick 3 of the slide and hide Kewne on tick 8. */
@@ -385,14 +384,14 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         sprite->frameTable = beldo_script_slide_direction_frames;
         select_sprite_entry(sprite, beldo_script_slide_direction_frames[VIEW_DIRECTION(kewne->creature.facing)], 3);
         next_kewne_action(actor);
-        motion->velocity_x.v = WORLD_UNITS(2);
+        position->velocity_x.v = WORLD_UNITS(2);
         break;
 
     case KEWNE_SLIDE_AND_HIDE:
-        motion->x.v += motion->velocity_x.v;
+        position->x.v += position->velocity_x.v;
         if (++actor->action_timer >= 8) {
             next_kewne_action(actor);
-            stop_and_hide_kewne(motion, sprite);
+            stop_and_hide_kewne(position, sprite);
         }
         if (actor->action_timer == 3) {
             start_slide_effects(beldo_pos);
@@ -411,9 +410,9 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 
             next_kewne_action(actor);
             sprite->flags &= ~SPRITE_HIDDEN;
-            motion->x.w.i = beldo_pos->x.w.i
+            position->x.w.i = beldo_pos->x.w.i
                 + beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].x * KEWNE_REAPPEAR_DISTANCE;
-            motion->y.w.i = beldo_pos->y.w.i
+            position->y.w.i = beldo_pos->y.w.i
                 + beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].y * KEWNE_REAPPEAR_DISTANCE;
             reset_kewne_hover(actor);
 
@@ -424,19 +423,19 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 
             actor->sprite_direction = 1;
             SELECT_VIEW_FRAMES(sprite, beldo_fast_bob_direction_frames, kewne->creature.facing);
-            motion->velocity_x.v = -WORLD_UNITS(steps[FACING_DIRECTION(kewne->creature.facing)].x);
-            motion->velocity_y.v = -WORLD_UNITS(steps[FACING_DIRECTION(kewne->creature.facing)].y);
+            position->velocity_x.v = -WORLD_UNITS(steps[FACING_DIRECTION(kewne->creature.facing)].x);
+            position->velocity_y.v = -WORLD_UNITS(steps[FACING_DIRECTION(kewne->creature.facing)].y);
             create_scripted_sword_equip_sprite();
-            update_phase_driven_motion_offset(actor, motion, sprite);
+            update_phase_driven_motion_offset(actor, position, sprite);
         }
         break;
 
     case KEWNE_MOVE_BACKWARD:
-        move_kewne_xy(motion);
+        move_kewne_xy(position);
         if (++actor->action_timer >= 20) {
             next_kewne_action(actor);
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_TURN_AND_SET_DEFENSE:
@@ -448,7 +447,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
     case KEWNE_HOVER_BEFORE_TURN:
     case KEWNE_HOVER_WITH_SWORD:
     case KEWNE_HOVER_AFTER_CLIMB:
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     /* Track the player throughout the delivery, even if the player moves. */
@@ -457,7 +456,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         actor->action_id++;
         /* fallthrough */
     case KEWNE_CARRY_SWORD_TO_PLAYER:
-        carry_sword_to_player(actor, motion);
+        carry_sword_to_player(actor, position);
         if (--actor->action_timer <= 0) {
             s32 move_angle;
             u32 direction;
@@ -474,18 +473,18 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
                 move_angle = angle - ANGLE_FULL_TURN;
             }
             direction = FACING_DIRECTION((u16)move_angle);
-            motion->velocity_x.v = WORLD_UNITS(steps[direction].x);
-            motion->velocity_y.v = WORLD_UNITS(steps[direction].y);
+            position->velocity_x.v = WORLD_UNITS(steps[direction].x);
+            position->velocity_y.v = WORLD_UNITS(steps[direction].y);
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     case KEWNE_CLIMB_AND_TURN:
-        move_kewne_xy(motion);
+        move_kewne_xy(position);
         actor->height_offset.parts.high -= 2;
         if (++actor->action_timer >= 40) {
             next_kewne_action(actor);
-            motion->velocity_x.v = motion->velocity_y.v = 0;
+            position->velocity_x.v = position->velocity_y.v = 0;
         }
 
         if (actor->action_timer == 10 || actor->action_timer == 20 || actor->action_timer == 30) {
@@ -499,7 +498,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
                 play_sound_if_enabled(KEWNE_CLIMB_SOUND);
             }
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
 
     /* Unblock the central 3 by 3 square and fly to Beldo's position at takeoff. */
@@ -507,10 +506,10 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         actor->action_timer = KEWNE_FLIGHT_TO_BELDO_TICKS;
         actor->action_id++;
         unblock_center(map, cells);
-        set_flight_destination(motion, beldo_pos);
+        set_flight_destination(position, beldo_pos);
         /* fallthrough */
     case KEWNE_FLY_TO_BELDO:
-        fly_to_beldo(actor, motion);
+        fly_to_beldo(actor, position);
         if (--actor->action_timer <= 0) {
             next_kewne_action(actor);
         }
@@ -522,7 +521,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 
     case KEWNE_BOUNCE_AND_TURN:
         pause_on_first_frame(sprite);
-        advance_kewne_bounce(actor, motion, kewne);
+        advance_kewne_bounce(actor, position, kewne);
         if (actor->action_timer == 25 || actor->action_timer == 30
             || actor->action_timer == 35 || actor->action_timer == 40) {
             turn_angle = kewne->creature.facing;
@@ -537,7 +536,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
             actor->action_timer = 0;
             reset_kewne_hover(actor);
             actor->action_id++;
-            motion->z.w.i = kewne->creature.ground_height;
+            position->z.w.i = kewne->creature.ground_height;
         }
         break;
 
@@ -556,31 +555,31 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         if (actor->action_timer >= 24) {
             next_kewne_action(actor);
             resume_slow_bob(sprite, kewne);
-            motion->velocity_x.v = WORLD_UNITS(16) * steps[FACING_DIRECTION(kewne->creature.facing)].x;
-            motion->velocity_y.v = WORLD_UNITS(16) * steps[FACING_DIRECTION(kewne->creature.facing)].y;
-            motion->velocity_z.v = WORLD_UNITS(-16);
+            position->velocity_x.v = WORLD_UNITS(16) * steps[FACING_DIRECTION(kewne->creature.facing)].x;
+            position->velocity_y.v = WORLD_UNITS(16) * steps[FACING_DIRECTION(kewne->creature.facing)].y;
+            position->velocity_z.v = WORLD_UNITS(-16);
         }
         break;
     }
 
     case KEWNE_LONG_FLIGHT:
-        if (fly_one_tick(actor, motion) >= 40) {
+        if (fly_one_tick(actor, position) >= 40) {
             next_kewne_action(actor);
         }
         break;
 
     /* A short hop leads into alternating turns, a rise and a slowing spiral. */
     case KEWNE_START_HOP:
-        motion->velocity_x.v = WORLD_UNITS(8) * steps[FACING_DIRECTION(kewne->creature.facing)].x;
-        motion->velocity_y.v = WORLD_UNITS(8) * steps[FACING_DIRECTION(kewne->creature.facing)].y;
-        motion->velocity_z.v = WORLD_UNITS(-5);
+        position->velocity_x.v = WORLD_UNITS(8) * steps[FACING_DIRECTION(kewne->creature.facing)].x;
+        position->velocity_y.v = WORLD_UNITS(8) * steps[FACING_DIRECTION(kewne->creature.facing)].y;
+        position->velocity_z.v = WORLD_UNITS(-5);
         next_kewne_action(actor);
         break;
 
     case KEWNE_HOP:
-        if (fly_one_tick(actor, motion) >= 5) {
+        if (fly_one_tick(actor, position) >= 5) {
             next_kewne_action(actor);
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         }
         break;
 
@@ -588,16 +587,16 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         turn_side_to_side(actor, sprite, kewne);
         if (actor->action_timer >= 30) {
             next_kewne_action(actor);
-            motion->velocity_z.v = WORLD_UNITS(-8);
+            position->velocity_z.v = WORLD_UNITS(-8);
         }
         break;
 
     /* At the top, convert world Z to the ground-relative offset used for bobbing. */
     case KEWNE_RISE:
-        motion->z.v += motion->velocity_z.v;
+        position->z.v += position->velocity_z.v;
         if (++actor->action_timer >= 10) {
             next_kewne_action(actor);
-            end_rise_in_hover(actor, motion, sprite, kewne);
+            end_rise_in_hover(actor, position, sprite, kewne);
         }
         break;
 
@@ -617,21 +616,21 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 
         speed = ((KEWNE_SPIRAL_DECAY_TICKS - actor->action_timer) * WORLD_UNITS(6))
             / KEWNE_SPIRAL_DECAY_TICKS;
-        motion->velocity_x.v = speed * steps[FACING_DIRECTION(kewne->creature.facing)].x;
+        position->velocity_x.v = speed * steps[FACING_DIRECTION(kewne->creature.facing)].x;
         angle = kewne->creature.facing; /* BYTES: The facing in place of angle compiles to other code. */
-        motion->velocity_y.v = speed * steps[FACING_DIRECTION(angle)].y;
-        move_kewne_xy(motion);
+        position->velocity_y.v = speed * steps[FACING_DIRECTION(angle)].y;
+        move_kewne_xy(position);
         if (actor->action_timer >= KEWNE_SPIRAL_TICKS) {
             next_kewne_action(actor);
-            motion->x.w.i = view_reference_entity.x.w.i;
-            motion->y.w.i = view_reference_entity.y.w.i;
+            position->x.w.i = view_reference_entity.x.w.i;
+            position->y.w.i = view_reference_entity.y.w.i;
         }
-        update_phase_driven_motion_offset(actor, motion, sprite);
+        update_phase_driven_motion_offset(actor, position, sprite);
         break;
     }
 
     case KEWNE_HOVER_OVER_PLAYER:
-        hover_over_player(actor, motion, sprite);
+        hover_over_player(actor, position, sprite);
         break;
 
     /* Both routes wait for the floor to be clear of Hikewne eggs, then count 60 ticks. */
@@ -650,12 +649,12 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
     /* In this route Kewne also follows the player throughout both waits. */
     case KEWNE_HOVER_UNTIL_EGG_GONE:
         advance_if_no_hikewne_egg(actor);
-        hover_over_player(actor, motion, sprite);
+        hover_over_player(actor, position, sprite);
         break;
 
     case KEWNE_HOVER_DURING_TOWN_DELAY:
         tick_town_delay(actor);
-        hover_over_player(actor, motion, sprite);
+        hover_over_player(actor, position, sprite);
         break;
 
     case KEWNE_REQUEST_TOWN_AFTER_HOVER:
@@ -668,7 +667,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
     }
 
     /* Preserve the frame index across turns and choose mirroring for the new view. */
-    if (beldo_script_node != 0) {
+    if (beldo_script_node != NULL) {
         update_kewne_view(actor, sprite, kewne);
     }
 }

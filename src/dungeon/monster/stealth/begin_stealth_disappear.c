@@ -11,7 +11,6 @@
 #include "dungeon/monster/stealth.h"
 #include "dungeon/system.h"
 
-
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/audio_commands.h"
@@ -38,7 +37,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         }
 
         body->action_id = STEALTH_STATE_DISAPPEAR;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
         body->action_data.halves.high = STEALTH_HIDDEN;
         body->action_timer = 0;

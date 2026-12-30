@@ -26,14 +26,12 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/spell_effect.h"
 
-
-
 #include "shared/sprite_source.h"
 #include "shared/spell_ids.h"
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_18fa800_entry)(TimedSpellBody *, ObjectPosition *) = update_labind_spell;
+void (*const labind_entry)(TimedSpellBody *, ObjectPosition *) = update_labind_spell;
 
 /* TimedSpellBody.effect.phase of LaBind, which tries to paralyse a target of the wind element. */
 enum ParalysisSpellPhase {
@@ -53,8 +51,7 @@ enum LabindBurstState {
 
 /* The LaBind spell: flies to the target ahead, or bursts on the caster's tile if there is none; tries to paralyze a
  * wind-element target unless a mirror reflects it, then waits for its parts to end. */
-void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
-{
+void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
     ActorRecord *actor;
     SpriteFrameState *actor_sprite;
     ActorRecord *target_actor;
@@ -83,7 +80,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             actor_sprite->tile_y,
             actor->creature.facing, spell_range);
         actor->creature.target = target_actor;
-        if (target_actor == 0) {
+        if (target_actor == NULL) {
             actor->creature.target_tile_x = actor_sprite->tile_x;
             actor->creature.target_tile_y = actor_sprite->tile_y;
         } else {
@@ -101,7 +98,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
         motion->velocity_y.v /= effect_state->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            actor_header->position->z.w.i - 0x30) - motion->z.w.i;
+            actor_header->position->z.w.i - 48) - motion->z.w.i;
         motion->velocity_z.v /= effect_state->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_state->effect.phase++;
@@ -121,8 +118,8 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             s32 corner_coord;
             ObjectPosition *burst_position;
 
-            burst_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (burst_obj != 0) {
+            burst_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (burst_obj != NULL) {
                 u16 sprite_flags;
 
                 register_node(burst_obj, project_sprite_chain);
@@ -162,14 +159,14 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 child_state = body;
                 child_state->parent_effect = effect_state;
                 child_state->timer =
-                    actor->creature.target ? 0x20 : 0xA;
+                    actor->creature.target ? 32 : 10;
                 child_state->state = LABIND_BURST_GROW;
             }
         }
-        if (actor->creature.target != 0) {
+        if (actor->creature.target != NULL) {
             ObjectNodeHeader *impact_obj;
-            impact_obj = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (impact_obj != 0) {
+            impact_obj = alloc_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (impact_obj != NULL) {
                 GrowingTargetRipple *ripple;
                 u16 effect_y;
                 u16 effect_z;
@@ -198,7 +195,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         if (effect_state->ticks_left > 0) {
             break;
         }
-        if (actor->creature.target == 0) {
+        if (actor->creature.target == NULL) {
             effect_state->ticks_left = 8;
             effect_state->effect.phase = PARALYSIS_SPELL_WAIT_PARTS;
             break;
@@ -211,7 +208,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         if (effect_state->ticks_left > 0) {
             break;
         }
-        if (actor->creature.target != 0 &&
+        if (actor->creature.target != NULL &&
             try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_FIRE, actor) == 0 &&
             (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_WIND) != 0) {
             try_apply_paralysis_effect(
@@ -236,7 +233,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             effect_state->particle_flags &= ~SPELL_PART_ALIVE;
         } else {
             if (effect_state->ticks_left <= 0) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(effect_state);
                 break;
             }
@@ -280,7 +277,6 @@ void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosi
         break;
     }
 }
-
 
 /* Brightens the ripple, fades it over its last eight ticks and removes it. */
 void ramp_screen_ripple_brightness(GrowingTargetRipple *ripple) {

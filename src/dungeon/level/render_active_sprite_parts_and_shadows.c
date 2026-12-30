@@ -18,8 +18,7 @@
 #include "sdk/libgte.h"
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
-s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     MATRIX saved_matrix;
     s32 entry_index;
     MATRIX *rotation_matrix;
@@ -76,7 +75,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
             /* Attachment commands are skipped, and every entry has the same texture stride. */
             part_header = sprite_entry->sprite_source;
             sprite_entry->height = entry_height;
-            if (part_header != 0) {
+            if (part_header != NULL) {
                 if (sprite_entry->flags & FLOOR_OBJECT_LIES_FLAT) {
                     scr->input.vx = 0x2000;
                     scr->input.vy = 0x2000;
@@ -160,8 +159,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     if (scr->sort_depth >= GPU_ORDER_DEPTH_LIMIT) {
                         continue;
                     }
-                    scr->screen_origin.point.x -= 0xA0;
-                    scr->screen_origin.point.y -= 0x78;
+                    scr->screen_origin.point.x -= 160;
+                    scr->screen_origin.point.y -= 120;
 
                     scr->angles.vx = sprite->angle_x + (camera.vx >> 1);
                     scr->angles.vz = game_base->view.view_rotation_offset.vz + (sprite->angle_z - camera.vy);
@@ -244,8 +243,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
                                     projection_matrix->t[2] = scr->sort_depth * 4;
                                     scr->sort_depth -= 3;
-                                    scr->screen_origin.point.x -= 0xA0;
-                                    scr->screen_origin.point.y -= 0x78;
+                                    scr->screen_origin.point.x -= 160;
+                                    scr->screen_origin.point.y -= 120;
                                     shadow_scale.vz = ((shadow_scale.vz - scr->position.vz) << 5) + ONE;
                                     if (shadow_scale.vz < 0) {
                                         shadow_scale.vz = 0;
@@ -279,7 +278,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     /* BYTES: Writing the palette separately changes the UV transfer. */
                                     *(s32 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start + SHADOW_CLUT_PACKED;
                                     /* BYTES: Writing the texture page separately changes the UV transfer. */
-                                    *(s32 *)&quad->u1 = scr->uv_v_start + scr->uv_u_extent + ((s16)part_header->tpage << 0x10);
+                                    *(s32 *)&quad->u1 = scr->uv_v_start + scr->uv_u_extent + ((s16)part_header->tpage << 16);
                                     /* BYTES: Separate U and V stores change the texture setup. */
                                     *(s16 *)&quad->u2 = scr->uv_v_extent + scr->uv_u_start;
                                     /* BYTES: Separate U and V stores change the texture setup. */

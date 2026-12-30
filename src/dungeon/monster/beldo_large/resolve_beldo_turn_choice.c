@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/actor/state.h"
@@ -12,8 +11,7 @@
 
 /* Take Beldo's turn choice after its delay: wait or move here and return 0; return 1 when the chosen action is to go
  * ahead. */
-s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
-{
+s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
     ActorRecord *actor = entity;
     s16 turn_choice;
     s32 action_id;

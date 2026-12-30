@@ -3,34 +3,20 @@
 #include "engine/audio/sequence.h"
 #include "slus/audio_sequence_state_data.h"
 
-
-
-
-
-
 /* command_index is relative to KDT_CHANNEL and includes KDT_END_OF_TRACK. */
-enum KdtCommandRange {
-    KDT_COMMAND_SPAN = 0x3A, /* Route indices outside the compact command range to the controller handler */
-};
+#define KDT_COMMAND_SPAN 0x3A /* Route indices outside the compact command range to the controller handler */
 
 /* The KDT operand high bit tells the sequencer whether a wait follows. */
-enum KdtOperandFlag {
-    KDT_NO_WAIT_BIT = 0x80, /* Process the next event without reading a delay when this bit is set */
-};
+#define KDT_NO_WAIT_BIT 0x80 /* Process the next event without reading a delay when this bit is set */
 
 /* The low seven bits of a KDT event or operand hold its value. */
-enum KdtByteField {
-    KDT_VALUE_MASK = 0x7F, /* Read the note, command or operand without its high flag bit */
-};
+#define KDT_VALUE_MASK 0x7F /* Read the note, command or operand without its high flag bit */
 
 /* The high bit of a KDT event byte distinguishes a command from a note. */
-enum KdtCommandFlag {
-    KDT_COMMAND_BIT = 0x80, /* Decode a controller or special command when set and a note otherwise */
-};
+#define KDT_COMMAND_BIT 0x80 /* Decode a controller or special command when set and a note otherwise */
 
 /* Reads and handles one compact sequence event; returns 1 when no delay follows it, else 0. */
-s32 play_compact_sequence_event(SequenceTrack *track)
-{
+s32 play_compact_sequence_event(SequenceTrack *track) {
     s32 command;
     s16 operand;
     s32 velocity;

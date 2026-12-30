@@ -7,7 +7,6 @@
 #include "shared/monster_ids.h"
 #include "shared/spell_ids.h"
 
-
 /* These bounds cap boosted_stat before it becomes an ability level. */
 enum BoostedAbilityLimit {
     BOOSTED_ABILITY_MAX = 0x63, /* Store this maximum effective level after the magic talent doubles the level */
@@ -15,46 +14,38 @@ enum BoostedAbilityLimit {
 };
 
 /* FamiliarRecord.turn_speed starts at this rate before modifiers. */
-enum ActorTurnSpeed {
-    TURN_SPEED_NORMAL = 0x100, /* Start at normal speed before applying the quick talent and speed status */
-};
+#define TURN_SPEED_NORMAL 0x100 /* Start at normal speed before applying the quick talent and speed status */
 
 /* Recalculates an actor's turn speed, HP and MP limits, base attack and defense, ability levels and resistances from
  * effects and talents. */
-void apply_entity_effects(FamiliarRecord *creature)
-{
+void apply_entity_effects(FamiliarRecord *creature) {
     s32 appearance_talents;
     s32 speed_effect_or_stat;
+    s32 talent_flags;
+    s32 slot_index;
 
-    {
-        s32 talent_flags;
+    creature->turn_speed = TURN_SPEED_NORMAL;
+    talent_flags = creature->talent_flags;
+    creature->speed_scale = ACTOR_SPEED_SCALE_NORMAL;
+    if (talent_flags & TALENT_QUICK) {
+        s32 base_turn_speed;
+        u8 speed_scale;
 
-        creature->turn_speed = TURN_SPEED_NORMAL;
-        talent_flags = creature->talent_flags;
-        creature->speed_scale = ACTOR_SPEED_SCALE_NORMAL;
-        if (talent_flags & TALENT_QUICK) {
-            s32 base_turn_speed;
-            u8 speed_scale;
-
-            base_turn_speed = (u16)creature->turn_speed;
-            /* BYTES: loads 32-bit word at 0x84 and shifts right 24 rather than byte load at 0x87. */
-            speed_scale = (u32)(*(s32 *)&creature->accuracy) >> 24;
-            creature->turn_speed = base_turn_speed * 2;
-            speed_scale *= 2;
-            creature->speed_scale = speed_scale;
-        }
+        base_turn_speed = (u16)creature->turn_speed;
+        /* BYTES: loads 32-bit word at 0x84 and shifts right 24 rather than byte load at 0x87. */
+        speed_scale = (u32)(*(s32 *)&creature->accuracy) >> 24;
+        creature->turn_speed = base_turn_speed * 2;
+        speed_scale *= 2;
+        creature->speed_scale = speed_scale;
     }
 
-    {
-
-        speed_effect_or_stat = get_entity_effect_value(creature, STATUS_SPEED);
-        if (speed_effect_or_stat > 0) {
-            creature->turn_speed = (u16)creature->turn_speed * 2;
-            creature->speed_scale *= 2;
-        } else if (speed_effect_or_stat < 0) {
-            creature->turn_speed >>= 1;
-            creature->speed_scale >>= 1;
-        }
+    speed_effect_or_stat = get_entity_effect_value(creature, STATUS_SPEED);
+    if (speed_effect_or_stat > 0) {
+        creature->turn_speed = (u16)creature->turn_speed * 2;
+        creature->speed_scale *= 2;
+    } else if (speed_effect_or_stat < 0) {
+        creature->turn_speed >>= 1;
+        creature->speed_scale >>= 1;
     }
 
     if (creature->talent_flags & TALENT_HP_INCREASED) {
@@ -97,20 +88,16 @@ void apply_entity_effects(FamiliarRecord *creature)
         creature->base_defense = creature->defense;
     }
 
-    {
-        s32 slot_index;
-
-        for (slot_index = ACTOR_LAST_ABILITY_SLOT; slot_index >= 0; slot_index--) {
-            if (creature->abilities[slot_index].id != SPELL_NONE) {
-                if (creature->talent_flags & TALENT_MAGIC_ATTACK_INCREASED) {
-                    speed_effect_or_stat = creature->abilities[slot_index].stored_level * 2;
-                    if (speed_effect_or_stat >= BOOSTED_ABILITY_LIMIT) {
-                        speed_effect_or_stat = BOOSTED_ABILITY_MAX;
-                    }
-                    creature->abilities[slot_index].effective_level = speed_effect_or_stat;
-                } else {
-                    creature->abilities[slot_index].effective_level = creature->abilities[slot_index].stored_level;
+    for (slot_index = ACTOR_LAST_ABILITY_SLOT; slot_index >= 0; slot_index--) {
+        if (creature->abilities[slot_index].id != SPELL_NONE) {
+            if (creature->talent_flags & TALENT_MAGIC_ATTACK_INCREASED) {
+                speed_effect_or_stat = creature->abilities[slot_index].stored_level * 2;
+                if (speed_effect_or_stat >= BOOSTED_ABILITY_LIMIT) {
+                    speed_effect_or_stat = BOOSTED_ABILITY_MAX;
                 }
+                creature->abilities[slot_index].effective_level = speed_effect_or_stat;
+            } else {
+                creature->abilities[slot_index].effective_level = creature->abilities[slot_index].stored_level;
             }
         }
     }

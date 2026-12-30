@@ -796,16 +796,47 @@ The preflight runs it as `slot-copies`; `test_slot_copies.py` has passing and fa
 `item_kind`, `item_id`, `person_id`, `building_id` or `lot`, beside a local of such a name or in a `switch` over it, beside
 the members `subtype` and `kind` of an item, and in an item that is put together one byte at a time. The names are in
 `include/shared/item_ids.h`, `monster_ids.h`, `town_person_ids.h` and `town_building_ids.h`. A place that has to stay is a
-row of `bare_ids_known.tsv` with its reason; the check exits 1 on any other. `--write-known` only drops rows.
-The preflight runs it as `bare-ids`; `test_bare_ids.py` has passing and failing cases.
+row of `bare_ids_known.tsv` with its reason; the check exits 1 on any other. `--write-known` only drops rows, and `--base REV` refuses a
+list that grew since that revision (a row follows a new name only when the old one is gone and the new one did not stand there). The preflight runs it as `bare-ids` with its BASE; `test_bare_ids.py` has passing and failing cases.
+
+## One written form for one thing
+
+`python3 tools/lint/one_form.py` finds a 0 that stands for a null pointer, a hex shift count, a position (in a texture too), size or time in hex, an
+enum with one enumerator, a callback whose parameters are not called `body`, `position`, `sprite`, `actor`, an opening brace on a
+line of its own and two empty lines in a row. Masks, flags, addresses, angles, scales, speeds and colours stay hex. The text of the
+program's help says exactly what each class takes in and what it does not see: it reads text without types and is a guard for new code,
+not a count of the tree. A place that has to stay is counted in `one_form_known.tsv` by class, file and routine or enum, with its reason;
+the check exits 1 on more, on a row that lists more than there are, and on a doubled row or an empty reason. `--write-known` only lowers and
+drops rows, `--summary` prints the number of each class, and `--base REV` refuses a list that grew since that revision.
+The preflight runs it as `one-form` with its BASE; `test_one_form.py` has passing and failing cases.
+
+## The name of a routine at each of its places
+
+One source can be linked at several places, and a place can bind another routine than the source names. `python3
+tools/lint/bound_names.py` reads the link lists and refuses a name in `config/names.tsv` that repeats the name of the source at
+such a place. `python3 tools/lint/callback_names.py` reads the tables of callbacks of the monsters from the disc
+(`work/disc/containers`, or `--disc FILE`): the index is the role, and the name has to say it (`update_X_attack` at 0x11). A name
+that has to stay is a row of `bound_names_known.tsv` or `callback_names_known.tsv` with its reason. Both exit 1 on any other,
+`--write-known` only drops rows, and `--base REV` refuses a list that grew. Without the disc the second says NOT ASKED and
+exits 0, or 3 with `--need-disc`. The preflight runs them as `bound-names` and `callback-names`, with its BASE and with the disc
+required; `test_place_names.py` has passing and failing cases.
 
 ## Bare blocks
+
+`python3 tools/lint/bare_blocks.py --check` refuses a brace block that stands alone as a statement in `src/` or `include/`: the
+declaration goes to the top of the routine or of the block around it, and a step that several places share becomes a macro or an
+inline function. The body of a `case` may keep its braces when it declares something. A block that the compiled bytes need is
+counted in `bare_blocks_known.tsv` by class, file and routine, with its reason; a comment beside the block does not excuse it.
+The check exits 1 on more blocks than listed, on a row that lists more than there are, and on a doubled row or an empty reason;
+`--write-known` only lowers and drops rows, and `--base REV` refuses a list that grew since that revision, and every row when that
+revision has no list. The preflight runs it as `bare-blocks` with its BASE; `test_bare_blocks.py` has passing and failing cases. The program reads tokens and expands no macro, so
+it does not see braces after a macro call that has no semicolon, nor a `do { ... } while (0)` that is written out.
 
 `python3 tools/lint/bare_blocks.py --summary` lists the brace blocks in `src/` function bodies that are not the
 body of a function, `if`/`else`/`for`/`while`/`do`/`switch`, a struct/union/enum or an initializer: a C89
 compound statement opened where a statement may open, often only to declare a temporary in the middle of a
 function. Each is one row (`--tsv OUT` writes them all) of class `scoped_temp` (declares a temporary and uses it),
-`case_block` (the whole arm after a `case`/`default` label), `macro_expansion` (the written-out body of a
+`case_block` (the whole arm after a `case`/`default` label, `case_plain` when it declares nothing), `expression` (`({ ... })`), `macro_expansion` (the written-out body of a
 block-bodied macro in `include/` or the file, which should be used instead) or `other`; the shape column
 normalizes the block (temporaries t0, t1, ...; any run without one collapses to E) so repeated devices group.
 `--summary` also counts, report-only, pointer temporaries that only ever hold a member's address and are only

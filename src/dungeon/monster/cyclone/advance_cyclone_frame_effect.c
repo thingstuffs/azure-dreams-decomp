@@ -8,7 +8,7 @@
  * Animates an eight-step effect: moves it during the first five steps, switches to other palettes for the next two,
  * and removes it at step eight.
  */
-void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 step_bits;
     s32 tick;
     s32 clut_index;
@@ -34,8 +34,8 @@ void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectP
         clut_index = anim_state->direction_index + frame_offset;
         clut_index_copy = clut_index;
         sprite->clut = anim_state->base_clut + (clut_index % 8);
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
     }
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {

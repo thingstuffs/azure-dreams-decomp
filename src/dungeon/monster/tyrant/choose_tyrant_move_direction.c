@@ -4,7 +4,7 @@
 
 /* Among enemies that are neither blind nor confused, only a wild Tyrant with a neighbor chooses a new heading: toward
  * it, the player or a route. The others go on from the old one, except under Holy Beam. */
-void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position,
+void choose_tyrant_move(ActorRecord *body, ObjectPosition *position,
                                   SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
     u32 actor_flags;
@@ -15,7 +15,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_begin_tyrant_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+            try_tyrant_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

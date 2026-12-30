@@ -3,8 +3,7 @@
 #include "main/data.h"
 
 /* Returns whether text matches a record prefix, comparing at most 21 bytes. */
-s32 card_devkit_has_directory_name_prefix(s32 count, const u8 *text)
-{
+s32 card_devkit_has_directory_name_prefix(s32 count, const u8 *text) {
     s32 record_index;
     s32 matched;
     s32 mismatch;

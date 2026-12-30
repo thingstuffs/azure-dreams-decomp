@@ -3,8 +3,7 @@
 #include "town/player/state.h"
 
 // Updates event flags based on three prerequisite checks and reports whether they passed.
-s32 check_cheriru_scene01_ready(void)
-{
+s32 check_cherrl_scene01_ready(void) {
     if (get_script_flag_mask(F_sbs24_top) != 0 &&
         get_script_flag_mask(F_sbs24_pad00) == 0 &&
         get_script_flag_mask(F_cheriru_scene01) != 0) {

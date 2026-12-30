@@ -31,11 +31,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-
-
-
-static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite)
-{
+static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite) {
     u8 frame_group = glacier_spell_effect_frames[0];
 
     sprite->frameTable = glacier_spell_effect_frames;
@@ -47,8 +43,7 @@ static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite)
 
 /* Runs Glacier's spell: casts the chosen ability with an added effect, then puts Glacier back on its tile and ends
  * the action. */
-void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR position_delta;
     s16 is_combined;
     ActorRecord *target;
@@ -83,7 +78,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -98,7 +93,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -116,7 +111,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 spell_aim = spell_definitions[ability->id].aim;
                 if (spell_aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
-                    if (target != 0) {
+                    if (target != NULL) {
                         target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
@@ -135,7 +130,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, is_combined, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, is_combined, &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_timer = 10;
@@ -146,11 +141,11 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         (actor->creature.pending_turn_updates)--;
-        body->action_callback.handler = update_glacier_actor_behavior;
+        body->action_callback.handler = update_glacier_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -164,15 +159,15 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         body->action_timer = 10;
         body->action_phase++;
 
-        effect_object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-        if (effect_object != 0) {
+        effect_object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+        if (effect_object != NULL) {
             SpellCastEffectBody *effect_state;
             SpriteFrameState *effect_sprite;
             ObjectPosition *effect_position;
             SpriteFrameState *owner_sprite;
 
             effect_state = NODE_BODY(effect_object);
-            effect_state->ticks_remaining = 0xF;
+            effect_state->ticks_remaining = 15;
             effect_object->update_callback = &update_timed_effect_depth_against_owner;
             effect_state->reference_position = position;
             effect_state->facing = actor->creature.facing;
@@ -186,7 +181,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             owner_sprite = owner_object->sprite;
             effect_position = effect_object->position;
             if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &position_delta,
-                                             GLACIER_SPELL_ATTACHMENT) != 0) {
+                                             GLACIER_SPELL_ATTACHMENT) != NULL) {
                 effect_position->x.w.i = position->x.w.i;
                 effect_position->y.w.i = position->y.w.i;
                 effect_position->z.w.i = position->z.w.i;
@@ -211,10 +206,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x14;
+            body->action_timer = 20;
         }
 
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             body->action_timer = 0;
         }
         body->action_timer--;
@@ -232,11 +227,11 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             SELECT_VIEW_FRAMES(sprite, glacier_direction_frames, actor->creature.facing);
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_glacier_actor_behavior;
+        body->action_callback.handler = update_glacier_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         (actor->creature.pending_turn_updates)--;

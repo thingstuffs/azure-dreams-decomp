@@ -616,7 +616,19 @@ class Preflight:
         return self.checked('slot-copies', ['tools/lint/slot_copies.py', '--root', str(self.root)])
 
     def step_bare_ids(self):
-        return self.checked('bare-ids', ['tools/lint/bare_ids.py', '--root', str(self.root)])
+        return self.checked('bare-ids', ['tools/lint/bare_ids.py', '--root', str(self.root), '--base', self.base])
+
+    def step_one_form(self):
+        return self.checked('one-form', ['tools/lint/one_form.py', '--root', str(self.root), '--base', self.base])
+
+    def step_bound_names(self):
+        return self.checked('bound-names', ['tools/lint/bound_names.py', '--root', str(self.root), '--base', self.base])
+
+    def step_callback_names(self):
+        return self.checked('callback-names', ['tools/lint/callback_names.py', '--root', str(self.root), '--base', self.base, '--need-disc'])
+
+    def step_bare_blocks(self):
+        return self.checked('bare-blocks', ['tools/lint/bare_blocks.py', '--root', str(self.root), '--check', '--base', self.base])
 
     def step_ledger_public(self):
         return self.checked('ledger-public', ['tools/lint/ledger_public.py', 'check', self.base, '--root', str(self.root)])
@@ -848,7 +860,8 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'),
+             ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'), ('one-form', 'gate'), ('bound-names', 'gate'), ('callback-names', 'gate'),
+             ('bare-blocks', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('copy-links', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))

@@ -8,9 +8,8 @@
 #include "town/scene/weapon_shop_scene_data.h"
 #include "town/scene/position_entries.h"
 
-
 /* Return the weapon shop response, or the level 20 fallback when the entry's flag is set. */
-u8 *lookup_entry_with_fallback_level_20(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *select_response_with_level_20_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *entry;
 
     if (get_deepest_floor() >= 0x14) {

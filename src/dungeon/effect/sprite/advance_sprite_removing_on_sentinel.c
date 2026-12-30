@@ -9,8 +9,7 @@
 
 /* Sets the node's removal flag and the pending-removal flag when the body's removal sentinel is 0xFF, then advances
  * the sprite's animation and textures. */
-void advance_sprite_removing_on_sentinel(SentinelSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_sprite_removing_on_sentinel(SentinelSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (body->removal_sentinel == SENTINEL_SPRITE_REMOVE) {
         NODE_MARK_REMOVE(body);
     }

@@ -11,7 +11,6 @@
 #include "shared/town_building_ids.h"
 #include "town/scene/position_entries.h"
 
-
 /* Return the weapon shop response; once the entry's flag is set, the gym response, which also sets F_gym_build, or
  * another one if a building slot already holds 8. */
 u8 *select_weapon_shop_response_and_flag_gym(SceneObjectSet *set, s32 unused, s32 selection) {

@@ -14,8 +14,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/system/random.h"
 #include "dungeon/monster/death_frames.h"

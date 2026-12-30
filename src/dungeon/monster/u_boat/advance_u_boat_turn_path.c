@@ -84,11 +84,11 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) && !(g_dungeon_status.flags & TURN_FAST) &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_monster_hop_to_tile(body, position, sprite, actor);
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         } else {
             body->action_id = ACTOR_STATE_WALK;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         }
         if (g_dungeon_status.flags & TURN_FAST) {

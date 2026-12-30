@@ -7,13 +7,8 @@
 #include "sdk/libgpu.h"
 #include "shared/entity.h"
 
-
-
-
-
 /* Queues a randomly colored line between two projected points with draw mode commands. */
-void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
-{
+void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3]) {
     MenuLineScratch *scratch = (MenuLineScratch *)0x1F800000;
     MenuLineG2 *line;
     DR_MODE *draw_mode;
@@ -31,7 +26,7 @@ void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
         &scratch->vertices[0], &scratch->screen[0].word, &scratch->interp, &scratch->flag);
     RotTransPers(
         &scratch->vertices[1], &scratch->screen[1].word, &scratch->interp, &scratch->flag);
-    scratch->depth -= 0x30;
+    scratch->depth -= 48;
     line->vertices[0].x = scratch->screen[0].parts.x;
     line->vertices[0].y = scratch->screen[0].parts.y;
     line->vertices[1].x = scratch->screen[1].parts.x;
@@ -44,11 +39,11 @@ void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
     }
     draw_mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0), NULL);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     addPrim(&scratch->ordering_table[scratch->depth], line);
     draw_mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
 }

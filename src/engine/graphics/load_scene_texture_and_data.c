@@ -9,8 +9,6 @@
 #include "engine/graphics/image_scratch.h"
 #include "engine/cd_commands.h"
 
-
-
 /* Reads a texture and uploads it to VRAM, then reads the town menu code module; the status byte is cleared before each read. */
 void load_scene_texture_and_data(s8 *status) {
     *status = 0;

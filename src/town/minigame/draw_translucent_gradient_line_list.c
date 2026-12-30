@@ -37,7 +37,7 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
         mode_packet = arena->packetCursor;
         arena->packetCursor = mode_packet + 1;
         texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
-        SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, 0);
+        SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, NULL);
         line_packet->color0.word = entry->colors[0].word;
         line_packet->color1.word = entry->colors[1].word;
         SetLineG2(line_packet);
@@ -49,7 +49,7 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
         addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);
         addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], mode_packet);
         next = NODE_HEADER(entry)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             break;
         }
         entry = NODE_BODY(next);

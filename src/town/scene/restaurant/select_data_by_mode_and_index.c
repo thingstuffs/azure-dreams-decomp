@@ -10,7 +10,7 @@
 
 /* Returns a restaurant response for the player, Patty or Guy, else 0; talking to Patty also sets Ft_paty_love. */
 u8 *select_data_by_mode_and_index(s32 unused_0, s32 unused_1, s32 person_id) {
-    u8 *result = 0;
+    u8 *result = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {
         result = select_fallback_when_below_threshold(restaurant_patty_love_mode_response_pointers[scene_dispatch_mode_index]);

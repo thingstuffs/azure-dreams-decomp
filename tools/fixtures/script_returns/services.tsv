@@ -4,7 +4,7 @@ svc17	town_map_del	src/dungeon/level/townmap.c	retail town service table 0x8008b
 svc20	get_item_buy_money	src/engine/item/calc_item_value.c	retail town service table 0x8004a638
 svc21	rand_sn	src/town/script/rand_sn.c	retail town service table 0x800c0e7c
 svc30	plt_carry_item_del_ext	src/town/player/item/plt_carry_item_del_ext.c	retail town service table 0x80093744
-svc51	shared_script_no_op	src/town/script/shared_script_no_op.c	retail town service table 0x800c0e5c
+svc51	noop_shared_script_call	src/town/script/shared_script_no_op.c	retail town service table 0x800c0e5c
 svc101	start_mogura_func	src/town/minigame/dispatch.c	retail town service table 0x800c22d8
 svc102	start_tako_func	src/town/minigame/dispatch.c	retail town service table 0x800c230c
 svc103	scr_func_koya_tamago_pal_ld	src/town/script/scr_func_koya_tamago_pal_ld.c	retail town service table 0x800c0ac8

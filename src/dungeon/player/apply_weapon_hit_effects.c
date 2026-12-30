@@ -20,12 +20,11 @@
 #include "shared/spell_ids.h"
 #include "shared/audio_commands.h"
 
-enum { ITEM_BYTE_FLAGS = 3 };
+#define ITEM_BYTE_FLAGS 3
 
 /* Applies the extra effects of an attack's spell and of the attacker's wand, such as blindness, paralysis, healing,
  * coins or a magic bind. */
-s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *caster)
-{
+s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *caster) {
     s16 defeated;
     s32 hp_after_hit;
     u8 *message_start;
@@ -45,10 +44,9 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         switch (weapon_spell_id) {
         case SPELL_DEAWALL:
         case SPELL_DEAMIRROR:
-        {
             if (!defeated) {
                 roll = generate_random_value();
-                base_duration = (dungeon_player_actor->actor.tail.player.attack_spell_variant >> 2) + 0x10;
+                base_duration = (dungeon_player_actor->actor.tail.player.attack_spell_variant >> 2) + 16;
                 if (roll_blind_effect(target, dungeon_player_actor->actor.tail.player.attack_spell_variant + 0x80, base_duration + (roll & 3)) != 0) {
                     message_start = get_unused_text_buffer();
                     text_cursor = expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, message_start);
@@ -59,10 +57,8 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
                 }
             }
             break;
-        }
         case SPELL_DEOWALL:
         case SPELL_DEOMIRROR:
-        {
             if (!(defeated || (target->creature.state_flags & ACTOR_PARALYZED))) {
                 roll = generate_random_value();
                 base_duration = (dungeon_player_actor->actor.tail.player.attack_spell_variant >> 2) + 2;
@@ -77,12 +73,11 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
             }
             break;
         }
-        }
     }
 
     equipped_item = caster->creature.weapon;
 
-    if (equipped_item == 0) {
+    if (equipped_item == NULL) {
         return 0;
     }
     if (equipped_item->kind != ITEM_KIND_WAND) {
@@ -91,7 +86,6 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
     subtype = equipped_item->subtype;
     switch (subtype) {
     case ITEM_LIFE_WAND:
-    {
         drain_hp = -(target->creature.hp_delta >> 3);
 
         popup_hp = drain_hp;
@@ -101,9 +95,7 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         caster->creature.hp_delta += drain_hp;
         create_actor_value_popup(POPUP_HP_RESTORED, caster, popup_hp, POPUP_SHRINK_OUT);
         return 0;
-    }
     case ITEM_PARALYZE_WAND:
-    {
         if (defeated || (target->creature.state_flags & ACTOR_PARALYZED)) {
             return 0;
         }
@@ -118,7 +110,6 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         text_cursor = clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
         return 0;
-    }
     case ITEM_MONEY_WAND:
     {
         s32 low; /* The random range bounds are kept in the separate locals low and high to match the original. */
@@ -156,7 +147,6 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         return 0;
     }
     case ITEM_SEAL_WAND:
-    {
         if (defeated) {
             return 0;
         }
@@ -166,7 +156,7 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         if ((generate_random_value() & 7) != 0) {
             return 0;
         }
-        if (set_or_clear_actor_status_slot(target, STATUS_MAGIC_BIND, 0x10) < 0) {
+        if (set_or_clear_actor_status_slot(target, STATUS_MAGIC_BIND, 16) < 0) {
             return 0;
         }
         play_sound_if_enabled(AUDIO_SPECIAL_SUCCESS);
@@ -177,7 +167,6 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         text_cursor = clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
         return 0;
-    }
     }
     return 0;
 }

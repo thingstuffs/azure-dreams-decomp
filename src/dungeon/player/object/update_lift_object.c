@@ -26,14 +26,8 @@
 #include "shared/audio_commands.h"
 #include "dungeon/player/action_handlers_data.h"
 
-
-#line 1 "a"
-
-
 /* The failed lift pauses when the sprite reaches the strain pose. */
-enum LiftAnimationFrame {
-    LIFT_STRAIN_FRAME = 2, /* Freeze the lift animation at the strained pose before the too-heavy message */
-};
+#define LIFT_STRAIN_FRAME 2 /* Freeze the lift animation at the strained pose before the too-heavy message */
 
 /* Finishes the player's lift: goes on to carrying, or lets a struggling creature break free; with nothing lifted,
  * says it is too heavy. */
@@ -45,7 +39,7 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
     u8 state;
     SpriteFrameState *player_sprite;
 
-    if (player->carried_or_pushed_object != 0) {
+    if (player->carried_or_pushed_object != NULL) {
         if (!(animation->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -67,7 +61,7 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
                     wait_roll = random_dungeon_range_16(0, 0x10);
                     sprite_alias = animation;
                     if (wait_roll < 6) {
-                        player->actor.action_timer = 0x10;
+                        player->actor.action_timer = 16;
                         player->actor.action_phase++;
                         return;
                     }
@@ -122,7 +116,7 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
             return;
         }
         animation->flags |= SPRITE_ANIM_PAUSED;
-        player->actor.action_timer = 0x10;
+        player->actor.action_timer = 16;
         player->actor.action_phase++;
         return;
     }

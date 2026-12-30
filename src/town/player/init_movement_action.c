@@ -13,6 +13,6 @@
 void init_movement_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(movement_action_direction_frames, player, sprite);
-    player->action_callback = &update_actor_movement_actions;
+    player->action_callback = update_actor_movement_actions;
     player->timer = 6;
 }

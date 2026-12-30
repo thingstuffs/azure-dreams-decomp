@@ -17,16 +17,12 @@
 #include "engine/node/registration.h"
 #include "script_symbols.h"
 
-enum { SLOTS_LAST_REEL = 2 };
-enum { SLOTS_OUTER_ROW_MIN_BET = 2 };
-
-
-
+#define SLOTS_LAST_REEL 2
+#define SLOTS_OUTER_ROW_MIN_BET 2
 
 /* Create the slot machine, three reels, lever and five payline indicators, and save the palette and image row used
  * by the animation. */
-void create_slot_machine_objects(void)
-{
+void create_slot_machine_objects(void) {
     RECT backup_rect;
     s32 child_index;
     ObjectNodeHeader *node;
@@ -43,16 +39,16 @@ void create_slot_machine_objects(void)
     interaction_script = slot_machine_empty_interaction_script;
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
-    initialize_minigame_display(slot_machine_banner_glyph_buffer);
+    create_minigame_display(slot_machine_banner_glyph_buffer);
     set_resident_bit(F_t_attack_enable);
 
-    node = allocate_flagged_object_node(0x32);
+    node = alloc_flagged_object_node(0x32);
     if (node != NULL) {
         parent_state = NODE_BODY(node);
         position = node->position;
         node->update_callback = process_slot_machine_state;
-        position->x.v = WORLD_UNITS(0x460);
-        position->y.v = WORLD_UNITS(0x360);
+        position->x.v = WORLD_UNITS(1120);
+        position->y.v = WORLD_UNITS(864);
         parent_state->interaction_script = interaction_script;
         init_scene_node_mode_3(&parent_state->scene, position, slot_machine_trigger_bounds);
     }
@@ -60,7 +56,7 @@ void create_slot_machine_objects(void)
     child_index = SLOTS_LAST_REEL;
     reel_update = update_slot_reel;
     do {
-        node = allocate_flagged_object_node(NODE_SPRITE);
+        node = alloc_flagged_object_node(NODE_SPRITE);
         /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
          * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->reels[child_index] = (SlotReelNode *)node;
@@ -73,7 +69,7 @@ void create_slot_machine_objects(void)
         child_index--;
     } while (child_index >= 0);
 
-    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    node = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != NULL) {
         lever = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
@@ -87,7 +83,7 @@ void create_slot_machine_objects(void)
         mesh->rotation[0] = 0;
         mesh->rotation[1] = 0;
         mesh->rotation[2] = 0;
-        mesh->frame_entry = 0;
+        mesh->frame_entry = NULL;
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
         mesh->scale[0] = ONE;
@@ -95,15 +91,15 @@ void create_slot_machine_objects(void)
         mesh->scale[2] = ONE;
         mesh->mesh_index = 0x2C;
         mesh->color.word = COLOR_NEUTRAL;
-        position->x.v = WORLD_UNITS(0x440);
-        position->y.v = WORLD_UNITS(0x2C0);
+        position->x.v = WORLD_UNITS(1088);
+        position->y.v = WORLD_UNITS(704);
         position->z.v = 0;
         lever->interaction_script = interaction_script;
         init_scene_node_mode_3(&lever->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
     for (child_index = PAY_LINE_SECOND_HIGH; child_index >= 0; child_index--) {
-        node = allocate_flagged_object_node(NODE_ANIMATION);
+        node = alloc_flagged_object_node(NODE_ANIMATION);
         if (node != NULL) {
             indicator = NODE_BODY(node);
             register_node(node, draw_depth_sorted_line_nodes);
@@ -128,13 +124,13 @@ void create_slot_machine_objects(void)
         }
     }
 
-    backup_rect.x = 0x40;
-    backup_rect.y = 0x1D0;
+    backup_rect.x = 64;
+    backup_rect.y = 464;
     backup_rect.w = JACKPOT_PAIR_COLORS;
     backup_rect.h = 1;
     StoreImage(&backup_rect, minigame_palette_backup);
-    backup_rect.x = 0xC0;
-    backup_rect.y = 0x1F8;
+    backup_rect.x = 192;
+    backup_rect.y = 504;
     backup_rect.w = JACKPOT_TRIO_COLORS;
     backup_rect.h = 1;
     StoreImage(&backup_rect, minigame_image_backup);

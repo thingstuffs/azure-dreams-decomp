@@ -33,8 +33,7 @@ void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *node_flags = &NODE_HEADER(panel)->flags;
-            *node_flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(panel);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     /* fallthrough */

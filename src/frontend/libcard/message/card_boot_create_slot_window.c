@@ -10,15 +10,14 @@
 #include "frontend/libcard/message.h"
 
 /* Create or reset the indexed slot window, link its ten entries to the frame, fill the display and return the node. */
-struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index)
-{
+struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index) {
     ObjectNodeHeader *object;
     CardSlotWindow *window;
 
     object = &card_boot_slot_window_nodes[object_index].header;
     window = NODE_BODY(object);
-    if (find_active_list_node(object) == 0) {
-        object = initialize_scene_object_in_buffer(0, object, 0xF9);
+    if (find_active_list_node(object) == NULL) {
+        object = init_scene_object_in_buffer(0, object, 0xF9);
         register_node(object, card_boot_render_panel_hierarchy);
     } else {
         func_80024184(object);

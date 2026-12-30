@@ -16,7 +16,7 @@ void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position)
     ObjectNodeHeader *object;
     TimedPrimitiveBody *effect_state;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         position = object->position;
         sprite = object->sprite;

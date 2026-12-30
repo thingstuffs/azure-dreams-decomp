@@ -4,10 +4,7 @@
 #include "town/scene/fixed_position.h"
 #include "town/scene.h"
 
-
-
 #include "town/data.h"
-
 
 /* Apply the selected position triple and return its final component to the script. */
 s32 set_scene_position_from_table(void) {

@@ -4,8 +4,6 @@
 #include "shared/object_node.h"
 #include "town/scene/collection.h"
 
-
-
 /* Shows the text when the snowball game reaches SNOWBALL_END, and marks it for removal once the game is finished. */
 void retire_scene_text_after_terminal_phase(TextGlyphBody *text) {
     s16 state;

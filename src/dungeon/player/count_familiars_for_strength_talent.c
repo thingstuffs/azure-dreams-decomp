@@ -4,9 +4,6 @@
 #include "dungeon/actor/object.h"
 #include "shared/actor_property_flags.h"
 
-
-
-
 /* Counts the player's filled familiar slots while the player has the Strength Increased talent; zero for anyone
  * else. */
 s32 count_familiars_for_strength_talent(ActorRecord *entity) {
@@ -23,7 +20,7 @@ s32 count_familiars_for_strength_talent(ActorRecord *entity) {
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((entity->tail.player.familiars[slot_index] != 0) && (dungeon_player_actor->actor.creature.talent_flags & TALENT_STRENGTH_INCREASED)) {
+            if ((entity->tail.player.familiars[slot_index] != NULL) && (dungeon_player_actor->actor.creature.talent_flags & TALENT_STRENGTH_INCREASED)) {
                 active_count += 1;
             }
             slot_index -= 1;

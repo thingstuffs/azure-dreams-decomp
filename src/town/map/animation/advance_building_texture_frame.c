@@ -4,10 +4,8 @@
 #include "town/map/palette_frame_zero_data.h"
 #include "town/data.h"
 
-
 /* Advance the animation tick and upload the selected texture and palette frames. */
-void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
-{
+void update_building_texture_frame(BuildingSelectionHandlerBody *body) {
     RECT *rect;
     void *upload_data;
     s32 palette_phase;

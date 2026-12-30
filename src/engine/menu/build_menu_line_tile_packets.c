@@ -7,8 +7,7 @@
 #include "shared/object_node.h"
 
 /* Builds tile and draw-mode packets for each node and links enabled packets into the draw list. */
-s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     GameWork *work;
     MenuLineBody *node;
     GpuContext *draw_base;
@@ -36,7 +35,7 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition
         draw_base = work->draw_buffer;
         draw_mode = draw_base->packetCursor;
         draw_base->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, node->panel.blend_mode, 0, 0) & 0xFFFF, 0);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, node->panel.blend_mode, 0, 0) & 0xFFFF, NULL);
         if (!(node->panel.flags & MENU_LINE_HIDDEN)) {
             addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }

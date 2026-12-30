@@ -944,7 +944,7 @@ class SceneReadSpansTests(unittest.TestCase):
         module = bytearray(range(64))
         packer = (0, 32, sha256(executable).hexdigest())
         readers = {
-            'setup_dungeon_floor_encounters': (0, 32, sha256(module[:32]).hexdigest()),
+            'choose_floor_layout_and_load_encounters': (0, 32, sha256(module[:32]).hexdigest()),
             'load_floor_spawn_tables': (32, 32, sha256(module[32:]).hexdigest()),
         }
         copies = {0: module, 64: module.copy()}
@@ -959,7 +959,7 @@ class SceneReadSpansTests(unittest.TestCase):
             reads.check_floor_spawn_readers(executable, transfers, read)
             for data, offset, name in (
                 (executable, 0, 'pack_tagged_resource_descriptor'),
-                (copies[0], 0, 'setup_dungeon_floor_encounters in floor module 0'),
+                (copies[0], 0, 'choose_floor_layout_and_load_encounters in floor module 0'),
                 (copies[64], 32, 'load_floor_spawn_tables in floor module 1'),
             ):
                 with self.subTest(reader=name):

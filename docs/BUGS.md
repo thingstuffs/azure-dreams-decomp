@@ -15,7 +15,7 @@ branches also have host executions of their C definitions. Entries from B030 on 
 
 [adrando entry: Spawning monsters past level 99](https://adrando.com/guide/bugs.html).
 
-- **B016**: Egg bombing at the capped level 99 leaves a leveling loop running forever. The same uncapped-loop pattern exists in floor spawn/restore. Source: [advance_egg_bomb_sequence](../src/dungeon/effect/advance_egg_bomb_sequence.c).
+- **B016**: Egg bombing at the capped level 99 leaves a leveling loop running forever. The same uncapped-loop pattern exists in floor spawn/restore. Source: [update_egg_bomb_sequence](../src/dungeon/effect/advance_egg_bomb_sequence.c).
 - **B016S**: On second-tower floor 99, the uncapped spawn groups can request level 100. The game loops forever after the monster reaches level 99. Source: [spawn_floor_monster_from_table](../src/dungeon/item/spawn_floor_monster_from_table.c).
 
 The egg-bomb formula can already reach the problematic capped index at Koh level 49. The guide describes 50+. Both ordinary second-tower floor-99 spawning and egg bombing share the uncapped leveling loop.
@@ -116,7 +116,7 @@ Theft stores the item word at actor +0x48. The transformed actor and hidden nati
 
 - **B015**: Recalling a lifted familiar clears Koh's occupied tile, allowing another actor to enter it. Source: [store_recalled_familiar](../src/dungeon/player/store_recalled_familiar.c).
 - **B015F**: When a lifted familiar stops being a frog, reattaching the replacement clears Koh's tile occupancy after its constructor set it. The turn-back itself takes a count off Koh's tile once more, although the lift had already taken the familiar off its own tile. Source: [end_actor_status_effect](../src/engine/message/end_status_effect_message.c).
-- **B015T**: Feeding Tumna to an already lifted familiar restarts lift setup on Koh's shared tile, clearing Koh's occupancy. Source: [update_idle_actor_turn](../src/dungeon/monster/frog/turns_movement_and_floor_contact.c).
+- **B015T**: Feeding Tumna to an already lifted familiar restarts lift setup on Koh's shared tile, clearing Koh's occupancy. Source: [update_frog_turn](../src/dungeon/monster/frog/turns_movement_and_floor_contact.c).
 - **B015E**: Feeding Roche to a lifted familiar turns it into an egg and clears occupancy at Koh's tile. Source: [apply_monster_egg_reversion_item](../src/dungeon/item/apply_monster_egg_reversion_item.c).
 - **B015V**: Freeing a lifted familiar clears actor occupancy at its cached sprite tile, which still names Koh's tile after the carry flag is cleared. Source: [advance_actor_removal](../src/dungeon/actor/advance_actor_removal.c).
 
@@ -282,16 +282,16 @@ sites of the slot-index return-value defect described in DB003-DB006.
   message if the target belongs to Koh's party. Updating an existing status in slot 0 does the same.
   With all four slots holding IDs 2, 3, 5 and 6, insertion of status 18, 19 or 20 fails and
   instead prints the success message. Insertion into slot 3 reports success normally.
-  Sources: [try_apply_fire_protect_status](../src/dungeon/spell/deawall.c),
+  Sources: [apply_fire_protection_unless_reflected](../src/dungeon/spell/deawall.c),
   [apply_water_protect_status](../src/dungeon/spell/dewall.c),
-  [try_apply_wind_protection](../src/dungeon/spell/deowall.c).
+  [apply_wind_protection_unless_reflected](../src/dungeon/spell/deowall.c).
 - **DB011-DB013 — three more spells suppress success and announce rejected statuses.**
   The handlers for status IDs 21, 22 and 23 also treat the returned slot index as a
   Boolean: success in slot 0 loses its message, and rejected insertion returns -1
   and announces success. The status operation itself still follows the allocator's result.
-  Sources: [try_apply_fire_mirror_status](../src/dungeon/effect/travel/tint_and_advance_effect.c),
+  Sources: [apply_fire_mirror_unless_reflected](../src/dungeon/effect/travel/tint_and_advance_effect.c),
   [apply_timed_status_to_target](../src/dungeon/spell/demirror.c),
-  [try_apply_wind_mirror_status](../src/dungeon/spell/deomirror/try_apply_wind_mirror_status.c).
+  [apply_wind_mirror_unless_reflected](../src/dungeon/spell/deomirror/try_apply_wind_mirror_status.c).
 
 ### Dungeon audit DB014
 
@@ -376,7 +376,7 @@ Sources: [advance_status_timers](../src/dungeon/actor/ability_eligibility.c),
 for the waking pictures instead of the sleeping ones. When a sleeping Kid comes back to its normal routine, for
 example after a hit that does not wake it, it plays the falling asleep again.
 
-Source: [update_kid_behavior](../src/dungeon/monster/kid/update_kid_behavior.c).
+Source: [update_kid_turn](../src/dungeon/monster/kid/update_kid_behavior.c).
 
 #### B037: the edge of the floor lags behind after a random warp
 
@@ -384,7 +384,7 @@ Source: [update_kid_behavior](../src/dungeon/monster/kid/update_kid_behavior.c).
 place. Only the first one does; the other three move half of the way in each update. Some cells at the edge can be
 missing for a few pictures.
 
-Source: [render_map_cell_mesh](../src/dungeon/effect/mesh/render_map_cell_mesh.c).
+Source: [draw_map_cell_mesh](../src/dungeon/effect/mesh/render_map_cell_mesh.c).
 
 #### B038: three spells do not look as planned
 
@@ -393,7 +393,7 @@ Source: [render_map_cell_mesh](../src/dungeon/effect/mesh/render_map_cell_mesh.c
 - **Neabrid:** when the spell hits, the sparks of the burst flash blue before they go out. Blue fades twice as fast as
   red and green and has no lower limit, so it runs below zero and starts again near full strength for five updates.
   The trail of the same spell uses the same routine without this fault, because its sparks begin with much more blue.
-  Source: [advance_delayed_fading_sprite](../src/dungeon/spell/neabrid.c).
+  Source: [update_delayed_fading_sprite](../src/dungeon/spell/neabrid.c).
 - **Fire Shoot:** the first light should fly outward and turn for 16 updates before it comes to Koh. It stands still. Its
   step is put into the upper half of a word, and the rotation reads only the lower half.
   Sources: [build_offset_transform](../src/dungeon/spell/fire_shoot/build_offset_transform.c),
@@ -503,7 +503,7 @@ Sources: [create_shaded_primitive_object](../src/town/menu/object/create_shaded_
   sky slowly gets brighter, and at that point it gets darker at one stroke, by 10 to 13 of 255 steps. It happens every
   112 updates in one layer and about every 50 in the other.
   Sources: [project_visible_textured_strips](../src/town/map/textured_resource_strips_g00571.c),
-  [advance_animation_phase_and_frame](../src/town/menu/animation/advance_animation_phase_and_frame.c).
+  [update_animation_phase_and_frame](../src/town/menu/animation/advance_animation_phase_and_frame.c).
 - **The dark green ground outside a room in town:** the moving pattern should climb 64 rows over a cell. For every position
   but the first the numbers run 193 rows the other way, so the pattern is squeezed to about a third and upside down (that
   it is upside down is only read). Once in a round of 128 updates, about four seconds in town, it has its proper shape for a moment.
@@ -597,7 +597,7 @@ Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/message
   "is this tile blocked" forgets to turn -1 into 7, reads a number in front of the table and asks the tile to the south
   instead of the one to the north-east. The question about the height looks at the right tile. At worst Koh starts beside a
   blocked tile of about the same height; this was not seen in play.
-  Sources: [initialize_dungeon_player_and_camera](../src/dungeon/level/setup.c),
+  Sources: [spawn_dungeon_player_and_init_camera](../src/dungeon/level/setup.c),
   [get_offset_map_cell_value_and_flags](../src/dungeon/level/tile.c).
 
 #### B058: reads (and one write) through empty pointers
@@ -624,7 +624,7 @@ More places can do the same by the code. They were read, not watched:
 
 - [count_entries_matching_first](../src/engine/menu/category_sort.c), used when items are sorted, looks at address 1 when it
   comes to the end of the list. The 0 there is no kind of item, so the count ends where it should.
-- [initialize_menu_pair](../src/dungeon/menu/cache_menu_pair.c), at the start of an item menu, looks at address 1 when nothing
+- [init_menu_pair](../src/dungeon/menu/cache_menu_pair.c), at the start of an item menu, looks at address 1 when nothing
   lies on the tile and nothing is in Koh's hands. The 0 means "no item", so no extra page is added.
 - Several routines make an object and, when there was no room for it, still go on with an
   empty pointer later. The [title menu](../src/frontend/title/create_title_menu.c), the

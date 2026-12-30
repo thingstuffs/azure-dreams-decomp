@@ -13,10 +13,10 @@ s32 draw_linked_mesh_chain(OrbitingTeleportEffectBody *body, ObjectPosition *pos
         transform_mesh_and_append_draw_packets(body, position, sprite, sprite->depth_bias);
         next = NODE_HEADER(body)->chain_next;
         body = NODE_BODY(next);
-        if (next != 0) {
+        if (next != NULL) {
             position = next->position;
             sprite = next->sprite;
         }
-    } while (next != 0);
+    } while (next != NULL);
     return 0;
 }

@@ -24,11 +24,11 @@ enum {
     GROWING_ORBIT_HOLD = 1,
     GROWING_ORBIT_WAIT_LAUNCH = 2
 };
-enum { ORBIT_TRAIL_COUNT = 3 };
-enum { LEOGRAVE_PROJECTILE_COUNT = 8 };
+#define ORBIT_TRAIL_COUNT 3
+#define LEOGRAVE_PROJECTILE_COUNT 8
 
 /* Selector entry invokes this complete native state machine. */
-void (*const targeted_damage_spell_entry_pointer)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = update_leograve_spell;
+void (*const leograve_entry)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = update_leograve_spell;
 
 /* Eases the camera toward its tracked object, blends the vertical view offset, and damps horizontal
    view offsets. */
@@ -45,8 +45,8 @@ void interpolate_view_parameters(ViewSlotWork *tracker) {
             blend_ticks;
     }
     tracker->transition_frames_left--;
-    if (tracker->transition_frames_left < -0x80) {
-        tracker->transition_frames_left = -0x80;
+    if (tracker->transition_frames_left < -128) {
+        tracker->transition_frames_left = -128;
     }
     if (camera_transition_timer != 0) {
         camera_transition_timer--;
@@ -100,18 +100,17 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *ta
 
 /* Moves an animated sprite along its heading with decreasing speed and a fixed vertical step until its
    duration ends. */
-void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite)
-{
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_step;
     effect->owner->child_updates++;
     effect->elapsed_ticks++;
     advance_sprite_animation_and_textures(sprite);
-    transform->x.v +=
+    position->x.v +=
         (rcos(effect->heading) >> 4) * ((effect->initial_speed - effect->elapsed_ticks) << 8);
     y_step = (rsin(effect->heading) >> 4) * ((effect->initial_speed
         - effect->elapsed_ticks) << 8);
-    transform->z.v += -0x20000;
-    transform->y.v += y_step;
+    position->z.v += -0x20000;
+    position->y.v += y_step;
     if (effect->elapsed_ticks > effect->lifetime) {
         NODE_MARK_REMOVE(effect);
     }
@@ -119,15 +118,14 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
 
 /* Copy the origin's motion and the actor's facing for a blue sprite that slows as it rises. Set both its lifetime
  * and initial speed to eight. */
-void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor)
-{
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor) {
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     DeceleratingSpriteEffect *body;
     ObjectPosition *position;
     void *result;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
         object->update_callback = &update_decelerating_sprite_effect;
@@ -156,8 +154,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
 
 /* Queues a translucent full-screen tile whose red and green levels depend on the countdown, and removes
    the controller when the count ends. */
-void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GpuContext *render_state;
     TILE *prim;
     s32 step;
@@ -166,7 +163,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_posi
     render_state = g_game_work.draw_buffer;
     prim = render_state->packetCursor;
     render_state->packetCursor = prim + 1;
-    prim->w = 0x140;
+    prim->w = 320;
     prim->x0 = 0;
     prim->y0 = 0;
     prim->h = OVERLAY_BUFFER_HEIGHT;
@@ -186,7 +183,7 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
     ObjectNodeHeader *object;
     ScreenFlashBody *flash;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = &queue_screen_flash_tile;
         object->sprite->frame_ticks = 4;
@@ -197,8 +194,7 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
 
 /* Advances sprite animation and, when it finishes, removes the child and increments the owner's
    completion counter. */
-void update_completion_counting_particle(TargetCompletionEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_completion_counting_particle(TargetCompletionEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     TargetedDamageSpell *reloaded_owner;
     TargetedDamageSpell *owner;
 
@@ -230,7 +226,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
     ObjectPosition *position;
 
     projectile_node = NODE_HEADER(projectile);
-    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &projectile_node->next);
+    object = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &projectile_node->next);
     if (object != NULL) {
         object->update_callback = &update_completion_counting_particle;
         owner = projectile->owner;
@@ -270,8 +266,7 @@ void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *positi
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
    set by step. */
-ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step)
-{
+ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step) {
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
     ObjectPosition *position;
@@ -283,7 +278,7 @@ ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, Obj
     s16 part_scale;
     s32 step_word;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(source)->next);
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(source)->next);
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
         effect_state = NODE_BODY(effect);
@@ -332,7 +327,7 @@ ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, Obj
 
 /* Retires three child nodes, resets the sprite, scatters its position on a sphere, and creates a new
    child. */
-void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *visual) {
+void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 azimuth;
     s16 polar_angle;
     s32 radial_x;
@@ -345,19 +340,19 @@ void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *pos
             object_removal_flags |= OBJECT_REMOVE_PENDING;
         }
     }
-    select_record_entry_and_value(visual, rising_sprite_entries, 0);
-    visual->color.c.r = visual->color.c.g = visual->color.c.b = 0xC0;
-    visual->scale_x = visual->scale_y = ONE / 2;
-    visual->flags |= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-    visual->tpage_abr |= BLEND_ADD;
-    visual->angle_z = rand() % ANGLE_FULL_TURN;
+    select_record_entry_and_value(sprite, rising_sprite_entries, 0);
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xC0;
+    sprite->scale_x = sprite->scale_y = ONE / 2;
+    sprite->flags |= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    sprite->tpage_abr |= BLEND_ADD;
+    sprite->angle_z = rand() % ANGLE_FULL_TURN;
     polar_angle = rand() % ANGLE_FULL_TURN;
     azimuth = rand() % ANGLE_FULL_TURN;
     radial_x = rsin(polar_angle);
     position->x.v += (radial_x >> 4) * (rsin(azimuth) >> 4) * 0x10;
     radial_y = rsin(polar_angle);
     position->y.v += (radial_y >> 4) * (rcos(azimuth) >> 4) * 0x10;
-    position->z.v += (rcos(polar_angle) >> 4) << 0xC;
+    position->z.v += (rcos(polar_angle) >> 4) << 12;
     create_rotating_particle_sprite(projectile, position);
 }
 
@@ -403,7 +398,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
         direction_scale = (sin_c >> 4) * (rsin(motion->azimuth) >> 4);
         current_x = position->x.v;
         negative_x = motion->negative_x;
-        next_x = current_x + direction_scale * 0x1C;
+        next_x = current_x + direction_scale * 28;
         if (negative_x != 0) {
             target_x = position->velocity_x.v;
             short_of_target = target_x < current_x;
@@ -460,8 +455,8 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *source, ObjectPosit
     s32 random_angle;
 
     source_node = NODE_HEADER(source);
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source_node->next);
-    if (effect != 0) {
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source_node->next);
+    if (effect != NULL) {
         effect->update_callback = update_orbit_projectile;
         projectile = NODE_BODY(effect);
         projectile->owner = source->owner;
@@ -505,20 +500,20 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *source, ObjectPosit
 
         return effect;
     }
-    return 0;
+    return NULL;
 }
 
 /* Grow and brighten the spinning sprite as it rises and moves outward along a fixed angle. After the hold and
  * indexed delay, try to launch a projectile and remove the sprite. */
-void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
+void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 scale;
     u8 brightness;
     u16 radius;
 
     effect->owner->child_updates++;
-    advance_sprite_animation_and_textures(visual);
+    advance_sprite_animation_and_textures(sprite);
     effect->timer++;
-    visual->angle_z += ANGLE_STEP;
+    sprite->angle_z += ANGLE_STEP;
 
     switch (effect->phase) {
     case GROWING_ORBIT_RISE:
@@ -528,14 +523,14 @@ void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectP
             radius = effect->radius + 1;
         }
         effect->radius = radius;
-        brightness = visual->color.c.b + 3;
-        visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
+        brightness = sprite->color.c.b + 3;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         scale = effect->timer << 5;
-        visual->scale_x = visual->scale_y = scale;
-        transform->z.w.i -= 2;
+        sprite->scale_x = sprite->scale_y = scale;
+        position->z.w.i -= 2;
     /* fallthrough */
     case GROWING_ORBIT_HOLD:
-        if (effect->timer >= 0x20) {
+        if (effect->timer >= 32) {
             effect->timer = 0;
             effect->phase++;
         }
@@ -543,17 +538,17 @@ void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectP
     case GROWING_ORBIT_WAIT_LAUNCH:
         if (effect->timer >=
             effect->launch_delay) {
-            create_orbit_projectile(effect, transform);
+            create_orbit_projectile(effect, position);
             NODE_MARK_REMOVE(effect);
             return;
         }
         break;
     }
 
-    transform->x.w.i = transform->velocity_x.w.i
+    position->x.w.i = position->velocity_x.w.i
         + (((rcos(effect->orbit_angle) >> 4) * effect->radius)
            >> 8);
-    transform->y.w.i = transform->velocity_y.w.i
+    position->y.w.i = position->velocity_y.w.i
         + (((rsin(effect->orbit_angle) >> 4) * effect->radius)
            >> 8);
 }
@@ -564,7 +559,7 @@ void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *s
     AttachedRandomAngleEffectBody *body;
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(owner)->next);
+    effect = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(owner)->next);
     if (effect != NULL) {
         SpriteFrameState *sprite;
         body = NODE_BODY(effect);
@@ -594,7 +589,7 @@ void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *s
         transform->velocity_y.v = transform->y.v;
         return effect;
     }
-    return 0;
+    return NULL;
 }
 
 /* spell.phase of the spell that moves the view. */
@@ -610,8 +605,7 @@ enum ViewShiftSpellPhase {
 
 /* Stages an effect's launch and particle burst, moves it to the target, and applies damage after child
    completion. */
-void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
-{
+void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor;
     ActorRecord *target;
     ObjectNodeHeader *node;
@@ -636,8 +630,8 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         action->burst_sprites_completed = 0;
         action->spell.phase++;
         action->direction = FACING_DIRECTION(actor->creature.facing);
-        visual->color.word = COLOR_NEUTRAL;
-        begin_view_parameter_transition(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        sprite->color.word = COLOR_NEUTRAL;
+        begin_view_parameter_transition(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         /* The initial movement work is shared with phase 1. */
     /* fallthrough */
     case VIEW_SHIFT_SPELL_AT_CASTER:
@@ -648,15 +642,15 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
                 break;
         }
         actor_motion = node->position;
-        motion->x.w.i = actor_motion->x.w.i;
-        motion->y.w.i = actor_motion->y.w.i;
-        motion->z.w.i = actor_motion->z.w.i;
+        position->x.w.i = actor_motion->x.w.i;
+        position->y.w.i = actor_motion->y.w.i;
+        position->z.w.i = actor_motion->z.w.i;
         if (!(node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += offset.vx;
-            motion->y.w.i += offset.vy;
-            motion->z.w.i += offset.vz;
+            position->x.w.i += offset.vx;
+            position->y.w.i += offset.vy;
+            position->z.w.i += offset.vz;
         } else {
-            motion->z.w.i -= 0x40;
+            position->z.w.i -= 64;
         }
         if (!(*action->spell.context & ACTION_SPELL_RELEASED))
             break;
@@ -664,9 +658,9 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         target = actor->creature.target;
         if (target) {
             aim_position = NODE_HEADER(target)->position;
-            motion->velocity_x.v = aim_position->x.v;
-            motion->velocity_y.v = aim_position->y.v;
-            motion->velocity_z.v = aim_position->z.v - (entity_height_offsets[actor->creature.target->creature.species] << 15);
+            position->velocity_x.v = aim_position->x.v;
+            position->velocity_y.v = aim_position->y.v;
+            position->velocity_z.v = aim_position->z.v - (entity_height_offsets[actor->creature.target->creature.species] << 15);
         } else {
             scan_visual = node->sprite;
             tile_x = scan_visual->tile_x;
@@ -691,23 +685,23 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
             aim_position = &destination;
             aim_position->x.w.i = (dest_tile_x * TILE_SIZE) + ((dir_step_x[action->direction] + 1) * (TILE_SIZE / 2));
             aim_position->y.w.i = (dest_tile_y * TILE_SIZE) + ((dir_step_y[action->direction] + 1) * (TILE_SIZE / 2));
-            aim_position->z.w.i = motion->z.w.i;
-            motion->velocity_x.v = aim_position->x.v;
-            motion->velocity_y.v = aim_position->y.v;
-            motion->velocity_z.v = motion->z.v - 0x200000;
+            aim_position->z.w.i = position->z.w.i;
+            position->velocity_x.v = aim_position->x.v;
+            position->velocity_y.v = aim_position->y.v;
+            position->velocity_z.v = position->z.v - 0x200000;
         }
-        create_blue_decelerating_sprite(action, motion, actor);
+        create_blue_decelerating_sprite(action, position, actor);
         action->ticks = 0;
         action->spell.phase++;
         break;
     case VIEW_SHIFT_SPELL_LAUNCH:
-        motion->x.v += ((rcos(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
-        motion->y.v += ((rsin(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
-        motion->z.v -= 0x20000;
+        position->x.v += ((rcos(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
+        position->y.v += ((rsin(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
+        position->z.v -= 0x20000;
         if (action->ticks == 5) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             for (steps_or_index = 0; steps_or_index < LEOGRAVE_PROJECTILE_COUNT; steps_or_index++)
-                create_growing_radial_sprite(action, motion, steps_or_index);
+                create_growing_radial_sprite(action, position, steps_or_index);
         }
         if (action->ticks >= 9) {
             action->ticks = 0;
@@ -717,31 +711,31 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         action->child_updates = 0;
         return;
     case VIEW_SHIFT_SPELL_RISE:
-        if (action->ticks < 0xD)
-            motion->z.v -= 0x20000;
-        if (action->ticks < 0x3C)
+        if (action->ticks < 13)
+            position->z.v -= 0x20000;
+        if (action->ticks < 60)
             break;
         create_translucent_screen_quad(action);
         target = actor->creature.target;
         if (target) {
             aim_position = NODE_HEADER(target)->position;
-            motion->velocity_x.v = (aim_position->x.v - motion->x.v) / 32;
-            motion->velocity_y.v = (aim_position->y.v - motion->y.v) / 32;
-            motion->velocity_z.v = (aim_position->z.v -
-                (entity_height_offsets[actor->creature.target->creature.species] << 15) - motion->z.v) / 32;
+            position->velocity_x.v = (aim_position->x.v - position->x.v) / 32;
+            position->velocity_y.v = (aim_position->y.v - position->y.v) / 32;
+            position->velocity_z.v = (aim_position->z.v -
+                (entity_height_offsets[actor->creature.target->creature.species] << 15) - position->z.v) / 32;
         } else {
-            motion->velocity_x.v = (motion->velocity_x.v - motion->x.v) / 32;
-            motion->velocity_y.v = (motion->velocity_y.v - motion->y.v) / 32;
-            motion->velocity_z.v = (motion->velocity_z.v - motion->z.v) / 32;
+            position->velocity_x.v = (position->velocity_x.v - position->x.v) / 32;
+            position->velocity_y.v = (position->velocity_y.v - position->y.v) / 32;
+            position->velocity_z.v = (position->velocity_z.v - position->z.v) / 32;
         }
         action->ticks = 0;
         action->spell.phase++;
         break;
     case VIEW_SHIFT_SPELL_FLY:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
-        if (action->ticks >= 0x20) {
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
+        if (action->ticks >= 32) {
             action->ticks = 0;
             action->spell.phase++;
             break;
@@ -759,7 +753,7 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         break;
     case VIEW_SHIFT_SPELL_WAIT_PARTS:
         if (!action->child_updates) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(action);
         }
         break;

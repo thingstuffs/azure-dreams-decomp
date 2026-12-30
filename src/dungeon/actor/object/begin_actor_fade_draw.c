@@ -6,13 +6,10 @@
 #include "dungeon/actor/object.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect.h"
-
 
 /* Starts an actor's fade in: clears its color, blends it additively and counts a pending action. */
 void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor) {
@@ -20,7 +17,7 @@ void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, s
 
     body->action_id = ACTOR_STATE_FADE_IN;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     sprite->flags &= ~SPRITE_ANIM_PAUSED;
     body->action_timer = 0;
     draw_node = NODE_HEADER(body);

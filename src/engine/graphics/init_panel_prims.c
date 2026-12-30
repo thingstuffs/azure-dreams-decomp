@@ -6,8 +6,7 @@
 /*
  * Fills the panel outline and its gradient from shared templates.
  */
-void init_panel_prims(OutlinedGradientCommands *commands)
-{
+void init_panel_prims(OutlinedGradientCommands *commands) {
     fill_primitive_pair(commands->outline, panel_primary_primitive_template);
     build_tinted_gradient_rect(commands->fill.slots, panel_primary_primitive_template, panel_gradient_primitive_template);
 }

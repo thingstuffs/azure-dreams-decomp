@@ -39,9 +39,7 @@ typedef struct InterpolatedLineBody {
 } InterpolatedLineBody;
 
 /* TileCoordinateRecord.fade_height marks tiles kept in the list without drawing a quad. */
-enum MeshTileHeight {
-    MESH_TILE_SKIP_HEIGHT = 0x8000, /* Skip rendering this tile but continue to the next coordinate record */
-};
+#define MESH_TILE_SKIP_HEIGHT 0x8000 /* Skip rendering this tile but continue to the next coordinate record */
 /* Body of the sprite that create_owner_offset_sprite_effect makes: the spell whose child_updates it counts up each
  * tick. */
 typedef struct OwnerLinkedSpriteEffectBody {
@@ -57,7 +55,7 @@ typedef struct TerrainSeekingColoredPointBody {
     u8 pad_14[0xA0];
     s32 z_velocity;
 } TerrainSeekingColoredPointBody;
-void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position);
+void update_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position);
 s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 /* Projectile callback work at node +0x20. The +0x98 sprite template is
  * installed in sprite->source and its +8 byte is alternated during impact. */
@@ -107,7 +105,7 @@ typedef struct RandomRadialVectorEffectBody {
     u16 spin_rate;
 } RandomRadialVectorEffectBody;
 
-void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_random_radial_vector_effect(s32 radius, s32 color, s16 intensity, s16 x, s16 y, s16 z);
 void clear_listed_tile_flags(void);
@@ -131,7 +129,6 @@ typedef struct LinkedEffectControllerBody {
     s16 ground_height;
 } LinkedEffectControllerBody;
 
-
 /* Body of the sprite create_random_angle_sprite_effect spawns (its update is follow_source_then_seek_target): the node
  * it follows, the node whose position it seeks, the context word whose bit 0x80 starts the seek, its phase, the
  * frames left in the seek and the updates done. */
@@ -144,9 +141,8 @@ typedef struct FollowSeekSpriteBody {
     u16 updates;
 } FollowSeekSpriteBody;
 
-void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
+void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-
 
 void update_thunder_blade_spell(TargetTintWork *body);
 
@@ -154,11 +150,9 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
 
 /* ParticleState.levels holds cyclic strip amplitudes for the distorted sprite. */
-enum WaveLevelCount {
-    WAVE_LEVEL_COUNT = 0x60, /* Wrap the strip index and fill or adjust every displacement level */
-};
+#define WAVE_LEVEL_COUNT 0x60 /* Wrap the strip index and fill or adjust every displacement level */
 
-/* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
+/* Wave body built by the projectile impact (alloc_flagged_object_node(0x212)): its 0x60 levels are the per-row
  * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step from edge to edge,
  * two of them to a strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one
  * columns. */
@@ -186,20 +180,20 @@ typedef struct ParticleState {
 
 /* Callback entry points. */
 struct CentralChildEffectState;
-s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
+s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite);
 struct PointRecord;
-s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *coords, struct SpriteFrameState *unused_sprite);
+s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-void render_map_cell_mesh(void);
+void draw_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
 void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position);
 
-void try_apply_wind_protection(ActorRecord *target, s32 variant, ActorRecord *caster);
+void apply_wind_protection_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *caster);
 
 void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos);
 
@@ -281,7 +275,7 @@ typedef struct StripScreenPoint {
  * angle and height per strip point (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5
  * and 6). */
 typedef struct ShadedVertexStripRecord {
-    PlacedEffectSpellBody *spell; /* advance_rotating_spell_vertex_strip increments the spell's child_updates */
+    PlacedEffectSpellBody *spell; /* update_rotating_spell_vertex_strip increments the spell's child_updates */
     s16 phase;
     s16 phase_ticks;
     s16 angle_step;
@@ -317,7 +311,7 @@ void func_800257B8(void);
 struct ObjectNodeHeader;
 void create_radial_spell_vertex_strip(struct ObjectNodeHeader *line);
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip);
-void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip);
+void update_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip);
 void update_timed_movement_sequence(InterpolatedLineBody *line);
 
 void create_expand_fade_sprite_effect(void);

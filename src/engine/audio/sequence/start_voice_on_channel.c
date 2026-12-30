@@ -10,8 +10,7 @@
 
 /* Starts a channel voice with sample, pitch, envelope, and panned volume settings. */
 s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
-                           s16 left_gain, s16 right_gain)
-{
+                           s16 left_gain, s16 right_gain) {
     SpuVoiceAttr voice_request;
     s32 voice_index;
     SoundBankData *bank_data;

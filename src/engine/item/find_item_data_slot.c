@@ -2,7 +2,6 @@
 #include "shared/resident_resources.h"
 #include "engine/item.h"
 
-
 /* Returns the index of the first matching value pair, or 20 if none matches. */
 int find_item_data_slot(int kind, int subtype) {
     int entry_index;

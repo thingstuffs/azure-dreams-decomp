@@ -3,10 +3,8 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/monster/ghosh.h"
 
-
 /* After a few frames, once no actions are pending, brightens the scene and returns Ghosh to its turn routine. */
-void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
-{
+void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     u8 previous_count;
     u8 count;
 

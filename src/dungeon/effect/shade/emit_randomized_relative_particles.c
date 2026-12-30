@@ -9,10 +9,6 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/particle.h"
 
-
-
-
-
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
 void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 particle_index;
@@ -33,12 +29,12 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     position->z.w.i = (parent->position->z.w.i
         + emitter->offset_z);
     emitter->age++;
-    if (emitter->age < 0x14) {
+    if (emitter->age < 20) {
         particle_index = 0;
-        lifetime = 0x20;
+        lifetime = 32;
         particle_update = update_phased_jitter_effect;
         while (particle_index < 4) {
-            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, sprite);
                 particle_state = NODE_BODY(particle);

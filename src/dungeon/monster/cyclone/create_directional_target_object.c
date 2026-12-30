@@ -12,8 +12,7 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Create a render object and initialize its position and motion toward a directional target. */
-void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition target_position;
     SVECTOR position_offset;
     u16 facing;
@@ -29,9 +28,9 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     target_position.x.w.i += (dir_step_x[direction_index]
         * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
     target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
-    if (object != 0) {
-        object->update_callback = advance_cyclone_bobbing_effect;
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
+    if (object != NULL) {
+        object->update_callback = update_cyclone_bobbing_effect;
         register_node(object, project_sprite_chain);
         render = object->sprite;
         render->animation_resource = sprite->animation_resource;
@@ -44,7 +43,7 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
         motion_data = NODE_BODY(object);
         motion_data->path = *position;
         position_offset.vx = position_offset.vy = position_offset.vz = 0;
-        if (get_sprite_attachment_offset(sprite->source, sprite, &position_offset, 1) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &position_offset, 1) != NULL) {
             motion_data->path.x.w.i += position_offset.vx;
             transform->x.w.i = motion_data->path.x.w.i;
             motion_data->path.y.w.i += position_offset.vy;
@@ -60,9 +59,9 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
         return result;
     }
     if (position || sprite) {
-        return 0;
+        return NULL;
     }
     else {
-        return 0;
+        return NULL;
     }
 }

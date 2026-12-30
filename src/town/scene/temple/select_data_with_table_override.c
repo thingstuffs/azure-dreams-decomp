@@ -6,7 +6,6 @@
 #include "town/scene.h"
 #include "shared/town_building_ids.h"
 
-
 /* Looks up the choice's response, replaced by a special one once a bowling alley is finished on any lot. */
 u8 *select_data_with_table_override(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;

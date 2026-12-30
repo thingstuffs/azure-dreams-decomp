@@ -3,5 +3,4 @@
 
 #include "town/person/object/set_direction_animations.h"
 
-
 #endif

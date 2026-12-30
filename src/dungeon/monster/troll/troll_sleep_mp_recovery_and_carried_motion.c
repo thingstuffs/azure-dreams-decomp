@@ -91,7 +91,7 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (actor->creature.hp_delta != 0 && apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (actor->creature.hp_delta != 0 && apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
             if (actor->creature.mp == 0) {
@@ -111,7 +111,7 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                update_troll_parent_motion(body, position, sprite, actor);
+                update_carried_troll(body, position, sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {
@@ -153,7 +153,7 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = update_troll_behavior;
+            body->action_callback.handler = update_troll_turn;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -164,7 +164,7 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->action_callback.handler = update_troll_behavior;
+            body->action_callback.handler = update_troll_turn;
         }
         return;
 
@@ -176,11 +176,10 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
 
 /* Keeps Troll in the frames for its weapon while its MP is zero, handling damage, pushes, lifts and turns; then
  * recovers and resumes its behavior. */
-void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor)
-{
+void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
-        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -189,13 +188,13 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         default:
             break;
         case ITEM_TROLL_SWORD:
-            SELECT_VIEW_FRAMES(animation, troll_sword_sleep_direction_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_sword_sleep_direction_frames, actor->creature.facing);
             break;
         case ITEM_HAMMER:
-            SELECT_VIEW_FRAMES(animation, troll_hammer_sleep_direction_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_hammer_sleep_direction_frames, actor->creature.facing);
             break;
         case ITEM_BOW_GUN:
-            SELECT_VIEW_FRAMES(animation, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
             break;
         }
         body->action_phase++;
@@ -206,18 +205,18 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         default:
             break;
         case ITEM_TROLL_SWORD:
-            if (animation->frameTable != troll_sword_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(animation, troll_sword_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_sword_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_sword_sleep_direction_frames, actor->creature.facing);
             }
             break;
         case ITEM_HAMMER:
-            if (animation->frameTable != troll_hammer_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(animation, troll_hammer_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_hammer_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_sleep_direction_frames, actor->creature.facing);
             }
             break;
         case ITEM_BOW_GUN:
-            if (animation->frameTable != troll_bow_gun_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(animation, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_bow_gun_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
             }
             break;
         }
@@ -225,13 +224,13 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         if (actor->creature.mp != 0) {
             switch (actor->creature.carried_item.subtype) {
             case ITEM_TROLL_SWORD:
-                SELECT_VIEW_FRAMES(animation, troll_sword_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_sword_wake_direction_frames, actor->creature.facing);
                 break;
             case ITEM_HAMMER:
-                SELECT_VIEW_FRAMES(animation, troll_hammer_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_wake_direction_frames, actor->creature.facing);
                 break;
             case ITEM_BOW_GUN:
-                SELECT_VIEW_FRAMES(animation, troll_bow_gun_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_wake_direction_frames, actor->creature.facing);
                 break;
             }
         } else {
@@ -241,7 +240,7 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
                 return;
             }
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, position, animation, 0) != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                     return;
                 }
             }
@@ -251,12 +250,12 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             actor_flags = actor->creature.state_flags;
 
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(body, position, animation, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_carried_actor_state(body, position, animation, actor);
-                update_troll_parent_motion(body, position, animation, actor);
+                begin_carried_actor_state(body, position, sprite, actor);
+                update_carried_troll(body, position, sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {
@@ -275,13 +274,13 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             }
             switch (actor->creature.carried_item.subtype) {
             case ITEM_TROLL_SWORD:
-                SELECT_VIEW_FRAMES(animation, troll_sword_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_sword_wake_direction_frames, actor->creature.facing);
                 break;
             case ITEM_HAMMER:
-                SELECT_VIEW_FRAMES(animation, troll_hammer_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_wake_direction_frames, actor->creature.facing);
                 break;
             case ITEM_BOW_GUN:
-                SELECT_VIEW_FRAMES(animation, troll_bow_gun_wake_direction_frames, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_wake_direction_frames, actor->creature.facing);
                 break;
             }
         }
@@ -293,11 +292,11 @@ increment_state:
         return;
 
     case ACTOR_REST_END:
-        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_turn;
         return;
 
     default:
@@ -309,8 +308,7 @@ increment_state:
  * Selects Troll's normal or status frames for the sword (SwordId) and current MP, then updates
  * movement and floor traps.
  */
-void update_troll_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display, ActorRecord *actor)
-{
+void update_carried_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 weapon_subtype;
     s32 direction_index;
 
@@ -318,36 +316,36 @@ void update_troll_parent_motion(ActorRecord *body, ObjectPosition *position, Spr
     switch (weapon_subtype) {
     case ITEM_TROLL_SWORD:
         if ((actor->creature.state_flags & ACTOR_ASLEEP) != 0 || actor->creature.mp == 0) {
-            if (display->frameTable != troll_sword_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_sword_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_sword_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_sword_sleep_direction_frames, actor->creature.facing);
             }
         } else {
-            if (display->frameTable != troll_sword_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_sword_idle_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_sword_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_sword_idle_direction_frames, actor->creature.facing);
             }
         }
         break;
 
     case ITEM_HAMMER:
         if ((actor->creature.state_flags & ACTOR_ASLEEP) != 0 || actor->creature.mp == 0) {
-            if (display->frameTable != troll_hammer_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_hammer_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_hammer_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_sleep_direction_frames, actor->creature.facing);
             }
         } else {
-            if (display->frameTable != troll_hammer_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_hammer_idle_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_hammer_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_idle_direction_frames, actor->creature.facing);
             }
         }
         break;
 
     case ITEM_BOW_GUN:
         if ((actor->creature.state_flags & ACTOR_ASLEEP) != 0 || actor->creature.mp == 0) {
-            if (display->frameTable != troll_bow_gun_sleep_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_bow_gun_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_sleep_direction_frames, actor->creature.facing);
             }
         } else {
-            if (display->frameTable != troll_bow_gun_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(display, troll_bow_gun_idle_direction_frames, actor->creature.facing);
+            if (sprite->frameTable != troll_bow_gun_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_idle_direction_frames, actor->creature.facing);
             }
         }
         break;
@@ -356,40 +354,40 @@ void update_troll_parent_motion(ActorRecord *body, ObjectPosition *position, Spr
         break;
     }
 
-    if (update_carried_actor(body, position, display, actor) != 0) {
-        if (check_actor_floor_trap(display, actor) > 0) {
-            body->action_callback.handler = update_troll_behavior;
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = update_troll_turn;
         }
         return;
     }
 
     switch (actor->creature.carried_item.subtype) {
     case ITEM_TROLL_SWORD:
-        if (display->frameTable != troll_sword_sleep_direction_frames ||
+        if (sprite->frameTable != troll_sword_sleep_direction_frames ||
             (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = troll_sword_move_direction_frames;
+        sprite->frameTable = troll_sword_move_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(display, troll_sword_move_direction_frames[direction_index & DIRECTION_MASK], 0);
+        select_sprite_entry(sprite, troll_sword_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case ITEM_HAMMER:
-        if (display->frameTable != troll_hammer_sleep_direction_frames ||
+        if (sprite->frameTable != troll_hammer_sleep_direction_frames ||
             (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = troll_hammer_move_direction_frames;
+        sprite->frameTable = troll_hammer_move_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(display, troll_hammer_move_direction_frames[direction_index & DIRECTION_MASK], 0);
+        select_sprite_entry(sprite, troll_hammer_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case ITEM_BOW_GUN:
-        if (display->frameTable != troll_bow_gun_sleep_direction_frames ||
+        if (sprite->frameTable != troll_bow_gun_sleep_direction_frames ||
             (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = troll_bow_gun_move_direction_frames;
+        sprite->frameTable = troll_bow_gun_move_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(display, troll_bow_gun_move_direction_frames[direction_index & DIRECTION_MASK], 0);
+        select_sprite_entry(sprite, troll_bow_gun_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     default:
         return;

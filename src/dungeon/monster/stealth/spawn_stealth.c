@@ -20,8 +20,7 @@
 
 /* Creates Stealth with frames at stealth_direction_frames. With no flag set, one in four starts semi-transparent with
  * another palette, its node unlinked. */
-ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     s32 visibility_roll;
     ObjectNodeHeader *node;
@@ -31,12 +30,12 @@ ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     ObjectNodeHeader *object;
     ActorRecord *spawned_actor;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     visibility_roll = 1;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         spawned_actor = NODE_BODY(object);
-        object->update_callback = update_entity_callbacks_and_floor;
+        object->update_callback = update_stealth_motion_and_facing;
         spawned_actor->creature.species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -63,7 +62,7 @@ ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
             visibility_roll = generate_random_value() & 3;
         }
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_with_special;

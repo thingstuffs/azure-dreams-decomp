@@ -4,8 +4,8 @@
 #include "dungeon/spell/deaforth.h"
 #include "dungeon/effect/mesh.h"
 
-enum { BAND_CHANNEL_MASK = 0xFF };
-enum { BAND_BODY_QUADS = 23 };
+#define BAND_CHANNEL_MASK 0xFF
+#define BAND_BODY_QUADS 23
 
 /* Builds scaled vertices and submits a shaded strip using scratchpad storage. */
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {

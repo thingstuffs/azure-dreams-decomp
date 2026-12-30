@@ -12,19 +12,18 @@
 
 /* Follow the carrier and leave the sleep pose when awake with MP. After placement, resume normal behaviour unless a
  * trap springs. */
-void update_u_boat_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
-{
-    if (update_carried_actor(body, position, sprite, entity) != 0) {
-        if (check_actor_floor_trap(sprite, entity) > 0) {
-            body->action_callback.handler = update_actor_turn_and_action;
+void update_carried_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = update_u_boat_turn;
             return;
         }
     } else if (sprite->frameTable == uboat_sleep_direction_frames &&
-               !(entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+               !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         u8 *direction_frames;
 
         direction_frames = uboat_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, direction_frames, entity->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
         if (body->tail.scratch.u_boat.state == 0) {
             create_owner_linked_directional_object(body, position, sprite);
         }

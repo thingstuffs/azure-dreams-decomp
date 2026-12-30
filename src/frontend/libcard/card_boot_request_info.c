@@ -3,9 +3,6 @@
 #include "sdk/libapi.h"
 #include "main.h"
 
-
-
-
 /* Requests information on a card, retrying until the request is accepted, then records CARD_OPERATION_INFO with
  * software events. Returns 1. */
 s32 card_boot_request_info(s32 card_channel) {

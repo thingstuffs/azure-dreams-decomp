@@ -10,8 +10,7 @@
 #include "shared/object_node_flags.h"
 
 /* Create or reset a slot record, initialize its body, install its callback and return it. */
-CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slot_index)
-{
+CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slot_index) {
     CardDevSlotWindow *record;
     CardDevMenu10 *body;
 
@@ -29,13 +28,13 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
 
     if (card_server_find_active_list_node(record) == 0) {
         record = card_server_initialize_scene_object_in_buffer(0, record, 0xD8);
-        if (record == 0) {
+        if (record == NULL) {
             card_server_printf(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12F);
             card_server_exit(1);
         }
         func_80040560(record, card_dev_render_panel_hierarchy);
     } else {
-        card_dev_refresh_slot_window(record);
+        card_dev_destroy_slot_window(record);
         record->node.flags &= ~NODE_REMOVE;
         card_server_bzero(body, 0x340);
     }

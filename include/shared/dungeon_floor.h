@@ -40,7 +40,6 @@ enum RoomActivity {
 
 extern DungeonRoom dungeon_rooms[];
 
-
 /* Resident generation state at 0x80081468. The recorded floor and room
  * count also have their own link symbols at offsets four and six. */
 typedef struct DungeonFloorGenerationState {
@@ -61,7 +60,7 @@ enum DungeonMode {
     DUNGEON_MODE_SECOND_TOWER = 2        /* the way in is on floor 2 after the ending (try_add_second_tower_entry): tile sets and monsters by chance, no story events, more kinds of items */
 };
 /* Story floor whose generation keeps object slot zero for Beldo while F_veldil_dungeon_deatta is clear. */
-enum { BELDO_ENCOUNTER_FLOOR = 31 };
+#define BELDO_ENCOUNTER_FLOOR 31
 
 /* Upper bounds for the saved dungeon floor and recorded floor progress. */
 enum FloorProgressLimit {

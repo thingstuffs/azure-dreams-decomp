@@ -14,7 +14,6 @@ struct ActorRecord;
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "shared/fade_effect.h"
 
-
 extern SpritePartTexture ghosh_sprite_payload_template;
 
 /* Byte-command streams and their halfword repeat counters. */
@@ -27,7 +26,7 @@ extern struct ActionLogEntry ghosh_boss_script_log_data[2];
 /* Signed tile steps used for item velocity and the landing tile. */
 extern SignedPair16 ghosh_effect_direction_offsets[8];
 
-/* ActorRecord.action_id in advance_scripted_actor_motion: the U-Boat in the scene with Ghosh.
+/* ActorRecord.action_id in update_scripted_actor_motion: the U-Boat in the scene with Ghosh.
  * advance_ghosh_script_step ends the steps that wait for the scene. */
 enum GhoshSceneStep {
     GHOSH_SCENE_WAIT = 0, /* 31 updates, one second */
@@ -111,15 +110,12 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
 void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode);
 void release_scripted_actor(void);
 
+void update_selfi_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 
-
-void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-
-
-void advance_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position);
+void update_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
@@ -146,10 +142,10 @@ void update_rising_trail_emitter(struct GhoshTrailEmitterBody *body, ObjectPosit
 void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void clear_actor_pending_update_markers(ActorRecord *actor);
 void clear_actor_action_markers(ActorRecord *actor);
-void update_selfi_hop(struct ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, struct ActorRecord *actor);
+void update_selfi_hop(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor);
 
 void create_fade_message_effect(void);
-struct ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_burst_above_selfi(void);
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z);
 struct GhoshTrailEmitterBody;
@@ -161,14 +157,14 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
 s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
-void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct GhoshTrackedFadeBody;
 void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused_sprite);
 void spin_and_fade_u_boat_effect(struct GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 

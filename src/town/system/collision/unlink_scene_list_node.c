@@ -9,10 +9,10 @@ void unlink_scene_list_node(void *node_record) {
     SceneCollider *prev_node;
 
     prev_node = node->prev;
-    if (prev_node != 0) {
+    if (prev_node != NULL) {
         prev_node->next = node->next;
         node->next->prev = node->prev;
-        node->prev = 0;
-        node->next = 0;
+        node->prev = NULL;
+        node->next = NULL;
     }
 }

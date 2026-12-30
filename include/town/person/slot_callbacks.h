@@ -71,7 +71,7 @@ void init_man_person(TownObjectRecord *object, ObjectPosition *unused_position, 
 void init_shiela_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_girl1_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_girl2_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_patty_carrying_person(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 #endif

@@ -18,13 +18,13 @@ void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider 
 void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* advance_timed_action_handler.c */
-void advance_timed_action_handler(struct TownPlayerRecord *player);
+void update_timed_player_action(struct TownPlayerRecord *player);
 
 /* initialize_actor_action_with_default_data.c */
-void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_actor_action_with_defaults.c */
-void initialize_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, s32 *state_data);
+void init_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, s32 *state_data);
 
 /* init_actor_animation_and_mode_state.c */
 void init_actor_animation_and_mode_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -49,7 +49,7 @@ s32 is_expected_movie_state(void);
 s32 test_nico_kenkatyu(void);
 s32 test_fur_kenkatyu(void);
 void *find_active_node_by_update_callback(void (*update_callback)());
-void delete_carry_item_and_retry_sound(void);
+void remove_carry_item_and_retry_sound(void);
 struct SceneCollider;
 void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object);
 
@@ -59,7 +59,7 @@ void transform_vector(struct MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *tran
 void queue_random_colored_mesh_lines(struct MeshQuadRecord *mesh, Fixed1616 origin[3]);
 
 /* no_op_action_callback.c */
-void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void noop_action_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* noop_hook.c */
 void noop_hook(void);

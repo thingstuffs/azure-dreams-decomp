@@ -10,7 +10,6 @@
 
 struct SceneObjectSet;
 
-
 extern s32 hospital_random_entry_index;
 extern ScenePositionEntry hospital_random_response_entries[];
 #include "town/data.h"

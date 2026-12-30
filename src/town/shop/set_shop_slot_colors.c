@@ -13,8 +13,7 @@ enum ShopRowColor {
 
 /* Colour selected shop entries green and show the price mode's selection marker. Otherwise hide the marker and use
  * grey for unavailable items or the shared colour for the rest. */
-void set_shop_slot_colors(ShopWindow *window, s32 index)
-{
+void set_shop_slot_colors(ShopWindow *window, s32 index) {
     s32 slot = index % 5;
     u8 flags = window->items[index].flags;
 
@@ -30,12 +29,12 @@ void set_shop_slot_colors(ShopWindow *window, s32 index)
         window->widgets->rows[SHOP_ROW_NAME][slot]->position->color.word = SHOP_UNAVAILABLE_COLOR;
         window->widgets->rows[SHOP_ROW_PRICE][slot]->position->color.word = SHOP_UNAVAILABLE_COLOR;
         window->widgets->rows[SHOP_ROW_ITEM_DETAILS][slot]->position->color.word = SHOP_UNAVAILABLE_COLOR;
-        window->widgets->rows[SHOP_ROW_SELECTION][slot]->handler = 0;
+        window->widgets->rows[SHOP_ROW_SELECTION][slot]->handler = NULL;
         return;
     }
 
     window->widgets->rows[SHOP_ROW_NAME][slot]->position->color.word = shared_primitive_color.word;
     window->widgets->rows[SHOP_ROW_PRICE][slot]->position->color.word = shared_primitive_color.word;
     window->widgets->rows[SHOP_ROW_ITEM_DETAILS][slot]->position->color.word = shared_primitive_color.word;
-    window->widgets->rows[SHOP_ROW_SELECTION][slot]->handler = 0;
+    window->widgets->rows[SHOP_ROW_SELECTION][slot]->handler = NULL;
 }

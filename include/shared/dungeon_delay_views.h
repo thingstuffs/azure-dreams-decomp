@@ -4,7 +4,7 @@
 /* Each particle keeps its parent spell alive during the delay and fade. */
 struct TimedSpellBody;
 
-/* Delayed-effect work at node +0x20, reserved by allocate_list_node.
+/* Delayed-effect work at node +0x20, reserved by alloc_list_node.
  * brighten_accelerate_and_fade_effect advances its brightening, falling and fade phases. */
 typedef struct DelayParticle {
     /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */

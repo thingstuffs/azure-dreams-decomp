@@ -62,9 +62,7 @@ typedef struct DungeonItemPosition {
 extern DungeonItemPosition dungeon_ground_item_positions[GROUND_ITEM_COUNT];
 
 /* Ground items and their positions use the same final array index. */
-enum GroundItemIndex {
-    GROUND_ITEM_LAST_INDEX = 0x3F, /* Start a reverse pass at the last of the 64 ground item slots */
-};
+#define GROUND_ITEM_LAST_INDEX 0x3F /* Start a reverse pass at the last of the 64 ground item slots */
 
 /* The low bits of a coin's DungeonItemEntry.flags scale its amount. */
 enum CoinValueScale {
@@ -73,13 +71,9 @@ enum CoinValueScale {
 };
 
 /* DungeonItemEntry packs kind above subtype in the item key halfword. */
-enum ItemKeyField {
-    ITEM_KIND_SHIFT = 8, /* Place the item kind above the subtype when building a packed item key */
-};
+#define ITEM_KIND_SHIFT 8 /* Place the item kind above the subtype when building a packed item key */
 
 /* DungeonItemEntry occupies one word in both item pools. */
-enum DungeonItemSize {
-    DUNGEON_ITEM_BYTES = 4, /* Divide the distance from the pool base by the record size to obtain an item index */
-};
+#define DUNGEON_ITEM_BYTES 4 /* Divide the distance from the pool base by the record size to obtain an item index */
 
 #endif

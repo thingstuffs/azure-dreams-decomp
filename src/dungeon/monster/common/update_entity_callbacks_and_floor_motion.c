@@ -8,7 +8,6 @@
 #include "engine/texture.h"
 #include "dungeon/item.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -19,11 +18,9 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-/* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
-void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+/* Runs actor callbacks and updates facing, animation, movement, and ground contact. The same steps as in
+ * update_monster_motion_and_facing; only the branches of the landing stand in another order. */
+void update_monster_motion_and_facing_second(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s32 direction;
     s16 direction_copy;
@@ -39,7 +36,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
 
         early_callback = body->action_callback.handler;
         if (early_callback == saber_behavior_entry) {
-            early_callback(body, motion, sprite, body);
+            early_callback(body, position, sprite, body);
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
@@ -47,19 +44,19 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
     }
 
     previous_turn_updates = body->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
         return;
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
-        callback(body, motion, sprite, body);
+    if (callback != NULL) {
+        callback(body, position, sprite, body);
     }
 
-    saber_callbacks[body->action_id](body, motion, sprite, body);
+    saber_callbacks[body->action_id](body, position, sprite, body);
 
     if (previous_turn_updates != body->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, body);
+        try_move_actor_to_valid_position(body, position, sprite, body);
     }
 
     sprite_flags = sprite->flags;
@@ -70,7 +67,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
 
         if (body->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite, direction_frames[direction_index], sprite->frame_index);
             }
             body->sprite_direction = direction;
@@ -99,20 +96,20 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         }
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
 
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
@@ -125,7 +122,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
                     body->height_offset.parts.high = floor_height - actor->creature.ground_height;
                 }
 
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 body->fall_ticks = 0;
             }
@@ -143,7 +140,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 

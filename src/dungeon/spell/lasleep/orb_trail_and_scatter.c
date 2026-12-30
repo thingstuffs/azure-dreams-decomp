@@ -6,7 +6,6 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
 
-
 /* Maps a random low bit to either -1 or 1. */
 s32 random_sign(void) {
     s32 sign;
@@ -31,9 +30,9 @@ void fall_and_fade_rectangle_point(PointRecord *point, ObjectPosition *position)
 
 /* Creates a linked particle at a jittered source offset with the supplied direction, color, and initial brightness. */
 void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz) {
-    ObjectNodeHeader *node = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &owner->next);
+    ObjectNodeHeader *node = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &owner->next);
     PointRecord *point;
-    if (node != 0) {
+    if (node != NULL) {
         node->update_callback = fall_and_fade_rectangle_point;
         /* BYTES: Read only the signed 16-bit integer half of the source X before adding jitter and the offset. */
         (*(ParticleVector * *)&node->position)->x = owner->position->x.w.i + (rand() & 31) + (dx - 16);

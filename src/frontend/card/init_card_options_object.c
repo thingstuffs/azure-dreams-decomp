@@ -16,7 +16,7 @@ ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
     panel = NODE_BODY(object);
     if (card_server_find_active_list_node(object) == 0) {
         object = card_server_initialize_scene_object_in_buffer(0, object, 0x118);
-        if (object == 0) {
+        if (object == NULL) {
             card_server_printf(card_options_assert_format, card_options_assert_filename, 0x151);
             card_server_exit(1);
         }

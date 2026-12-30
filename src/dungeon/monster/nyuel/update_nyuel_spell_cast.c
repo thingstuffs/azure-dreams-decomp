@@ -20,12 +20,12 @@ void update_nyuel_spell_cast(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_linked_and_advance(body, actor, ability, combined_cast);
+            cast_with_linked_effect_and_advance(body, actor, ability, combined_cast);
             return;
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_nyuel_behavior);
+        return_from_empty_spell(body, actor, update_nyuel_turn);
         return;
     }
 
@@ -48,7 +48,7 @@ void update_nyuel_spell_cast(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_always_spending(body, actor, update_nyuel_behavior);
+        finish_turn_always_spending(body, actor, update_nyuel_turn);
         return;
     }
 }

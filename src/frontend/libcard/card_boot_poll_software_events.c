@@ -2,14 +2,8 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
 /* Returns which of the software events of a card has come, enum CardEvent. */
-s32 card_boot_poll_software_events(void)
-{
+s32 card_boot_poll_software_events(void) {
     s32 event = CARD_EVENT_NONE;
 
     if (TestEvent(card_sw_done_event[0]) != 0) {

@@ -8,11 +8,9 @@
 #include "town/map/variant_data.h"
 #include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 
-
 /* In mode 2, set bitmap_bit to 0x400 for enabled spawns 1-7 that are selected or always marked. For always-marked
  * spawns also mark 8 for spawn 1, otherwise 9. */
-s32 mark_qualifying_entries_in_mode_two(void)
-{
+s32 mark_qualifying_entries_in_mode_two(void) {
     s32 entry_index;
     TownIndexedValueRecord *source_entry;
     TownSpawnEntry *dest_entry;

@@ -8,10 +8,6 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/state.h"
 
-
-
-
-
 /* Takes the selected slot as the copy source and goes on to the choice of the destination; for a slot without a saved
  * game it shows a notice. */
 void card_boot_select_copy_source_slot(CardSlotMenuState *menu) {

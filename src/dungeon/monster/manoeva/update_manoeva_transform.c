@@ -16,10 +16,6 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/effect/screen.h"
 
-
-
-
-
 #include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
 
@@ -46,8 +42,7 @@ enum ManoevaTransformPhase {
 
 /* Manoeva makes a double that looks like the actor or item on the tile ahead, then fades out and leaves the double
  * in its own place. */
-void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *target;
     ObjectNodeHeader *spawned_node;
     ObjectNodeHeader *original_node;
@@ -87,7 +82,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_timer = 0;
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         return;
 
     case MANOEVA_TRANSFORM_FIND_TARGET:
@@ -105,13 +100,13 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         direction = FACING_DIRECTION(actor->creature.facing);
         target_x = sprite->tile_x + (u16)dir_step_x[direction];
         target_y = sprite->tile_y + (u16)dir_step_y[direction];
-        actor->creature.target = 0;
+        actor->creature.target = NULL;
 
         if (body->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
                                    actor->creature.ground_height);
             actor->creature.target = target;
-            if (target != 0) {
+            if (target != NULL) {
                 species = target->creature.species;
                 if (species < MONSTER_HIKEWNE || species > MONSTER_MAXIMUM || (species == MONSTER_MANOEVA)) {
                     text_end = get_unused_text_buffer();
@@ -124,13 +119,13 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
                                     expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
                     play_sound_if_enabled(AUDIO_REFUSED);
-                    actor->creature.target = 0;
+                    actor->creature.target = NULL;
                 }
             }
         }
 
         if (body->tail.scratch.manoeva.transform_mode <= MANOEVA_COPY_ITEM_ONLY) {
-            if (actor->creature.target == 0) {
+            if (actor->creature.target == NULL) {
                 item_index = find_floor_item_at_tile_and_height(target_x, target_y,
                                      actor->creature.ground_height);
                 if (item_index >= 0) {
@@ -140,10 +135,10 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             }
         }
 
-        if (actor->creature.target == 0) {
+        if (actor->creature.target == NULL) {
 
             update_actor_status_and_mp(actor);
-            body->action_callback.handler = update_manoeva_behavior;
+            body->action_callback.handler = update_manoeva_turn;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             return;
@@ -164,7 +159,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         actor->creature.state_flags |= ACTOR_UNAVAILABLE;
         spawned_node = spawn_manoeva_transform_stand_in(body, position, sprite, actor);
         body->action_data.nodes[0] = spawned_node;
-        if (spawned_node != 0) {
+        if (spawned_node != NULL) {
             own_node = NODE_HEADER(body);
             original_node = own_node;
             unlink_node(original_node);
@@ -213,15 +208,12 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         return;
 
     case MANOEVA_TRANSFORM_FINISH:
-        {
-
-            body->action_id = MANOEVA_STATE_TRANSFORMED;
-            body->action_phase = 0;
-            body->action_callback.handler = update_manoeva_stand_in_and_restore;
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->creature.pending_turn_updates = 0;
-            actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
-            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        }
+        body->action_id = MANOEVA_STATE_TRANSFORMED;
+        body->action_phase = 0;
+        body->action_callback.handler = update_manoeva_stand_in_and_restore;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        actor->creature.pending_turn_updates = 0;
+        actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

@@ -4,8 +4,7 @@
 #include "town/devkit/mode.h"
 
 /* Sets the overlay kind among the script's variables from the callback result using a copy of the stored word. */
-void set_overlay_kind_from_callback(void)
-{
+void set_overlay_kind_from_callback(void) {
     DevkitLookupKey key;
     s32 *overlay_kind;
 

@@ -21,7 +21,7 @@
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_1840800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabreath_spell;
+void (*const noabreath_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabreath_spell;
 
 /* spell.phase of the spell with the trail on the ground. */
 enum GroundTrailSpellPhase {
@@ -41,7 +41,7 @@ enum GroundTrailHitState {
 };
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
-void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node = NODE_HEADER(caster);
     s32 i = FACING_DIRECTION(caster->creature.facing);
@@ -55,11 +55,11 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, Sprit
     s32 y;
 
     if (spell->effect.phase == GROUND_TRAIL_TRAIL) {
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, caster_node->position->z.w.i - 0x30);
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, caster_node->position->z.w.i - 48);
         if (i < TERRAIN_NO_FLOOR) {
-            motion->z.w.i = i;
+            position->z.w.i = i;
         }
     }
     spell->ticks_left--;
@@ -70,7 +70,7 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, Sprit
         }
         caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x, caster_sprite->tile_y,
             caster->creature.facing, get_spell_range(SPELL_NOABREATH));
-        if (caster->creature.target == 0) {
+        if (caster->creature.target == NULL) {
             for (distance = 0; distance < 2; distance++) {
                 i = tile_center(caster_sprite->tile_x + step_x * distance);
                 y = tile_center(caster_sprite->tile_y + step_y * distance);
@@ -98,38 +98,38 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, Sprit
             distance = abs(y);
         }
         spell->ticks_left = distance * 12;
-        motion->x.v = tile_center(caster_sprite->tile_x) << 16;
-        motion->y.v = tile_center(caster_sprite->tile_y) << 16;
-        motion->velocity_x.v = (step_x << 22) / 12;
-        motion->velocity_y.v = (step_y << 22) / 12;
+        position->x.v = tile_center(caster_sprite->tile_x) << 16;
+        position->y.v = tile_center(caster_sprite->tile_y) << 16;
+        position->velocity_x.v = (step_x << 22) / 12;
+        position->velocity_y.v = (step_y << 22) / 12;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         spell->effect.phase++;
         return;
 
     case GROUND_TRAIL_TRAIL:
     case GROUND_TRAIL_TRAIL_END:
-        motion->velocity_z.v += 0x100;
+        position->velocity_z.v += 0x100;
         y = GROUND_BLEND_PENDING;
-        if (caster->creature.target == 0) {
+        if (caster->creature.target == NULL) {
             y = GROUND_BLEND_NO_TARGET;
         }
         for (i = 2; i >= 0; i--) {
-            node = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (node != 0) {
+            node = alloc_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (node != NULL) {
                 node->update_callback = update_flickering_effect_vertices;
                 register_node(node, draw_jittered_triangle_trails);
                 trail_particle = NODE_BODY(node);
                 trail_particle->timer = spell->ticks_left;
                 trail_particle->hit_state = y;
                 trail_particle->angle = rand() & ANGLE_MASK;
-                trail_particle->orbit_angle = motion->velocity_z.v;
-                trail_particle->x.v = motion->x.v;
-                trail_particle->y.v = motion->y.v;
+                trail_particle->orbit_angle = position->velocity_z.v;
+                trail_particle->x.v = position->x.v;
+                trail_particle->y.v = position->y.v;
                 trail_particle->z.v = 0;
-                trail_particle->dx.v = trail_particle->initial_dx = motion->velocity_x.v;
-                trail_particle->dy.v = trail_particle->initial_dy = motion->velocity_y.v;
+                trail_particle->dx.v = trail_particle->initial_dx = position->velocity_x.v;
+                trail_particle->dy.v = trail_particle->initial_dy = position->velocity_y.v;
                 trail_particle->dz = trail_particle->initial_dz = -0x30000;
-                trail_particle->height = motion->z.w.i;
+                trail_particle->height = position->z.w.i;
                 trail_particle->parent = spell;
                 trail_particle->state = spell->effect.phase - 1;
             }
@@ -139,17 +139,17 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, Sprit
         }
         spell->ticks_left = 5;
         spell->effect.phase++;
-        if (caster->creature.target == 0) {
+        if (caster->creature.target == NULL) {
             spell->effect.phase = GROUND_TRAIL_HIT;
         }
         return;
 
     case GROUND_TRAIL_HIT:
-        if (caster->creature.target != 0) {
+        if (caster->creature.target != NULL) {
             apply_attack_power_and_element_effects(caster->creature.target, 0x10, spell->effect.variant, ACTOR_ELEMENT_WIND,
                 caster->creature.facing, caster, 2);
         }
-        spell->ticks_left = 0x10;
+        spell->ticks_left = 16;
         spell->effect.phase++;
         return;
 
@@ -165,13 +165,11 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *motion, Sprit
             spell->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(spell);
         return;
     }
 }
-
-
 
 /* GroundTrailParticle.state controls particle motion and lifetime. */
 enum GroundTrailParticleState {
@@ -182,8 +180,7 @@ enum GroundTrailParticleState {
 };
 
 /* Update a dungeon effect's motion, flickering vertices, and fade state. */
-void update_flickering_effect_vertices(GroundTrailParticle *trail_particle)
-{
+void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
     s32 height_or_index;
     s32 old_timer;
     s32 vertex_extent;
@@ -242,7 +239,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle)
     }
 
     query_height = trail_particle->height;
-    query_height -= 0x30;
+    query_height -= 48;
     query_height = (s16)query_height;
     height_or_index = sample_terrain_surface_height(trail_particle->x.w.i, trail_particle->y.w.i, query_height);
     if (height_or_index < TERRAIN_NO_FLOOR) {
@@ -307,12 +304,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle)
     }
 }
 
-
-
-
 /* Draw four jittered triangles per linked item into the ordering table. */
-s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     struct {
         ScratchPair xy;
         s32 projection;
@@ -349,7 +342,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
                 blend_mode = BLEND_RATE_ADD;
             }
             SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
+                GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, NULL);
 
             depth_index = RotTransPers(&trail_particle->vertices[point_index],
                 &screen.xy.word, &screen.projection, &screen.projection) - 8;
@@ -369,7 +362,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
         } while (point_index >= 0);
 
         next = NODE_HEADER(list_item)->chain_next;
-        if (next == 0) break;
+        if (next == NULL) break;
         list_item = NODE_BODY(next);
     } while (1);
 

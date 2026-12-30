@@ -6,7 +6,6 @@ struct TownObjectRecord;
 
 struct SpriteFrameState;
 
-
 /* Tables passed to register_object_slot_with_tables, grouped by the registering slot. */
 extern TownStateHandler town_slot_8_state_handlers[];
 extern TownIndexedHandler town_slot_8_indexed_handlers[];

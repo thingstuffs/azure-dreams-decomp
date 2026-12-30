@@ -8,8 +8,6 @@
 #include "town/person/action_heading_tables.h"
 #include "town/system.h"
 
-
-
 void start_person_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(actor, sprite, person_countdown_action_entries);
     object_index_slots[actor->slot].motion_id = 0;

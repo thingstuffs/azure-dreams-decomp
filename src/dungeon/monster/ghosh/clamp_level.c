@@ -21,7 +21,6 @@
 #include "shared/object_node.h"
 #include "dungeon/actor.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -31,8 +30,7 @@ struct SpriteFrameState;
 #include "shared/action_log_codes.h"
 
 /* Caps unsigned levels of 26 or higher at 25 and returns the 16-bit result. */
-static __inline__ u16 clamp_level(u32 level)
-{
+static __inline__ u16 clamp_level(u32 level) {
     if (level >= 26)
         level = 25;
     return level;
@@ -42,7 +40,7 @@ static __inline__ u16 clamp_level(u32 level)
  * Initializes Ghosh's experience and scripted events, then runs callbacks, updates facing, and
  * resolves movement and ground height.
  */
-void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler update_callback;
     ActorActionHandler choice_callback;
     s16 base_height;
@@ -62,12 +60,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     ObjectNodeHeader *familiar_header;
     ObjectNodeHeader *fade_node;
 
-
     ActorRecord *actor;
-
-
-
-
 
     actor = entity;
     if (entity->creature.experience == 0) {
@@ -82,7 +75,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         }
     }
     if (entity->tail.scratch.ghosh.mode != GHOSH_END_NOT_PENDING) {
-        if ((g_dungeon_status.active_actor != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
+        if ((g_dungeon_status.active_actor != NULL) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
         if (entity->tail.scratch.ghosh.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
@@ -124,21 +117,21 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         choice_callback = entity->action_callback.handler;
         if (choice_callback == &update_main_actor_action_and_facing) {
-            choice_callback(entity, motion, sprite, actor);
+            choice_callback(entity, position, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
     previous_turn_updates = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) == 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, actor) == 0) {
         update_callback = entity->action_callback.handler;
-        if (update_callback != 0) {
-            update_callback(entity, motion, sprite, actor);
+        if (update_callback != NULL) {
+            update_callback(entity, position, sprite, actor);
         }
-        ghosh_callbacks[entity->action_id](entity, motion, sprite, actor);
+        ghosh_callbacks[entity->action_id](entity, position, sprite, actor);
         if (previous_turn_updates != actor->creature.pending_turn_updates) {
-            try_move_actor_to_valid_position(entity, motion, sprite, actor);
+            try_move_actor_to_valid_position(entity, position, sprite, actor);
         }
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -172,17 +165,17 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
             }
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         if (entity->action_state_flags & ACTION_NO_GRAVITY) {
             entity->fall_ticks = 0;
         } else {
-            motion->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
+            position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
             entity->fall_ticks++;
         }
-        entity->height_offset.value += motion->velocity_z.v;
+        entity->height_offset.value += position->velocity_z.v;
         if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-            floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
+            floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
             if (floor_height < TERRAIN_NO_FLOOR) {
                 base_height = actor->creature.ground_height;
                 if ((entity->height_offset.parts.high + base_height) < floor_height) {
@@ -193,7 +186,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                     } else {
                         entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
                     }
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
                     entity->fall_ticks = 0;
                 }
@@ -205,13 +198,13 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                     entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
                     actor->creature.ground_height = floor_height;
                 }
-                motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+                position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
                 sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
                 return;
             }
         }
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+        position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

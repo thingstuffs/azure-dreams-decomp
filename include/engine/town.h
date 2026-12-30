@@ -9,7 +9,7 @@
 void return_slotted_familiars_to_town(void);
 
 /* delete_all_town_items.c */
-void delete_all_town_items(void);
+void remove_all_town_items(void);
 
 /* init_town_paired_state.c */
 void init_town_paired_state(void);
@@ -60,11 +60,9 @@ void reset_town_items(void);
 char *format_fullwidth_decimal(u32 value, char *out);
 
 /* setup_town_scene.c */
-void setup_town_scene(void);
+void load_town_scene(void);
 
 /* These bytes encode a fullwidth decimal digit in Shift JIS. */
-enum FullwidthDigitByte {
-    SJIS_DIGIT_ZERO_TRAIL = 0x4F, /* Add the decimal digit to this second byte of fullwidth zero */
-};
+#define SJIS_DIGIT_ZERO_TRAIL 0x4F /* Add the decimal digit to this second byte of fullwidth zero */
 
 #endif

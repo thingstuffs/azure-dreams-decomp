@@ -13,15 +13,10 @@
 #include "engine/text.h"
 #include "engine/util.h"
 
-enum { TAKO_TEXT_LABELS = 0 };
-
-
-
-
+#define TAKO_TEXT_LABELS 0
 
 /* Starts the older tako game: its controller, the three targets with their sprites, and the score text. */
-s32 old_tako_initialize(void)
-{
+s32 old_tako_initialize(void) {
     RootPair score_text_sets[2];
     TakoMinigameState *controller;
     ObjectNodeHeader *obj;
@@ -35,16 +30,16 @@ s32 old_tako_initialize(void)
     s32 y;
     u8 text_char;
 
-    controller = 0;
+    controller = NULL;
     score_text_sets[TAKO_TEXT_LABELS] = old_tako_score_labels;
     score_text_sets[1] = old_tako_counter_buffers;
-    old_tako_create_timed_sound(0x5A);
+    old_tako_create_timed_sound(90);
     func_800351A8(0x3B, CATALOG_MARK_AVAILABLE);
 
     obj = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
     copy_src = old_tako_counter_text_template;
     i = 2;
-    if (obj != 0) {
+    if (obj != NULL) {
         controller = NODE_BODY(obj);
         obj->update_callback = old_tako_update_controller;
         controller->timing_pattern = old_minigame_rand() & TAKO_SCHEDULE_MASK;
@@ -57,7 +52,7 @@ s32 old_tako_initialize(void)
          * through the null counter pointer here; the low 64 KB is mapped on the console, so the store does not
          * fault. */
         controller->targets[i] = (TakoChildNode *)obj;
-        if (obj != 0) {
+        if (obj != NULL) {
             SpriteFrameState *target_sprite;
             ObjectPosition *position;
 
@@ -66,7 +61,7 @@ s32 old_tako_initialize(void)
             target_sprite = obj->sprite;
             position = obj->position;
             target = NODE_BODY(obj);
-            position->x.v = WORLD_UNITS(0x560);
+            position->x.v = WORLD_UNITS(1376);
             position->y.v = (i << 22) + 0x03E00000;
             position->z.v = WORLD_UNITS(128);
             position->velocity_z.v = WORLD_UNITS(-4);
@@ -83,14 +78,14 @@ s32 old_tako_initialize(void)
     } while (i >= 0);
 
     i = TAKO_ROW_SCORE;
-    y = 0x2C;
+    y = 44;
     while (i >= 0) {
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_retire_label_on_exit;
             old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
-            label->x = 0x20;
+            label->x = 32;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = y;
@@ -99,7 +94,7 @@ s32 old_tako_initialize(void)
             label->owner = controller;
         }
         i--;
-        y -= 0xC;
+        y -= 12;
     }
 
     i = 1;
@@ -119,14 +114,14 @@ s32 old_tako_initialize(void)
     }
 
     i = TAKO_ROW_SCORE;
-    label_y = 0x2C;
+    label_y = 44;
     while (i >= 0) {
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_update_value_text;
             old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
-            label->x = 0x50;
+            label->x = 80;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = label_y;
@@ -143,11 +138,11 @@ s32 old_tako_initialize(void)
             label->owner = controller;
         }
         i--;
-        label_y -= 0xC;
+        label_y -= 12;
     }
 
     obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-    if (obj != 0) {
+    if (obj != NULL) {
         s32 margin_or_height;
         u32 initial_color;
 
@@ -158,7 +153,7 @@ s32 old_tako_initialize(void)
         margin_or_height = 0x1C;
         fade->panel.x = margin_or_height;
         fade->panel.y = margin_or_height;
-        fade->panel.width = 0x48;
+        fade->panel.width = 72;
         fade->panel.height = margin_or_height;
         fade->panel.blend_mode = BLEND_RATE_SUBTRACT;
         fade->panel.color = initial_color;

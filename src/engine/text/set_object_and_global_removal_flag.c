@@ -5,9 +5,8 @@
 #include "engine/text.h"
 
 /* Marks the node for removal, if there is one, and sets the same flag in object_removal_flags. */
-void set_object_and_global_removal_flag(struct ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void set_object_and_global_removal_flag(struct ObjectNodeHeader *node) {
+    if (node != NULL) {
         int *const removal_flags = &object_removal_flags;
         int global_flags = *removal_flags;
         node->flags |= NODE_REMOVE;

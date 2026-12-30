@@ -19,8 +19,7 @@
 
 /* Creates Garuda at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
  * side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep. */
-ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -28,10 +27,10 @@ ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     ActorRecord *body;
 
     actor = NULL;
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
-        node->update_callback = update_garuda_actor;
+        node->update_callback = update_garuda_motion_and_facing;
         actor->creature.species = MONSTER_GARUDA;
         register_node(node, project_sprite_chain);
         position = node->position;
@@ -58,12 +57,12 @@ ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
             }
         }
 
-        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = ROUTE_ROOM_NONE;
-        body->action_callback.handler = dispatch_garuda_actions;
+        body->action_callback.handler = update_garuda_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        body->height_offset.parts.high = -0x18;
+        body->height_offset.parts.high = -24;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
     return actor;

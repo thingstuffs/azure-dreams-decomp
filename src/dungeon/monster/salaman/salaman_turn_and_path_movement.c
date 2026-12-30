@@ -19,44 +19,43 @@ static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *u
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 /* Routes actor updates through path movement, defeat or level checks, and pending action selection. */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_salaman_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        actor_state->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_along_path_points(actor_state, position, sprite, entity);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_actor_along_path_points(body, position, sprite, actor);
         return;
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        actor_state->action_id = ACTOR_STATE_NO_OP;
-        entity->creature.state_flags |= ACTOR_HOVERING;
-        actor_state->action_state_flags &= ~ACTION_NO_GRAVITY;
-        if (entity->creature.hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
-            begin_actor_defeat(actor_state, position, sprite);
+        body->action_id = ACTOR_STATE_NO_OP;
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
+        if (actor->creature.hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
+            begin_salaman_defeat(body, position, sprite);
             return;
         }
-        if (can_entity_gain_level(entity) != 0) {
-            if ((g_dungeon_status.active_actor == entity) &&
+        if (can_entity_gain_level(actor) != 0) {
+            if ((g_dungeon_status.active_actor == actor) &&
                 ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
                 !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-                entity->creature.experience = 0;
-                g_dungeon_status.active_actor = 0;
+                actor->creature.experience = 0;
+                g_dungeon_status.active_actor = NULL;
             }
             return;
         }
     }
     sprite->room_index = find_active_room_at_tile(
         sprite->tile_x, sprite->tile_y);
-    if ((entity->creature.pending_turn_updates > 0) &&
+    if ((actor->creature.pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
-         (move_actor_after_in_turn_order(entity,
+         (move_actor_after_in_turn_order(actor,
             NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0))) {
-        choose_target_and_attack_or_step(actor_state, position, sprite);
+        choose_target_and_attack_or_step(body, position, sprite);
     }
 }
 
 /* Advances to the next stored path tile, updates facing, and sets the movement animation duration. */
-static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 step_count;
     s32 old_x;
     s32 old_y;
@@ -81,7 +80,7 @@ static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *u
                       sprite->tile_y, &body->action_state_flags);
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;

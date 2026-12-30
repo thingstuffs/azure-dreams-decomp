@@ -48,10 +48,10 @@ void flag_removal_when_value_zero(void *body, struct NodeRemovalCounter *counter
 void *reverse_bytes(u8 *buf, u16 len);
 
 /* advance_camera_interpolation.c */
-void advance_camera_interpolation(struct ViewSlotWork *work);
+void update_camera_interpolation(struct ViewSlotWork *work);
 
 /* lookup_resident_byte_by_key.c */
-s32 lookup_resident_byte_by_key(s32 key);
+s32 find_resident_byte_by_key(s32 key);
 
 /* set_packed_2bit_flag.c */
 void set_packed_2bit_flag(s32 field_index, s32 flag);

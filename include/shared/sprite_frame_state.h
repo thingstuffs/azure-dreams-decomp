@@ -2,7 +2,7 @@
 #define SHARED_SPRITE_FRAME_STATE_H
 #include "sdk/libgte_matrix.h"
 /* The sprite record that an object node points at through its sprite member, drawn by project_sprite_chain;
- * allocate_list_node places it in the node by the flags. Its colour word is copied into each primitive, with the code
+ * alloc_list_node places it in the node by the flags. Its colour word is copied into each primitive, with the code
  * byte taken from the sprite part. */
 #ifndef ONE
 #define ONE 4096                  /* libgte fixed-point 1.0 */
@@ -20,17 +20,17 @@ typedef union SpriteColor {
 } SpriteColor;
 
 /* SpriteColor.word carries packed red, green and blue levels for sprites and effects. */
-enum SpriteTint {
-    COLOR_BRIGHT_GRAY = 0xC0C0C0, /* Use the same bright gray on all three channels of the sprite or effect */
-};
+#define COLOR_BRIGHT_GRAY 0xC0C0C0 /* Use the same bright gray on all three channels of the sprite or effect */
 
 struct SpriteBundle;
 
 /* SpriteFrameState.tpage_abr: semi-transparency bits of the texture page. */
-#define BLEND_ADD 0x20 /* background + sprite */
-#define BLEND_SUBTRACT 0x40 /* background - sprite */
-#define BLEND_ADD_QUARTER 0x60 /* background + sprite / 4 */
-#define BLEND_MASK 0x60 /* these bits of a texture page; a sprite with a blend mode of its own clears them in the page of each part */
+enum SpriteBlend {
+    BLEND_ADD = 0x20, /* background + sprite */
+    BLEND_SUBTRACT = 0x40, /* background - sprite */
+    BLEND_ADD_QUARTER = 0x60, /* background + sprite / 4 */
+    BLEND_MASK = 0x60, /* these bits of a texture page; a sprite with a blend mode of its own clears them in the page of each part */
+};
 
 /* SpriteColor: a texture is drawn unchanged when every channel is 0x80. */
 #define COLOR_NEUTRAL 0x808080
@@ -44,28 +44,30 @@ struct SpriteBundle;
 #define CLUT_ROWS(n) ((n) << 6)
 
 /* SpriteFrameState.flags. */
-#define SPRITE_FLIP_X 0x1 /* mirrored left to right; combined with the same bit of each sprite part */
-#define SPRITE_FLIP_Y 0x2 /* mirrored top to bottom; combined with the same bit of each sprite part */
-#define SPRITE_SEMI_TRANS 0x4 /* draw semi-transparent; read only with SPRITE_SET_SEMI_TRANS */
-#define SPRITE_SET_SEMI_TRANS 0x8 /* SPRITE_SEMI_TRANS replaces the semi-transparency of the sprite parts */
-#define SPRITE_OWN_CLUT 0x100 /* use the sprite palette alone instead of adding it to the palette of the part */
-#define SPRITE_ANIM_PAUSED 0x800 /* the animation does not advance */
-#define SPRITE_ANIM_STEPPED 0x1000 /* the animation took a step in this update, to a new frame or to its end marker */
-#define SPRITE_ANIM_LOOPED 0x2000 /* the animation followed a jump in this update, and frame_index starts at 0 again */
-#define SPRITE_ANIM_ENDED 0x4000 /* the animation reached the end marker after its last frame */
-#define SPRITE_ANIM_DONE 0x6000 /* the animation looped or ended */
-#define SPRITE_OFFSCREEN 0x8000 /* no part of the sprite was visible when it was last projected */
-#define SPRITE_SHADE_TEXTURE 0x10 /* the sprite colour shades the texture */
-#define SPRITE_UPLOAD_ONCE 0x20 /* the next step_actor_animation call asks for the texture upload and clears the bit; in
-                                 * a numbered slot the upload follows when the slots are flushed */
-#define SPRITE_UPDATED_THIS_FRAME 0x40 /* the update of this frame is done: animation, bob and boss script steps wait until the next frame or until a frame is selected again */
-#define SPRITE_HIDDEN 0x80 /* the draw chains skip the sprite */
-#define SPRITE_UPLOAD_ALWAYS 0x200 /* every call of step_actor_animation asks for the texture upload; in a numbered slot
-                                    * it follows when the slots are flushed */
-#define SPRITE_DOUBLE_OFFSETS 0x400 /* the part offsets are doubled, and pack_sprite_textures_for_scene uploads the textures */
+enum SpriteFlags {
+    SPRITE_FLIP_X = 0x1, /* mirrored left to right; combined with the same bit of each sprite part */
+    SPRITE_FLIP_Y = 0x2, /* mirrored top to bottom; combined with the same bit of each sprite part */
+    SPRITE_SEMI_TRANS = 0x4, /* draw semi-transparent; read only with SPRITE_SET_SEMI_TRANS */
+    SPRITE_SET_SEMI_TRANS = 0x8, /* SPRITE_SEMI_TRANS replaces the semi-transparency of the sprite parts */
+    SPRITE_OWN_CLUT = 0x100, /* use the sprite palette alone instead of adding it to the palette of the part */
+    SPRITE_ANIM_PAUSED = 0x800, /* the animation does not advance */
+    SPRITE_ANIM_STEPPED = 0x1000, /* the animation took a step in this update, to a new frame or to its end marker */
+    SPRITE_ANIM_LOOPED = 0x2000, /* the animation followed a jump in this update, and frame_index starts at 0 again */
+    SPRITE_ANIM_ENDED = 0x4000, /* the animation reached the end marker after its last frame */
+    SPRITE_ANIM_DONE = 0x6000, /* the animation looped or ended */
+    SPRITE_OFFSCREEN = 0x8000, /* no part of the sprite was visible when it was last projected */
+    SPRITE_SHADE_TEXTURE = 0x10, /* the sprite colour shades the texture */
+    SPRITE_UPLOAD_ONCE = 0x20, /* the next step_actor_animation call asks for the texture upload and clears the bit; in
+                                * a numbered slot the upload follows when the slots are flushed */
+    SPRITE_UPDATED_THIS_FRAME = 0x40, /* the update of this frame is done: animation, bob and boss script steps wait until the next frame or until a frame is selected again */
+    SPRITE_HIDDEN = 0x80, /* the draw chains skip the sprite */
+    SPRITE_UPLOAD_ALWAYS = 0x200, /* every call of step_actor_animation asks for the texture upload; in a numbered slot
+                                   * it follows when the slots are flushed */
+    SPRITE_DOUBLE_OFFSETS = 0x400, /* the part offsets are doubled, and pack_sprite_textures_for_scene uploads the textures */
+};
 
 /* Sprite selection, transform and map-location state referenced by an object header.
- * allocate_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
+ * alloc_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
 typedef struct SpriteFrameState {
     /* 0x00 */ void *frame_entry; /* selected frame/source entry; set_sprite_animation_frame reads its leading halfword for the rate */
     /* 0x04 */ signed char frame_index; /* current source/frame entry index, stored by the selection helpers */
@@ -112,35 +114,23 @@ typedef struct LitMeshSprite {
 } LitMeshSprite;
 
 /* The palettes that update_ramping_color_effect goes through. */
-enum RampClutPhase {
-    /* The ramp and the fading quad go through four palettes; each rotating sprite takes one of them */
-    RAMP_CLUT_PALETTE_COUNT = 4,
-};
+/* The ramp and the fading quad go through four palettes; each rotating sprite takes one of them */
+#define RAMP_CLUT_PALETTE_COUNT 4
 
 /* A packed CLUT id stores its column in the low six bits. */
-enum ClutLayout {
-    CLUT_COLUMN_MASK = 0x3F, /* Keep the horizontal offset in groups of sixteen pixels and discard the palette row */
-};
+#define CLUT_COLUMN_MASK 0x3F /* Keep the horizontal offset in groups of sixteen pixels and discard the palette row */
 
 /* Sprite colors and their intensity ramps use unsigned byte channels. */
-enum ColorChannelLimit {
-    COLOR_CHANNEL_MAX = 0xFF, /* Use the highest channel intensity for saturation, full brightness and fade scaling */
-};
+#define COLOR_CHANNEL_MAX 0xFF /* Use the highest channel intensity for saturation, full brightness and fade scaling */
 
 /* The blend rate occupies bits five and six of SpriteFrameState.tpage_abr and the texture page. */
-enum TexturePageShift {
-    TPAGE_BLEND_SHIFT = 5, /* Place of the blend rate in a texture page */
-};
+#define TPAGE_BLEND_SHIFT 5 /* Place of the blend rate in a texture page */
 
 /* Packed command and neutral texture modulation for a textured quad. */
-enum SpriteColorCommand {
-    COLOR_NEUTRAL_FT4 = 0x2C808080, /* A textured quad in its own colors */
-};
+#define COLOR_NEUTRAL_FT4 0x2C808080 /* A textured quad in its own colors */
 
 /* Word count used when clearing the player's reference SpriteFrameState. */
-enum SpriteStateSize {
-    SPRITE_FRAME_STATE_WORDS = 0xC, /* Clear the reference sprite before initializing the player */
-};
+#define SPRITE_FRAME_STATE_WORDS 0xC /* Clear the reference sprite before initializing the player */
 
 /* The packed sprite CLUT ID stores the video memory row above the palette column. */
 enum ClutRowEncoding {
@@ -155,18 +145,12 @@ enum PackedSpriteColor {
 };
 
 /* VRAM coordinates of the CLUT used by colored particle sprites. */
-enum ParticleClutPosition {
-    DUNGEON_PARTICLE_CLUT_X = 224, /* Use the shared particle palette at this horizontal VRAM position */
-};
+#define DUNGEON_PARTICLE_CLUT_X 224 /* Use the shared particle palette at this horizontal VRAM position */
 
 /* Row distance passed to CLUT_ROWS for the sprite palette with STP bits set. */
-enum SpritePaletteOffset {
-    SPRITE_STP_PALETTE_ROWS = 2, /* Rows from a palette back to its semi-transparent copy */
-};
+#define SPRITE_STP_PALETTE_ROWS 2 /* Rows from a palette back to its semi-transparent copy */
 
 /* This value tests SpriteColor.word after shifting the opcode out. */
-enum SpriteColorTest {
-    COLOR_NEUTRAL_SHIFTED = 0x80808000, /* Recognize neutral RGB after shifting the packed color left by one byte */
-};
+#define COLOR_NEUTRAL_SHIFTED 0x80808000 /* Recognize neutral RGB after shifting the packed color left by one byte */
 
 #endif

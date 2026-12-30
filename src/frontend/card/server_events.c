@@ -21,25 +21,25 @@ void card_boot_open_events(void) {
     int hw_new_event;
 
     EnterCriticalSection();
-    card_done_event = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, 0);
+    card_done_event = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, NULL);
     card_sw_done_event[0] = card_done_event;
     if (card_done_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xB9);
         exit(1);
     }
-    card_error_event = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, 0);
+    card_error_event = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, NULL);
     card_sw_error_event[0] = card_error_event;
     if (card_error_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBB);
         exit(1);
     }
-    card_timeout_event = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
+    card_timeout_event = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
     card_sw_timeout_event[0] = card_timeout_event;
     if (card_timeout_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBD);
         exit(1);
     }
-    card_new_event = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, 0);
+    card_new_event = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, NULL);
     card_sw_new_event[0] = card_new_event;
     if (card_new_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBF);
@@ -105,9 +105,7 @@ void card_boot_open_events(void) {
 }
 
 /* The card server clears the full card_save_slot_metadata cache at startup. */
-enum CardSlotCacheSize {
-    CARD_SLOT_CACHE_BYTES = 0x280, /* Clear all five 128-byte headers when the card server starts */
-};
+#define CARD_SLOT_CACHE_BYTES 0x280 /* Clear all five 128-byte headers when the card server starts */
 
 /* Clear the slot cache and completion flags on first use. Always open card events and reset the status, presence
  * and operation fields. */
@@ -127,8 +125,7 @@ void card_boot_init_server(void) {
 }
 
 /* Closes memory card events, exiting if any close fails. */
-void card_boot_close_events(void)
-{
+void card_boot_close_events(void) {
     EnterCriticalSection();
     if (CloseEvent(card_sw_done_event[0]) == 0) {
         printf(card_event_error_format, card_server_filename, 0x107);

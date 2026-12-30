@@ -6,7 +6,6 @@
 #include "town/data.h"
 #include "shared/direction.h"
 
-
 /* Clear Nico's motion number and set the person's origin heading to three quarters of a turn. */
 void reset_reaction_global_flag_and_angle(TownObjectRecord *object) {
     object_index_slots[TOWN_PERSON_NICO].motion_id = 0;

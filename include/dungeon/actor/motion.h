@@ -28,27 +28,23 @@ typedef struct RisingLandingEffectBody {
     u16 state;
 } RisingLandingEffectBody;
 
-
 void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_turn_with_hp_decay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_volcano_rock_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void settle_frog_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor_body);
+s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
-
-
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
+s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks
  * consume the first seven. */
@@ -95,6 +91,6 @@ extern ActorActionHandler actor_facing_callbacks[];
 
 /* Linked copies of update_monster_motion_and_facing. */
 void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

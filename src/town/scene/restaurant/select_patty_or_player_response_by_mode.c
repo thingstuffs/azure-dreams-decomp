@@ -6,7 +6,6 @@
 #include "town/scene.h"
 #include "town/scene/restaurant_mode_responses.h"
 
-
 /* Return Patty's or the player's restaurant response for the dispatch mode (NULL for others); talking to Patty sets
  * Ft_paty_love. */
 u8 *select_patty_or_player_response_by_mode(s32 unused_a, s32 unused_b, s32 person_id) {

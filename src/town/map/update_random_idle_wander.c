@@ -10,7 +10,6 @@
 #include "shared/sprite_source.h"
 #include "town/person.h"
 
-
 /* TownObjectRecord.phase of update_random_idle_wander, also kept as the previous state. */
 enum WanderPhase {
     WANDER_CHOOSE = 0,
@@ -37,7 +36,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     s32 candidate_y_offset;
     s32 walk_ticks;
 
-    anim_script = 0;
+    anim_script = NULL;
     if (is_runtime_script_or_map_change_pending() != 0 &&
         check_town_target_and_callback(actor) != 0) {
         if (!(actor->tail.wander.sound_played & 1)) {
@@ -89,7 +88,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
                     break;
                 }
             }
-            walk_ticks = 0x40;
+            walk_ticks = 64;
             step_x = &dir_step_x[direction_index * 2];
             step_y = &dir_step_y[direction_index * 2];
             actor->timer = walk_ticks;
@@ -161,7 +160,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     } else {
         sprite->flags |= SPRITE_FLIP_X;
     }
-    if (anim_script != 0) {
+    if (anim_script != NULL) {
         select_record_entry_and_value(sprite, anim_script, 0);
     }
 }

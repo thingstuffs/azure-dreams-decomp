@@ -7,8 +7,7 @@
 /* audio_timer_event_handle: stores the event handle returned by OpenEvent. */
 
 /* Set up the root counter interrupt event and start the counter unless setup is in progress. */
-void open_timer_2_update_event(void)
-{
+void open_timer_2_update_event(void) {
     if (audio_timer_setup_guard == 0) {
         audio_timer_setup_guard = 1;
         EnterCriticalSection();

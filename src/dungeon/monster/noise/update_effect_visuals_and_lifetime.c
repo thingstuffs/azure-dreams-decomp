@@ -9,8 +9,7 @@
 
 /* Grow and later fade Noise's flute effect, keeping its vertical offset and depth sorting right, and mark it for
  * removal when its time runs out. */
-void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SpritePartCommand *effect_params;
     DepthProjectionWork coord_work;
     SpriteFrameState *effect;
@@ -24,26 +23,26 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, Object
 
     ticks_left = body->ticks_remaining;
     effect = sprite;
-    if (ticks_left < 0x15) {
+    if (ticks_left < 21) {
         brightness = (ticks_left << 7) / 20;
         effect->color.c.r = effect->color.c.g =
             effect->color.c.b = brightness;
     }
 
     ticks_left = body->ticks_remaining;
-    if (ticks_left >= 0x2B) {
+    if (ticks_left >= 43) {
         effect_size = effect->scale_y + 0x2BC;
         effect->scale_x = effect->scale_y = effect_size;
-    } else if (ticks_left >= 0x28) {
+    } else if (ticks_left >= 40) {
         effect_size = effect->scale_y + 0x226;
         effect->scale_x = effect->scale_y = effect_size;
-    } else if (ticks_left >= 0x26) {
+    } else if (ticks_left >= 38) {
         effect_size = effect->scale_y + 0x190;
         effect->scale_x = effect->scale_y = effect_size;
-    } else if (ticks_left >= 0x24) {
+    } else if (ticks_left >= 36) {
         effect_size = effect->scale_y + 0xC8;
         effect->scale_x = effect->scale_y = effect_size;
-    } else if (ticks_left >= 0x1A) {
+    } else if (ticks_left >= 26) {
         effect_size = effect->scale_y + 0x64;
         effect->scale_x = effect->scale_y = effect_size;
     }

@@ -18,8 +18,6 @@
 #include "slus/node_update_data.h"
 #include "dungeon/level/floor_flags.h"
 
-
-
 struct S_8003E2D8;
 
 typedef struct S_8003E2D8 S_8003E2D8;
@@ -46,11 +44,11 @@ void update_active_nodes_and_render_frame(void) {
         if (system_update_flags & LOG_RESTORE) {
             return;
         }
-        if (work->map.cells != 0) {
+        if (work->map.cells != NULL) {
             run_view_callbacks();
             mark_tiles_in_view_direction();
             if (!(primary_actor_record->creature.state_flags & ACTOR_BLIND)) {
-                render_map_cell_mesh();
+                draw_map_cell_mesh();
             }
         }
     }
@@ -95,7 +93,7 @@ void queue_framebuffer_strip_quads(void) {
     color_or_x = 1;
     quad->x2 = color_or_x;
     quad->x0 = color_or_x;
-    color_or_x = 0x100;
+    color_or_x = 256;
     quad->x1 = quad->x3 = color_or_x;
     work = &g_game_work;
     saved_alternate = alternate_buffer != 0;
@@ -103,14 +101,14 @@ void queue_framebuffer_strip_quads(void) {
     if (saved_alternate != 0) {
         quad_6->y1 = OVERLAY_BUFFER_HEIGHT;
     } else {
-        quad_6->y1 = 0x1C0;
+        quad_6->y1 = 448;
     }
     quad_5 = packet;
     strip_y = quad_5->y1;
     setlen(quad_5, GPU_POLY_F4_LENGTH);
     quad_5->y0 = strip_y;
-    quad_5->y3 = strip_y + 0xE;
-    quad_5->y2 = strip_y + 0xE;
+    quad_5->y3 = strip_y + 14;
+    quad_5->y2 = strip_y + 14;
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += sizeof(POLY_F4);
     quad_4 = packet;
@@ -119,34 +117,34 @@ void queue_framebuffer_strip_quads(void) {
     color_or_x_2 = 1;
     quad_4->x2 = color_or_x_2;
     quad_4->x0 = color_or_x_2;
-    color_or_x_2 = 0x100;
+    color_or_x_2 = 256;
     quad_4->x1 = quad_4->x3 = color_or_x_2;
     quad_3 = packet;
     use_alternate = saved_alternate;
     if (use_alternate != 0) {
         quad_3->y1 = OVERLAY_BUFFER_HEIGHT;
     } else {
-        quad_3->y1 = 0x1C0;
+        quad_3->y1 = 448;
     }
     quad_2 = packet;
     other_strip_y = quad_2->y1;
     setlen(quad_2, GPU_POLY_F4_LENGTH);
     quad_2->y0 = other_strip_y;
-    quad_2->y3 = other_strip_y + 0xE;
-    quad_2->y2 = other_strip_y + 0xE;
+    quad_2->y3 = other_strip_y + 14;
+    quad_2->y2 = other_strip_y + 14;
     AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += sizeof(POLY_F4);
     SetPriority(packet, 0, 1);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += DR_PRIO_BYTES;
-    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, 0);
+    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, NULL);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += DR_MODE_BYTES;
-    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, 0);
+    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, NULL);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += DR_MODE_BYTES;
-    draw_area.words[0] = RECT_WORD(0x0, 0x1C0);
-    draw_area.words[1] = RECT_WORD(0x100, 0x10);
+    draw_area.words[0] = RECT_WORD(0, 448);
+    draw_area.words[1] = RECT_WORD(256, 16);
     SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += DR_AREA_BYTES;
@@ -157,14 +155,11 @@ void queue_framebuffer_strip_quads(void) {
 }
 
 /* Starting index in filtered_render_draw_callbacks for a covered scene. */
-enum DrawCallbackOffset {
-    COVERED_DRAW_CALLBACK_OFFSET = 9, /* Look up the callbacks allowed to draw while the scene is covered */
-};
+#define COVERED_DRAW_CALLBACK_OFFSET 9 /* Look up the callbacks allowed to draw while the scene is covered */
 
 /* Run the node draw callbacks. With the scene covered or the player blind only listed ones run; else all, until the
  * packet buffer overflows. */
-void dispatch_object_renderers(void)
-{
+void dispatch_object_renderers(void) {
     s32 slot_index;
     ObjectNodeHeader *node;
     Callback callback;
@@ -173,22 +168,22 @@ void dispatch_object_renderers(void)
 
         for (slot_index = 0; slot_index < DRAW_CALLBACK_COUNT; slot_index++) {
             callback = registered_draw_callbacks[slot_index];
-            if (callback != 0) {
+            if (callback != NULL) {
                 node = registered_draw_objects[slot_index];
-                if (node != 0) {
+                if (node != NULL) {
                     if (!(node->flags & NODE_SKIP_DRAW)) {
                         for (i = 0; ; i++) {
                             if (filtered_render_draw_callbacks[i + COVERED_DRAW_CALLBACK_OFFSET] == callback) {
                                 callback(node + 1, node->position, node->sprite);
                                 break;
                             }
-                            if (filtered_render_draw_callbacks[i] == 0) {
+                            if (filtered_render_draw_callbacks[i] == NULL) {
                                 break;
                             }
                         }
                     }
                 } else {
-                    registered_draw_callbacks[slot_index] = 0;
+                    registered_draw_callbacks[slot_index] = NULL;
                 }
             }
         }
@@ -205,16 +200,16 @@ void dispatch_object_renderers(void)
             Callback *special_start = filtered_render_draw_callbacks;
 
             callback = registered_draw_callbacks[i];
-            if (callback != 0) {
+            if (callback != NULL) {
                 node = registered_draw_objects[i];
-                if (node != 0) {
+                if (node != NULL) {
                     if (!(node->flags & NODE_SKIP_DRAW)) {
                         special_scan = special_start + 1;
                         if (*special_start == callback) {
                             node = &scene_object_list_anchor;
-                            if (node->draw_prev != 0) {
+                            if (node->draw_prev != NULL) {
                                 saved_next = node->chain_next;
-                                node->chain_next = 0;
+                                node->chain_next = NULL;
                                 callback(node + 1, node->position, node->sprite);
                                 node->chain_next = saved_next;
                             }
@@ -224,7 +219,7 @@ void dispatch_object_renderers(void)
                                     callback(node + 1, node->position, node->sprite);
                                     break;
                                 }
-                                if (*special_scan == 0) {
+                                if (*special_scan == NULL) {
                                     break;
                                 }
                                 special_scan++;
@@ -232,7 +227,7 @@ void dispatch_object_renderers(void)
                         }
                     }
                 } else {
-                    registered_draw_callbacks[i] = 0;
+                    registered_draw_callbacks[i] = NULL;
                 }
             }
         }
@@ -241,9 +236,9 @@ void dispatch_object_renderers(void)
 
     for (slot_index = 0; slot_index < DRAW_CALLBACK_COUNT; slot_index++) {
         callback = registered_draw_callbacks[slot_index];
-        if (callback != 0) {
+        if (callback != NULL) {
             node = registered_draw_objects[slot_index];
-            if (node != 0) {
+            if (node != NULL) {
                 if (!(node->flags & NODE_SKIP_DRAW)) {
                     callback(node + 1, node->position, node->sprite);
                     if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor) != 0) {
@@ -251,7 +246,7 @@ void dispatch_object_renderers(void)
                     }
                 }
             } else {
-                registered_draw_callbacks[slot_index] = 0;
+                registered_draw_callbacks[slot_index] = NULL;
             }
         }
     }

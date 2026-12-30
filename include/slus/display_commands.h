@@ -55,7 +55,6 @@ typedef struct ColorCommand {
     /* 0x0B */ u8 height;
 } ColorCommand;
 
-
 /* Shaded ellipse fan (opcode 0xB0 | 2); build_elliptical_triangle_fan expands it.  The first word of the colour slot
  * after it is the packed RGB of the rim. */
 typedef struct EllipseFanCommand {
@@ -132,10 +131,8 @@ typedef struct PanelRectangleCommands {
 } PanelRectangleCommands;
 
 /* PanelRectangleCommands.slots ends with a draw mode after two shaded halves. */
-enum PanelRectangleSlot {
-    /* The closing draw mode restores dithering and takes DISPLAY_LAST on a standalone panel */
-    PANEL_RECT_END_MODE_SLOT = 5,
-};
+/* The closing draw mode restores dithering and takes DISPLAY_LAST on a standalone panel */
+#define PANEL_RECT_END_MODE_SLOT 5
 
 /* Tinted gradient rectangle (build_tinted_gradient_rect): a shaded top band and its colours, a flat middle band, a
  * shaded bottom band and its colours, and the draw mode that ends the list. */
@@ -150,7 +147,7 @@ typedef struct OutlinedGradientCommands {
 } OutlinedGradientCommands;
 
 /* A semi-transparent flat quad (0x2A) and the draw mode that ends the list
- * (initialize_shop_display_records). */
+ * (init_shop_display_records). */
 typedef struct FlatQuadCommands {
     CommandSlot slots[2];
 } FlatQuadCommands;
@@ -162,18 +159,12 @@ typedef struct ShopPanelCommands {
 } ShopPanelCommands;
 
 /* CommandSlot stride of a shaded display command. */
-enum DisplayCommandSize {
-    DISPLAY_SHADED_SLOTS = 2, /* Step over the command and the following slot of additional vertex colors */
-};
+#define DISPLAY_SHADED_SLOTS 2 /* Step over the command and the following slot of additional vertex colors */
 
 /* The backdrop quad uses this VRAM row for its color table. */
-enum BackdropPalette {
-    BACKDROP_CLUT_ROW = 0x1F5, /* Read the eight-bit backdrop palette at x zero on this row */
-};
+#define BACKDROP_CLUT_ROW 501 /* Read the eight-bit backdrop palette at x zero on this row */
 
 /* Display command opcodes use the high bit for extended commands. */
-enum DisplayOpcodeMask {
-    DISPLAY_OPCODE_MASK = 0x7F, /* Strip the extension bit while retaining the GPU option bits */
-};
+#define DISPLAY_OPCODE_MASK 0x7F /* Strip the extension bit while retaining the GPU option bits */
 
 #endif

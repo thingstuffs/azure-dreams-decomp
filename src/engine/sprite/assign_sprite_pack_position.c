@@ -7,8 +7,7 @@ u16 sprite_pack_x_cursor = 0;
 u16 sprite_pack_y_cursor = 0;
 u16 sprite_pack_max_x_step = 0;
 /* Assigns sprite packing coordinates and advances shared cursors, wrapping at 32 and 256. */
-void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unused_image)
-{
+void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unused_image) {
     s32 width_words;
     s32 height;
 
@@ -22,12 +21,12 @@ void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unus
     width_words = (tile->width_minus_one + 1) >> 1;
     height = tile->height_minus_one + 1;
 
-    if (sprite_pack_y_cursor + height >= 0x100) {
+    if (sprite_pack_y_cursor + height >= 256) {
         sprite_pack_x_cursor += sprite_pack_max_x_step;
         sprite_pack_y_cursor = 0;
     }
 
-    if (sprite_pack_x_cursor + width_words >= 0x20) {
+    if (sprite_pack_x_cursor + width_words >= 32) {
         sprite_pack_x_cursor = 0;
         sprite_pack_y_cursor = 0;
         sprite_pack_max_x_step = 0;

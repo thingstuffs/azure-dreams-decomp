@@ -11,19 +11,19 @@
 struct SpriteFrameState;
 
 /* initialize_effect_with_child_sprites.c */
-void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused);
+void init_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* initialize_effect_with_random_angle.c */
-void initialize_effect_with_random_angle(struct TownObjectRecord *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
+void init_effect_with_random_angle(struct TownObjectRecord *effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* initialize_random_particle_effect.c */
-void initialize_random_particle_effect(struct TownObjectRecord *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
+void init_random_particle_effect(struct TownObjectRecord *parent_core, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* no_op_effect_callback.c */
-void no_op_effect_callback(void);
+void noop_effect_callback(void);
 
 /* no_op_secondary_effect_callback.c */
-void no_op_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void noop_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* update_projected_effect_points.c */
 void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position, SpriteFrameState *sprite);

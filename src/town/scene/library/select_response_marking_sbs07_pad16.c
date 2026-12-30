@@ -6,7 +6,6 @@
 #include "town/scene.h"
 #include "town/scene/library_scene_data.h"
 
-
 /* Set the indexed entry's flag, then return the pad16 first response, setting F_sbs07_pad16, or afterwards the shared
  * one. */
 u8 *select_response_marking_sbs07_pad16(SceneObjectSet *set, s32 entry_index) {

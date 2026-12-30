@@ -6,12 +6,8 @@
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 
-
-
-
 /* Copy the effect position, expand and fade its primitive, and flag expiration. */
-void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ticks_left;
     s32 shade;
     u16 extent;

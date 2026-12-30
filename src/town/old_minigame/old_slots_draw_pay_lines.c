@@ -6,8 +6,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Builds line and draw-state packets for visible list items and links them by depth. */
-s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     DevkitMinigameDrawBuffer **render_context;
     DevkitMinigameDrawBuffer *line_buffer;
     DevkitMinigameDrawBuffer *line_pool;
@@ -27,11 +26,11 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
     flag_out = &cue_and_flag[1];
     for (;;) {
         if (!(indicators->flags & INDICATORS_HIDDEN)) {
-            next_packet = 0;
+            next_packet = NULL;
             line_pool = *render_context;
             line_packet = line_pool->packet_cursor;
             line_buffer = *render_context;
-            if (line_packet != 0) {
+            if (line_packet != NULL) {
                 void *packet_end = line_packet + 1;
                 void *storage_end = &line_pool->packets[sizeof(line_pool->packets)];
 
@@ -51,11 +50,11 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
                 depth_index = (s16)depth_index;
                 addPrim(&(*render_context)->buckets[depth_index], line_packet);
 
-                next_packet = 0;
+                next_packet = NULL;
                 mode_pool = *render_context;
                 draw_mode = mode_pool->packet_cursor;
                 mode_buffer = *render_context;
-                if (draw_mode != 0) {
+                if (draw_mode != NULL) {
                     void *packet_end = draw_mode + 1;
                     void *storage_end = &mode_pool->packets[sizeof(mode_pool->packets)];
 
@@ -72,7 +71,7 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
         }
 
         next_node = NODE_HEADER(indicators)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         indicators = NODE_BODY(next_node);

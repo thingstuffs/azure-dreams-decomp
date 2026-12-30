@@ -11,7 +11,7 @@
 SceneObjectSet *advance_event_state_after_reset(void) {
     reset_dispatch_state_and_flags();
     town_event_state->event_phase += 1;
-    return 0;
+    return NULL;
 }
 
 /* Home event step: wait for sn_open_sekkyo_end, then advance the event phase, resetting the dispatch state first if a
@@ -24,13 +24,12 @@ SceneObjectSet *advance_home_event_after_sekkyo(void) {
         reset_dispatch_state_and_flags();
     }
     town_event_state->event_phase += 1;
-    return 0;
+    return NULL;
 }
 
 /* While F_veld_kill is clear or F_end_ending set, returns the object sets for the rank of the house; else resets the
  * dispatch and returns 0. */
-SceneObjectSet *get_home_object_sets_or_reset_event(void)
-{
+SceneObjectSet *get_home_object_sets_or_reset_event(void) {
     if ((get_script_flag_mask(F_veld_kill) == 0) ||
         (get_script_flag_mask(F_end_ending) != 0)) {
         return home_event_rank_object_sets[(town_scene_root->services->get_player_homerank(0))];
@@ -38,7 +37,7 @@ SceneObjectSet *get_home_object_sets_or_reset_event(void)
 
     reset_dispatch_state_and_flags();
     town_event_state->event_phase++;
-    return 0;
+    return NULL;
 }
 
 /* Returns the object sets of home_rank_object_sets that get_player_homerank picks. */
@@ -74,7 +73,7 @@ void run_event_opcode_script(void) {
     town_event_state = &town_scene_root->event_data[1].event;
     do {
         opcode_result = home_event_opcode_handlers[town_event_state->event_phase]();
-    } while (opcode_result == 0);
+    } while (opcode_result == NULL);
     home_event_active_sets = opcode_result;
     if (get_script_flag_mask(home_event_opcode_reset_flag[0]) == 0) {
         reset_dispatch_state_and_flags();

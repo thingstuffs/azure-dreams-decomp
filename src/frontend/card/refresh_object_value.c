@@ -6,9 +6,8 @@
 #include "shared/object_flags.h"
 
 /* Refresh the linked value and request removal. */
-void refresh_object_value(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void refresh_object_value(ObjectNodeHeader *node) {
+    if (node != NULL) {
         CardDevLinkedValue *body = NODE_BODY(node);
 
         *body->result_slot = func_800484A4(body->operation_index + 6, body->result_slot);

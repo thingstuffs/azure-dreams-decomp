@@ -9,5 +9,4 @@ struct CardSaveImage;
 
 extern void rename(const char *old_name, const char *new_name);
 
-
 #endif

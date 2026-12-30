@@ -4,8 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/actor_property_flags.h"
 
-
-
 /* Returns 1 when the actor is a party member and either familiar is rustproof. */
 s32 is_actor_equipment_rustproof(ActorRecord *actor) {
     s32 slot_index;

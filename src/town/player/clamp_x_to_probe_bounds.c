@@ -14,19 +14,19 @@ void clamp_x_to_probe_bounds(ObjectPosition *position) {
     s32 lower_bound;
 
     if (town_primary_probe_offset > 0) {
-        upper_bound = get_probe_min_result(position) << 0x10;
+        upper_bound = get_probe_min_result(position) << 16;
         if (position->x.v >= upper_bound) {
             set_player_x_and_sync_collision((position), upper_bound);
             return;
         }
     } else {
         if (town_primary_probe_offset >= 0) {
-            neutral_upper_bound = get_probe_min_result(position) << 0x10;
+            neutral_upper_bound = get_probe_min_result(position) << 16;
             if (position->x.v >= neutral_upper_bound) {
                 set_player_x_and_sync_collision((position), neutral_upper_bound);
             }
         }
-        lower_bound = (get_probe_max_result(position) << 0x10) - 1;
+        lower_bound = (get_probe_max_result(position) << 16) - 1;
         if (lower_bound >= position->x.v) {
             set_player_x_to_lower_bound_and_sync_collision(position, lower_bound);
         }

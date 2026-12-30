@@ -5,8 +5,6 @@
 #include "common.h"
 #include "shared/game_work.h"
 
-
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
@@ -14,10 +12,8 @@
 #include "main.h"
 #include "shared/pad_state.h"
 
-
 /* Handle copy destination input; reopen the card chooser when the card status is neither pending nor ready. */
-void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
-{
+void card_boot_update_copy_destination_selection(CardSlotMenuState *menu) {
     s32 selection_delta;
     s32 card_status;
     s32 repeat_timer;
@@ -63,7 +59,7 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
     }
 
     card_status = card_boot_debounce_card_status_events();
-    no_op_card_stub();
+    noop_card_input_hook();
     if (card_status == CARD_STATUS_PENDING) {
         return;
     }

@@ -7,8 +7,7 @@
 #include "engine/script.h"
 
 /* Alternates the rendered mesh between the two indices supplied by the Yorozu prop table. */
-void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *mesh, s32 unused_value2)
-{
+void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *mesh, s32 unused_value2) {
     s16 state;
     const s32 *mesh_indices;
 

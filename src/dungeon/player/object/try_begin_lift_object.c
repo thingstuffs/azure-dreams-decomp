@@ -24,10 +24,6 @@
 #include "shared/audio_commands.h"
 #include "dungeon/player.h"
 
-
-
-
-
 /* Find a target ahead of the actor and initialize the interaction state. */
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *target;
@@ -43,14 +39,14 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
         sprite->tile_x + dir_step_x[direction_index],
         sprite->tile_y + dir_step_y[direction_index]);
     action->carried_or_pushed_object = lifted;
-    if (lifted != 0) {
+    if (lifted != NULL) {
         /* BYTES: actor addresses are negative as signed words; comparing with LIFT_TARGET_NOT_CREATED loads that constant and tests for equality. */
         if ((s32)lifted > 0) {
             return -1;
         }
         if (!(lifted->creature.property_flags & ACTOR_LIFTABLE)) {
             action->message_actor = action->carried_or_pushed_object;
-            action->carried_or_pushed_object = 0;
+            action->carried_or_pushed_object = NULL;
         } else {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 target_kind = lifted->creature.species;
@@ -63,7 +59,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
                         tail_result = 0;
                     }
                     CLEAR_ITEM_ENTRY(&held_item_record);
-                    action->carried_or_pushed_object = 0;
+                    action->carried_or_pushed_object = NULL;
                     action->actor.action_callback.player_handler = handle_player_input;
                     return tail_result;
                 }
@@ -77,7 +73,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
         }
         action->actor.action_id = PLAYER_STATE_LIFT;
         action->actor.action_phase = PLAYER_LIFT_BEGIN;
-        action->actor.action_callback.handler = 0;
+        action->actor.action_callback.handler = NULL;
         sprite->frameTable = player_lift_frames;
         set_sprite_animation_frame(
             sprite,

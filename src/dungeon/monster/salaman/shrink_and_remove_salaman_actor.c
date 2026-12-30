@@ -11,7 +11,7 @@
 
 /* The actor action of slot 8 in actor_facing_callbacks: widen the sprite for four ticks, then narrow and lengthen it
  * as it rises and fades, and remove the actor. */
-void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_salaman_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 counter;
     u8 shade;
 

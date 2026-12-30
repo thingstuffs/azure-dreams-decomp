@@ -12,14 +12,12 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 
-
 #include "dungeon/player/state.h"
 #include "dungeon/actor.h"
 
 #include "shared/dungeon_floor.h"
 #include "dungeon/player.h"
 #include "shared/item_ids.h"
-
 
 struct DroppedObjectMotionBody;
 /* Uses the trap hiding item: hides the floor's traps if the player is in a room. A monster eats it instead, and

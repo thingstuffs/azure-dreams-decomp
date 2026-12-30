@@ -62,7 +62,7 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
                 + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 0x10) >> 0xF);
+        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
         if (bonus_base < 0) {
             bonus_base = 0;
         }
@@ -88,7 +88,7 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
                 + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 0x10) >> 0xF);
+        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
         if (bonus_base < 0) {
             bonus_base = 0;
         }
@@ -114,7 +114,7 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
                 + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
             return;
         }
-        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 0x10) >> 0xF);
+        bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
         if (bonus_base < 0) {
             bonus_base = 0;
         }

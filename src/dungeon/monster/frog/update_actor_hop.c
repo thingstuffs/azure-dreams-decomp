@@ -19,7 +19,7 @@
 
 /* Hop to the tile center and restore the facing animation on landing. When time runs out, spend step MP, advance
  * status timers and check for a trap. */
-void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags[2];
     SpriteSourceEntry **animation_table;
     s32 frames_left;
@@ -33,7 +33,7 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        transform->velocity_z.v = WORLD_UNITS(-16);
+        position->velocity_z.v = WORLD_UNITS(-16);
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
@@ -43,15 +43,15 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
         body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
             target_x = tile_origin(sprite->tile_x);
-            current_x = transform->x.w.i - TILE_SIZE / 2;
-            velocity_x = ((target_x - current_x) << 0x10) / frames_left;
-            current_y = transform->y.w.i - TILE_SIZE / 2;
-            transform->velocity_x.v = velocity_x;
+            current_x = position->x.w.i - TILE_SIZE / 2;
+            velocity_x = ((target_x - current_x) << 16) / frames_left;
+            current_y = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_x.v = velocity_x;
             target_y = tile_origin(sprite->tile_y);
-            transform->velocity_y.v = ((target_y - current_y)
-                << 0x10) / body->action_timer;
-            body->action_data.height += transform->velocity_z.v;
-            transform->velocity_z.v += WORLD_UNITS(9) / 2;
+            position->velocity_y.v = ((target_y - current_y)
+                << 16) / body->action_timer;
+            body->action_data.height += position->velocity_z.v;
+            position->velocity_z.v += WORLD_UNITS(9) / 2;
         }
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {
@@ -64,8 +64,8 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-            set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             animation_table = actor_action_frames;
             sprite->frameTable = animation_table;
             select_record_entry_and_value(sprite, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0);
@@ -75,8 +75,8 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
     default:
         body->action_timer--;
         if (body->action_timer <= 0) {
-            transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-            set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
             advance_status_timers(actor);
             if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
@@ -92,7 +92,7 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
                 }
             }
             if (check_actor_floor_trap(sprite, actor) > 0) {
-                body->action_callback.handler = update_idle_actor_turn;
+                body->action_callback.handler = update_frog_turn;
                 on_actor_status_updated(actor);
             }
         }

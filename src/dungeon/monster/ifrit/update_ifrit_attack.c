@@ -15,7 +15,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Strike on entering frame 4 or immediately offscreen. Recenter Ifrit, pay a base cost of 1 MP and resume action
  * selection. */
 void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -50,7 +49,7 @@ void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = dispatch_monster_actions_without_special;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             if (actor->creature.pending_turn_updates == 0) {
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

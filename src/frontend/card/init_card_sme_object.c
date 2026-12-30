@@ -16,7 +16,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevSaveDestinationNode *owner)
 
     if (card_server_find_active_list_node(obj) == 0) {
         obj = card_server_initialize_scene_object_in_buffer(0, obj, 0x68);
-        if (obj == 0) {
+        if (obj == NULL) {
             card_server_printf(card_sme_assert_format, card_sme_assert_filename, 0xEE);
             card_server_exit(1);
         }

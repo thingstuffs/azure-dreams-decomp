@@ -7,8 +7,6 @@
 #include "town/player/action_initializers.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 /* Copy source coordinates, decrement the counter, and call the handler when it becomes negative. */
 void follow_linked_position_until_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.v = town_actor_control.collider.head.selected->position->x.v;
@@ -16,6 +14,6 @@ void follow_linked_position_until_timeout(TownPlayerRecord *player, ObjectPositi
     position->z.v = town_actor_control.collider.head.selected->position->z.v;
     player->timer--;
     if (player->timer < 0) {
-        init_target_tile_action(player, position, sprite);
+        start_player_approach_to_move_target(player, position, sprite);
     }
 }

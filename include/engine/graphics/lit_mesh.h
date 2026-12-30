@@ -4,12 +4,12 @@
 #include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
-/* UNION: render_map_cell_mesh and render_shaded_map_tiles copy the whole face word to scratch and read its parts
+/* UNION: draw_map_cell_mesh and draw_shaded_map_tiles copy the whole face word to scratch and read its parts
  * there. draw_lit_mesh reads UV3, counts and flags directly from the face. The counts and flags together identify
  * the last face. The low four bits of group_counts count faces left with this normal, including this face. The high
  * four count faces to skip behind the group. Floor queries always skip them. Map renderers skip them after drawing
  * the group's last face. Flag bit 0 excludes the face from surface queries and blends it in both map renderers. In
- * render_map_cell_mesh bit 1 keeps sides between cells sharing flag 0x80 and blocks the cell overlay. Bit 0 or
+ * draw_map_cell_mesh bit 1 keeps sides between cells sharing flag 0x80 and blocks the cell overlay. Bit 0 or
  * distance can still cause blending. Bit 6 means no ceilings precede the list. Bit 7 marks the last face. */
 typedef union LitFaceControl {
     s32 word;
@@ -40,7 +40,7 @@ typedef struct LitMeshFace {
     u16 vertex_indices[4];
     s32 uv_clut;
     s32 uv_page;
-    /* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch
+    /* UNION: draw_map_cell_mesh and draw_shaded_map_tiles copy this word of a face whole into their scratch
      * record; draw_lit_mesh reads the index and the texture coordinate alone from faces of the same lists.
      * build_visible_tile_quads reads the texture coordinate alone, select_containing_cell_surface the index alone. */
     union { s32 word; struct { u16 normal_index; u16 uv2; } halves; } normal_uv2;

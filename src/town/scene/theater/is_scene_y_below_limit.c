@@ -3,8 +3,6 @@
 #include "town/scene/motion.h"
 #include "shared/town_root.h"
 
-
-
 /* Returns whether the player's Y is below 0x501. */
 s32 is_scene_y_below_limit(void) {
     town_scene_root->services->player_now_pos_get(1);

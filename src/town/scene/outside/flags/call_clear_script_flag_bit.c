@@ -4,6 +4,6 @@
 #include "town/player/script_flags.h"
 
 /* Clears flag Ftt_pad127. */
-void call_clear_script_flag_bit(void) {
+void clear_script_flag_tt_pad127(void) {
     clear_script_flag_bit(Ftt_pad127);
 }

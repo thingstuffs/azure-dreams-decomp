@@ -6,7 +6,6 @@
 #include "town/scene/event/active_entry_data.h"
 #include "town/scene/paired_scene_data.h"
 
-
 /* Process the history entries, activate the third object sets and point scene_progress_event_entry at event entry 1. */
 void process_history_and_bind_pointers(void) {
     TownResourceContext *base;

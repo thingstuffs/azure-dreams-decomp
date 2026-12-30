@@ -16,15 +16,14 @@ enum KidRayColor {
 
 /* Creates a randomly rotated Kid sprite 40 units above the source, with the supplied scale and a copied
  * texture entry. */
-void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale)
-{
+void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale) {
     ObjectNodeHeader * node;
     RandomlyRotatedOffsetEffectBody *ray;
     SpriteFrameState *sprite;
     ObjectPosition *pos;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         ray = NODE_BODY(node);
         ray->lifetime = 65;
         node->update_callback = animate_effect_colors;
@@ -35,7 +34,7 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosi
         pos = node->position;
         pos->x.w.i = source_pos->x.w.i;
         pos->y.w.i = source_pos->y.w.i;
-        pos->z.w.i = source_pos->z.w.i - 0x28;
+        pos->z.w.i = source_pos->z.w.i - 40;
         sprite = node->sprite;
         sprite->depth_bias = 6;
         sprite->scale_x = sprite->scale_y = scale;

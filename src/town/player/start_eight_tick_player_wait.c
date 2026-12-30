@@ -6,8 +6,6 @@
 #include "shared/town_handler.h"
 #include "town/player.h"
 
-
-
 /* Show the movement frames, clear town_action_reset_byte and wait eight ticks before stopping and scheduling mode
  * dispatch. */
 void start_eight_tick_player_wait(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {

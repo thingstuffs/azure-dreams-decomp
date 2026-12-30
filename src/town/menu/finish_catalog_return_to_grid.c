@@ -2,7 +2,6 @@
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-
 /* Advance the transition frame. At the end, resume grid input and clear the timing. */
 void finish_catalog_return_to_grid(CatalogDisplay *controller) {
     controller->transition_frame++;

@@ -22,9 +22,9 @@ void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, S
     }
     player->actor.action_id = PLAYER_STATE_DODGE;
     player->actor.action_phase = 0;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-    player->actor.action_timer = 0x10;
+    player->actor.action_timer = 16;
     sprite->frameTable = actor_attack_frames;
     set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                                PLAYER_SPRITE_SLOT);

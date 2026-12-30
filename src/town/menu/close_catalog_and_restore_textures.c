@@ -7,8 +7,7 @@
 #include "town/menu/catalog.h"
 
 // Close the catalog: mark its owner's task done, free its memory and reload the textures.
-void close_catalog_and_restore_textures(CatalogDisplay *display)
-{
+void close_catalog_and_restore_textures(CatalogDisplay *display) {
     display->owner->flags |= NODE_TASK_DONE;
     release_null_terminated_entries(display->allocations);
     NODE_MARK_REMOVE(display);

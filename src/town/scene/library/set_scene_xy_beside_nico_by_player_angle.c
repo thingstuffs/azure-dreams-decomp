@@ -8,8 +8,7 @@
 
 /* Puts Nico's position and the player's facing into the script variables, the position 0x30 more in Y at facing 0 or
  * 2, else 0x40 less in X. */
-void set_scene_xy_beside_nico_by_player_angle(void)
-{
+void set_scene_xy_beside_nico_by_player_angle(void) {
     ScriptVariableBlock *position;
     s32 direction;
 

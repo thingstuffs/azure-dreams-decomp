@@ -307,6 +307,48 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(P.StepFailure):
             pf.step_bare_ids()
 
+    def test_a_second_written_form_is_refused(self):
+        self.assertIn(('one-form', 'gate'), P.Preflight.STEPS)
+        s = Scratch()
+        pf = s.preflight()
+        (s.root/'tools/lint').mkdir(parents=True, exist_ok=True)
+        for name in ('one_form.py', 'bare_ids.py'):
+            (s.root/'tools/lint'/name).write_text((Path(P.__file__).resolve().parent/'lint'/name).read_text())
+        (s.root/'src').mkdir(exist_ok=True)
+        (s.root/'src/a.c').write_text('s32 f(s32 n) {\n    return n << 16;\n}\n')
+        self.assertIn('0 new', pf.step_one_form())
+        (s.root/'src/a.c').write_text('s32 f(s32 n)\n{\n    return n << 0x10;\n}\n')
+        with self.assertRaises(P.StepFailure):
+            pf.step_one_form()
+
+    def test_the_names_of_the_callbacks_need_the_disc(self):
+        s = Scratch()
+        pf = s.preflight()
+        for step in ('bound-names', 'callback-names'):
+            self.assertIn((step, 'gate'), P.Preflight.STEPS)
+        (s.root/'tools/lint').mkdir(parents=True, exist_ok=True)
+        for name in ('bound_names.py', 'callback_names.py'):
+            (s.root/'tools/lint'/name).write_text((Path(P.__file__).resolve().parent/'lint'/name).read_text())
+        (s.root/'config').mkdir(exist_ok=True)
+        (s.root/'config/names.tsv').write_text('')
+        with self.assertRaisesRegex(P.StepFailure, 'NOT ASKED'):
+            pf.step_callback_names()
+
+    def test_a_free_standing_block_is_refused(self):
+        self.assertIn(('bare-blocks', 'gate'), P.Preflight.STEPS)
+        s = Scratch()
+        pf = s.preflight()
+        tools = Path(P.__file__).resolve().parent
+        for name in ('lint/bare_blocks.py', 'lint/bare_ids.py', 'readability/score.py'):
+            (s.root/'tools'/name).parent.mkdir(parents=True, exist_ok=True)
+            (s.root/'tools'/name).write_text((tools/name).read_text())
+        (s.root/'src').mkdir(exist_ok=True)
+        (s.root/'src/a.c').write_text('void f(s32 n) {\n    g(n);\n}\n')
+        self.assertIn('0 new', pf.step_bare_blocks())
+        (s.root/'src/a.c').write_text('void f(s32 n) {\n    {\n        g(n);\n    }\n}\n')
+        with self.assertRaises(P.StepFailure):
+            pf.step_bare_blocks()
+
     def test_a_second_source_for_a_routine_of_a_monster_is_refused(self):
         self.assertIn(('slot-copies', 'gate'), P.Preflight.STEPS)
         s = Scratch()

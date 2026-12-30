@@ -8,8 +8,7 @@
 
 /* Stops matching effect voices and scales the gain. If the dungeon floor number, capped at 40, gives a nonzero
  * second share, that share is taken off the gain and the same effect is started a second time with it, with reverb. */
-void start_scaled_effect_voices(s32 bank_program, s32 note_pitch)
-{
+void start_scaled_effect_voices(s32 bank_program, s32 note_pitch) {
     s32 scaled_volume;
     s32 capped_floor;
     s32 primary_amount;

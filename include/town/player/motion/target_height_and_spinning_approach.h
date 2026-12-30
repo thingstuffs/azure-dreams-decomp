@@ -17,5 +17,4 @@ void approach_player_target_position(TownPlayerRecord *player, struct ObjectPosi
 
 struct SpriteFrameState;
 
-
 #endif

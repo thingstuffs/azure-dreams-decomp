@@ -10,7 +10,7 @@
 
 /* Steer Troll along a sine arc to the tile centre. When the action timer expires, pay the step cost, advance
  * statuses and check for a trap. */
-void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 arc_ticks;
     s32 target_x;
     s32 world_x;
@@ -35,16 +35,16 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
         body->height_offset.value -= body->action_work.height;
         if (arc_ticks != 0) {
             target_x = sprite->tile_x;
-            world_x = motion->x.w.i;
+            world_x = position->x.w.i;
             target_x <<= TILE_SHIFT;
             world_x -= TILE_SIZE / 2;
 
-            motion->velocity_x.v =
+            position->velocity_x.v =
                 ((target_x - world_x) << 16) / arc_ticks;
 
-            world_y = motion->y.w.i;
+            world_y = position->y.w.i;
             world_y -= TILE_SIZE / 2;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) - world_y) << 16) /
                 body->action_count;
 
@@ -67,8 +67,8 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
         }
         break;
@@ -81,8 +81,8 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
@@ -107,7 +107,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
         }
     }
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->action_callback.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_turn;
         on_actor_status_updated(actor);
     }
 }

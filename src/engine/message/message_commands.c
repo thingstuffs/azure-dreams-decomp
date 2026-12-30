@@ -10,7 +10,7 @@
 #include "slus/data.h"
 #include "slus/message_mode_81550.h"
 
-enum { MESSAGE_SCRIPT_START_MASK = 0xF };
+#define MESSAGE_SCRIPT_START_MASK 0xF
 
 static s32 message_output_control_word = 0;
 static s32 message_handler_mode = MESSAGE_MODE_EXIT_PROMPT;
@@ -24,30 +24,26 @@ static s32 message_command_start_index = 0;
    * one-byte command that restores the caller's script cursor.
    */
 
-void append_message_text_pointer(const char *text)
-{
+void append_message_text_pointer(const char *text) {
     const char *registered_ptr = text;
-    if (registered_ptr == 0) {
+    if (registered_ptr == NULL) {
         registered_ptr = script_message_default_record;
     }
     script_message_command_words[message_command_write_index++].text = registered_ptr;
 }
 
 /* Store the global value. */
-void set_message_mode(int value)
-{
+void set_message_mode(int value) {
     message_handler_mode = value;
 }
 
 /* Calls the selected mode handler with the shared work buffer. */
-void call_message_mode_handler(void)
-{
+void call_message_mode_handler(void) {
     message_mode_handlers[message_handler_mode](message_mode_work_buffer);
 }
 
 /* Build a command sequence with a header and terminator, then submit it. */
-void submit_script_with_registered_context(const char *text)
-{
+void submit_script_with_registered_context(const char *text) {
     s32 submit_index;
     s32 start_index;
     s32 command_word;
@@ -79,8 +75,7 @@ void submit_script_with_registered_context(const char *text)
 }
 
 /* Clear both global values. */
-void reset_message_command_queue(void)
-{
+void reset_message_command_queue(void) {
     message_command_write_index = 0;
     message_command_start_index = 0;
 }
@@ -90,8 +85,7 @@ void clear_win_sw0_resident_bit(void) {
 }
 
 /* Submit a script that clears the text window, displays the message and waits for a button press. */
-void show_message_and_wait_button(const char *text)
-{
+void show_message_and_wait_button(const char *text) {
     message_command_write_index &= MESSAGE_SCRIPT_START_MASK;
     message_command_start_index = message_command_write_index;
     script_message_command_words[message_command_write_index++].word = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
@@ -103,8 +97,7 @@ void show_message_and_wait_button(const char *text)
 }
 
 /* Shows a message with a choice of two answers; an answer sets sn_win_sw1 or sn_win_sw2. */
-void dispatch_two_choice_message(char *message)
-{
+void dispatch_two_choice_message(char *message) {
     char *cursor;
     u32 choice_target;
     u8 *choice_script;
@@ -138,8 +131,7 @@ void dispatch_two_choice_message(char *message)
 }
 
 /* Shows the text with the standard suffix as a two-choice message; the answers set sn_win_sw1 and sn_win_sw2. */
-void dispatch_two_choice_message_with_suffix(const char *text)
-{
+void dispatch_two_choice_message_with_suffix(const char *text) {
     u8 *choice_script;
     char *cursor;
     char *text_start;
@@ -198,8 +190,7 @@ int poll_window_switch_flags(void) {
 }
 
 /* Marks the current registration slot, advances the slot counter, and calls two helpers. */
-void enqueue_script_message_command(void)
-{
+void enqueue_script_message_command(void) {
     s32 slot_index;
     MessageCommandWord *slot;
 

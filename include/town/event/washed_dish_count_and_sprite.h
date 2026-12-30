@@ -8,7 +8,6 @@
 #include "shared/sprite_part_command.h"
 struct SpriteFrameState;
 
-
 #include "engine/node.h"
 #include "town/menu.h"
 extern s32 washed_dish_sprite_indices[3];

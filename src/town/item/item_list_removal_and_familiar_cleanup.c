@@ -3,7 +3,6 @@
 #include "shared/game_state.h"
 #include "shared/item_ids.h"
 
-
 /* Frees the familiar record that the item refers to by clearing its species. */
 static void clear_item_familiar_species(DungeonItemEntry *item) {
     GameState *game = GAME_STATE;

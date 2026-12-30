@@ -8,7 +8,6 @@
 #include "engine/text.h"
 #include "slus/gpu_scratch_data.h"
 
-
 /* Once the transition image is ready, loads it, starts the data read and installs report_task_done_and_remove_node. */
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record) {
     if (record->image_ready != 0) {

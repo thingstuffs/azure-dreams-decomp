@@ -45,7 +45,7 @@ void start_timed_actor_animation(TownObjectRecord *actor, ObjectPosition *unused
 void start_two_part_person_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* start_actor_reaction_jump.c */
-void start_actor_reaction_jump(TownObjectRecord *actor, struct ObjectPosition *motion, SpriteFrameState *sprite);
+void start_actor_reaction_jump(TownObjectRecord *actor, struct ObjectPosition *position, SpriteFrameState *sprite);
 
 /* start_one_shot_person_animation.c */
 void start_one_shot_person_animation(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
@@ -54,16 +54,16 @@ void start_one_shot_person_animation(TownObjectRecord *actor, ObjectPosition *po
 void start_attached_variant_countdown(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_indexed_callback_state.c */
-void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void init_indexed_callback_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_mother_event_object_state.c */
-void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void init_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* init_kewne_follower.c */
 void init_kewne_follower(TownObjectRecord *object, ObjectPosition *position);
 
 /* initialize_reaction_object_and_clear_flag.c */
-void initialize_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void init_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* install_object_handler_and_clear_slot_flag.c */
 void install_object_handler_and_clear_slot_flag(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
@@ -142,6 +142,6 @@ extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];
 
 /* Linked copy of start_actor_reaction_jump. */
-void func_800CDFF8(TownObjectRecord *actor, struct ObjectPosition *state, SpriteFrameState *output);
+void start_person_spinning_jump(TownObjectRecord *actor, struct ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

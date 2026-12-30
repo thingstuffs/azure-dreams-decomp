@@ -25,14 +25,12 @@
 #include "shared/pad_state.h"
 #include "engine/text.h"
 
-
 static const u8 cached_item_marker_parts[4] = {ITEM_PART_R2_MARKER, ITEM_PART_L2_MARKER};
 
 const RECT cached_item_panel_rectangle = {194, 6, 126, 86};
 
 /* Fill the ten label slots from the current page. */
-void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display)
-{
+void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display) {
     ItemMenuPart **output_slot;
     DungeonItemEntry *entry;
     s32 entry_index;
@@ -57,22 +55,20 @@ void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display)
 }
 
 /* Place both cursors on the selected slot in the two-column grid. */
-void position_item_cursors(MenuPanelState *display)
-{
+void position_item_cursors(MenuPanelState *display) {
     s32 slot;
     s32 column;
 
     slot = display->list->position % ITEM_MENU_PAGE_SIZE;
     column = slot / 5;
-    display->parts[ITEM_PART_CURSOR]->position->x = (column << 7) - 0x38;
+    display->parts[ITEM_PART_CURSOR]->position->x = (column << 7) - 56;
     display->parts[ITEM_PART_CURSOR]->position->y = ((slot - column * 5) << 4) + 8;
-    display->parts[ITEM_PART_SECOND_CURSOR]->position->x = display->parts[ITEM_PART_CURSOR]->position->x + 0x38;
+    display->parts[ITEM_PART_SECOND_CURSOR]->position->x = display->parts[ITEM_PART_CURSOR]->position->x + 56;
     display->parts[ITEM_PART_SECOND_CURSOR]->position->y = display->parts[ITEM_PART_CURSOR]->position->y - 9;
 }
 
 /* Draw the current page icons and clear any unused slots. */
-void populate_item_icons(MenuPanelState *display)
-{
+void populate_item_icons(MenuPanelState *display) {
     s32 entry_index;
     s32 slot_index;
     DungeonItemEntry *entry;
@@ -85,7 +81,7 @@ void populate_item_icons(MenuPanelState *display)
             break;
         }
         entry = display->list->entries[entry_index];
-        icon = lookup_item_category_mapped_value(entry->kind, entry->subtype);
+        icon = get_item_icon(entry->kind, entry->subtype);
         entry_index++;
         display->parts[slot_index]->handler = icon;
         slot_index++;
@@ -94,14 +90,13 @@ void populate_item_icons(MenuPanelState *display)
         }
     }
     while (slot_index < ITEM_PART_NAME_BASE) {
-        display->parts[slot_index]->handler = 0;
+        display->parts[slot_index]->handler = NULL;
         slot_index++;
     }
 }
 
 /* Refresh page bounds, labels, icons and indicators. */
-void refresh_item_page(MenuPanelState *display)
-{
+void refresh_item_page(MenuPanelState *display) {
     populate_item_icons(display);
     update_item_page_turn_indicators(display);
     populate_item_page_text(display);
@@ -110,8 +105,7 @@ void refresh_item_page(MenuPanelState *display)
 }
 
 /* Refreshes the item page, including its labels and familiar markers, then shows the selected item's description. */
-void redraw_item_selection(MenuPanelState *display)
-{
+void redraw_item_selection(MenuPanelState *display) {
     refresh_item_cursor_pair(display);
     populate_item_icons(display);
     populate_item_page_text(display);
@@ -122,8 +116,7 @@ void redraw_item_selection(MenuPanelState *display)
 }
 
 /* Attach the owning list and set the visible range before opening the display. */
-void initialize_item_list_panel(MenuPanelState *display, ObjectNodeHeader *owner)
-{
+void init_item_list_panel(MenuPanelState *display, ObjectNodeHeader *owner) {
     s32 count;
 
     display->owner = owner;
@@ -134,24 +127,22 @@ void initialize_item_list_panel(MenuPanelState *display, ObjectNodeHeader *owner
     if (count != 0) {
         display->last_visible_page = (count - 1) / ITEM_MENU_PAGE_SIZE;
     }
-    NODE_HEADER(display)->update_callback = advance_menu_panel_scale;
+    NODE_HEADER(display)->update_callback = update_menu_panel_scale;
 }
 
 /* Initialize the request and attach its display blocks and parts. */
-void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner)
-{
-    initialize_item_list_panel(display, owner);
-    initialize_item_menu_linked_blocks(&display->links, &display->display, &display->display_position);
-    initialize_item_parts(display);
+void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner) {
+    init_item_list_panel(display, owner);
+    init_item_menu_linked_blocks(&display->links, &display->display, &display->display_position);
+    init_item_parts(display);
 }
 
 /* Allocate the display parts and assign their common position data. */
-s32 prepare_item_parts(MenuPanelState *display, s32 count)
-{
+s32 prepare_item_parts(MenuPanelState *display, s32 count) {
     s32 ready = 0;
 
     display->parts = rebuild_pointer_pool(display->part_resources, count, 12);
-    if (display->parts != 0) {
+    if (display->parts != NULL) {
         display->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
         display->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         display->part_common.words.offset_yz = display_vector_defaults.offset_yz;
@@ -162,8 +153,7 @@ s32 prepare_item_parts(MenuPanelState *display, s32 count)
 }
 
 /* Initialize the entry render packets and position each group. */
-void initialize_item_parts(MenuPanelState *panel)
-{
+void init_item_parts(MenuPanelState *panel) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
@@ -171,7 +161,7 @@ void initialize_item_parts(MenuPanelState *panel)
         panel->parts[slot_index]->position->x = slot_index << 7;
     }
 
-    initialize_item_menu_panel_rectangle(&panel->panel);
+    init_item_menu_panel_rectangle(&panel->panel);
 
     for (slot_index = ITEM_PART_LEFT_PANEL; slot_index < ITEM_PART_CURSOR; slot_index++) {
         panel->parts[slot_index]->handler = &panel->panel;
@@ -187,13 +177,12 @@ void initialize_item_parts(MenuPanelState *panel)
 }
 
 /* Start the display in its open state and install its steady-state update. */
-ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner)
-{
+ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;
     MenuPanelState *display;
 
     object = create_item_display(owner);
-    if (object != 0) {
+    if (object != NULL) {
         display = NODE_BODY(object);
         object->update_callback = update_item_panel_and_poll_input;
         display->links.display->scale_y = ONE;
@@ -202,24 +191,22 @@ ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner)
 }
 
 /* Release an item display's parts and labels, mark it for removal and return null for the caller to store. */
-ObjectNodeHeader *release_item_display(ObjectNodeHeader *node)
-{
+ObjectNodeHeader *release_item_display(ObjectNodeHeader *node) {
     MenuPanelState *panel;
 
-    if (node != 0) {
+    if (node != NULL) {
         panel = NODE_BODY(node);
         release_null_terminated_entries(panel->part_resources);
         clear_item_menu_entry_groups(panel->parts);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
 /* Restore the current page and re-enable item selection. */
-void resume_item_display(ObjectNodeHeader *node)
-{
+void resume_item_display(ObjectNodeHeader *node) {
     MenuPanelState *panel = NODE_BODY(node);
     CachedItemList *list = panel->list;
 
@@ -230,29 +217,26 @@ void resume_item_display(ObjectNodeHeader *node)
     panel->enabled = 1;
 }
 
-void refresh_item_cursor_graphics(MenuPanelState *panel)
-{
+void refresh_item_cursor_graphics(MenuPanelState *panel) {
     if (panel->visible_count != 0) {
         if (panel->list->selecting_second_item == 0) {
-            initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
+            init_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
                                                    &panel->parts[ITEM_PART_CURSOR]->handler);
         } else {
-            panel->cursor.output = 0;
+            panel->cursor.output = NULL;
             panel->parts[ITEM_PART_CURSOR]->handler = cached_fixed_cursor;
         }
     }
 }
 
-void refresh_item_cursor_pair(MenuPanelState *panel)
-{
+void refresh_item_cursor_pair(MenuPanelState *panel) {
     if (panel->visible_count != 0) {
         refresh_item_cursor_graphics(panel);
         panel->parts[ITEM_PART_SECOND_CURSOR]->handler = cached_item_secondary_cursor;
     }
 }
 
-void populate_item_page_text(MenuPanelState *display)
-{
+void populate_item_page_text(MenuPanelState *display) {
     s32 index;
     s32 part = ITEM_PART_NAME_BASE;
     ItemCategory *categories;
@@ -279,20 +263,18 @@ void populate_item_page_text(MenuPanelState *display)
     } while (part < ITEM_PART_LABEL_BASE);
 }
 
-void update_item_page_turn_indicators(MenuPanelState *display)
-{
-    display->parts[ITEM_PART_PREVIOUS_PAGE]->handler = display->list->page > 0 ? menu_left_marker_commands : 0;
+void update_item_page_turn_indicators(MenuPanelState *display) {
+    display->parts[ITEM_PART_PREVIOUS_PAGE]->handler = display->list->page > 0 ? menu_left_marker_commands : NULL;
     display->parts[ITEM_PART_NEXT_PAGE]->handler = display->list->page < display->list->last_page ?
-        menu_right_marker_commands : 0;
+        menu_right_marker_commands : NULL;
 }
 
-void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display)
-{
+void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display) {
     s32 page_slot;
     s32 index;
 
-    parts[ITEM_PART_R2_MARKER]->handler = 0;
-    parts[ITEM_PART_L2_MARKER]->handler = 0;
+    parts[ITEM_PART_R2_MARKER]->handler = NULL;
+    parts[ITEM_PART_L2_MARKER]->handler = NULL;
     index = display->list->page * ITEM_MENU_PAGE_SIZE;
     for (page_slot = 0; page_slot < ITEM_MENU_PAGE_SIZE; page_slot++) {
         DungeonItemEntry *entry;
@@ -316,13 +298,11 @@ void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *
     }
 }
 
-CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display)
-{
+CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display) {
     return (ObjectNodeHeader *)(long)(reopen_menu_pair(display->owner));
 }
 
-void cancel_item_selection(MenuPanelState *display)
-{
+void cancel_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;
 
     if (list->selecting_second_item == 0) {
@@ -330,18 +310,17 @@ void cancel_item_selection(MenuPanelState *display)
     } else {
         list->selecting_second_item = 0;
         selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
-        selected_item_record_alias.subject.item = 0;
+        selected_item_record_alias.subject.item = NULL;
         selected_item_record_alias.request = MENU_REQUEST_NONE;
         refresh_item_cursor_graphics(display);
         refresh_item_page(display);
     }
 }
 
-ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
-{
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner) {
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         MenuPanelState *display = NODE_BODY(node);
 
         if (prepare_item_parts(display, ITEM_PART_COUNT) != 0) {
@@ -353,14 +332,13 @@ ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
         }
         release_null_terminated_entries(display->part_resources);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
-CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display)
-{
+CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display) {
     s32 page_slot = display->list->position % ITEM_MENU_PAGE_SIZE;
     s32 column = page_slot / 5;
     s32 x = column != 0 ? 40 : -180;
@@ -371,24 +349,22 @@ CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display
                           0, x, y, display->list->entries[display->list->position]);
 }
 
-void advance_item_display_resume(MenuPanelState *display)
-{
-    if (display->resume(display) != 0) {
+void update_item_display_resume(MenuPanelState *display) {
+    if (display->resume(display) != NULL) {
         NODE_HEADER(display)->update_callback = display->saved_update;
     }
 }
 
-void confirm_item_selection(MenuPanelState *display)
-{
+void confirm_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;
 
     if (list->selecting_second_item == 0) {
-        if (open_item_display_selection_action(display) == 0) {
+        if (open_item_display_selection_action(display) == NULL) {
             void (*previous_update)();
 
             display->resume = open_item_display_selection_action;
             previous_update = NODE_HEADER(display)->update_callback;
-            NODE_HEADER(display)->update_callback = advance_item_display_resume;
+            NODE_HEADER(display)->update_callback = update_item_display_resume;
             display->saved_update = previous_update;
         }
     } else {
@@ -402,8 +378,7 @@ void confirm_item_selection(MenuPanelState *display)
     }
 }
 
-void poll_item_display_input(MenuPanelState *display)
-{
+void poll_item_display_input(MenuPanelState *display) {
     GameWork *input = &g_game_work;
     s32 step_or_position = 0;
     s32 page;
@@ -468,7 +443,7 @@ void poll_item_display_input(MenuPanelState *display)
 
                     display->resume = retry_item_pair_open;
                     previous_update = NODE_HEADER(display)->update_callback;
-                    NODE_HEADER(display)->update_callback = advance_item_display_resume;
+                    NODE_HEADER(display)->update_callback = update_item_display_resume;
                     display->saved_update = previous_update;
                 }
             } else {

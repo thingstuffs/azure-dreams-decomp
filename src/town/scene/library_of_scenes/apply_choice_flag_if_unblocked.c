@@ -3,9 +3,6 @@
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 
-
-
-
 /* Apply a choice: if the set passes its flag check, set the row's script flag, clear the set's flag and return 1;
  * else return 0. */
 s32 apply_choice_flag_if_unblocked(SceneObjectSet *set, s32 entry_index) {

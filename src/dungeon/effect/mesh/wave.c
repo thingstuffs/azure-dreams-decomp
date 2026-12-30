@@ -41,15 +41,13 @@
 #include "town/player/overlay_height_data.h"
 /* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 
-void (*const dungeon_1918800_entry)(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data) = update_losleep_spell;
+void (*const losleep_entry)(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data) = update_losleep_spell;
 const PackedGpuRect wave_texture_rect = {.rect = {832, 340, 96, 84}};
 const PackedGpuRect wave_source_rect = {.rect = {832, 256, 96, 84}};
 const UnalignedDirectionSteps wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
-
 /* SPRITE_PART_LAST occupies the sign bit of the command byte. */
-static __inline__ s32 is_last_wave_part(s8 flags)
-{
+static __inline__ s32 is_last_wave_part(s8 flags) {
     return flags < 0;
 }
 
@@ -60,8 +58,7 @@ enum WaveDisplacementAxis {
 };
 
 /* Draw sprite parts as textured strips displaced by a wave along either axis. */
-void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wave, void *source_body, u32 *ordering_table, s32 set_priority_pair)
-{
+void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wave, void *source_body, u32 *ordering_table, s32 set_priority_pair) {
     SpriteQuadPacket base_quad;
     SpriteQuadPacket strip_quad;
     s16 use_priority_pair;
@@ -85,8 +82,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     priority_packet = globals->draw_buffer->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
-    scratch->screen_origin.point.x = screen_pos->x - 0xA0;
-    scratch->screen_origin.point.y = screen_pos->y - 0x78;
+    scratch->screen_origin.point.x = screen_pos->x - 160;
+    scratch->screen_origin.point.y = screen_pos->y - 120;
     use_priority_pair = set_priority_pair;
     if (use_priority_pair != 0) {
         SetPriority(&priority_packet->priority, 0, 0);
@@ -192,14 +189,14 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                 do {
                     setlen(packet, GPU_POLY_FT4_LENGTH);
                     *packet = base_quad;
-                    packet->xy0.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
-                    packet->xy1.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
+                    packet->xy0.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 16;
+                    packet->xy1.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 16;
                     phase += wave->phase_step;
                     if (phase > ANGLE_FULL_TURN) {
                         phase -= ANGLE_FULL_TURN;
                     }
-                    packet->xy2.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
-                    packet->xy3.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
+                    packet->xy2.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 16;
+                    packet->xy3.parts.x += (rsin(phase) * wave->levels[wave_index]) >> 16;
                     if (++wave_index >= WAVE_LEVEL_COUNT) {
                         wave_index = 0;
                     }
@@ -225,14 +222,14 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                 do {
                     setlen(packet, GPU_POLY_FT4_LENGTH);
                     *packet = base_quad;
-                    packet->xy0.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
-                    packet->xy2.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
+                    packet->xy0.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 16;
+                    packet->xy2.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 16;
                     phase += wave->phase_step;
                     if (phase > ANGLE_FULL_TURN) {
                         phase -= ANGLE_FULL_TURN;
                     }
-                    packet->xy1.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
-                    packet->xy3.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 0x10;
+                    packet->xy1.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 16;
+                    packet->xy3.parts.y += (rsin(phase) * wave->levels[wave_index]) >> 16;
                     if (++wave_index >= WAVE_LEVEL_COUNT) {
                         wave_index = 0;
                     }
@@ -277,12 +274,9 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     globals->draw_buffer->packetCursor = packet;
 }
 
-
-
 /* Queue drawing with an optional cleared rectangle, then restore the drawing area. */
 void draw_wave_sprite_in_draw_area(ParticleState *wave, void *source_body, GpuRectBuffer *draw_area, SignedPair16 *draw_pos,
-                   u32 clear_area, s32 set_priority_pair)
-{
+                   u32 clear_area, s32 set_priority_pair) {
     s32 signed_option;
     GpuContext *tail_state;
     WaveScreenOrigin pos;
@@ -342,11 +336,9 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *source_body, GpuRe
     addPrim(ordering_table, packet);
 }
 
-
 /* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -388,13 +380,13 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
@@ -408,7 +400,6 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     return 0;
 }
 
-
 /* Return a random sign of either -1 or 1. */
 s32 choose_random_sign(void) {
     s32 sign;
@@ -420,7 +411,6 @@ s32 choose_random_sign(void) {
     return sign;
 }
 
-
 /* Values of wave_effect_update_flag. */
 enum WavePartActivity {
     WAVE_PARTS_IDLE = 0, /* If no part reports another update, the projectile releases the actor and removes itself */
@@ -428,8 +418,7 @@ enum WavePartActivity {
 };
 
 /* Let the point sink while it is above the ground, dim it and remove it when its brightness runs out. */
-void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position)
-{
+void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position) {
     wave_effect_update_flag = WAVE_PARTS_ACTIVE;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
@@ -442,7 +431,6 @@ void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position)
         NODE_MARK_REMOVE(point);
     }
 }
-
 
 /* Creates a fading point near the parent, at the given offset plus -16 to 15 on each axis; it moves toward the
  * ground. */
@@ -465,14 +453,14 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 direction, s32 poi
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (spawned != 0) {
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (spawned != NULL) {
         spawned->update_callback = lower_and_fade_effect_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
-        bias_x = offset_x - 0x10;
+        bias_x = offset_x - 16;
         position_x += bias_x;
         dest_x->x.w.i = position_x;
 
@@ -480,7 +468,7 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 direction, s32 poi
         position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
-        bias_y = offset_y - 0x10;
+        bias_y = offset_y - 16;
         position_y += bias_y;
         dest_y->y.w.i = position_y;
 
@@ -490,7 +478,7 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 direction, s32 poi
         point = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
-        bias_z = offset_z - 0x10;
+        bias_z = offset_z - 16;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         point->direction = direction;
@@ -500,17 +488,14 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 direction, s32 poi
     }
 }
 
-
 /* Decrement the record counter and set completion flags when it reaches zero. */
-void tick_wave_effect_countdown(CountdownRecord *countdown)
-{
+void tick_wave_effect_countdown(CountdownRecord *countdown) {
     wave_effect_update_flag = WAVE_PARTS_ACTIVE;
     countdown->ticks_left--;
     if (countdown->ticks_left <= 0) {
         NODE_MARK_REMOVE(countdown);
     }
 }
-
 
 /* Values of ParticleState.phase. */
 enum WavePartPhase {
@@ -521,8 +506,7 @@ enum WavePartPhase {
 };
 
 /* Grows and fades the impact, advances its wave, draws it and removes it at its last frame. */
-void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GpuRectBuffer draw_area;
     SignedPair16 draw_pos;
     s32 frame;
@@ -590,7 +574,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     }
 
     draw_pos.x = draw_area.rect.x + (draw_area.rect.w >> 1);
-    draw_pos.y = draw_area.rect.y + 0x3C;
+    draw_pos.y = draw_area.rect.y + 60;
     draw_wave_sprite_in_draw_area(effect, effect->flash_state, &draw_area, &draw_pos, 1, 1);
 
     effect->frame++;
@@ -599,10 +583,8 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     }
 }
 
-
 /* Updates a grayscale fade, advances its progress, and flags completion. */
-void advance_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameState *sprite)
-{
+void update_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameState *sprite) {
     s32 current;
     s32 target;
     s32 limit;
@@ -629,7 +611,7 @@ void advance_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameStat
 }
 
 /* Draws a wavering copy of the target in its place, hiding the target's sprite until the wave ends. */
-void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *position_out, SpriteFrameState *sprite) {
+void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *position, SpriteFrameState *sprite) {
     GpuRectBuffer origin;
     SignedPair16 anchor;
     s32 level_index;
@@ -674,9 +656,9 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     target = wave->target;
     target_position = NODE_HEADER(target)->position;
     target_sprite = NODE_HEADER(target)->sprite;
-    position_out->x.v = target_position->x.v;
-    position_out->y.v = target_position->y.v;
-    position_out->z.v = target_position->z.v;
+    position->x.v = target_position->x.v;
+    position->y.v = target_position->y.v;
+    position->z.v = target_position->z.v;
 
     switch (wave->phase) {
     case WAVE_PART_REVEAL:
@@ -697,7 +679,7 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     }
     one = 1;
     anchor.x = origin.rect.x + (origin.rect.w >> 1);
-    anchor.y = origin.rect.y + 0x48;
+    anchor.y = origin.rect.y + 72;
     saved_scale_x = target_sprite->scale_x;
     saved_scale_y = target_sprite->scale_y;
     sprite->scale_x = saved_scale_x;
@@ -717,14 +699,10 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     }
 }
 
-
-
 typedef struct OutPair {
     SVECTOR attachment;
     GpuRectBuffer pair;
 } OutPair;
-
-
 
 /* SpellEffectHeader.phase of update_losleep_spell. */
 enum WaveProjectilePhase {
@@ -741,8 +719,7 @@ enum WaveProjectilePhase {
 
 /* Run a spell that flies to the target, covers it in waves and sparks, tries to put it to sleep and then removes
  * itself. */
-void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *parent;
     ObjectNodeHeader *parent_base;
     ObjectPosition *target_pos;
@@ -813,7 +790,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             position->y.w.i += launch_geometry.attachment.vy;
             position->z.w.i += launch_geometry.attachment.vz;
         } else {
-            position->z.w.i = origin_z - 0x40;
+            position->z.w.i = origin_z - 64;
         }
         if (!(*self->effect.context & ACTION_SPELL_RELEASED)) {
             return;
@@ -832,7 +809,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         } else {
             target = parent->creature.target;
         }
-        if (target != 0) {
+        if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
             self->target_z = target_pos->z.w.i - (entity_height_offsets[target->creature.species] >> 1);
             caster_sprite = NODE_HEADER(parent)->sprite;
@@ -852,8 +829,8 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             tile_distance = abs(tile_delta);
             self->frames_left = tile_distance * 2 - 1;
         } else {
-            self->target_z = parent->creature.ground_height - 0x50;
-            self->frames_left = 0x20;
+            self->target_z = parent->creature.ground_height - 80;
+            self->frames_left = 32;
         }
         position->velocity_x.v = velocities.entries[self->direction].x << 16;
         position->velocity_y.v = velocities.entries[self->direction].y << 16;
@@ -919,7 +896,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         }
         self->frames_left--;
         if (self->frames_left <= 0) {
-            if (parent->creature.target != 0) {
+            if (parent->creature.target != NULL) {
                 self->effect.phase = WAVE_PROJECTILE_ARRIVE;
                 self->timer = 0;
                 target_pos = NODE_HEADER(parent->creature.target)->position;
@@ -928,8 +905,8 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                 position->z.w.i = target_pos->z.w.i
                 - entity_height_offsets[parent->creature.target->creature.species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                flash = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (flash != 0) {
+                flash = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (flash != NULL) {
                     CountdownRecord *countdown = NODE_BODY(flash);
                     countdown->ticks_left = 120;
                     flash->update_callback = tick_wave_effect_countdown;
@@ -951,11 +928,11 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                     flash_state->anim = wave_target_flash_sprite_source;
                     spawned_sprite->source = &flash_state->anim;
                 }
-                spawned_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (spawned_node != 0) {
+                spawned_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (spawned_node != NULL) {
                     particle_state = NODE_BODY(spawned_node);
-                    particle_state->unk_02 = 0x50;
-                    particle_state->peak_frame = 0x14;
+                    particle_state->unk_02 = 80;
+                    particle_state->peak_frame = 20;
                     particle_state->frame = 0;
                     particle_state->parent = parent;
                     particle_state->target = parent->creature.target;
@@ -1012,8 +989,8 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         if (ticks != 4) {
             return;
         }
-        spawned_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (spawned_node != 0) {
+        spawned_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (spawned_node != NULL) {
             particle_state = NODE_BODY(spawned_node);
             particle_state->parent = parent;
             particle_state->target = parent->creature.target;
@@ -1064,13 +1041,13 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
 
         ticks = ++self->timer;
         if ((ticks & 3) == 0 && ticks < 80) {
-            spawned_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (spawned_node != 0) {
+            spawned_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            if (spawned_node != NULL) {
                 particle_state = NODE_BODY(spawned_node);
                 particle_state->unk_02 = 20;
                 particle_state->peak_frame = 10;
                 particle_state->frame = 0;
-                spawned_node->update_callback = advance_grayscale_fade;
+                spawned_node->update_callback = update_grayscale_fade;
                 register_node(spawned_node, project_sprite_chain);
                 spark_sprite = spawned_node->sprite;
                 spark_sprite->tpage_abr = BLEND_ADD;
@@ -1158,7 +1135,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         effect_active = wave_effect_update_flag;
         self->timer = ticks;
         if (effect_active == WAVE_PARTS_IDLE) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             (NODE_HEADER(self)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

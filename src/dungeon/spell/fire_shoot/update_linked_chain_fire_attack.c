@@ -25,17 +25,12 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/actor_property_flags.h"
 
-
-
-
 /* The fire chain passes a packed sprite color to spawn_paired_random_effects. */
-enum LinkedChainSparkColor {
-    LINKED_CHAIN_SPARK_RED = 0xF0, /* Use red sparks both in flight and during the final fade */
-};
+#define LINKED_CHAIN_SPARK_RED 0xF0 /* Use red sparks both in flight and during the final fade */
 
 /* Head of an object chain: rises, gathers at the player, then runs up to 7 tiles ahead with fire attacks and fades.
  * The others copy it. */
-void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *motion, SpriteFrameState *sprite_in) {
+void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *position, SpriteFrameState *sprite) {
     SpriteFrameState *effect_sprite;
     SpriteFrameState *anchor_sprite;
     s32 speed_or_ticks;
@@ -60,7 +55,7 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
     SpriteFrameState *linked_sprite;
 
     head = effect_in->head;
-    effect_sprite = sprite_in;
+    effect_sprite = sprite;
     sprite_effect_update_count++;
     if (head == NULL) {
         step_entry_index_within_bounds(effect_sprite, &effect_in->frame_step, effect_in->first_frame,
@@ -68,7 +63,7 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
         func_80026548(&effect_in->transform, effect_sprite->frame_entry);
         switch (effect_in->phase) {
         case LINKED_CHAIN_APPEAR:
-            motion->z.v += WORLD_UNITS(-1);
+            position->z.v += WORLD_UNITS(-1);
             brightness = effect_sprite->color.c.r;
             next_brightness = brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / effect_in->ticks_left);
             effect_sprite->color.c.r = next_brightness;
@@ -98,21 +93,21 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
 
             attachment_record = get_sprite_attachment_offset(anchor_sprite->source, anchor_sprite, &effect_in->position_offset, 0);
             effect_in->ticks_left--;
-            if (effect_in->ticks_left <= 0 || attachment_record == 0
+            if (effect_in->ticks_left <= 0 || attachment_record == NULL
                 || (anchor_sprite->flags & SPRITE_OFFSCREEN) != 0) {
                 if (reference_tile_object.flags & SPRITE_OFFSCREEN) {
-                    motion->x.w.i = view_reference_entity.x.w.i;
-                    motion->y.w.i = view_reference_entity.y.w.i;
-                    motion->z.w.i = view_reference_entity.z.w.i - 0x10;
+                    position->x.w.i = view_reference_entity.x.w.i;
+                    position->y.w.i = view_reference_entity.y.w.i;
+                    position->z.w.i = view_reference_entity.z.w.i - 16;
                 }
                 effect_in->ticks_left = 0;
                 effect_in->phase++;
             } else {
-                motion->x.w.i =
+                position->x.w.i =
                     view_reference_entity.x.w.i + effect_in->position_offset.vx;
-                motion->y.w.i =
+                position->y.w.i =
                     view_reference_entity.y.w.i + effect_in->position_offset.vy;
-                motion->z.w.i =
+                position->z.w.i =
                     view_reference_entity.z.w.i + effect_in->position_offset.vz;
             }
             break;
@@ -125,12 +120,12 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, steps_left <= 0)) {
                     effect_in->phase = LINKED_CHAIN_FADE;
-                    motion->velocity_x.w.i =
+                    position->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
-                    motion->velocity_y.w.i =
+                    position->velocity_y.w.i =
                         dir_step_y[effect_in->direction] * 8;
                     speed_or_ticks = 8;
-                    motion->velocity_z.w.i = speed_or_ticks;
+                    position->velocity_z.w.i = speed_or_ticks;
                     effect_in->ticks_left = speed_or_ticks;
                 } else {
                     effect_in->tile_x += dir_step_x[effect_in->direction];
@@ -139,25 +134,25 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
                 }
             }
             target_x = tile_origin(effect_in->tile_x);
-            corner_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->x.w.i += (target_x - corner_x) / effect_in->ticks_left;
+            corner_x = position->x.w.i - TILE_SIZE / 2;
+            position->x.w.i += (target_x - corner_x) / effect_in->ticks_left;
             probe_x_or_y_step = effect_in->tile_y;
             probe_x_or_y_step <<= TILE_SHIFT;
-            corner_y = motion->y.w.i - TILE_SIZE / 2;
+            corner_y = position->y.w.i - TILE_SIZE / 2;
             probe_x_or_y_step -= corner_y;
             probe_x_or_y_step /= effect_in->ticks_left;
-            next_z = motion->z.w.i + 5;
-            motion->z.w.i = next_z;
-            motion->y.w.i += probe_x_or_y_step;
-            if ((effect_in->ground_height - 0x10) < next_z) {
-                motion->z.w.i =
-                    (effect_in->ground_height - 0x10);
+            next_z = position->z.w.i + 5;
+            position->z.w.i = next_z;
+            position->y.w.i += probe_x_or_y_step;
+            if ((effect_in->ground_height - 16) < next_z) {
+                position->z.w.i =
+                    (effect_in->ground_height - 16);
             }
             effect_in->ticks_left--;
             if (effect_in->ticks_left == 2) {
                 target_actor = find_eligible_entry_at_coordinates(&dungeon_player_actor->actor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
-                if (target_actor != 0) {
+                if (target_actor != NULL) {
                     apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                         effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_caster[0], 5);
                 }
@@ -165,17 +160,17 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, LINKED_CHAIN_SPARK_RED);
             break;
         case LINKED_CHAIN_FADE:
-            motion->x.v += motion->velocity_x.v;
-            motion->y.v += motion->velocity_y.v;
-            motion->z.v += motion->velocity_z.v;
-            motion->velocity_x.v -= motion->velocity_x.v
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
+            position->z.v += position->velocity_z.v;
+            position->velocity_x.v -= position->velocity_x.v
             >> 2;
-            motion->velocity_y.v -= motion->velocity_x.v
+            position->velocity_y.v -= position->velocity_x.v
             >> 2;
-            if ((effect_in->ground_height - 0x10)
-                < motion->z.w.i) {
-                motion->z.w.i =
-                    (effect_in->ground_height - 0x10);
+            if ((effect_in->ground_height - 16)
+                < position->z.w.i) {
+                position->z.w.i =
+                    (effect_in->ground_height - 16);
             }
             effect_sprite->color.c.r -= effect_sprite->color.c.r / effect_in->ticks_left;
             effect_sprite->color.c.g -= effect_sprite->color.c.g / effect_in->ticks_left;
@@ -201,9 +196,9 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             return;
         }
         head_position = head->position;
-        motion->x.w.i = head_position->x.w.i;
-        motion->y.w.i = head_position->y.w.i;
-        motion->z.w.i = head_position->z.w.i;
+        position->x.w.i = head_position->x.w.i;
+        position->y.w.i = head_position->y.w.i;
+        position->z.w.i = head_position->z.w.i;
         linked_sprite = effect_in->head->sprite;
         func_800266D0(effect_sprite, linked_sprite->frame_index);
         func_80026548(&effect_in->transform, effect_sprite->frame_entry);

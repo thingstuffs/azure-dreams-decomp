@@ -8,12 +8,11 @@
 #include "dungeon/monster/dragon.h"
 #include "dungeon/monster/maximum.h"
 
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 /* Moves Maximum to its tile; on arrival spends a little MP, advances status timers and, unless a floor trap goes off,
  * returns to its action dispatch. */
-void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void walk_maximum_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 5);
         advance_status_timers(actor);

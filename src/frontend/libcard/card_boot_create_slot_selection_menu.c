@@ -10,14 +10,13 @@
 #include "main.h"
 #include "frontend/libcard/message.h"
 
-
 /* Creates the card slot menu: erases the temporary file, reads the directory summary and builds the backdrop, command
  * panel and slot details. */
 ObjectNodeHeader *card_boot_create_slot_selection_menu(ObjectNodeHeader *request, s32 unused) {
     CardSlotMenuState *menu;
     ObjectNodeHeader *object;
 
-    object = initialize_scene_object_in_buffer(0, &card_boot_slot_selection_menu_node, 0x1C);
+    object = init_scene_object_in_buffer(0, &card_boot_slot_selection_menu_node, 0x1C);
     menu = NODE_BODY(object);
     card_boot_initialize_slot_menu_request(menu, request);
     card_boot_erase_temporary_file();

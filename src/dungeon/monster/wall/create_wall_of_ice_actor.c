@@ -19,10 +19,9 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-
 /* Creates a wall monster on a tile, on the player's side if spawn_kind is 1. It starts as a Wall of Ice; the caller
  * sets the same species again with its stats. Returns its actor record, or NULL. */
-void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
+void *spawn_wall_of_ice(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -36,7 +35,7 @@ void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heigh
     actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_WALL_OF_ICE;
@@ -54,7 +53,7 @@ void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heigh
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         object->update_callback = &update_wall_of_ice;
-        actor->action_callback.handler = &update_turn_and_hp_decay;
+        actor->action_callback.handler = &update_wall_turn;
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);

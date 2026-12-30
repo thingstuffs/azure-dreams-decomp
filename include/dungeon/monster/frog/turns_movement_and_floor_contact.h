@@ -28,13 +28,12 @@ struct SpriteFrameState;
 extern ActorActionHandler actor_contact_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-
 /* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,
  * while the original forms the address again after the calls. */
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 
-void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void choose_and_queue_actor_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

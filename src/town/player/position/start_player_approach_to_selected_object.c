@@ -15,6 +15,6 @@ void start_player_approach_to_selected_object(TownPlayerRecord *player, ObjectPo
     player->move_target_x = position->x.w.i;
     move_target_y = position->y.w.i;
     player->action_callback = approach_linked_position_until_timeout;
-    player->timer = 0x14;
+    player->timer = 20;
     player->move_target_y = move_target_y;
 }

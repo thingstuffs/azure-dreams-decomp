@@ -6,7 +6,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/actor_status_flags.h"
 
-
 /* Resets the player's sleep action state and installs the directional sleep animation. */
 void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     ActorRecord *actor = &body->actor;
@@ -16,7 +15,7 @@ void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_positi
 
     actor->action_id = ACTOR_STATE_ASLEEP;
     actor->action_phase = 0;
-    actor->action_callback.handler = 0;
+    actor->action_callback.handler = NULL;
     actor->action_timer = 0;
     clear_player_linked_action_flags();
     paralysis_mask = ~ACTOR_PARALYZED;

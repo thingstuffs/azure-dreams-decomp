@@ -20,7 +20,7 @@ void create_item_category_effect(s32 index, s32 kind) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, 0, &follow_view_reference_or_retire, 0);
+    object = create_town_effect_object(NULL, NULL, &follow_view_reference_or_retire, NULL);
     body = NODE_BODY(object);
     if (object != NULL) {
         void *source;
@@ -33,7 +33,7 @@ void create_item_category_effect(s32 index, s32 kind) {
         if ((kind & 0xFF) == 0x12) {
             source = item_effect_descriptor;
         } else {
-            source = lookup_item_category_mapped_value(body->item.kind, body->item.subtype);
+            source = get_item_icon(body->item.kind, body->item.subtype);
         }
         sprite->source = source;
         register_node_if_unregistered(body, project_sprite_chain);
@@ -43,8 +43,7 @@ void create_item_category_effect(s32 index, s32 kind) {
 
 /* Keeps the object at the player's position plus a height offset while both player callbacks are the state ones; else
  * removes it. */
-void follow_view_reference_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite)
-{
+void follow_view_reference_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     TownPlayerRecord *player = &town_player_record;
 
     if ((player->action_callback != invoke_object_state_callback) ||

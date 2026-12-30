@@ -9,8 +9,7 @@
 
 /* Try the choice unless progress is 2. Reserve stream 0x11 if no choice succeeds. Clear progress and the dispatch
  * code on success or fallback code 1. */
-s32 apply_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index)
-{
+s32 apply_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index) {
     s32 update_result;
     u8 entry_state;
 

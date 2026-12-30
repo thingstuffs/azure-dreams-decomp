@@ -6,9 +6,8 @@
 
 #include "dungeon/effect/sprite/high_particle_entries.h"
 
-
 /* Turn the orbit angle each call; when the sprite's animation is done, restart it at the new point of the circle. */
-void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 angle;
     s32 next_angle;
     s32 wrap_angle;
@@ -19,7 +18,7 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
     if (next_angle < 0) {
         wrap_angle = angle + 0x103F;
     }
-    orbit->orbit_angle = next_angle - ((wrap_angle >> 0xC) << 0xC);
+    orbit->orbit_angle = next_angle - ((wrap_angle >> 12) << 12);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(sprite, &high_particle_sprite_entries, 0);

@@ -4,8 +4,6 @@
 #include "slus.h"
 #include "engine/entity.h"
 
-
-
 /* Select the channel's program for subsequent tone lookups. */
 void set_audio_channel_program(unsigned char entry_index, unsigned char program) {
     audio_channel_controls[entry_index].program = program;

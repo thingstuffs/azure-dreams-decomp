@@ -9,9 +9,6 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-
-
-
 /* Spawns up to sixteen particles with randomized offsets and velocities. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite) {
     s32 remaining;
@@ -24,7 +21,7 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
     ObjectPosition *motion;
 
     for (remaining = 0x10; remaining > 0; remaining--) {
-        particle = allocate_flagged_object_node(NODE_ANIMATION | NODE_EVICTABLE);
+        particle = alloc_flagged_object_node(NODE_ANIMATION | NODE_EVICTABLE);
         if (particle != NULL) {
             particle->update_callback = update_manoeva_particle_burst;
             register_node(particle, project_sprite_chain);
@@ -44,10 +41,10 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             motion->y.w.i = origin->y.w.i;
             motion->z.w.i = origin->z.w.i - (rand() & 0x1F);
             motion->velocity_z.w.i = ((0 - (rand() & 0xF)) - 8) * 2;
-            motion->velocity_x.v = ((rand() & 3) - 2) << 0x10;
-            motion->velocity_y.v = ((rand() & 3) - 2) << 0x10;
+            motion->velocity_x.v = ((rand() & 3) - 2) << 16;
+            motion->velocity_y.v = ((rand() & 3) - 2) << 16;
             body = NODE_BODY(particle);
-            body->lifetime = 0x10;
+            body->lifetime = 16;
         }
     }
 }

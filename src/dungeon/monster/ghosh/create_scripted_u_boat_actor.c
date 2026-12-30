@@ -19,7 +19,6 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 
-
 /* Start the scripted U-Boat hidden and submerged at offset (+9, -9) from the player's tile, outside the turn order. */
 void create_scripted_u_boat_actor(void) {
     SpriteFrameState *sprite;
@@ -28,15 +27,15 @@ void create_scripted_u_boat_actor(void) {
     ObjectNodeHeader *object;
     u16 sprite_flags;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         u8 *facing_frames;
 
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_U_BOAT;
         actor->action_id = 0;
         actor->action_timer = 0;
-        object->update_callback = &advance_scripted_actor_motion;
+        object->update_callback = &update_scripted_actor_motion;
         register_node(object, project_sprite_chain);
         position = object->position;
         position->z.w.i = scene_object_list_anchor.position->z.w.i;
@@ -44,7 +43,7 @@ void create_scripted_u_boat_actor(void) {
         sprite->tile_x = reference_tile_object.tile_x + 9;
         sprite->tile_y = reference_tile_object.tile_y - 9;
         sprite->frameTable = ghosh_uboat_submerged_direction_frames;
-        initialize_actor_sprite_and_animation(object, position, sprite, 0);
+        init_actor_sprite_and_animation(object, position, sprite, 0);
         actor->tail.scratch.scene_u_boat.submerged = 1;
         actor->creature.facing = ANGLE_HALF_TURN;
         facing_frames = sprite->frameTable;

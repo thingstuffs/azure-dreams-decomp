@@ -1,8 +1,7 @@
 #include "frontend/libcard/message.h"
 
 /* Copy the display templates and place the Continue panel at (-152, -98). */
-void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector)
-{
+void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector) {
     MenuDisplayBlock *block_template = &display_block_defaults;
     DisplayPositionWords *vector_template = &display_vector_defaults;
     s32 *vector_head;
@@ -17,7 +16,7 @@ void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock 
     vector->offset_yz = vector_template->offset_yz;
     node->block = block;
     node->vector = vector;
-    node->draw_commands = 0;
+    node->draw_commands = NULL;
     node->block->fields.x = -152;
     node->block->fields.y = -98;
     node->block->fields.depth = 512;

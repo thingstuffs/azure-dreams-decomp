@@ -3,8 +3,6 @@
 
 #include "common.h"
 
-
 extern u16 sound_idle_last_vsync_sample;
-
 
 #endif

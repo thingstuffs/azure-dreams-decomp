@@ -27,29 +27,21 @@ enum StepCheck {
 };
 
 #define TILE_SHIFT 6 /* a tile number shifted left by it is the world position of the tile's low edge; shifted right, a world position is a tile number */
-#define TILE_SIZE 0x40 /* width of a map tile in world units */
-#define HEIGHT_STEP 0x20 /* how far above the actor a floor may lie and still be stepped on */
-#define TERRAIN_NO_FLOOR 0x200 /* larger floor heights mean that there is no floor: the terrain query returns 0x400. Callers differ on 0x200 itself */
-#define TERRAIN_FROM_TOP (-0x400) /* search limit for the terrain query far above the floors: finds the highest one */
+#define TILE_SIZE 64 /* width of a map tile in world units */
+#define HEIGHT_STEP 32 /* how far above the actor a floor may lie and still be stepped on */
+#define TERRAIN_NO_FLOOR 512 /* larger floor heights mean that there is no floor: the terrain query returns 1024. Callers differ on 512 itself */
+#define TERRAIN_FROM_TOP (-1024) /* search limit for the terrain query far above the floors: finds the highest one */
 
 /* Alignment mask for horizontal world coordinates used by terrain probes. */
-enum TileProbeMask {
-    HALF_TILE_COORD_MASK = 0xFFE0, /* Keep the low halfword of a world coordinate aligned to a half-tile boundary */
-};
+#define HALF_TILE_COORD_MASK 0xFFE0 /* Keep the low halfword of a world coordinate aligned to a half-tile boundary */
 
 /* Interior map scans stop before the high border on either axis. */
-enum DungeonInteriorBound {
-    DUNGEON_INTERIOR_END = 0x3F, /* Stop before the border when visiting playable tiles */
-};
+#define DUNGEON_INTERIOR_END 63 /* Stop before the border when visiting playable tiles */
 
 /* Exclusive limit for a difference of one terrain height step. */
-enum HeightStepLimit {
-    HEIGHT_STEP_LIMIT = 0x21, /* Reject a difference greater than one height step */
-};
+#define HEIGHT_STEP_LIMIT 33 /* Reject a difference greater than one height step */
 
 /* The horizontal axes of the flight destination use the same offset from each tile edge. */
-enum TileCenterOffset {
-    TILE_CENTER_OFFSET = 32, /* Aim the landing at the middle of the destination tile along each axis */
-};
+#define TILE_CENTER_OFFSET 32 /* Aim the landing at the middle of the destination tile along each axis */
 
 #endif

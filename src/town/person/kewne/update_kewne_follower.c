@@ -22,7 +22,7 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
     s32 direction_index;
     u16 sprite_flags;
 
-    if (scene_object_list_anchor.update_callback == 0) {
+    if (scene_object_list_anchor.update_callback == NULL) {
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
         return;

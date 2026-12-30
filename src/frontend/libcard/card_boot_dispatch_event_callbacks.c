@@ -2,18 +2,8 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
-
-
-
-
 /* Polls the card events of the current mode and, if one came, returns its handler's result, else 0. */
-s32 card_boot_dispatch_event_callbacks(void)
-{
+s32 card_boot_dispatch_event_callbacks(void) {
     CallbackWork callback_sets;
     card_event_callback_fn *software_callbacks;
     s32 mode;

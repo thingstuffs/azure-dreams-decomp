@@ -6,9 +6,6 @@
 #include "town/person/position.h"
 #include "town/person.h"
 
-
-
-
 /* Decrement the lifetime and ease the position toward the target with a vertical offset. */
 void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, ObjectPosition *position) {
     s32 z_delta;

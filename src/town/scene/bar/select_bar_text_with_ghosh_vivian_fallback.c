@@ -8,10 +8,8 @@
 
 #include "town/data.h"
 
-
 /* Returns the bar's response for a speaker; the three hunters get get_bar_milestone_reward. */
-u8 *select_bar_text_with_ghosh_vivian_fallback(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
-{
+u8 *select_bar_text_with_ghosh_vivian_fallback(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     switch (person_id) {
     case TOWN_PERSON_GHOSH:
     case TOWN_PERSON_VIVIAN:

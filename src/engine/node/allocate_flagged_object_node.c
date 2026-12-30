@@ -7,11 +7,8 @@
 #include "slus.h"
 #include "shared/action_log_codes.h"
 
-
-
 /* Allocates and initializes an active node, reclaiming an eligible active node if needed and allowed. */
-ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
-{
+ObjectNodeHeader *alloc_flagged_object_node(s32 flags) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_head;
     ObjectNodeHeader *active_head;
@@ -23,11 +20,11 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     freelist_ptr = &free_node_list_head;
     active_ptr_early = &active_node_list_head;
     if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & NODE_EVICTABLE)) {
-        return 0;
+        return NULL;
     }
 
     free_head = *freelist_ptr;
-    if (free_head != 0) {
+    if (free_head != NULL) {
         node = free_head;
         free_node_list_head = node->next;
         zero_words(node, SCENE_NODE_WORDS);
@@ -35,7 +32,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
         active_head = *active_ptr_early;
         active_node_list_head = node;
         node->next = active_head;
-        if (active_head != 0) {
+        if (active_head != NULL) {
             active_head->pprev = &node->next;
         }
 
@@ -64,7 +61,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     }
 
     if (flags & NODE_EVICTABLE) {
-        return 0;
+        return NULL;
     }
-    return evict_node_and_allocate(flags, 0);
+    return evict_node_and_allocate(flags, NULL);
 }

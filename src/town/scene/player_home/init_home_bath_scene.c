@@ -5,8 +5,7 @@
 #include "town/scene/terminal_choice_hook.h"
 
 /* Sets up the home bath scene: its default script, its object sets and p_came_set(2). */
-void init_home_bath_scene(void)
-{
+void init_home_bath_scene(void) {
     TownResourceContext *root = town_scene_root;
 
     root->position->default_script = scene_default_script;

@@ -8,20 +8,17 @@
 #include "dungeon/menu_cache.h"
 
 /* Test whether a familiar record index is 20, which stands for the familiar the player lifts. */
-int is_lifted_familiar_index(int familiar_index)
-{
+int is_lifted_familiar_index(int familiar_index) {
     return familiar_index == 0x14;
 }
 
 /* Test whether a familiar item stands for the familiar the player lifts: its record index is 20, one past the last record. */
-int is_lifted_familiar_item(DungeonItemEntry *item)
-{
+int is_lifted_familiar_item(DungeonItemEntry *item) {
     return is_lifted_familiar_index(item->flags & FAMILIAR_RECORD_MASK);
 }
 
 /* Returns the familiar of a record index, the lifted one for index 20, as the actor of the menu when it has one there. */
-ActorRecord *resolve_familiar_slot_value(int index)
-{
+ActorRecord *resolve_familiar_slot_value(int index) {
     ActorRecord *actor;
     s32 menu_index;
     if (is_lifted_familiar_index(index)) {

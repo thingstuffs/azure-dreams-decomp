@@ -12,13 +12,10 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "slus/display_commands.h"
 
-enum { CD_WAIT_GLYPHS = 0xE };
-
-
+#define CD_WAIT_GLYPHS 0xE
 
 /* Swaps draw buffers on a new video field, advances the CD-wait path and draws four trail layers. */
-void render_cd_wait_animation_on_new_field(void)
-{
+void draw_cd_wait_animation_on_new_field(void) {
     GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
     if ((runtime_dispatch_state.status_flags & (SCENE_IS_LOADING | SCENE_LOADING_STILL)) == SCENE_IS_LOADING) {
@@ -102,8 +99,7 @@ void render_cd_wait_animation_on_new_field(void)
 }
 
 /* Draws fourteen pulsing glyphs along the saved CD-wait path, interpolated for the requested trail layer. */
-void draw_cd_wait_sprite_trail(s32 blend_step)
-{
+void draw_cd_wait_sprite_trail(s32 blend_step) {
     SpriteQuadScratch *scratch;
     POLY_FT4 *packet;
     POLY_FT4 *quad;
@@ -231,4 +227,4 @@ u16 scene_sprite_cached_mode = 0;
 u16 scene_sprite_red_flash_ticks = 0;
 u8 scene_sprite_last_field = 0;
 s16 scene_sprite_list_initialized = 0;
-SpritePartTexture *scene_sprite_list_base = 0;
+SpritePartTexture *scene_sprite_list_base = NULL;

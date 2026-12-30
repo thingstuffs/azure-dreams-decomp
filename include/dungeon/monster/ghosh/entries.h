@@ -8,7 +8,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void no_op_ghosh_hook(struct ActorRecord *unused_body, struct ObjectPosition *unused_position,
+void noop_ghosh_action(struct ActorRecord *unused_body, struct ObjectPosition *unused_position,
                       struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 /* Script commands. The controller passes four words; a routine lists those that it reads. */

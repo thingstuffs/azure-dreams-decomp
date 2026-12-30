@@ -7,8 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
 void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite);
-void enter_idle_timeout_pose(ActorRecord *player_actor, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
-
+void enter_idle_timeout_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void clear_item_slot(DungeonItemEntry *item);
 struct DroppedObjectMotionBody;

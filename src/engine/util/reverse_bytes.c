@@ -2,8 +2,7 @@
 #include "engine/util.h"
 
 /* Reverses len bytes in place and returns the original buffer pointer. */
-void *reverse_bytes(u8 *buf, u16 len)
-{
+void *reverse_bytes(u8 *buf, u16 len) {
     u8 *start = buf;
     u8 *end = start + (len - 1);
     while (buf < end) {

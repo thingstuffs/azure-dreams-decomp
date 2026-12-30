@@ -4,9 +4,8 @@
 #include "engine/node.h"
 
 /* Asks for the removal of the node, if there is one. */
-void flag_node_for_removal(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void flag_node_for_removal(ObjectNodeHeader *node) {
+    if (node != NULL) {
         node->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }

@@ -15,8 +15,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/monster/blume.h"

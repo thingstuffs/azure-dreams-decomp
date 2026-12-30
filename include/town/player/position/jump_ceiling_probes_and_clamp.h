@@ -14,8 +14,6 @@ typedef struct {
     s32 unused[2];
 } LocalVec;
 
-
-
 s16 find_greatest_surface_z_over_probes(LocalVec *position, TownProbeSample *offsets, s32 count);
 s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, s32 offset_index);
 extern TownProbeSample *town_upper_bound_probe_samples_pointer;

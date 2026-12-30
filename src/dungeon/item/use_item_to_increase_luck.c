@@ -18,7 +18,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 
-
 /* Uses a luck item: raises luck by 1 up to 255. The player's use is deferred (returns 0); a refused item is dropped. */
 s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     u8 luck;
@@ -30,7 +29,7 @@ s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *item, s16 a
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

@@ -16,7 +16,7 @@
 
 /* Starts Beldo's attack against a compatible neighbor within 64 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_beldo_large_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *nearby_actor;
     s16 relative_height;
@@ -60,12 +60,12 @@ s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_FULL;
         actor->creature.attack_bonus = 32;
         actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         return MONSTER_ATTACK_STARTED;
     }
 

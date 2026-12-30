@@ -15,14 +15,10 @@
 #include "dungeon/level/movement_limits.h"
 #include "script_symbols.h"
 
-
-
-
 typedef struct {
     u8 x;
     u8 y;
 } CoordBuf;
-
 
 /* Cycles a floor palette and, after the ending, places a Wind Crystal on the floor after a delay if none is held or
  * lying there. */
@@ -50,7 +46,7 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct Ob
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != ITEM_WIND_CRYSTAL) || (item->kind != ITEM_KIND_CRYSTAL)) {
             if (animation->spawn_delay == 0) {
-                animation->spawn_delay = 0x40;
+                animation->spawn_delay = 64;
             }
         }
     }

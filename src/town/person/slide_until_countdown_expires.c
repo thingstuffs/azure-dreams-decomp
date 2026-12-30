@@ -3,7 +3,6 @@
 #include "shared/object_flags.h"
 #include "town/person.h"
 
-
 /* Decrement the timer. Request removal if it goes negative, otherwise subtract 0x155555 from the fixed-point X
  * position. */
 #include "town/person/timed_actor_motion_g00677.h"

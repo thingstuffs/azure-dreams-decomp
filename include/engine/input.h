@@ -12,7 +12,7 @@ enum ControllerReplyOffset {
     PAD_REPLY_BUTTONS_LOW = 3
 };
 
-enum { PAD_REPLY_LENGTH = 0x22 };
+#define PAD_REPLY_LENGTH 0x22
 extern u8 controller_port_one_reply[];
 extern u8 controller_port_two_reply[];
 

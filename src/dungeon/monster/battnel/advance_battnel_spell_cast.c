@@ -9,7 +9,7 @@ enum {
 
 /* Battnel starts its six-tick release hold on a step to frame 4, a loop,
  * animation end or an offscreen update. */
-void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
+void update_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -20,12 +20,12 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
-            try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
+            cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_battnel_turn_action);
+        return_from_empty_spell(body, actor, update_battnel_turn);
         return;
     }
 
@@ -48,7 +48,7 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
         if (action_slot_occupied()) {
             return;
         }
-        finish_turn_spending_if_left(body, sprite, actor, update_battnel_turn_action);
+        finish_turn_spending_if_left(body, sprite, actor, update_battnel_turn);
         return;
     }
 }

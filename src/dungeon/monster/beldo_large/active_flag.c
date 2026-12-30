@@ -14,9 +14,6 @@
 #include "engine/node.h"
 #include "dungeon/actor/animation.h"
 
-
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/monster/beldo_large.h"
@@ -24,8 +21,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* Extracts flag 0x2000 from the supplied word. */
-static __inline__ u16 active_flag(u32 flags)
-{
+static __inline__ u16 active_flag(u32 flags) {
     return flags & 0x2000;
 }
 
@@ -42,12 +38,12 @@ void create_scripted_kewne_actor(void) {
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *facing_frames;
 
         actor = NODE_BODY(object);
-        object->update_callback = &advance_kewne_scene_and_town_return;
+        object->update_callback = &update_kewne_scene_and_town_return;
         actor->creature.species = MONSTER_KEWNE;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -59,7 +55,7 @@ void create_scripted_kewne_actor(void) {
         origin_y = reference_tile_object.tile_y;
         sprite->frameTable = beldo_slow_bob_direction_frames;
         sprite->tile_y = origin_y + 7;
-        initialize_actor_sprite_and_animation(object, position, sprite, 0);
+        init_actor_sprite_and_animation(object, position, sprite, 0);
         actor->creature.facing = 3 * ANGLE_QUARTER_TURN;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(3 * ANGLE_QUARTER_TURN)], 0);

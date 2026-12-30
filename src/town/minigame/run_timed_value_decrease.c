@@ -5,11 +5,9 @@
 #include "town/minigame.h"
 #include "town/minigame/keima.h"
 
-
 /* At the race's gallop, moves the object -16 in Y for 24 updates with random bursts; once the stage drops below it,
  * adds 320 back. */
-void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position)
-{
+void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position) {
     s16 state;
     KeimaState *owner;
 
@@ -18,14 +16,11 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
 
     switch (state) {
     case 0:
-    {
-
         if ((s16)owner->stage != KEIMA_RACE_GALLOP) {
             break;
         }
-        sequence->timer = 0x18; sequence->state++;
+        sequence->timer = 24; sequence->state++;
         break;
-    }
 
     case 1:
         position->y.v += WORLD_UNITS(-16);
@@ -42,7 +37,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
     case 2:
         if ((s16)owner->stage < KEIMA_RACE_GALLOP) {
             sequence->state = 0;
-            position->y.v += WORLD_UNITS(0x140);
+            position->y.v += WORLD_UNITS(320);
         }
         break;
     }

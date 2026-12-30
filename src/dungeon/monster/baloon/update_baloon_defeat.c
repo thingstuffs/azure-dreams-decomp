@@ -15,7 +15,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
@@ -24,9 +23,6 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/direction.h"
 #include "shared/audio_commands.h"
-
-
-
 
 /* ActorRecord.action_phase of ACTOR_STATE_DEFEAT. */
 enum BaloonDefeatPhase {
@@ -39,8 +35,7 @@ enum BaloonDefeatPhase {
 
 /* Animates Baloon's spinning defeat, drops it into a nearby gap if one is found, then awards experience and removes
  * the actor. */
-void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 occupant_mask;
     ActorDirectionStep direction;
     ActorDirectionStep direction_table[DIRECTION_COUNT];
@@ -83,7 +78,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         rebased_z = (u16)body->height_offset.parts.high;
         body->action_work.height = 0;
         body->action_phase++;
-        height = motion->z.w.i;
+        height = position->z.w.i;
         height += rebased_z;
         body->tail.scratch.baloon.height = height;
         dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
@@ -93,7 +88,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     case BALOON_DEFEAT_SHRINK:
         body->action_timer = 0;
         body->action_phase++;
-        sprite->offset_y = -0x14;
+        sprite->offset_y = -20;
         sprite->scale_x = ONE / 2;
 
     /* fallthrough */
@@ -159,23 +154,23 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         direction.y = direction_table[FACING_DIRECTION(actor->creature.facing - ANGLE_QUARTER_TURN)].y;
 
         body->height_offset.value += scaled_speed << 4;
-        motion->velocity_x.v = (direction.x * lateral_speed) >> 4;
-        motion->velocity_y.v = (direction.y * lateral_speed) >> 4;
+        position->velocity_x.v = (direction.x * lateral_speed) >> 4;
+        position->velocity_y.v = (direction.y * lateral_speed) >> 4;
 
-        if ((body->action_timer++) < 0x2D) {
+        if ((body->action_timer++) < 45) {
             return;
         }
 
         body->action_timer = 0;
         body->action_phase++;
         sprite->angle_z = ANGLE_HALF_TURN;
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->x.w.i = tile_center(sprite->tile_x);
-        motion->y.w.i = tile_center(sprite->tile_y);
-        motion->z.w.i = body->tail.scratch.baloon.height;
-        motion->velocity_z.v = WORLD_UNITS(40);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        position->x.w.i = tile_center(sprite->tile_x);
+        position->y.w.i = tile_center(sprite->tile_y);
+        position->z.w.i = body->tail.scratch.baloon.height;
+        position->velocity_z.v = WORLD_UNITS(40);
         body->action_work.height = 0;
-        body->height_offset.parts.high = body->tail.scratch.baloon.height - 0x12C;
+        body->height_offset.parts.high = body->tail.scratch.baloon.height - 300;
         sprite->scale_x = ONE * 3 / 8;
 
         for (attempt = 0; attempt < 0xA; attempt++) {
@@ -185,7 +180,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             random_x_or_found = random_below_limit(7) - 3;
             random_y = random_below_limit(6) - 2;
             x_offset = random_x_or_found << TILE_SHIFT;
-            x = motion->x.w.i + x_offset;
+            x = position->x.w.i + x_offset;
             if (x >= 0x1020) {
                 continue;
             }
@@ -194,7 +189,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             }
 
             y_offset = random_y << TILE_SHIFT;
-            y = motion->y.w.i + y_offset;
+            y = position->y.w.i + y_offset;
             if (y >= 0x1020) {
                 continue;
             }
@@ -204,17 +199,17 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 
             landing_x = x;
             landing_y = y;
-            if (is_position_blocked_or_without_floor(landing_x, landing_y, -0x200) != 0) {
+            if (is_position_blocked_or_without_floor(landing_x, landing_y, -512) != 0) {
                 continue;
             }
-            if (sample_terrain_surface_height(landing_x, landing_y, -0x200) < TERRAIN_NO_FLOOR) {
+            if (sample_terrain_surface_height(landing_x, landing_y, -512) < TERRAIN_NO_FLOOR) {
                 continue;
             }
 
             random_x_or_found = 0xB;
             attempt = random_x_or_found;
-            motion->x.w.i += x_offset;
-            motion->y.w.i += y_offset;
+            position->x.w.i += x_offset;
+            position->y.w.i += y_offset;
         }
 
         if (random_x_or_found == 0xB) {
@@ -222,12 +217,12 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
 
         body->action_phase = BALOON_DEFEAT_REMOVE;
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         sprite->flags |= SPRITE_HIDDEN;
         return;
 
     case BALOON_DEFEAT_FALL:
-        if ((body->action_timer++) < 0x1E) {
+        if ((body->action_timer++) < 30) {
             return;
         }
         body->action_timer = 0;
@@ -235,7 +230,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         return;
 
     case BALOON_DEFEAT_REMOVE:
-        if ((body->action_timer++) < 0xA) {
+        if ((body->action_timer++) < 10) {
             return;
         }
         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {

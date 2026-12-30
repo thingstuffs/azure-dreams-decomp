@@ -13,10 +13,6 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 
-
-
-
-
 #include "dungeon/monster/glacier.h"
 #include "dungeon/monster/glacier_frames.h"
 #include "shared/actor_status_flags.h"
@@ -26,8 +22,7 @@
  * time unless it resists sleep. */
 /* Creates Glacier with default frames at glacier_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_glacier(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_glacier(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     s32 property_flags;
     s32 state_flags;
@@ -37,13 +32,13 @@ ActorRecord *spawn_glacier(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         u8 *direction_frames;
 
         spawned_actor = NODE_BODY(object);
-        object->update_callback = update_glacier_actor;
+        object->update_callback = update_glacier_motion_and_facing;
         spawned_actor->creature.species = MONSTER_GLACIER;
         register_node(object, project_sprite_chain);
 
@@ -80,10 +75,10 @@ ActorRecord *spawn_glacier(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_glacier_actor_behavior;
+        actor->action_callback.handler = update_glacier_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;

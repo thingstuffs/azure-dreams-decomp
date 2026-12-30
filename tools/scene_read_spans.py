@@ -148,7 +148,7 @@ TOWN_SCRIPT_EXEC_READERS = (
     ('read_cd_data_and_wait', *START_CD_READ_WITNESS),
 )
 TOWN_CACHE_ENGINE_READERS = (
-    ('initialize_town_resource_context', 0x8009D5C0, 380,
+    ('init_town_resource_context', 0x8009D5C0, 380,
      'c755c27a3fa34425d8a0428c5f02224738896dfbb21ba30fe32d9a3d580ac5df'),
     ('Town cache lookup, allocation and activation', 0x8008AF2C, 556,
      'cbfaa22a69786c092a635dff608135517343dacee93328e7706c1472c17cecba'),
@@ -233,7 +233,7 @@ TOWN_CATALOG_MODULE_READERS = {
 TOWN_CATALOG_PHASES = {1: 'handle_catalog_grid_input', 5: 'load_catalog_detail_texture',
                        8: 'handle_catalog_detail_input', 12: 'load_catalog_adjacent_detail_texture'}
 TOWN_SETUP_DESCRIPTORS = (
-    # setup_town_scene reads two resident and two Town engine descriptors.
+    # load_town_scene reads two resident and two Town engine descriptors.
     ('slus', 0x80080ea0, 'town'),
     ('slus', 0x80080e28, 'main'),
     ('town', 0x800d1d54, 'town'),
@@ -590,7 +590,7 @@ RESOURCE_DESCRIPTOR_PACKER = (
     0x12ed4, 32, '2a210bccfaffdff253fa816ffe72ed6c185be5f23a5b21e47b4e94d4a335395d',
 )
 FLOOR_SPAWN_MODULE_READERS = {
-    'setup_dungeon_floor_encounters': (
+    'choose_floor_layout_and_load_encounters': (
         0x2e80, 1604, '60ffe6db948a52eae0fae5a2cbefc6344f37438386c207ec2fc61aeb8fa0a258',
     ),
     'load_floor_spawn_tables': (
@@ -682,8 +682,8 @@ def town_chunk_transfers(town, read, transfer):
             raise ValueError('Town map chunk table pointer lies outside its catalog')
         return struct.unpack_from(fmt, town, address - TOWN_ENGINE_DELTA)
 
-    # initialize_building_scene_assets skips the special kind at the end of
-    # the Town table. initialize_building_graphics also requests kind zero.
+    # init_building_scene_assets skips the special kind at the end of
+    # the Town table. init_building_graphics also requests kind zero.
     kinds = set(town[start - TOWN_ENGINE_DELTA:start + size - TOWN_ENGINE_DELTA:32]) | {0}
     result, seen = {}, set()
     for kind in sorted(kinds - {0x29}):
@@ -911,7 +911,7 @@ def transfer_table(executable, volumes, categories, town=None, floor_module=None
                 raise ValueError('Town catalog texture must read Town sectors')
             result[TOWN_CATALOG_TEXTURE, group] = extent
     if FLOOR_SPAWNS in categories:
-        # Ordinary floors start at one. setup_dungeon_floor_encounters skips
+        # Ordinary floors start at one. choose_floor_layout_and_load_encounters skips
         # load_floor_spawn_tables from floor forty onward.
         for floor in range(1, 40):
             extent = transfer(0x3f5e + floor, 1)

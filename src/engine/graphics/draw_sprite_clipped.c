@@ -11,7 +11,6 @@
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
 
-
 #define SET_TEXTURE_SPAN(start, extent, origin, size, angle) \
     {                                                        \
         (start) = (origin);                                  \
@@ -23,8 +22,7 @@
 
 /* Draw quads with a valid ordering depth and at least one corner near the screen. Mark the sprite offscreen if none
  * qualify. */
-void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
-{
+void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s32 translation_z;
     SpritePartCallback callback;
     SpriteQuadPacket *packet;

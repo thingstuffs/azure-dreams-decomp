@@ -10,19 +10,18 @@
 #include "town/data.h"
 
 /* Sets up a door transition child: a translucent additive sprite placed and colored by its index. */
-void initialize_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *render_state)
-{
+void init_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 matrix_index;
     s32 index;
 
     index = object->index;
-    render_state->frame_entry = 0;
-    render_state->frame_index = 0;
-    render_state->frame_ticks = 0;
-    render_state->source = dimmed_sprite_source;
+    sprite->frame_entry = NULL;
+    sprite->frame_index = 0;
+    sprite->frame_ticks = 0;
+    sprite->source = dimmed_sprite_source;
     register_node(NODE_HEADER(object), draw_sprites_with_dimmed_copies);
-    render_state->tpage_abr = BLEND_ADD;
-    render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
+    sprite->tpage_abr = BLEND_ADD;
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
     object->x = rsin(door_projection_initial_angles[index]);
     object->y = 0;
     object->z = rcos(door_projection_initial_angles[index]);

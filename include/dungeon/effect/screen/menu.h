@@ -52,7 +52,6 @@ typedef struct FamiliarMarkerWork {
     s16 frames_left;
 } FamiliarMarkerWork;
 
-
 /* Wrapped VRAM scroll state stored after the object-node header. */
 typedef struct WrappedTextureScrollBody {
     u8 pad_00[2];
@@ -185,7 +184,7 @@ void update_blinking_sprite_flash(BlinkingFlashBody *body, ObjectPosition *unuse
 void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_shaded_vertical_quad(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_draw_value);
 void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *coords, SpriteFrameState *sprite);
+void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);

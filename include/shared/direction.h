@@ -41,15 +41,11 @@ enum MapDirection {
 };
 
 /* Mask for the byte offset of an eight-way heading in a halfword direction table. */
-enum DirectionByteOffset {
-    /* Keep the three direction bits at halfword spacing after shifting a heading by eight */
-    DIR_STEP_BYTE_MASK = 0xE,
-};
+/* Keep the three direction bits at halfword spacing after shifting a heading by eight */
+#define DIR_STEP_BYTE_MASK 0xE
 
 /* Parity of the eight-way direction index. */
-enum DirectionBits {
-    DIRECTION_DIAGONAL_BIT = 1, /* Odd direction indices step along both map axes */
-};
+#define DIRECTION_DIAGONAL_BIT 1 /* Odd direction indices step along both map axes */
 
 /* Offsets added to or subtracted from an eight-way direction index. */
 enum DirectionTurn {
@@ -58,23 +54,15 @@ enum DirectionTurn {
 };
 
 /* Bits of an angle that select one of eight headings. */
-enum HeadingMask {
-    ANGLE_OCTANT_MASK = 0xE00, /* Keep only whole direction steps within one turn */
-};
+#define ANGLE_OCTANT_MASK 0xE00 /* Keep only whole direction steps within one turn */
 
 /* Low angle bits giving the position within a half turn. */
-enum AnglePhaseMask {
-    ANGLE_HALF_TURN_MASK = 0x7FF, /* The low eleven bits: an angle within half a turn */
-};
+#define ANGLE_HALF_TURN_MASK 0x7FF /* The low eleven bits: an angle within half a turn */
 
 /* Shift for reading the quadrant of a fixed-point heading. */
-enum AngleQuadrantShift {
-    ANGLE_QUADRANT_SHIFT = 0xA, /* Discard the angle within a quarter turn before testing quadrant bits */
-};
+#define ANGLE_QUADRANT_SHIFT 0xA /* Discard the angle within a quarter turn before testing quadrant bits */
 
 /* A facing angle is aligned to an eight-way direction before the player turns. */
-enum FacingAlignment {
-    FACING_STEP_MASK = 0xFE00, /* Round a halfword heading down to a multiple of ANGLE_STEP */
-};
+#define FACING_STEP_MASK 0xFE00 /* Round a halfword heading down to a multiple of ANGLE_STEP */
 
 #endif

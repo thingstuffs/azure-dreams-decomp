@@ -64,7 +64,7 @@ s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
         body->action_id = KILLER_STATE_GET_SERIOUS;
         if (actor->creature.state_flags & ACTOR_ANGRY) {
@@ -86,7 +86,7 @@ s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     sprite->frameTable = direction_frames;
     select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     if ((body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) == 0) {
         actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
     }

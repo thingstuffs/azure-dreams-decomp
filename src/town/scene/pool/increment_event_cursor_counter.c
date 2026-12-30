@@ -4,10 +4,6 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-
-
-
-
 /* Add one to the event countdown in the town's event cursor entry. */
 void increment_event_cursor_counter(void) {
     TownProgressEntry *counter_record;

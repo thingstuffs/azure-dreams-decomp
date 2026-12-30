@@ -23,7 +23,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/kewne_frames.h"
 
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
@@ -38,7 +37,7 @@ static __inline__ void carry_out_kewne_action(enum TurnActionCode action,
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
         if (try_kewne_attack(body, position, sprite, actor) == KEWNE_ATTACK_NONE) {
-            start_kewne_attack_action(body, position, sprite, actor);
+            begin_kewne_attack(body, position, sprite, actor);
         }
         return;
 
@@ -58,7 +57,7 @@ static __inline__ void carry_out_kewne_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 kewne_spell_direction_frames, dispatch_kewne_actions);
+                                 kewne_spell_direction_frames, update_kewne_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -69,7 +68,7 @@ static __inline__ void carry_out_kewne_action(enum TurnActionCode action,
 }
 
 /* Only player-side Kewne charges while the player holds the idle pose. */
-void dispatch_kewne_actions(ActorRecord *body, ObjectPosition *position,
+void update_kewne_turn(ActorRecord *body, ObjectPosition *position,
                                          SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);
@@ -158,6 +157,6 @@ void dispatch_kewne_actions(ActorRecord *body, ObjectPosition *position,
         look_at_nearby_player_when_idle(actor, sprite);
     } else if (get_entity_effect_value(&actor->creature, STATUS_PARALYSIS) == 0 &&
                primary_actor_record->action_id == PLAYER_STATE_IDLE_POSE) {
-        try_begin_kewne_idle_turn(body, position, sprite, actor);
+        begin_kewne_idle_pose_after_delay(body, position, sprite, actor);
     }
 }

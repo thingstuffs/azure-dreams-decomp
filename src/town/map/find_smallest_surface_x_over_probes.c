@@ -14,7 +14,7 @@ s16 find_smallest_surface_x_over_probes(IntVector3 *position, TownProbeSample *o
     if (count > 0) {
         do {
             sample_x = find_smallest_surface_x_at_probe(position, offsets, index);
-            if ((sample_x << 0x10) < (minimum << 0x10)) {
+            if ((sample_x << 16) < (minimum << 16)) {
                 minimum = sample_x;
             }
             index += 1;

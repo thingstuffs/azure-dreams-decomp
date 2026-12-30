@@ -9,12 +9,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 
-
-
-
-
-
-
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/entity.h"
@@ -31,38 +25,12 @@
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/player/object.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern u8 troll_sword_hop_start_direction_frames[];
 extern u8 troll_hammer_hop_start_direction_frames[];
 extern u8 troll_bow_gun_hop_start_direction_frames[];
-void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity);
+void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Tile budget for the initial bow gun scan and its continuation after misses. */
-enum TrollBowGunRange {
-    TROLL_BOW_GUN_RANGE = 10, /* Reach of the bow gun in tiles */
-};
+#define TROLL_BOW_GUN_RANGE 10 /* Reach of the bow gun in tiles */
 
 #endif

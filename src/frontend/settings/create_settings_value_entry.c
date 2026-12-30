@@ -12,8 +12,8 @@ void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const Ma
     ObjectNodeHeader *record;
     MainTitleValueEntry *entry;
 
-    record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
-    if (record != 0) {
+    record = alloc_flagged_object_node(NODE_PLAIN_SPRITE);
+    if (record != NULL) {
         entry = NODE_BODY(record);
         *entry = *template;
         record->update_callback = update;

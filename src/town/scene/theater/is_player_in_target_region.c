@@ -4,10 +4,7 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 
-
-
-
-/* Returns whether the player's X is from 0x341 to 0x39F and the Y below 0x3F0. */
+/* Returns whether the player's X is from 833 to 927 and the Y below 1008. */
 s32 is_player_in_target_region(void) {
     ScriptVariableBlock *position;
     s32 x;
@@ -18,8 +15,8 @@ s32 is_player_in_target_region(void) {
     position = town_scene_root->position;
     x = position->variables[TOWN_VAR_X];
     y = position->variables[TOWN_VAR_Y];
-    if (x >= 0x341 && x <= 0x39F) {
-        if (y < 0x3F0) {
+    if (x >= 833 && x <= 927) {
+        if (y < 1008) {
             return 1;
         }
     }

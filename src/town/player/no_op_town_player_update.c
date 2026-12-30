@@ -3,5 +3,5 @@
 #include "town/player/motion.h"
 
 /* Return without performing any work. */
-void no_op_town_player_update(void) {
+void noop_update(void) {
 }

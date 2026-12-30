@@ -17,7 +17,7 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, A
     ObjectPosition *position;
     PositionedGraphicEffectBody *fade;
 
-    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = fade_color_toward_half_and_complete;
         register_node(object, project_sprite_chain);
@@ -32,7 +32,7 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, A
         graphics->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade = NODE_BODY(object);
         fade->target = target;
-        fade->frames_left = 0x1C;
+        fade->frames_left = 28;
     }
     return object;
 }

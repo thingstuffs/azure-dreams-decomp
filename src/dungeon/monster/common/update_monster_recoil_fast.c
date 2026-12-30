@@ -12,10 +12,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Applies Nyuel's pending HP change; at 0 HP starts its defeat, otherwise slows the recoil and settles Nyuel back on
  * its tile. */
-void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
     s32 velocity_x;
@@ -23,16 +22,16 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_actor_hp_delta(actor_data);
-        motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor_data->creature.movement_facing)] << 19;
-        motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor_data->creature.movement_facing)] << 19;
+        apply_actor_hp_delta(actor);
+        position->velocity_x.v =
+            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
+        position->velocity_y.v =
+            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
         body->action_phase++;
 
-        if (actor_data->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, nyuel_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -40,7 +39,7 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
             timer = RECOIL_WAIT_FOR_ANIMATION;
@@ -49,10 +48,10 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = velocity_x - velocity_x / 4;
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_y.v = velocity_y - velocity_y / 4;
+        velocity_x = position->velocity_x.v;
+        position->velocity_x.v = velocity_x - velocity_x / 4;
+        velocity_y = position->velocity_y.v;
+        position->velocity_y.v = velocity_y - velocity_y / 4;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -61,39 +60,39 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
-        if (actor_data->creature.hp != 0) {
+        if (actor->creature.hp != 0) {
             body->action_timer = 8;
             body->action_phase++;
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        begin_actor_defeat_with_frames(body, position, sprite, nyuel_defeat_direction_frames);
         return;
 
     case ACTOR_RECOIL_SETTLE:
         timer = body->action_timer;
         if (timer > 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
         if ((sprite->flags & SPRITE_ANIM_DONE) &&
-            actor_data->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
+            actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, nyuel_defeat_direction_frames);
             return;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
             owner_node = g_dungeon_status.pending_display_owner;
-            if (owner_node == NODE_HEADER(actor_data)) {
+            if (owner_node == NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
             }
-            body->action_callback.handler = update_nyuel_behavior;
+            body->action_callback.handler = update_nyuel_turn;
             return;
         }
 

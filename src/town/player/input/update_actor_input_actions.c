@@ -21,8 +21,7 @@ struct TownPlayerRecord;
  * adjustment and the drop response. Otherwise a drop of at least four units starts a fall at once. Triangle jumps
  * first. Cross checks adjacent entries before attack availability. Without Cross, a positive direction match skips
  * the fallback. */
-void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     s16 ground_height;
     s32 pressed_buttons;
@@ -33,7 +32,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     }
@@ -68,7 +67,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
                 return;
             }
         }
-        initialize_interaction_fallback_action(player, position, sprite);
+        init_interaction_fallback_action(player, position, sprite);
     }
 
 }

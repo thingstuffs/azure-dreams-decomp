@@ -7,8 +7,6 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
 /* Carries out Manoeva's turn choice to wait or move and returns 0; returns 1 when the caller should go on to act. */
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state) {
     ActorRecord *saved_actor;

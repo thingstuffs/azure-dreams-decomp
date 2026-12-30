@@ -19,8 +19,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* ActorRecord.action_phase of the attack with a charge. */
 enum KrakenChargePhase {
     KRAKEN_CHARGE_BEGIN = 0, /* set the first frames; off screen do the damage at once and go to RETURN */
@@ -31,7 +29,7 @@ enum KrakenChargePhase {
 
 /* Runs Kraken's charge attack: winds up, rushes the way it faces and strikes, returns to its tile center, then spends
  * 1 MP. */
-void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_x;
     s32 dir_y;
     s32 direction_index;
@@ -59,8 +57,8 @@ void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
     case KRAKEN_CHARGE_WIND_UP:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(sprite, kraken_charge_direction_frames, actor->creature.facing);
-            motion->velocity_x.v = (dir_x << 18) + (dir_x << 17);
-            motion->velocity_y.v = (dir_y << 18) + (dir_y << 17);
+            position->velocity_x.v = (dir_x << 18) + (dir_x << 17);
+            position->velocity_y.v = (dir_y << 18) + (dir_y << 17);
             body->action_timer = 8;
             play_sound_if_enabled(AUDIO_KRAKEN_CHARGE);
             body->action_phase++;
@@ -73,15 +71,15 @@ void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
         }
         return;
     case KRAKEN_CHARGE_RETURN:
-        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xF) >> 1;
-        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xF) >> 1;
+        position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) >> 1;
+        position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) >> 1;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            motion->velocity_x.v = motion->velocity_y.v = 0;
+            position->velocity_x.v = position->velocity_y.v = 0;
             actor->creature.state_flags |= ACTOR_HOVERING;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = update_actor_animation_and_dispatch;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_kraken_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             if (actor->creature.pending_turn_updates == 0) {
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

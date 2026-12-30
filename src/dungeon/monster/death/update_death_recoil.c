@@ -11,19 +11,19 @@
 
 /* Applies the HP change; at zero HP starts the defeat sequence, else holds Death in place, recenters it and returns
  * to its action dispatch. */
-void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void update_death_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 delay;
     ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_IN_PLACE_HIT:
-        apply_actor_hp_delta(actor_data);
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        apply_actor_hp_delta(actor);
+        position->velocity_x.v = position->velocity_y.v = 0;
         body->action_phase++;
 
-        if (actor_data->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, death_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, death_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -31,7 +31,7 @@ void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase = ACTOR_RECOIL_IN_PLACE_SETTLE;
             return;
         }
-        if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             delay = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
             delay = RECOIL_WAIT_FOR_ANIMATION;
@@ -40,7 +40,7 @@ void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                         /* fall through */
 
     case ACTOR_RECOIL_IN_PLACE_WAIT:
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        position->velocity_x.v = position->velocity_y.v = 0;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -49,9 +49,9 @@ void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
-        if (actor_data->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, death_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, death_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 2;
@@ -61,20 +61,20 @@ void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     case ACTOR_RECOIL_IN_PLACE_SETTLE:
         if (body->action_timer != 0) {
-            motion->velocity_x.v = motion->velocity_y.v = 0;
+            position->velocity_x.v = position->velocity_y.v = 0;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
-        if (owner_node == NODE_HEADER(actor_data)) {
+        if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = dispatch_death_actions;
+        body->action_callback.handler = update_death_turn;
         return;
 
     default:

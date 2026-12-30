@@ -6,20 +6,15 @@
 #include "shared/entity.h"
 #include "dungeon/actor.h"
 
-
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
 /* During action selection only mask the path length. Otherwise run the Wall of Fire's actions, motion and landing,
  * then mark it asleep. */
-void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
-{
+void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *object = actor;
-    register ObjectPosition *motion = motion_arg;
+    register ObjectPosition *motion = position;
     SpriteFrameState *actor_sprite = sprite;
     ActorRecord *object_base = object;
     ActorActionHandler callback;
@@ -33,7 +28,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteF
     }
 
     callback = object_base->action_callback.handler;
-    if (callback != 0) {
+    if (callback != NULL) {
         callback(object_base, motion, actor_sprite, object_base);
     }
     floor_contact_callbacks[object_base->action_id](object_base, motion, actor_sprite, object_base);

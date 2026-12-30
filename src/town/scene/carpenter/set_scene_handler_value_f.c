@@ -3,7 +3,6 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-
 void set_scene_handler_value_f(s32 handler_value) {
     scene_handler_f_value = handler_value;
 }

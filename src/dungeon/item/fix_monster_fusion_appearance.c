@@ -11,7 +11,6 @@ struct ObjectNodeHeader;
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
 #include "dungeon/player/item.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
@@ -24,7 +23,6 @@ struct DungeonItemEntry;
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
 #include "shared/item_ids.h"
-
 
 /* Uses the item that fixes a monster's appearance: a monster carrying nothing keeps it and gains that talent, else it
  * is dropped. */
@@ -55,7 +53,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
                 if (entity->creature.carried_item.kind == ITEM_KIND_NONE) {
                     if (feed_actor_restore_mp(entity,
                             (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                            0) == 0) {
+                            NULL) == 0) {
                         place_actor_item(entity, item);
                         return 1;
                     }

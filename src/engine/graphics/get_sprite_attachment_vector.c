@@ -5,8 +5,6 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-
-
 /* Gets the sprite's attachment point entry_id into out_vec; without one, gives (0, 0, -64) once the animation is
  * done, else returns 0 and leaves out_vec. */
 SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
@@ -23,7 +21,7 @@ SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, Sprite
     } else if (sprite->flags & SPRITE_ANIM_DONE) {
         entry = table;
         out_vec->vx = out_vec->vy = 0;
-        out_vec->vz = -0x40;
+        out_vec->vz = -64;
     }
     return entry;
 }

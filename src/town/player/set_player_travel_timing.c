@@ -12,8 +12,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/record.h"
 /* Set travel timing from distance and speed, or snap motion to the destination. */
-void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 base_ticks;
     s32 scaled_ticks;
     s32 distance;
@@ -22,30 +21,30 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, S
     ObjectIndexSlot *movement_state;
     object_index_slots[actor->slot].motion_id = 0;
     actor->sub_callback = &move_player_to_target_on_ground;
-    distance = estimate_vector_length((actor->target_x << 0x10) - motion->x.v,
-        (actor->target_y << 0x10) - motion->y.v);
+    distance = estimate_vector_length((actor->target_x << 16) - position->x.v,
+        (actor->target_y << 16) - position->y.v);
     if (distance < 0) {
         distance += 0x1FFFF;
     }
     movement_state = &object_index_slots[actor->slot];
-    base_ticks = distance >> 0x11;
+    base_ticks = distance >> 17;
     actor->timer = base_ticks;
     speed_modifier = movement_state->motion_param;
     if (speed_modifier == (-0x80)) {
-        motion->x.v = actor->target_x << 0x10;
-        motion->y.v = actor->target_y << 0x10;
-        motion->z.w.i -= 0x80;
-        motion->z.w.i = query_ground_height(motion);
-        stand_player_and_schedule_mode_dispatch(actor, (motion), sprite);
+        position->x.v = actor->target_x << 16;
+        position->y.v = actor->target_y << 16;
+        position->z.w.i -= 128;
+        position->z.w.i = query_ground_height(position);
+        stand_player_and_schedule_mode_dispatch(actor, (position), sprite);
         return;
     }
     if (speed_modifier > 0) {
-        actor->timer = (base_ticks << 4) / (speed_modifier + 0x10);
+        actor->timer = (base_ticks << 4) / (speed_modifier + 16);
         return;
     }
     if (speed_modifier < 0) {
         modifier_magnitude = abs(speed_modifier);
-        scaled_ticks = base_ticks * (modifier_magnitude + 0x10);
+        scaled_ticks = base_ticks * (modifier_magnitude + 16);
         actor->timer = scaled_ticks / 16;
     }
 }

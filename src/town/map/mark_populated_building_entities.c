@@ -8,8 +8,7 @@
 
 /* For nonzero building IDs in lots 0 through 32, pass the lot coordinates and tile entry to func_800B7B48 and mark
  * the building record. */
-void mark_populated_building_entities(void)
-{
+void mark_populated_building_entities(void) {
     s32 entry_index = 0;
     TownBuildingRecord *entities = town_building_records;
     TownBuildingSlotRectangle *slot_rectangle = town_building_slot_rectangles;

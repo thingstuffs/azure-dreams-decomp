@@ -27,7 +27,7 @@ u8 *select_response_by_selector_and_flags(SceneObjectSet *set, s32 entry_index, 
     } else if (person_id == TOWN_PERSON_PLAYER) {
         response = fur_shop_selector_one_response;
     } else {
-        clear_sbs22_pad37_flag();
+        clear_script_flag_sbs22_pad37();
         response = fur_shop_other_selector_response;
     }
     return response;

@@ -13,15 +13,14 @@ void move_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion)
     if (player->timer < 0) {
         motion->z.v = player_target_position.z.v;
         clear_object_velocity(motion);
-        player->timer = 0xA;
+        player->timer = 10;
         player->sub_callback = &approach_player_target_position;
     }
 }
 
 /* Spins the player while easing toward the target X and Y; when the timer ends, snaps there and lets the player
  * fall. */
-void approach_player_target_position(TownPlayerRecord *player, ObjectPosition *motion)
-{
+void approach_player_target_position(TownPlayerRecord *player, ObjectPosition *motion) {
     player->facing += ANGLE_STEP;
     motion->velocity_x.v =
         (player_target_position.x.v - motion->x.v) / 2;

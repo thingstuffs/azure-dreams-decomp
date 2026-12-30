@@ -9,7 +9,6 @@ extern u8 zu_sleep_direction_frames[];
 extern u8 zu_attack_direction_frames[];
 extern u8 zu_spell_direction_frames[];
 
-
 extern u8 zu_wake_direction_frames[];
 
 #endif

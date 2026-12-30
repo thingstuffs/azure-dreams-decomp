@@ -3,7 +3,7 @@
 #include "frontend/card/menu_defaults.h"
 
 /* Links menu entries to their primitive storage and copies the default primitive and shared settings. */
-void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count) {
+void init_menu_primitive_entries(CardDevSlotDetails *panel, s32 count) {
     s32 i;
     for (i = 0; i < count; i++) {
         panel->entries[i] = &panel->nodes[i];

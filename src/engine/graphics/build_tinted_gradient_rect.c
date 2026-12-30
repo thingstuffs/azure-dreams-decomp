@@ -7,8 +7,7 @@
 
 /* Builds a tinted rectangle with gradient top and bottom bands (a GradientRectCommands list) and returns
  * its base. The callers supply the destination inside their own records. */
-CommandSlot *build_tinted_gradient_rect(CommandSlot *command, const RECT *rect, const SpriteColor *tint)
-{
+CommandSlot *build_tinted_gradient_rect(CommandSlot *command, const RECT *rect, const SpriteColor *tint) {
     CVECTOR edge;
     SpriteColor center;
     s32 outer;

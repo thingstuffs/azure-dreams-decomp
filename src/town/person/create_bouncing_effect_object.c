@@ -12,7 +12,6 @@
 #include "shared/sprite_source.h"
 #include "town/person/falling_effect_data.h"
 
-
 /* Start a bouncing sprite 36 units above the supplied position with bounce index 2. */
 void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     ObjectPosition *position;
@@ -21,9 +20,9 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     ObjectNodeHeader *object;
     s32 spawn_z;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == NULL) {
-        return 0;
+        return NULL;
     }
     position = object->position;
     render_state = object->sprite;

@@ -22,29 +22,28 @@ void cycle_prop_animation_until_done(struct TownObjectRecord *self, struct Objec
 void remove_nodes_by_update_callback(void (*update_callback)());
 
 /* initialize_white_points_effect.c */
-void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* initialize_town_camera_states.c */
-void initialize_town_camera_states(void);
+void init_town_camera_states(void);
 
 /* initialize_secondary_view_state.c */
-void initialize_secondary_view_state(struct MapSecondaryCallbackState *view_state);
+void init_secondary_view_state(struct MapSecondaryCallbackState *view_state);
 
 /* init_shaded_ring_prop_and_map_tiles.c */
-void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
 void cycle_prop_animation(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_midpoint_tracking.c */
-void initialize_midpoint_tracking(struct TownCameraState *camera);
+void init_midpoint_tracking(struct TownCameraState *camera);
 
 /* run_prop_callback_or_retire.c */
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* retire_record_when_status_clear.c */
 void retire_record_when_status_clear(TownObjectRecord *object);
-
 
 /* select_building_and_toggle_scene_flag.c */
 void select_building_and_toggle_scene_flag(s8 building_id);

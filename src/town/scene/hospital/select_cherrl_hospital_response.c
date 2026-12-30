@@ -5,7 +5,6 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-
 /* Returns Cherrl's hospital response for the person, from the table that F_chriru_hospital_trg chooses; the middle
  * argument is not used. */
 u8 *select_cherrl_hospital_response(SceneObjectSet *set, s32 unusedValue, s32 person_id) {

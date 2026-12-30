@@ -6,15 +6,15 @@
 
 /* Start the map variant's building animation at tick zero. Use texture frames for tile entry 0x21, texture and
  * palette updates for 0x26 through 0x28 and ordinary animation otherwise. */
-void init_building_animation_for_map_variant(void) {
+void create_building_animation_for_map_variant(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;
     TownBuildingRecord *entry_table;
     u8 *variant_index;
     s32 entry_kind;
 
-    obj = allocate_flagged_object_node(0);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(0);
+    if (obj != NULL) {
         body = NODE_BODY(obj);
         entry_table = town_map_variants;
         variant_index = &town_map_variant;
@@ -25,15 +25,15 @@ void init_building_animation_for_map_variant(void) {
             if (entry_kind >= 0x21) {
                 if (entry_kind < 0x29) {
                     if (entry_kind >= 0x26) {
-                        obj->update_callback = advance_building_texture_and_palette;
+                        obj->update_callback = update_building_texture_and_palette;
                         return;
                     }
                 }
             }
         } else {
-            obj->update_callback = advance_building_texture_frame;
+            obj->update_callback = update_building_texture_frame;
             return;
         }
-        obj->update_callback = advance_building_animation_frame;
+        obj->update_callback = update_building_animation_frame;
     }
 }

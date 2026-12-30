@@ -12,8 +12,7 @@
 #include "town/map.h"
 #include "dungeon/level/movement_limits.h"
 
-void request_town_below_selected_building(void)
-{
+void request_town_below_selected_building(void) {
     s32 entry_index = 0x20;
     u8 *selection_state = town_map_selection_state;
     RuntimeDispatchState *dispatch_state = &runtime_dispatch_state;

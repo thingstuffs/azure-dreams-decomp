@@ -18,8 +18,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/battnel.h"
 
-
-
 #include "dungeon/data.h"
 
 /* ActorRecord.action_phase of the attack. */
@@ -34,7 +32,7 @@ enum BattnelAttackPhase {
 
 /* Advances the actor's movement sequence and, when the return animation ends or off screen, stops it on its own tile
  * and ends the turn step. */
-void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_index;
     s32 x_step;
     s32 y_step;
@@ -60,15 +58,15 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
         SELECT_VIEW_FRAMES(sprite, battnel_attack_direction_frames, actor->creature.facing);
 
-        if (actor->creature.target != 0) {
+        if (actor->creature.target != NULL) {
             ActorRecord *linked = actor->creature.target;
             ObjectPosition *height_entry = NODE_HEADER(linked)->position;
-            body->action_data.halves.high = height_entry->z.w.i - 0x34;
+            body->action_data.halves.high = height_entry->z.w.i - 52;
         } else {
             body->action_data.halves.high =
                 sample_terrain_surface_height(tile_origin(sprite->tile_x + x_step),
                     tile_origin(sprite->tile_y + y_step),
-                    actor->creature.ground_height - 0xA0) - 0x34;
+                    actor->creature.ground_height - 160) - 52;
         }
         body->action_timer = 2;
         body->action_phase++;
@@ -76,28 +74,28 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     case BATTNEL_ATTACK_RISE:
         body->height_offset.parts.high +=
-            (body->action_data.halves.high - motion->z.w.i) / 3;
+            (body->action_data.halves.high - position->z.w.i) / 3;
         if (body->action_timer > 0) {
             return;
         }
 
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        body->height_offset.parts.high = -0x18;
+        body->height_offset.parts.high = -24;
         body->action_timer = 4;
-        motion->velocity_x.v =
+        position->velocity_x.v =
             (x_step << 22) / body->action_timer;
-        motion->velocity_y.v = (y_step << 22) / body->action_timer;
+        position->velocity_y.v = (y_step << 22) / body->action_timer;
         body->action_phase++;
         return;
 
     case BATTNEL_ATTACK_APPROACH:
         body->height_offset.value +=
-            ((body->action_data.halves.high - motion->z.w.i) / 3) << 16;
+            ((body->action_data.halves.high - position->z.w.i) / 3) << 16;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        position->velocity_x.v = position->velocity_y.v = 0;
         body->action_timer = 10;
         body->action_phase++;
         return;
@@ -114,26 +112,26 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = (0 - x_step) << 19;
-        motion->velocity_y.v = (0 - y_step) << 19;
-        motion->velocity_z.v = WORLD_UNITS(-8);
+        position->velocity_x.v = (0 - x_step) << 19;
+        position->velocity_y.v = (0 - y_step) << 19;
+        position->velocity_z.v = WORLD_UNITS(-8);
         body->action_phase = BATTNEL_ATTACK_RETURN;
         return;
 
     case BATTNEL_ATTACK_RETURN:
-        motion->velocity_z.v += WORLD_UNITS(3) / 2;
+        position->velocity_z.v += WORLD_UNITS(3) / 2;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->height_offset.value = 0;
         SELECT_VIEW_FRAMES(sprite, battnel_attack_recover_direction_frames, actor->creature.facing);
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_battnel_turn_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_battnel_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

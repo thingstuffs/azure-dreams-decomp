@@ -2,8 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Count the occupied slots by testing the five cached markers. */
 s32 card_boot_count_cached_slots(void) {
     s32 i;

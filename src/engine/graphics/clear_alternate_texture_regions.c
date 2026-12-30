@@ -7,8 +7,7 @@
 #include "engine/graphics/texture_clear.h"
 
 /* Uploads a zeroed buffer to the selected rectangle, submits two transfers, and waits for drawing. */
-void clear_alternate_texture_regions(s16 use_alt_rect)
-{
+void clear_alternate_texture_regions(s16 use_alt_rect) {
     void *clear_buf;
 
     clear_buf = alloc_gpu_scratch_ring(0x2000);

@@ -5,8 +5,7 @@
 
 /* Fills the two outline commands (three-point lines, the second mirrored in x and y) for a rectangle and
  * returns the command after them. */
-void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
-{
+void *init_paired_packet_records(ColorCommand *line, const RECT *rect) {
     u8 height;
     void *records_end;
 
@@ -33,7 +32,6 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
 }
 
 /* Build the pair of line packets that outline the rectangle. */
-void initialize_packet_pair_from_record(ColorCommand *line, const RECT *rect)
-{
+void init_packet_pair_from_record(ColorCommand *line, const RECT *rect) {
     init_paired_packet_records(line, rect);
 }

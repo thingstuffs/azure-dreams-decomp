@@ -11,8 +11,7 @@
 #include "shared/object_node.h"
 
 /* Copies the selected record text without its terminator and returns the output end. */
-u8 *append_entity_display_text(ActorRecord *record, u8 *out)
-{
+u8 *append_entity_display_text(ActorRecord *record, u8 *out) {
     const u8 *src;
 
     if ((dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND) && record->creature.species != MONSTER_PLAYER) {

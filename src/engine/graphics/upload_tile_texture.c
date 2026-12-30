@@ -6,8 +6,7 @@
 #include "sdk/libgpu.h"
 
 /* Builds a scaled tile header and passes it with the image data to decode_compressed_image_to_vram. */
-void upload_tile_texture(SpritePackTile *tile, SpriteBundle *image, s32 data_offset)
-{
+void upload_tile_texture(SpritePackTile *tile, SpriteBundle *image, s32 data_offset) {
     RECT tile_header;
 
     tile_header.w = (tile->width_minus_one + 1) >> 1;

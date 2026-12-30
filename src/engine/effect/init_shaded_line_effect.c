@@ -6,7 +6,6 @@
 #include "engine/effect.h"
 #include "engine/effect/cd_sequence.h"
 
-
 struct ObjectPosition;
 struct SpriteFrameState;
 

@@ -1,0 +1,11 @@
+# Names of further places that say the role of their source though another routine is bound there; each with the reason.  The list only gets shorter.
+name	address	count	reason
+create_idle_map_object_b	0x800B93C0	1	both installed routines are empty
+create_uncached_ellipse_ring_effect	0x8017586C	1	the ring is the same effect; its update spawns another particle here, which the name does not say
+get_goods_history_variant_b	0x800186D8	1	the two routines are places of one source
+init_countdown_follow_up_entry_group_b	0x800C6AE4	1	the countdown installs the routine of its own group
+update_beldo_turn_c	0x8015E514	1	the role is that of the source: the routine that is bound here stands at a place without a name of its own
+update_beldo_turn_f	0x80170514	1	the role is that of the source: the routine that is bound here stands at a place without a name of its own
+update_sleeping_hovering_monster_with_landing_d	0x8015FEC4	1	the role is that of the source: the routine that is bound here stands at a place without a name of its own
+update_sleeping_hovering_monster_with_landing_g	0x80171EC4	1	the role is that of the source: the routine that is bound here stands at a place without a name of its own
+wait_hovering_monster_mp_recovery_b	0x80172364	1	the role is that of the source: the routine that is bound here stands at a place without a name of its own

@@ -8,8 +8,6 @@
 #include "town/player/state.h"
 #include "town/player.h"
 
-
-
 /* Selects its frames, clears slot 1's motion ID and active byte, stops the player and sets
  * resume_player_dispatch_on_timeout with a timer of 4. */
 void release_slot_one_and_wait_four_ticks(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {

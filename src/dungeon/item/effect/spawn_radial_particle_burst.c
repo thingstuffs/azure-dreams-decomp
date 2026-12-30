@@ -9,15 +9,13 @@
 #include "engine/node/registration.h"
 #include "sdk/libgte.h"
 
-
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/item_callbacks_api.h"
 #include "shared/actor_property_flags.h"
 
 /* Spawns a central particle and sixteen particles moving radially from the given position. */
-void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 unused)
-{
+void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 unused) {
     ObjectNodeHeader *particle;
     ObjectPosition *motion;
     RadialParticleBurstBody *effect_state;
@@ -26,7 +24,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 un
     s32 spokes_left;
     s32 angle;
 
-    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (particle != NULL) {
         SpriteSourceEntry *frame;
         void *sprite_commands;
@@ -63,7 +61,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 un
     }
 
     for (spokes_left = 0x10; spokes_left > 0; spokes_left--) {
-        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
             SpriteSourceEntry *frame;
             void *sprite_commands;

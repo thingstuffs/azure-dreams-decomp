@@ -11,11 +11,8 @@
 #include "town/minigame.h"
 #include "town/minigame/dispatch.h"
 
-
-
 /* event_pool_clean_in: creates the pool cleaning object and initializes its motion and display. */
-s32 event_pool_clean_in(void)
-{
+s32 event_pool_clean_in(void) {
     ObjectPosition *origin;
     s32 color;
     ObjectPosition *motion;
@@ -24,14 +21,14 @@ s32 event_pool_clean_in(void)
     SpriteFrameState *sprite;
     EffectPhaseTimer16 *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         SD_Call(AUDIO_THROW);
         motion = object->position;
         object->update_callback = &update_pool_cleaning_effect;
         body = NODE_BODY(object);
         register_node(object, project_sprite_chain);
-        body->timer = 0x10;
+        body->timer = 16;
         color = COLOR_NEUTRAL;
         motion->x.v = view_reference_entity.x.v;
         origin = &view_reference_entity;

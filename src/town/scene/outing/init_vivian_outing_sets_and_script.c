@@ -6,11 +6,8 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-
-
 #include "town/scene/player_home/motion/steep_right_step_offsets.h"
 #include "modules/town_ovl_4d9100.h"
-
 
 /* Initialize scene 48 flags and install Vivian's outing object sets and default script. */
 void init_vivian_outing_sets_and_script(void) {

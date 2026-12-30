@@ -8,13 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "engine/node.h"
 
-
-
-
-
-
-
-
 /* Create the object run by fade_scene_for_message, black and with no size at first, and count it as a pending
  * action. */
 void create_fade_message_effect(void) {
@@ -23,8 +16,8 @@ void create_fade_message_effect(void) {
     SpriteFrameState *sprite;
     GhoshFadeMessageBody *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (object != NULL) {
         object->update_callback = fade_scene_for_message;
         register_node(object, draw_linked_sprites);
 

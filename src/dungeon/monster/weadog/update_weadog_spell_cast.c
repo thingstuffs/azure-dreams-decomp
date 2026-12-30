@@ -33,7 +33,7 @@ enum WeadogSpellPhase {
 
 /* During Weadog's spell, emit three randomly colored, offset effects per visible charge tick while the decremented
  * timer is at least ten. Restore idle frames and advance status timers afterward. */
-void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast;
     u16 particle_count;
     s32 offset_z;
@@ -71,7 +71,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -87,7 +87,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -102,7 +102,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target = actor->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
@@ -120,16 +120,16 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
 
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_phase++;
             return;
 
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
@@ -159,7 +159,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
 
         if ((sprite->frame_index == 2) && (sprite_flags & SPRITE_ANIM_STEPPED)) {
             sprite->flags = sprite_flags | SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x16;
+            body->action_timer = 22;
         }
         if (sprite->frame_index < 2) {
             return;
@@ -173,7 +173,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer == 2) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
-        if (body->action_timer < 0xA) {
+        if (body->action_timer < 10) {
             return;
         }
 
@@ -195,12 +195,12 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case WEADOG_SPELL_START_HOLD:
-        body->action_timer = 0x14;
+        body->action_timer = 20;
         body->action_phase++;
 
     /* fallthrough */
     case WEADOG_SPELL_FINISH:
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             body->action_timer = 0;
         }
         body->action_timer--;
@@ -212,13 +212,13 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != weadog_idle_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, weadog_idle_direction_frames, actor->creature.facing);
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
 

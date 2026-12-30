@@ -6,10 +6,6 @@
 #include "shared/game_work.h"
 #include "frontend/libcard/state.h"
 
-
-
-
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard/interfaces.h"
 #include "engine/resource.h"
@@ -22,13 +18,9 @@
 #include "shared/pad_state.h"
 #include "shared/object_node_flags.h"
 
-
-
-
 /* Card chooser input: Circle leaves, Cross checks the selected card, left and right pick a card; also updates the
  * card presence display. */
-void card_boot_update_card_chooser_input(CardChooserBody *menu)
-{
+void card_boot_update_card_chooser_input(CardChooserBody *menu) {
     s32 state_changed[2];
     CardChooserPresence *card_presence;
     s32 held_buttons;
@@ -49,7 +41,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
             if (current_scene == SCENE_TITLE) {
                 request_scene_dispatch_state(SCENE_TITLE);
             } else {
-                create_deferred_resource_transition_task(0, 0, 0, 0);
+                create_deferred_resource_transition_task(0, 0, NULL, NULL);
                 request = menu->request;
                 request->flags |= NODE_TASK_DONE;
                 if (menu->mode == 2) {
@@ -89,6 +81,6 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
     state_changed[1] = card_presence->second != menu->card_presence.second;
     menu->card_presence = *card_presence;
     card_boot_update_paired_choice_animations(menu->choices, card_presence, state_changed);
-    no_op_card_stub();
+    noop_card_input_hook();
 
 }

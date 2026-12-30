@@ -9,13 +9,11 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/popup_body.h"
 
-
-
 #include "dungeon/data.h"
 
 /* After any delay, follow the anchor while available, fade in the value popup and damp its bounce. Shrink and lower
  * it on exit, flashing only when requested. */
-void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
@@ -41,21 +39,21 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
     }
     parent_pos = effect->anchor_position;
     if (parent_pos != NULL) {
-        motion->x.w.i -= effect->anchor_x - parent_pos->x.w.i;
+        position->x.w.i -= effect->anchor_x - parent_pos->x.w.i;
         effect->anchor_x = effect->anchor_position->x.w.i;
-        motion->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
+        position->y.w.i -= effect->anchor_y - effect->anchor_position->y.w.i;
         effect->anchor_y = effect->anchor_position->y.w.i;
-        motion->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
+        position->z.w.i -= effect->anchor_z - effect->anchor_position->z.w.i;
         effect->anchor_z = effect->anchor_position->z.w.i;
     }
     switch (effect->phase) {
     case VALUE_POPUP_BEGIN:
-        motion->velocity_z.v = WORLD_UNITS(32);
-        motion->z.w.i -= 0x80;
+        position->velocity_z.v = WORLD_UNITS(32);
+        position->z.w.i -= 128;
         effect->bounce_velocity.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(NODE_HEADER(effect), project_and_draw_sprite_node_chain);
-        effect->phase_ticks = 0x10;
+        effect->phase_ticks = 16;
         effect->phase++;
     /* fallthrough */
     case VALUE_POPUP_FADE_IN:
@@ -80,7 +78,7 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
         if (shrink_frames > 0) {
             scale = sprite->scale_y;
             sprite->scale_x = sprite->scale_y = scale + ((0 - scale) / shrink_frames);
-            motion->z.w.i += 6;
+            position->z.w.i += 6;
         } else {
             NODE_MARK_REMOVE(effect);
         }
@@ -89,20 +87,20 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
     default:
         break;
     }
-    motion->z.v += motion->velocity_z.v;
+    position->z.v += position->velocity_z.v;
     effect->frame_count++;
     if (effect->frame_count & 1) {
-        velocity = motion->velocity_z.v;
+        velocity = position->velocity_z.v;
         ticks_velocity_or_color = velocity >> 1;
-        damped_speed = velocity >> 0x11;
+        damped_speed = velocity >> 17;
         if (damped_speed < 0) {
             damped_speed = 0 - damped_speed;
         }
-        motion->velocity_z.v = ticks_velocity_or_color;
+        position->velocity_z.v = ticks_velocity_or_color;
         if (damped_speed < 2) {
             rebound_velocity = 0 - (effect->bounce_velocity.v >> 1);
             effect->bounce_velocity.v = rebound_velocity;
-            motion->velocity_z.v = rebound_velocity;
+            position->velocity_z.v = rebound_velocity;
             rebound_speed = effect->bounce_velocity.w.i;
             if (rebound_speed < 0) {
                 rebound_speed = 0 - rebound_speed;

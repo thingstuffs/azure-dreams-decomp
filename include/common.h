@@ -42,7 +42,7 @@ typedef int            s32;
  * it. The ported libgte (SetRotMatrix, SetTransMatrix, SetGeomOffset and others) must set the control registers.
  * These operations only read them except for FLAG. The port models 1/4096 fixed point, UNR division, MAC0 to MAC3
  * overflow flags, IR0 to IR3 saturation and flags, the SZ, SXY and RGB FIFOs, OTZ and FLAG. FLAG bit 31 summarizes
- * errors. render_map_cell_mesh (func_800CA184) reads FLAG with gte_stflg. By design the port checks the full sum
+ * errors. draw_map_cell_mesh (func_800CA184) reads FLAG with gte_stflg. By design the port checks the full sum
  * for overflow, not each term. It flags 44-bit MAC overflow but keeps the wide value until the shift. It omits the
  * IR3 flag quirk for RTPS and RTPT with lm=1 because the game uses lm=0 for both. */
 #ifdef NON_MATCHING
@@ -82,8 +82,7 @@ extern GteState g_gte;
 #define GTE_FLAG_ERROR_MASK 0x7F87E000u
 
 /* MAC1 to MAC3 take the 44-bit accumulator: the overflow flag is set, then the value is shifted right arithmetically by `sh`. */
-static __inline__ s32 gte_port_setmac(int i, long long v, int sh)
-{
+static __inline__ s32 gte_port_setmac(int i, long long v, int sh) {
     if (v > 0x7FFFFFFFFFFLL) {
         g_gte.flag |= 1u << (31 - i);           /* bits 30/29/28: MAC1/2/3 pos */
     } else if (v < -0x80000000000LL) {
@@ -93,8 +92,7 @@ static __inline__ s32 gte_port_setmac(int i, long long v, int sh)
     return g_gte.mac[i];
 }
 
-static __inline__ s32 gte_port_setmac0(long long v)
-{
+static __inline__ s32 gte_port_setmac0(long long v) {
     if (v > 2147483647LL) {
         g_gte.flag |= 1u << 16;
     } else if (v < -2147483647LL - 1LL) {
@@ -105,8 +103,7 @@ static __inline__ s32 gte_port_setmac0(long long v)
 }
 
 /* IR1..3 <- MAC, saturated to [lm ? 0 : -8000h, 7FFFh]; flags 24/23/22. */
-static __inline__ void gte_port_setir(int i, s32 v, int lm)
-{
+static __inline__ void gte_port_setir(int i, s32 v, int lm) {
     s32 lo = lm ? 0 : -32768;
     if (v > 32767) {
         g_gte.flag |= 1u << (25 - i);
@@ -118,13 +115,11 @@ static __inline__ void gte_port_setir(int i, s32 v, int lm)
     g_gte.ir[i] = (s16)v;
 }
 
-static __inline__ void gte_port_begin(void)
-{
+static __inline__ void gte_port_begin(void) {
     g_gte.flag = 0;                             /* hardware clears FLAG per op */
 }
 
-static __inline__ void gte_port_end(void)
-{
+static __inline__ void gte_port_end(void) {
     if (g_gte.flag & GTE_FLAG_ERROR_MASK) {
         g_gte.flag |= 0x80000000u;
     }
@@ -133,8 +128,7 @@ static __inline__ void gte_port_end(void)
 /* [MAC1..3] = ((cv << 12) + M * V) >> sh ; [IR1..3] = saturate(MAC, lm).
  * `cv` may be a null pointer for the no-translation forms. */
 static __inline__ void gte_port_matvec(const s16 *m, const s16 *v,
-                                       const s32 *cv, int sh, int lm)
-{
+                                       const s32 *cv, int sh, int lm) {
     int i;
     for (i = 0; i < 3; i++) {
         long long acc = cv ? ((long long)cv[i] << 12) : 0LL;
@@ -148,8 +142,7 @@ static __inline__ void gte_port_matvec(const s16 *m, const s16 *v,
 
 /* Approximate 65536 times H divided by SZ3 with a Newton-Raphson reciprocal, computing the seed on demand. Clamp
  * the result to 0x1FFFF. */
-static __inline__ u32 gte_port_divide(u32 h, u32 sz3)
-{
+static __inline__ u32 gte_port_divide(u32 h, u32 sz3) {
     u32 n, d, u;
     s32 seed, idx;
     if (sz3 == 0 || h >= sz3 * 2) {
@@ -177,10 +170,10 @@ static __inline__ u32 gte_port_divide(u32 h, u32 sz3)
 }
 
 /* One RTPS pass over V[vi]: rotate+translate, push SZ and SXY, depth-cue IR0. */
-static __inline__ void gte_port_rtps_one(int vi)
-{
+static __inline__ void gte_port_rtps_one(int vi) {
     s32 sz3, sx, sy;
     u32 q;
+    s32 ir0;
     gte_port_matvec(g_gte.rt, g_gte.v[vi], g_gte.tr, 12, 0);
     sz3 = g_gte.mac[3];
     g_gte.sz[0] = g_gte.sz[1];
@@ -217,22 +210,19 @@ static __inline__ void gte_port_rtps_one(int vi)
     g_gte.sy[1] = g_gte.sy[2];
     g_gte.sx[2] = (s16)sx;
     g_gte.sy[2] = (s16)sy;
-    {
-        s32 ir0 = (s32)(gte_port_setmac0((long long)q * g_gte.dqa + g_gte.dqb) >> 12);
-        if (ir0 < 0) {
-            g_gte.flag |= 1u << 12;
-            ir0 = 0;
-        } else if (ir0 > 4096) {
-            g_gte.flag |= 1u << 12;
-            ir0 = 4096;
-        }
-        g_gte.ir[0] = (s16)ir0;
+    ir0 = (s32)(gte_port_setmac0((long long)q * g_gte.dqa + g_gte.dqb) >> 12);
+    if (ir0 < 0) {
+        g_gte.flag |= 1u << 12;
+        ir0 = 0;
+    } else if (ir0 > 4096) {
+        g_gte.flag |= 1u << 12;
+        ir0 = 4096;
     }
+    g_gte.ir[0] = (s16)ir0;
 }
 
 /* RGB FIFO push from MAC1..3 >> 4 (flags 21/20/19) + IR writeback. */
-static __inline__ void gte_port_push_rgb(void)
-{
+static __inline__ void gte_port_push_rgb(void) {
     int i;
     for (i = 0; i < 4; i++) {
         g_gte.rgb[0][i] = g_gte.rgb[1][i];
@@ -254,8 +244,7 @@ static __inline__ void gte_port_push_rgb(void)
 }
 
 /* NCCS (depth_cue=0) / NCDS (depth_cue=1), both sf=1 lm=1. */
-static __inline__ void gte_port_ncs(int depth_cue)
-{
+static __inline__ void gte_port_ncs(int depth_cue) {
     int i;
     gte_port_begin();
     gte_port_matvec(g_gte.llm, g_gte.v[0], (const s32 *)0, 12, 1);
@@ -284,8 +273,7 @@ static __inline__ void gte_port_ncs(int depth_cue)
     gte_port_end();
 }
 
-static __inline__ void gte_port_avsz3(void)
-{
+static __inline__ void gte_port_avsz3(void) {
     s32 otz = (s32)(gte_port_setmac0((long long)g_gte.zsf3
                                      * ((s32)g_gte.sz[1] + (s32)g_gte.sz[2]
                                         + (s32)g_gte.sz[3])) >> 12);
@@ -299,16 +287,14 @@ static __inline__ void gte_port_avsz3(void)
     g_gte.otz = (u16)otz;
 }
 
-static __inline__ void gte_port_ldv(int vi, const void *p)
-{
+static __inline__ void gte_port_ldv(int vi, const void *p) {
     const s16 *s = (const s16 *)p;
     g_gte.v[vi][0] = s[0];
     g_gte.v[vi][1] = s[1];
     g_gte.v[vi][2] = s[2];
 }
 
-static __inline__ void gte_port_ldrgb(const void *p)
-{
+static __inline__ void gte_port_ldrgb(const void *p) {
     const u8 *s = (const u8 *)p;
     g_gte.rgbc[0] = s[0];
     g_gte.rgbc[1] = s[1];
@@ -316,19 +302,16 @@ static __inline__ void gte_port_ldrgb(const void *p)
     g_gte.rgbc[3] = s[3];
 }
 
-static __inline__ u32 gte_port_sxy(int i)
-{
+static __inline__ u32 gte_port_sxy(int i) {
     return ((u32)(u16)g_gte.sy[i] << 16) | (u32)(u16)g_gte.sx[i];
 }
 
-static __inline__ u32 gte_port_rgb2(void)
-{
+static __inline__ u32 gte_port_rgb2(void) {
     return (u32)g_gte.rgb[2][0] | ((u32)g_gte.rgb[2][1] << 8)
          | ((u32)g_gte.rgb[2][2] << 16) | ((u32)g_gte.rgb[2][3] << 24);
 }
 
-static __inline__ void gte_port_stsv(void *p)
-{
+static __inline__ void gte_port_stsv(void *p) {
     s16 *d = (s16 *)p;
     d[0] = g_gte.ir[1];
     d[1] = g_gte.ir[2];
@@ -458,8 +441,6 @@ static __inline__ void gte_port_stsv(void *p)
 #endif /* NON_MATCHING (gte_*) */
 
 /* Packed memory addresses regain their cached PlayStation address through the KSEG0 base. */
-enum PsxAddressBase {
-    PSX_KSEG0_BASE = 0x80000000, /* Base of the cached view of the main RAM */
-};
+#define PSX_KSEG0_BASE 0x80000000 /* Base of the cached view of the main RAM */
 
 #endif /* COMMON_H */

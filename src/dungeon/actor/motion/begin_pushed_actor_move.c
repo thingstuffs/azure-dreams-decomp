@@ -17,7 +17,7 @@ void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position,
 
     body->action_id = ACTOR_STATE_PUSHED;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     move_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         move_mask = TILE_PLAYER_SIDE_COUNT_MASK;
@@ -28,7 +28,7 @@ void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position,
     sprite->tile_y += dir_step_y[direction_index];
     set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, move_mask);
     actor->creature.state_flags &= ~ACTOR_PUSH_PENDING;
-    body->action_timer = 0x21;
+    body->action_timer = 33;
     body->action_state_flags |= ACTION_NO_GRAVITY;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
 }

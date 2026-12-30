@@ -5,5 +5,5 @@
 
 /* Opcode 0x30: Yield until the next frame. */
 void script_yield(MessageWindow *window) {
-    window->message_handler = 0;
+    window->message_handler = NULL;
 }

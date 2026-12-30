@@ -9,7 +9,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct TargetParticleStatusSpellBody;
 
-
 /* Quad body allocated by the animated target travel effect. */
 typedef struct RotatingEffectQuadBody {
     u8 pad_00[0xA];

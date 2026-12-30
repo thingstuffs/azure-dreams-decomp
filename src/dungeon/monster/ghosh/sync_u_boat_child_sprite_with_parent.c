@@ -15,8 +15,7 @@
 
 /* Follow the U-Boat's position, facing, size and palette. Tint the child from the parent's status and remove it on
  * dive or parent removal. */
-void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
-{
+void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg) {
     ActorRecord *actor;
     ObjectPosition *position;
     SpriteFrameState *sprite;

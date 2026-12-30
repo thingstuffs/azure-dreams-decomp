@@ -5,8 +5,7 @@
 
 /* Packs into video memory, in the wide layout, the textures of the parts that are neither callback nor other-page
  * parts; their data offsets stand before the list, backwards. */
-void upload_entry_textures_wide(SpritePartCommand *entries, SpriteBundle **bundle_slot)
-{
+void upload_entry_textures_wide(SpritePartCommand *entries, SpriteBundle **bundle_slot) {
     SpritePartCommand *entry = entries;
     SpriteBundle **bundle_alias = bundle_slot;
     u16 *data_offsets = (u16 *)entries;

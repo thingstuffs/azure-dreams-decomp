@@ -9,8 +9,7 @@
  * three marker bytes.
  * audio_sequence_entry_marker is declared larger than those three bytes on purpose.
  */
-s32 find_sequence_entry_marker(s32 offset)
-{
+s32 find_sequence_entry_marker(s32 offset) {
     s32 comparison;
 
     do {

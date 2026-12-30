@@ -3,19 +3,22 @@
 #include "engine/node/registration.h"
 #include "shared/menu_display.h"
 
-enum { FUSION_INDICATOR_COUNT = 3 };
-enum { FUSION_LEFT_PART = 3 };
-enum { FUSION_RIGHT_PART = 1 };
-enum { FUSION_PHASE_COUNT = 5 };
-enum { FUSION_ROOT_PART = 0 };
-enum { FUSION_MIDDLE_PART = 2 };
+#define FUSION_INDICATOR_COUNT 3
+
+enum FusionPart {
+    FUSION_ROOT_PART = 0,
+    FUSION_RIGHT_PART = 1,
+    FUSION_MIDDLE_PART = 2,
+    FUSION_LEFT_PART = 3,
+};
+
+#define FUSION_PHASE_COUNT 5
 
 static const u8 cached_fusion_shade_phase[FUSION_PHASE_COUNT][FUSION_INDICATOR_COUNT] = {
     {0, 0, 0}, {0, 0, 1}, {0, 1, 2}, {1, 2, 0}, {2, 0, 0},
 };
 
-void shade_fusion_indicator(CachedFusionResult *result)
-{
+void shade_fusion_indicator(CachedFusionResult *result) {
     s32 index;
 
     for (index = 0; index < FUSION_INDICATOR_COUNT; index++) {
@@ -28,7 +31,7 @@ void shade_fusion_indicator(CachedFusionResult *result)
             result->parts[index + FUSION_RIGHT_PART].handler = menu_right_marker_commands;
             result->parts[index + FUSION_RIGHT_PART].position->color.word = 0x00404040;
         } else {
-            result->parts[index + FUSION_RIGHT_PART].handler = 0;
+            result->parts[index + FUSION_RIGHT_PART].handler = NULL;
         }
     }
 }
@@ -42,8 +45,7 @@ enum FusionIndicatorPhase {
     FUSION_FADE_RIGHT = 4, /* Leave only the right marker dim for two ticks before the sweep goes blank */
 };
 
-void update_fusion_indicator(CachedFusionResult *result)
-{
+void update_fusion_indicator(CachedFusionResult *result) {
     result->tick++;
     if (result->tick == 2) {
         result->tick = 0;
@@ -52,8 +54,7 @@ void update_fusion_indicator(CachedFusionResult *result)
     }
 }
 
-void position_fusion_indicator(CachedFusionResult *result)
-{
+void position_fusion_indicator(CachedFusionResult *result) {
     result->parts[FUSION_ROOT_PART].position->x = 4;
     result->parts[FUSION_ROOT_PART].position->y = -44;
     result->parts[FUSION_ROOT_PART].position->depth = 512;
@@ -63,8 +64,7 @@ void position_fusion_indicator(CachedFusionResult *result)
 }
 
 /* The result constructor supplies four parts. Link them in draw order. */
-s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count)
-{
+s32 init_fusion_result_parts(CachedFusionResult *result, s32 count) {
     ItemMenuPart *part = result->parts;
     s32 index;
 
@@ -85,18 +85,17 @@ s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count)
         part->next = part + 1;
         part++;
     }
-    part[-1].next = 0;
+    part[-1].next = NULL;
     return 1;
 }
 
-ObjectNodeHeader *create_fusion_indicator(void)
-{
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+ObjectNodeHeader *create_fusion_indicator(void) {
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedFusionResult *result = NODE_BODY(node);
 
-        initialize_fusion_result_parts(result, FUSION_PART_COUNT);
+        init_fusion_result_parts(result, FUSION_PART_COUNT);
         position_fusion_indicator(result);
         node->sprite = (SpriteFrameState *)result->parts;
         node->update_callback = update_fusion_indicator;

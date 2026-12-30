@@ -4,11 +4,10 @@
 #include "town/scene.h"
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-void run_entry_callback_or_default(s32 value0, s32 value1)
-{
+void run_entry_callback_or_default(s32 value0, s32 value1) {
     void (*next_step)(void) = town_scene_root->event_data[town_scene_root->entry_index].next_step;
 
-    if (next_step == 0) {
+    if (next_step == NULL) {
         install_entry_tables_and_next_step(value0, value1);
     } else {
         next_step();

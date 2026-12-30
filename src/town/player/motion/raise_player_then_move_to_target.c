@@ -4,7 +4,6 @@
 #include "town/player/record.h"
 #include "town/player/position_handlers.h"
 
-
 /* Raises the player to Z -128, halving the distance each tick; when the timer ends, gives ten ticks to reach the
  * target's X and Y. */
 void raise_player_then_move_to_target(TownPlayerRecord *player, ObjectPosition *position) {
@@ -21,5 +20,5 @@ void raise_player_then_move_to_target(TownPlayerRecord *player, ObjectPosition *
     position->z.v = WORLD_UNITS(-128);
     clear_object_velocity(position);
     player->timer = 10;
-    player->sub_callback = advance_coordinates_toward_target;
+    player->sub_callback = update_raised_player_move_to_target;
 }

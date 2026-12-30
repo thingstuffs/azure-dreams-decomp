@@ -11,9 +11,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-
-
-
 /* The mesh_index argument of create_gym_mesh_object selects a rotating gym model. */
 enum GymMesh {
     GYM_CENTER_MESH = 0x34, /* Rotate the center mesh about the Y axis */
@@ -23,8 +20,7 @@ enum GymMesh {
 /* Sets up the gym minigame: its controller, mesh objects and a sprite object, and raises a high score below 20 to
  * 20. */
 /* The dispatcher passes four explicit zero arguments. */
-s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
-{
+s32 create_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3) {
     ObjectPosition position;
     ObjectNodeHeader *node;
     s32 slot;
@@ -39,34 +35,34 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         GAME_STATE->gym_high_score = 20;
     }
 
-    node = allocate_flagged_object_node(NODE_SPRITE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_SPRITE);
+    if (node != NULL) {
         parent_link = NODE_BODY(node);
         node->update_callback = &update_gym_minigame;
     }
 
-    position.x.v = WORLD_UNITS(0x380);
-    position.y.v = WORLD_UNITS(0x260);
+    position.x.v = WORLD_UNITS(896);
+    position.y.v = WORLD_UNITS(608);
     position.z.v = WORLD_UNITS(-96);
     create_gym_mesh_object(&position, GYM_CENTER_MESH, rotate_gym_mesh_y, parent_link);
 
     position.z.v = WORLD_UNITS(-32);
     for (slot = 3; slot >= 0; slot--) {
         if ((slot >> 1) != 0) {
-            position.x.v = WORLD_UNITS(0x270);
+            position.x.v = WORLD_UNITS(624);
         } else {
-            position.x.v = WORLD_UNITS(0x490);
+            position.x.v = WORLD_UNITS(1168);
         }
         if (slot & 1) {
-            position.y.v = WORLD_UNITS(0x2E0);
+            position.y.v = WORLD_UNITS(736);
         } else {
-            position.y.v = WORLD_UNITS(0x3E0);
+            position.y.v = WORLD_UNITS(992);
         }
         create_gym_mesh_object(&position, GYM_CORNER_MESH, rotate_gym_mesh_x, parent_link);
     }
 
-    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (node != NULL) {
         node->update_callback = &toggle_gym_sprite_by_scene_phase;
         phase_sprite = NODE_BODY(node);
         register_node(node, project_sprite_chain);
@@ -83,8 +79,8 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
                       node->position,
                       &gym_phase_sprite_collision_bounds);
 
-        node->position->x.v = WORLD_UNITS(0x380);
-        node->position->y.v = WORLD_UNITS(0x3C0);
+        node->position->x.v = WORLD_UNITS(896);
+        node->position->y.v = WORLD_UNITS(960);
         node->position->z.v = 0;
         phase_sprite->controller = parent_link;
     }

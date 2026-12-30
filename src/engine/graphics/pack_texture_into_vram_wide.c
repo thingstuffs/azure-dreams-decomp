@@ -5,8 +5,7 @@
 #include "sdk/libgpu.h"
 
 /* Packs and uploads a texture in a 64-word by 256-row VRAM area, resetting on a generation change. */
-void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, s32 data_offset)
-{
+void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, s32 data_offset) {
     RECT rect;
     u32 unsigned_width;
     s32 width_words;

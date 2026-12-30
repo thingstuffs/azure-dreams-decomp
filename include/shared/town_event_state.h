@@ -36,7 +36,6 @@ enum HomeDispatchState {
 };
 extern TownEventState *town_event_state;
 
-
 /* Two signed arguments selected from the town event data tables by select_event_data_table.
  * start_dispatch_event and reserve_event_sequence_and_advance pass them to service +0x2F8. */
 typedef struct TownEventArgumentPair16 {

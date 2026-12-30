@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Advances the animation, moves its sprite, and marks completion after eight ticks. */
-void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 frame_bits;
     s32 tick;
     s32 clut_index;
@@ -32,8 +32,8 @@ void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPositio
         clut_index = anim->direction_index + frame_offset;
         clut_index_copy = clut_index;
         sprite->clut = anim->base_clut + (clut_index % 8);
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
     }
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {

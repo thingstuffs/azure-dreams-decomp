@@ -15,11 +15,9 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-
 /* Kewne lunges along the ground, strikes on frame 5 and returns to its tile before spending MP. Offscreen during
  * windup, it strikes immediately. */
-void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 delta_x;
     s32 delta_y;
     s32 direction;
@@ -53,13 +51,13 @@ void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *moti
         delta_x = -dir_step_x[direction] << 16;
         delta_y = -dir_step_y[direction] << 16;
         if (timer >= 3 && timer < 11) {
-            motion->velocity_x.v -= delta_x;
-            motion->velocity_y.v -= delta_y;
+            position->velocity_x.v -= delta_x;
+            position->velocity_y.v -= delta_y;
         } else if (body->action_timer < 18) {
-            motion->velocity_x.v += delta_x;
-            motion->velocity_y.v += delta_y;
+            position->velocity_x.v += delta_x;
+            position->velocity_y.v += delta_y;
         } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         }
         if (sprite->frame_index == 5 && (sprite->flags & (SPRITE_ANIM_STEPPED | SPRITE_OFFSCREEN))) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
@@ -68,8 +66,8 @@ void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *moti
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_turn_direction_frames, actor->creature.facing);
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_phase++;
         return;
 
@@ -78,8 +76,8 @@ void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *moti
             return;
         }
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dispatch_kewne_uncached_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_kewne_uncached_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }

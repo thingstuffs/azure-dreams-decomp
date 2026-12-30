@@ -33,10 +33,10 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
         select_record_entry_and_value(sprite,
             player_frog_jump_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         dir_offset = FACING_DIRECTION(actor->creature.facing);
-        motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
+        motion->velocity_x.v = (dir_step_x[dir_offset] << 17);
         dir_y = dir_step_y[dir_offset];
         motion->velocity_z.v = WORLD_UNITS(-81) / 4;
-        motion->velocity_y.v = (dir_y << 0x11);
+        motion->velocity_y.v = (dir_y << 17);
         player->actor.action_timer = 3;
         player->actor.action_state_flags &= ~ACTION_NO_GRAVITY;
         player->actor.action_phase++;
@@ -51,10 +51,10 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
             if (player->special_attack == PLAYER_ATTACK_NORMAL) {
                 actor->creature.attack_power = 1;
                 if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
-                                                      ATTACK_ADJACENT_TILE) == 0) {
+                                                      ATTACK_ADJACENT_TILE) == NULL) {
                     target = actor->creature.target;
-                    if (target != 0) {
-                        actor->creature.target = 0;
+                    if (target != NULL) {
+                        actor->creature.target = NULL;
                         target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                         NODE_HEADER(target)->sprite->color.word = COLOR_NEUTRAL;
                     }
@@ -84,7 +84,6 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
         player->actor.action_phase = FROG_ATTACK_RECOVER;
         return;
     case FROG_ATTACK_RECOVER:
-    {
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -96,7 +95,6 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
             (s32)(distance_to_tile_center(sprite->tile_y, motion->y.w.i) * 0x10000U) / player->actor.action_timer;
         player->actor.action_phase++;
         return;
-    }
     case FROG_ATTACK_RETURN:
         player->actor.action_timer--;
         if (player->actor.action_timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -107,7 +105,7 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
         advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         player->actor.action_callback.player_handler = &update_actor_commands_and_facing;
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         player->actor.action_timer = 0;
         return;
     }

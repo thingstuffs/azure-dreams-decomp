@@ -10,7 +10,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/vector.h"
 
-/* UNION: render_map_cell_mesh writes a vertex word to vtx and reads its X and Y halves. RotAverage4 and RotTransPers
+/* UNION: draw_map_cell_mesh writes a vertex word to vtx and reads its X and Y halves. RotAverage4 and RotTransPers
  * store each screen point as one word: project_height_grid_object_quad then tests the halves in its packet, and the
  * drawers with a ProjectedQuadScratch copy the halves into theirs. The creators of rotating quads copy the words to
  * the quads, the updates turn the halves and the drawers load the words. */

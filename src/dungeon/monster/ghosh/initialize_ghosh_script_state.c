@@ -1,12 +1,11 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
-
 /* If Ghosh exists, enable its script and turn choices and restart the default action script. */
-void initialize_ghosh_script_state(void) {
+void init_ghosh_script_state(void) {
     ObjectNodeHeader *node = ghosh_actor_node;
 
-    if (node != 0) {
+    if (node != NULL) {
         ActorRecord *actor = NODE_BODY(node);
 
         actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_ACTIVE;

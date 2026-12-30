@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 
 /* Open the window's display block by 0x200 per tick, clamp the ramp at 0x1000, and switch handlers at the limit. */
-void advance_shop_window_opening(ShopWindow *window) {
+void update_shop_window_opening(ShopWindow *window) {
     ItemMenuDisplayBlock *updated_display;
 
     window->links.display->scale_y += 0x200;

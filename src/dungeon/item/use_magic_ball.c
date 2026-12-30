@@ -16,8 +16,6 @@
 #include "dungeon/player/item.h"
 #include "sdk/libc.h"
 
-
-
 #include "dungeon/player/state.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item.h"
@@ -27,17 +25,13 @@
 #include "dungeon/player.h"
 struct DungeonItemEntry;
 
-
 struct DroppedObjectMotionBody;
 /* item->amount sets the level of a spell learned from a magic ball. */
-enum BallLearningCost {
-    BALL_CHARGES_PER_LEVEL = 10, /* Each full group of charges teaches one level of the spell */
-};
+#define BALL_CHARGES_PER_LEVEL 10 /* Each full group of charges teaches one level of the spell */
 
 /* Uses a magic ball: handles a throw, casts the player's spell for one charge, or has another actor learn the spell
  * or take the ball in for MP. */
-s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, struct DroppedObjectMotionBody *thrown)
-{
+s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *object_sprite;
     PlayerRecord *player_actor;
     void *message_start;
@@ -47,7 +41,6 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
     void *message_end;
     s16 delay_timer;
     u32 subtype_flags;
-
 
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
@@ -95,7 +88,7 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
                 clear_item_slot(item);
             }
         } else {
-            if (feed_actor_restore_mp(actor, species_feed_gains[actor->creature.species] & FEED_GAIN_MASK, 0) == 0) {
+            if (feed_actor_restore_mp(actor, species_feed_gains[actor->creature.species] & FEED_GAIN_MASK, NULL) == 0) {
                 place_actor_item(actor, item);
                 return 1;
             }
@@ -129,7 +122,7 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
 
         if (item->flags & ITEM_IN_USE) {
             if (create_actor_spell_effect(actor, &actor->creature.abilities[0], SPELL_CAST_NORMAL,
-                              &dungeon_player_actor->actor.action_state_flags) == 0) {
+                              &dungeon_player_actor->actor.action_state_flags) == NULL) {
                 return 0;
             }
             magic_ball_delay[0] = 16;

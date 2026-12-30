@@ -13,7 +13,7 @@ void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *positio
     ObjectNodeHeader *createdObject;
     SpriteFrameState *sprite;
 
-    createdObject = create_town_effect_object(NODE_HEADER(owner), position, retire_object_on_check_or_timeout, 0);
+    createdObject = create_town_effect_object(NODE_HEADER(owner), position, retire_object_on_check_or_timeout, NULL);
     objectState = NODE_BODY(createdObject);
     if (createdObject != NULL) {
         sprite = createdObject->sprite;

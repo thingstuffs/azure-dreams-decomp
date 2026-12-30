@@ -5,16 +5,12 @@
 #include "shared/dir_step.h"
 #include "dungeon/effect/particle.h"
 
-
-
-
 #include "dungeon/effect/motion.h"
 #include "sdk/rand.h"
 
 /* When the height sampled from Z + 2 exceeds Z, drift along the direction with jitter and rise. Dim by eight each
  * tick and remove at zero or below, or off screen. */
-void update_randomized_motion_and_completion(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_randomized_motion_and_completion(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite) {
     particle_effect_active = PARTICLE_ACTIVITY_SEEN;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {

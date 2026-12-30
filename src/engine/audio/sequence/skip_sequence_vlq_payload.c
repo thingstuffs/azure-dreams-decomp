@@ -3,8 +3,7 @@
 
 /* Skips a block of the sequence: reads its length, then at least one byte, up to that length or to
  * MIDI_SYSTEM_EXCLUSIVE_END. */
-void skip_sequence_vlq_payload(SequenceTrack *stream)
-{
+void skip_sequence_vlq_payload(SequenceTrack *stream) {
     u32 bytes_read = 0;
     u32 byte_count;
 

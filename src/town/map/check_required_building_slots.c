@@ -8,13 +8,12 @@
 #include "shared/game_state.h"
 #include "town/data.h"
 
-enum { REQUIRED_VENUE_COUNT = 4 };
-enum { VENUE_LOT_COUNT = 5 };
+#define REQUIRED_VENUE_COUNT 4
+#define VENUE_LOT_COUNT 5
 
 /* Require the fully expanded home and hut, library and circuit on their lots, plus the casino, gym, theater and
  * bowling alley among five candidate lots. Pending orders qualify. */
-s32 check_required_building_slots(void)
-{
+s32 check_required_building_slots(void) {
     TownFiveWords slot_indices = building_pair_indices;
     s32 required_buildings[REQUIRED_VENUE_COUNT] = {
         TOWN_BUILDING_CASINO, TOWN_BUILDING_GYM, TOWN_BUILDING_THEATER, TOWN_BUILDING_BOWLING_ALLEY

@@ -8,7 +8,6 @@
 #include "town/event/motion.h"
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
-
 /* Update motion toward the shared target and advance state when the countdown expires. */
 void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 position;
@@ -20,6 +19,6 @@ void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingC
     resolve_collider_overlaps(collider, motion);
     object->timer--;
     if (object->timer <= 0) {
-        initialize_target_motion(object, collider, motion, sprite);
+        init_target_motion(object, collider, motion, sprite);
     }
 }

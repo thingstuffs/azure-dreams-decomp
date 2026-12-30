@@ -16,11 +16,9 @@
 
 /* Data declarations. */
 
-
 struct CardSaveMenuBody;
 
 struct CardChooserBody;
-
 
 /* Declared without alignment: the copies of the two templates load them as unaligned words. */
 extern ShadedQuadCommand card_message_window_fill_template __attribute__((aligned(1)));
@@ -56,7 +54,6 @@ extern s32 card_dev_selected_slot_sprite_commands;
 extern s32 card_dev_title_layout_sprite_commands;
 extern SpritePartCommand title_screen_sprite_parts[23];
 
-
 extern SpriteSourceEntry title_cursor_right_frames[];
 extern SpriteSourceEntry title_cursor_left_frames[];
 extern u8 *settings_screen_title_text_pointer;
@@ -72,7 +69,6 @@ extern u16 settings_cursor_toggled_x[ ];
 extern u16 settings_cursor_y_by_row[ ];
 extern s32 dev_card_remaining_8k_blocks[2];
 
-
 /* Static objects supplied by the MAIN card server. */
 extern struct CardBackgroundObject card_background_object;
 /* The imported symbol declares the first 0x120 bytes of the static node.
@@ -82,7 +78,6 @@ typedef struct CardDevSmeObject {
     u8 body_prefix[0x100];
 } CardDevSmeObject;
 extern CardDevSmeObject card_sme_object;
-
 
 extern u8 card_dialog_frame_flags[ ];
 extern s32 card_selected_slot_label_source;
@@ -97,7 +92,6 @@ extern u8 card_dev_low_blocks_bottom_message[ ];
 extern u8 card_dev_remaining_saves_suffix_text[ ];
 extern short card_dev_save_title_template[ ];
 struct CardSaveOperationBody;
-
 
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
@@ -148,7 +142,6 @@ extern u8 attract_scene_index[ ];
 extern s32 dev_card_directory_counts[ ];
 extern u8 save_heading_chain_indices[];
 extern u8 settings_palette_rect[8];
-
 
 /* Imported data that no C file defines. */
 

@@ -21,8 +21,7 @@ void old_tako_fade_tile_on_exit(MenuLineBody *effect) {
     case 1:
         effect->panel.color -= 0x80808;
         if (effect->panel.color <= 0x80808) {
-            u16 *flags = &NODE_HEADER(effect)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(effect);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         break;

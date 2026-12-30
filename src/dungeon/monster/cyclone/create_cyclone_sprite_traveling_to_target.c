@@ -15,8 +15,7 @@
  * Creates a bobbing effect sprite at the source, moved by its attachment offset, with a velocity of one 32nd of the
  * distance to a point half a species height above the target.
  */
-ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
-{
+ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     ObjectPosition *target_position;
     ObjectNodeHeader * obj;
@@ -26,9 +25,9 @@ ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, 
     s32 velocity_z;
 
     target_position = NODE_HEADER(owner->creature.target)->position;
-    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
-    if (obj != 0) {
-        obj->update_callback = advance_cyclone_bobbing_effect;
+    obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
+    if (obj != NULL) {
+        obj->update_callback = update_cyclone_bobbing_effect;
         register_node(obj, project_sprite_chain);
 
         child = obj->sprite;
@@ -44,7 +43,7 @@ ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, 
         motion->path = *position;
 
         offset.vx = offset.vy = offset.vz = 0;
-        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 1) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 1) != NULL) {
             motion->path.x.w.i += offset.vx;
             coords->x.w.i = motion->path.x.w.i;
             motion->path.y.w.i += offset.vy;
@@ -61,5 +60,5 @@ ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, 
         motion->path.velocity_z.v = velocity_z;
         return obj;
     }
-    return 0;
+    return NULL;
 }

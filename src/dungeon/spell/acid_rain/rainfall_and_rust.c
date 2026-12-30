@@ -13,7 +13,7 @@
 #include "dungeon/system.h"
 
 /* The module entry: a pointer to the Acid Rain spell update. */
-void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_acid_rain_spell;
+void (*const acid_rain_entry)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_acid_rain_spell;
 /* Lowers by one the amount of the actor's metal weapon and metal shield, down to -99, unless the equipment is
  * rustproof; returns how many changed. */
 s32 rust_metal_weapon_and_shield(ActorRecord *actor) {
@@ -25,7 +25,7 @@ s32 rust_metal_weapon_and_shield(ActorRecord *actor) {
         return changed_count;
     }
     entry = actor->creature.weapon;
-    if (entry != 0) {
+    if (entry != NULL) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
         ItemRecord *records = item_category_groups[category].records.full;
@@ -36,7 +36,7 @@ s32 rust_metal_weapon_and_shield(ActorRecord *actor) {
         }
     }
     entry = actor->creature.shield;
-    if (entry != 0) {
+    if (entry != NULL) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
         ItemRecord *records = item_category_groups[category].records.full;
@@ -58,8 +58,7 @@ enum ParticleFieldSpellPhase {
 
 /* Drops a field of particles, then attacks enemies in the player's room or beside the player with water; tries to
  * rust metal weapons and shields there, allies' too. */
-void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position)
-{
+void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position) {
     ActorRecord *caster;
     ObjectPosition *field_position;
     FallingParticleEffectBody *particle_body;
@@ -79,7 +78,6 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
     field_position = position;
     switch (state) {
     case PARTICLE_FIELD_WAIT_RELEASE:
-    {
         if ((*self->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
@@ -87,20 +85,19 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
         self->center_x = view_reference_entity.x.w.i;
         self->center_y = view_reference_entity.y.w.i;
         center_z = (u16)view_reference_entity.z.w.i;
-        self->phase_ticks_left = 0x3C;
+        self->phase_ticks_left = 60;
         self->spell.phase++;
         self->center_z = center_z;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    }
         /* fallthrough */
     case PARTICLE_FIELD_RUN:
-        spawn_index = 0x3C - self->phase_ticks_left;
+        spawn_index = 60 - self->phase_ticks_left;
         if (spawn_index >= 8) {
             spawn_index = 8;
         }
         if (spawn_index >= 0) {
             do {
-                particle = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                particle = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     particle->update_callback = drop_particle_to_terrain_and_spawn_impact;
                     register_node(particle, draw_gradient_line_chain);
@@ -137,7 +134,7 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
             } while (spawn_index >= 0);
         }
 
-        if (self->phase_ticks_left == 0x1E) {
+        if (self->phase_ticks_left == 30) {
             target = primary_actor_record;
             if (target != NULL) {
                 ActorRecord *lookup_origin = target;
@@ -169,7 +166,7 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
             self->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(self);
 
         return;
@@ -223,8 +220,8 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             return;
         }
         effect->pos_z.w.i = surface_height;
-        impact_effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (impact_effect != 0) {
+        impact_effect = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (impact_effect != NULL) {
             SpriteSourceEntry *animation;
 
             impact_effect->update_callback = animate_random_color_impact;

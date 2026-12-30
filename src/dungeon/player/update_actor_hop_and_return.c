@@ -53,7 +53,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         player->actor.action_phase++;
         return;
     case HOP_RETURN_PAUSE:
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         sprite->frameTable = player_hop_frames;

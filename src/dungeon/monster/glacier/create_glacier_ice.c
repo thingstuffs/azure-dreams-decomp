@@ -30,12 +30,12 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
     ActorRecord *held_actor;
     ObjectNodeHeader *held_node;
 
-    ice_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (ice_node != 0) {
+    ice_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (ice_node != NULL) {
         block = NODE_BODY(ice_node);
         block->owner = owner;
-        block->start_tile_actor = 0;
-        block->actor_ahead = 0;
+        block->start_tile_actor = NULL;
+        block->actor_ahead = NULL;
         ice_node->update_callback = glacier_object_callback_2;
         register_node(ice_node, project_sprite_chain);
         child = ice_node->sprite;
@@ -45,10 +45,10 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         block->tile_y = sprite->tile_y + (glacier_direction_offsets + FACING_DIRECTION(owner->creature.facing))->y;
         child->depth_bias = 6;
         ice_position = ice_node->position;
-        ice_position->x.v = tile_center(block->tile_x) << 0x10;
-        ice_position->y.v = tile_center(block->tile_y) << 0x10;
+        ice_position->x.v = tile_center(block->tile_x) << 16;
+        ice_position->y.v = tile_center(block->tile_y) << 16;
         ice_position->z.v = sample_terrain_surface_height(ice_position->x.w.i, ice_position->y.w.i,
-            position->z.w.i - 0x20) << 0x10;
+            position->z.w.i - 32) << 16;
         block->angle_copy = owner->creature.facing;
         block->direction = FACING_DIRECTION(owner->creature.facing);
         child = ice_node->sprite;
@@ -59,7 +59,7 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         child->source = &block->sprite_source;
         held_node = find_eligible_actor_on_tile(owner, (u16)block->tile_x, (u16)block->tile_y, ice_position->z.w.i);
         block->start_tile_actor = held_node;
-        if (held_node != 0) {
+        if (held_node != NULL) {
             held_actor = NODE_BODY(held_node);
             held_sprite = held_node->sprite;
             held_actor->creature.property_flags |= ACTOR_MOTION_HELD;

@@ -1,10 +1,8 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 
-
 /* Copies encoded text, expanding table indices into two-byte characters. */
-u8 *expand_text_control_codes(const u8 *src, u8 *dst)
-{
+u8 *expand_text_control_codes(const u8 *src, u8 *dst) {
     u8 raw_byte;
     u32 table_mode;
     u32 table_marker;

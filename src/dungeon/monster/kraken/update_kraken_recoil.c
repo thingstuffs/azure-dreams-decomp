@@ -20,13 +20,11 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
-enum { KRAKEN_RECOIL_PARTICLE_GROUP = 0x2D };
-
-
+#define KRAKEN_RECOIL_PARTICLE_GROUP 0x2D
 
 /* Apply Kraken's HP change and try to emit seven particles per slide update. If Kraken survives, return it to the
  * tile center and restore idle frames. */
-void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_kraken_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *particle;
     SpriteFrameState *particle_sprite;
     void (*particle_update)(KrakenParticleBody *, ObjectPosition *, SpriteFrameState *);
@@ -40,23 +38,23 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     s32 clut;
     KrakenParticleBody *particle_work;
 
-    if (actor->action_phase == ACTOR_RECOIL_SLIDE) {
+    if (body->action_phase == ACTOR_RECOIL_SLIDE) {
         particle_or_dir_index = 6;
         particle_update = update_linear_motion_effect;
         while (particle_or_dir_index >= 0) {
-            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (particle != 0) {
+            particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (particle != NULL) {
                 particle_work = NODE_BODY(particle);
                 register_node(particle, project_sprite_chain);
                 particle_sprite = particle->sprite;
                 particle->update_callback = particle_update;
 
                 particle->position->x.w.i =
-                    motion->x.w.i + (rand() & 0xF) - 8;
+                    position->x.w.i + (rand() & 0xF) - 8;
                 particle->position->y.w.i =
-                    motion->y.w.i + (rand() & 0xF) - 8;
+                    position->y.w.i + (rand() & 0xF) - 8;
                 particle->position->z.w.i =
-                    motion->z.w.i + (rand() & 0xF) - 8;
+                    position->z.w.i + (rand() & 0xF) - 8;
 
                 particle->position->velocity_x.v =
                     ((rand() & 0xFF) - 0x80) << 10;
@@ -80,96 +78,96 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         }
     }
 
-    particle_or_dir_index = FACING_DIRECTION(entity->creature.movement_facing);
-    switch (actor->action_phase) {
+    particle_or_dir_index = FACING_DIRECTION(actor->creature.movement_facing);
+    switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_actor_hp_delta(entity);
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(actor, motion, sprite, kraken_hurt_direction_frames);
+        apply_actor_hp_delta(actor);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, kraken_hurt_direction_frames);
             break;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->action_timer = 0;
-            actor->action_phase = ACTOR_RECOIL_SETTLE;
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             break;
         }
 
-        motion->velocity_x.v = dir_step_x[particle_or_dir_index] << 18;
-        motion->velocity_y.v = dir_step_y[particle_or_dir_index] << 18;
-        actor->action_phase++;
+        position->velocity_x.v = dir_step_x[particle_or_dir_index] << 18;
+        position->velocity_y.v = dir_step_y[particle_or_dir_index] << 18;
+        body->action_phase++;
         state_timer = RECOIL_WAIT_FOR_ANIMATION;
-        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             state_timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
-        actor->action_timer = state_timer;
-        velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = velocity_x - velocity_x / 4;
-        velocity_component = motion->velocity_y.v;
-        motion->velocity_y.v = velocity_component - velocity_component / 4;
+        body->action_timer = state_timer;
+        velocity_x = position->velocity_x.v;
+        position->velocity_x.v = velocity_x - velocity_x / 4;
+        velocity_component = position->velocity_y.v;
+        position->velocity_y.v = velocity_component - velocity_component / 4;
         break;
 
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -= dir_step_x[particle_or_dir_index] << 14;
-        motion->velocity_y.v -= dir_step_y[particle_or_dir_index] << 14;
-        if (actor->action_timer > RECOIL_WAIT_DONE) {
-            actor->action_timer--;
+        position->velocity_x.v -= dir_step_x[particle_or_dir_index] << 14;
+        position->velocity_y.v -= dir_step_y[particle_or_dir_index] << 14;
+        if (body->action_timer > RECOIL_WAIT_DONE) {
+            body->action_timer--;
         } else {
             if (sprite->flags & SPRITE_ANIM_DONE) {
-                actor->action_timer = RECOIL_WAIT_DONE;
+                body->action_timer = RECOIL_WAIT_DONE;
             }
         }
-        if (actor->action_timer != RECOIL_WAIT_DONE) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             break;
         }
-        if (entity->creature.hp == 0) {
-            actor->action_phase = ACTOR_HOP_DEFEAT_JUMP;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_defeat_with_frames(actor, motion, sprite, kraken_hurt_direction_frames);
+        if (actor->creature.hp == 0) {
+            body->action_phase = ACTOR_HOP_DEFEAT_JUMP;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, kraken_hurt_direction_frames);
             break;
         }
-        actor->action_timer = 8;
-        actor->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         break;
 
     case ACTOR_RECOIL_SETTLE:
-        if (actor->action_timer != 0) {
+        if (body->action_timer != 0) {
             speed_work = sprite->tile_x;
-            flags_position_or_velocity = motion->x.w.i;
+            flags_position_or_velocity = position->x.w.i;
             speed_work <<= TILE_SHIFT;
             flags_position_or_velocity -= TILE_SIZE / 2;
             speed_work -= flags_position_or_velocity;
             speed_work <<= 15;
             speed_work >>= 1;
-            motion->velocity_x.v = speed_work;
+            position->velocity_x.v = speed_work;
 
             speed_work = sprite->tile_y;
-            flags_position_or_velocity = motion->y.w.i;
+            flags_position_or_velocity = position->y.w.i;
             speed_work <<= TILE_SHIFT;
             flags_position_or_velocity -= TILE_SIZE / 2;
             speed_work -= flags_position_or_velocity;
             speed_work <<= 15;
-            flags_position_or_velocity = motion->velocity_x.v;
+            flags_position_or_velocity = position->velocity_x.v;
             speed_work >>= 1;
-            motion->velocity_y.v = speed_work;
+            position->velocity_y.v = speed_work;
             velocity_component = flags_position_or_velocity >> 1;
             flags_position_or_velocity += velocity_component;
-            motion->velocity_x.v = flags_position_or_velocity;
+            position->velocity_x.v = flags_position_or_velocity;
             flags_position_or_velocity = speed_work >> 1;
             speed_work += flags_position_or_velocity;
-            motion->velocity_y.v = speed_work;
+            position->velocity_y.v = speed_work;
         }
-        actor->action_timer--;
-        if (actor->action_timer <= 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            SELECT_VIEW_FRAMES(sprite, kraken_direction_frames, entity->creature.facing);
-            if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
+        body->action_timer--;
+        if (body->action_timer <= 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            SELECT_VIEW_FRAMES(sprite, kraken_direction_frames, actor->creature.facing);
+            if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
             }
-            actor->action_callback.handler = update_actor_animation_and_dispatch;
+            body->action_callback.handler = update_kraken_turn;
         }
     }
 }

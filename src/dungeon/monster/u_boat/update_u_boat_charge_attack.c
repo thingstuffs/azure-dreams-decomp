@@ -19,8 +19,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* ActorRecord.action_phase of the attack. */
 enum UBoatAttackPhase {
     U_BOAT_ATTACK_BEGIN = 0, /* set the ticks; off screen do the damage at once and go to RETURN */
@@ -40,7 +38,7 @@ enum UBoatChargeFrame {
 
 /* Animates U-Boat's draw-back and forward charge with directional particles and resolves the hit. At the end of the
  * return phase it spends MP before snapping to the tile centre. */
-void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
 
@@ -55,36 +53,33 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
             if (body->tail.scratch.u_boat.state != 0) {
                 return;
             }
-            create_owner_linked_directional_object(body, motion, sprite);
+            create_owner_linked_directional_object(body, position, sprite);
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_timer = 2;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         return;
 
     case U_BOAT_ATTACK_PAUSE:
-    {
         if (body->action_timer-- > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
-        body->action_timer = 0x12;
+        body->action_timer = 18;
         body->action_phase++;
-        motion->velocity_x.v =
+        position->velocity_x.v =
             -dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 18;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             -dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         return;
-    }
 
     case U_BOAT_ATTACK_CHARGE:
-    {
-        if (body->action_timer == 0xB) {
-            motion->velocity_x.v = 0;
-            motion->velocity_y.v = 0;
+        if (body->action_timer == 11) {
+            position->velocity_x.v = 0;
+            position->velocity_y.v = 0;
         }
 
         if (body->action_timer == 8) {
@@ -93,9 +88,9 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
                 uboat_attack_charge_frames[VIEW_DIRECTION(actor->creature.facing)],
                 U_BOAT_CHARGE_START_FRAME);
 
-            motion->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 19;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 19;
         }
 
@@ -124,7 +119,6 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
         }
         sprite->frame_ticks = 0;
         return;
-    }
 
     case U_BOAT_ATTACK_STRIKE:
     {
@@ -132,13 +126,13 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
         timer = --body->action_timer;
         if (timer == 3 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
 
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             body->height_offset.parts.high = HOVER_HEIGHT;
             if (body->tail.scratch.u_boat.state == 0) {
-                create_owner_linked_directional_object(body, motion, sprite);
+                create_owner_linked_directional_object(body, position, sprite);
             }
         }
 
@@ -152,14 +146,12 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
     }
 
     case U_BOAT_ATTACK_HOLD:
-    {
         if (body->action_timer-- > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 6;
         body->action_phase++;
         return;
-    }
 
     case U_BOAT_ATTACK_RETURN:
     {
@@ -169,11 +161,11 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
         timer = body->action_timer;
         if (timer != 0) {
-            return_dx = distance_to_tile_center(sprite->tile_x, motion->x.w.i);
-            motion->velocity_x.v = (return_dx << 16) / timer;
+            return_dx = distance_to_tile_center(sprite->tile_x, position->x.w.i);
+            position->velocity_x.v = (return_dx << 16) / timer;
 
-            return_dy = distance_to_tile_center(sprite->tile_y, motion->y.w.i);
-            motion->velocity_y.v =
+            return_dy = distance_to_tile_center(sprite->tile_y, position->y.w.i);
+            position->velocity_y.v =
                 (return_dy << 16) / body->action_timer;
         }
 
@@ -184,13 +176,13 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
         }
 
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_actor_turn_and_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_u_boat_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
-        motion->velocity_x.v = 0;
-        motion->velocity_y.v = 0;
-        motion->x.w.i = tile_center(sprite->tile_x);
-        motion->y.w.i = tile_center(sprite->tile_y);
+        position->velocity_x.v = 0;
+        position->velocity_y.v = 0;
+        position->x.w.i = tile_center(sprite->tile_x);
+        position->y.w.i = tile_center(sprite->tile_y);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }

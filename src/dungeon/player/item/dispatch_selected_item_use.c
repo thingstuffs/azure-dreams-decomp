@@ -8,7 +8,6 @@
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"
 
-
 /* Dispatches an item effect or equipment update according to the item type. */
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector) {
     ObjectPosition *position;
@@ -59,7 +58,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
     case ITEM_KIND_GOODS:
     case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:
-        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, 0);
+        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, NULL);
         break;
     case ITEM_KIND_EGG:
         player->action_item = selected_item_record_alias.subject.item;

@@ -5,7 +5,6 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-
 /* Returns whether Vivian's Y is from 0x401 to 0x4FF. */
 s32 check_scene_y_range(void) {
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_VIVIAN);

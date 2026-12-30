@@ -2,8 +2,7 @@
 #include "frontend/libcard/command_panel.h"
 
 /* Build the requested node links and copy their common display defaults. */
-void init_card_continue_nodes(CardCommandPanelBody *panel, s32 count)
-{
+void init_card_continue_nodes(CardCommandPanelBody *panel, s32 count) {
     s32 i;
     s32 word0;
     s32 word3;

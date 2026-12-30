@@ -3,8 +3,7 @@
 #include "town/scene/collection.h"
 #include "town/devkit/old_minigame_imports.h"
 /* Draw three stacked rotating square outlines with complementary grayscale colors. */
-void old_snowball_create_line_cage(TownCollectionSequence *sequence)
-{
+void old_snowball_create_line_cage(TownCollectionSequence *sequence) {
     u16 *origin;
     SVECTOR edge[2];
     SVECTOR corner[4];
@@ -24,12 +23,12 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence)
         corner[corner_index_or_shade].vx = (x = (x >> 6) + origin[0]);
         y = old_minigame_rcos(sequence->timer_or_angle + angle_offset);
         corner[corner_index_or_shade].vy = (y = (y >> 6) + origin[2]);
-        corner[corner_index_or_shade].vz = origin[4] - 0xA0;
+        corner[corner_index_or_shade].vz = origin[4] - 160;
     }
     origin = town_motion_state_integer_position_alias;
     center.vx = origin[0];
     center.vy = origin[2];
-    center.vz = origin[4] - 0x60;
+    center.vz = origin[4] - 96;
     corner_index_or_shade = (sequence->angle_step >> 1) + 0x80;
     if (corner_index_or_shade < 0)
         corner_index_or_shade = 0;
@@ -44,6 +43,6 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence)
             old_snowball_create_line(old_snowball_retire_transient_line, edge, color, sequence);
         }
         for (corner_index_or_shade = 3; corner_index_or_shade >= 0; corner_index_or_shade--)
-            corner[corner_index_or_shade].vz += 0x20;
+            corner[corner_index_or_shade].vz += 32;
     }
 }

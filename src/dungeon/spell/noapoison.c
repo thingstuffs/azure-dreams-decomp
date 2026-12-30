@@ -19,7 +19,7 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/dungeon_height_query.h"
-void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = update_noapoison_spell;
+void (*const noapoison_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = update_noapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
@@ -43,8 +43,7 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 varian
 
 /* Expands and fades a sprite while stepping its height by -8, removing it at zero intensity or
    animation completion. */
-void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 scale;
     u8 intensity;
 
@@ -73,10 +72,10 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
     ObjectNodeHeader *effect;
     GrayscaleFadeSpriteBody *body;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         render_state = effect->sprite;
-        effect->update_callback = advance_fading_effect;
+        effect->update_callback = update_fading_effect;
         body = NODE_BODY(effect);
         body->owner = owner;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = intensity;
@@ -124,7 +123,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->angular_speed = angular_speed;
         effect->angle += angular_speed;
         do {
-            grow_angle = grow_angle_fixed >> 0x10;
+            grow_angle = grow_angle_fixed >> 16;
             radial_product = (rsin(effect->angle + grow_angle)
                 >> 4) * effect->radius;
             position->x.w.i =
@@ -140,7 +139,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
             grow_angle_fixed += 0x05550000;
             grow_point += 1;
         } while (grow_point < 3);
-        if (effect->phase_ticks < 0x20) {
+        if (effect->phase_ticks < 32) {
             return;
         }
         effect->phase_ticks = 0; effect->phase++;
@@ -151,7 +150,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->radius += 6;
         effect->angle += effect->angular_speed;
         while (grow_point < 3) {
-            fade_angle = fade_angle_fixed >> 0x10;
+            fade_angle = fade_angle_fixed >> 16;
             radial_product = (rsin(effect->angle + fade_angle)
                 >> 4) * effect->radius;
             position->x.w.i =
@@ -196,8 +195,8 @@ void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition 
     CoordinateSpriteObjectBody *body;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = animate_spiral_grayscale_effect;
         body = NODE_BODY(object);
         body->phase = SPIRAL_TRAIL_RISE;
@@ -246,8 +245,8 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
     SpriteFrameState *sprite;
     ObjectPosition *dst;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         obj->update_callback = shrink_and_brighten_effect;
         sprite = obj->sprite;
         body = NODE_BODY(obj);
@@ -267,11 +266,12 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
 }
 
 /* Draw Noapoison's line. The tip travels to the target, then the tail follows. */
-s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite)
-{
+s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *render_ctx = g_game_work.draw_buffer;
     LINE_G2 *packet;
+    s32 timer;
+    Fixed1616 coord_delta;
 
     /* Reserve the packet even if its depth later keeps it out of the ordering table. */
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -289,30 +289,26 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     scratch->vertices[LINE_TIP].vz = line_data->target[2].w.i;
 
     /* The caller advances the spell over 15 ticks. Each end follows its own seven-tick pass. */
-    {
-        s32 timer = line_data->timer;
-        Fixed1616 coord_delta;
+    timer = line_data->timer;
+    /* Ticks outside 1 through 15 leave both colors untouched and still project the full path. */
+    switch (timer) {
+    case FLIGHT_LINE_EXTEND_FIRST ... FLIGHT_LINE_EXTEND_LAST:
+        /* Hold the gray tail at the release point while the tip advances. */
+        ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TIP, line_data->timer, coord_delta);
+        shade_moving_tip(packet, line_data->timer);
+        break;
 
-        /* Ticks outside 1 through 15 leave both colors untouched and still project the full path. */
-        switch (timer) {
-        case FLIGHT_LINE_EXTEND_FIRST ... FLIGHT_LINE_EXTEND_LAST:
-            /* Hold the gray tail at the release point while the tip advances. */
-            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TIP, line_data->timer, coord_delta);
-            shade_moving_tip(packet, line_data->timer);
-            break;
+    case FLIGHT_LINE_FULL:
+        /* The tip reached the target on tick 7. Now it turns violet. */
+        set_gray_tail(packet);
+        set_violet_tip(packet, LINE_VIOLET_RED);
+        break;
 
-        case FLIGHT_LINE_FULL:
-            /* The tip reached the target on tick 7. Now it turns violet. */
-            set_gray_tail(packet);
-            set_violet_tip(packet, LINE_VIOLET_RED);
-            break;
-
-        case FLIGHT_LINE_RETRACT_FIRST ... FLIGHT_LINE_RETRACT_LAST:
-            /* Hold the violet tip at the target until the tail catches up. */
-            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TAIL, line_data->timer, coord_delta);
-            shade_moving_tail(packet, line_data->timer, LINE_VIOLET_RED);
-            break;
-        }
+    case FLIGHT_LINE_RETRACT_FIRST ... FLIGHT_LINE_RETRACT_LAST:
+        /* Hold the violet tip at the target until the tail catches up. */
+        ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TAIL, line_data->timer, coord_delta);
+        shade_moving_tail(packet, line_data->timer, LINE_VIOLET_RED);
+        break;
     }
 
     queue_flight_line(scratch, packet);
@@ -331,8 +327,7 @@ enum LinkedPathSpellPhase {
 
 /* Flies a line to the caster's target or up to 8 tiles ahead, runs two arrival effects there, then tries to poison
  * the actors around that tile. */
-void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
-{
+void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster;
     ObjectNodeHeader *caster_node;
     Fixed1616 *fallback_xyz;
@@ -366,43 +361,43 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
     /* fallthrough */
     case LINKED_PATH_SPELL_AT_CASTER:
         caster_node = NODE_HEADER(caster);
-        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &offsets, 0) == 0) {
+        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &offsets, 0) == NULL) {
             if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
 
         source_motion = caster_node->position;
-        input_motion->x.w.i = source_motion->x.w.i;
-        input_motion->y.w.i = source_motion->y.w.i;
+        position->x.w.i = source_motion->x.w.i;
+        position->y.w.i = source_motion->y.w.i;
         source_z = source_motion->z.w.i;
-        input_motion->z.w.i = source_z;
+        position->z.w.i = source_z;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            input_motion->x.w.i += offsets.vx;
-            input_motion->y.w.i += offsets.vy;
-            input_motion->z.w.i += offsets.vz;
+            position->x.w.i += offsets.vx;
+            position->y.w.i += offsets.vy;
+            position->z.w.i += offsets.vz;
         } else {
-            input_motion->z.w.i = source_z - 64;
+            position->z.w.i = source_z - 64;
         }
         if (!(*input_ctrl->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 
-        input_ctrl->saved = *input_motion;
+        input_ctrl->saved = *position;
         target_actor = caster->creature.target;
-        if (target_actor != 0) {
+        if (target_actor != NULL) {
             ObjectPosition *linked_motion;
 
             position_or_coord_array = NODE_HEADER(target_actor)->position;
             linked_motion = position_or_coord_array;
 
-            origin_coord = input_motion->x.w.i;
+            origin_coord = position->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
 
-            offsets.vy = abs(linked_motion->y.w.i - input_motion->y.w.i);
+            offsets.vy = abs(linked_motion->y.w.i - position->y.w.i);
 
             target_actor = caster->creature.target;
-            origin_coord = input_motion->z.w.i;
+            origin_coord = position->z.w.i;
             offsets.vz = abs(target_actor->creature.ground_height - origin_coord);
 
             target_sprite = NODE_HEADER(caster->creature.target)->sprite;
@@ -416,9 +411,9 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             input_ctrl->target[2].w.frac = 0;
             input_ctrl->target[2].w.i = ground_height;
 
-            input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / FLIGHT_LINE_TICKS;
-            input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / FLIGHT_LINE_TICKS;
-            input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (input_ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (input_ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (input_ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
             input_ctrl->timer = 0;
             input_ctrl->spell.phase++;
             break;
@@ -476,27 +471,27 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         fallback_xyz[2].w.i = TERRAIN_FROM_TOP;
         fallback_xyz[2].w.i = sample_terrain_surface_height(fallback_xyz[0].w.i, fallback_xyz[1].w.i, TERRAIN_FROM_TOP);
         if (fallback_xyz[2].w.i > TERRAIN_NO_FLOOR) {
-            fallback_xyz[2].w.i = input_motion->z.w.i + 32;
+            fallback_xyz[2].w.i = position->z.w.i + 32;
         }
 
-        input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / FLIGHT_LINE_TICKS;
-        input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / FLIGHT_LINE_TICKS;
-        input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / FLIGHT_LINE_TICKS;
+        position->velocity_x.v = (input_ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
+        position->velocity_y.v = (input_ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
+        position->velocity_z.v = (input_ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
         input_ctrl->cell_x = end_x;
         input_ctrl->cell_y = end_y;
         goto advance;
 
     case LINKED_PATH_SPELL_FLY:
-        input_motion->x.v += input_motion->velocity_x.v;
-        input_motion->y.v += input_motion->velocity_y.v;
-        input_motion->z.v += input_motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         interpolate_shade_and_queue_line(input_ctrl, sprite);
         if (input_ctrl->timer < FLIGHT_LINE_TICKS) {
             break;
         }
         input_ctrl->timer = 0;
         input_ctrl->spell.phase++;
-        create_shrinking_brightening_gray_sprite(input_ctrl, input_motion);
+        create_shrinking_brightening_gray_sprite(input_ctrl, position);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
@@ -507,7 +502,7 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         input_ctrl->timer = 0;
         input_ctrl->ready = 0;
         input_ctrl->spell.phase++;
-        create_grayscale_spiral_effect(input_ctrl, input_motion);
+        create_grayscale_spiral_effect(input_ctrl, position);
         break;
 
     case LINKED_PATH_SPELL_SPREAD:
@@ -523,7 +518,7 @@ advance:
 
     case LINKED_PATH_SPELL_WAIT_PARTS:
         if (input_ctrl->child_updates == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(input_ctrl);
         }
 

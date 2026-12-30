@@ -5,15 +5,14 @@
 #include "slus.h"
 
 /* Advances the frame sequence and updates its output when the countdown expires. */
-s32 advance_timed_tagged_stream(FrameState *stream)
-{
+s32 advance_timed_tagged_stream(FrameState *stream) {
     s32 status = -1;
     s32 ticks_left;
     FrameNode *node;
     FrameNode *timed_node;
     s32 duration_scale;
 
-    if (stream->output != 0) {
+    if (stream->output != NULL) {
         ticks_left = stream->countdown--;
         if (ticks_left <= 0) {
             node = stream->node;
@@ -45,11 +44,11 @@ s32 advance_timed_tagged_stream(FrameState *stream)
 
 /* Start a timed stream at node: scale its duration by the animation tick rate and, when there is an
  * output word, write the node's value to it. */
-void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output) {
+void init_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output) {
     stream->node = node;
     stream->countdown = node->duration / animation_tick_scale;
     stream->output = output;
-    if (output != 0) {
+    if (output != NULL) {
         *output = node->value;
     }
 }

@@ -4,8 +4,7 @@
 #include "sdk/gpu_codes.h"
 
 // Sets bit 15 on 255 consecutive entries or the last 15 entries of each 16-entry group.
-void set_palette_stp_bits(u16 *palette, s32 groupCount, s32 contiguousMode)
-{
+void set_palette_stp_bits(u16 *palette, s32 groupCount, s32 contiguousMode) {
     s32 groupIndex;
     s32 entryIndex;
 

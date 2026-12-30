@@ -11,12 +11,11 @@ enum {
     NYUEL_HOLD_COLOR = 1,
     NYUEL_FADE_OUT = 2
 };
-enum { NYUEL_CYLINDER_BANDS = 4 };
-enum { STRIP_VERTEX_COUNT = 4 };
+#define NYUEL_CYLINDER_BANDS 4
+#define STRIP_VERTEX_COUNT 4
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
-void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *object;
     FlameStripPiece *strip_data;
     SpriteFrameState *render;
@@ -52,8 +51,8 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
 
     body->texture_tick++;
     for (object_index = 0; object_index < NYUEL_CYLINDER_BANDS; object_index++) {
-        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-        if (object != 0) {
+        object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+        if (object != NULL) {
             strip_data = NODE_BODY(object);
             strip_data->remaining_ticks = 1;
             strip_data->unk_1C = 1;

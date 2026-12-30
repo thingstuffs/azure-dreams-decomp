@@ -70,8 +70,7 @@ enum {
 
 /* Look up the actor on the tile immediately ahead of the creature's current facing. */
 static __inline__ ActorRecord *find_forward_neighbor(ActorRecord *actor, SpriteFrameState *sprite,
-                                                     u16 *dir_out)
-{
+                                                     u16 *dir_out) {
     u16 facing = FACING_DIRECTION(actor->creature.facing);
 
     *dir_out = facing;
@@ -82,53 +81,45 @@ static __inline__ ActorRecord *find_forward_neighbor(ActorRecord *actor, SpriteF
 }
 
 /* Golem and Glacier both accept distances from two through eight tiles. */
-static __inline__ s32 in_line_special_range(s16 distance)
-{
+static __inline__ s32 in_line_special_range(s16 distance) {
     return (u16)(distance - 2) < 7;
 }
 
 /* The first roll this turn uses the given divisor. Later checks reuse the result. */
-static __inline__ s32 special_roll_won(ActorRecord *actor, s32 divisor)
-{
+static __inline__ s32 special_roll_won(ActorRecord *actor, s32 divisor) {
     roll_actor_flag_once(actor, divisor);
     return actor->action_state_flags & ACTION_ROLL_WON;
 }
 
-static __inline__ s16 queue_move(ActorRecord *actor)
-{
+static __inline__ s16 queue_move(ActorRecord *actor) {
     actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
     return TURN_CHOICE_MOVE;
 }
 
-static __inline__ s16 queue_special(ActorRecord *actor)
-{
+static __inline__ s16 queue_special(ActorRecord *actor) {
     actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return TURN_CHOICE_SPECIAL;
 }
 
-static __inline__ s16 queue_special_2(ActorRecord *actor)
-{
+static __inline__ s16 queue_special_2(ActorRecord *actor) {
     actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL_2;
     return TURN_CHOICE_SPECIAL_2;
 }
 
 /* The last argument receives the rounding bit. */
-static __inline__ u32 facing_to(SpriteFrameState *from, SpriteFrameState *to, u16 *flags)
-{
+static __inline__ u32 facing_to(SpriteFrameState *from, SpriteFrameState *to, u16 *flags) {
     return get_rounded_facing_and_rounding_flag(from->tile_x, from->tile_y,
                                                 to->tile_x, to->tile_y, flags);
 }
 
 static __inline__ s16 queue_special_facing(ActorRecord *actor, SpriteFrameState *sprite,
-                                            SpriteFrameState *target_pos, u16 *facing_flags)
-{
+                                            SpriteFrameState *target_pos, u16 *facing_flags) {
     actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     actor->creature.facing = facing_to(sprite, target_pos, facing_flags);
     return TURN_CHOICE_SPECIAL;
 }
 
-static __inline__ void consume_floor_item_at_meat_tile(ActorRecord *actor, s16 tile_x, s16 tile_y)
-{
+static __inline__ void consume_floor_item_at_meat_tile(ActorRecord *actor, s16 tile_x, s16 tile_y) {
     s16 entry_index = find_floor_item_at_tile_and_height(tile_x, tile_y, actor->creature.ground_height);
 
     if (entry_index >= 0) {
@@ -157,28 +148,24 @@ static __inline__ void consume_floor_item_at_meat_tile(ActorRecord *actor, s16 t
 
 /* The orders read the places through primary_actor_record, the specials below through dungeon_player_actor:
  * the same player. */
-static __inline__ ActorRecord *deployed_familiar(s32 ally_index)
-{
+static __inline__ ActorRecord *deployed_familiar(s32 ally_index) {
     return primary_actor_record->tail.player.familiars[ally_index];
 }
 
-static __inline__ s32 find_heal_slot(ActorRecord *actor, s16 *ability_slot)
-{
+static __inline__ s32 find_heal_slot(ActorRecord *actor, s16 *ability_slot) {
     *ability_slot = find_ability_slot_by_status_effect(actor, HEAL_EFFECT);
     return *ability_slot >= 0;
 }
 
 /* Familiar orders require the heal target to be strictly inside the spell's range. */
 static __inline__ s32 in_healing_range(ActorRecord *actor, s16 *ability_slot,
-                                       SpriteFrameState *from, SpriteFrameState *to)
-{
+                                       SpriteFrameState *from, SpriteFrameState *to) {
     return get_tile_chebyshev_distance(from, to) < (s16)get_ability_slot_range(actor, *ability_slot);
 }
 
 /* ability_slot receives the rounding bit once the slot is used. */
 static __inline__ s16 queue_player_heal(ActorRecord *actor, SpriteFrameState *sprite,
-                                        SpriteFrameState *player_sprite, s16 *ability_slot)
-{
+                                        SpriteFrameState *player_sprite, s16 *ability_slot) {
     actor->creature.action_flags = (*ability_slot + TURN_ACTION_ABILITY_1) | ACTOR_ACTION_PENDING;
     actor->creature.facing = facing_to(sprite, player_sprite, ability_slot);
     actor->creature.target = primary_actor_record;
@@ -187,8 +174,7 @@ static __inline__ s16 queue_player_heal(ActorRecord *actor, SpriteFrameState *sp
 
 /* Stores the target, also when there is none. */
 static __inline__ ActorRecord *choose_and_store_target(SpriteFrameState *sprite, ActorRecord *actor,
-                                                       s32 limit)
-{
+                                                       s32 limit) {
     ActorRecord *move_target = choose_nearest_target_actor(sprite, actor, limit);
 
     actor->creature.target = move_target;
@@ -196,8 +182,7 @@ static __inline__ ActorRecord *choose_and_store_target(SpriteFrameState *sprite,
 }
 
 /* Pursue if no action is in reach or the order rules out the chosen spell (an action below minimum). */
-static __inline__ s16 queue_familiar_action(ActorRecord *actor, s16 chosen_action, s32 minimum)
-{
+static __inline__ s16 queue_familiar_action(ActorRecord *actor, s16 chosen_action, s32 minimum) {
     if (chosen_action < minimum) {
         return queue_move(actor);
     }
@@ -207,15 +192,13 @@ static __inline__ s16 queue_familiar_action(ActorRecord *actor, s16 chosen_actio
 
 /* action_word receives the rounding bit once the action is queued. */
 static __inline__ s16 queue_combined_attack(ActorRecord *actor, SpriteFrameState *sprite,
-                                            s16 *action_word)
-{
+                                            s16 *action_word) {
     actor->creature.action_flags = *action_word | ACTOR_ACTION_PENDING;
     actor->creature.facing = facing_to(sprite, &reference_tile_object, action_word);
     return TURN_CHOICE_COMBINED;
 }
 
-static __inline__ s32 within_height_step(ActorRecord *actor, ActorRecord *target)
-{
+static __inline__ s32 within_height_step(ActorRecord *actor, ActorRecord *target) {
     return abs(get_actor_height_difference(actor, target)) <= HEIGHT_STEP;
 }
 
@@ -223,14 +206,12 @@ static __inline__ s32 within_height_step(ActorRecord *actor, ActorRecord *target
  * target_tile_x and _y: the tile of the target, the one behind the range when nobody is there, or negated values at a
  * blockage or the map edge. */
 static __inline__ ActorRecord *find_golem_charge_target(ActorRecord *actor, SpriteFrameState *sprite,
-                                                        s16 distance)
-{
+                                                        s16 distance) {
     return scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
                                     actor->creature.facing, distance);
 }
 
-static __inline__ void choose_killer_get_serious(ActorRecord *actor)
-{
+static __inline__ void choose_killer_get_serious(ActorRecord *actor) {
     u16 flags;
 
     roll_actor_flag_once(actor, 64);
@@ -243,8 +224,7 @@ static __inline__ void choose_killer_get_serious(ActorRecord *actor)
 }
 
 /* Use room routing when available. In a corridor, turn away only at distance one. */
-static __inline__ void choose_picket_escape_heading(ActorRecord *actor, SpriteFrameState *sprite)
-{
+static __inline__ void choose_picket_escape_heading(ActorRecord *actor, SpriteFrameState *sprite) {
     if (sprite->room_index >= 0) {
         select_actor_route_target(sprite, actor->route_room, actor, &actor->action_state_flags);
     } else {
@@ -258,8 +238,7 @@ static __inline__ void choose_picket_escape_heading(ActorRecord *actor, SpriteFr
 
 static __inline__ s16 queue_garuda_abduction(ActorRecord *actor, SpriteFrameState *sprite,
                                               SpriteFrameState *target_pos, ActorRecord *abduct_target,
-                                              u16 *facing_flags)
-{
+                                              u16 *facing_flags) {
     actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     actor->tail.scratch.garuda.target = abduct_target;
     actor->creature.facing = facing_to(sprite, target_pos, facing_flags);
@@ -267,8 +246,7 @@ static __inline__ s16 queue_garuda_abduction(ActorRecord *actor, SpriteFrameStat
 }
 
 static __inline__ void choose_dreamin_hypnosis(ActorRecord *actor, SpriteFrameState *sprite,
-                                               u16 *dir_out)
-{
+                                               u16 *dir_out) {
     u16 flags;
     ActorRecord *neighbor;
 
@@ -287,9 +265,8 @@ static __inline__ void choose_dreamin_hypnosis(ActorRecord *actor, SpriteFrameSt
 }
 
 /* The tile ahead. */
-static __inline__ void get_manoeva_front_tile(ActorRecord *actor, SpriteFrameState *sprite,
-                                              u16 *direction, s16 *front_x, s16 *front_y)
-{
+static __inline__ void compute_manoeva_front_tile(ActorRecord *actor, SpriteFrameState *sprite,
+                                              u16 *direction, s16 *front_x, s16 *front_y) {
     u16 forward_dir = FACING_DIRECTION(actor->creature.facing);
 
     *direction = forward_dir;
@@ -303,8 +280,7 @@ static __inline__ void get_manoeva_front_tile(ActorRecord *actor, SpriteFrameSta
  * The return value describes the turn. A queued action has its own code in action_flags. */
 s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite,
                                       ActorRecord *actor, s32 notice_range, s16 forget_range,
-                                      s8 *route_room)
-{
+                                      s8 *route_room) {
     u8 species;
     s16 saved_notice_range;
     s16 item_x_or_probe_x;
@@ -991,7 +967,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     }
 
     /* Keep the tile ahead for the item search even when this mode skips the actor search. */
-    get_manoeva_front_tile(actor, sprite, &direction, &item_x_or_probe_x, &item_y_or_probe_y);
+    compute_manoeva_front_tile(actor, sprite, &direction, &item_x_or_probe_x, &item_y_or_probe_y);
     actor_or_item = NULL;
     if (actor->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
         actor_or_item = find_eligible_actor_at_tile_and_height(

@@ -15,16 +15,8 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/menu/window.h"
 
-
-
-
-
-
-
-
 /* Initialize a random effect angle and spawn its particle and textured children. */
-void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused)
-{
+void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     s32 random_value;
     s32 angle;
     s32 child_index;
@@ -57,7 +49,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     } while (0);
     parent_core->work_97 = 0;
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
+        child_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
@@ -77,8 +69,8 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             mesh->mesh_index = child_index + 0xA;
             mesh->color.c.b = particle_blue;
             child_pos = child_obj->position;
-            child_pos->x.v = origin->x.v;
-            particle_y = origin->y.v;
+            child_pos->x.v = position->x.v;
+            particle_y = position->y.v;
             child_pos->z.v = 0;
             child_pos->y.v = particle_y;
             init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_bounds[child_index]);
@@ -86,7 +78,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     }
 
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
-        child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
+        child_obj = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
@@ -103,8 +95,8 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             child_sprite->angle_z = parent_core->work_66 + (child_index << 10);
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_pos = child_obj->position;
-            child_pos->x.v = origin->x.v;
-            sprite_y = origin->y.v;
+            child_pos->x.v = position->x.v;
+            sprite_y = position->y.v;
             child_pos->z.v = WORLD_UNITS(-212);
             sprite_y += 0x200000;
             child_pos->y.v = sprite_y;
@@ -112,7 +104,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     }
 
     child_list = &NODE_HEADER(parent_core)->next;
-    child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
+    child_obj = alloc_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
@@ -128,14 +120,14 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         child_sprite->angle_z = parent_core->work_66;
         child_sprite->scale_x = child_sprite->scale_y = ONE;
         child_pos = child_obj->position;
-        child_pos->x.v = origin->x.v;
-        center_sprite_y = origin->y.v;
+        child_pos->x.v = position->x.v;
+        center_sprite_y = position->y.v;
         child_pos->z.v = WORLD_UNITS(-212);
         center_sprite_y += 0x200000;
         child_pos->y.v = center_sprite_y;
     }
 
-    child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
+    child_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);
@@ -153,8 +145,8 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         mesh->color.c.b = g_game_work.view.tint.parts.b;
         child_pos = child_obj->position;
         mesh->mesh_index = 9;
-        child_pos->x.v = origin->x.v;
-        center_particle_y = origin->y.v;
+        child_pos->x.v = position->x.v;
+        center_particle_y = position->y.v;
         child_pos->z.v = 0;
         child_pos->y.v = center_particle_y;
     }

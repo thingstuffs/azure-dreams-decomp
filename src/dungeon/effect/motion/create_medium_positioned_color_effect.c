@@ -10,19 +10,18 @@
 #include "dungeon/effect.h"
 
 /* Create a 70-tick emitter at the source. Its particles store the supplied color but start with black sprites. */
-void create_medium_positioned_color_effect(ObjectNodeHeader *source, u32 color)
-{
+void create_medium_positioned_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
-    if (effect != 0) {
+    if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = spawn_young_emitter_particles;
         effect->body.anchor = source;
-        effect->body.lifetime = 0x46;
+        effect->body.lifetime = 70;
         render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 

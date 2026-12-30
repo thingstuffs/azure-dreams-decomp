@@ -97,12 +97,12 @@ void f(int n)
 }
 '''
         rows = rows_of(text)
-        self.assertEqual([r['class'] for r in rows], ['case_block'] * 3)
+        self.assertEqual([r['class'] for r in rows], ['case_block', 'case_plain', 'case_block'])
 
     def test_block_opening_a_longer_case_arm_is_classed_by_content(self):
         text = 'void f(S *s, int n)\n{\n    switch (n) {\n    case 1: {\n        int *q = &s->x;\n        *q = 1;\n    }\n        g(n);\n        break;\n    case 2:\n        {\n            g(n);\n        }\n        break;\n    }\n}\n'
         rows = rows_of(text)
-        self.assertEqual([(r['class'], r['position']) for r in rows], [('scoped_temp', 'head'), ('case_block', 'head')])
+        self.assertEqual([(r['class'], r['position']) for r in rows], [('scoped_temp', 'head'), ('case_plain', 'head')])
         self.assertIn('case arm that continues', rows[0]['note'])
 
     def test_member_address_temporaries_at_any_scope(self):
@@ -167,7 +167,7 @@ void f(int n)
 '''
         rows = rows_of(text)
         self.assertEqual([(r['class'], r['position']) for r in rows],
-                         [('other', 'mid'), ('other', 'head'), ('other', 'expr'), ('other', 'mid')])
+                         [('other', 'mid'), ('other', 'head'), ('expression', 'expr'), ('other', 'mid')])
         self.assertEqual(rows[0]['shape'], '{ E = E ; E }')
         self.assertIn('plain label', rows[1]['note'])
         self.assertIn('statement expression', rows[2]['note'])
@@ -369,6 +369,153 @@ class Monitor(unittest.TestCase):
         code, out = self.run_main('--root', str(self.root), '--base', self.base)
         self.assertEqual(code, 1, out)
         self.assertIn('other', out)
+
+
+class Check(unittest.TestCase):
+    """--check: every free-standing block is refused unless the list has it, and the list only shrinks"""
+    HEAD = '# blocks that stay\nclass\tfile\troutine\tcount\treason\n'
+    TWO = 'void f(int n)\n{\n    {\n        int t = n;\n        g(t);\n    }\n    {\n        int t = n;\n        g(t);\n    }\n}\n'
+    ONE = 'void f(int n)\n{\n    {\n        int t = n;\n        g(t);\n    }\n}\n'
+    NONE = 'void f(int n)\n{\n    g(n);\n}\n'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for d in ('src', 'include', 'tools/lint'):
+            (self.root / d).mkdir(parents=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_check(self, source, rows='', *more, path='src/a.c'):
+        (self.root / path).write_text(source)
+        (self.root / B.KNOWN).write_text(self.HEAD + rows)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = B.main(['--root', str(self.root), '--check', *more])
+        return code, out.getvalue()
+
+    def refused(self, body, headers=''):
+        """classes of the refused blocks of a routine with this body"""
+        (self.root / 'include/h.h').write_text(headers)
+        code, out = self.run_check('void f(S *s, int n)\n{\n' + body + '}\n')
+        found = [line.split(': ')[2].split(' of ')[0] for line in out.splitlines() if line.startswith('src/')]
+        self.assertEqual(code, 1 if found else 0, out)
+        return found
+
+    def test_every_kind_is_refused(self):
+        self.assertEqual(self.refused('    {\n        int t = n;\n        g(t);\n    }\n'), ['scoped_temp'])
+        self.assertEqual(self.refused('    n++;\n    {\n        g(n);\n        return;\n    }\n'), ['other'])
+        self.assertEqual(self.refused('    { }\n'), ['other'])
+        self.assertEqual(self.refused('out:\n    {\n        g(n);\n    }\n'), ['other'])
+        self.assertEqual(self.refused('    if (n) {\n        {\n            g(n);\n        }\n    }\n'), ['other'])
+        self.assertEqual(self.refused('    g(({ s->x - 32; }) << 16);\n'), ['expression'])
+        self.assertEqual(self.refused('    switch (n) {\n    case 1: {\n        g(n);\n        break;\n    }\n    }\n'), ['case_plain'])
+        self.assertEqual(self.refused('    { int *q = &s->x; *q = (n); }\n', '#define SET_X(s, v) { int *q = &(s)->x; *q = (v); }\n'),
+                         ['macro_expansion'])
+
+    def test_a_comment_or_a_directive_before_the_brace_hides_nothing(self):
+        for before in ('/* BYTES: needed. */', '/* SCOPE: needed. */', '/* why */', '#if A\n#endif\n', '// why\n', '#define A \\\n    1\n'):
+            self.assertEqual(self.refused('    n++;\n' + before + '    {\n        g(n);\n    }\n'), ['other'], before)
+        self.assertEqual(self.refused('    /* why */ {\n        g(n);\n    }\n'), ['other'])
+
+    def test_natural_braces_pass(self):
+        self.assertEqual(self.refused('''    static const S t[2] = { { 1 }, { 2 } };
+    struct Local { int a; } l;
+    if (n) { g(n); } else { g(0); }
+    do { n--; } while (n);
+    SET_X(s, n);
+    *s = (S) { 0 };
+    switch (n) {
+    case 1: {
+        int t = n;
+
+        g(t);
+        break;
+    }
+    case 2 ... 4:
+        g("{");
+    }
+''', '#define SET_X(s, v) { int *q = &(s)->x; *q = (v); }\n#define PAIR \\\n    ; \\\n    { 1 }\n'), [])
+
+    def test_the_inner_braces_of_a_value_pass(self):
+        self.assertEqual(self.refused('    s->rect = (Rect) { {1, 2} };\n    g((Rect) { {1, 2}, {3, 4} });\n    return (Rect) { {n, n} };\n'), [])
+        self.assertEqual(self.refused('    if (n) {\n        { g(n); }\n    }\n    EACH(n) {\n        { g(n); }\n    }\n'), ['other', 'other'])
+
+    def test_headers_are_read(self):
+        code, out = self.run_check(self.NONE)
+        self.assertEqual(code, 0, out)
+        (self.root / 'include/h.h').write_text('static __inline__ ' + self.ONE)
+        code, out = self.run_check(self.NONE)
+        self.assertEqual(code, 1)
+        self.assertIn('include/h.h:3: f: scoped_temp', out)
+
+    def test_the_list(self):
+        row = 'scoped_temp\tsrc/a.c\tf\t%d\t%s\n'
+        self.assertEqual(self.run_check(self.ONE, row % (1, 'why'))[0], 0)
+        self.assertEqual(self.run_check(self.TWO, row % (1, 'why'))[0], 1)            # more than listed
+        self.assertEqual(self.run_check(self.ONE, row % (2, 'why'))[0], 1)            # fewer than listed
+        self.assertEqual(self.run_check(self.NONE, row % (1, 'why'))[0], 1)
+        self.assertEqual(self.run_check(self.ONE, row % (1, ''))[0], 1)               # no reason
+        self.assertEqual(self.run_check(self.TWO, row % (1, 'why') * 2)[0], 1)        # twice
+        self.assertEqual(self.run_check(self.ONE, (row % (1, 'why')).replace('\tf\t', '\tg\t'))[0], 1)
+
+    def test_write_known_never_adds(self):
+        row = 'scoped_temp\tsrc/a.c\tf\t%d\twhy\n'
+        code, _ = self.run_check(self.ONE, row % 2, '--write-known')
+        self.assertEqual((code, (self.root / B.KNOWN).read_text()), (0, self.HEAD + row % 1))
+        code, _ = self.run_check(self.ONE, '', '--write-known')
+        self.assertEqual((code, (self.root / B.KNOWN).read_text()), (1, self.HEAD))
+
+    def test_the_list_only_shrinks(self):
+        row = 'scoped_temp\tsrc/%s.c\tf\t%d\twhy\n'
+        self.run_check(self.ONE, row % ('a', 1))
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '.')
+        git(self.root, 'commit', '-qm', 'base')
+        base = ('--base', rev(self.root))
+        self.assertEqual(self.run_check(self.ONE, row % ('a', 1), *base)[0], 0)
+        self.assertEqual(self.run_check(self.NONE, '', *base)[0], 0)
+        code, out = self.run_check(self.TWO, row % ('a', 2), *base)
+        self.assertEqual(code, 1)
+        self.assertIn('may only shrink', out)
+        (self.root / 'src/a.c').unlink()                                              # a file that moved keeps its row
+        self.assertEqual(self.run_check(self.ONE, row % ('b', 1), *base, path='src/b.c')[0], 0)
+
+    def commit(self):
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '.')
+        git(self.root, 'commit', '-qm', 'base')
+        return '--base', rev(self.root)
+
+    def test_a_base_without_the_list_accepts_no_row(self):
+        (self.root / 'src/a.c').write_text(self.ONE)
+        base = self.commit()
+        code, out = self.run_check(self.ONE, 'scoped_temp\tsrc/a.c\tf\t1\twhy\n', *base)
+        self.assertEqual(code, 1)
+        self.assertIn('has no such list', out)
+        self.assertIn('may only shrink', out)
+        code, out = self.run_check(self.NONE, '', *base)
+        self.assertEqual(code, 0, out)
+        self.assertIn('has no such list', out)
+
+    def test_a_row_follows_only_a_new_name(self):
+        row = 'scoped_temp\tsrc/a.c\t%s\t1\twhy\n'
+        plain = self.NONE.replace(' f(', ' old(')
+        self.run_check(self.ONE + plain, row % 'f')
+        base = self.commit()
+        self.assertEqual(self.run_check(self.ONE.replace(' f(', ' fresh(') + plain, row % 'fresh', *base)[0], 0)
+        code, out = self.run_check(self.ONE.replace(' f(', ' old('), row % 'old', *base)      # f is gone, old stood there before
+        self.assertEqual(code, 1, out)
+        self.assertIn('may only shrink', out)
+
+    def test_a_written_out_loop_is_not_seen(self):
+        (self.root / 'include/h.h').write_text('#define M(n) do { g(n); h(n); } while (0)\n')
+        self.assertEqual(self.run_check('void f(int n)\n{\n    do {\n        g(n);\n        h(n);\n    } while (0);\n}\n')[0], 0)
+
+    def test_a_tree_without_sources(self):
+        code, out = self.run_check('int a;\n', path='include/h.h')
+        self.assertEqual(code, 2, out)
 
 
 if __name__ == '__main__':

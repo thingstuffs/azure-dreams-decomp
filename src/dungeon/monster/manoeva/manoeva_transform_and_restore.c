@@ -50,7 +50,7 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
             player = dungeon_player_actor;
             player_actor = &player->actor;
             player->actor.tail.player.familiars[slot_index] = actor;
-            player->replaced_familiars[slot_index] = 0;
+            player->replaced_familiars[slot_index] = NULL;
             if (player_actor->creature.target == linked_state) {
                 player_actor->creature.target = actor;
             }
@@ -82,7 +82,7 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         insert_node_before_primary_actor(NODE_HEADER(body));
         actor->creature.target = linked_state->creature.target;
         begin_manoeva_reappearance(body, position, sprite, actor);
-        body->action_data.nodes[0] = 0;
+        body->action_data.nodes[0] = NULL;
         return;
     }
 
@@ -95,7 +95,7 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
     linked_actor = NODE_BODY(linked_object);
     species = linked_actor->creature.species;
     kind_entry = find_monster_entry_by_type_and_id(species, MONSTER_SLOT_FLOOR);
-    if (kind_entry == 0) {
+    if (kind_entry == NULL) {
         kind_unlisted = 1;
     } else {
         kind_unlisted = kind_entry->resource_id != species;
@@ -106,7 +106,7 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
     }
 
     kind_entry = find_monster_entry_by_type_and_id(species, MONSTER_SLOT_FAMILIAR);
-    if ((kind_entry != 0) && (kind_entry->resource_id == species)) {
+    if ((kind_entry != NULL) && (kind_entry->resource_id == species)) {
         kind_unlisted = 0;
     }
     can_release = kind_unlisted;
@@ -115,7 +115,7 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
     }
 
     if (g_dungeon_status.active_actor == linked_state) {
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
     }
     begin_actor_fade_out(linked_state, NODE_HEADER(linked_state)->position,
                   NODE_HEADER(linked_state)->sprite, linked_state);
@@ -123,24 +123,24 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
 }
 
 /* Starts Manoeva's transformation once no activity is pending. */
-void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *entity) {
+void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    if (has_pending_dungeon_activity(entity) == 0) {
+    if (has_pending_dungeon_activity(actor) == 0) {
 
         body->action_id = MANOEVA_STATE_TRANSFORM;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
-        SELECT_VIEW_FRAMES(animation, manoeva_transform_direction_frames, entity->creature.facing);
+        body->action_callback.handler = NULL;
+        SELECT_VIEW_FRAMES(sprite, manoeva_transform_direction_frames, actor->creature.facing);
 
         body->action_timer = 0;
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }
 
@@ -148,7 +148,7 @@ void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position,
 void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = MANOEVA_STATE_REAPPEAR;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     sprite->flags &= ~SPRITE_ANIM_PAUSED;
     body->action_timer = 0;
     actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;

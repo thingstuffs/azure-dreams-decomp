@@ -5,14 +5,13 @@
 #include "engine/node.h"
 #include "town/minigame/object.h"
 
-
 /* Create a lit mesh at the supplied gym position and install its rotation callback. */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent) {
     ObjectNodeHeader *object;
     GymMeshWork *work;
     LitMeshSprite *mesh;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         *object->position = *position;
@@ -29,10 +28,10 @@ void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*upd
         mesh->rotation[0] = 0;
         mesh->rotation[1] = 0;
         mesh->rotation[2] = 0;
-        mesh->frame_entry = 0;
+        mesh->frame_entry = NULL;
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
-        mesh->depth_bias = 0xA;
+        mesh->depth_bias = 10;
         mesh->color.word = COLOR_NEUTRAL;
         mesh->mesh_index = mesh_index;
     }

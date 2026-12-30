@@ -4,10 +4,8 @@
 #include "town/player/effect.h"
 #include "town/player/effect/random_spawns.h"
 
-
 /* Decrements an object's countdown and triggers a randomized update when it expires. */
-void tick_random_radial_spawns(TownObjectRecord *object, struct ObjectPosition *position)
-{
+void tick_random_radial_spawns(TownObjectRecord *object, struct ObjectPosition *position) {
     RadialSpreadPair spread_pair = { { 32, 32, 0 }, { 0, 0, 0 } };
 
     object->timer--;

@@ -5,8 +5,7 @@
 #include "town/scene/entry_requests.h"
 
 /* Return the first choice whose flag is clear and whose predicate returns zero. */
-s32 find_eligible_entry(SceneObjectSet *set)
-{
+s32 find_eligible_entry(SceneObjectSet *set) {
     s32 entry_index;
 
     update_flag_dependencies_and_clear_sources(set->flag_dependencies, set->flag_dependency_count);

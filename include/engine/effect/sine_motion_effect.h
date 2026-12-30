@@ -14,5 +14,4 @@ typedef struct SineMotionBody {
     s16 trigger;
 } SineMotionBody;
 
-
 #endif

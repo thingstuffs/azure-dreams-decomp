@@ -13,21 +13,17 @@
 #include "shared/object_node.h"
 #include "town/player/overlay_height_data.h"
 
-enum {
-    WAVE_PRODUCT_SHIFT = 16
-};
+#define WAVE_PRODUCT_SHIFT 16
 
 static __inline__ SpriteQuadPacket *queue_priority_change(PriorityAndQuad *change,
-                                                          SpriteQuadScratch *scratch, s32 mask)
-{
+                                                          SpriteQuadScratch *scratch, s32 mask) {
     SetPriority(&change->priority, 0, mask);
     addPrim(scratch->ordering_table, &change->priority);
     return &change->quad;
 }
 
 static __inline__ void set_rotated_quad_transform(SpriteQuadScratch *scratch, const SpriteFrameState *sprite,
-                                                  const GameWork *work)
-{
+                                                  const GameWork *work) {
     scratch->input.vx = work->view.camera_rotation.parts.camera_rotation_x;
     scratch->input.vy = work->view.camera_rotation.parts.camera_rotation_y;
     scratch->input.vz = work->view.camera_rotation.parts.viewAngle;
@@ -52,20 +48,17 @@ static __inline__ void set_rotated_quad_transform(SpriteQuadScratch *scratch, co
     SetRotMatrix(&scratch->matrix_50);
 }
 
-static __inline__ void set_rotated_quad_columns(SpriteQuadScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_rotated_quad_columns(SpriteQuadScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vx = scratch->vertices[2].vx = first;
     scratch->vertices[1].vx = scratch->vertices[3].vx = second;
 }
 
-static __inline__ void set_rotated_quad_rows(SpriteQuadScratch *scratch, s16 first, s16 second)
-{
+static __inline__ void set_rotated_quad_rows(SpriteQuadScratch *scratch, s16 first, s16 second) {
     scratch->vertices[0].vy = scratch->vertices[1].vy = first;
     scratch->vertices[2].vy = scratch->vertices[3].vy = second;
 }
 
-static __inline__ void build_rotated_quad_vertices(SpriteQuadScratch *scratch, const SpritePartCommand *part)
-{
+static __inline__ void build_rotated_quad_vertices(SpriteQuadScratch *scratch, const SpritePartCommand *part) {
     s16 x_edge;
     s16 y_edge;
 
@@ -92,8 +85,7 @@ static __inline__ void build_rotated_quad_vertices(SpriteQuadScratch *scratch, c
     }
 }
 
-static __inline__ void project_rotated_quad(SpriteQuadPacket *packet, SpriteQuadScratch *scratch)
-{
+static __inline__ void project_rotated_quad(SpriteQuadPacket *packet, SpriteQuadScratch *scratch) {
     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
         &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
         &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
@@ -111,8 +103,7 @@ static __inline__ void project_rotated_quad(SpriteQuadPacket *packet, SpriteQuad
 }
 
 static __inline__ void fill_rotated_quad_packet(SpriteQuadPacket *packet, SpriteQuadScratch *scratch,
-                                                SpriteFrameState *sprite, const SpritePartCommand *part)
-{
+                                                SpriteFrameState *sprite, const SpritePartCommand *part) {
     /* Replace width and height with inclusive ends, then pack V above U. */
     mesh_extent_to_last_texel(&scratch->uv_u_extent, scratch->uv_u_start);
     mesh_extent_to_last_texel(&scratch->uv_v_extent, scratch->uv_v_start);
@@ -161,14 +152,12 @@ static __inline__ void fill_rotated_quad_packet(SpriteQuadPacket *packet, Sprite
     packet->color.word = sprite->color.word;
 }
 
-static __inline__ s32 wave_x_offset(const OrbChildEffect *effect, s32 row, s32 phase)
-{
+static __inline__ s32 wave_x_offset(const OrbChildEffect *effect, s32 row, s32 phase) {
     return (rsin(phase) * effect->row_amplitudes[row]) >> WAVE_PRODUCT_SHIFT;
 }
 
 static __inline__ s32 displace_wave_row(SpriteQuadPacket *packet, const OrbChildEffect *effect,
-                                        s32 row_index, s32 wave_phase)
-{
+                                        s32 row_index, s32 wave_phase) {
     /* The two edges share an amplitude. Return the phase used for the bottom edge. */
     packet->xy0.parts.x += wave_x_offset(effect, row_index, wave_phase);
     packet->xy1.parts.x += wave_x_offset(effect, row_index, wave_phase);
@@ -182,8 +171,7 @@ static __inline__ s32 displace_wave_row(SpriteQuadPacket *packet, const OrbChild
 }
 
 static __inline__ void queue_texture_row(SpriteQuadPacket *packet, const SpriteQuadPacket *strip,
-                                         SpriteQuadScratch *scratch)
-{
+                                         SpriteQuadScratch *scratch) {
     /* Map one texture row onto one screen line. */
     packet->xy0.parts.y = strip->xy0.parts.y;
     packet->xy1.parts.y = strip->xy0.parts.y;
@@ -198,8 +186,7 @@ static __inline__ void queue_texture_row(SpriteQuadPacket *packet, const SpriteQ
 
 /* Project each textured part once. Queue one strip per scanline with a
  * horizontal wave offset at each edge. A callback can supply its own packets. */
-void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode)
-{
+void draw_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode) {
     s16 priority_mode = draw_mode;
     SpriteFrameState *sprite = NODE_HEADER(effect)->sprite;
     ObjectPosition *callback_position = NODE_HEADER(effect)->position;
@@ -273,7 +260,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         } else {
             SpritePartCallback draw_callback = part->data.callback;
 
-            if (draw_callback != 0) {
+            if (draw_callback != NULL) {
                 packet = draw_callback(effect, callback_position, sprite, part, packet);
             }
         }
@@ -294,8 +281,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 }
 
 /* Queues clipping packets around the effect draw and optionally clears the supplied rectangle. */
-void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode)
-{
+void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode) {
     SignedPair16 draw_pos;
     s32 draw_y;
     s32 rect_y;
@@ -321,7 +307,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect
         draw_y -= OVERLAY_BUFFER_HEIGHT;
     }
     draw_pos.y = draw_y;
-    render_rotated_effect_quads(&draw_pos, ramp, order_table, draw_mode);
+    draw_rotated_effect_quads(&draw_pos, ramp, order_table, draw_mode);
 
     if (clear_rect != 0) {
         SpriteClipFillPacket *fill_packet;

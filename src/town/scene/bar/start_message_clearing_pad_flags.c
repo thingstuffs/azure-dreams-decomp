@@ -10,8 +10,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
-
 /* Set F_sbs32_pad34, clear pad11 and pad12, make bar_event_message_script the default script and reserve town stream
  * 14. */
 s32 start_message_clearing_pad_flags(void) {

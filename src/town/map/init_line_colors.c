@@ -14,8 +14,7 @@
 static __inline__ void init_line_colors(GradientLinePacket *line, u32 color0, u32 color1) { line->color0.word = color0; line->color1.word = color1; }
 
 /* Draw depth-sorted gradient lines for the linked nodes. */
-s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     SVECTOR endpoint;
     s32 projection_param;
     s32 projection_flags;
@@ -47,11 +46,11 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
             render = game_work->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, NULL);
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             body = NODE_BODY(next_node);
             continue;
         }

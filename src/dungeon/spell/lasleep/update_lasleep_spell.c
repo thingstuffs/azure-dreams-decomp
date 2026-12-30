@@ -23,8 +23,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
-
-
 /* The ellipse parameter block is local to the selector 37 bank. */
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
@@ -86,8 +84,8 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         pulsing_orb_ellipse_parameters.outer_color.c.r = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.g = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
-        rect.words[0] = RECT_WORD(0x340, 0x140);
-        rect.words[1] = RECT_WORD(0x40, 0x40);
+        rect.words[0] = RECT_WORD(832, 320);
+        rect.words[1] = RECT_WORD(64, 64);
         draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         pulsing_orb_part_updated = ORB_PART_UPDATED;
         spell->effect.phase++;
@@ -179,7 +177,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
     case PULSING_SPELL_IMPACT_DELAY:
         spin_and_scale_orb(spell, sprite);
         if (++spell->timer == 4) {
-            ramp_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            ramp_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(ramp_node);
             if (ramp_node) {
                 child->ticks = 120;
@@ -209,7 +207,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 }
                 child_sprite->source = child->parts;
             }
-            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(node);
             if (node) {
                 child->caster = caster;
@@ -257,7 +255,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             sprite->flags |= SPRITE_HIDDEN;
         }
         if (!(spell->timer & 3) && spell->timer < 80) {
-            node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(node);
             if (node) {
                 child->ticks = 20;
@@ -311,7 +309,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         if (++spell->timer > 30) {
             spell->timer--;
             if (!pulsing_orb_part_updated) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(spell);
             } else {
                 pulsing_orb_part_updated = ORB_PART_IDLE;

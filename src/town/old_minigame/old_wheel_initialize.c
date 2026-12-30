@@ -8,12 +8,10 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
 /* Starts the older casino wheel: creates its controller, the wheel and three choice panels, and backs up a strip of
  * video memory. */
-void old_wheel_initialize(void)
-{
-    BettingGame *game = 0;
+void old_wheel_initialize(void) {
+    BettingGame *game = NULL;
     RECT backup_rect = { 112, 449, 48, 1 };
     ObjectNodeHeader *object;
     LitMeshSprite *render_part;
@@ -24,7 +22,7 @@ void old_wheel_initialize(void)
 
     object = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
     interaction_script = devkit_score_empty_interaction_script;
-    if (object != 0) {
+    if (object != NULL) {
         game = NODE_BODY(object);
         object->update_callback = old_wheel_update_controller;
     }
@@ -33,7 +31,7 @@ void old_wheel_initialize(void)
     /* BUG: Nothing here asks whether the game was allocated. With the node pool exhausted, retail stores through the
      * null game pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     game->center = object;
-    if (object != 0) {
+    if (object != NULL) {
         void *scene;
         ObjectPosition *collider_position;
         BettingWheel *center;
@@ -61,12 +59,12 @@ void old_wheel_initialize(void)
         render_part->rotation[0] = 0;
         render_part->rotation[1] = 0;
         render_part->rotation[2] = 0;
-        render_part->frame_entry = 0;
+        render_part->frame_entry = NULL;
         render_part->frame_index = 0;
         render_part->frame_ticks = 0;
         render_part->color.word = color;
-        position->x.v = WORLD_UNITS(0x360);
-        position->y.v = WORLD_UNITS(0x360);
+        position->x.v = WORLD_UNITS(864);
+        position->y.v = WORLD_UNITS(864);
         position->z.v = 0;
         *collider_position = *position;
         center->interaction_script = interaction_script;
@@ -78,7 +76,7 @@ void old_wheel_initialize(void)
     while (child_index >= WHEEL_FIELD_SIXFOLD) {
         object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         game->panels[child_index] = object;
-        if (object != 0) {
+        if (object != NULL) {
             BettingPanel *panel;
             void *scene;
             void *bounds;
@@ -98,7 +96,7 @@ void old_wheel_initialize(void)
             render_part->rotation[0] = 0;
             render_part->rotation[1] = 0;
             render_part->rotation[2] = 0;
-            render_part->frame_entry = 0;
+            render_part->frame_entry = NULL;
             render_part->frame_index = 0;
             render_part->frame_ticks = 0;
             render_part->scale[0] = unit_scale;
@@ -107,7 +105,7 @@ void old_wheel_initialize(void)
             render_part->color.word = COLOR_NEUTRAL;
             render_part->mesh_index = old_wheel_panel_mesh_indices[panel->index + WHEEL_CHOICE_MESH_BASE];
             position->x.v = (child_index << 23) + 0x04600000;
-            position->y.v = WORLD_UNITS(0x360);
+            position->y.v = WORLD_UNITS(864);
             position->z.v = 0;
             panel->interaction_script = interaction_script;
             func_8023FA58(scene, position, bounds);
@@ -115,9 +113,9 @@ void old_wheel_initialize(void)
         child_index--;
     }
 
-    backup_rect.x = 0x70;
-    backup_rect.y = 0x1C1;
-    backup_rect.w = 0x30;
+    backup_rect.x = 112;
+    backup_rect.y = 449;
+    backup_rect.w = 48;
     backup_rect.h = 1;
     old_minigame_StoreImage(&backup_rect, old_wheel_palette_row_backup);
     func_8006E590(0);

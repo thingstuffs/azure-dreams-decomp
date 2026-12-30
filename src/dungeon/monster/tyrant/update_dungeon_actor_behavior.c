@@ -38,7 +38,7 @@ static __inline__ void carry_out_tyrant_action(enum TurnActionCode action,
                                                SpriteFrameState *sprite, ActorRecord *actor) {
     switch (action) {
     case TURN_ACTION_ATTACK:
-        if (try_begin_tyrant_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+        if (try_tyrant_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_monster_attack(body, position, sprite, actor);
         }
         return;
@@ -63,18 +63,18 @@ static __inline__ void carry_out_tyrant_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 tyrant_spell_direction_frames, update_tyrant_behavior);
+                                 tyrant_spell_direction_frames, update_tyrant_turn);
         return;
 
     case TURN_ACTION_MOVE:
     default:
-        choose_tyrant_move_direction(body, position, sprite, actor);
+        choose_tyrant_move(body, position, sprite, actor);
         return;
     }
 }
 
 /* At zero MP, clear the Go Wild timer and status even when the sleep pose stays. */
-void update_tyrant_behavior(ActorRecord *body, ObjectPosition *position,
+void update_tyrant_turn(ActorRecord *body, ObjectPosition *position,
                                    SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);
@@ -147,7 +147,7 @@ void update_tyrant_behavior(ActorRecord *body, ObjectPosition *position,
                 return;
             }
         }
-        choose_tyrant_move_direction(body, position, sprite, actor);
+        choose_tyrant_move(body, position, sprite, actor);
         return;
     }
 

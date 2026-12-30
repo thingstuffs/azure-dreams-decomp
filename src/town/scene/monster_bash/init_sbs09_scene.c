@@ -4,7 +4,6 @@
 #include "town/scene/arcade/mole_scene_setup_and_best_score.h"
 #include "town/player/state.h"
 
-
 /* Sets up the sbs09 scene: its object sets, a high_display_best_score of at least 20, and F_sbs09_pad05 and pad06
  * cleared. */
 void init_sbs09_scene(void) {

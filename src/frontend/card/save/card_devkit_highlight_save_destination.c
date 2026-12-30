@@ -2,7 +2,6 @@
 #include "frontend/card.h"
 #include "frontend/card/load.h"
 
-
 /* Highlight the selected save destination, reset the tint of the other four windows and refresh the information
  * panel for that slot. */
 void card_devkit_highlight_save_destination(CardDevSaveDestinationScreen *screen) {

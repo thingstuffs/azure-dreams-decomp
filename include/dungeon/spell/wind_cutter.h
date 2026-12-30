@@ -74,7 +74,7 @@ extern s16 linked_effect_update_flag[];
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body);
-void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);

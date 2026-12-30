@@ -20,8 +20,7 @@
 
 /* Creates Tyrant with its default frames, applies the side flags of the spawn flags (a wild one may be asleep) and
  * tries to place it on a valid tile. Returns it, or 0 without a free node. */
-ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_tyrant(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *spawned_actor;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
@@ -31,11 +30,11 @@ ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
     u16 sprite_flags;
 
     saved_tile_x = tile_x;
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         spawned_actor = NODE_BODY(object);
-        object->update_callback = update_tyrant_actor;
+        object->update_callback = update_tyrant_motion_and_facing;
         spawned_actor->creature.species = MONSTER_TYRANT;
         register_node(object, project_sprite_chain);
 
@@ -67,11 +66,11 @@ ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, motion, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, motion, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_tyrant_behavior;
+        actor->action_callback.handler = update_tyrant_turn;
         sprite_flags = sprite->flags;
         sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->flags = sprite_flags;

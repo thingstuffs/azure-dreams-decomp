@@ -7,13 +7,13 @@
 #include "town/minigame/tako_child_body.h"
 
 /* Advance effect motion and shrink its scale, marking completion at the threshold. */
-void drift_and_shrink_reaction_effect(TakoHitSparkBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void drift_and_shrink_reaction_effect(TakoHitSparkBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 scale;
     TakoChildBody *target;
 
     target = effect->target;
-    motion->x.v += effect->drift_x;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += effect->drift_x;
+    position->y.v += position->velocity_y.v;
     target->flags |= TAKO_TARGET_SHOT_ALIVE;
     scale = sprite->scale_y - 0x100;
     sprite->scale_x = sprite->scale_y = scale;

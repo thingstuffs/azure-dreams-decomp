@@ -8,5 +8,4 @@
 #include "main/data.h"
 #include "frontend/libcard/message.h"
 
-
 #endif

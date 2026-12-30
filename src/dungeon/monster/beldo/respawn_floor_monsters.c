@@ -8,7 +8,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 
-
 /*
  * Allows monsters to appear again, spawns the floor's first ones, clears the scripted scene and playback flags and
  * points the action log back to its own entries.

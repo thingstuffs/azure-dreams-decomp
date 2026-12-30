@@ -13,28 +13,27 @@
 #include "dungeon/effect.h"
 
 /* Spawns a directional sprite effect near the source with randomized velocity. */
-void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle)
-{
+void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle) {
     ObjectNodeHeader *node;
     DirectionalRandomVelocityEffectBody *effect_body;
     ActorDirectionStep *direction_step;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         SpriteFrameState *sprite;
 
-        node->update_callback = advance_damped_fading_effect;
+        node->update_callback = update_damped_fading_effect;
 
         node->position->x.w.i =
             source->position->x.w.i;
         node->position->y.w.i =
             source->position->y.w.i;
         node->position->z.w.i =
-            source->position->z.w.i - 0x58;
+            source->position->z.w.i - 88;
 
         direction_step = &actor_direction_step_pairs[((u32)angle >> DIRECTION_SHIFT) & DIRECTION_MASK];
-        node->position->x.w.i += direction_step->x * 0x12;
-        node->position->y.w.i += direction_step->y * 0x12;
+        node->position->x.w.i += direction_step->x * 18;
+        node->position->y.w.i += direction_step->y * 18;
 
         node->sprite->depth_bias = 6;
         node->position->velocity_x.v =
@@ -51,8 +50,8 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
 
         effect_body = NODE_BODY(node);
         effect_body->angle = angle;
-        effect_body->lifetime = 0xC;
-        effect_body->lifetime_divisor = 0xC;
+        effect_body->lifetime = 12;
+        effect_body->lifetime_divisor = 12;
         register_node(node, project_sprite_chain);
 
         sprite = node->sprite;

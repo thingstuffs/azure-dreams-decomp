@@ -15,8 +15,8 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
     ActionSpriteEffectBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_ANIMATION, &parent->next);
-    if (effect != 0) {
+    effect = alloc_list_node(NODE_WITH_ANIMATION, &parent->next);
+    if (effect != NULL) {
         sprite = effect->sprite;
         effect->update_callback = &update_manoeva_attack_effect;
         effect_data = NODE_BODY(effect);

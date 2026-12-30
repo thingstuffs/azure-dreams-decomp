@@ -18,9 +18,6 @@ typedef struct OutputPair {
     u32 pad;
 } OutputPair;
 
-
-
-
 void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade);
 
 #endif

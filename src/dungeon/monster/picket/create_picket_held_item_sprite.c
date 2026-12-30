@@ -6,18 +6,12 @@
 #include "engine/node.h"
 #include "engine/menu.h"
 
-
-
-
 #include "dungeon/effect/tracked_sprite.h"
 #include "shared/item_ids.h"
 
-
-
 /* Creates a moving display for the held item, selecting its texture by item category and preserving its
  * item data. */
-void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *holder_sprite, ActorRecord *actor)
-{
+void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *holder_sprite, ActorRecord *actor) {
     s32 coord_z;
     s32 tile_x;
     s32 tile_y;
@@ -32,7 +26,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     ObjectPosition *transform;
 
     if ((actor->creature.carried_item.kind != ITEM_KIND_NONE) &&
-        (object = allocate_flagged_object_node(NODE_WITH_SPRITE), object != NULL)) {
+        (object = alloc_flagged_object_node(NODE_WITH_SPRITE), object != NULL)) {
         init_object = object;
         transform = object->position;
         origin_x = origin->x.v;
@@ -53,7 +47,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
             sprite->source = render_asset;
             tile_x = holder_sprite->tile_x;
         } else {
-            render_asset = lookup_item_category_mapped_value(actor->creature.carried_item.kind,
+            render_asset = get_item_icon(actor->creature.carried_item.kind,
                           actor->creature.carried_item.subtype);
             sprite->source = render_asset;
             tile_x = holder_sprite->tile_x;

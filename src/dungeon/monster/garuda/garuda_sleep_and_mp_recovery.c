@@ -46,14 +46,14 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
                 return;
             }
             actor->creature.state_flags &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = dispatch_garuda_actions;
+            body->action_callback.handler = update_garuda_turn;
             return;
         }
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
@@ -117,7 +117,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
         actor->creature.state_flags = updated_flags;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->creature.state_flags &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = dispatch_garuda_actions;
+            body->action_callback.handler = update_garuda_turn;
             return;
         }
 
@@ -134,7 +134,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
 
-        body->action_callback.handler = dispatch_garuda_actions;
+        body->action_callback.handler = update_garuda_turn;
 
         return;
 
@@ -145,10 +145,10 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
 
 /* Keep Garuda down while its MP is zero, handling damage, pushes, lifts and turns, then let it hover and clear its
  * MP-empty and sleep flags. */
-void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 actor_flags;
 
-    switch (entity->action_phase) {
+    switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
     {
         u8 *direction_table;
@@ -160,7 +160,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_table = garuda_sleep_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
-        entity->action_phase++;
+        body->action_phase++;
         return;
     }
 
@@ -170,7 +170,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             SELECT_VIEW_FRAMES(sprite, garuda_wake_direction_frames, actor->creature.facing);
             actor->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            entity->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -179,7 +179,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         }
 
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(entity, position, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                 return;
             }
         }
@@ -190,7 +190,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
 
         actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(entity, position, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
@@ -198,13 +198,13 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             u16 height_offset;
             u16 bob_offset;
 
-            begin_carried_actor_state(entity, position, sprite, actor);
-            height_offset = entity->height_offset.parts.high;
-            bob_offset = entity->action_data.halves.high;
-            entity->action_data.halves.high = 0;
-            entity->tail.scratch.garuda.bob_phase = 0;
-            entity->height_offset.parts.high = height_offset - bob_offset;
-            update_carried_monster(entity, position, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_data.halves.high;
+            body->action_data.halves.high = 0;
+            body->tail.scratch.garuda.bob_phase = 0;
+            body->height_offset.parts.high = height_offset - bob_offset;
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 
@@ -229,14 +229,14 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
-        entity->action_phase++;
+        body->action_phase++;
         return;
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->creature.state_flags &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-            entity->action_callback.handler = dispatch_garuda_actions;
+            body->action_callback.handler = update_garuda_turn;
         }
 
         return;

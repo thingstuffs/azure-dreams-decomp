@@ -10,7 +10,6 @@
 #include "town/player/action_initializers.h"
 #include "shared/direction.h"
 
-
 /* Stops the player, selects the walking frames, faces a quarter turn and sets step_x_toward_fixed_target. */
 s32 init_record_target_approach(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 result;

@@ -30,6 +30,4 @@ s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry);
 
 #include "town/map/town_map_calls.h"
 
-
-
 #endif

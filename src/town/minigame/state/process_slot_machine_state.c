@@ -30,8 +30,7 @@
 
 /* Turn the newly allocated node into a collectible coin. */
 static __inline__ void init_slot_coin(
-    ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position, s16 *coin_counts, const u8 *interaction_script)
-{
+    ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position, s16 *coin_counts, const u8 *interaction_script) {
     SlotPayoutBody *payout_state;
     SpriteFrameState *coin_sprite;
     SpriteSourceEntry *sprite_data;
@@ -75,8 +74,7 @@ static __inline__ void init_slot_coin(
 
 /* Take a bet, score the stopped reels and release the winnings as pickups.
  * Cross starts the spin and stops one reel per press. Circle cancels the bet. */
-void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *position)
-{
+void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *position) {
     GameWork *input = &g_game_work;
     const u8 *interaction_script = slot_machine_empty_interaction_script;
 
@@ -118,7 +116,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
             return;
         }
         SD_Call(AUDIO_PLACE_BET);
-        slot_bet_display_object = create_floating_number_widget(0, -80, 64);
+        slot_bet_display_object = create_floating_number_widget(NULL, -80, 64);
         town_player_record.facing = 0;
         stop_scene_player_and_defer_action_setup();
         GAME_STATE->town_money -= SLOTS_CREDIT;
@@ -196,6 +194,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
     case SLOTS_SPIN:
     {
         s32 symbols[SLOTS_REELS][SLOTS_ROWS];
+        s16 *digits;
 
         /* Accept at most one stop per press, with a pause between reels. */
         SD_Call(AUDIO_SLOT_SPIN);
@@ -255,27 +254,24 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
 
         /* Failure to allocate the jackpot animation leaves the prize intact. */
         if ((machine->win_flags & SLOTS_JACKPOT) != 0) {
-            jackpot_or_coin = allocate_flagged_object_node(NODE_ANIMATION);
+            jackpot_or_coin = alloc_flagged_object_node(NODE_ANIMATION);
             if (jackpot_or_coin != NULL) {
                 jackpot_or_coin->update_callback = cycle_slot_jackpot_palettes;
             }
         }
 
         /* The three low digits count coins worth 1, 10 and 100 credits. */
-        {
-            s16 *digits = slot_payout_digits;
+        digits = slot_payout_digits;
+        index_or_payout = machine->payout / SLOTS_CREDIT;
 
-            index_or_payout = machine->payout / SLOTS_CREDIT;
+        digits[SLOTS_ONES] = index_or_payout % 10;
+        height_row_or_sum = digits[SLOTS_ONES];
+        digits[SLOTS_TENS] = index_or_payout / 10 % 10;
+        height_row_or_sum += digits[SLOTS_TENS];
+        digits[SLOTS_HUNDREDS] = index_or_payout / 100 % 10;
+        height_row_or_sum += digits[SLOTS_HUNDREDS];
 
-            digits[SLOTS_ONES] = index_or_payout % 10;
-            height_row_or_sum = digits[SLOTS_ONES];
-            digits[SLOTS_TENS] = index_or_payout / 10 % 10;
-            height_row_or_sum += digits[SLOTS_TENS];
-            digits[SLOTS_HUNDREDS] = index_or_payout / 100 % 10;
-            height_row_or_sum += digits[SLOTS_HUNDREDS];
-
-            make_slot_change(digits, height_row_or_sum);
-        }
+        change_slot_coins(digits, height_row_or_sum);
         machine->ticks = 0;
         machine->state = SLOTS_PAY_OUT;
         return;
@@ -307,7 +303,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
             return;
         }
 
-        jackpot_or_coin = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        jackpot_or_coin = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         if (jackpot_or_coin == NULL) {
             return;
         }

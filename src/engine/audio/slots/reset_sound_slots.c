@@ -6,11 +6,10 @@
 
 #include "slus/data.h"
 
-enum { SEQUENCE_SLOT_COUNT = 16 };
+#define SEQUENCE_SLOT_COUNT 16
 
 /* Resets the sound bank, sequence slot and sound RAM tables, and sets audio_timer_service_state[0] to 0x1000. */
-void reset_sound_slots(void)
-{
+void reset_sound_slots(void) {
     s32 i;
 
     for (i = 0; i < SOUND_BANK_COUNT; i++) {

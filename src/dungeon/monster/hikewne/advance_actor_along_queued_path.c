@@ -8,8 +8,6 @@
 #include "dungeon/monster/hikewne_frames.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-
-
 #include "dungeon/monster/hikewne.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
@@ -42,8 +40,8 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param]
         && sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        ground_height = (u16)actor->creature.ground_height; body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = ground_height - 0x20;
+        ground_height = (u16)actor->creature.ground_height; body->height_offset.parts.high += 32;
+        actor->creature.ground_height = ground_height - 32;
         actor->creature.action_param++;
     } else {
         old_x = sprite->tile_x;
@@ -71,7 +69,7 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
             &body->action_state_flags);
     }
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {

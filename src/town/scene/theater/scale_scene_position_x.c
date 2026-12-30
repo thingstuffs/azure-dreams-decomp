@@ -3,8 +3,6 @@
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
 
-
-
 /* Scale the linked record's value by 64 and add 0x220. */
 s32 scale_scene_position_x(void) {
     ScriptVariableBlock *position;

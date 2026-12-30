@@ -1,8 +1,7 @@
 #include "frontend/libcard/message.h"
 
 /* Build the requested node links and copy their common display defaults. */
-void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count)
-{
+void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count) {
     s32 i;
     s32 word0;
     s32 word3;

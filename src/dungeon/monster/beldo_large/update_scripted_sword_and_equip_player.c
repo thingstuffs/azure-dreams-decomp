@@ -8,11 +8,9 @@
 #include "dungeon/player.h"
 #include "shared/direction.h"
 
-
 /* In phase 0 keeps the effect just ahead of the Kewne of Beldo's scene; in phase 3 equips the player with the
  * script's sword and removes the effect. */
-void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, ObjectPosition *position)
-{
+void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, ObjectPosition *position) {
     ObjectNodeHeader *object = beldo_script_node;
     ObjectPosition *object_position = object->position;
     ActorRecord *actor = NODE_BODY(object);

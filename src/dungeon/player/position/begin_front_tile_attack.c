@@ -35,19 +35,19 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
             + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y
             + (u16)dir_step_y[direction]) & 0xFFFF, actor->creature.ground_height);
         actor->creature.target = target;
-        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != 0)
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != NULL)
             && (target->creature.property_flags & ACTOR_PARTY_MEMBER)
             && (GAME_STATE->options.toggle_flags & OPTION_PROTECT_PARTY) && !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             actor->creature.target = NULL;
             return 0;
         }
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     } else {
         actor->creature.target = NULL;
     }
     player->actor.action_id = ACTOR_STATE_ATTACK;
     player->actor.action_phase = 0;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
     g_dungeon_status.active_actor = actor;
     player->actor.action_data.halves.high = 0;
     player->actor.action_state_flags = (player->actor.action_state_flags | PLAYER_ATTACK_JOINABLE) & ~PLAYER_ATTACK_JOINED;

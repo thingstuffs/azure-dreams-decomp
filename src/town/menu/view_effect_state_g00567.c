@@ -26,16 +26,15 @@ void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner) {
 }
 
 /* Creates a flickering triangle of random lifetime, width and offsets for the spawner; returns it, or 0. */
-void *create_flickering_triangle(FlickeringTriangleSpawner *spawner)
-{
+void *create_flickering_triangle(FlickeringTriangleSpawner *spawner) {
     s32 offset_sample;
     s16 initial_count;
     FadingTriangleEffectBody *triangle;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    if (object == 0) {
-        return 0;
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    if (object == NULL) {
+        return NULL;
     }
     object->update_callback = draw_fading_flickering_triangle;
     triangle = NODE_BODY(object);

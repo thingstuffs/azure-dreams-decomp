@@ -8,7 +8,6 @@
 #include "town/scene.h"
 #include "town/scene/map_scene_data.h"
 
-
 /* Applies the entry's flags and returns its town map reply; once F_engei_build and the entry flag are set, the
  * repeat reply. */
 u8 *select_town_map_theater_build_response(SceneObjectSet *set, s32 unused, s32 selector) {

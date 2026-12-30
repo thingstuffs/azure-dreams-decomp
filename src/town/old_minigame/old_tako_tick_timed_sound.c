@@ -24,11 +24,9 @@ void old_tako_tick_timed_sound(TimedSoundObject *object) {
     }
     timer = --object->timer;
     if (timer <= 0) {
-        u16 *flags;
 
         old_minigame_SD_Call(AUDIO_TOWN_STOP_TAKO_TIMED);
-        flags = &NODE_HEADER(object)->flags;
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(object);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

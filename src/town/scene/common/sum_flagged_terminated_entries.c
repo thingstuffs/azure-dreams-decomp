@@ -8,7 +8,6 @@
 
 typedef s32 (*Callback)(struct DungeonItemEntry *);
 
-
 /* Returns the total price of the selected items of the list: buy prices in mode 0, else sell prices. */
 s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 price_mode) {
     s32 total;

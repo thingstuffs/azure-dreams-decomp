@@ -26,14 +26,11 @@ enum SjisCode {
 };
 
 /* The VRAM copy and pen advance in draw_double_byte_text use the same tile width. */
-enum FontTileWidth {
-    FONT_TILE_WORD_WIDTH = 3, /* Copy and advance by the tile width in VRAM halfwords */
-};
+#define FONT_TILE_WORD_WIDTH 3 /* Copy and advance by the tile width in VRAM halfwords */
 
 /* Copies font tiles in VRAM to write a two byte text at the given place; it draws no more after an unsupported
  * character. */
-void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
-{
+void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y) {
     RECT rect;
     u32 tile_buf[0x20];
     s32 draw_enabled;
@@ -77,15 +74,15 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
             draw_tile = draw_enabled;
             if (draw_tile != 0) {
                 u16 t = tile_index;
-                rect.x = (t % 8) * FONT_TILE_WORD_WIDTH + 0x340;
+                rect.x = (t % 8) * FONT_TILE_WORD_WIDTH + 832;
                 rect.y = (t / 8) * 16;
                 rect.w = FONT_TILE_WORD_WIDTH;
-                rect.h = 0x10;
+                rect.h = 16;
                 StoreImage(&rect, tile_buf);
                 rect.x = pen_x;
                 rect.y = dest_y;
                 rect.w = FONT_TILE_WORD_WIDTH;
-                rect.h = 0x10;
+                rect.h = 16;
                 LoadImage(&rect, tile_buf);
                 DrawSync(GPU_SYNC_WAIT);
             }

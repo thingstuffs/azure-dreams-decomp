@@ -482,7 +482,7 @@ on a multiple of four.
 
 - The **start script** runs each time Koh enters the place, while it loads (the phase
   "Load" in [SLUS](slus.md#the-phases-of-a-scene)), after the module has been read:
-  [`initialize_town_resource_context`](../../src/town/menu/window.c) fills in the pointer
+  [`init_town_resource_context`](../../src/town/menu/window.c) fills in the pointer
   and starts it. Its C routine sets the scene up. It can also store the address of an
   opening script in `default_script`; that one is started as the last step
   ([an example in the restaurant](../../src/town/scene/restaurant/init_restaurant_entries_and_default_script.c)).

@@ -8,7 +8,6 @@
 /* Bank 4CF800 selects the argument to scene service 0x230 with this halfword. */
 extern s16 scene_selection_index;
 
-
 /* The dish the player has ordered, assigned by both lookup and charge selection. */
 extern s32 selected_dish_index;
 
@@ -42,7 +41,6 @@ extern s32 scene_saved_choice_index;
 
 /* The library scene names the middle halfword of its three dependency flag IDs here. */
 extern s16 scene_request_flag_id;
-
 
 /* Linked copy of set_spawn_callback_and_offsets_by_index. */
 TownSpawnEntry *func_80017F5C(s32);

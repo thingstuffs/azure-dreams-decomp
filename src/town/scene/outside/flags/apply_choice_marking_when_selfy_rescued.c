@@ -3,11 +3,9 @@
 #include "town/scene/record_actions.h"
 #include "town/scene/flags.h"
 
-
 /* Sets the entry's flag once F_selfy_dungeon_tasukerareta is set, then returns the result of
  * apply_choice_flag_if_unblocked for the entry. */
-s32 apply_choice_marking_when_selfy_rescued(SceneObjectSet *set, s32 entry_index)
-{
+s32 apply_choice_marking_when_selfi_rescued(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(0x138E) != 0) {
         set_script_flag_bit(set->entry_flag);
     }

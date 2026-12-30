@@ -3,7 +3,6 @@
 #include "shared/game_work.h"
 #include "town/map/state.h"
 
-
 /* Writes two map cells side by side: pair pair_index in mode 2; else pair 3 when pair_index is 0, and nothing
  * otherwise. */
 void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index) {

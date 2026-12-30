@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Bare brace blocks in function bodies: census, catalogue and a base/head ratchet; no compiler needed.
+"""Bare brace blocks in function bodies: a check, a census and a base/head report; no compiler needed.
 
+    python3 tools/lint/bare_blocks.py [--root .] --check [--base REV] [--write-known]
     python3 tools/lint/bare_blocks.py [--root .] [--rev REV] [--only FILE...] [--tsv OUT] [--summary]
     python3 tools/lint/bare_blocks.py [--root .] --base REV [--head REV] [--list-new]
 
@@ -12,15 +13,27 @@ or a label).  Every bare block is one row:
 
 class
   macro_expansion  the block's tokens are the written-out body of a function-like macro whose body is a block
-                   (`{ ... }` or `do { ... } while (0)`), defined in include/ or in the file itself: the macro
-                   should be used instead.  A macro USE is never a row: macros are not expanded here.
+                   (`{ ... }`), defined in include/ or in the file itself: the macro should be used instead.
+                   A macro USE is never a row: macros are not expanded here.  A `do { ... } while (0)` that is
+                   written out is a loop and no block, so it is not seen.
   case_block       the block directly follows a `case X:` or `default:` label and is the whole arm (it is followed by
                    another label, `break` or the end of the switch): case-local declarations, normal C.  A block
                    that opens an arm which continues after it is classed by its content like any other.
   scoped_temp      a block that declares a temporary and then stores or reads through it (`*t = v`, `t->m`,
                    `t[i]`) or uses it as a value: the compiler-matching device this lint watches.
-  other            any other bare block (no declaration, a declaration never used, a block after a plain label,
-                   a statement expression `({ ... })`).
+  case_plain       a whole arm like case_block that declares nothing: the braces do nothing.
+  expression       a statement expression `({ ... })`, an extension of the compiler.
+  other            any other bare block (no declaration, a declaration never used, a block after a plain label).
+
+--check is the guard: every class but case_block is refused in src/ and include/.  Move the declaration to the top of the
+routine or of the block around it, write a step that stands at several places as a macro or an inline function, and use the
+macro that exists (NODE_MARK_REMOVE).  tools/lint/bare_blocks_known.tsv lists the blocks that the compiled bytes need: class,
+file, routine, count, reason.  The check fails on more blocks than listed, on a row that lists more than there are, on a row
+that stands twice and on one without a reason.  --base REV compares the list with that of REV: a row that it had not, or a
+higher count, is refused, so that the list only shrinks.  A REV that has no such list is named, and every row is refused.
+--write-known lowers and drops rows and never adds one.  A SCOPE or
+BYTES comment does not excuse a block here.
+Exit 0: nothing new; 1: new blocks, rows without a block or a list that grew; 2: a tree without sources.
 position          `head` (first statement of its enclosing block or case arm) or `mid` (opens after another
                   statement).
 shape             a normalized form: the block's temporaries become t0, t1, ...; declarations keep their
@@ -62,12 +75,17 @@ import tarfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS / 'readability'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score as c  # noqa: E402
+from bare_ids import grown, list_faults, renamed, text_at  # noqa: E402
 
 SCHEMA = 'bare-blocks.v1'
 COLUMNS = ('file', 'line', 'function', 'class', 'position', 'shape', 'same_shape_count', 'decls', 'justified',
            'macro', 'note')
-GATED = {'scoped_temp', 'other'}
+GATED = {'scoped_temp', 'other', 'expression'}
+CHECKED = GATED | {'case_plain', 'macro_expansion'}      # what --check refuses; a new class of blocks has to be added here
+KNOWN = 'tools/lint/bare_blocks_known.tsv'
+MAY_HOLD = re.compile(r'(?:[;{}:(]|\*/|^)\s*\{', re.M)      # no bare block without such a place (a quick look before the lexer)
 CONTROL_HEADS = {'if', 'for', 'while', 'switch'}
 TAG_KEYWORDS = {'struct', 'union', 'enum'}
 TYPE_WORDS = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'signed', 'unsigned', '_Bool',
@@ -408,6 +426,12 @@ def classify_open(tokens, pairs, i, fn_open):
     prev = tokens[i - 1]
     v = prev.value
     if v == ')':
+        depth, k = 1, i - 2
+        while depth:
+            depth += (tokens[k].value == ')') - (tokens[k].value == '(')
+            k -= 1
+        if tokens[k].kind != 'id' or tokens[k].value == 'return':
+            return 'initializer'  # the value (Type) { ... }
         return None  # if/for/while/switch body, or a macro-defined control head
     if v in {'else', 'do'}:
         return None
@@ -467,7 +491,7 @@ def scan_text(rel, text, macros=None):
                 kind = 'case_head'
             if kind == 'stmt_expr':
                 shape, decls, scoped = block_shape(tokens, pairs, i, close)
-                klass, position = 'other', 'expr'
+                klass, position, macro = 'expression', 'expr', None
             else:
                 shape, decls, scoped = block_shape(tokens, pairs, i, close)
                 prev = tokens[i - 1].value
@@ -485,7 +509,7 @@ def scan_text(rel, text, macros=None):
                 if kind != 'case':
                     macro = (macros or MacroIndex([])).match(values, local)
                 if kind == 'case':
-                    klass = 'case_block'
+                    klass = 'case_block' if decls else 'case_plain'
                 elif macro:
                     klass = 'macro_expansion'
                 elif scoped:
@@ -507,7 +531,7 @@ def scan_text(rel, text, macros=None):
             rows.append({
                 'file': rel, 'line': line_of(text, t.pos), 'function': function, 'class': klass,
                 'position': position, 'shape': shape, 'decls': ','.join(decls), 'justified': 'yes' if just else 'no',
-                'macro': (macro or '') if kind != 'stmt_expr' else '', 'note': '; '.join(note),
+                'macro': macro or '', 'note': '; '.join(note),
             })
         blocks = [(k, pairs[k]) for k in range(body_open + 1, body_close)
                   if tokens[k].value == '{' and k in pairs and classify_open(tokens, pairs, k, body_open) in
@@ -621,9 +645,9 @@ def census(base, only=None):
         r, m = scan_text(rel, path.read_text(errors='replace'), macros)
         rows.extend(r)
         member_temps.extend(m)
-    counts = Counter(r['shape'] for r in rows if r['class'] in {'scoped_temp', 'other', 'macro_expansion'})
+    counts = Counter(r['shape'] for r in rows if r['class'] in GATED | {'macro_expansion'})
     for r in rows:
-        r['same_shape_count'] = counts[r['shape']] if r['class'] in {'scoped_temp', 'other', 'macro_expansion'} else 1
+        r['same_shape_count'] = counts[r['shape']] if r['class'] in GATED | {'macro_expansion'} else 1
     return rows, member_temps
 
 
@@ -644,11 +668,58 @@ def tree_census(root, rev=None, only=None):
         return census(td, only)
 
 
+def known_rows(text):
+    """[(class, file, routine, count, reason)] of the list"""
+    out = []
+    for line in text.splitlines():
+        if line and not line.startswith(('#', 'class\t')):
+            klass, file, routine, count, reason = line.split('\t')
+            out.append((klass, file, routine, int(count), reason))
+    return out
+
+
+def check(root, base=None, write=False):
+    """The guard: 0 when every block is listed and every row still has its blocks"""
+    texts = {p.relative_to(root).as_posix(): p.read_text(errors='surrogateescape')
+             for d in ('src', 'include') for p in sorted((root / d).rglob('*.[ch]'))}
+    if not any(n.startswith('src/') and n.endswith('.c') for n in texts):
+        print('%s holds no source under src/' % root, file=sys.stderr)
+        return 2
+    macros = MacroIndex([t for n, t in texts.items() if n.startswith('include/')])
+    found = [r for n, t in texts.items() if MAY_HOLD.search(t) for r in scan_text(n, t, macros)[0] if r['class'] in CHECKED]
+    path = root / KNOWN
+    rows = known_rows(path.read_text() if path.exists() else '')
+    faults = list_faults(rows, 3)
+    if base:
+        before = text_at(root, base, KNOWN)
+        if not before:
+            print('%s: %s has no such list, so no row of it is accepted' % (KNOWN, base))
+        faults += grown(rows, known_rows(before), 3, renamed(root, 1, 2, base))
+    key = lambda r: (r['class'], r['file'], r['function'])
+    have, allowed = Counter(map(key, found)), {r[:3]: r[3] for r in rows}
+    new = [r for r in found if have[key(r)] > allowed.get(key(r), 0)]
+    gone = [r for r in rows if have[r[:3]] < r[3]]
+    if write and gone:
+        head = [x for x in path.read_text().splitlines() if x.startswith(('#', 'class\t'))]
+        keep = ['\t'.join((*r[:3], str(min(r[3], have[r[:3]])), r[4])) for r in rows if have[r[:3]]]
+        path.write_text('\n'.join(head + keep) + '\n')
+        gone = []
+    for r in new:
+        print('%s:%d: %s: %s%s: %s' % (r['file'], r['line'], r['function'], r['class'],
+                                       ' of ' + r['macro'] if r['macro'] else '', r['shape'][:100]))
+    for r in gone:
+        print('%s: %s: %s is listed %d time(s) and found %d: run --write-known' % (r[1], r[2], r[0], r[3], have[r[:3]]))
+    for fault in faults:
+        print('%s: %s' % (KNOWN, fault))
+    print('bare blocks: %d places, %d listed, %d new, %d rows without a place' % (len(found), sum(allowed.values()), len(new), len(gone)))
+    return 1 if new or gone or faults else 0
+
+
 def summary_lines(rows, member_temps):
     by_class = Counter(r['class'] for r in rows)
     lines = ['bare blocks: %d rows in %d files (%s)' % (
         len(rows), len({r['file'] for r in rows}),
-        ', '.join('%s %d' % (k, by_class.get(k, 0)) for k in ('scoped_temp', 'other', 'macro_expansion', 'case_block')))]
+        ', '.join('%s %d' % (k, by_class.get(k, 0)) for k in ('scoped_temp', 'other', 'expression', 'macro_expansion', 'case_block', 'case_plain')))]
     unjust = sum(1 for r in rows if r['class'] in GATED and r['justified'] != 'yes')
     lines.append('gated classes without a SCOPE marker: %d' % unjust)
     shapes = Counter(r['shape'] for r in rows if r['class'] in GATED)
@@ -662,7 +733,7 @@ def summary_lines(rows, member_temps):
 def key_of(row):
     """Monitor key: the function, and case block or not (adding a declaration to an existing plain block, or
     editing a block's statements so that it no longer spells a macro body, must not read as a new block)."""
-    return (row['function'], 'case_block' if row['class'] == 'case_block' else 'bare')
+    return (row['function'], 'case_block' if row['class'] in {'case_block', 'case_plain'} else 'bare')
 
 
 def new_rows(base_rows, head_rows):
@@ -712,8 +783,12 @@ def main(argv=None):
     parser.add_argument('--list-new', action='store_true', help='with --base: list every new row, gated or not')
     parser.add_argument('--fail-member-temps', action='store_true',
                         help='with --base: also fail on a new member-address temporary outside a bare block')
+    parser.add_argument('--check', action='store_true', help='refuse every block that is not in ' + KNOWN)
+    parser.add_argument('--write-known', action='store_true', help='with --check: lower and drop rows whose blocks are gone')
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    if args.check:
+        return check(root, args.base, args.write_known)
     if args.base:
         base_rows, base_temps = tree_census(root, args.base, args.only)
         head_rows, head_temps = tree_census(root, args.head, args.only)

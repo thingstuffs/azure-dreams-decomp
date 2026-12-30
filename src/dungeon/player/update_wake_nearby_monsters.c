@@ -17,7 +17,6 @@
 #include "shared/object_node.h"
 #include "dungeon/item/message.h"
 
-
 #include "shared/gpu_packets.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
@@ -31,8 +30,7 @@ enum PlayerWakeMonstersPhase {
 
 /* Run the player's shout: outside scripted scenes wake the sleepers in the player's room (in a corridor, those in all
  * corridors) and say whether anyone woke, then give back control. */
-void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 found_match;
     s16 match_result;
     s16 frames_left;
@@ -43,12 +41,12 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
 
     move_frames = g_dungeon_status.movement_frames_left;
     if (move_frames != 0) {
-        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / move_frames;
-        motion->velocity_y.v =
-            (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
+        position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / move_frames;
+        position->velocity_y.v =
+            (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
     } else {
-        motion->velocity_x.v = 0;
-        motion->velocity_y.v = 0;
+        position->velocity_x.v = 0;
+        position->velocity_y.v = 0;
     }
     count_state = &g_dungeon_status;
     frames_left = count_state->movement_frames_left;
@@ -62,7 +60,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        start_camera_shake(0x10, 8);
+        start_camera_shake(16, 8);
         sprite->frameTable = player_wake_monsters_action_direction_frames;
         set_sprite_animation_frame(
             sprite,
@@ -101,8 +99,8 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
             display_formatted_context_message(message);
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_callback.player_handler = handle_player_input;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     /* fallthrough */

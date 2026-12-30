@@ -77,16 +77,12 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
     }
 
     case WHEEL_SIGN_GO:
-    {
-
         motion_data->z.v -= WORLD_UNITS(16);
         if (motion_data->z.v <= (s32)0xFE000000) {
-            u16 *flags = &NODE_HEADER(sign)->flags;
 
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(sign);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         return;
-    }
     }
 }

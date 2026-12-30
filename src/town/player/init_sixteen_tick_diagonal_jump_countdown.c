@@ -11,10 +11,10 @@
 
 /* Stops the town player, shows extended_record_action_direction_frames and launches the player after 16 ticks.
  */
-void init_sixteen_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+void init_sixteen_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(extended_record_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_and_initialize_object;
-    player->timer = 0x10;
-    clear_object_velocity((motion_context));
+    player->timer = 16;
+    clear_object_velocity((position));
 }

@@ -7,9 +7,6 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-
-
-
 /* With F_sbs24_top and F_cheriru_scene02_0 set and pad00 clear, set pad07, install the scene 02 script and return
  * 1. Otherwise clear Cherrl's and Nadia's first-meeting flags and return 0. */
 s32 check_cherrl_scene02_prerequisites(void) {

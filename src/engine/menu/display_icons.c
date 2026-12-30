@@ -7,12 +7,12 @@
 #include "shared/actor_status_ids.h"
 
 /* Indexes display_icon_commands through patterned_icon_indices. */
-SpritePartCommand *lookup_patterned_display_icon(s32 index) {
+SpritePartCommand *get_patterned_display_icon(s32 index) {
     return display_icon_commands[patterned_icon_indices[index]];
 }
 
 /* Indexes display_icon_commands through unpatterned_icon_indices. */
-SpritePartCommand *lookup_unpatterned_display_icon(s32 index) {
+SpritePartCommand *get_unpatterned_display_icon(s32 index) {
     return display_icon_commands[unpatterned_icon_indices[index]];
 }
 
@@ -33,8 +33,7 @@ int get_low_flag_priority(int flags) {
 
 /* Return the first element bit set in the actor's flags14 (0 to 2), or 3 for the player (species 0) or when none is
  * set. */
-s32 get_actor_element_priority(ActorRecord *actor)
-{
+s32 get_actor_element_priority(ActorRecord *actor) {
     int priority = 3;
 
     if (actor->creature.species != MONSTER_PLAYER) {

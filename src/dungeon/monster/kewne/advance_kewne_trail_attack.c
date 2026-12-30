@@ -17,13 +17,9 @@
 #include "sdk/libgte.h"
 #include "shared/actor_action_flags.h"
 
-
-
-
 /* Kewne rises, leaps with three trails, strikes and glides back. Offscreen it strikes immediately and skips to the
  * finish. The base cost is 1 MP. */
-void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 x_direction;
     u32 step_x;
     s32 step_y;
@@ -51,9 +47,9 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
 
-        motion->velocity_x.v -=
+        position->velocity_x.v -=
             dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 14;
-        motion->velocity_y.v -=
+        position->velocity_y.v -=
             dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 14;
         body->action_work.height += 0x60000;
         if (body->action_work.parts.high >= 0x31) {
@@ -62,7 +58,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (body->action_work.parts.high < 0x30) {
             return;
         }
@@ -74,8 +70,8 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     case KEWNE_TRAIL_ATTACK_LEAP:
         step_x = dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 16;
         step_y = dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 16;
-        motion->velocity_x.v += step_x;
-        motion->velocity_y.v += step_y;
+        position->velocity_x.v += step_x;
+        position->velocity_y.v += step_y;
         arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((arc * 5) << 8) + 0x300000;
         body->action_timer++;
@@ -100,8 +96,8 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         y_direction_or_arc = *direction_y_ptr;
         step_x = x_direction << 16;
         step_y = y_direction_or_arc << 16;
-        motion->velocity_x.v += step_x;
-        motion->velocity_y.v += step_y;
+        position->velocity_x.v += step_x;
+        position->velocity_y.v += step_y;
         y_direction_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
         body->action_work.height = ((y_direction_or_arc * 5) << 8) + 0x300000;
         body->action_timer++;
@@ -112,20 +108,20 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
 
         velocity_x = -directions_x[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_x += velocity_x >> 2;
-        motion->velocity_x.v = velocity_x;
+        position->velocity_x.v = velocity_x;
 
         velocity_y = -directions_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_y += velocity_y >> 2;
-        motion->velocity_y.v = velocity_y;
-        body->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 24;
-        body->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 24;
+        position->velocity_y.v = velocity_y;
+        body->tail.scratch.kewne.velocity_step_x = position->velocity_x.v / 24;
+        body->tail.scratch.kewne.velocity_step_y = position->velocity_y.v / 24;
         body->action_timer = 12;
         body->action_phase++;
         return;
 
     case KEWNE_TRAIL_ATTACK_GLIDE_BACK:
-        motion->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
-        motion->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
+        position->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
+        position->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
         if (body->action_work.parts.high > 0) {
             body->action_work.parts.high -= 0x10;
         } else {
@@ -136,11 +132,11 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dispatch_kewne_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_kewne_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         advance_status_timers(actor);

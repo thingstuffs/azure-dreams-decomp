@@ -22,7 +22,7 @@
 
 /* Steer the airborne player, change frames when the timer reaches six and start the six-tick landing on reaching the
  * surface or when contact_counts[1] of the collider is not zero. */
-void update_player_fall_until_landing(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_player_fall_until_landing(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 threshold;
     s16 counter;
 
@@ -31,23 +31,23 @@ void update_player_fall_until_landing(TownPlayerRecord *player, ObjectPosition *
     if (counter == 6) {
         dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     }
-    resolve_collision_axis_order(motion);
+    resolve_collision_axis_order(position);
     store_input_angle(player);
-    accelerate_toward_input_with_speed_cap(motion);
-    threshold = query_capped_surface_height(motion, &position_query_scratch);
-    if (motion->z.w.i >= threshold) {
+    accelerate_toward_input_with_speed_cap(position);
+    threshold = query_capped_surface_height(position, &position_query_scratch);
+    if (position->z.w.i >= threshold) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity((motion), threshold, &position_query_scratch);
-        spawn_person_radial_effects(motion);
-        begin_six_tick_player_landing(player, motion, sprite);
+        set_height_and_slope_velocity((position), threshold, &position_query_scratch);
+        spawn_person_radial_effects(position);
+        begin_six_tick_player_landing(player, position, sprite);
         return;
     }
     if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
-        begin_six_tick_player_landing(player, motion, sprite);
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
+        begin_six_tick_player_landing(player, position, sprite);
         return;
     }
-    add_vertical_gravity(motion);
+    add_vertical_gravity(position);
 }

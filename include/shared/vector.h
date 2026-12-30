@@ -23,7 +23,6 @@ typedef struct IntVector3 {
     int z;
 } IntVector3;
 
-
 /* Signed two-coordinate value used by interpolation and grid callers. */
 typedef struct SignedPair16 {
     short x;

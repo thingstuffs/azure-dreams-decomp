@@ -13,7 +13,7 @@ void remove_all_controller_nodes(ScriptController *controller) {
         WindowNodeHead *owner = node->object;
         ObjectNodeHeader *object;
 
-        if (owner->draw.render.model != 0)
+        if (owner->draw.render.model != NULL)
             clear_word(&owner->draw.render.model->in_use);
         unlink_owner_list_node(node);
         object = NODE_HEADER(owner);

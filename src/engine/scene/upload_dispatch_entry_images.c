@@ -8,10 +8,10 @@ void upload_dispatch_entry_images(u16 index) {
     DispatchResourceRecord *entry = &dispatch_resource_records[index];
     DispatchEntryHandlers *handlers = entry->handlers;
 
-    if (handlers != 0) {
+    if (handlers != NULL) {
         DispatchImage *images = handlers->images;
 
-        if (images != 0) {
+        if (images != NULL) {
             decode_and_upload_image_array(images);
         }
     }

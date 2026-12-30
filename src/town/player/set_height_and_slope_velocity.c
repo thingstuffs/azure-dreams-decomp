@@ -6,8 +6,7 @@
 #include "town/data.h"
 
 /* Puts the object at the given ground height and sets its vertical velocity to follow the slope, within a limit. */
-void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, SVECTOR **slope_vector)
-{
+void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, SVECTOR **slope_vector) {
     SVECTOR *plane;
     s32 x;
     s32 y;

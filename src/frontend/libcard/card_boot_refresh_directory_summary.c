@@ -2,12 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
-
 /* Store the matching file count and the remaining 8K block count of the selected card channel. */
 void card_boot_refresh_directory_summary(void) {
     s32 channel;

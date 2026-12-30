@@ -9,7 +9,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/data.h"
 
-
 /* Append the item label with applicable affixes and, for kinds that show it, the identified amount. A blind player
  * gets only the generic label. Return the new end. */
 u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
@@ -26,7 +25,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     if (!(dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         prefix_kind = item->kind;
         prefix = item_type_text_prefixes[prefix_kind];
-        if ((prefix != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
+        if ((prefix != NULL) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
             out = expand_text_control_codes(prefix, out);
         }
     }
@@ -34,7 +33,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     if (!(dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         suffix_kind = item->kind;
         suffix = item_type_text_suffixes[suffix_kind];
-        if ((suffix != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
+        if ((suffix != NULL) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
             out = expand_text_control_codes(suffix, out);
         }
         switch (item->kind) {

@@ -1,6 +1,6 @@
 #ifndef ENGINE_GRAPHICS_MAP_SCAN_SCRATCH_H
 #define ENGINE_GRAPHICS_MAP_SCAN_SCRATCH_H
-/* Scratchpad work of the two map renderers, render_map_cell_mesh (tower) and render_shaded_map_tiles (town). */
+/* Scratchpad work of the two map renderers, draw_map_cell_mesh (tower) and draw_shaded_map_tiles (town). */
 #include "common.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "engine/effect.h"
@@ -45,7 +45,7 @@ typedef struct MapScanScratch {
     s32 last_normal; /* the normal lit_color was made for */
 } MapScanScratch;
 
-/* Scratchpad of render_map_cell_mesh. */
+/* Scratchpad of draw_map_cell_mesh. */
 typedef struct MapCellMeshScratch {
     MapScanScratch scan;
     u8 pad_150[0x8];

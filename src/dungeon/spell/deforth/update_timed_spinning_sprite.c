@@ -3,14 +3,8 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
 
-
-
-
-
-
 /* Advance effect counters, motion, and rotation, and flag expiry when its timer exceeds the limit. */
-void update_timed_spinning_sprite(OwnerTintedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_timed_spinning_sprite(OwnerTintedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     FacingTravelSpell *counter_state;
 
     counter_state = effect->owner;
@@ -18,9 +12,9 @@ void update_timed_spinning_sprite(OwnerTintedEffectBody *effect, ObjectPosition 
     effect->elapsed_ticks++;
     sprite->angle_z += 0x300;
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
     if (effect->elapsed_ticks > effect->lifetime) {
         NODE_MARK_REMOVE(effect);

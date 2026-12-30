@@ -5,16 +5,12 @@
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 
-
-
-
-
 /* Assert that the menu node is not null, store its new selection and update the paired slot rows. */
 void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection) {
     CardDevSlotMenu *panel;
 
     panel = NODE_BODY(node);
-    if (node == 0) {
+    if (node == NULL) {
         card_server_printf(card_slot_assert_format, card_slot_filename, 0x153);
         card_server_exit(1);
     }

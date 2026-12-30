@@ -9,8 +9,7 @@
 
 /* Show loading progress and start the countdown for an occupied slot, or show the no-saved-game notice for an empty
  * one. */
-void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task)
-{
+void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task) {
     ObjectNodeHeader *owner;
     void (*callback)(CardSaveOperationBody *menu);
 
@@ -23,7 +22,7 @@ void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task)
     } else {
         task->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_no_saved_game_notice(owner);
-        callback = card_dev_poll_save_result_and_resume_menu_input;
+        callback = card_dev_poll_status_and_dismiss_dialog;
     }
     NODE_HEADER(task)->update_callback = callback;
 }

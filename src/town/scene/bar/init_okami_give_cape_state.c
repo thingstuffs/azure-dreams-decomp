@@ -8,11 +8,8 @@
 #include "town/scene.h"
 #include "town/scene/entry_requests.h"
 
-
-
 #include "town/data.h"
 #include "town/scene/event.h"
-
 
 /* If the player carries the Blue Cape, sets up Okami's cape event: sets its flags and makes it the default script. */
 void init_okami_give_cape_state(void) {

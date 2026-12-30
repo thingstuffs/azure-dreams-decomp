@@ -14,7 +14,7 @@ typedef struct FrameNode {
 
 /* Running state of a timed tagged stream: ticks left on the current entry, the word that receives
  * each entry's value (word 0 of a 16-byte display part or node), and the current entry.
- * initialize_scaled_entry_cursor starts it. */
+ * init_scaled_entry_cursor starts it. */
 typedef struct FrameState {
     s32 countdown;
     void **output;

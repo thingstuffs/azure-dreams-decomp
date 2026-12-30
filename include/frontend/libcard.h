@@ -40,7 +40,6 @@ extern u8 card_panel_chain_indices[];
 struct FrameNode;
 extern struct FrameNode card_choice_cursor_data;
 
-
 void card_boot_destroy_card_chooser(ObjectNodeHeader *node);
 /* Slot-menu payload: the request returns to its owning card chooser. */
 #include "frontend/libcard/slot_menu.h"
@@ -58,7 +57,7 @@ struct CardChoiceOwner;
 struct ItemMenuPart;
 
 /* advance_card_boot_stream_pair.c */
-void advance_card_boot_stream_pair(struct CardChoiceOwner *choice);
+void update_card_boot_stream_pair(struct CardChoiceOwner *choice);
 
 /* card_boot_set_slot_details_owner.c */
 void card_boot_set_slot_details_owner(ObjectNodeHeader **dest, ObjectNodeHeader *parent);
@@ -322,7 +321,6 @@ void card_boot_wait_before_formatting_card(CardFormatOperationBody *operation);
 /* card_boot_wait_before_loading_slot.c */
 void card_boot_wait_before_loading_slot(CardSlotMenuState *menu);
 
-
 /* create_save_heading.c */
 ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner);
 
@@ -372,7 +370,6 @@ void card_boot_populate_slot_window_display(struct CardSlotWindow *window);
 /* card_boot_destroy_command_panel.c */
 void card_boot_destroy_command_panel(struct ObjectNodeHeader *header);
 
-
 /* route_save_slot_validation.c */
 void route_save_slot_validation(CardSaveMenuBody *menu);
 
@@ -403,7 +400,7 @@ void card_boot_release_slot_window_texts(struct CardSlotWindow *window);
 
 void card_boot_init_slot_details(struct CardBootSlotDetails *panel, ObjectNodeHeader *parent);
 
-void initialize_save_heading_draw_state(CardHeadingDrawState *heading, s32 count);
+void init_save_heading_draw_state(CardHeadingDrawState *heading, s32 count);
 
 void prepare_save_heading_layout(CardHeadingDrawState *heading, ObjectNodeHeader *owner);
 void card_boot_remove_save_menu(ObjectNodeHeader *object);

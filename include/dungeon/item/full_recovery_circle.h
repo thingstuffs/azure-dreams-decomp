@@ -19,7 +19,6 @@
 #include "engine/entity.h"
 #include "dungeon/player/item.h"
 
-
 /* The sprite grows, restores both familiars and emits particles at successive angles around a ring. Emission
  * continues as the sprite fades. */
 typedef struct FamiliarRestorationBody {
@@ -39,9 +38,6 @@ extern SpriteSourceEntry full_recovery_circle_sprite_sources[];
 extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
-
-
-
 
 s32 begin_familiar_restoration_effects(void);
 s32 use_item_to_restore_familiars(ActorRecord *target, struct DungeonItemEntry *item, s16 action_type,

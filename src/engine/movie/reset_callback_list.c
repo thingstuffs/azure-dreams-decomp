@@ -2,8 +2,6 @@
 
 #include "engine/movie.h"
 
-
-
 void reset_callback_list(MovieListNode *list) {
-    list->next = 0;
+    list->next = NULL;
 }

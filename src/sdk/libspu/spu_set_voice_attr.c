@@ -26,8 +26,7 @@ enum { VOLUME_LEFT, VOLUME_RIGHT, PITCH, START_ADDRESS, ADSR1, ADSR2, ENVELOPE, 
 }
 
 /* Sets the attributes that mask names, all of them for a mask of zero, in every voice whose bit is set. */
-void SpuSetVoiceAttr(SpuVoiceAttr *attr)
-{
+void SpuSetVoiceAttr(SpuVoiceAttr *attr) {
     s32 voice;
     u32 mask;
     s32 base;

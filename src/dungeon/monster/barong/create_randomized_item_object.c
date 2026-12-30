@@ -13,8 +13,7 @@
 /* Tosses a random replacement for the item that Barong carries along its facing, from 32 units above it; Barong no
  * longer carries an item. */
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
-                   ActorRecord *actor)
-{
+                   ActorRecord *actor) {
     ObjectNodeHeader *entity;
     TossedItemMotionBody *motion;
     SpriteFrameState *render;
@@ -23,8 +22,8 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     ItemCategory *item_category;
     SpritePartCommand **icon_sources;
 
-    entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (entity == 0) {
+    entity = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (entity == NULL) {
         return;
     }
 
@@ -43,7 +42,7 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     position = entity->position;
     position->x.w.i = source_pos->x.w.i;
     position->y.w.i = source_pos->y.w.i;
-    position->z.w.i = source_pos->z.w.i - 0x20;
+    position->z.w.i = source_pos->z.w.i - 32;
 
     motion->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 18;
     motion->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 18;

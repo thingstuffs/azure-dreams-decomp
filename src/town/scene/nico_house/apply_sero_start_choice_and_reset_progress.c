@@ -8,7 +8,6 @@
 #include "town/scene.h"
 #include "town/scene/state_data.h"
 
-
 /* Runs Sero's start choice when F_s34_sero_quickstart or F_s34_sero_start is set, and returns 1 if it was applied.
  * The entry's progress is reset, for the second flag only when it was applied. */
 s32 apply_sero_start_choice_and_reset_progress(SceneObjectSet *set, s32 entry_index) {

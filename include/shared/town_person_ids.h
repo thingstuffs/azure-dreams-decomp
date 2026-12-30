@@ -1,7 +1,6 @@
 #ifndef SHARED_TOWN_PERSON_IDS_H
 #define SHARED_TOWN_PERSON_IDS_H
 
-
 /* The people of the town: slot of a person, index of speaker_name_table and key of the entry tables. Names as the game shows them. */
 enum TownPersonId {
     TOWN_PERSON_PLAYER = 1,

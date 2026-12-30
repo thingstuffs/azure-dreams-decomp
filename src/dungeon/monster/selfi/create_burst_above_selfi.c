@@ -5,8 +5,6 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-
-
 /* Creates the additive, quarter-size burst emitter 56 units above the Selfi of Ghosh's scene, with a countdown of
  * 30. */
 void create_burst_above_selfi(void) {
@@ -17,11 +15,11 @@ void create_burst_above_selfi(void) {
     GhoshOverheadBurstBody *effect_state;
 
     source_pos = ghosh_boss_node->position;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != (void *)0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect_state->countdown.remaining_ticks = 0x1E;
-        effect_state->countdown.duration = 0x1E;
+        effect_state->countdown.remaining_ticks = 30;
+        effect_state->countdown.duration = 30;
         effect->update_callback = &update_dual_variant_burst_emitter;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;

@@ -27,8 +27,6 @@
 #include "dungeon/globals.h"
 #include "shared/spell_ids.h"
 
-
-
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum CycloneSpellPhase {
     CYCLONE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
@@ -44,7 +42,7 @@ enum CycloneSpellPhase {
 
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
  * movement. */
-void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
     s16 combined_cast;
     ActorAbility *ability;
@@ -77,7 +75,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -92,7 +90,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -108,7 +106,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target = actor->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
@@ -125,7 +123,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 actor->creature.target_tile_y =
                     abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == NULL) {
                 return;
             }
             create_actor_linked_effect(actor);
@@ -134,13 +132,13 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = dispatch_cyclone_actions;
+        body->action_callback.handler = update_cyclone_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -162,7 +160,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             return;
         }
 
-        body->action_work.effect_node = create_directional_render_object(body, motion, sprite);
+        body->action_work.effect_node = create_directional_render_object(body, position, sprite);
 
         sprite_bundle = sprite->animation_resource;
         groups = (*sprite_bundle)->parts.list.groups;
@@ -174,15 +172,15 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         sprite->source = selected_frame->source.commands;
         offset.vx = offset.vy = offset.vz = 0;
         if (get_sprite_attachment_offset(
-                sprite->source, sprite, &offset, 0) != 0) {
+                sprite->source, sprite, &offset, 0) != NULL) {
             s16 height_offset;
 
-            motion->x.w.i += offset.vx;
-            motion->y.w.i += offset.vy;
+            position->x.w.i += offset.vx;
+            position->y.w.i += offset.vy;
             height_offset = offset.vz;
             body->tail.scratch.cyclone.offset = height_offset;
             body->height_offset.parts.high =
-                motion->z.w.i - actor->creature.ground_height +
+                position->z.w.i - actor->creature.ground_height +
                 height_offset / 2;
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -243,7 +241,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->tail.scratch.cyclone.timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        if (body->action_work.effect_node != 0) {
+        if (body->action_work.effect_node != NULL) {
             ObjectNodeHeader *child;
             s32 removal_flags;
             u32 child_flags;
@@ -256,25 +254,25 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             child_flags = child->flags | NODE_REMOVE;
             object_removal_flags = removal_flags | OBJECT_REMOVE_PENDING;
             child->flags = child_flags;
-            body->action_work.effect_node = 0;
+            body->action_work.effect_node = NULL;
         }
         actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
         sprite->clut = body->tail.scratch.cyclone.saved_clut;
         sprite->color.word = body->tail.scratch.cyclone.saved_color;
         sprite->tpage_abr = body->tail.scratch.cyclone.saved_tpage;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         if (sprite->frameTable != cyclone_move_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         }
 
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = dispatch_cyclone_actions;
+        body->action_callback.handler = update_cyclone_turn;
         sprite->scale_x = sprite->scale_y = ONE;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;

@@ -5,9 +5,7 @@
 #include "shared/entity_objects.h"
 #include "shared/game_work.h"
 
-
 #include "slus.h"
-
 
 #include "engine/camera.h"
 #include "sdk/memory.h"

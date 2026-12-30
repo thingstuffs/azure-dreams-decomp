@@ -6,10 +6,9 @@
 #include "shared/pad_state.h"
 
 /* When Circle is pressed, plays the cancel sound and destroys the animated selection menu. */
-void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *payload)
-{
+void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *payload) {
     if (g_game_work.controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
-        destroy_animated_selection_menu_owner(payload);
+        remove_animated_selection_menu_owner(payload);
     }
 }

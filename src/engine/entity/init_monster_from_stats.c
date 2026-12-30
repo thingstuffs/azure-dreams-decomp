@@ -11,8 +11,7 @@
 
 /* Copy the first 20 bytes of the initial stats, set the species, merge the flags, initialize HP, MP, attack,
  * defense and talents, then apply effects. */
-void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
-{
+void init_monster_from_stats(ActorRecord *actor, s16 monsterId) {
     EntityInitialStats *stats = &initialStatsTable[monsterId];
     s32 *trait_mask = &monster_native_trait_masks[monsterId];
     u32 oldFlags, recFlags;

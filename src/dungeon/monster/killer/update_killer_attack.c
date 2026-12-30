@@ -14,7 +14,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
 
-
 /* ActorRecord.action_phase of the attack. */
 enum KillerAttackPhase {
     KILLER_ATTACK_BEGIN = 0, /* set the attack frames; off screen go to STRIKE, which then does the damage at once */
@@ -23,31 +22,31 @@ enum KillerAttackPhase {
 };
 
 /* Runs Killer's attack: strikes after 7 frames (at once off screen), then spends 1 MP and returns to its behavior. */
-void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case KILLER_ATTACK_BEGIN:
-        if (animation->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KILLER_ATTACK_STRIKE;
-            animation->flags |= SPRITE_ANIM_DONE;
+            sprite->flags |= SPRITE_ANIM_DONE;
             body->action_timer = 1;
             break;
         }
         body->action_timer = 7;
-        SELECT_VIEW_FRAMES(animation, killer_attack_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, killer_attack_direction_frames, actor->creature.facing);
         body->action_phase++;
         break;
 
     case KILLER_ATTACK_STRIKE:
         body->action_timer--;
-        if ((body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
+        if ((body->action_timer == 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         }
-        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = update_killer_behavior;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_killer_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             if (actor->creature.pending_turn_updates == 0) {
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

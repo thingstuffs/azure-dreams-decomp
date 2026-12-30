@@ -10,8 +10,7 @@
 /* Project each node, center its rectangle horizontally and add a sideways sine offset. Queue visible copies at the
  * adjusted depth. */
 s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, ObjectPosition *position,
-                                    SpriteFrameState *sprite)
-{
+                                    SpriteFrameState *sprite) {
     SpriteQuadScratch *scratch;
     ObjectNodeHeader *next_node;
     s32 transform_result;
@@ -37,7 +36,7 @@ s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, ObjectPosition
         queue_visible_rectangle_copy(&body->copy, scratch);
 
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);

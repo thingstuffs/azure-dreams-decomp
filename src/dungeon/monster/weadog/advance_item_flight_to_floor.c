@@ -10,11 +10,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-
 /* Flies a thrown item from tile to tile, homes it on its landing tile and places it there, or shrinks it
  * as it falls when no landing tile is free. */
-void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 first_pass;
     DungeonItemEntry meat;
     SignedPair16 tile_steps[DIRECTION_COUNT] = {
@@ -24,7 +22,6 @@ void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *posi
     s32 move_height;
     u16 travel_frames;
     u32 tile_distance;
-
 
 interpolate:
     if (motion->phase == WEADOG_FLIGHT_LAND) {
@@ -124,7 +121,7 @@ fall:
         motion->velocity_z += motion->gravity;
         move_height = position->z.w.i;
         if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-            position->z.w.i - HEIGHT_STEP) - 0x10 < move_height) {
+            position->z.w.i - HEIGHT_STEP) - 16 < move_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
                 tile_origin(motion->tile_y),
                 position->z.w.i - HEIGHT_STEP);
@@ -135,7 +132,7 @@ fall:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
-                               position->z.w.i - 0x20,
+                               position->z.w.i - 32,
                                &position->velocity_x.w.i, &position->velocity_y.w.i,
                                &position->velocity_z.w.i) != 0)
                 return;

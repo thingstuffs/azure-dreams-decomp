@@ -13,7 +13,7 @@ void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosi
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -22,7 +22,7 @@ void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosi
     }
 
     callback = object->state_callback;
-    if (callback != 0) {
+    if (callback != NULL) {
         callback(object, position, sprite);
     }
 }

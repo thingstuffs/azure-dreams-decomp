@@ -8,13 +8,12 @@
 #include "shared/sprite_part_command.h"
 
 /* Build a label's glyph commands in a new node body; if the text yields none, mark it for removal and return NULL. */
-SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style)
-{
+SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style) {
     SpritePartTexture *entries;
 
-    entries = allocate_node_body(0x100);
-    if (entries != 0) {
-        if (decode_fullwidth_text(entries, text, glyph_style) != 0) {
+    entries = alloc_node_body(0x100);
+    if (entries != NULL) {
+        if (decode_fullwidth_text(entries, text, glyph_style) != NULL) {
             if (count_tagged_records(entries) < 0x16) {
                 return entries;
             }
@@ -22,7 +21,7 @@ SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style)
             return entries;
         }
         flag_object_for_removal(entries);
-        entries = 0;
+        entries = NULL;
     }
 
     return entries;

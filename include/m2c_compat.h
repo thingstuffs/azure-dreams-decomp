@@ -15,7 +15,6 @@ typedef unsigned long long u64;
  * that the output is compilable without human intervention.
  */
 
-
 /* Unknown types */
 typedef s32 M2C_UNK;
 typedef s8  M2C_UNK8;

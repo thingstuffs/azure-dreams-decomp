@@ -15,8 +15,7 @@ enum {
 };
 
 /* Check building availability, lot size, pending construction and the lot's restrictions on duplicates and upgrades. */
-s32 check_building_entity_compatibility(s32 slot_id, s32 entity_id)
-{
+s32 check_building_entity_compatibility(s32 slot_id, s32 entity_id) {
     u8 slot_index;
     TownBuildingRecord *entity_base;
     TownBuildingRecord *entity;

@@ -4,7 +4,6 @@
 #include "engine/message.h"
 #include "shared/audio_commands.h"
 
-
 /* Once the CD stream is no longer starting, fades its sound out fast and returns the window to
  * update_message_window. */
 void resume_message_after_stream_start(MessageWindow *window) {

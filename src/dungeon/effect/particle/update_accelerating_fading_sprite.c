@@ -5,11 +5,9 @@
 #include "shared/object_flags.h"
 #include "slus.h"
 
-
-
 /* Moves a particle with growing vertical acceleration, fades each color channel at its own rate and removes it when
  * its lifetime ends. */
-void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_z;
     s32 accel_z_step;
@@ -20,16 +18,16 @@ void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectP
     u8 green;
     u8 blue;
 
-    motion->velocity_x.v += effect->acceleration_x;
-    motion->velocity_y.v += effect->acceleration_y;
+    position->velocity_x.v += effect->acceleration_x;
+    position->velocity_y.v += effect->acceleration_y;
     accel_z_step = effect->acceleration_z * effect->acceleration_step;
-    motion->velocity_z.v += accel_z_step;
+    position->velocity_z.v += accel_z_step;
     effect->acceleration_step++;
-    velocity_y = motion->velocity_y.v;
-    velocity_z = motion->velocity_z.v;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += velocity_y;
-    motion->z.v += velocity_z;
+    velocity_y = position->velocity_y.v;
+    velocity_z = position->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += velocity_y;
+    position->z.v += velocity_z;
     advance_sprite_animation_and_textures(sprite);
     red = sprite->color.c.r;
     if (red != 0) {

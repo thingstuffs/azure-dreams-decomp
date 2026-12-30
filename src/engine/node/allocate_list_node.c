@@ -9,19 +9,18 @@
 #include "shared/action_log_codes.h"
 
 /* Allocates and initializes a node with the requested flags and links it at the list head. */
-ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
-{
+ObjectNodeHeader *alloc_list_node(s32 flags, ObjectNodeHeader **list_head) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_node;
     u8 *payload_end;
     void *payload_cursor;
 
     if ((GAME_STATE->log.head.flags & LOG_RESTORE) && (flags & NODE_EVICTABLE)) {
-        return 0;
+        return NULL;
     }
 
     free_node = free_node_list_head;
-    if (free_node != 0) {
+    if (free_node != NULL) {
         node = free_node;
         free_node_list_head = node->next;
         zero_words(node, SCENE_NODE_WORDS);
@@ -29,7 +28,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         node->next = *list_head;
         *list_head = node;
         node->pprev = list_head;
-        if (node->next != 0) {
+        if (node->next != NULL) {
             node->next->pprev = &node->next;
         }
 
@@ -58,7 +57,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
     }
 
     if (flags & NODE_EVICTABLE) {
-        return 0;
+        return NULL;
     }
     return evict_node_and_allocate(flags, list_head);
 }

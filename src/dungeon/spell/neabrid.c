@@ -24,7 +24,7 @@
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_185e800_entry)(TimedSpellBody *, ObjectPosition *) = update_neabrid_spell;
+void (*const neabrid_entry)(TimedSpellBody *, ObjectPosition *) = update_neabrid_spell;
 
 /* SpellEffectHeader.phase of update_neabrid_spell. */
 enum DelayedSpritePhase {
@@ -37,8 +37,7 @@ enum DelayedSpritePhase {
     DELAYED_SPRITE_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-static __inline__ s32 random_drop_offset(void)
-{
+static __inline__ s32 random_drop_offset(void) {
     s32 first = rand();
     s32 second = rand();
     s32 sum = (first & 0x1ff) + (second & 0x1ff) - 510;
@@ -62,8 +61,7 @@ enum DelayParticlePhase {
 };
 
 /* Move the effect toward its target, emit particles, and apply the delayed target effect. */
-void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
-{
+void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
     ActorRecord *owner;
     SpriteFrameState *owner_sprite;
     ObjectNodeHeader *owner_object;
@@ -86,11 +84,11 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         particle_index = 16;
         particle_entry = &secondary_sprite;
         for (; particle_index >= 0; particle_index--) {
-            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (particle != 0) {
+            particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (particle != NULL) {
                 particle_data = NODE_BODY(particle);
                 particle_or_target_sprite = particle->sprite;
-                particle->update_callback = advance_delayed_fading_sprite;
+                particle->update_callback = update_delayed_fading_sprite;
 
                 particle->position->x.v = motion->x.v +
                     (((rand() & 0x1ff) - 255) << 13);
@@ -121,7 +119,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         if ((*cast_flags & ACTION_SPELL_RELEASED) == 0)
             return;
         if ((owner->creature.target = scan_actor_along_heading( owner, owner_sprite->tile_x, owner_sprite->tile_y,
-            owner->creature.facing, get_spell_range(SPELL_NEABRID))) == 0) {
+            owner->creature.facing, get_spell_range(SPELL_NEABRID))) == NULL) {
             owner->creature.target_tile_x = owner_sprite->tile_x;
             owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
@@ -130,7 +128,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
             owner->creature.target_tile_y = particle_or_target_sprite->tile_y;
         }
         if (get_sprite_attachment_offset(owner_object->sprite->source,
-                          owner_object->sprite, &origin_offset, 0) == 0) {
+                          owner_object->sprite, &origin_offset, 0) == NULL) {
             origin_offset.vx = origin_offset.vy = origin_offset.vz = 0;
         }
         motion->x.w.i = owner_object->position->x.w.i + origin_offset.vx;
@@ -164,7 +162,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
-        if (owner->creature.target == 0) {
+        if (owner->creature.target == NULL) {
             self->ticks_left = 8;
             self->effect.phase = DELAYED_SPRITE_WAIT_PARTS;
             return;
@@ -175,8 +173,8 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
     case DELAYED_SPRITE_DROP:
         timer = self->ticks_left;
         if (timer % 3 == 0) {
-            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (particle != 0) {
+            particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (particle != NULL) {
                 particle->update_callback = brighten_accelerate_and_fade_effect;
                 register_node(particle, project_sprite_chain);
                 particle_or_target_sprite = particle->sprite;
@@ -214,7 +212,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             apply_attack_power_and_element_effects(owner->creature.target, 10, self->effect.variant, ACTOR_ELEMENT_WATER,
                           owner->creature.facing, owner, 2);
         }
@@ -230,7 +228,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         }
         if (timer > 0)
             return;
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(self);
 
         return;
@@ -241,7 +239,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
  * BUG: blue fades twice as fast as red and green and has no lower limit. In the sparks of Neabrid's hit it wraps below
  * zero, and they flash blue for five updates before they go out. The sparks of the trail begin with much more blue and
  * stay clean. */
-void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     TimedSpellBody *owner;
     u8 shade;
 
@@ -257,8 +255,8 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
         break;
 
     case DELAY_PARTICLE_MOVE:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         advance_sprite_animation_and_textures(sprite);
 
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -279,10 +277,8 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
     }
 }
 
-
-
 /* Brightens and accelerates an effect, spawns particles, then fades it out. */
-void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 phase;
     s32 z_velocity;
     s32 random;
@@ -308,28 +304,28 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = bright_level;
         }
         if (effect->timer <= 0) {
-            effect->timer = 0x10;
+            effect->timer = 16;
             effect->phase++;
             return;
         }
         return;
     case DELAY_EMITTER_FALL_AND_BURST:
-        z_velocity = motion->velocity_z.v + 0x8000;
-        motion->velocity_z.v = z_velocity;
-        motion->z.v += z_velocity;
+        z_velocity = position->velocity_z.v + 0x8000;
+        position->velocity_z.v = z_velocity;
+        position->z.v += z_velocity;
         count_or_step = 0x14;
         if (effect->timer <= 0) {
-            update_callback = advance_delayed_fading_sprite;
+            update_callback = update_delayed_fading_sprite;
             effect->phase++;
             do {
-                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     particle->update_callback = update_callback;
                     particle_sprite = particle->sprite;
-                    particle->position->x.v = motion->x.v;
-                    particle->position->y.v = motion->y.v;
+                    particle->position->x.v = position->x.v;
+                    particle->position->y.v = position->y.v;
                     random = rand();
-                    particle->position->z.v = motion->z.v + ((random & 0x1F) << 0x10);
+                    particle->position->z.v = position->z.v + ((random & 0x1F) << 16);
                     random = rand();
                     particle->position->velocity_x.v =
                         (((random & 0xFFF) - 0x7FF) << 8);

@@ -13,8 +13,8 @@ void layout_catalog_frame(void) {
     ItemMenuPart **object_table;
 
     entry_index = 0;
-    offset_x = 0x10;
-    offset_y = 0xE0;
+    offset_x = 16;
+    offset_y = 224;
 
     node_slots = catalog_display_node_slots + 0;
     src_entry = catalog_frame_layout;

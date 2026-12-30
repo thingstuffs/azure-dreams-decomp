@@ -65,13 +65,13 @@ struct ObjectNodeHeader *create_monster_status_object(struct ActorRecord *actor,
 ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner);
 
 /* initialize_storage_menu_slots.c */
-void initialize_storage_menu_slots(struct AlternateStorageOwner *menu);
+void init_storage_menu_slots(struct AlternateStorageOwner *menu);
 
 /* initialize_item_menu_object_slots.c */
-void initialize_item_menu_object_slots(ItemMenuObject *object);
+void init_item_menu_object_slots(ItemMenuObject *object);
 
 /* initialize_storage_menu_resources.c */
-s32 initialize_storage_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
+s32 alloc_storage_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
 
 /* ease_paired_objects_to_presets.c */
 struct ItemMenuInputObject;
@@ -107,8 +107,6 @@ void set_shop_fade_out_callback(ObjectNodeHeader *object);
 
 /* set_shop_object_ready.c */
 void set_shop_object_ready(ObjectNodeHeader *node);
-
-
 
 void func_800B2F88(void *ptr);
 

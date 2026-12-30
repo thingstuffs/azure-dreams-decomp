@@ -5,10 +5,6 @@
 #include "town/player/record.h"
 #include "shared/direction.h"
 
-
-
-
-
 /* Count the player's timer down; when it runs out, call stand_player_and_schedule_mode_dispatch and face a quarter
  * turn. */
 void face_player_quarter_turn_on_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {

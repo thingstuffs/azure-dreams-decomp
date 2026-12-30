@@ -3,7 +3,7 @@
 #include "engine/script/opcodes.h"
 #include "slus/data.h"
 
-enum { MESSAGE_CONTINUATION_COUNT = 9 };
+#define MESSAGE_CONTINUATION_COUNT 9
 
 /* Whether a text byte still belongs to the page on show: a new line, text from elsewhere, a call, a jump or a return. */
 s32 can_continue_instant_text_at_byte(s8 value) {

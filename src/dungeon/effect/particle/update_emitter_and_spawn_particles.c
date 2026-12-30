@@ -8,7 +8,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
 void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 spawn_count;

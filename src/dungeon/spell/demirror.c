@@ -47,17 +47,14 @@ extern s32 ratan2(s32, s32);
 /* The module entry occupies the
  * first read-only word. The aligned switch
  * table follows, before the code. */
-void (*const dungeon_18a6800_entry)(RadialSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_demirror_spell;
+void (*const demirror_entry)(RadialSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_demirror_spell;
 
 /* RadialSequenceBody.draw_flags records sprite registration. */
-enum RadialSequenceDrawFlag {
-    DEMIRROR_DRAW_REGISTERED = 4, /* Keep the released projectile from registering its draw callback twice */
-};
+#define DEMIRROR_DRAW_REGISTERED 4 /* Keep the released projectile from registering its draw callback twice */
 
 /* Runs a Water Mirror ball: it flies from the caster and, at the target, forms a ring and then tries to give Water
  * Mirror. A ball that misses fades out. */
-void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
     ObjectPosition *owner_motion;
@@ -81,8 +78,8 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
     owner_motion = owner_base->position;
     switch (phase_or_tile) {
     case BLOCKABLE_SPELL_BEGIN:
-        texture_rect.words[0] = RECT_WORD(0x340, 0x100);
-        texture_rect.words[1] = RECT_WORD(0x20, 0x20);
+        texture_rect.words[0] = RECT_WORD(832, 256);
+        texture_rect.words[1] = RECT_WORD(32, 32);
         draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
         sprite->color.word = COLOR_NEUTRAL;
@@ -101,20 +98,20 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
     case BLOCKABLE_SPELL_AIM:
         if (get_sprite_attachment_vector(
                 owner_base->sprite->source,
-                owner_base->sprite, &attachment_offset, 0) == 0) {
+                owner_base->sprite, &attachment_offset, 0) == NULL) {
             if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
         }
 
-        motion->x.w.i = owner_motion->x.w.i;
-        motion->y.w.i = owner_motion->y.w.i;
+        position->x.w.i = owner_motion->x.w.i;
+        position->y.w.i = owner_motion->y.w.i;
         if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
-            motion->z.w.i = owner_motion->z.w.i - 64;
-            effect->height.w.i = motion->z.w.i;
+            position->z.w.i = owner_motion->z.w.i - 64;
+            effect->height.w.i = position->z.w.i;
         } else {
-            motion->z.w.i = owner_motion->z.w.i + attachment_offset.vz;
-            effect->height.w.i = motion->z.w.i;
+            position->z.w.i = owner_motion->z.w.i + attachment_offset.vz;
+            effect->height.w.i = position->z.w.i;
         }
 
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
@@ -128,7 +125,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             effect->draw_flags |= DEMIRROR_DRAW_REGISTERED;
         }
 
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             u8 target_kind;
             u8 tile_x;
             u8 tile_y;
@@ -165,45 +162,45 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             effect->tiles_left = tile_distance + 1;
         } else {
             effect->tiles_left = SPELL_ASTRAY_TILE_LIMIT;
-            effect->target_x = motion->x.w.i;
-            effect->target_y = motion->y.w.i;
+            effect->target_x = position->x.w.i;
+            effect->target_y = position->y.w.i;
             effect->target_z = owner->creature.ground_height - 80;
         }
-        motion->velocity_x.w.i = dir_step_x[effect->direction] * 8;
-        motion->velocity_y.w.i = dir_step_y[effect->direction] * 8;
+        position->velocity_x.w.i = dir_step_x[effect->direction] * 8;
+        position->velocity_y.w.i = dir_step_y[effect->direction] * 8;
         effect->spell.phase++;
         break;
 
     case BLOCKABLE_SPELL_TRAVEL:
-        motion->x.v += motion->velocity_x.v;
-        x_velocity = motion->velocity_x.v + (motion->velocity_x.v >> 4);
-        motion->velocity_x.v = x_velocity;
+        position->x.v += position->velocity_x.v;
+        x_velocity = position->velocity_x.v + (position->velocity_x.v >> 4);
+        position->velocity_x.v = x_velocity;
         if ((x_velocity < 0 ? -x_velocity : x_velocity) > WORLD_UNITS(32)) {
             x_velocity = x_velocity > 0 ? WORLD_UNITS(32) : -WORLD_UNITS(32);
-            motion->velocity_x.v = x_velocity;
+            position->velocity_x.v = x_velocity;
         }
-        motion->y.v += motion->velocity_y.v;
-        y_velocity = motion->velocity_y.v + (motion->velocity_y.v >> 4);
-        motion->velocity_y.v = y_velocity;
+        position->y.v += position->velocity_y.v;
+        y_velocity = position->velocity_y.v + (position->velocity_y.v >> 4);
+        position->velocity_y.v = y_velocity;
         if ((y_velocity < 0 ? -y_velocity : y_velocity) > WORLD_UNITS(32)) {
             y_velocity = y_velocity > 0 ? WORLD_UNITS(32) : -WORLD_UNITS(32);
-            motion->velocity_y.v = y_velocity;
+            position->velocity_y.v = y_velocity;
         }
         probe_height = effect->height.v;
         probe_height += ((effect->target_z << 16) - probe_height) >> 4;
         effect->height.v = probe_height;
-        sprite_height = motion->z.v;
+        sprite_height = position->z.v;
         sprite_height += ((effect->target_z << 16) - sprite_height) >> 4;
-        motion->z.v = sprite_height;
+        position->z.v = sprite_height;
         bob_offset = rsin(effect->age << 7);
-        motion->z.v += bob_offset << 6;
-        create_mesh_fade_effect(motion, sprite);
-        effect->tile_x = motion->x.w.i / TILE_SIZE;
-        effect->tile_y = motion->y.w.i / TILE_SIZE;
+        position->z.v += bob_offset << 6;
+        create_mesh_fade_effect(position, sprite);
+        effect->tile_x = position->x.w.i / TILE_SIZE;
+        effect->tile_y = position->y.w.i / TILE_SIZE;
         if (effect->last_tile_x == effect->tile_x && effect->last_tile_y == effect->tile_y) {
             break;
         }
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             if (effect->near_cue_played == 0) {
                 s32 target_distance = get_byte_coordinate_chebyshev_distance(
                     (u8)effect->tile_x,
@@ -217,14 +214,14 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
                 }
             }
         }
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             if (owner->creature.target_tile_x == effect->tile_x && owner->creature.target_tile_y == effect->tile_y) {
                 s16 target_height;
 
-                motion->x.w.i = tile_center(owner->creature.target_tile_x);
-                motion->y.w.i = tile_center(owner->creature.target_tile_y);
-                motion->z.w.i = effect->target_z;
-                create_mesh_fade_effect(motion, sprite);
+                position->x.w.i = tile_center(owner->creature.target_tile_x);
+                position->y.w.i = tile_center(owner->creature.target_tile_y);
+                position->z.w.i = effect->target_z;
+                create_mesh_fade_effect(position, sprite);
                 target_actor = owner->creature.target;
                 target_height = target_actor->creature.ground_height; effect->spell.phase++;
                 radial_emitter_target_height = target_height;
@@ -246,46 +243,44 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         break;
 
     case BLOCKABLE_SPELL_IMPACT:
-        ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
+        ratan2(position->velocity_x.w.i, position->velocity_y.w.i);
         target_object = owner->creature.target;
         effect->ring = create_object_ring_effect(
-            effect, motion, target_object->creature.ground_height, target_object);
-        if (effect->ring == 0) {
+            effect, position, target_object->creature.ground_height, target_object);
+        if (effect->ring == NULL) {
             break;
         }
         effect->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_APPLY:
-    {
         sprite->color.c.r -= sprite->color.c.r >> 2;
         sprite->color.c.g -= sprite->color.c.g >> 2;
         sprite->color.c.b -= sprite->color.c.b >> 2;
         if ((effect->ring->flags & NODE_REMOVE) == 0) {
             break;
         }
-        if (owner->creature.target != 0) {
+        if (owner->creature.target != NULL) {
             apply_timed_status_to_target(owner->creature.target,
                           effect->spell.variant, owner);
         }
         effect->spell.phase = BLOCKABLE_SPELL_END;
         break;
-    }
 
     case BLOCKABLE_SPELL_MISS:
     {
         s32 target_height;
         s32 height;
 
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
         target_height = effect->target_z << 16;
-        height = motion->z.v;
+        height = position->z.v;
         height += (target_height - height) >> 4;
-        motion->z.v = height;
+        position->z.v = height;
         sprite->color.c.r -= sprite->color.c.r >> 1;
         sprite->color.c.g -= sprite->color.c.g >> 1;
         sprite->color.c.b -= sprite->color.c.b >> 1;
-        create_mesh_fade_effect(motion, sprite);
+        create_mesh_fade_effect(position, sprite);
         if (sprite->color.c.r < 2) {
             effect->spell.phase++;
         }
@@ -296,7 +291,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         if (radial_sequence_frame_activity_count != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
 
     }
@@ -315,8 +310,7 @@ enum RadialColorState {
 
 /* Tints the target blue while the ring's colours build up and flicker, then fades them out and brings the target
  * back to neutral colour. */
-void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *pos)
-{
+void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *pos) {
     ActorRecord *target;
     SpriteFrameState *target_sprite;
     s32 burst_index;
@@ -373,8 +367,8 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
         for (burst_index = 0; burst_index < 4; burst_index++) {
             create_falling_fading_sprite(pos->x.w.i, pos->y.w.i, pos->z.w.i);
         }
-        if (effect->timer >= 0x10) {
-            effect->timer = 0xA0;
+        if (effect->timer >= 16) {
+            effect->timer = 160;
             effect->state++;
         }
         break;
@@ -390,7 +384,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
         effect->timer -= last_frame_ticks;
         if (effect->timer <= 0) {
             create_quad_fragment_effects();
-            effect->timer = 0x10;
+            effect->timer = 16;
             effect->state++;
         }
         break;
@@ -432,8 +426,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
 }
 
 /* Creates the ring at the origin for the target, with 16 particle emitters around it, and returns it. */
-void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused, ActorRecord *target)
-{
+void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused, ActorRecord *target) {
     RadialColorEffectBody *body;
     ObjectNodeHeader *parent;
     s32 step;
@@ -441,8 +434,8 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
     ObjectNodeHeader *object;
     u16 counter;
 
-    object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(controller)->next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_SPRITE, &NODE_HEADER(controller)->next);
+    if (object != NULL) {
         counter = radial_ring_active_effect_count[0];
         object->update_callback = update_radial_color_effect;
         radial_ring_active_effect_count[0] = counter + 1;
@@ -459,7 +452,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
         body->target = target;
 
         do {
-            create_offset_particle_emitter(child, step << 8, 0x40, -0x100, parent);
+            create_offset_particle_emitter(child, step << 8, 64, -256, parent);
             step += 1;
         } while (step < GLOW_COLUMN_COUNT);
     }
@@ -495,7 +488,7 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = update_mesh_fade_color;
         register_node(object, draw_linked_segment_aligned_quads);
@@ -527,92 +520,90 @@ extern u32 RotTransPers4(
  * two edge colors by row. Projects each quad and queues it with its draw mode when its biased
  * depth is below 0x1E0, then saves the primitive cursor.
  */
-s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
-{
+s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext *draw_buffer = g_game_work.draw_buffer;
     void *primitive_start = draw_buffer->packetCursor;
+    GpuContext **state_slot;
 
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = primitive_start;
 
-    /* This address is needed only by the loop's terminal writeback. */
-    {
-        GpuContext **state_slot = &g_game_work.draw_buffer;
+    /* BYTES: The loop ends with a store through this address. Stored straight to the work area, the code differs. */
+    state_slot = &g_game_work.draw_buffer;
+    if (radial_glow_quad_count > 0) {
+        do {
+            POLY_G4 *quad;
+            RotatingQuadVertex *next_row;
+            u32 far_next_xy;
+            s32 row_start;
+            s32 far_index;
+            u16 near_z;
+            u16 far_z;
+            u32 *last_corner;
+            EmptyCallArg late_stores;
 
-        if (radial_glow_quad_count > 0) {
-            do {
-                POLY_G4 *quad;
-                RotatingQuadVertex *next_row;
-                u32 far_next_xy;
-                s32 row_start;
-                s32 far_index;
-                u16 near_z;
-                u16 far_z;
-                u32 *last_corner;
-                EmptyCallArg late_stores;
+            row_start = quad_index & ~GLOW_COLUMN_MASK;
+            quad = scratch->packet_cursor;
+            scratch->packet_cursor = quad + 1;
+            scratch->vertices[0].packed.xy = radial_glow_vertices[quad_index].xy.word;
+            scratch->vertices[1].packed.xy = radial_glow_vertices[row_start +
+                                                                  ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
+            next_row = &radial_glow_vertices[GLOW_COLUMN_COUNT];
+            scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
+            far_next_xy = next_row[row_start + ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
+            near_z = radial_glow_vertices[quad_index].z;
+            scratch->vertices[0].packed.z = near_z;
+            scratch->vertices[1].packed.z = near_z;
+            far_index = quad_index + GLOW_COLUMN_COUNT;
+            far_z = radial_glow_vertices[far_index].z;
 
-                row_start = quad_index & ~GLOW_COLUMN_MASK;
-                quad = scratch->packet_cursor;
-                scratch->packet_cursor = quad + 1;
-                scratch->vertices[0].packed.xy = radial_glow_vertices[quad_index].xy.word;
-                scratch->vertices[1].packed.xy = radial_glow_vertices[row_start +
-                                                                      ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
-                next_row = &radial_glow_vertices[GLOW_COLUMN_COUNT];
-                scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
-                far_next_xy = next_row[row_start + ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
-                near_z = radial_glow_vertices[quad_index].z;
-                scratch->vertices[0].packed.z = near_z;
-                scratch->vertices[1].packed.z = near_z;
-                far_index = quad_index + GLOW_COLUMN_COUNT;
-                far_z = radial_glow_vertices[far_index].z;
+            last_corner = &scratch->vertices[3].packed.xy;
+            /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
+            scratch->ot_index = RotTransPers4(
+                &scratch->vertices[0].packed.xy, &scratch->vertices[1].packed.xy,
+                &scratch->vertices[2].packed.xy, last_corner,
+                &quad->x0, &quad->x1,
+                &quad->x2, &quad->x3,
+                &scratch->depth_cue, &scratch->gte_flag,
+                (scratch->vertices[3].packed.xy = far_next_xy,
+                 scratch->vertices[2].packed.z = far_z,
+                 scratch->vertices[3].packed.z = far_z,
+                 late_stores));
+            scratch->ot_index -= 8;
 
-                last_corner = &scratch->vertices[3].packed.xy;
-                /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
-                scratch->ot_index = RotTransPers4(
-                    &scratch->vertices[0].packed.xy, &scratch->vertices[1].packed.xy, &scratch->vertices[2].packed.xy, last_corner,
-                    &quad->x0, &quad->x1,
-                    &quad->x2, &quad->x3,
-                    &scratch->depth_cue, &scratch->gte_flag,
-                    (scratch->vertices[3].packed.xy = far_next_xy,
-                     scratch->vertices[2].packed.z = far_z,
-                     scratch->vertices[3].packed.z = far_z,
-                     late_stores));
-                scratch->ot_index -= 8;
+            if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
+                DR_MODE *draw_mode;
 
-                if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
-                    DR_MODE *draw_mode;
-
-                    if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
-                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_colors.word;
-                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_secondary_color.word;
-                    } else {
-                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_colors.word;
-                        /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_secondary_color.word;
-                    }
-
-                    SetPolyG4(quad);
-                    quad->code |= GPU_CODE_SEMI_TRANS;
-                    AddPrim(scratch->ordering_table + scratch->ot_index, quad);
-
-                    draw_mode = scratch->packet_cursor;
-                    scratch->packet_cursor = draw_mode + 1;
-                    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                                  GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
-                    AddPrim(scratch->ordering_table + scratch->ot_index,
-                                  draw_mode);
+                if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
+                    /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                    *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_colors.word;
+                    /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                    *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_secondary_color.word;
+                } else {
+                    /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                    *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_colors.word;
+                    /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
+                    *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_secondary_color.word;
                 }
 
-                quad_index++;
-            } while (quad_index < radial_glow_quad_count);
-        }
-        (*state_slot)->packetCursor = scratch->packet_cursor;
+                SetPolyG4(quad);
+                quad->code |= GPU_CODE_SEMI_TRANS;
+                AddPrim(scratch->ordering_table + scratch->ot_index, quad);
+
+                draw_mode = scratch->packet_cursor;
+                scratch->packet_cursor = draw_mode + 1;
+                SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
+                              GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
+                AddPrim(scratch->ordering_table + scratch->ot_index,
+                              draw_mode);
+            }
+
+            quad_index++;
+        } while (quad_index < radial_glow_quad_count);
     }
+    (*state_slot)->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -621,7 +612,7 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
 /* Steps one blue line: growth, a wait for radial_emitter_ring_ready_flag, 16 ticks, then it shrinks away and is
  * removed. Growing, it may add a smaller child; slot 0x6F sets the flag.
  */
-void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 height_offset;
     s16 radius;
     s32 particle_angle;
@@ -632,16 +623,16 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
 
     switch (effect->phase) {
     case GRADIENT_LINE_EXTEND:
-        visual->depth_bias += 0x80;
-        if (visual->depth_bias > GRADIENT_LINE_FULL_BLEND) {
-            visual->depth_bias = GRADIENT_LINE_FULL_BLEND;
+        sprite->depth_bias += 128;
+        if (sprite->depth_bias > GRADIENT_LINE_FULL_BLEND) {
+            sprite->depth_bias = GRADIENT_LINE_FULL_BLEND;
             if (effect->slot < GLOW_PARENT_SLOT_LIMIT) {
                 radius = effect->radius;
                 height_offset = effect->height_offset;
                 particle_angle = effect->angle;
                 radius -= radius >> 3;
                 effect->radius = radius;
-                height_offset += 0x80;
+                height_offset += 128;
                 owner = NODE_HEADER(effect);
                 effect->height_offset = height_offset;
                 shifted_offset = height_offset << 16;
@@ -656,8 +647,8 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
         break;
     case GRADIENT_LINE_WAIT_RELEASE:
         if (radial_emitter_ring_ready_flag != 0) {
-            visual->depth_bias = -GRADIENT_LINE_FULL_BLEND;
-            effect->delay = 0x10;
+            sprite->depth_bias = -GRADIENT_LINE_FULL_BLEND;
+            effect->delay = 16;
             effect->phase++;
         }
         break;
@@ -669,25 +660,24 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
         effect->phase++;
                         /* fall through */
     case GRADIENT_LINE_RETRACT:
-        visual->depth_bias += 0x80;
-        if (visual->depth_bias >= 0) {
+        sprite->depth_bias += 128;
+        if (sprite->depth_bias >= 0) {
             NODE_MARK_REMOVE(effect);
         }
         break;
     default:
         break;
     }
-    visual->color.c.r = 0x20;
-    visual->color.c.g = 0x40;
-    visual->color.c.b = 0xE0;
+    sprite->color.c.r = 0x20;
+    sprite->color.c.g = 0x40;
+    sprite->color.c.b = 0xE0;
 }
 extern s32 RotTransPers(void *, void *, void *, void *);
 
 /* Draws each linked line from full to half colour, with an end moved by the sprite's depth bias. With a bias of 0 or
  * more it may save that end in radial_glow_vertices.
  */
-s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition *position, SpriteFrameState *sprite) {
     GpuContext *render_data = g_game_work.draw_buffer;
     GradientLineParticleBody *current_line = first_line;
     /* Both line creators store the second endpoint in the three velocity words. */
@@ -775,11 +765,11 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
             AddPrim(scratch->ordering_table + scratch->sort_depth, packet);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
             AddPrim(scratch->ordering_table + scratch->sort_depth, draw_mode);
         }
         next_node = NODE_HEADER(current_line)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             current_line = NODE_BODY(next_node);
             points = next_node->position;
             line = next_node->sprite;
@@ -803,13 +793,13 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
     GradientLineParticleBody *color_or_body;
     u32 *color;
 
-    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &parent->next);
+    object = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
         object->update_callback = update_offset_particle_emitter;
         register_node(object, queue_shaded_line_chain);
         line = object->position;
-        line->x.w.i = origin->x.w.i + ((rcos(angle) * radius) >> 0xF);
-        line->y.w.i = origin->y.w.i + ((rsin(angle) * radius) >> 0xF);
+        line->x.w.i = origin->x.w.i + ((rcos(angle) * radius) >> 15);
+        line->y.w.i = origin->y.w.i + ((rsin(angle) * radius) >> 15);
         height = origin->z.w.i + (height_offset >> 3);
         line->z.w.i = height;
         if (radial_emitter_target_height < height) {
@@ -842,8 +832,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
  * Integrates velocity with X/Y damping and Z acceleration 0x4000, fades each color channel by one
  * quarter, and advances animation. Flags removal when the signed 16-bit lifetime expires.
  */
-void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 *counter = &radial_sequence_frame_activity_count;
     u8 red;
     u8 green;
@@ -851,12 +840,12 @@ void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition 
 
     counter[0]++;
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    motion->velocity_x.v -= motion->velocity_x.v >> 3;
-    motion->velocity_y.v -= motion->velocity_y.v >> 3;
-    motion->velocity_z.v += WORLD_UNITS(1) / 4;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    position->velocity_x.v -= position->velocity_x.v >> 3;
+    position->velocity_y.v -= position->velocity_y.v >> 3;
+    position->velocity_z.v += WORLD_UNITS(1) / 4;
 
     red = sprite->color.c.r;
     green = sprite->color.c.g;
@@ -880,7 +869,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     ObjectNodeHeader *effect;
     FallingFadingSpriteBody *body;
 
-    effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+    effect = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_falling_fading_sprite;
         register_node(effect, project_sprite_chain);
@@ -898,7 +887,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body = NODE_BODY(effect);
-        body->ticks_left = 0x10;
+        body->ticks_left = 16;
     }
 }
 
@@ -908,8 +897,7 @@ extern void SetTransMatrix(void *);
 extern void RotMatrix(void *, void *);
 
 /* Rotate and move an effect quad, fade its colors, and flag it when its lifetime ends. */
-void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_data, SpriteFrameState *sprite)
-{
+void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 angles[3];
     s32 matrix[GTE_MATRIX_WORDS];
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -920,25 +908,25 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     s16 ticks_left;
     s32 ticks_test;
 
-    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - motion_data->x.w.i;
-    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - motion_data->x.w.i;
-    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - motion_data->x.w.i;
-    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - motion_data->x.w.i;
-    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - motion_data->y.w.i;
-    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - motion_data->y.w.i;
-    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - motion_data->y.w.i;
-    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - motion_data->y.w.i;
-    scratch->vertices[0].vz = effect->vertices[0].z - motion_data->z.w.i;
-    scratch->vertices[1].vz = effect->vertices[1].z - motion_data->z.w.i;
+    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - position->x.w.i;
+    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - position->x.w.i;
+    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - position->x.w.i;
+    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - position->x.w.i;
+    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - position->y.w.i;
+    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - position->y.w.i;
+    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - position->y.w.i;
+    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - position->y.w.i;
+    scratch->vertices[0].vz = effect->vertices[0].z - position->z.w.i;
+    scratch->vertices[1].vz = effect->vertices[1].z - position->z.w.i;
 
     update_count = radial_sequence_frame_activity_count;
     vertex_z = effect->vertices[2].z;
-    origin_z = (u16)motion_data->z.w.i;
+    origin_z = (u16)position->z.w.i;
     update_count++;
     relative_z = vertex_z - origin_z;
     radial_sequence_frame_activity_count = update_count;
     scratch->vertices[2].vz = relative_z;
-    scratch->vertices[3].vz = effect->vertices[3].z - motion_data->z.w.i;
+    scratch->vertices[3].vz = effect->vertices[3].z - position->z.w.i;
     PushMatrix();
 
     angles[0] = sprite->angle_x;
@@ -957,23 +945,23 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     RotTransSV(&scratch->vertices[3], &scratch->rotated[3].vector, &scratch->gte_flag);
     PopMatrix();
 
-    motion_data->x.v += motion_data->velocity_x.v;
-    motion_data->y.v += motion_data->velocity_y.v;
-    motion_data->z.v += motion_data->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
-    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion_data->x.w.i;
-    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion_data->x.w.i;
-    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + motion_data->x.w.i;
-    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + motion_data->x.w.i;
-    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + motion_data->y.w.i;
-    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + motion_data->y.w.i;
-    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + motion_data->y.w.i;
-    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + motion_data->y.w.i;
-    effect->vertices[0].z = scratch->rotated[0].vector.vz + motion_data->z.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + position->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + position->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + position->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + position->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + position->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + position->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + position->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + position->y.w.i;
+    effect->vertices[0].z = scratch->rotated[0].vector.vz + position->z.w.i;
 
-    effect->vertices[1].z = scratch->rotated[1].vector.vz + motion_data->z.w.i;
-    effect->vertices[2].z = scratch->rotated[2].vector.vz + motion_data->z.w.i;
-    effect->vertices[3].z = scratch->rotated[3].vector.vz + motion_data->z.w.i;
+    effect->vertices[1].z = scratch->rotated[1].vector.vz + position->z.w.i;
+    effect->vertices[2].z = scratch->rotated[2].vector.vz + position->z.w.i;
+    effect->vertices[3].z = scratch->rotated[3].vector.vz + position->z.w.i;
     effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
     effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
     effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
@@ -1046,12 +1034,12 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, mode_packet);
         }
         next_node = NODE_HEADER(quad)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         quad = NODE_BODY(next_node);
@@ -1060,7 +1048,6 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
         scratch->packet_cursor;
     return 0;
 }
-
 
 /* Create quad fragments from the vertex grid with randomized motion and rotation. */
 void create_quad_fragment_effects(void) {
@@ -1081,7 +1068,7 @@ void create_quad_fragment_effects(void) {
 
     for (quad_index = 0; quad_index < radial_glow_quad_count; quad_index++) {
         vertices = radial_glow_vertices;
-        fragment = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+        fragment = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (fragment != NULL) {
             fragment->update_callback = update_rotating_quad_effect;
             register_node(fragment, queue_linked_shaded_quads);
@@ -1100,16 +1087,16 @@ void create_quad_fragment_effects(void) {
             motion->y.w.i = center_y;
             motion->z.w.i = center_z;
 
-            motion->velocity_x.v = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_y.v = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_z.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_x.v = ((rand() & 0xF) - 8) << 16;
+            motion->velocity_y.v = ((rand() & 0xF) - 8) << 16;
+            motion->velocity_z.v = ((rand() & 0xF) - 8) << 16;
 
             angles = fragment->sprite;
             angles->angle_x = (rand() & 0x1FF) - 0x100;
             angles->angle_y = (rand() & 0x1FF) - 0x100;
 
             quad = NODE_BODY(fragment);
-            quad->frames_left = 0x20;
+            quad->frames_left = 32;
             quad->vertices[0].xy.word = vertices[quad_index].xy.word;
             quad->vertices[0].z = vertices[quad_index].z;
             quad->vertices[1].xy.word = upper_right->xy.word;
@@ -1118,7 +1105,6 @@ void create_quad_fragment_effects(void) {
             quad->vertices[2].z = lower_left->z;
             quad->vertices[3].xy.word = (radial_glow_vertices + GLOW_COLUMN_COUNT)[row_start + next_column].xy.word;
             quad->vertices[3].z = lower_right->z;
-
 
             if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
                 quad->colors[0].word = radial_effect_colors.word;

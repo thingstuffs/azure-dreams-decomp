@@ -108,9 +108,7 @@ typedef struct TownCollectionSequence {
 } TownCollectionSequence;
 
 /* TownCollectionSequence.round_index advances once per completed throw. */
-enum SnowballRoundCount {
-    SNOWBALL_ROUND_COUNT = 8, /* End play after the last round and total the scores */
-};
+#define SNOWBALL_ROUND_COUNT 8 /* End play after the last round and total the scores */
 
 /* The line factory copies both endpoints and colors into the body. Its
  * renderer projects the endpoints and follows chain_next in the header. */
@@ -123,9 +121,7 @@ typedef struct TownCollectionLine {
 } TownCollectionLine;
 
 /* TownCollectionLine.colors holds the colors of the aim line endpoints. */
-enum SnowballAimColor {
-    SNOWBALL_AIM_LINE_GRAY = 0x202020, /* Draw both ends of the direction marker in the same dark gray */
-};
+#define SNOWBALL_AIM_LINE_GRAY 0x202020 /* Draw both ends of the direction marker in the same dark gray */
 
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void old_snowball_retire_last_line(TownCollectionLine *line);
@@ -173,7 +169,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence);
 typedef void (*TownCollectionTextUpdate)(TextGlyphBody *);
 void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *text_template);
 struct SnowballTargetBody;
-void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *position, struct SpriteFrameState *sprite);
 void old_snowball_create_targets(TownCollectionSequence *owner);
 void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner);
@@ -197,12 +193,10 @@ struct BettingSign;
 struct SlotPayoutBody;
 struct ObjectPosition;
 struct MinigameImageAnimationObject;
-void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* The record check compares the sum of the snowball round scores with the maximum. */
-enum SnowballScoreLimit {
-    /* Treat all 64 hits as a record even when the saved best already equals the maximum */
-    SNOWBALL_PERFECT_SCORE = 0x40,
-};
+/* Treat all 64 hits as a record even when the saved best already equals the maximum */
+#define SNOWBALL_PERFECT_SCORE 0x40
 
 #endif

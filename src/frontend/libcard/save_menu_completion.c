@@ -15,7 +15,6 @@ void release_card_records_and_request_scene_state_three(CardSaveMenuBody *menu) 
     request_scene_dispatch_state(SCENE_TITLE);
 }
 
-
 /* Runs card_boot_refresh_slot_window on each of five stored object addresses. */
 void card_boot_refresh_five_slot_objects(CardSaveMenuBody *menu) {
     s32 object_index;

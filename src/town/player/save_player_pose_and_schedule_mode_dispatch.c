@@ -5,8 +5,6 @@
 #include "town/player/motion.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 /* Save the player's X, Y and facing, stop in standing pose and schedule dispatch by mode. Set start_player_standing
  * as the deferred action. */
 void save_player_pose_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {

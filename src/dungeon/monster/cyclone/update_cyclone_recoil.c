@@ -12,25 +12,24 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Apply the HP change and start defeat at zero HP. Otherwise slide with damping on screen or move one step off
  * screen, then recenter and resume actions. */
-void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_cyclone_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_actor_hp_delta(entity);
-        motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
-        motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
+        apply_actor_hp_delta(actor);
+        position->velocity_x.v =
+            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
+        position->velocity_y.v =
+            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
         body->action_phase++;
 
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, cyclone_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, cyclone_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -39,14 +38,14 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         frames_left = RECOIL_WAIT_FOR_ANIMATION;
-        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             frames_left = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = frames_left;
     /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
 
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -57,9 +56,9 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, cyclone_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, cyclone_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 8;
@@ -69,8 +68,8 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_SETTLE:
         frames_left = body->action_timer;
         if (frames_left > 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / frames_left;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
 
         body->action_timer--;
@@ -78,15 +77,15 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x,
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x,
             sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
-        if (owner_node == NODE_HEADER(entity)) {
+        if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = dispatch_cyclone_actions;
+        body->action_callback.handler = update_cyclone_turn;
     /* fallthrough */
     default:
         return;

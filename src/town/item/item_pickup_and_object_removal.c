@@ -9,13 +9,11 @@
 #include "engine/node.h"
 #include "town/scene/list_setup.h"
 
-
 /*
  * Adds the object's item to the item list at item_index, takes the object off the scene lists and marks it for
  * removal.
  */
-static void add_item_to_inventory_and_remove_object(TownObjectRecord *object, s32 item_index)
-{
+static void add_item_to_inventory_and_remove_object(TownObjectRecord *object, s32 item_index) {
     add_item_and_store_familiar_snapshot(item_index, &object->item);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);

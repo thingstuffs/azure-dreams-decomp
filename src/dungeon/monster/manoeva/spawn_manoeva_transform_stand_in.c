@@ -15,7 +15,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 
-
 /* Create the stand-in Manoeva turns into: a sleeping look-alike of a floor item, or an actor of the target's species.
  * Return its node, or 0. */
 ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -34,7 +33,7 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
     /* The positive encoding selects a floor item. Only the other branch uses the actor pointer. */
     source_ref = actor->creature.target;
     if ((s32)actor->creature.target > 0) {
-        entity = create_manoeva_actor_at_tile((actor->creature.state_flags >> 0xD) & 1,
+        entity = create_manoeva_actor_at_tile((actor->creature.state_flags >> 13) & 1,
                                sprite->tile_x, sprite->tile_y,
                                actor->creature.ground_height,
                                get_item_sprite_source(&dungeon_ground_items[(s16)((s32)actor->creature.target - 1)]));

@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 
-
 #include "town/scene/event/home_responses.h"
 #include "town/scene.h"
 #include "town/scene/player_home/init_home_bath_scene.h"
@@ -15,7 +14,6 @@
 #include "town/data.h"
 #include "shared/town_root.h"
 #include "town/shop/home_rank.h"
-
 
 /* Picks the reply for a speaker: person 0 gives the selected entry's or a default one, the player advances the event
  * dispatch, Weedy and Wreath have fixed ones. */

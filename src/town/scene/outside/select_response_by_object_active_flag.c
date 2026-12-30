@@ -8,8 +8,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene/flags.h"
 
-
-
 // Returns the lookup result or an alternate pointer selected by the current state.
 u8 *select_response_by_object_active_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *lookupResult;

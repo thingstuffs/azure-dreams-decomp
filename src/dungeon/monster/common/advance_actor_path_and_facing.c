@@ -13,10 +13,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-
 /* Advances one stored path step, updates occupied tiles and facing, and sets the movement delay. */
-void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 step_count;
     u8 *direction_table;
     s32 old_x;
@@ -64,7 +62,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_pos
         &body->action_state_flags);
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;

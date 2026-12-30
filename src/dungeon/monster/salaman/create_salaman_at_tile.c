@@ -23,8 +23,6 @@ struct ObjectNodeHeader;
 
 #include "dungeon/actor.h"
 
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/monster_ids.h"
@@ -32,7 +30,7 @@ struct ObjectNodeHeader;
 
 /* Create a hovering Salaman at the given tile and height with a sprite that follows its color and scale. Return the
  * actor or NULL. */
-void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
+void *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
     ObjectNodeHeader *entity;
     ActorRecord *spawned_actor;
     SpriteFrameState *sprite;
@@ -40,14 +38,14 @@ void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
     s32 direction;
     SpriteSourceEntry **frames;
 
-    spawned_actor = 0;
-    entity = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (entity != 0) {
+    spawned_actor = NULL;
+    entity = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (entity != NULL) {
         ObjectPosition *pos;
         ActorRecord *actor;
 
         spawned_actor = NODE_BODY(entity);
-        entity->update_callback = update_salaman_actor;
+        entity->update_callback = update_salaman_motion_and_facing;
         spawned_actor->creature.species = MONSTER_SALAMAN;
         pos = entity->position;
         pos->z.w.i = height;
@@ -58,7 +56,7 @@ void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         spawned_actor->creature.ground_height =
-            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 0x20);
+            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 32);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL_FT4;
         spawned_actor->action_data.frames = salam_tile_actor_frames;
@@ -78,7 +76,7 @@ void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
         }
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = dispatch_actor_behavior_state;
+        actor->action_callback.handler = update_salaman_turn;
         actor->tail.scratch.salaman.cycles_left = 0x10;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;

@@ -41,5 +41,5 @@ extern u8 randomized_target_effect_sprite_source[];
 void apply_large_random_water_hp_gain(ActorRecord *target, s32 variant, ActorRecord *owner);
 void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index);
-void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

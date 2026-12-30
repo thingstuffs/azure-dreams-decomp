@@ -4,8 +4,7 @@
 #include "town/scene.h"
 
 /* Whether the object set stands in the building that choose_event_building stored; six bits of its flags are the building. */
-s32 is_object_set_in_chosen_building(SceneObjectSet *set)
-{
+s32 is_object_set_in_chosen_building(SceneObjectSet *set) {
     GameState *game = town_scene_root->town_state;
     s32 building_number = (set->flags >> 24) & 0x3F;
 

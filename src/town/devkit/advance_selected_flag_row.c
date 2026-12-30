@@ -5,8 +5,6 @@
 #include "town/devkit/state.h"
 #include "town/data.h"
 
-
-
 /* If the guard is clear, 0x1F9 is set and the list is complete, mark the row, clear 0x1F9 and advance. Otherwise
  * check entry zero for the step flag and stay on this row. */
 s32 advance_selected_flag_row(s32 index) {

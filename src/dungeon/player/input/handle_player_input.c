@@ -21,9 +21,6 @@
 #include "dungeon/player/state.h"
 #include "dungeon/data.h"
 
-
-
-
 #include "dungeon/player/input.h"
 #include "dungeon/menu_cache_close.h"
 #include "slus.h"
@@ -53,20 +50,20 @@ static __inline__ void start_wait_frames_if_done(SpriteFrameState *sprite, const
     }
 }
 
-static __inline__ void reset_player_at_tile(ActorRecord *body, ObjectPosition *motion,
+static __inline__ void reset_player_at_tile(ActorRecord *body, ObjectPosition *position,
                                             SpriteFrameState *sprite) {
     body->action_id = ACTOR_STATE_NO_OP;
     body->action_work.player.input_flags &= ~PLAYER_WAKE_DUE;
     sprite->flags &= ~SPRITE_ANIM_PAUSED;
     body->action_phase = 0;
     body->action_data.halves.low = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    position->velocity_y.v = 0;
+    position->velocity_x.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 }
 
 /* The player already faces the recorded direction. Keep the command code
- * available to try_move_player for the scripted variants. */
+ * available to move_player_forward for the scripted variants. */
 static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosition *motion,
                                                SpriteFrameState *sprite, ActorRecord *actor,
                                                const ActionLogEntry *command) {
@@ -83,7 +80,7 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
     case LOG_ACTION_MOVE_BACK:
     case LOG_ACTION_MOVE_FAST:
     case LOG_ACTION_MOVE_WAKE:
-        try_move_player(player, motion, sprite, actor);
+        move_player_forward(player, motion, sprite, actor);
         return;
     case LOG_ACTION_WAIT:
         begin_player_wait_turn(&player->actor, motion, sprite, actor);
@@ -113,7 +110,7 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
         familiar_slot = logged_familiar_slot(item_payload);
         if (dispatch_dungeon_category_action(
                 player->actor.tail.player.familiars[familiar_slot],
-                select_item_record_pointer(item_payload & LOG_VALUE_MASK), ITEM_ACTION_ON_FAMILIAR, 0) >= 0) {
+                select_item_record_pointer(item_payload & LOG_VALUE_MASK), ITEM_ACTION_ON_FAMILIAR, NULL) >= 0) {
             return;
         }
         step_back_action_log();
@@ -174,7 +171,7 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
             select_item_record_pointer(command->payload & LOG_VALUE_MASK);
 
         if (familiar_item->flags & ITEM_IN_USE) {
-            try_begin_familiar_removal(&player->actor, motion, sprite, familiar_item);
+            begin_familiar_removal_if_aware(&player->actor, motion, sprite, familiar_item);
         } else {
             begin_familiar_summoning(player, motion, sprite, familiar_item);
         }
@@ -196,13 +193,13 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
     }
 }
 
-static __inline__ void try_step_from_pad(PlayerRecord *player, ObjectPosition *motion,
+static __inline__ void step_from_pad(PlayerRecord *player, ObjectPosition *motion,
                                          SpriteFrameState *sprite, ActorRecord *actor) {
     player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
         actor->creature.facing += generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
     }
-    try_move_player(player, motion, sprite, actor);
+    move_player_forward(player, motion, sprite, actor);
 }
 
 /* The turn controller calls this before the handler for the selected action, and the idle pose calls it too.
@@ -354,7 +351,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
                 actor->creature.facing = input_angle;
                 if (!(input->controller.held & PAD_TRIANGLE)
                     && !(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
-                    try_step_from_pad(player, motion, sprite, actor);
+                    step_from_pad(player, motion, sprite, actor);
                     if (player->actor.action_id != ACTOR_STATE_NO_OP) {
                         return;
                     }

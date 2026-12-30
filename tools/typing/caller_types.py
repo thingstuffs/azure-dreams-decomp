@@ -889,11 +889,11 @@ class Model:
 # was passed: `rk<K>+0x<O>=<n>` is n calls with a pointer O bytes into an object of heap kind K, which names the
 # allocation site that created it (its creator) and the allocator's flags.  The object layout follows from the
 # allocator: a 0x20-byte ObjectNodeHeader, the body at 0x20, then the optional sprite and position records the
-# allocator carves from the end (allocate_list_node / allocate_flagged_object_node: a fixed 0x124-byte node;
-# initialize_runtime_node_storage / initialize_scene_object_in_buffer: the storage's end, flags | 0x80).
+# allocator carves from the end (alloc_list_node / alloc_flagged_object_node: a fixed 0x124-byte node;
+# init_runtime_node_storage / init_scene_object_in_buffer: the storage's end, flags | 0x80).
 RT_TOKEN = re.compile(r'^rk(\d+)\+0x([0-9A-Fa-f]+)=(\d+)$')
-RT_NODE_ALLOCATORS = ('allocate_list_node', 'allocate_flagged_object_node')
-RT_TAIL_ALLOCATORS = ('initialize_runtime_node_storage', 'initialize_scene_object_in_buffer')
+RT_NODE_ALLOCATORS = ('alloc_list_node', 'alloc_flagged_object_node')
+RT_TAIL_ALLOCATORS = ('init_runtime_node_storage', 'init_scene_object_in_buffer')
 RT_OUTCOMES = ('one_kind_one_offset', 'one_kind_plus_other_values', 'several_kinds', 'no_heap_kind', 'not_observed')
 
 

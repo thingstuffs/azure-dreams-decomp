@@ -7,8 +7,7 @@
 #include "engine/scene.h"
 
 /* Records an object's slot and type, with a separate handler for type 0x38. */
-void *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle)
-{
+void *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle) {
     SpriteSheetImage **image_buffer_slot;
     s32 slot;
     s32 special_type = 0x38;

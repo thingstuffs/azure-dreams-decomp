@@ -14,13 +14,9 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 
-
-
-
-
 /* Log a wait and select carry or wait frames. Enable fast turns on restore or when Circle is held and fast turns
  * are allowed. */
-void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *direction_table;
     void *entity_arg;
     GameWork *game_work;
@@ -28,14 +24,14 @@ void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, 
     body->action_id = PLAYER_STATE_WAIT_TURN;
     game_work = &g_game_work;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((game_work->controller.held & PAD_CIRCLE) && check_fast_turn_allowed() != 0)) {
         g_dungeon_status.flags |= TURN_FAST;
     }
-    entity_arg = entity;
+    entity_arg = actor;
     append_packed_action_record(entity_arg, LOG_ACTION_WAIT, 0, 0);
 
-    if (entity->creature.state_flags & ACTOR_CARRYING) {
+    if (actor->creature.state_flags & ACTOR_CARRYING) {
 
         direction_table = player_carry_frames;
     } else {
@@ -44,5 +40,5 @@ void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, 
     }
     sprite->frameTable = direction_table;
 
-    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
 }

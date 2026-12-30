@@ -87,7 +87,7 @@ typedef struct TexturedSparkSphereBody {
 s32 project_linked_quad_record(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 s32 draw_chained_sphere_meshes(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
 s32 project_colored_point(TerrainSeekingPointBody *, struct ObjectPosition *, struct SpriteFrameState *unused_sprite);
-void advance_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);
+void update_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);
 void update_effect_quad_and_completion(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 void update_dewall_sphere_effect(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
 void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *caster);

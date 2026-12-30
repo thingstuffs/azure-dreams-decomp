@@ -16,9 +16,9 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object) {
     TownObjectRecord *follower;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
-        return 0;
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
+        return NULL;
     }
     follower = NODE_BODY(object);
     position = object->position;
@@ -27,7 +27,7 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object) {
     object->update_callback = place_at_linked_object_offset;
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
-    sprite->source = lookup_item_category_mapped_value(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS);
+    sprite->source = get_item_icon(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS);
     register_node(object, project_sprite_chain);
     object->update_callback(follower, position, sprite);
     return object;

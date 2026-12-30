@@ -9,13 +9,11 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/barong_action_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
-
 
 /* ActorRecord.action_phase of the action with which Barong takes an item and gives another. */
 enum BarongReplaceItemPhase {
@@ -29,8 +27,7 @@ enum BarongReplaceItemPhase {
 
 /* Barong faces the player and waits up to 120 ticks for the item event. If it arrives in time, Barong squashes and
  * stretches and tosses a random item (the old one, if no draw fits) before spending MP and releasing the turn. */
-void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in)
-{
+void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in) {
     ObjectPosition *position_alias = position;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
@@ -47,7 +44,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         actor->creature.facing = facing_angle;
 
         timer = ++body->action_timer;
-        if (timer >= 0x78) {
+        if (timer >= 120) {
             body->action_phase = BARONG_REPLACE_ITEM_FINISH;
             body->action_timer = 0;
             return;
@@ -80,7 +77,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         s16 timer;
 
         timer = ++body->action_timer;
-        if (timer < 0xF) {
+        if (timer < 15) {
             return;
         }
         body->action_timer = 0;
@@ -109,21 +106,21 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             scale_y -= 0x258;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;
-        } else if (timer < 0xB) {
+        } else if (timer < 11) {
             scale_x = sprite->scale_x - 0x258;
             scale_y = sprite->scale_y + 0x258;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;
             play_sound_if_enabled(AUDIO_BARONG_STRETCH);
         } else {
-            if (timer < 0xF) {
+            if (timer < 15) {
                 scale_x = sprite->scale_x;
                 scale_y = sprite->scale_y;
                 scale_x += 0x258;
                 scale_y -= 0x258;
                 sprite->scale_x = scale_x;
                 sprite->scale_y = scale_y;
-            } else if (timer < 0x11) {
+            } else if (timer < 17) {
                 scale_x = sprite->scale_x - 0x258;
                 scale_y = sprite->scale_y + 0x258;
                 sprite->scale_x = scale_x;
@@ -131,7 +128,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             }
         }
 
-        if (body->action_timer < 0x14) {
+        if (body->action_timer < 20) {
             return;
         }
         body->action_timer = 0;
@@ -157,15 +154,12 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
     }
 
     case BARONG_REPLACE_ITEM_FINISH:
-    {
-
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         SELECT_VIEW_FRAMES(sprite, barong_carried_direction_frames, actor->creature.facing);
         spend_actor_mp(actor, MP_POINTS(16));
-        body->action_callback.handler = update_barong_turn_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_barong_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    }
     }
 
 }

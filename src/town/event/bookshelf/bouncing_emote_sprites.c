@@ -15,20 +15,16 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     ObjectPosition *transform;
     SpriteFrameState *sprite;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    if (object == 0) {
-        return 0;
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
+    if (object == NULL) {
+        return NULL;
     }
     object_state = NODE_BODY(object);
     transform = object->position;
     sprite = object->sprite;
     transform->x.v = position->x.v;
     transform->y.v = position->y.v;
-    {
-        s32 *height = &transform->z.v;
-
-        *height = position->z.v + (-0x240000);
-    }
+    transform->z.v = position->z.v + (-0x240000);
     transform->velocity_x.v = emote_initial_xy_velocity[0];
     transform->velocity_y.v = emote_initial_xy_velocity[1];
     object->update_callback = &invoke_emote_object_callback;
@@ -43,57 +39,57 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
 }
 
 /* Use the remaining bounce count to select the Z launch velocity, then switch to rising motion. */
-void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *unused_sprite) {
-    motion->velocity_z.v = emote_launch_z_velocities[object->work_90];
-    object->state_callback = &advance_emote_motion;
+void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+    position->velocity_z.v = emote_launch_z_velocities[object->work_90];
+    object->state_callback = &update_emote_motion;
 }
 
 /* Invoke the object's callback. */
-void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     EmoteObjectCallback callback = object->state_callback;
 
-    callback(object, motion, sprite);
+    callback(object, position, sprite);
 }
 
 /* Move the emote with gravity and switch to the ground contact handler when it stops rising. */
-void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    add_vertical_gravity(motion);
-    if (motion->velocity_z.v >= 0) {
-        object->state_callback = &advance_position_and_handle_ground_contact;
+void update_emote_motion(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    add_vertical_gravity(position);
+    if (position->velocity_z.v >= 0) {
+        object->state_callback = &update_position_and_handle_ground_contact;
     }
 }
 
 /* Moves a falling emote; each landing launches it again until its count runs out, then it is hidden and its handler
  * is called. */
-void advance_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 x;
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
     EmoteObjectCallback callback;
 
-    x = motion->x.v;
-    velocity_x = motion->velocity_x.v;
-    velocity_y = motion->velocity_y.v;
-    velocity_z = motion->velocity_z.v;
+    x = position->x.v;
+    velocity_x = position->velocity_x.v;
+    velocity_y = position->velocity_y.v;
+    velocity_z = position->velocity_z.v;
     x += velocity_x;
-    motion->x.v = x;
-    motion->y.v += velocity_y;
-    motion->z.v += velocity_z;
-    if (query_ground_height(motion) < motion->z.w.i) {
-        motion->z.w.i = query_ground_height(motion);
+    position->x.v = x;
+    position->y.v += velocity_y;
+    position->z.v += velocity_z;
+    if (query_ground_height(position) < position->z.w.i) {
+        position->z.w.i = query_ground_height(position);
         object->work_90--;
         if (object->work_90 < 0) {
             unlink_node_if_registered(object);
             callback = object->handler;
-            callback(object, motion, sprite);
+            callback(object, position, sprite);
             return;
         }
-        load_emote_launch_velocity(object, motion, sprite);
+        load_emote_launch_velocity(object, position, sprite);
         return;
     }
-    add_vertical_gravity(motion);
+    add_vertical_gravity(position);
 }

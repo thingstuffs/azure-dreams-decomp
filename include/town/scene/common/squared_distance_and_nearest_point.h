@@ -7,7 +7,6 @@
 #include "shared/record_ptrs.h"
 #include "town/player/coordinates.h"
 
-
 extern char player_assert_format[];
 extern char player_assert_filename[];
 

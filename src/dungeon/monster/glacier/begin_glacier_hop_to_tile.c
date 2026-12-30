@@ -6,7 +6,6 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Starts a hop to a tile: sets that action, makes the sprite wider and lower, and selects the frames for the start of
  * the hop. */
 void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

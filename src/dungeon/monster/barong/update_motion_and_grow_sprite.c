@@ -8,8 +8,7 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Update motion with collision checks, grow the sprite, and flag expired objects. */
-void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
 
     position->x.v += motion->velocity_x;
@@ -42,7 +41,7 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
         motion->velocity_z = 0;
         position->z.w.i =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i - 4) - 0x11;
+                          position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (motion->landed == 0) {
             motion->landed = 1;

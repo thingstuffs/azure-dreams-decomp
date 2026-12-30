@@ -5,17 +5,15 @@
 #include "town/menu.h"
 #include "town/player/effect.h"
 
-
-
 /* Creates an object and initializes its model scale, color, and flags. */
 void create_colored_scaled_effect(ObjectPosition *position) {
     LitMeshSprite *mesh;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, position, fade_and_grow_effect, 0);
+    object = create_town_effect_object(NULL, position, fade_and_grow_effect, NULL);
     if (object != NULL) {
         mesh = (LitMeshSprite *)object->sprite;
-        initialize_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
+        init_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
         mesh->scale[2] = 0xC00;
         mesh->scale[1] = ONE * 3 / 4;
         mesh->scale[0] = ONE * 3 / 4;

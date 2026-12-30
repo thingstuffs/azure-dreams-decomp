@@ -12,7 +12,6 @@
 #include "town/system/collision/collider_overlap_tests.h"
 #include "town/player.h"
 
-
 #include "slus/map_state.h"
 #include "town/data.h"
 #include "shared/dungeon_projectile_views.h"
@@ -27,12 +26,12 @@ void spawn_minigame_player(void) {
     TownRectangle *position_entry;
     ObjectNodeHeader *player_node;
 
-    town_scene_init_callback = 0;
-    player_node = initialize_scene_object_in_buffer(0, &scene_object_list_anchor.next, TOWN_PLAYER_NODE_WORDS);
+    town_scene_init_callback = NULL;
+    player_node = init_scene_object_in_buffer(0, &scene_object_list_anchor.next, TOWN_PLAYER_NODE_WORDS);
     player_node->update_callback = &init_minigame_player_actor;
     player_node->sprite = &reference_tile_object;
     player_node->position = &view_reference_entity;
-    initialize_circular_list_head();
+    init_circular_list_head();
     init_scene_list_node(&town_actor_control.collider.head, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, &view_reference_entity, &view_reference_bounds);

@@ -7,5 +7,4 @@
 extern u8 killer_reset_direction_frames[];
 extern u8 killer_sleep_direction_frames[];
 
-
 #endif

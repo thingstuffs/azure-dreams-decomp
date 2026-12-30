@@ -17,8 +17,8 @@ ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, Obj
     ObjectNodeHeader *object;
     DimmedCopyBody *object_state;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         object->update_callback = update_fading_drift_effect;
         object_state = NODE_BODY(object);
         object_state->owner = source->owner;

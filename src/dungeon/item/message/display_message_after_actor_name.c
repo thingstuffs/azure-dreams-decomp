@@ -3,8 +3,7 @@
 #include "dungeon/system.h"
 
 /* Prefix the supplied message with the entity text and display the buffer. */
-void display_message_after_actor_name(ActorRecord *actor, const u8 *message)
-{
+void display_message_after_actor_name(ActorRecord *actor, const u8 *message) {
     void *message_start;
     u8 *text_cursor;
     void *text_end;

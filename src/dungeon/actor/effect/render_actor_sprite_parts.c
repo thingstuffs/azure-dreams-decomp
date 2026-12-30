@@ -11,16 +11,13 @@
 #include "dungeon/actor/effect.h"
 #include "engine/graphics/sprite_scratch.h"
 
-
-
 /* SPRITE_PART_LAST occupies the sign bit of the command byte. */
-static __inline__ s32 is_last_sprite_part(s8 flags)
-{
+static __inline__ s32 is_last_sprite_part(s8 flags) {
     return flags < 0;
 }
 
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
-void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s16 flipped_top_x;
     s16 flipped_bottom_x;
     s16 top_x;
@@ -57,12 +54,12 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
     depth = scratch->sort_depth;
     projection_matrix = &sprite_projection_matrix;
     projection_matrix->t[2] = depth * 4;
-    ot_depth = depth - (depth_bias + 0xA);
+    ot_depth = depth - (depth_bias + 10);
     scratch->sort_depth = ot_depth;
-    if (ot_depth < 0x1D6U) {
+    if (ot_depth < 470U) {
         PushMatrix();
-        scratch->screen_origin.point.x -= 0xA0;
-        scratch->screen_origin.point.y -= 0x78;
+        scratch->screen_origin.point.x -= 160;
+        scratch->screen_origin.point.y -= 120;
         scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;

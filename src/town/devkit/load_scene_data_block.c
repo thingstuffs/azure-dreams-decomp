@@ -4,8 +4,7 @@
 #include "town/data.h"
 
 /* Pick the scene's town spawn rows, or the override rows in mode 2, and translate their callback IDs in place. */
-void load_scene_data_block(s32 scene, s32 mode)
-{
+void load_scene_data_block(s32 scene, s32 mode) {
     TownSpawnEntry *row;
 
     if (devkit_block_list_busy_flag != 0) {

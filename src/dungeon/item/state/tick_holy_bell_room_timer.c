@@ -10,8 +10,7 @@
 #include "dungeon/data.h"
 /* Counts down on each player action; at the end it reports and ends a Holy Bell's beam in its room, then removes
  * itself. */
-void tick_holy_bell_room_timer(RegionFlagExpiryBody *body)
-{
+void tick_holy_bell_room_timer(RegionFlagExpiryBody *body) {
     s32 entry_index;
     if (dungeon_status_flags_alias & TURN_PLAYER_ACTED) {
         body->ticks_remaining--;

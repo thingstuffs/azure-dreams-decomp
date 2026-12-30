@@ -9,7 +9,7 @@ void run_record_handler_if_active(TownObjectRecord *object, ObjectPosition *posi
     void (*handler)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
     handler = object->state_callback;
-    if (handler != 0) {
+    if (handler != NULL) {
         handler(object, position, sprite);
         if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
             advance_sprite_animation_and_textures(sprite);

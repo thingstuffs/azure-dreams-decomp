@@ -4,8 +4,7 @@
 #include "shared/object_node_flags.h"
 
 /* Once the task this node started is done, tells the owner the same and asks for its own removal. */
-void report_task_done_and_remove_node(struct ResourceTransitionBody *body)
-{
+void report_task_done_and_remove_node(struct ResourceTransitionBody *body) {
     ObjectNodeHeader *self = NODE_HEADER(body);
 
     if (self->flags & NODE_TASK_DONE) {

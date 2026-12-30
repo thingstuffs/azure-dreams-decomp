@@ -11,7 +11,7 @@
 #include "town/minigame/tako_child_body.h"
 
 /* Runs a Tako target: it comes up from the ground, throws when the game says so, then sinks back and is removed. */
-void update_tako_target(TakoChildBody *target, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteFrameState *sprite) {
     TakoMinigameState *controller = target->parent;
     s32 game_flags;
     s32 particles_left;
@@ -43,19 +43,19 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *motion, SpriteFra
     switch (target->state) {
 
     case TAKO_TARGET_COME_UP:
-        if (motion->z.v > 0) {
-            motion->z.v += motion->velocity_z.v;
+        if (position->z.v > 0) {
+            position->z.v += position->velocity_z.v;
             for (particles_left = 3; particles_left >= 0; particles_left--) {
                 random_value = rand();
-                particle_x = motion->x.v;
+                particle_x = position->x.v;
                 particle_x += ((random_value & 0xff) - 128) << 14;
                 random_value = rand();
-                create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
+                create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000, (random_value & 0xf) << 16);
             }
             break;
         }
-        motion->z.v = 0;
-        motion->velocity_z.v = 0;
+        position->z.v = 0;
+        position->velocity_z.v = 0;
         target->state = TAKO_TARGET_READY;
         break;
 
@@ -71,7 +71,7 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *motion, SpriteFra
             projectile.phase = TAKO_SHOT_WIND_UP;
             projectile.flags = 0;
             projectile.target = target;
-            create_tako_projectile(&projectile, motion->y.v, 0);
+            create_tako_projectile(&projectile, position->y.v, 0);
         }
         break;
 
@@ -82,25 +82,25 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *motion, SpriteFra
             if (target->throw_index == TAKO_THROW_RED_TRAIL) {
                 create_timed_sound(90);
             }
-            motion->velocity_z.v = WORLD_UNITS(4);
+            position->velocity_z.v = WORLD_UNITS(4);
             target->state = TAKO_TARGET_SINK;
         }
     }
         break;
 
     case TAKO_TARGET_SINK:
-        if (motion->z.v <= 0x7fffff) {
-            s32 height = motion->z.v + motion->velocity_z.v;
-            motion->z.v = height;
+        if (position->z.v <= 0x7fffff) {
+            s32 height = position->z.v + position->velocity_z.v;
+            position->z.v = height;
             if (height <= 0x3fffff) {
                 for (particles_left = 3; particles_left >= 0; particles_left--) {
                     random_value = rand();
                     particle_x = random_value & 0xff;
-                    particle_x -= 128;
+                    particle_x -= 0x80;
                     particle_x <<= 14;
                     particle_x += 0x5600000;
                     random_value = rand();
-                    create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
+                    create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000, (random_value & 0xf) << 16);
                 }
             }
             break;

@@ -2,10 +2,8 @@
 #include "engine/message/data.h"
 #include "slus/utility_hooks.h"
 
-
 /* Syncs the message window's data, then saves its active flag and clears it. */
-void sync_message_window_state(MessageWindowLinks *links)
-{
+void sync_message_window_state(MessageWindowLinks *links) {
     ScriptController *controller = &runtime_script_state;
 
     return_zero_variadic(message_window_primary_sync_format, controller);

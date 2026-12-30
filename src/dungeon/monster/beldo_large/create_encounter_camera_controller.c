@@ -9,12 +9,6 @@
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 #include "dungeon/monster/beldo_large/encounter_camera.h"
 
-
-
-
-
-
-
 /* Creates Beldo's camera object, a hidden sprite that starts at the player's position and is run by
  * update_encounter_camera_focus. */
 void create_encounter_camera_controller(void) {
@@ -24,8 +18,8 @@ void create_encounter_camera_controller(void) {
     EncounterCameraBody *camera;
     u16 render_flags;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (object != NULL) {
         camera = NODE_BODY(object);
         camera->timer = 0;
         object->update_callback = &update_encounter_camera_focus;

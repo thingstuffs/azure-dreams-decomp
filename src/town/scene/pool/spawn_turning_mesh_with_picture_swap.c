@@ -11,10 +11,6 @@
 #include "town/scene.h"
 #include "town/minigame/state.h"
 
-
-
-
-
 /* Spawn the picture-swapping mesh and always mark the caller for removal. */
 #include "town/minigame/object_setup.h"
 
@@ -26,7 +22,7 @@ void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectP
     const u8 *interaction_script;
     u32 color;
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         color = COLOR_NEUTRAL;
@@ -41,8 +37,8 @@ void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectP
         mesh->rotation[2] = 0;
         mesh->mesh_index = 0x4A;
         position = object->position;
-        position->x.v = WORLD_UNITS(0x2C0);
-        position->y.v = WORLD_UNITS(0x230);
+        position->x.v = WORLD_UNITS(704);
+        position->y.v = WORLD_UNITS(560);
         interaction_script = cursor_animation_interaction_script_pointer[0];
         position->z.v = WORLD_UNITS(-64);
         body->interaction_script = interaction_script;

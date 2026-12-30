@@ -34,14 +34,14 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPo
                               SpriteFrameState *sprite);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
-void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void walk_beldo_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+struct ActorRecord *spawn_beldo(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 beldo_sleep_direction_frames[];
@@ -59,12 +59,12 @@ extern ActorActionHandler beldo_callbacks[];
 
 /* Shared placement of choose_hovering_monster_move and, in the images of the older engine build,
  * step_beldo_old_toward_target. */
-void func_80171BE0(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
+void func_80171BE0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 beldo_effect_pool_script[];
 
 void remove_scene_actor(void);
-s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor_data);
+s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void shift_beldo_entity_tile(s32 offset_index);
 
 /* The owner's frame_index determines when each attached part plays its sound. */

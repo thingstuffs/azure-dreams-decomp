@@ -12,12 +12,9 @@ struct ObjectNodeHeader;
 #include "shared/action_log_codes.h"
 #include "dungeon/monster/beldo.h"
 
-
-
 /* End Beldo's scripted scene: clear its pending action and the playback flags and put the familiars back into the
  * actor ring. */
-void finish_multi_form_actor_sequence(void)
-{
+void finish_multi_form_actor_sequence(void) {
     s32 i;
     ActorRecord *familiar;
     ActorRecord *actor;
@@ -30,7 +27,7 @@ void finish_multi_form_actor_sequence(void)
     remove_scene_actor();
     for (i = 0; i < 2; i++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[i];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }

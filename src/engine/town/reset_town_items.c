@@ -7,5 +7,5 @@
 void reset_town_items(void) {
     reset_story_mode_and_item_flags();
     return_slotted_familiars_to_town();
-    delete_all_town_items();
+    remove_all_town_items();
 }

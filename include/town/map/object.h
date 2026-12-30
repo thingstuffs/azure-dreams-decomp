@@ -64,7 +64,6 @@ void select_camera_target(struct TownCameraState *camera);
 /* enable_camera_target_selection.c */
 void enable_camera_target_selection(struct TownCameraState *camera);
 
-
 void reset_view_depth_when_script_idle(struct MapSecondaryCallbackState *);
 
 void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

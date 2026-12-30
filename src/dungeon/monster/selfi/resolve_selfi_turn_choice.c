@@ -4,8 +4,6 @@
 #include "shared/entity.h"
 #include "dungeon/monster/ghosh.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"

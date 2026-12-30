@@ -3,7 +3,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "shared/entity.h"
 
-
 /* Move Beldo on to its next action, with the action phase and timer cleared. */
 void advance_multi_form_actor_action(void) {
     ActorRecord *actor;

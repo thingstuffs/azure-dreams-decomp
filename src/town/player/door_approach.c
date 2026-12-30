@@ -13,12 +13,12 @@ void walk_player_to_offset_point(TownPlayerRecord *player, ObjectPosition *posit
     position->x.w.i = approach_scalar_target(frames_left, position->x.w.i, target_x);
     position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_y);
     if (player->timer <= 0) {
-        player->timer = 0x10;
+        player->timer = 16;
         player->sub_callback = &walk_player_to_target_point;
     }
 }
 
-/* Moves the player toward the target X and Y as the timer runs out, then sets player_no_op with a timer of 32. */
+/* Moves the player toward the target X and Y as the timer runs out, then sets noop_door_approach with a timer of 32. */
 void walk_player_to_target_point(TownPlayerRecord *player, ObjectPosition *position) {
     s16 ticks_left;
 
@@ -26,18 +26,17 @@ void walk_player_to_target_point(TownPlayerRecord *player, ObjectPosition *posit
     position->x.w.i = approach_scalar_target(ticks_left, position->x.w.i, player->target_x);
     position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, player->target_y);
     if (player->timer <= 0) {
-        player->timer = 0x20;
-        player->sub_callback = &player_no_op;
+        player->timer = 32;
+        player->sub_callback = &noop_door_approach;
     }
 }
 
 /* Performs no operation. */
-void player_no_op(void) {
+void noop_door_approach(void) {
 }
 
 /* Add the target gap divided by the divisor to the current value. Return it unchanged for a zero divisor. */
-s16 approach_scalar_target(s32 divisor, s16 current, s16 target)
-{
+s16 approach_scalar_target(s32 divisor, s16 current, s16 target) {
     if (divisor != 0) {
         u32 current_shifted = current << 16;
         return current + ((target - ((s32)current_shifted >> 16)) / divisor);

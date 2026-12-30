@@ -19,5 +19,4 @@ typedef struct DirectionalEffectBody {
     s32 acceleration_z;
 } DirectionalEffectBody;
 
-
 #endif

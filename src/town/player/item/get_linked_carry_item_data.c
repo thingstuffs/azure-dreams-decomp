@@ -8,12 +8,12 @@
 DungeonItemEntry *get_linked_carry_item_data(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *linked_record = player->carried_object;
 
-    if (linked_record != 0) {
+    if (linked_record != NULL) {
         s32 type = COLLIDER_ITEM;
 
         if ((linked_record->collider.head.mode == type) || (linked_record->item.kind == ITEM_KIND_TOWN_ITEM)) {
             return &linked_record->item;
         }
     }
-    return 0;
+    return NULL;
 }

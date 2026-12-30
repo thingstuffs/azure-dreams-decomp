@@ -8,8 +8,7 @@
 #include "sdk/abs.h"
 
 /* Moves a cursor of the title menu in, keeps it beside the chosen item, and lets it leave after the choice. */
-void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     TitleMenuBody *owner;
     s16 step;
     s32 x_velocity;
@@ -28,11 +27,11 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
         return;
 
     case TITLE_MARK_FLIES_IN:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->velocity_x.v += effect->index != TITLE_CURSOR_RIGHT ? -0x10000 : 0x10000;
-        motion->velocity_y.v += WORLD_UNITS(1) / 2;
-        if (motion->velocity_x.v != 0)
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->velocity_x.v += effect->index != TITLE_CURSOR_RIGHT ? -0x10000 : 0x10000;
+        position->velocity_y.v += WORLD_UNITS(1) / 2;
+        if (position->velocity_x.v != 0)
             return;
         effect->state++;
         return;
@@ -41,25 +40,25 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
         marker_x = 232;
         if (effect->index != TITLE_CURSOR_RIGHT)
             marker_x = 88;
-        motion->x.w.i = marker_x;
-        motion->y.w.i = owner->selected_item * 16 + 168;
+        position->x.w.i = marker_x;
+        position->y.w.i = owner->selected_item * 16 + 168;
         if (owner->state != TITLE_CHOSEN)
             return;
         launch_velocity = -0x20000;
         if (effect->index != TITLE_CURSOR_RIGHT)
             launch_velocity = 0x20000;
-        motion->velocity_x.v = launch_velocity;
-        motion->velocity_y.v = WORLD_UNITS(-4);
+        position->velocity_x.v = launch_velocity;
+        position->velocity_y.v = WORLD_UNITS(-4);
         effect->state++;
         return;
 
     case TITLE_MARK_FLIES_OUT:
-        previous_y = motion->y.v;
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        x_velocity = motion->velocity_x.v;
-        motion->velocity_x.v = x_velocity + (x_velocity >> 3);
-        if (abs(motion->x.w.i) < 361)
+        previous_y = position->y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        x_velocity = position->velocity_x.v;
+        position->velocity_x.v = x_velocity + (x_velocity >> 3);
+        if (abs(position->x.w.i) < 361)
             return;
         effect->state = TITLE_MARK_REMOVED;
         return;

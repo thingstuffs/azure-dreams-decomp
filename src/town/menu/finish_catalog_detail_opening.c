@@ -2,9 +2,6 @@
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-
-
-
 /* On the last opening frame, enter detail mode and reset texture loading, transition timing and scroll indicators. */
 void finish_catalog_detail_opening(CatalogDisplay *controller) {
     controller->transition_frame++;

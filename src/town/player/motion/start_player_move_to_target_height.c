@@ -14,7 +14,7 @@
 void start_player_move_to_target_height(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_move_direction_frames, player, sprite);
     object_index_slots[player->slot].motion_id = 0;
-    player->timer = 0xA;
+    player->timer = 10;
     clear_object_velocity((position));
     player->sub_callback = &move_player_toward_target;
 }

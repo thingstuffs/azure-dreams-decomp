@@ -22,7 +22,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
     AttachedSpriteWithOffsetBody *attachment;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         attachment = NODE_BODY(object);
         object->update_callback = beldo_object_callback;
@@ -43,7 +43,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         position->y.w.i = base_position->y.w.i;
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
-        if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&attachment->previous_offset_x, offset_id) != 0) {
+        if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&attachment->previous_offset_x, offset_id) != NULL) {
             position->x.w.i += attachment->previous_offset_x;
             position->y.w.i += attachment->previous_offset_y;
             position->z.w.i += attachment->previous_offset_z;

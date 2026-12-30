@@ -15,7 +15,7 @@
 #include "dungeon/menu_cache_party_menu.h"
 #include "engine/text.h"
 
-enum { PARTY_COMMAND_ROW_COUNT = 2 };
+#define PARTY_COMMAND_ROW_COUNT 2
 
 /* CachedSelectionPanel.parts holds a frame, a cursor and paired command row elements. */
 enum SelectionPart {
@@ -29,8 +29,7 @@ enum SelectionPart {
 };
 
 /* Restore the base positions and colors for the two command rows. */
-void style_selection_rows(CachedSelectionPanel *panel)
-{
+void style_selection_rows(CachedSelectionPanel *panel) {
     s32 index;
 
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
@@ -44,8 +43,7 @@ void style_selection_rows(CachedSelectionPanel *panel)
     }
 }
 
-void animate_selection_rows(CachedSelectionPanel *panel)
-{
+void animate_selection_rows(CachedSelectionPanel *panel) {
     s32 previous_row;
     s32 cursor_offset;
     s32 index;
@@ -78,8 +76,7 @@ void animate_selection_rows(CachedSelectionPanel *panel)
 }
 
 /* Handle command input and update the animated selection. */
-void process_selection_input(CachedSelectionPanel *panel)
-{
+void process_selection_input(CachedSelectionPanel *panel) {
     s32 pressed;
     s32 direction;
 
@@ -135,14 +132,12 @@ void process_selection_input(CachedSelectionPanel *panel)
 }
 
 /* Handle steady-state command input and advance the selection. */
-void update_selection_panel(CachedSelectionPanel *panel)
-{
+void update_selection_panel(CachedSelectionPanel *panel) {
     process_selection_input(panel);
 }
 
 /* Slide toward the open position, then install the steady-state callback. */
-void open_selection_panel(CachedSelectionPanel *panel)
-{
+void open_selection_panel(CachedSelectionPanel *panel) {
     panel->links.display->x += (13 - panel->links.display->x) >> 2;
     if (panel->links.display->x < 16) {
         panel->links.display->x = 16;
@@ -152,8 +147,7 @@ void open_selection_panel(CachedSelectionPanel *panel)
 }
 
 /* Slide the panel back toward its initial position. */
-void slide_selection_panel_out(CachedSelectionPanel *panel)
-{
+void slide_selection_panel_out(CachedSelectionPanel *panel) {
     panel->links.display->x += (179 - panel->links.display->x) >> 2;
     if (panel->links.display->x >= 177) {
         NODE_HEADER(panel)->update_callback = update_selection_panel;
@@ -162,8 +156,7 @@ void slide_selection_panel_out(CachedSelectionPanel *panel)
 }
 
 /* Give the selection panel's parts their display templates and row packets, and create the two row indicator labels. */
-void populate_selection_parts(CachedSelectionPanel *panel)
-{
+void populate_selection_parts(CachedSelectionPanel *panel) {
     s32 index;
 
     panel->parts[SELECTION_COUNT_DISPLAY]->handler = get_menu_count_template(PARTY_COMMAND_ROW_COUNT);
@@ -179,9 +172,8 @@ void populate_selection_parts(CachedSelectionPanel *panel)
 }
 
 /* Copy the shared display defaults and position the closed panel. */
-void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
-                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position)
-{
+void init_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
+                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *position_defaults = &display_vector_defaults;
     s32 *first_position_word = &position_defaults->rotation_xy;
@@ -196,16 +188,15 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
 
     links->display = &display->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
     links->display->x = 176;
     links->display->y = -88;
-    links->display->depth = 0x200;
+    links->display->depth = 512;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Lay out both rows and initialize the selection transition counters. */
-void initialize_selection_positions(CachedSelectionPanel *panel)
-{
+void init_selection_positions(CachedSelectionPanel *panel) {
     s32 index;
 
     panel->parts[SELECTION_COUNT_DISPLAY]->position->y = 18;
@@ -225,41 +216,37 @@ void initialize_selection_positions(CachedSelectionPanel *panel)
 }
 
 /* Bind the owner and prime the row graphics at the selected command. */
-void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner)
-{
+void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner) {
     panel->owner = owner;
-    initialize_selection_panel_packets(panel->row_packets);
+    init_selection_panel_packets(panel->row_packets);
     panel->previous_row = panel->selected_row;
     populate_selection_parts(panel);
 }
 
 /* Prepare the rows, link the render blocks and lay out the command positions. */
-void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner)
-{
+void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner) {
     prepare_selection_rows(panel, owner);
-    initialize_selection_display(panel, &panel->links, &panel->display, &panel->position);
-    initialize_selection_positions(panel);
+    init_selection_display(panel, &panel->links, &panel->display, &panel->position);
+    init_selection_positions(panel);
 }
 
 /* Release both row indicator objects and clear their display slots. */
-void release_selection_indicators(CachedSelectionPanel *panel)
-{
+void release_selection_indicators(CachedSelectionPanel *panel) {
     s32 index;
 
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         flag_optional_object_for_removal(panel->parts[index + SELECTION_TEXT_BASE]->handler);
-        panel->parts[index + SELECTION_TEXT_BASE]->handler = 0;
+        panel->parts[index + SELECTION_TEXT_BASE]->handler = NULL;
     }
 }
 
 /* Flag the panel for removal and release its draw resources. */
-void release_selection_panel(ObjectNodeHeader *node)
-{
+void release_selection_panel(ObjectNodeHeader *node) {
     CachedSelectionPanel *panel;
     u16 flags;
     s32 global_flags;
 
-    if (node != 0) {
+    if (node != NULL) {
         panel = NODE_BODY(node);
         flags = node->flags | NODE_REMOVE;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -271,9 +258,8 @@ void release_selection_panel(ObjectNodeHeader *node)
 }
 
 /* Enable the panel when the command owner becomes active again. */
-void enable_selection_panel(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void enable_selection_panel(ObjectNodeHeader *node) {
+    if (node != NULL) {
         CachedSelectionPanel *panel = NODE_BODY(node);
 
         panel->enabled = 1;
@@ -281,9 +267,8 @@ void enable_selection_panel(ObjectNodeHeader *node)
 }
 
 /* Install the opening update on an existing panel. */
-void schedule_selection_panel_open(ObjectNodeHeader *node)
-{
-    if (node != 0) {
+void schedule_selection_panel_open(ObjectNodeHeader *node) {
+    if (node != NULL) {
         node->update_callback = open_selection_panel;
     }
 }
@@ -293,21 +278,19 @@ const RECT cached_selection_panel_rectangle = {-56, -8, 112, 16};
 const u8 cached_selection_panel_draw_order[] = {SELECTION_COUNT_DISPLAY, SELECTION_CURSOR_PART, SELECTION_PANEL_BASE, 3,
                                                 SELECTION_LEFT_BASE, 5, SELECTION_MIDDLE_BASE, 7, SELECTION_TEXT_BASE, 9, SELECTION_PART_COUNT};
 
-ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts)
-{
+ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, cached_selection_panel_draw_order, SELECTION_PART_COUNT);
 }
 
 /* Allocate the ten draw parts and their shared command storage. */
-s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
-{
+s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count) {
     s32 ready = 0;
     void **resources = panel->resources;
 
     panel->parts = rebuild_pointer_pool(resources, count, 8);
-    if (panel->parts != 0) {
+    if (panel->parts != NULL) {
         panel->row_packets = append_allocated_node_body(resources, 8);
-        if (panel->row_packets != 0) {
+        if (panel->row_packets != NULL) {
             panel->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
             panel->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
             panel->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
@@ -318,11 +301,10 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     return ready;
 }
 
-ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
-{
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner) {
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedSelectionPanel *panel = NODE_BODY(node);
 
         if (prepare_selection_parts(panel, SELECTION_PART_COUNT) != 0) {
@@ -336,13 +318,12 @@ ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
         }
         release_null_terminated_entries(panel->resources);
         node->flags |= NODE_REMOVE;
-        node = 0;
+        node = NULL;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return node;
 }
 
-void initialize_selection_panel_packets(struct OutlinedGradientCommands *packets)
-{
+void init_selection_panel_packets(struct OutlinedGradientCommands *packets) {
     init_packet_pair_and_gradient(packets, &cached_selection_panel_rectangle);
 }

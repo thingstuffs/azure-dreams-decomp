@@ -4,8 +4,7 @@
 #include "town/menu.h"
 
 /* Grow the menu ring, shade it by the time left and draw it, or mark it for removal once the timer runs out. */
-void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center)
-{
+void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center) {
     obj->timer--;
     if (obj->timer < 0) {
         NODE_MARK_REMOVE(obj);

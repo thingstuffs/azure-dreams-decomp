@@ -4,5 +4,5 @@
 void clear_script_controller_requests(ScriptController *controller) {
     controller->reset_requested = 0;
     controller->speaker_id = 0;
-    controller->pending_script = 0;
+    controller->pending_script = NULL;
 }

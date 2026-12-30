@@ -7,10 +7,9 @@
 #include "town/person/object.h"
 #include "town/system.h"
 
-
 void restart_person_countdown_update(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, object->descriptor->entries[4]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
-    object->timer = 0x15;
+    object->timer = 21;
 }

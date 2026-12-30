@@ -3,7 +3,6 @@
 #include "shared/game_work.h"
 #include "town/map.h"
 
-
 /* Fill the wrapped 4 by 4 region one column at a time, numbering cells from 1 to 16 across rows. */
 void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value) {
     s16 cell_value;

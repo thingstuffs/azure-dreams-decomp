@@ -5,8 +5,7 @@
 #include "engine/audio/data.h"
 
 /* Add delta to the pointed-to counter and return its new value. */
-int add_to_sequence_counter(u32 *counter, int delta)
-{
+int add_to_sequence_counter(u32 *counter, int delta) {
     *counter += delta;
     return *counter;
 }
@@ -16,13 +15,10 @@ void noop_sequence_status_hook(u8 status) {
 }
 
 /* The MIDI tempo payload occupies the low three bytes of the word read by the handler. */
-enum MidiTempoField {
-    MIDI_TEMPO_MASK = 0xFFFFFF, /* Drop the length byte and keep microseconds per quarter note */
-};
+#define MIDI_TEMPO_MASK 0xFFFFFF /* Drop the length byte and keep microseconds per quarter note */
 
 /* Handles sequence metadata events, updating tempo and marking track endings. */
-void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
-{
+void handle_sequence_meta_event(SequenceTrack *track, s32 event_type) {
     SequenceTrack *tempo_track;
     s32 event_or_bpm;
     u32 track_tempo;
@@ -47,7 +43,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         if (audio_sequence_format == SEQUENCE_FORMAT_MIDI) {
             track->tempo = read_big_endian_word(track) & MIDI_TEMPO_MASK;
         } else {
-            track->tempo = read_sequence_byte(track) << 0x10;
+            track->tempo = read_sequence_byte(track) << 16;
             track->tempo |= read_sequence_byte(track) << 8;
             track->tempo |= read_sequence_byte(track);
         }
@@ -59,7 +55,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         track->tick_step = scaled_step;
         scaled_step = scaled_step < 0x100U;
         if (scaled_step == 0) {
-            track->tick_step = 0xFF;
+            track->tick_step = 255;
         }
         timing_division = audio_sequence_timing_division;
         if (timing_division != SEQ_QUARTER_STEP_30_PPQN) {

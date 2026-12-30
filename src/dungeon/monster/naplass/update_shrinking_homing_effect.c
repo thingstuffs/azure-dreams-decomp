@@ -10,9 +10,9 @@ void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPos
     s32 x_delta;
 
     x_delta = effect->target_x - position->x.w.i;
-    position->x.v += (x_delta / 4) << 0x10;
-    position->y.v += ((effect->target_y - position->y.w.i) / 4) << 0x10;
-    position->z.v += ((effect->target_z - position->z.w.i) / 4) << 0x10;
+    position->x.v += (x_delta / 4) << 16;
+    position->y.v += ((effect->target_y - position->y.w.i) / 4) << 16;
+    position->z.v += ((effect->target_z - position->z.w.i) / 4) << 16;
     advance_sprite_animation_and_textures(sprite);
     switch (effect->phase) {
     case NAPLASS_PARTICLE_SHRINK:

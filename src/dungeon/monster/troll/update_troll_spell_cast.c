@@ -23,16 +23,16 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-
 /* Starts a targeted Troll spell, emits ten particles per casting tick and a flash, then restores the
  * current item's idle frames. */
-void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 combined_cast;
     ActorAbility *ability;
     ActorRecord *target;
     s16 *flash_radius;
     s32 step;
+    s16 *primary_action_counter;
 
     combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
@@ -58,7 +58,7 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         } else {
@@ -73,7 +73,7 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
                 ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability = 0;
+                ability = NULL;
                 break;
             }
         }
@@ -87,7 +87,7 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target = actor->creature.target;
-                if (target != 0) {
+                if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
@@ -108,25 +108,24 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
             }
 
             if (create_actor_spell_effect(actor, ability, combined_cast,
-                &body->action_state_flags) == 0) {
+                &body->action_state_flags) == NULL) {
                 return;
             }
-            body->action_timer = 0x16;
-            body->tail.scratch.troll.flash_radius = 0xE;
+            body->action_timer = 22;
+            body->tail.scratch.troll.flash_radius = 14;
             body->action_phase++;
             return;
         }
 
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        dungeon_status_active_actor_alias = 0;
-        {
-            s16 *primary_action_counter = &primary_actor_record->action_data.halves.high;
-            (*primary_action_counter)--;
-        }
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        dungeon_status_active_actor_alias = NULL;
+        /* BYTES: Written straight to the counter, the code differs. */
+        primary_action_counter = &primary_actor_record->action_data.halves.high;
+        (*primary_action_counter)--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -147,11 +146,11 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
             (*flash_radius)--;
         }
         for (step = 0; step < 10; step++) {
-            spawn_random_color_burst_particle(body, transform, sprite, actor);
+            spawn_random_color_burst_particle(body, position, sprite, actor);
         }
 
-        if (body->action_timer == 0x16) {
-            spawn_growing_rotating_flash(body, transform, sprite);
+        if (body->action_timer == 22) {
+            spawn_growing_rotating_flash(body, position, sprite);
         }
         body->action_timer--;
         if (body->action_timer > 0 &&
@@ -163,15 +162,15 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
         return;
 
     case ACTOR_HELD_SPELL_FINISH:
-        if (dungeon_status_active_actor_alias == 0) {
+        if (dungeon_status_active_actor_alias == NULL) {
             body->action_timer = 0;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         switch (actor->creature.carried_item.subtype) {
         case ITEM_TROLL_SWORD:
@@ -190,11 +189,11 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, Sprit
             }
             break;
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.pending_turn_updates--;

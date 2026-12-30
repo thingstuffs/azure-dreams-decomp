@@ -6,11 +6,10 @@
 #include "engine/scene.h"
 #include "town/scene/resource/resource_value_table_contains_g01112.h"
 
-
 s32 resource_value_table_contains(CdReadCommand *command) {
     s32 i = 0;
 
-    while (town_resident_read_commands[i] != 0) {
+    while (town_resident_read_commands[i] != NULL) {
         if (command == town_resident_read_commands[i]) {
             return 1;
         }
@@ -21,8 +20,6 @@ s32 resource_value_table_contains(CdReadCommand *command) {
 
 /* Checks whether any of the 15 queued descriptors appears in the resource value table. */
 s32 has_listed_resource_in_slots(void) {
-
-
 
     s32 entry_index;
 
@@ -41,7 +38,6 @@ s32 has_listed_resource_in_slots(void) {
  */
 s32 find_queued_reusable_character_resource(void) {
 
-
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 15; slot_index++) {
@@ -55,7 +51,6 @@ s32 find_queued_reusable_character_resource(void) {
 
 /* Queues a resource in a reusable slot or the first empty slot, maintaining a zero terminator on append. */
 void reserve_twch_load(s32 character_id) {
-
 
     s32 i;
     s32 found;

@@ -18,7 +18,7 @@ extern s16 beldo_old_direction_tile_y_steps[8];
 /* This earlier image imports its own copy of the dungeon status block. */
 extern DungeonGlobalStatus beldo_old_dungeon_status;
 
-void *create_dungeon_entity_state(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
+void *spawn_old_beldo(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
 
 extern struct ActorRecord *beldo_old_target_actor;
 /* The sprite of the actor that the monsters go for, as reference_tile_object is in the released engine. */

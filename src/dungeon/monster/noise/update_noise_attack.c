@@ -57,11 +57,11 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         return;
 
     case ACTOR_STAGED_ATTACK_STRIKE:
-        if ((++body->action_timer == 0x11) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((++body->action_timer == 17) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 0;
             body->action_phase++;
         }
-        if ((body->action_timer == 0xB) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 11) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -73,7 +73,7 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 play_sound_if_enabled(AUDIO_NOISE_ATTACK);
             }
             for (spawn_count = 0; spawn_count < 2; spawn_count++) {
-                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+                effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 particle_body = NODE_BODY(effect);
                 if (effect != NULL) {
                     particle_body->remaining = 0x19;
@@ -95,12 +95,12 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     effect_motion->y.w.i = motion->y.w.i;
                     effect_motion->z.w.i = motion->z.w.i;
                     owner_sprite = owner->sprite;
-                    if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &spawn_offset, 0) != 0) {
+                    if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &spawn_offset, 0) != NULL) {
                         effect_motion->x.w.i += spawn_offset.vx;
                         effect_motion->y.w.i += spawn_offset.vy;
                         effect_motion->z.w.i += spawn_offset.vz;
                     }
-                    effect_motion->velocity_z.v = ((0xD - body->action_timer) << 17) - 0x180000;
+                    effect_motion->velocity_z.v = ((13 - body->action_timer) << 17) - 0x180000;
                     particle_body->initial_value = 0xC000;
                     effect_motion->velocity_x.v = steps[FACING_DIRECTION(particle_body->facing)].x << 17;
                     effect_motion->velocity_y.v = steps[FACING_DIRECTION(particle_body->facing)].y << 17;
@@ -125,8 +125,8 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_STAGED_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = &update_noise_behavior;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = &update_noise_turn;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

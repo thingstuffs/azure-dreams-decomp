@@ -3,8 +3,6 @@
 #include "dungeon/level.h"
 #include "dungeon/player/position.h"
 
-
-
 /* Note in trap_index the hidden trap at the player's tile and return 0; if there is none, return 1 and leave
  * trap_index negative. */
 s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {

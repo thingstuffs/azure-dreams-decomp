@@ -10,11 +10,9 @@
 #include "engine/text.h"
 #include "engine/util.h"
 
-
 /* Starts the older mole game: its controller, the panel tiles and the text labels. */
-s32 old_mole_initialize(void)
-{
-    MoleGameController *anchor = 0;
+s32 old_mole_initialize(void) {
+    MoleGameController *anchor = NULL;
     MoleColumnTexts header_texts = old_mole_header_label_texts;
     MoleColumnTexts counter_texts = old_mole_counter_label_texts;
     ObjectNodeHeader *object;
@@ -28,7 +26,7 @@ s32 old_mole_initialize(void)
 
     object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
     i = MOLE_COLUMN_REMAINING;
-    if (object != 0) {
+    if (object != NULL) {
         anchor = NODE_BODY(object);
         object->update_callback = old_mole_update_controller;
         anchor->spawns_left = MOLE_ROUND_SIZE;
@@ -38,14 +36,14 @@ s32 old_mole_initialize(void)
 
     do {
         object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (object != 0) {
+        if (object != NULL) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_retire_label_on_completion;
             old_minigame_register_node(object, old_minigame_build_text_glyph_sprites);
-            label->y = 0xB4;
+            label->y = 180;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            label->x = 0x20 + i * 0x58;
+            label->x = 32 + i * 88;
             label->color = COLOR_NEUTRAL;
             label->text = header_texts.texts[i];
             label->owner = anchor;
@@ -56,14 +54,14 @@ s32 old_mole_initialize(void)
     i = MOLE_COLUMN_REMAINING;
     while (i >= MOLE_COLUMN_HITS) {
         object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (object != 0) {
+        if (object != NULL) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_update_counter_text;
             old_minigame_register_node(object, old_minigame_build_text_glyph_sprites);
-            label->y = 0xC4;
+            label->y = 196;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            label->x = 0x28 + i * 0x58;
+            label->x = 40 + i * 88;
             label->color = COLOR_NEUTRAL;
             label->text = counter_texts.texts[i];
 
@@ -86,14 +84,14 @@ s32 old_mole_initialize(void)
     i = MOLE_COLUMN_REMAINING;
     while (i >= MOLE_COLUMN_HITS) {
         object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (object != 0) {
+        if (object != NULL) {
             panel = NODE_BODY(object);
             object->update_callback = old_mole_fade_tile_on_completion;
             old_minigame_register_node(object, old_minigame_build_menu_line_tile_packets);
-            panel->panel.y = 0xB0;
-            panel->panel.width = 0x50;
-            panel->panel.height = 0x20;
-            panel->panel.x = 0x1C + i * 0x58;
+            panel->panel.y = 176;
+            panel->panel.width = 80;
+            panel->panel.height = 32;
+            panel->panel.x = 28 + i * 88;
             panel->panel.blend_mode = BLEND_RATE_SUBTRACT;
             panel->panel.color = MINIGAME_PANEL_GRAY;
             panel->owner = anchor;

@@ -6,9 +6,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
-
-void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 

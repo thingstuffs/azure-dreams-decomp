@@ -40,8 +40,6 @@ typedef struct ManoevaSplitBody {
 
 extern s8 manoeva_split_spawn_xy_offsets[];
 
-
-
 s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out);
 void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 

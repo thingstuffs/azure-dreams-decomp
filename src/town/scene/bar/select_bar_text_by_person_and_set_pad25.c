@@ -9,13 +9,11 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-
 /*
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles
  * IDs 18/19 directly and 52 through 54 as milestone awards, with a default fallback.
  */
-u8 *select_bar_text_by_person_and_set_pad25(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
-{
+u8 *select_bar_text_by_person_and_set_pad25(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id) {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
         return bar_state_flags_selector_19_message;

@@ -9,7 +9,7 @@ s32 draw_segmented_motion_line_chain(struct FlashLineBody *body, ObjectPosition 
     for (;;) {
         draw_segmented_motion_lines(body, position, sprite, 0);
         next = NODE_HEADER(body)->chain_next;
-        if (next == 0) {
+        if (next == NULL) {
             return 0;
         }
         body = NODE_BODY(next);

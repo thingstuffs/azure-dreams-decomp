@@ -7,17 +7,15 @@
 
 #include "engine/message.h"
 
-
 /* Returns object data for slot 1 or objects with matching type and data tags. */
-void *ms_mot_accpt_ow(u8 object_index)
-{
+void *ms_mot_accpt_ow(u8 object_index) {
     ObjectNodeHeader *node;
     void (*object_type)();
     void *body;
 
     node = object_index_slots[object_index].node;
-    if (node == 0) {
-        return 0;
+    if (node == NULL) {
+        return NULL;
     }
 
     body = NODE_BODY(node);
@@ -33,5 +31,5 @@ void *ms_mot_accpt_ow(u8 object_index)
         }
     }
 
-    return 0;
+    return NULL;
 }

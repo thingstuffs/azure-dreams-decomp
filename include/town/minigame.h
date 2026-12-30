@@ -63,7 +63,7 @@ enum SlotStripPhase {
 struct KeimaState;
 
 /* Body of the race-track grid and marker sprites: start_race_track_minigame allocates twelve
- * (allocate_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease (there
+ * (alloc_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease (there
  * under its name keima_sprite_callback, the same address), which, once the owner's stage is KEIMA_RACE_GALLOP, moves
  * the sprite by -16 along Y on each of 24 updates and adds 320 to Y when the stage is below that again. */
 typedef struct TimedValueDecreaseObject {
@@ -74,12 +74,12 @@ typedef struct TimedValueDecreaseObject {
 } TimedValueDecreaseObject;
 
 /* initialize_minigame_display.c */
-void initialize_minigame_display(SpritePartTexture *glyphs);
+void create_minigame_display(SpritePartTexture *glyphs);
 
 /* Object-pool callbacks: motion is the separate node +8 position record. */
-void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, SpriteFrameState *sprite);
+void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *position, SpriteFrameState *sprite);
+void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion);
 
 void update_snowball_minigame(TownCollectionSequence *scene);
@@ -89,7 +89,7 @@ void create_slot_machine_objects(void);
 /* Callback entry points. */
 struct PairedIndicators;
 s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, SpriteFrameState *visual);
+void fade_falling_particle_until_done(void *effect, ObjectPosition *position, SpriteFrameState *sprite);
 struct GymMeshWork;
 struct LitMeshSprite;
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
@@ -104,7 +104,7 @@ void update_slot_reel(SlotReelBody *reel);
 void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
-s32 initialize_casino_minigame(void);
+s32 create_casino_minigame(void);
 /* Update callbacks that it installs. */
 void update_wheel_betting_round(BettingGame *game);
 void update_wheel_bet_field(BettingPanel *panel, ObjectPosition *position, LitMeshSprite *display);
@@ -123,12 +123,11 @@ void update_racer_sprite_direction(struct KeimaPathActor *orientation, struct Ke
 void create_timed_sound(s16 timer);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
-
 struct TurningMeshBody;
 void update_turning_mesh_and_move_player(struct TurningMeshBody *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
-s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+s32 create_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 /* Effect state number and timer; these two halves are not a coordinate pair. */
 typedef struct EffectPhaseTimer16 {
@@ -146,9 +145,9 @@ void retire_finished_town_sprite_effect(void *body, ObjectPosition *position, Sp
 void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite);
 
 /* The callers pass four arguments to each of these, but none is used. */
-s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
-s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
-s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+s32 create_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+s32 create_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 extern u8 snowball_actor_jump_animation[];
 struct TownPlayerRecord;
@@ -181,7 +180,7 @@ void update_tako_minigame(TakoMinigameState *);
 extern ObjectNodeHeader *race_track_payout_widget;
 
 struct KeimaFadeState;
-void advance_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 extern u8 snowball_target_rebound_frames_a[0x28];
 extern u8 snowball_target_rebound_frames_b[0x68];
 extern u8 snowball_target_terminal_hit_frames[0x40];

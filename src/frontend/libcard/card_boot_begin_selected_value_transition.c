@@ -8,7 +8,7 @@ void card_boot_begin_selected_value_transition(ObjectNodeHeader *panel, s32 sele
     CardCommandPanelBody *panel_body;
     s32 start_row;
 
-    if (panel != 0) {
+    if (panel != NULL) {
         panel_body = NODE_BODY(panel);
         start_row = panel_body->selected_entry;
         panel_body->animation_tick = 0;

@@ -12,7 +12,7 @@ enum OffsetPulsePhase {
 };
 
 /* Advance the effect fades, animate its scale and phase, and pulse the linked output brightness. */
-void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused_position,
+void update_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused_position,
                                         SpriteFrameState *sprite) {
     u16 tick;
     u16 brightness;
@@ -24,7 +24,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
     if (effect->phase == OFFSET_PULSE_WAIT) {
         effect->ticks_left--;
         if (effect->ticks_left <= 0) {
-            duration = 0x38;
+            duration = 56;
             effect->ticks_left = duration;
             effect->phase++;
         }
@@ -40,7 +40,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         effect->ticks_left--;
         if (effect->ticks_left <= 0) {
-            duration = 0x1c;
+            duration = 28;
             effect->ticks_left = duration;
             effect->phase++;
         }
@@ -62,7 +62,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
     tick = ++effect->frame;
     if (effect->phase != OFFSET_PULSE_WAIT) {
-        scale = (rsin((tick << 0x10) >> 7) >> 4) + ONE;
+        scale = (rsin((tick << 16) >> 7) >> 4) + ONE;
         sprite->scale_x = scale;
         sprite->scale_y = scale;
         sprite->angle_z += 0x555;

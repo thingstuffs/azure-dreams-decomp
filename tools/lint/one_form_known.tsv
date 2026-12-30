@@ -1,0 +1,195 @@
+# Places that keep another written form; read by tools/lint/one_form.py, may only shrink.
+class	file	name	count	reason
+callback	include/dungeon/actor.h	transform_linked_quad_batches	1	prototype; the routine keeps its names
+callback	include/dungeon/actor.h	try_attack_target_tile	1	prototype; the routine keeps its names
+callback	include/dungeon/actor/effect.h	update_effect_positions_and_fade	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/head_bank_imports.h	spawn_odd_tick_emitter_effects	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/head_bank_imports.h	spawn_young_emitter_particles	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/mesh_callbacks_api.h	draw_linked_brightness_points	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/motion.h	draw_concentric_effect_layers	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/motion.h	draw_counter_rotating_cylinders	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/motion.h	draw_fixed_size_counter_rotating_cylinders	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/particle.h	create_owner_linked_mirrored_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/particle.h	create_ribbon_head_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/particle.h	draw_linked_points_by_brightness	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/particle.h	spawn_alternating_tick_effects	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/particle.h	update_animated_textured_ribbon	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/screen.h	queue_linked_visible_rectangle_copies	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/shade/color_cycling_sprite_burst.h	create_dimmed_copy_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/sprite.h	create_radial_effect_segments	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/sprite.h	draw_linked_shaded_tiles	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/trap.h	update_go_up_trap_sequence	1	prototype; the routine keeps its names
+callback	include/dungeon/effect/travel.h	update_deamirror_spell	1	prototype; the routine keeps its names
+callback	include/dungeon/menu/familiar_formation_menu.h	update_preview_monster_fade	1	prototype; the routine keeps its names
+callback	include/dungeon/menu/panel.h	update_floating_number_widget_fade	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/action_effects.h	create_tracked_attachment_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/arachne.h	build_animated_spherical_wireframe	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/arachne.h	create_wireframe_sphere_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/barong.h	update_barong_item_replacement	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/barong.h	create_randomized_item_object	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/beldo.h	sync_beldo_part_to_owner	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/beldo/expanding_fade.h	create_beldo_expanding_fade	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/beldo_large.h	emit_multi_form_ring_geometry	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/beldo_old.h	sync_old_beldo_part_to_owner	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/block.h	create_radial_effect_bands	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/blume.h	update_blume_spell_cast	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/cyclone.h	create_cyclone_travel_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/cyclone.h	create_directional_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/cyclone.h	create_directional_render_object	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/cyclone.h	create_offset_directional_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/flame.h	create_sixteen_segment_ring	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/flame.h	update_fading_four_strip_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/ghosh.h	create_directional_child_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/ghosh.h	create_fixed_offset_effect_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/ghosh.h	create_tracked_fade_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/ghosh.h	install_selfi_action_handler	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/ghosh.h	sync_u_boat_child_sprite_with_parent	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/glacier.h	spawn_brief_directional_particle	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/glacier.h	spawn_directional_particle	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/glacier.h	update_glacier_create_ice	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/golem.h	create_golem_charge_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/golem.h	create_golem_punch_line_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/golem.h	create_large_animation_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/griffon.h	create_tinted_sprite_emitter	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/griffon.h	update_griffon_turn	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/hikewne.h	create_tracking_fade_sprite	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/kid.h	update_hovering_monster_recoil	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/kid.h	update_kid_leap_attack	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/manoeva.h	launch_manoeva_split_if_allowed	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/noise/update_noise_attack.h	update_noise_attack	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/nyuel.h	create_cylindrical_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/saber.h	walk_monster_to_tile_and_reset_height	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/snowman.h	spawn_randomized_oscillating_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/troll.h	create_troll_ranged_target_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.h	update_sleeping_troll	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/u_boat.h	create_owner_linked_directional_object	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/u_boat.h	walk_u_boat_to_tile	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/univern.h	update_univern_recoil	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/volcano.h	create_four_gray_sprite_effects	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/volcano.h	create_gray_sprite_ahead	1	prototype; the routine keeps its names
+callback	include/dungeon/monster/volcano.h	try_begin_volcano_rock_creation	1	prototype; the routine keeps its names
+callback	include/dungeon/player.h	begin_selected_target_level_up	1	prototype; the routine keeps its names
+callback	include/dungeon/player.h	create_familiar_deployment_overlay	1	prototype; the routine keeps its names
+callback	include/dungeon/player/state.h	create_familiar_deployment_effect_with_owner_state	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/dark_wave/projectile_trail_and_bursts.h	create_random_offset_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/dark_wave/projectile_trail_and_bursts.h	create_randomized_radial_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/deawall.h	update_deawall_spell	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/flay_finger.h	draw_brightness_scaled_point_chain	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/gaia_shoot.h	animate_waving_point_pair_and_fade	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/gaia_shoot.h	create_fading_copy_effect	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/neabreath.h	draw_shaded_point_chain	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/noabrid.h	update_noabrid_spell	1	prototype; the routine keeps its names
+callback	include/dungeon/spell/wind_cutter.h	update_wind_cutter_spell	1	prototype; the routine keeps its names
+callback	include/engine/graphics/sprite_list.h	draw_linked_sprites	1	prototype; the routine keeps its names
+callback	include/engine/graphics/sprite_list.h	project_and_draw_sprite_node_chain	1	prototype; the routine keeps its names
+callback	include/engine/object.h	draw_linked_sprite_nodes	1	prototype; the routine keeps its names
+callback	include/frontend/settings.h	update_title_menu_item	1	prototype; the routine keeps its names
+callback	include/town/menu/object.h	create_timed_effect_object	1	prototype; the routine keeps its names
+callback	include/town/menu/object.h	update_door_projection_sprite	1	prototype; the routine keeps its names
+callback	include/town/minigame.h	update_pool_cleaning_effect	1	prototype; the routine keeps its names
+callback	src/dungeon/actor/advance_go_up_trap_sequence.c	update_go_up_trap_sequence	1	the routine has another position
+callback	src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	1	the routine has another position
+callback	src/dungeon/effect/particle/spawn_alternating_tick_effects.c	spawn_alternating_tick_effects	1	the routine has another position
+callback	src/dungeon/effect/particle/spawn_odd_tick_emitter_effects.c	spawn_odd_tick_emitter_effects	1	the routine has another position
+callback	src/dungeon/effect/particle/spawn_young_emitter_particles.c	spawn_young_emitter_particles	1	the routine has another position
+callback	src/dungeon/effect/particle/update_interpolated_ribbon.c	update_interpolated_ribbon	1	the routine has another sprite
+callback	src/dungeon/effect/screen/transform_shade_and_queue_model_quads.c	queue_linked_visible_rectangle_copies	1	the routine has another position
+callback	src/dungeon/effect/sprite/create_radial_effect_segments.c	create_radial_effect_segments	1	the routine has another position and another sprite
+callback	src/dungeon/effect/travel/tint_and_advance_effect.c	update_deamirror_spell	1	the routine has another position
+callback	src/dungeon/fusion/advance_effect_positions_and_fade.c	update_effect_positions_and_fade	1	the name says that it points at the first of several
+callback	src/dungeon/menu/familiar_formation_menu.c	update_preview_monster_fade	1	the routine has another position and another sprite
+callback	src/dungeon/menu/panel.c	update_floating_number_widget_fade	1	the routine has another sprite
+callback	src/dungeon/menu/textured_quad_batches.c	transform_linked_quad_batches	1	the routine has another position
+callback	src/dungeon/monster/arachne/arachne.c	build_animated_spherical_wireframe	1	the routine has another position
+callback	src/dungeon/monster/arachne/arachne.c	create_wireframe_sphere_effect	1	the routine has another position
+callback	src/dungeon/monster/barong/advance_barong_item_replacement.c	update_barong_item_replacement	1	the routine has another sprite and another actor
+callback	src/dungeon/monster/barong/create_randomized_item_object.c	create_randomized_item_object	1	the routine has another position
+callback	src/dungeon/monster/beldo/create_beldo_expanding_fade.c	create_beldo_expanding_fade	1	the routine has another sprite
+callback	src/dungeon/monster/beldo/sync_beldo_part_to_owner.c	sync_beldo_part_to_owner	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/beldo_large/create_ribbon_head_sprite.c	create_ribbon_head_sprite	1	the routine has another position
+callback	src/dungeon/monster/beldo_large/emit_multi_form_ring_geometry.c	emit_multi_form_ring_geometry	1	the routine has another position
+callback	src/dungeon/monster/beldo_large/update_animated_textured_ribbon.c	update_animated_textured_ribbon	1	the routine has another position
+callback	src/dungeon/monster/beldo_large/update_targeted_ribbon_trail.c	update_targeted_ribbon_trail	1	the routine has another position and another sprite
+callback	src/dungeon/monster/beldo_old/sync_old_beldo_part_to_owner.c	sync_old_beldo_part_to_owner	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/block/block.c	create_radial_effect_bands	1	the routine has another position
+callback	src/dungeon/monster/blume/cast_blume_targeted_spell.c	update_blume_spell_cast	1	the routine has another sprite
+callback	src/dungeon/monster/blume/update_blume_brainwash.c	update_blume_brainwash	1	the routine has another position
+callback	src/dungeon/monster/blume/update_sleeping_blume.c	update_sleeping_blume	1	the routine has another actor
+callback	src/dungeon/monster/common/update_hovering_monster_recoil.c	update_hovering_monster_recoil	1	the routine has another position
+callback	src/dungeon/monster/common/walk_monster_to_tile_and_reset_height.c	walk_monster_to_tile_and_reset_height	1	the routine has another actor
+callback	src/dungeon/monster/cyclone/create_cyclone_travel_effect.c	create_cyclone_travel_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/cyclone/create_directional_effect.c	create_directional_effect	1	the routine has another sprite
+callback	src/dungeon/monster/cyclone/create_directional_render_object.c	create_directional_render_object	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/cyclone/create_offset_directional_effect.c	create_offset_directional_effect	1	the routine has another sprite
+callback	src/dungeon/monster/flame/flame_actions.c	create_sixteen_segment_ring	1	the routine has another position
+callback	src/dungeon/monster/flame/flame_actions.c	update_fading_four_strip_effect	1	the routine has another position
+callback	src/dungeon/monster/ghosh/create_directional_child_effect.c	create_directional_child_effect	1	the routine has another sprite
+callback	src/dungeon/monster/ghosh/create_fixed_offset_effect_sprite.c	create_fixed_offset_effect_sprite	1	the routine has another position
+callback	src/dungeon/monster/ghosh/create_tracked_fade_sprite.c	create_tracked_fade_sprite	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/ghosh/sync_u_boat_child_sprite_with_parent.c	sync_u_boat_child_sprite_with_parent	1	the routine has another position and another sprite
+callback	src/dungeon/monster/glacier/spawn_brief_directional_particle.c	spawn_brief_directional_particle	1	the routine has another position
+callback	src/dungeon/monster/glacier/spawn_directional_particle.c	spawn_directional_particle	1	the routine has another position
+callback	src/dungeon/monster/glacier/update_glacier_attack.c	update_glacier_attack	1	the routine has another actor
+callback	src/dungeon/monster/glacier/update_glacier_create_ice.c	update_glacier_create_ice	1	the routine has another sprite
+callback	src/dungeon/monster/golem/create_golem_charge_sprite.c	create_golem_charge_sprite	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/golem/create_golem_punch_line_effect.c	create_golem_punch_line_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/golem/create_large_animation_effect.c	create_large_animation_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/griffon/update_griffon_actor_behavior.c	create_tinted_sprite_emitter	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/griffon/update_griffon_actor_behavior.c	update_griffon_turn	1	the routine has another sprite
+callback	src/dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.c	create_tracking_fade_sprite	1	the routine has another sprite
+callback	src/dungeon/monster/kid/update_kid_leap_attack.c	update_kid_leap_attack	1	the routine has another sprite
+callback	src/dungeon/monster/manoeva/manoeva_split_launch.c	launch_manoeva_split_if_allowed	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/manoeva/update_actor_hit_recoil_and_removal.c	update_manoeva_item_disguise_recoil	1	the routine has another body
+callback	src/dungeon/monster/noise/update_noise_attack.c	update_noise_attack	1	the routine has another position
+callback	src/dungeon/monster/nyuel/create_cylindrical_effect.c	create_cylindrical_effect	1	the routine has another position
+callback	src/dungeon/monster/picket/update_picket_spell_leap.c	update_picket_spell_cast	1	the routine has another position
+callback	src/dungeon/monster/picket/update_sleeping_picket.c	update_sleeping_picket	1	the routine has another actor
+callback	src/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.c	try_attack_target_tile	1	the routine has another actor
+callback	src/dungeon/monster/selfi/install_selfi_action_handler.c	install_selfi_action_handler	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	spawn_randomized_oscillating_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/troll/troll_flash_effects.c	create_tracked_attachment_sprite	1	the routine has another position
+callback	src/dungeon/monster/troll/troll_flash_effects.c	create_troll_ranged_target_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.c	update_sleeping_troll	1	the routine has another actor
+callback	src/dungeon/monster/u_boat/create_owner_linked_directional_object.c	create_owner_linked_directional_object	1	the routine has another position and another sprite
+callback	src/dungeon/monster/u_boat/finish_u_boat_tile_move.c	walk_u_boat_to_tile	1	the routine has another actor
+callback	src/dungeon/monster/univern/create_anchored_directional_object.c	update_univern_recoil	1	the routine has another position
+callback	src/dungeon/monster/viper/update_viper_egg_grab.c	update_viper_egg_grab	1	the routine has another body
+callback	src/dungeon/monster/volcano/volcano_actions.c	create_four_gray_sprite_effects	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/volcano/volcano_actions.c	create_gray_sprite_ahead	1	the routine has another position and another sprite
+callback	src/dungeon/monster/volcano/volcano_actions.c	try_begin_volcano_rock_creation	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/player/begin_selected_target_level_up.c	begin_selected_target_level_up	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/player/create_familiar_deployment_overlay.c	create_familiar_deployment_overlay	1	the routine has another position and another sprite
+callback	src/dungeon/player/state/create_familiar_deployment_effect_with_owner_state.c	create_familiar_deployment_effect_with_owner_state	1	the routine has another position and another sprite
+callback	src/dungeon/spell/blizzard_sword.c	update_blizzard_sword_spell	1	the routine has another position and another sprite
+callback	src/dungeon/spell/brid.c	update_brid_spell	1	the routine has another sprite
+callback	src/dungeon/spell/dark_wave/projectile_trail_and_bursts.c	create_random_offset_effect	1	the routine has another position
+callback	src/dungeon/spell/dark_wave/projectile_trail_and_bursts.c	create_randomized_radial_effect	1	the routine has another position
+callback	src/dungeon/spell/deawall.c	draw_linked_brightness_points	1	the routine has another position
+callback	src/dungeon/spell/deawall.c	update_deawall_spell	1	the routine has another sprite
+callback	src/dungeon/spell/deoforth/create_dimmed_copy_effect.c	create_dimmed_copy_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/spell/deoforth/update_deoforth_spell.c	update_deoforth_spell	1	the routine has another position
+callback	src/dungeon/spell/flay_finger.c	draw_brightness_scaled_point_chain	1	the routine has another position
+callback	src/dungeon/spell/gaia_shoot.c	animate_waving_point_pair_and_fade	1	the name says that it points at the first of several
+callback	src/dungeon/spell/gaia_shoot.c	create_fading_copy_effect	1	the routine has another position and another sprite
+callback	src/dungeon/spell/ice_finger.c	draw_linked_points_by_brightness	1	the routine has another position
+callback	src/dungeon/spell/ice_finger.c	update_ice_finger_spell	1	the routine has another sprite
+callback	src/dungeon/spell/ladown/mirrored_sprites_and_target_fade.c	create_owner_linked_mirrored_sprite	1	the routine has another position and another sprite
+callback	src/dungeon/spell/ledown.c	draw_linked_brightness_points	1	the routine has another position
+callback	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_linked_shaded_tiles	1	the routine has another position
+callback	src/dungeon/spell/lodown.c	draw_dimmed_height_effect_points	1	the routine has another position
+callback	src/dungeon/spell/neabreath.c	draw_shaded_point_chain	1	the routine has another position
+callback	src/dungeon/spell/noabrid.c	update_noabrid_spell	1	the routine has another sprite
+callback	src/dungeon/spell/noasled.c	update_noasled_spell	1	the routine has another sprite
+callback	src/dungeon/spell/rise/draw_concentric_effect_layers.c	draw_concentric_effect_layers	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/spell/rise/draw_counter_rotating_cylinders.c	draw_counter_rotating_cylinders	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/spell/rise/draw_fixed_size_counter_rotating_cylinders.c	draw_fixed_size_counter_rotating_cylinders	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/spell/wind_cutter.c	update_wind_cutter_spell	1	the routine has another sprite
+callback	src/engine/graphics/draw_linked_sprites.c	draw_linked_sprites	1	the name says that it points at the first of several
+callback	src/engine/graphics/linked_sprite_model_rendering.c	draw_linked_sprite_nodes	1	the name says that it points at the first of several
+callback	src/engine/graphics/project_and_draw_sprite_node_chain.c	project_and_draw_sprite_node_chain	1	the name says that it points at the first of several
+callback	src/frontend/title/update_title_menu_item.c	update_title_menu_item	1	the routine has another position
+callback	src/town/map/door_transition/update_door_projection_sprite.c	update_door_projection_sprite	1	the routine has another position
+callback	src/town/menu/object/create_timed_effect_object.c	create_timed_effect_object	1	the routine has another sprite
+callback	src/town/scene/pool/update_pool_cleaning_effect.c	update_pool_cleaning_effect	1	the routine has another sprite
+enum	include/shared/item_ids.h	BellId	1	one of the lists of ids; each kind of item has its enum
+enum	include/shared/item_ids.h	CrystalId	1	one of the lists of ids; each kind of item has its enum

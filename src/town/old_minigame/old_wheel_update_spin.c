@@ -15,10 +15,8 @@ typedef struct {
     u8 pad[16];
 } LocalRecord;
 
-
 /* The wheel of the older casino game: keeps the player on or outside it, turns it and reads the sector under them. */
-void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, SpriteFrameState *sprite) {
     LocalRecord light_upload;
     BettingGame *game;
     s32 dx_angle_shift_or_index;
@@ -95,8 +93,8 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
                 }
             }
         } else {
-            wheel->target.x.v = WORLD_UNITS(0x360);
-            wheel->target.y.v = WORLD_UNITS(0x360);
+            wheel->target.x.v = WORLD_UNITS(864);
+            wheel->target.y.v = WORLD_UNITS(864);
         }
 
     }
@@ -197,7 +195,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     /* fallthrough */
     case WHEEL_SPIN_WON_LIGHTS:
         for (dx_angle_shift_or_index = 0; dx_angle_shift_or_index < 3; dx_angle_shift_or_index++) {
-            light_upload.rect.x = 0x7A + dx_angle_shift_or_index * 0x10;
+            light_upload.rect.x = 122 + dx_angle_shift_or_index * 16;
             light_upload.rect.w = 6;
             light_phase = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
             old_minigame_LoadImage(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));

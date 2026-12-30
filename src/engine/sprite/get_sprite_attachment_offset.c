@@ -4,7 +4,6 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-
 /* Get the attachment offset. If the point is missing, use 64 units above the sprite when the animation loops or
  * ends, otherwise return null. */
 SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
@@ -20,7 +19,7 @@ SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, Spri
     } else if (sprite->flags & SPRITE_ANIM_DONE) {
         record = records;
         out_vec->vx = out_vec->vy = 0;
-        out_vec->vz = -0x40;
+        out_vec->vz = -64;
     }
     return record;
 }

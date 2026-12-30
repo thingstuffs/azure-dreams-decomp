@@ -3,9 +3,8 @@
 
 /* Find word number limit in two-byte text: give its byte offset, its length and the characters in earlier words,
  * spaces not counted. */
-void find_text_word_bounds(u8 *text, s32 limit, s32 *start_out,
-                   s32 *length_out, s32 *chars_before_out)
-{
+void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out,
+                   s32 *length_out, s32 *chars_before_out) {
     s32 byte_offset = 0;
     s32 word_length = 0;
     s32 word_index;

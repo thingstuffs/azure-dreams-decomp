@@ -8,9 +8,6 @@
 #include "dungeon/level.h"
 #include "shared/object_node.h"
 
-
-
-
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "shared/actor_property_flags.h"
@@ -43,7 +40,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
 
         position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
 
         if (!(actor->creature.property_flags & ACTOR_PARTY_MEMBER)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -56,7 +53,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
                 TERRAIN_FROM_TOP);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
-            body->action_timer = 0x10;
+            body->action_timer = 16;
             body->action_phase++;
         }
         break;

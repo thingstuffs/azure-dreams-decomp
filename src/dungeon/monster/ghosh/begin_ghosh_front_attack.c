@@ -16,8 +16,7 @@
 
 /* Starts Ghosh's front attack against a compatible neighbour within 64 height
  * units; returns 1 when started, 0 if no target suits, -1 while busy. */
-s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local, as in its Beldo twin */
     ActorRecord *target;
 
@@ -54,12 +53,12 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 6;
         actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         return MONSTER_ATTACK_STARTED;
     }
 

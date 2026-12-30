@@ -12,7 +12,7 @@
 
 /* Applies the pending HP change to Kewne, never leaving it at 0 HP, then plays the recoil and settles Kewne on its
  * tile. */
-void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
     s32 min_hp;
     s32 state;
@@ -31,13 +31,13 @@ void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        motion->velocity_x.v = (-(dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)])) << 0xF;
-        motion->velocity_y.v = (-(dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)])) << 0xF;
+        position->velocity_x.v = (-(dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)])) << 15;
+        position->velocity_y.v = (-(dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)])) << 15;
         body->action_timer = 8;
     /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v += (dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 0xA;
-        motion->velocity_y.v += (dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 0xA;
+        position->velocity_x.v += (dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 10;
+        position->velocity_y.v += (dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 10;
         body->action_timer--;
         if (body->action_timer <= 0) {
             if (actor->creature.hp == 0) {
@@ -51,19 +51,19 @@ void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *motion, Spr
     case ACTOR_RECOIL_SETTLE:
         ticks_left = body->action_timer;
         if (ticks_left != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xF) / ticks_left;
-            motion->velocity_y.v =
-                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xF) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / ticks_left;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer <= 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
-                body->action_callback.handler = dispatch_kewne_uncached_actions;
+                body->action_callback.handler = update_kewne_uncached_turn;
             } else {
-                body->action_callback.handler = dispatch_kewne_uncached_actions;
+                body->action_callback.handler = update_kewne_uncached_turn;
             }
         }
         return;

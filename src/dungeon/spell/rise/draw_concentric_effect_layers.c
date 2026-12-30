@@ -20,7 +20,7 @@ s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, ObjectPosition *center
     narrow_radius = ((rsin(spell->timer << 6) >> 4) * 0x18) >> 8;
     draw_shaded_textured_cylinder(spell, center, sprite, spell->age << 5, height,
                   wide_radius, BLEND_RATE_ADD_QUARTER, 0x40);
-    draw_shaded_textured_cylinder(spell, center, sprite, (-( spell->age << 0x16)) >> 0x10,
+    draw_shaded_textured_cylinder(spell, center, sprite, (-( spell->age << 22)) >> 16,
                   height, narrow_radius, BLEND_RATE_ADD, narrow_brightness & 0xFF);
     return 0;
 }

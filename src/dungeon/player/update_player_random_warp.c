@@ -28,15 +28,15 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             (view_outline_snap_pending = 1, -0x400));
-        body->height_offset.parts.high = -0x200;
-        body->action_timer = 0x10;
+        body->height_offset.parts.high = -512;
+        body->action_timer = 16;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
         return;
     case ACTOR_RANDOM_WARP_FALL:
         actor->creature.facing += ANGLE_STEP;
         if (body->action_work.player.input_flags & PLAYER_ON_GROUND) {
-            body->action_timer = 0x20;
+            body->action_timer = 32;
             body->action_phase++;
         }
         return;

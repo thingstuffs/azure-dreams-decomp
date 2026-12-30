@@ -132,7 +132,6 @@ s32 card_dev_start_load_after_clear(void);
 /* card_dev_begin_option_row_transition.c */
 void card_dev_begin_option_row_transition(ObjectNodeHeader *object, s32 target_row);
 
-
 /* card_dev_bind_panel_template.c */
 MenuDisplayNode *card_dev_bind_panel_template(CardMenuDisplayNode **entries);
 
@@ -283,9 +282,8 @@ s32 card_dev_load_slot_metadata(s32 slot_index);
 /* card_dev_wait_before_save_write.c */
 void card_dev_wait_before_save_write(CardDevSaveDestinationScreen *screen);
 
-
 /* card_dev_no_op_save.c */
-void card_dev_no_op_save(struct CardDevSaveWork *save);
+void noop_card_dev_save(struct CardDevSaveWork *save);
 
 /* card_dev_open_events.c */
 void card_dev_open_events(void);
@@ -501,7 +499,7 @@ void card_dev_release_dialog_texts(CardDevDialogDisplay *dialog);
 void set_value_output_position(struct SettingsOwnerLinkedBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* find_text_word_bounds.c */
-void find_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *chars_before_out);
+void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *chars_before_out);
 
 /* card_dev_start_slot_load_or_report_empty.c */
 void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task);
@@ -540,7 +538,7 @@ ColorCommand *init_menu_row_entry(CardDevDialogDisplay *unused_dialog, ColorComm
 void mark_node_for_removal(unsigned short *node_body);
 
 /* no_op_card_hook.c */
-void no_op_card_hook(struct CardSaveImage *save);
+void noop_card_save_hook(struct CardSaveImage *save);
 
 /* The selected initializer receives the whole node. Its update receives the body at +0x20. */
 typedef struct CardDevLinkedValue {
@@ -563,7 +561,7 @@ void card_dev_recheck_selected_channel(void);
 void create_title_menu_when_task_done(void *body);
 
 /* card_boot_save_slot_copy.c */
-void initialize_save_description(struct CardSaveImage *save, s32 record_index);
+void init_save_description(struct CardSaveImage *save, s32 record_index);
 void write_save_and_refresh_slot_windows(struct CardSlotMenuState *menu);
 
 /* save_file_load_and_write.c */
@@ -595,7 +593,6 @@ struct MenuLineBody;
 extern s32 card_dev_saved_slot_marker_commands[];
 
 void card_dev_initialize_background(CardBackgroundBody *background, ObjectNodeHeader *owner);
-
 
 extern s32 card_dev_saved_slot_marker_commands[];
 

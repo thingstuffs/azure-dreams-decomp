@@ -8,13 +8,11 @@
 #include "town/scene/dialogue.h"
 #include "town/player/state.h"
 
-
 /*
  * Returns selector-specific dialogue for IDs 12, 18, and 19, processes F_sbs32_pad08 for ID 19,
  * and delegates IDs 52 through 54 to milestone awards. Uses scene_string_fallback for other IDs.
  */
-u8 *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id)
-{
+u8 *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id) {
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:

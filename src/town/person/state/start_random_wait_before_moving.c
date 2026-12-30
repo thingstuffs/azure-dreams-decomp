@@ -7,7 +7,6 @@
 #include "engine/window.h"
 #include "town/person/object.h"
 
-
 /* Lets the person rest in the first animation for a random 21, 42, 63 or 84 ticks before choosing a direction. */
 void start_random_wait_before_moving(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations((object), sprite, *object->animation_tables.lists);

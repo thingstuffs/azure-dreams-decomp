@@ -40,16 +40,14 @@ typedef struct DungeonMenuSetupBody {
     s32 switched_off;
 } DungeonMenuSetupBody;
 
-
 extern void *dungeon_menu_element_record_lists; /* first of nine command pointers */
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern StorageVector dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);
 MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 alternate_layout);
 
-
-void initialize_nine_records_and_vectors(MenuTableSetup *setup);
-s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
+void init_nine_records_and_vectors(MenuTableSetup *setup);
+s32 init_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
 void *create_dungeon_menu_object(void);
 
 /* Bits shared by DungeonMenuSetupBody.display_flags and target_display_flags. */

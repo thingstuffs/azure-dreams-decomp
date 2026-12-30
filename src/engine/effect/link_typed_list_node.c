@@ -8,12 +8,12 @@ void link_typed_list_node(ObjectNodeHeader *anchor, ObjectNodeHeader *node) {
 
     unlink_node(node);
 
-    if (anchor != 0) {
+    if (anchor != NULL) {
         next_node = anchor->chain_next;
         anchor->chain_next = node;
         node->draw_prev = anchor;
         node->chain_next = next_node;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             next_node->draw_prev = node;
         }
     } else {

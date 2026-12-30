@@ -16,7 +16,6 @@ typedef struct WarpPhaseEffectBody {
     s16 initialized;
 } WarpPhaseEffectBody;
 
-
 extern FixedPosition3D warp_motion_target;
 
 #endif

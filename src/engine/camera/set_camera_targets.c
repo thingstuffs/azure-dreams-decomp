@@ -6,15 +6,14 @@
 #include "engine/camera.h"
 
 /* Set position and rotation targets, adjusting rotation components across the 12-bit wrap. */
-void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 duration)
-{
+void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 duration) {
     GameView *view = &g_game_work.view;
     u16 current_angle;
 
-    if (target_position != 0) {
-        initialize_three_component_interpolation(&view->slot[VIEW_SLOT_POSITION].work.interpolation, target_position, duration, &view->camera_position.vx);
+    if (target_position != NULL) {
+        init_three_component_interpolation(&view->slot[VIEW_SLOT_POSITION].work.interpolation, target_position, duration, &view->camera_position.vx);
     }
-    if (target_rotation != 0) {
+    if (target_rotation != NULL) {
         /* Both angles are taken to -0x800..0x7FF; if they lie more than half a turn apart, the target goes to the turn of the present angle. */
         target_rotation->x = target_rotation->x & ANGLE_HALF_TURN ? target_rotation->x | 0xF800 : target_rotation->x & ANGLE_HALF_TURN_MASK;
         current_angle = view->camera_rotation.parts.camera_rotation_x & ANGLE_HALF_TURN
@@ -40,6 +39,6 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 durati
         if (abs(target_rotation->z - view->camera_rotation.parts.viewAngle) > ANGLE_HALF_TURN) {
             target_rotation->z = (current_angle & 0xF000) | (target_rotation->z & ANGLE_MASK);
         }
-        initialize_three_component_interpolation(&view->slot[VIEW_SLOT_ROTATION].work.interpolation, &target_rotation->x, duration, &view->camera_rotation.parts.camera_rotation_x);
+        init_three_component_interpolation(&view->slot[VIEW_SLOT_ROTATION].work.interpolation, &target_rotation->x, duration, &view->camera_rotation.parts.camera_rotation_x);
     }
 }

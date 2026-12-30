@@ -9,8 +9,7 @@
  * Clears the first two bytes after count four-byte entries and returns the original entry-table
  * base.
  */
-static __inline__ DungeonItemEntry *terminate_entries(DungeonItemEntry *base, s32 count)
-{
+static __inline__ DungeonItemEntry *terminate_entries(DungeonItemEntry *base, s32 count) {
     base[count].kind = ITEM_KIND_NONE;
     base[count].subtype = 0;
     return base;

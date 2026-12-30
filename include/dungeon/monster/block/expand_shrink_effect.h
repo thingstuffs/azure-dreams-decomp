@@ -30,8 +30,6 @@ enum BlockSpellEffectPhase {
 };
 
 /* The flash phase of ExpandShrinkEffectBody sets the brightness of the sprite copy. */
-enum BlockSpellBrightness {
-    BLOCK_SPELL_FLASH_LEVEL = 0x50, /* Set all channels to the flash level before the shrinking copy fades */
-};
+#define BLOCK_SPELL_FLASH_LEVEL 0x50 /* Set all channels to the flash level before the shrinking copy fades */
 
 #endif

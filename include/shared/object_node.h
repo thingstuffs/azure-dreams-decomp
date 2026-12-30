@@ -1,14 +1,14 @@
 #ifndef SHARED_OBJECT_NODE_H
 #define SHARED_OBJECT_NODE_H
 
-/* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record. allocate_list_node(flags,
+/* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record. alloc_list_node(flags,
  * head) takes a free node, clears it (0x49 words), links it at *head (node->next = *head; *head = node; node->pprev =
  * head; next->pprev = &node->next), sets +0x1E = flags | 0x4000 and, for the flags that ask for a sprite or a position,
  * points +0x0C or +0x08 into the node's payload. scene_object_list_anchor is a statically allocated node (dungeon,
  * town), mostly passed as `head` (a node's `next` slot is the head of the list linked behind it). Town code reaches the
  * record behind it as town_player_record. */
 /* Object-list header preceding a callback-specific body.
- * reset_node_pool seeds free nodes; allocate_list_node clears and links each allocated node. */
+ * reset_node_pool seeds free nodes; alloc_list_node clears and links each allocated node. */
 #include "shared/object_node_flags.h"
 
 struct ObjectPosition;
@@ -53,27 +53,27 @@ extern ObjectNodeHeader *registered_draw_objects[DRAW_CALLBACK_COUNT];
 /* What a node carries beside its body, asked for with the flags given to the allocators (engine/node/allocate_list_node.c).
  * The sprite record comes in three lengths, and the longest one asked for counts; every request but none at all and
  * NODE_EVICTABLE alone brings a position record too. */
-#define NODE_PLAIN_SPRITE 0x1 /* sprite record up to angle_x: frame, colour, palette and flags */
-#define NODE_SPRITE 0x2 /* sprite record up to offset_y: with rotation and scale as well */
-#define NODE_SPRITE_4 0x4 /* the same request as NODE_SPRITE */
-#define NODE_POSITION 0x10
-#define NODE_ANIMATION 0x100 /* whole sprite record: with tile, room and animation as well */
-#define NODE_WITH_PLAIN_SPRITE (NODE_POSITION | NODE_PLAIN_SPRITE)
-#define NODE_WITH_SPRITE (NODE_POSITION | NODE_SPRITE)
-#define NODE_WITH_ANIMATION (NODE_POSITION | NODE_SPRITE | NODE_ANIMATION)
-#define NODE_TOWN_OBJECT 0x24 /* objects of the town have these two bits as well: NODE_SPRITE_4, and 0x20, which nothing tests */
-/* The tests of the allocators. 0x40 asks for the short sprite record like NODE_PLAIN_SPRITE; no caller gives it. */
-#define NODE_PLAIN_SPRITE_MASK (NODE_PLAIN_SPRITE | 0x40)
-#define NODE_SPRITE_MASK (NODE_SPRITE | NODE_SPRITE_4)
-#define NODE_POSITION_MASK (NODE_POSITION | NODE_PLAIN_SPRITE_MASK | NODE_SPRITE_MASK | NODE_ANIMATION)
+enum NodeRequest {
+    NODE_PLAIN_SPRITE = 0x1, /* sprite record up to angle_x: frame, colour, palette and flags */
+    NODE_SPRITE = 0x2, /* sprite record up to offset_y: with rotation and scale as well */
+    NODE_SPRITE_4 = 0x4, /* the same request as NODE_SPRITE */
+    NODE_POSITION = 0x10,
+    NODE_ANIMATION = 0x100, /* whole sprite record: with tile, room and animation as well */
+    NODE_WITH_PLAIN_SPRITE = NODE_POSITION | NODE_PLAIN_SPRITE,
+    NODE_WITH_SPRITE = NODE_POSITION | NODE_SPRITE,
+    NODE_WITH_ANIMATION = NODE_POSITION | NODE_SPRITE | NODE_ANIMATION,
+    NODE_TOWN_OBJECT = 0x24, /* objects of the town have these two bits as well: NODE_SPRITE_4, and 0x20, which nothing tests */
+    /* The tests of the allocators. 0x40 asks for the short sprite record like NODE_PLAIN_SPRITE; no caller gives it. */
+    NODE_PLAIN_SPRITE_MASK = NODE_PLAIN_SPRITE | 0x40,
+    NODE_SPRITE_MASK = NODE_SPRITE | NODE_SPRITE_4,
+    NODE_POSITION_MASK = NODE_POSITION | NODE_PLAIN_SPRITE_MASK | NODE_SPRITE_MASK | NODE_ANIMATION,
+};
 
 /* Returns pool storage containing this header and a flag-selected body. */
-ObjectNodeHeader *allocate_flagged_object_node(int flags);
+ObjectNodeHeader *alloc_flagged_object_node(int flags);
 
 /* Byte distance between ObjectNodeHeader and the body used by its callbacks. */
-enum NodeLayout {
-    NODE_HEADER_BYTES = 0x20, /* Step past the header to reach the body or back from the body to its header */
-};
+#define NODE_HEADER_BYTES 0x20 /* Step past the header to reach the body or back from the body to its header */
 
 /* The node allocation flags determine how many bytes of SpriteFrameState to reserve. */
 enum NodeSpriteSize {
@@ -83,8 +83,6 @@ enum NodeSpriteSize {
 };
 
 /* The optional ObjectPosition occupies this many bytes ahead of the sprite tail. */
-enum NodePositionSize {
-    NODE_POSITION_BYTES = 0x18, /* Reserve the position record ahead of any sprite data */
-};
+#define NODE_POSITION_BYTES 0x18 /* Reserve the position record ahead of any sprite data */
 
 #endif

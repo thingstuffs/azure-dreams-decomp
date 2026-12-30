@@ -34,7 +34,7 @@ void second(void) { first(0); }
             src.mkdir(parents=True)
             (src / 'creator.c').write_text('''
 void create(void) {
-  ObjectNodeHeader *node = allocate_flagged_object_node(0x12);
+  ObjectNodeHeader *node = alloc_flagged_object_node(0x12);
   Body *body;
   body = NODE_BODY(node);
   node->update_callback = update;
@@ -78,10 +78,10 @@ void update(void *state, void *sprite) { F(state, 0); F(sprite, 2); }
     def test_draw_registration_and_ambiguous_installers_are_not_typed(self):
         cb = Function('src/cb.c', 'update', 'void *state', '', 1)
         a = Function('src/a.c', 'create_a', '',
-                     'ObjectNodeHeader *node = allocate_list_node(0x12, 0);\n'
+                     'ObjectNodeHeader *node = alloc_list_node(0x12, 0);\n'
                      'A *body; body = NODE_BODY(node); node->update_callback = update;', 1)
         b = Function('src/b.c', 'create_b', '',
-                     'ObjectNodeHeader *node = allocate_list_node(0x12, 0);\n'
+                     'ObjectNodeHeader *node = alloc_list_node(0x12, 0);\n'
                      'B *body; body = NODE_BODY(node); node->update_callback = update;', 1)
         row = dict(file='src/cb.c', function='update', base_expr='state')
         ambiguous = classify(row, cb, [(a, 'callback_store', 3), (b, 'callback_store', 3)], {})
@@ -94,7 +94,7 @@ void update(void *state, void *sprite) { F(state, 0); F(sprite, 2); }
     def test_draw_alias_and_cast_body_are_linked(self):
         cb = Function('src/cb.c', 'draw', 'void *state', '', 1)
         creator = Function('src/creator.c', 'create', '', '''
-          ObjectNodeHeader *node = allocate_list_node(0x211, head);
+          ObjectNodeHeader *node = alloc_list_node(0x211, head);
           Colored *body;
           void *handler;
           handler = draw;
@@ -110,7 +110,7 @@ void update(void *state, void *sprite) { F(state, 0); F(sprite, 2); }
     def test_typed_callback_alone_does_not_type_creator(self):
         cb = Function('src/cb.c', 'update', 'Body *state', '', 1)
         creator = Function('src/create.c', 'create', '',
-                           'node = allocate_list_node(0x12, head); node->update_callback = update;', 1)
+                           'node = alloc_list_node(0x12, head); node->update_callback = update;', 1)
         result = classify(dict(file=cb.file, function=cb.name, base_expr='state'), cb,
                           [(creator, 'callback_store', 2)], {})
         self.assertEqual(result['record_type'], 'Body')

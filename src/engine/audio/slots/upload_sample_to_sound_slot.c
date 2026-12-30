@@ -6,8 +6,7 @@
 #include "engine/audio/sequence.h"
 
 /* Reserves a sound slot and transfers sample data to the requested sound RAM address. */
-s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot)
-{
+s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot) {
     s16 slot_id;
     s32 slot_index;
     SoundBankSlot *slot;

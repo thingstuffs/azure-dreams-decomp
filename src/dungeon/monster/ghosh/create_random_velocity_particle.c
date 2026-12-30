@@ -11,12 +11,11 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/effect.h"
 
-enum { GHOSH_PARTICLE_GRAY = 0x16 };
+#define GHOSH_PARTICLE_GRAY 0x16
 
 /* Creates an offset dark-gray Ghosh particle with randomized velocity, scale 0x400, and the
  * growing-particle callback. */
-void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset)
-{
+void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset) {
     ObjectNodeHeader *object;
     ObjectPosition *transform;
     SpriteFrameState *display;
@@ -25,10 +24,10 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
     s32 z_fixed;
     u16 x_integer;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         particle = NODE_BODY(object);
-        particle->remaining_ticks = 0x1A;
+        particle->remaining_ticks = 26;
         object->update_callback = update_accelerating_growing_particle;
         register_node(object, project_sprite_chain);
 

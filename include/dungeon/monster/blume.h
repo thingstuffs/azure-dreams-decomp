@@ -13,8 +13,6 @@
 extern u8 blume_direction_frames[];
 extern u8 blume_sleep_direction_frames[];
 
-
-
 typedef struct DirectionalParticlesAndResetActorBody {
     /* PAD: Bytes 0x00-0x95, 0x9A, 0x9C-0x9D, 0xA0-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
@@ -58,23 +56,22 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
 
 /* Callback entry points. */
 struct BlumeFadingMotionBody;
-void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
+void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_blume_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
+void update_blume_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
-void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
+void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
 void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/turn_dispatch.h"
 
-void resume_blume_actions_after_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_blume_random_warp(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void finish_blume_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_blume_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_blume_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_blume_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-void resume_blume_actions_after_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
+void settle_blume_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 blume_hop_direction_frames[];
 extern u8 blume_landing_direction_frames[];
@@ -85,10 +82,7 @@ extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];
 extern u8 blume_reset_direction_frames[];
 
-
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum BlumeState {
-    BLUME_STATE_BRAINWASH = 0x17, /* particles that can brainwash the target */
-};
+#define BLUME_STATE_BRAINWASH 0x17 /* particles that can brainwash the target */
 
 #endif

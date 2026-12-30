@@ -9,7 +9,6 @@
 #include "town/person/mother/mother_event_motion.h"
 #include "town/scene/motion.h"
 
-
 /* Moves the actor along a curve; side contact with the player, or the timer running out, starts a random wait. */
 void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *adjustment;
@@ -20,7 +19,7 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
         return;
     }
 
-    angle = actor->origin_y; actor->origin_y -= 0x40;
+    angle = actor->origin_y; actor->origin_y -= 64;
     actor->heading = angle - 0x440;
 
     position->x.w.i = actor->origin_x +
@@ -30,7 +29,7 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
         actor->origin_x;
 
     adjustment = get_box_overlap_axis(&actor->collider.head, &town_actor_control.collider);
-    if (adjustment != 0) {
+    if (adjustment != NULL) {
         axis = adjustment->axis;
         if (axis != 2) {
             if (axis == 0) {

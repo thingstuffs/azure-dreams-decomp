@@ -78,7 +78,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     body->action_phase = 0;
     if (attack_result != MONSTER_ATTACK_REJECTED) {
         body->action_id = ACTOR_STATE_ATTACK;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
@@ -86,7 +86,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         anim_table = baloon_attack_frames;
         SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     }
     return attack_result;
 }

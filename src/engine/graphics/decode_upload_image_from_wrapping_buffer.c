@@ -6,8 +6,7 @@
 #include "engine/graphics/image_scratch.h"
 
 /* Decodes and uploads an image, wrapping the decode buffer and waiting for the GPU when full. */
-void decode_upload_image_from_wrapping_buffer(void *encoded_data, RECT *image_rect)
-{
+void decode_upload_image_from_wrapping_buffer(void *encoded_data, RECT *image_rect) {
     s32 height_bytes;
     s32 image_bytes;
 

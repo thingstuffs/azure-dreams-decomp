@@ -9,8 +9,7 @@
 /* Move, shrink and fade the sprite. Mark it for removal when both horizontal distances from the origin are under 16
  * units or the fade counter runs out. */
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
-                                    SpriteFrameState *sprite)
-{
+                                    SpriteFrameState *sprite) {
     s32 distance_x;
     s32 distance_y;
     s16 reduced_size;
@@ -24,9 +23,9 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     effect->step[2] += effect->step_delta[2];
 
     distance_x = __builtin_abs(effect->origin_x - position->x.w.i);
-    if (distance_x < 0x10) {
+    if (distance_x < 16) {
         distance_y = __builtin_abs(effect->origin_y - position->y.w.i);
-        if (distance_y < 0x10) {
+        if (distance_y < 16) {
             NODE_MARK_REMOVE(effect);
         }
     }

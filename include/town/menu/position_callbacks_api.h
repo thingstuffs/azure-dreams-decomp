@@ -6,7 +6,7 @@ struct LitMeshSprite;
 #include "common.h"
 
 /* Door mesh setup by part index and position tracking for linked effects. */
-void initialize_door_mesh_to_follow_heading(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void init_door_mesh_to_follow_heading(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 struct TownObjectRecord;
 void follow_linked_position_or_retire(struct TownObjectRecord *object, ObjectPosition *position);

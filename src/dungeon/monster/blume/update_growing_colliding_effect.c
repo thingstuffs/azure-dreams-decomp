@@ -6,8 +6,6 @@
 #include "shared/object_flags.h"
 #include "slus.h"
 
-
-
 /* GrowingCollidingEffectBody.phase_latch guards one-time work within each particle phase. */
 enum BlumeParticleLatch {
     BLUME_PARTICLE_LATCH_ARMED = 0, /* Ground contact may still change the timer */
@@ -48,7 +46,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                 position->z.w.i - 4)
-            - 0x11;
+            - 17;
             position->z.w.frac = 0;
             if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
                 effect->phase_latch = BLUME_PARTICLE_LATCH_USED;
@@ -81,8 +79,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
     if (phase == BLUME_PARTICLE_FADE) {
         if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
             effect->phase_latch = phase;
-            effect->ticks_left = 0x14;
-            effect->tick_count = 0x14;
+            effect->ticks_left = 20;
+            effect->tick_count = 20;
             effect->velocity_x = effect->velocity_y = 0;
         }
         sprite->scale_x += 0xC8;
@@ -101,7 +99,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                 position->z.w.i - 4)
-            - 0x11;
+            - 17;
             position->z.w.frac = 0;
             if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
                 effect->phase_latch = phase;

@@ -10,14 +10,9 @@
 #include "sdk/libc.h"
 #include "engine/node.h"
 
-
-
-
-
 /* Create Golem's punch line with random elevation and azimuth. Start it at Golem's position plus the offset of
  * attachment 3 when available. */
-void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
-{
+void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite) {
     SVECTOR delta;
     s32 random_value;
     ObjectNodeHeader *object;
@@ -26,7 +21,7 @@ void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin,
     SpriteFrameState *source;
     ObjectPosition *effect_position;
 
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
     if (object != NULL) {
         object->update_callback = &update_golem_punch_line_and_damage;
         register_node(object, project_sprite_chain);
@@ -56,7 +51,7 @@ void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin,
 
         delta.vx = delta.vy = delta.vz = 0;
         source = effect->owner_sprite;
-        if (get_sprite_attachment_offset(source->source, source, &delta, GOLEM_LINE_ATTACHMENT) != 0) {
+        if (get_sprite_attachment_offset(source->source, source, &delta, GOLEM_LINE_ATTACHMENT) != NULL) {
             effect_position->x.w.i += delta.vx;
             effect_position->y.w.i += delta.vy;
             effect_position->z.w.i += delta.vz;
@@ -66,7 +61,7 @@ void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin,
         } else {
             effect->attach_offset_x = 0;
             effect->attach_offset_y = 0;
-            effect->attach_offset_z = -0x40;
+            effect->attach_offset_z = -64;
         }
         return object;
     }

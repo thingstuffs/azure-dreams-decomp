@@ -9,8 +9,7 @@
  * While SOUND_SEQUENCE_PLAYING is set, sets both sequence channels to the task's level, scaled by g_volume_scale[1]
  * and its ramp level, within seven bits.
  */
-void apply_scaled_sound_slot_volume(void)
-{
+void apply_scaled_sound_slot_volume(void) {
     s32 scale_product;
     s32 scaled_value;
     s16 channel_value;

@@ -77,14 +77,14 @@ s32 func_80019814(void *object, s32 index);
 u8 *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 u8 *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 u8 *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
-void clear_sbs22_pad36_flag(void);
+void clear_script_flag_sbs22_pad36(void);
 s32 has_held_or_carried_octopus_dumplings(void);
 u8 *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
-void set_sbs22_pad37_flag(void);
-void clear_sbs22_pad37_flag(void);
+void set_script_flag_sbs22_pad37(void);
+void clear_script_flag_sbs22_pad37(void);
 #include "town/scene/record_services.h"
 
-void set_sbs04_pad07_flag(void);
+void set_script_flag_sbs04_pad07(void);
 u8 *select_response_by_selector_and_flags(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 #include "town/scene/dialogue.h"
 u8 *select_lookup_or_threshold_fallback(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
@@ -96,21 +96,20 @@ u8 *select_fur_love_response_for_fur(struct SceneObjectSet *set, s32 entry_index
 void mark_progress_state_ready(void);
 s32 install_progress_interaction_once(struct SceneObjectSet *set, s32 index);
 s32 install_progress_interaction_or_apply(struct SceneObjectSet *set, s32 index);
-u8 *lookup_entry_with_fallback_e(struct SceneObjectSet *object, s32 check_value, s32 selector);
+u8 *select_fur_shop_response_with_floor_override_e(struct SceneObjectSet *object, s32 check_value, s32 selector);
 s32 apply_takoyaki_reward_entry(struct SceneObjectSet *set, s32 entry_index);
-void set_sbs22_pad04_flag(void);
-void clear_sbs22_pad04_flag(void);
+void set_script_flag_sbs22_pad04(void);
+void clear_script_flag_sbs22_pad04(void);
 
-
-void set_fur_love_flag(void);
-void clear_sbs22_pad34_flag(void);
-void set_sbs22_pad34_flag(void);
+void set_script_flag_fur_love(void);
+void clear_script_flag_sbs22_pad34(void);
+void set_script_flag_sbs22_pad34(void);
 void prepare_progress_choice_table(void);
 u8 *select_choice_data_by_kind(s32 unused0, s32 unused1, s32 person_id);
-void set_sbs22_pad28_flag(void);
-void set_sbs22_pad29_flag(void);
-void set_fur_kenkatyu_flag(void);
-void clear_fur_kenkatyu_flag(void);
+void set_script_flag_sbs22_pad28(void);
+void set_script_flag_sbs22_pad29(void);
+void set_script_flag_fur_kenkatyu(void);
+void clear_script_flag_fur_kenkatyu(void);
 #include "town/scene/fixed_position.h"
 #include "town/map/variant_data.h"
 s32 load_scene_sound_sequence_26(void);

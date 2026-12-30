@@ -15,8 +15,6 @@
 #include "dungeon/monster/beldo.h"
 #include "sdk/libc.h"
 
-
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -24,12 +22,9 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Runs Beldo's frame: queues beldo_effect_pool_script once no action is pending, then runs turn, action and facing.
  * In script 1 Beldo sinks toward the height kept in velocity_z, in script 2 it rises to about Z -0x3F0. */
-void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     u16 previous_turn_updates;
     u16 view_direction;
@@ -63,7 +58,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-            if (familiar != 0) {
+            if (familiar != NULL) {
                 familiar_sprite = NODE_HEADER(familiar)->sprite;
                 familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
@@ -72,7 +67,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = body->action_callback.handler;
-        if (callback == update_beldo_turn_action) {
+        if (callback == update_beldo_turn) {
             callback(body, position, sprite, actor);
             return;
         }
@@ -89,7 +84,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     }
 
     active_callback = body->action_callback.handler;
-    if (active_callback != 0) {
+    if (active_callback != NULL) {
         active_callback(body, position, sprite, actor);
     }
     beldo_callbacks[body->action_id](body, position, sprite, actor);
@@ -132,7 +127,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         if (target_height > height) {
             height_gap = target_height - height;
             height_gap = abs(height_gap);
-            if (height_gap >= 0x65) {
+            if (height_gap >= 101) {
                 next_z = current_z + 8;
                 position->z.w.i = next_z;
             } else {
@@ -146,7 +141,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         }
     }
 
-    if (body->tail.scratch.beldo.script_index == 2 && position->z.w.i >= -0x3EF) {
+    if (body->tail.scratch.beldo.script_index == 2 && position->z.w.i >= -1007) {
         position->z.w.i -= 4;
     }
 

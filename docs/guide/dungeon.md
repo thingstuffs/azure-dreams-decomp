@@ -2,12 +2,12 @@
 
 [Guide index](README.md) · [Engine objects](engine.md)
 
-Start with [`initialize_dungeon_floor_state`](../../src/dungeon/level/setup.c):
+Start with [`init_dungeon_floor_state`](../../src/dungeon/level/setup.c):
 it initializes records, clears the list of loaded monster banks, chooses or
 restores the floor and prepares resources. The monster tables of a story floor
 come later, from [`load_floor_spawn_tables`](../../src/dungeon/level/generate.c);
 the second tower draws its own. Then compare
-[`update_sleeping_actor`](../../src/dungeon/monster/frog/update_sleeping_actor.c),
+[`update_sleeping_frog`](../../src/dungeon/monster/frog/update_sleeping_actor.c),
 whose state switch advances actor actions and directional animation. Together
 they connect floor setup to the per-actor update path without assuming that a
 filename is itself a runtime entry point.
@@ -16,10 +16,10 @@ filename is itself a runtime entry point.
 
 | Folder under `src/dungeon/` | Feature and concrete implementation |
 | --- | --- |
-| `level/` | [`initialize_map_and_build_dungeon_floor`, `initialize_dungeon_floor_state`](../../src/dungeon/level/setup.c); [`clear_generation_cell_grid`, `mask_generation_cell_rect`, `load_floor_spawn_tables`](../../src/dungeon/level/generate.c) |
+| `level/` | [`init_map_and_build_dungeon_floor`, `init_dungeon_floor_state`](../../src/dungeon/level/setup.c); [`clear_generation_cell_grid`, `mask_generation_cell_rect`, `load_floor_spawn_tables`](../../src/dungeon/level/generate.c) |
 | `actor/` | Shared actor actions and status: [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) |
 | `player/` | Player/familiar commands: [`begin_familiar_summoning`](../../src/dungeon/player/begin_familiar_summoning.c) sets action state and searches for a valid nearby position |
-| `monster/<name>/` | Monster-specific action callbacks; [`start_kewne_attack_action`](../../src/dungeon/monster/kewne/start_kewne_attack_action.c) selects animation and prepares a directional attack |
+| `monster/<name>/` | Monster-specific action callbacks; [`begin_kewne_attack`](../../src/dungeon/monster/kewne/start_kewne_attack_action.c) selects animation and prepares a directional attack |
 | `item/` | Item-action dispatch, e.g. [`use_wind_crystal_to_return`](../../src/dungeon/item/use_wind_crystal_to_return.c), whose branches distinguish target kinds and actor state |
 | `spell/` | The spells, a file or a folder for a spell or a group of spells, e.g. [`transform_and_queue_mesh_primitives`](../../src/dungeon/spell/deowall.c) |
 | `effect/` | Visual effects that no single spell owns, e.g. [`create_actor_value_popup`](../../src/dungeon/effect/create_actor_value_popup.c) |
@@ -48,7 +48,7 @@ movement counts, active actor, monster spawn table and turn counter.
 The actor body is [`ActorRecord`](../../include/shared/entity.h); position and
 sprite records are separate [`ObjectPosition`](../../include/shared/entity.h)
 and [`SpriteFrameState`](../../include/shared/sprite_frame_state.h).
-[`update_sleeping_actor`](../../src/dungeon/monster/frog/update_sleeping_actor.c)
+[`update_sleeping_frog`](../../src/dungeon/monster/frog/update_sleeping_actor.c)
 accepts both sprite and actor pointers and uses view angle plus actor facing
 for animation selection. The player extends the actor prefix as `PlayerRecord`.
 Actor MP is stored at +0x24/+0x25 and capped by +0x66; compare
@@ -98,7 +98,7 @@ and goes on.
 [`reset_dungeon_runtime_state`](../../src/dungeon/level/setup.c) conditionally
 loads a set of file descriptors and a sprite bundle.
 For a recorded demo (dispatch entries from `0x12` up)
-`initialize_dungeon_floor_state` reads 12 sectors of saved state into
+`init_dungeon_floor_state` reads 12 sectors of saved state into
 `GAME_STATE` and sets the demo and playback flags.
 [`load_floor_spawn_tables`](../../src/dungeon/level/generate.c) reads a resource
 into `dungeon_resource_buffer`, copies two 32-byte table blocks and records a track variant.

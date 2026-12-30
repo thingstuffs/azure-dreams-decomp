@@ -9,12 +9,10 @@
 #include "engine/node.h"
 #include "dungeon/system.h"
 
-
 #include "dungeon/effect/tracked_sprite.h"
 #include "engine/menu.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
-
 
 /* Launch the item drop sprite upward. If allocation fails, try to place the item on the floor. */
 void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
@@ -23,7 +21,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     ObjectPosition *position;
     ItemDropEffectBody *drop;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != NULL) {
         register_node(effect, project_sprite_chain);
         effect->update_callback = animate_item_drop_effect;
@@ -40,11 +38,11 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         drop->grid_x = x >> TILE_SHIFT;
         drop->grid_y = y >> TILE_SHIFT;
         drop->item = *item;
-        create_tracked_effect(effect, TRACKED_SHADOW_STANDARD, 0, 0);
+        create_tracked_effect(effect, TRACKED_SHADOW_STANDARD, NULL, NULL);
         play_sound_if_enabled(AUDIO_ITEM_DROP);
     } else {
-        place_item_at_valid_floor_position((x << 0xA) >> 0x10,
-                      (y << 0xA) >> 0x10,
+        place_item_at_valid_floor_position((x << 10) >> 16,
+                      (y << 10) >> 16,
                       z,
                       item_effect_descriptor, item);
     }

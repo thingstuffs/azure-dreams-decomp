@@ -11,17 +11,9 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 
-
-
-
-
-
-
-
 /* Card chooser input: left or right picks the card, Circle confirms, Cross leaves. Also tracks which cards are
  * present and reports their status. */
-void card_boot_handle_menu_selection_input(CardChooserBody *menu)
-{
+void card_boot_handle_menu_selection_input(CardChooserBody *menu) {
     s32 state_changed[2];
     s32 *card_presence;
     s32 held_buttons;

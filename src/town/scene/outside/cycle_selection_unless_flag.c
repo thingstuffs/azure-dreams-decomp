@@ -9,8 +9,7 @@
 
 /* Returns one of four table values picked by the choice at Ftt_pad61, first moving to the next one unless Ftt_pad128
  * is set. */
-s32 cycle_selection_unless_flag(void)
-{
+s32 cycle_selection_unless_flag(void) {
     s32 table[4];
     s32 selection;
 

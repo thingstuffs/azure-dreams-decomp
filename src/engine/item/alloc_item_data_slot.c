@@ -2,11 +2,9 @@
 #include "shared/resident_resources.h"
 #include "engine/item.h"
 
-
 /* Stores the two keys in the first free item data slot and returns its record, or 0 when all 20 slots are taken. */
-ItemDataSlotRecord *alloc_item_data_slot(s32 kind, s32 subtype)
-{
-    ItemDataSlotRecord *record = 0;
+ItemDataSlotRecord *alloc_item_data_slot(s32 kind, s32 subtype) {
+    ItemDataSlotRecord *record = NULL;
     s32 slot = find_item_data_slot(0, 0);
 
     if (slot < 0x14) {

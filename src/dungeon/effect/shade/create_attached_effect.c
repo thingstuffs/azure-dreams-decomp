@@ -11,21 +11,17 @@
 
 #define UNALIGNED32(expr) (expr)
 
-
-
-
-
 /* Creates the damage guard effect on the projectile's target, starting 50 units above it. */
-void create_attached_effect(ResolvedItemProjectile *projectile, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
+void create_attached_effect(ResolvedItemProjectile *projectile, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
     AttachedEffectBody *effect_state;
     ObjectPosition *source_position;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
     effect_state = NODE_BODY(effect);
-    if (effect != 0) {
+    if (effect != NULL) {
         effect_state->color_mask = 0x78;
         effect_state->unk_5C = 0x78;
         effect_state->target = projectile->target;
@@ -39,7 +35,7 @@ void create_attached_effect(ResolvedItemProjectile *projectile, ObjectPosition *
         position = effect->position;
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;
-        position->z.w.i = source_position->z.w.i - 0x32;
+        position->z.w.i = source_position->z.w.i - 50;
         render_data = effect->sprite;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_data->scale_x = render_data->scale_y = 0;

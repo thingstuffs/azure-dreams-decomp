@@ -6,5 +6,5 @@
 void bind_item_menu_owner_and_start_opening(ItemMenuObject *menu, ObjectNodeHeader *owner) {
     menu->owner = owner;
     menu->menu = NODE_BODY(owner);
-    NODE_HEADER(menu)->update_callback = &advance_five_step_fixed_point_ramp;
+    NODE_HEADER(menu)->update_callback = &update_five_step_fixed_point_ramp;
 }

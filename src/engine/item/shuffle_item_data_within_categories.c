@@ -9,8 +9,7 @@
 
 /* Use the dungeon seed to shuffle unidentified names within each category enabled for this mode, then reassign the
  * item data blocks. */
-void shuffle_item_data_within_categories(void)
-{
+void shuffle_item_data_within_categories(void) {
     s32 category_id;
 
     queue_mode_selected_resource_table();

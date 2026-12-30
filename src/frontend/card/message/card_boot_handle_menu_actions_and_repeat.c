@@ -9,8 +9,7 @@
 #include "shared/audio_commands.h"
 
 /* Handles menu actions and directional selection with key repeat. */
-void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
-{
+void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 step;
@@ -26,7 +25,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
                 s32 *result_out;
 
                 card_server_SD_Call(AUDIO_ACCEPT);
-                if (menu->result_slot != 0) {
+                if (menu->result_slot != NULL) {
                     action_result = close_card_message_and_return_selection(1);
                     result_out = menu->result_slot;
                     *result_out = action_result;

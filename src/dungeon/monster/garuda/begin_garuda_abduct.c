@@ -9,14 +9,11 @@
 #include "dungeon/monster/garuda.h"
 #include "dungeon/system.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 
-
-#line 1 "a"
 /* Starts to abduct the actor ahead once no activity is pending, and shows the message that says so. */
-void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
+void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *text;
     u8 *text_end;
 
@@ -26,9 +23,9 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
         u8 *table = garuda_hover_direction_frames;
 
         body->action_id = GARUDA_STATE_ABDUCT;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
-        SELECT_VIEW_FRAMES(part, table, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, table, actor->creature.facing);
         actor->creature.pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         text = text_end = get_unused_text_buffer();

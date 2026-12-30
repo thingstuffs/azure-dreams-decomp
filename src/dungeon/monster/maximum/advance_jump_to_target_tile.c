@@ -16,11 +16,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* Launch Maximum only at eight ticks remaining and land when fewer than three remain. At timeout, charge a base
  * 5/256 MP, advance statuses and check for a trap. */
-void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_maximum_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 jump_state;
     s32 frames_left;
@@ -34,7 +32,7 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         position->velocity_z.v = WORLD_UNITS(-18);
-        entity->creature.state_flags &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fall through */
@@ -60,12 +58,12 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
         if (body->action_timer < 3) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            entity->creature.state_flags |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fall through */
     case ACTOR_HOP_LAND:
-        if (entity->creature.state_flags & ACTOR_GROUNDED) {
+        if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
@@ -78,30 +76,30 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
     if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(entity, 5);
-        advance_status_timers(entity);
+        spend_actor_mp(actor, 5);
+        advance_status_timers(actor);
 
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
-        entity_flags = entity->creature.state_flags;
+        entity_flags = actor->creature.state_flags;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            if (entity->creature.action_flags & ACTOR_ACTION_PENDING) {
-                entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             if (entity_flags & ACTOR_PLAYER_AWARE) {
 
-                entity->creature.facing = get_rounded_facing_and_rounding_flag(
+                actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 
-        if (check_actor_floor_trap(sprite, entity) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_monster_actions_without_special;
-            on_actor_status_updated(entity);
+            on_actor_status_updated(actor);
         }
     }
 }

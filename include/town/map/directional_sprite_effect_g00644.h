@@ -20,18 +20,10 @@ struct SpriteFrameState;
 #include "shared/object_links.h"
 #include "sdk/libgte.h"
 
-
-
-
-
-
-
-
 struct TownObjectRecord;
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
 
 extern u8 *directional_sprite_loop_interaction_script_pointer;
-
 
 #endif

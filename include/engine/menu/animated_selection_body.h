@@ -7,10 +7,9 @@
 
 struct ActorRecord;
 
-/* The display chain of a menu entry. allocate_menu_entry_object stores the head of the chain in the sprite slot of the node
+/* The display chain of a menu entry. create_menu_entry_object stores the head of the chain in the sprite slot of the node
  * and registers the drawer that walks it, so the slot holds no frame state here. */
-static inline MenuDisplayNode *menu_entry_display_head(ObjectNodeHeader *entry)
-{
+static inline MenuDisplayNode *menu_entry_display_head(ObjectNodeHeader *entry) {
     return (MenuDisplayNode *)entry->sprite;
 }
 

@@ -17,7 +17,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/dungeon_floor.h"
 
-
 /* Begin the floor exit. Fade out at the way out, or switch modes and mark items at the second tower entrance. */
 void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 tile_type;
@@ -25,7 +24,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
 
     body->action_id = PLAYER_STATE_FLOOR_EXIT;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     clear_player_linked_action_flags();
     if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {
         sprite->frameTable = player_wait_frames;
@@ -34,7 +33,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
     }
     tile_type = get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y);
     if (tile_type == FLOOR_MARKER_WAY_OUT) {
-        slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
+        slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 32);
         transition_runtime_slot_index = slot_index;
         runtime_transition_slots[slot_index].blend_mode = 1;
         body->action_phase = FLOOR_EXIT_LEAVE_TOWER;

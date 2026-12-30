@@ -6,8 +6,6 @@
 #include "dungeon/level.h"
 #include "sdk/libc.h"
 
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"

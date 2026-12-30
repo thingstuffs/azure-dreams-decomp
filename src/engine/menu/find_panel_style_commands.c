@@ -3,7 +3,7 @@
 
 /* Returns the first command list whose mask overlaps the flags, or zero if none match. */
 struct SpritePartTexture *find_panel_style_commands(s32 flags) {
-    struct SpritePartTexture *result = 0;
+    struct SpritePartTexture *result = NULL;
     s32 entry_index = 0;
 
     for (; entry_index < 13; entry_index++) {

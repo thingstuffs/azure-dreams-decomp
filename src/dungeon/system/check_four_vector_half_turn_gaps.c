@@ -6,8 +6,7 @@
 /* Checks successive angular gaps between four vectors, accepting zero vectors. */
 s32 check_four_vector_half_turn_gaps(
     s16 x_a, s16 y_a, s16 x_b, s16 y_b,
-    s16 x_c, s16 y_c, s16 x_d, s16 y_d)
-{
+    s16 x_c, s16 y_c, s16 x_d, s16 y_d) {
     s32 base_angle;
     s32 angle_c;
     s32 angle_b;

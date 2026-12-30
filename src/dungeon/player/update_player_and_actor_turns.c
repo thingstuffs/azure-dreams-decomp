@@ -82,9 +82,9 @@ enum { ATTACK_FIRST_PASS, ATTACK_EXTRA_PASS };
 static __inline__ void apply_dungeon_camera_rotation(void) {
     enum { QUEUE_ROTATION = 1, ROTATION_DURATION = 2 };
 
-    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
     queue_view_slot(QUEUE_ROTATION);
-    set_camera_targets(0, &dungeon_camera_targets.rotation, ROTATION_DURATION);
+    set_camera_targets(NULL, &dungeon_camera_targets.rotation, ROTATION_DURATION);
 }
 
 static __inline__ void rotate_demo_camera(void) {
@@ -118,8 +118,8 @@ static __inline__ void track_stalled_turn(PlayerRecord *player) {
         && (action_id != PLAYER_STATE_FAMILIAR_COMMAND)
         && (action_id != PLAYER_STATE_ITEM_TARGET)
         && (dungeon_event_pending_flag == 0)
-        && ((g_dungeon_status.active_actor != 0)
-            || (g_dungeon_status.pending_display_owner != 0)
+        && ((g_dungeon_status.active_actor != NULL)
+            || (g_dungeon_status.pending_display_owner != NULL)
             || (g_dungeon_status.trap_counts.pending_trap_count != 0)
             || (g_dungeon_status.activity_counts.word != 0))) {
         stalled_activity_ticks += 1;
@@ -203,8 +203,8 @@ static __inline__ void reset_stalled_turn(void) {
     g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = 0;
     g_dungeon_status.trap_counts.pending_trap_count = 0;
-    g_dungeon_status.active_actor = 0;
-    g_dungeon_status.pending_display_owner = 0;
+    g_dungeon_status.active_actor = NULL;
+    g_dungeon_status.pending_display_owner = NULL;
     g_dungeon_status.flags = 0;
 }
 
@@ -234,7 +234,7 @@ static __inline__ void run_player_action(PlayerRecord *player, ObjectPosition *p
 
     /* The controller can change the action that runs this frame. */
     update_callback = player->actor.action_callback.handler;
-    if (update_callback != 0) {
+    if (update_callback != NULL) {
         update_callback(&player->actor, position, sprite, actor);
     }
     player_action_handlers[player->actor.action_id](&player->actor, position, sprite, actor);
@@ -356,7 +356,7 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
 static __inline__ void refresh_player_map_and_menu_tile(PlayerRecord *player,
                                                         SpriteFrameState *sprite) {
     update_packed_map_levels();
-    if (has_pending_actor_or_turn_action(0) == 0) {
+    if (has_pending_actor_or_turn_action(NULL) == 0) {
         if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != FLOOR_MARKER_NONE) {
             player->actor.action_work.player.input_flags |= PLAYER_ON_MENU_TILE;
         } else {
@@ -451,8 +451,8 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     track_stalled_turn(player);
 
     /* Wait for the previous turn to settle before releasing input. */
-    if ((g_dungeon_status.active_actor == 0)
-        && (g_dungeon_status.pending_display_owner == 0)
+    if ((g_dungeon_status.active_actor == NULL)
+        && (g_dungeon_status.pending_display_owner == NULL)
         && !(g_dungeon_status.flags & TURN_PLAYER_STEP)
         && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
         && (g_dungeon_status.trap_counts.pending_trap_count == 0)
@@ -495,7 +495,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     s32 *familiar_fraction = &familiar_hp_regen_accumulators[index_or_count];
                     ActorRecord *familiar = player->actor.tail.player.familiars[index_or_count];
 
-                    if ((familiar != 0) && (familiar->creature.mp != 0)) {
+                    if ((familiar != NULL) && (familiar->creature.mp != 0)) {
                         u32 familiar_regen_total = adjust_hp_regen_counter(familiar_fraction,
                                                                            familiar->creature.max_hp);
                         s32 hp = familiar->creature.hp;
@@ -550,7 +550,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         /* A tile occupant can move up in the turn order even if the player stayed put. */
         linked_actor = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x,
             sprite->tile_y, actor->creature.ground_height);
-        if (linked_actor != 0) {
+        if (linked_actor != NULL) {
             move_actor_after_in_turn_order(linked_actor, primary_actor_record);
             linked_actor->creature.state_flags &= ~ACTOR_TURN_ORDER_DONE;
         }
@@ -567,7 +567,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
     /* Movement and traps must finish before the next round of choices. */
     if ((g_dungeon_status.flags & TURN_ACTORS_DUE)
-        && (has_pending_actor_or_turn_action(0) == 0)
+        && (has_pending_actor_or_turn_action(NULL) == 0)
         && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
         && (g_dungeon_status.trap_counts.pending_trap_count == 0)) {
         g_dungeon_status.flags = (g_dungeon_status.flags & ~TURN_ACTORS_DUE) | TURN_ACTORS_CHOOSE;
@@ -576,7 +576,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     /* An attack, jump, lift, throw or putting down by the player runs before the actors choose paths. */
     if (!(g_dungeon_status.flags & TURN_PLAYER_ATTACK)) {
         if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-            if (has_pending_actor_or_turn_action(0) == 0) {
+            if (has_pending_actor_or_turn_action(NULL) == 0) {
                 /* Save each starting height and facing before anyone chooses a move. */
                 for (linked_actor = next_turn_actor(actor), root = actor;
                      linked_actor != root;
@@ -642,7 +642,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
     /* A display owner with its busy bit cleared has finished. */
     if (DISPLAY_OWNER_IS_DONE(g_dungeon_status.pending_display_owner)) {
-        g_dungeon_status.pending_display_owner = 0;
+        g_dungeon_status.pending_display_owner = NULL;
     }
 
     /* The next turn waits for a full pass with no more updates pending. */
@@ -657,7 +657,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         u16 final_flags;
 
         /* Stop at the first actor eligible to level up. Clear the request only on wrap. */
-        if ((dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) && (has_pending_actor_or_turn_action(0) == 0)) {
+        if ((dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) && (has_pending_actor_or_turn_action(NULL) == 0)) {
             actor = &dungeon_player_actor->actor;
             for (;;) {
                 credit_pending_experience(actor);
@@ -683,7 +683,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                  || (actor->creature.pending_turn_updates != 0)
                  || (loop_status->trap_counts.pending_trap_count != 0))
                 && ((s32)node->update_callback > 0)) {
-                s32 was_busy = has_pending_actor_or_turn_action(0);
+                s32 was_busy = has_pending_actor_or_turn_action(NULL);
 
                 if (loop_status->trap_counts.pending_trap_count != 0 && was_busy == 0) {
                     ActorNode *actor_node = (ActorNode *)node;
@@ -705,7 +705,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                 if (actor->creature.pending_turn_updates != 0) {
                     actors_pending++;
                 }
-                if ((was_busy != 0) && (has_pending_actor_or_turn_action(0) == 0)) {
+                if ((was_busy != 0) && (has_pending_actor_or_turn_action(NULL) == 0)) {
                     break;
                 }
             }
@@ -726,7 +726,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                 }
             }
         } else if (loop_flags & TURN_PLAYER_ATTACK) {
-            if (!(loop_flags & TURN_ACTORS_DUE) && (has_pending_actor_or_turn_action(0) == 0)
+            if (!(loop_flags & TURN_ACTORS_DUE) && (has_pending_actor_or_turn_action(NULL) == 0)
                 && (is_dungeon_action_blocked() == 0)) {
                 /* Give the actors one more pass before releasing the attack. */
                 if (index_or_count == ATTACK_FIRST_PASS) {
@@ -744,8 +744,8 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
         /* Fast movement can advance again now if no action or display intervenes. */
         final_flags = loop_status->flags;
-        if (!(final_flags & TURN_FAST) || (loop_status->active_actor != 0)
-            || (loop_status->pending_display_owner != 0)
+        if (!(final_flags & TURN_FAST) || (loop_status->active_actor != NULL)
+            || (loop_status->pending_display_owner != NULL)
             || ((s16)loop_status->activity_counts.parts.pending_action_count != 0)
             || (loop_status->activity_counts.parts.pending_movement_count == 0)) {
             return;

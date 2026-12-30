@@ -11,39 +11,37 @@
 #include "engine/menu/animated_selection_body.h"
 
 /* The decoded bank uses 25 entries; the existing town constructor uses 24. */
-ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
-{
+ObjectNodeHeader *create_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z) {
     ShopFirstCallbackObject *status;
     ObjectNodeHeader *object;
     void *display;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     status = NODE_BODY(object);
-    if (object != 0) {
+    if (object != NULL) {
         if (prepare_menu_entries(status, CACHED_STATUS_PART_COUNT) != 0) {
             display = &status->display;
             object->sprite = display;
             status->display.next = link_menu_entries(status->parts);
-            initialize_menu_entry(status, actor, slot_index, x, y, z);
+            init_menu_entry(status, actor, slot_index, x, y, z);
             object->update_callback = &invoke_menu_callback;
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
             release_null_terminated_entries(status->allocations);
             object->flags |= NODE_REMOVE;
-            object = 0;
+            object = NULL;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
     return object;
 }
 
-void release_menu_entry_object(ObjectNodeHeader *entry)
-{
+void release_menu_entry_object(ObjectNodeHeader *entry) {
     ShopFirstCallbackObject *status;
     ObjectNodeHeader *object;
     s32 flags;
 
-    if (entry != 0) {
+    if (entry != NULL) {
         status = NODE_BODY(entry);
         object = NODE_HEADER(status);
         release_null_terminated_entries(status->allocations);
@@ -55,21 +53,18 @@ void release_menu_entry_object(ObjectNodeHeader *entry)
     }
 }
 
-ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 position)
-{
-    return allocate_menu_pair(owner, position, 0);
+ObjectNodeHeader *create_menu_pair_default(ObjectNodeHeader *owner, s32 position) {
+    return create_menu_pair(owner, position, 0);
 }
 
-void update_item_panel_and_poll_input(MenuPanelState *panel)
-{
+void update_item_panel_and_poll_input(MenuPanelState *panel) {
     advance_timed_tagged_stream(&panel->cursor);
     fade_color_to_gray(panel->parts[ITEM_PART_PREVIOUS_PAGE], 0);
     fade_color_to_gray(panel->parts[ITEM_PART_NEXT_PAGE], 0);
     poll_item_display_input(panel);
 }
 
-void advance_menu_panel_scale(MenuPanelState *panel)
-{
+void update_menu_panel_scale(MenuPanelState *panel) {
     panel->links.display->scale_y = (panel->opening_step << 12) / 5;
     panel->opening_step++;
     if (panel->opening_step >= 6) {
@@ -78,34 +73,30 @@ void advance_menu_panel_scale(MenuPanelState *panel)
     poll_item_display_input(panel);
 }
 
-void invoke_menu_callback(ShopFirstCallbackObject *state)
-{
+void invoke_menu_callback(ShopFirstCallbackObject *state) {
     state->first_callback(state);
 }
 
-ItemMenuPart *link_menu_entries(ItemMenuPart **entries)
-{
+ItemMenuPart *link_menu_entries(ItemMenuPart **entries) {
     return build_reverse_indexed_chain(entries, menu_entry_link_table, CACHED_STATUS_PART_COUNT);
 }
 
-void initialize_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
-{
+void init_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z) {
     MenuPartCoordinate part_y;
     MenuPartCoordinate part_z;
 
     part_y.value = y;
     part_z.value = z;
-    initialize_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y, part_z);
+    init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y, part_z);
     reset_status_parts(status);
-    initialize_status_state(status, actor, slot_index);
+    init_status_state(status, actor, slot_index);
 }
 
-s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count)
-{
+s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count) {
     s32 ready = 0;
 
     status->parts = rebuild_pointer_pool(status->allocations, count, 12);
-    if (status->parts != 0) {
+    if (status->parts != NULL) {
         status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
         status->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         status->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
@@ -123,7 +114,6 @@ const u8 cached_monster_display_link_table[24] = {
 const u8 menu_entry_link_table[4] = {DUNGEON_STATUS_PANEL, DUNGEON_STATUS_ICON_BASE, DUNGEON_STATUS_SECOND_ICON,
                                      CACHED_STATUS_PART_COUNT};
 
-ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries)
-{
+ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries) {
     return build_reverse_indexed_chain(entries, cached_monster_display_link_table, CACHED_STATUS_PART_COUNT);
 }

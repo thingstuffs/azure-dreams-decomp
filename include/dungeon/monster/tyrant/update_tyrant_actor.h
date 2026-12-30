@@ -11,28 +11,15 @@
 #include "engine/texture.h"
 #include "dungeon/level.h"
 
-
-
-
-
-
-
-
-
 #include "engine/graphics/sprite_animation.h"
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern ActorActionHandler tyrant_callbacks[];
-void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_tyrant_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_tyrant_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* update_tyrant_behavior at 0x80158F68. */
-
-
-
-
-
+/* update_tyrant_turn at 0x80158F68. */
 
 #endif

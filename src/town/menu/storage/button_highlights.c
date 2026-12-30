@@ -5,8 +5,7 @@
 #include "shared/item_menu.h"
 
 /* Move three channel values a quarter of the way toward 0x80, snapping when within four. */
-void move_color_channels_toward_neutral(SpriteColor *channels)
-{
+void move_color_channels_toward_neutral(SpriteColor *channels) {
     s32 delta;
     s32 magnitude;
     s32 adjusted_delta;
@@ -59,8 +58,7 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
 }
 
 /* Maps pressed buttons to choices 2, 3, or 4, marks the choice slot, and returns -1 when none is pressed. */
-s32 select_choice_from_input_flags(StorageMenuObject *menu)
-{
+s32 select_choice_from_input_flags(StorageMenuObject *menu) {
     s32 choice;
     s32 pressed_buttons;
     s32 choice_ticks;

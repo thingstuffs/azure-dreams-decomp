@@ -24,7 +24,6 @@ void move_selfi_to_tile_offset(s32 offset_index) {
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-
     offset_table = ghosh_boss_tile_offsets;
     offsets = *offset_table;
     old_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;

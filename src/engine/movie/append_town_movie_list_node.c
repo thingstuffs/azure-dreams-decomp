@@ -7,11 +7,11 @@ void append_list_tail(MovieListNode *list_head, MovieListNode *new_node) {
     MovieListNode *tail;
 
     tail = list_head;
-    if (tail->next != 0) {
+    if (tail->next != NULL) {
         do {
             tail = tail->next;
-        } while (tail->next != 0);
+        } while (tail->next != NULL);
     }
     tail->next = new_node;
-    new_node->next = 0;
+    new_node->next = NULL;
 }

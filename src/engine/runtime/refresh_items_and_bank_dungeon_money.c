@@ -12,7 +12,7 @@ void refresh_items_and_bank_dungeon_money(void) {
     u32 total;
 
     reset_story_mode_and_item_flags();
-    delete_negative_town_slot_familiar_items();
+    remove_negative_town_slot_familiar_items();
     store_familiar_items_to_town_monsters();
 
     game = GAME_STATE;

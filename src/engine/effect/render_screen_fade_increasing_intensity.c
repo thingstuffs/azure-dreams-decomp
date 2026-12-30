@@ -9,8 +9,7 @@
 #include "town/player/overlay_height_data.h"
 
 /* Draws a full-screen additive or subtractive fade, advances its timer, and reports completion. */
-s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
-{
+s16 draw_screen_fade_increasing_intensity(TransitionSlot *fade) {
     u32 color;
     DR_MODE *tpage;
     POLY_F4 *poly;
@@ -30,7 +29,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     if (fade->blend_mode == 0) {
         blend_mode = BLEND_RATE_SUBTRACT;
     }
-    SetDrawMode(tpage, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(tpage, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, NULL);
     elapsed = fade->elapsed_frames;
     duration = fade->duration;
     if (elapsed > duration) {

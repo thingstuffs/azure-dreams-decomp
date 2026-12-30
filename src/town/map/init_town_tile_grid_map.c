@@ -4,8 +4,7 @@
 #include "town/map.h"
 
 /* Set up the town map grid as 128 by 128 cells with its cells in town_tile_grid. */
-void init_town_tile_grid_map(void)
-{
+void init_town_tile_grid_map(void) {
     GameWork *base = &g_game_work;
     MapGrid *map = &base->map;
     s32 mask;
@@ -22,5 +21,5 @@ void init_town_tile_grid_map(void)
     map->maskY = mask;
     map->spanY = size;
     base->map.cells = town_tile_grid;
-    no_op_building_callback(base, size, mask);
+    noop_building_callback(base, size, mask);
 }

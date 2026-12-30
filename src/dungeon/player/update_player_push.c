@@ -18,8 +18,6 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* Updates actor movement and animation through the action states. */
 void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 input_facing;
@@ -86,19 +84,19 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             s32 y_offset;
 
             x_delta = tile_origin(sprite->tile_x);
-            x_offset = dir_step_x[FACING_DIRECTION(actor->creature.facing)] * 0x10;
+            x_offset = dir_step_x[FACING_DIRECTION(actor->creature.facing)] * 16;
             x_offset += TILE_SIZE / 2;
             x_delta += x_offset;
             x_delta -= motion->x.w.i;
             motion->velocity_x.v = (x_delta
-                << 0x10) / move_state->movement_frames_left;
+                << 16) / move_state->movement_frames_left;
             y_delta = tile_origin(sprite->tile_y);
-            y_offset = dir_step_y[FACING_DIRECTION(actor->creature.facing)] * 0x10;
+            y_offset = dir_step_y[FACING_DIRECTION(actor->creature.facing)] * 16;
             y_offset += TILE_SIZE / 2;
             y_delta += y_offset;
             y_delta -= motion->y.w.i;
             motion->velocity_y.v = (y_delta
-                << 0x10) / move_state->movement_frames_left;
+                << 16) / move_state->movement_frames_left;
         }
         if (!(move_state->movement_frames_left & 3)) {
             spawn_opposite_offset_effect(motion, actor->creature.facing);

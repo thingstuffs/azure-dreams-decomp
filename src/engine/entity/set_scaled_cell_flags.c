@@ -5,8 +5,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* Mark the two pairs of boundary tiles in each of rows 10 and 11. */
-void mark_scripted_boundary_cells(void)
-{
+void mark_scripted_boundary_cells(void) {
     MapGrid *table = &g_game_work.map;
     DungeonGenerationCell *cells = table->cells;
     s32 index;

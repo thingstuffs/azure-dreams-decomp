@@ -5,7 +5,6 @@
 #include "engine/graphics.h"
 #include "dungeon/actor/state_ids.h"
 
-
 struct SpriteFrameState;
 
 /* Start Saber's hop to a tile: show its hop start frames for its facing and clear its height offset, vertical speed

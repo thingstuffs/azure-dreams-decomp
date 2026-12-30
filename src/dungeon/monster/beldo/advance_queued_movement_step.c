@@ -38,8 +38,8 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
         s16 ground_height = actor->creature.ground_height;
-        body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = ground_height - 0x20;
+        body->height_offset.parts.high += 32;
+        actor->creature.ground_height = ground_height - 32;
         actor->creature.action_param++;
     } else {
         old_x = sprite->tile_x;
@@ -64,7 +64,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
                           sprite->tile_y, &body->action_state_flags);
     }
     body->action_id = ACTOR_STATE_WALK;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {

@@ -5,7 +5,6 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-
 #include "town/data.h"
 
 /* Sets up TOWN_PERSON_FUR with its handlers and tables, then gives it the replacement animations. */

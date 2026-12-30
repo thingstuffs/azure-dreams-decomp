@@ -22,12 +22,9 @@ enum {
     KEIMA_VIEW_STILL = 4
 };
 
-
-
 /* Keeps the race actor at the player's position, sets its facing from the player's, and picks standing or motion
  * frames by the player's speed. */
-void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     KeimaPathActor *actor_alias = actor;
     TownPlayerRecord *player = &town_player_record;
     struct SpriteBundle **animation_resource;

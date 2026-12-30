@@ -9,9 +9,9 @@
 #include "dungeon/item_callbacks_api.h"
 #include "dungeon/item/effect.h"
 
-enum { ORBIT_PARTICLE_BRIGHT = 0xF0 };
-enum { ORBIT_PARTICLE_FLASH_LOW = 0x10 };
-enum { ORBIT_PARTICLE_STEADY_LEVEL = 0x40 };
+#define ORBIT_PARTICLE_BRIGHT 0xF0
+#define ORBIT_PARTICLE_FLASH_LOW 0x10
+#define ORBIT_PARTICLE_STEADY_LEVEL 0x40
 
 /* OrbitingParticleBody.stage controls movement and lifetime. */
 enum OrbitParticleStage {
@@ -23,7 +23,7 @@ enum OrbitParticleStage {
 
 /* Moves a particle around its emitter through three stages, changing its size and brightness, and removes it at the
  * end. */
-void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 next_phase;
     s16 next_angle;
     s32 y_product;
@@ -46,7 +46,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         scale = old_scale + (((body->flickering != ORBIT_PARTICLE_STEADY ? 0x100 : 0x400) - old_scale) /
                              body->ticks_left);
         sprite->scale_x = sprite->scale_y = scale;
-        motion->velocity_z.v -= 0x200;
+        position->velocity_z.v -= 0x200;
         if ((body->ticks_left = body->ticks_left - 1) <= 0) {
             body->ticks_left = 8;
             body->stage++;
@@ -54,7 +54,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         break;
 
     case ORBIT_PARTICLE_ACCELERATE_DOWN:
-        motion->velocity_z.v += 0x1800;
+        position->velocity_z.v += 0x1800;
         if (body->flickering != ORBIT_PARTICLE_STEADY) {
             if (rand() & 3) {
                 brightness_3 = ORBIT_PARTICLE_FLASH_LOW;
@@ -64,13 +64,13 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness_3;
         }
         if ((body->ticks_left = body->ticks_left - 1) <= 0) {
-            body->ticks_left = 0x20;
+            body->ticks_left = 32;
             body->stage++;
         }
         break;
 
     case ORBIT_PARTICLE_FALL_AND_EXPIRE:
-        motion->velocity_z.v += 0x2000;
+        position->velocity_z.v += 0x2000;
         if (body->flickering != ORBIT_PARTICLE_STEADY) {
             if ((rand() & 3) == 0) {
                 ticks_left = body->ticks_left;
@@ -96,9 +96,9 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
     next_phase = ++body->phase;
     next_angle = body->angle + (rsin((next_phase << 16) >> 8) >> 6);
     body->angle = next_angle;
-    motion->x.w.i = body->orbit_center->x.w.i + ((rcos(next_angle) * body->radius) >> 12);
+    position->x.w.i = body->orbit_center->x.w.i + ((rcos(next_angle) * body->radius) >> 12);
 
     y_product = rsin(body->angle) * body->radius;
-    motion->y.w.i = body->orbit_center->y.w.i + (y_product >> 12);
-    motion->z.v += motion->velocity_z.v;
+    position->y.w.i = body->orbit_center->y.w.i + (y_product >> 12);
+    position->z.v += position->velocity_z.v;
 }

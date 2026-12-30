@@ -31,8 +31,7 @@ void old_snowball_retire_text_on_completion(TextGlyphBody *text) {
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *node_flags = &NODE_HEADER(text)->flags;
-            *node_flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(text);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         /* fall through */

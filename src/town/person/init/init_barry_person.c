@@ -4,8 +4,6 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-
-
 /* Registers the object as TOWN_PERSON_BARRY with its state, handler, animation and descriptor tables. */
 #include "town/person/object_slots.h"
 

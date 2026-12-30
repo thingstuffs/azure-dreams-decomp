@@ -6,7 +6,7 @@
 #include "shared/direction.h"
 
 /* Advance the object position and transition step, then invoke its callback. */
-void advance_item_menu_object_animation(ItemMenuTransition *transition) {
+void update_item_menu_object_animation(ItemMenuTransition *transition) {
     void (*callback)(ItemMenuTransition *);
     s32 scaled_x;
     s32 scaled_y;
@@ -29,7 +29,7 @@ void advance_item_menu_object_animation(ItemMenuTransition *transition) {
         NODE_HEADER(transition)->update_callback = &invoke_item_menu_node_callback;
     }
     callback = transition->motion.callback;
-    if (callback != 0) {
+    if (callback != NULL) {
         /* The only callback ever installed here is tick_item_menu_selection_delay (by
          * change_item_menu_selection), which takes the display payload; tick clears the slot. */
         callback(transition);

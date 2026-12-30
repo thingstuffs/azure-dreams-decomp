@@ -20,13 +20,13 @@
 #include "dungeon/effect.h"
 #include "town/player/overlay_height_data.h"
 
-enum { ORBIT_POINT_COUNT = 5 };
+#define ORBIT_POINT_COUNT 5
 
-void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_lagrave_spell;
+void (*const lagrave_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_lagrave_spell;
 
 /* Moves a rotating, shrinking sprite along its velocity with a sinusoidal height offset until its
    duration ends. */
-void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 pos_x;
     s32 pos_y;
     s32 velocity_x;
@@ -36,21 +36,21 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosit
 
     body->owner->child_updates++;
     body->elapsed++;
-    pos_x = motion->x.v;
-    velocity_x = motion->velocity_x.v;
-    pos_y = motion->y.v;
-    velocity_y = motion->velocity_y.v;
-    motion->x.v = pos_x + velocity_x;
-    motion->y.v = pos_y + velocity_y;
-    body->base_z += motion->velocity_z.v;
-    motion->z.v =
+    pos_x = position->x.v;
+    velocity_x = position->velocity_x.v;
+    pos_y = position->y.v;
+    velocity_y = position->velocity_y.v;
+    position->x.v = pos_x + velocity_x;
+    position->y.v = pos_y + velocity_y;
+    body->base_z += position->velocity_z.v;
+    position->z.v =
         body->base_z -
         ((rsin((ANGLE_HALF_TURN / body->duration) *
-                        body->elapsed) >> 4) << 0xE);
+                        body->elapsed) >> 4) << 14);
     scale_step = 0x200 / body->duration;
-    scale = visual->scale_y; visual->angle_z += 0x300;
+    scale = sprite->scale_y; sprite->angle_z += 0x300;
     scale -= scale_step;
-    visual->scale_x = visual->scale_y = scale;
+    sprite->scale_x = sprite->scale_y = scale;
     if (body->elapsed > body->duration) {
         NODE_MARK_REMOVE(body);
     }
@@ -58,8 +58,7 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosit
 
 /* Creates a randomly rotated gray sprite with copied motion, the owner's duration, and a saved
    starting height. */
-void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position)
-{
+void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position) {
     s32 random_value;
     s32 initial_z;
     s32 angle_random;
@@ -68,10 +67,10 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
     RandomAngleSpriteEffectBody *effect_state;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect_state = NODE_BODY(effect);
-        effect->update_callback = advance_shrinking_arc_effect;
+        effect->update_callback = update_shrinking_arc_effect;
         effect_state->owner = owner;
         effect_state->elapsed = 0;
         effect_state->duration = owner->travel_frames;
@@ -94,13 +93,12 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         effect_state->base_z = initial_z;
         return effect;
     }
-    return 0;
+    return NULL;
 }
 
 /* Projects five radial line segments between successive animation steps and queues them at their
    average depth. */
-void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 duration)
-{
+void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 duration) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *line;
     DR_MODE *mode;
@@ -144,7 +142,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
             mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, effect_data->blend_mode, 0, 0) & 0xFFFF, NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -152,8 +150,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
 /* Builds five translucent quads between the effect's interpolated points and queues their draw modes
    by depth. */
 
-void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den)
-{
+void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den) {
     GameWork *gfx_slot = &g_game_work;
     GpuContext *gfx = gfx_slot->draw_buffer;
     s32 edge = 0;
@@ -247,8 +244,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
             mode_packet = gfx_slot->draw_buffer->packetCursor;
             gfx_slot->draw_buffer->packetCursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
-                GetTPage(TEXTURE_4BIT, shape->blend_mode, 0, 0), 0);
-
+                GetTPage(TEXTURE_4BIT, shape->blend_mode, 0, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
@@ -258,11 +254,9 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 }
 
 /* Adds the radius-scaled trigonometric component to the fixed-point center coordinate. */
-static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius)
-{
+static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius) {
     return center + (((trig >> 4) * radius) << 8);
 }
-
 
 /*
  * Builds two colored vertical quads for each of five radial targets, interpolating their moving
@@ -375,7 +369,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
             game_work->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
-                0);
+                NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
         quad = game_work->draw_buffer->packetCursor;
@@ -430,7 +424,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
             game_work->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
-                0);
+                NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -446,7 +440,7 @@ void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unu
     effect->owner->child_updates++;
     overlay = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = overlay + 1;
-    overlay->w = 0x140;
+    overlay->w = 320;
     overlay->h = OVERLAY_BUFFER_HEIGHT;
     overlay->x0 = 0;
     overlay->y0 = 0;
@@ -466,10 +460,10 @@ void create_screen_overlay_effect(FivePointOrbitBody *orbit) {
     ObjectNodeHeader *object;
     ScreenOverlayFadeBody *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = draw_screen_overlay_fade;
-        object->sprite->frame_ticks = 0x10;
+        object->sprite->frame_ticks = 16;
         body = NODE_BODY(object);
         body->owner = orbit->owner;
     }
@@ -489,8 +483,7 @@ enum FivePointOrbitState {
 };
 
 /* Animates five orbiting points through line, quad, spin, expansion, and fade phases before removal. */
-void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position)
-{
+void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position) {
     s32 point_index;
     s32 green_blue_level;
     s32 fade;
@@ -542,7 +535,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         }
         effect->blend_mode = BLEND_RATE_ADD_QUARTER;
         effect->timer = 0;
-        effect->duration = 0x10;
+        effect->duration = 16;
         effect->state++;
         return;
 
@@ -550,7 +543,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->angle_step += 0x10;
         effect->angle += effect->angle_step;
         signed_angle = effect->angle;
-        effect->quad_height += 0x10;
+        effect->quad_height += 16;
         effect->angle = signed_angle % ANGLE_FULL_TURN;
         build_and_enqueue_five_translucent_quads_between_interpolated_points(effect, position, 0, 0);
         queue_perimeter_vertical_quads(effect, position, 0, 0);
@@ -585,7 +578,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         }
         create_screen_overlay_effect(effect);
         effect->timer = 0;
-        effect->duration = 0x20;
+        effect->duration = 32;
         effect->state++;
         return;
 
@@ -637,8 +630,8 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
     FivePointOrbitBody *effect;
     ObjectPosition *position;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         obj->update_callback = update_five_point_orbit_effect;
         effect = NODE_BODY(obj);
         effect->owner = owner;
@@ -657,7 +650,7 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
         *position = *origin;
         return obj;
     }
-    return 0;
+    return NULL;
 }
 
 /* spell.phase of the spell. */
@@ -673,7 +666,7 @@ enum ApproachingImpactPhase {
 
 /* Runs the Lagrave spell: flies from the caster to the target, shows the five-point orbit and hits with fire.
  * Without a target flies up to eight tiles ahead and hits nothing. */
-void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     SVECTOR offset;
     s16 floor_height;
@@ -719,20 +712,20 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
     case APPROACHING_IMPACT_AT_CASTER:
         caster_node = NODE_HEADER(owner);
         source_sprite = caster_node->sprite;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == NULL
             && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         origin = caster_node->position;
-        motion->x.w.i = origin->x.w.i;
-        motion->y.w.i = origin->y.w.i;
-        motion->z.w.i = origin->z.w.i;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
+        position->z.w.i = origin->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += offset.vx;
-            motion->y.w.i += offset.vy;
-            motion->z.w.i += offset.vz;
+            position->x.w.i += offset.vx;
+            position->y.w.i += offset.vy;
+            position->z.w.i += offset.vz;
         } else {
-            motion->z.w.i -= 0x40;
+            position->z.w.i -= 64;
         }
         if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
             break;
@@ -740,13 +733,13 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
         target = owner->creature.target;
         if (target != NULL) {
             destination = NODE_HEADER(target)->position;
-            x_distance = abs(destination->x.w.i - motion->x.w.i);
+            x_distance = abs(destination->x.w.i - position->x.w.i);
             offset.vx = x_distance;
-            offset.vy = abs(destination->y.w.i - motion->y.w.i);
+            offset.vy = abs(destination->y.w.i - position->y.w.i);
             target_actor = owner->creature.target;
-            distance_height_offset = entity_height_offsets[target_actor->creature.species] << 0x10;
+            distance_height_offset = entity_height_offsets[target_actor->creature.species] << 16;
             timing_z_delta = destination->z.w.i - distance_height_offset;
-            distance_base_z = motion->z.w.i + 0x300000;
+            distance_base_z = position->z.w.i + 0x300000;
             timing_z_delta -= distance_base_z;
             offset.vz = abs(timing_z_delta);
             body->travel_frames = x_distance;
@@ -761,16 +754,16 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
             if (body->travel_frames == 0) {
                 body->travel_frames = 1;
             }
-            motion->velocity_x.v = (destination->x.v
-                - motion->x.v) / body->travel_frames;
-            motion->velocity_y.v = (destination->y.v
-                - motion->y.v) / body->travel_frames;
-            velocity_height_offset = entity_height_offsets[owner->creature.target->creature.species] << 0x10;
+            position->velocity_x.v = (destination->x.v
+                - position->x.v) / body->travel_frames;
+            position->velocity_y.v = (destination->y.v
+                - position->y.v) / body->travel_frames;
+            velocity_height_offset = entity_height_offsets[owner->creature.target->creature.species] << 16;
             z_delta = destination->z.v - velocity_height_offset;
-            velocity_base_z = motion->z.v + 0x300000;
+            velocity_base_z = position->z.v + 0x300000;
             z_delta -= velocity_base_z;
-            motion->velocity_z.v = z_delta / body->travel_frames;
-            create_shrinking_arc_effect(body, motion);
+            position->velocity_z.v = z_delta / body->travel_frames;
+            create_shrinking_arc_effect(body, position);
             next_state = (u16) body->spell.phase + 1;
         } else {
             x_steps = dir_step_x;
@@ -802,31 +795,31 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
                 end_tile_x = tile_x;
             } while (axis_or_steps < SPELL_ASTRAY_TILE_LIMIT);
             destination = &fallback;
-            x_scaled = end_tile_x << 0x10;
+            x_scaled = end_tile_x << 16;
             x_step_table = x_steps;
-            x_scaled >>= 0xA;
+            x_scaled >>= 10;
             goto grid_coords;
         grid_hit:
             destination = &fallback;
-            x_scaled = end_tile_x << 0x10;
+            x_scaled = end_tile_x << 16;
             x_step_table = x_steps;
-            x_scaled >>= 0xA;
+            x_scaled >>= 10;
         grid_coords:
             x_delta = x_scaled;
             direction_or_offset = (x_step_table[body->direction] + 1) << 5;
             x_delta += direction_or_offset;
             destination->x.w.i = x_delta;
-            x_delta <<= 0x10;
+            x_delta <<= 16;
             y_delta = tile_origin(end_tile_y) + ((dir_step_y[body->direction] + 1) << 5);
             destination->y.w.i = y_delta;
-            x_delta >>= 0x10;
-            destination->z.w.i = motion->z.w.i;
-            y_delta <<= 0x10;
-            x_delta -= motion->x.w.i;
+            x_delta >>= 16;
+            destination->z.w.i = position->z.w.i;
+            y_delta <<= 16;
+            x_delta -= position->x.w.i;
             x_delta = __builtin_abs(x_delta);
             offset.vx = x_delta;
-            y_delta >>= 0x10;
-            y_delta -= motion->y.w.i;
+            y_delta >>= 16;
+            y_delta -= position->y.w.i;
             y_delta = __builtin_abs(y_delta);
             offset.vy = y_delta;
             body->travel_frames = x_delta;
@@ -837,22 +830,22 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
             if (body->travel_frames == 0) {
                 body->travel_frames = 1;
             }
-            motion->velocity_x.v = (fallback.x.v
-                - motion->x.v) / body->travel_frames;
-            motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_frames;
-            motion->velocity_z.v = 0;
-            create_shrinking_arc_effect(body, motion);
+            position->velocity_x.v = (fallback.x.v
+                - position->x.v) / body->travel_frames;
+            position->velocity_y.v = (destination->y.v - position->y.v) / body->travel_frames;
+            position->velocity_z.v = 0;
+            create_shrinking_arc_effect(body, position);
             next_state = APPROACHING_IMPACT_FLY_ASTRAY;
         }
         goto set_state;
     case APPROACHING_IMPACT_FLY:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         if (body->timer < body->travel_frames) {
             break;
         }
-        create_five_point_orbit_effect(body, motion, owner->creature.target->creature.ground_height);
+        create_five_point_orbit_effect(body, position, owner->creature.target->creature.ground_height);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         body->timer = 0;
         body->spell.phase++;
@@ -866,7 +859,7 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
         body->child_updates = 0;
         return;
     case APPROACHING_IMPACT_HIT:
-        if (body->timer < 0x44) {
+        if (body->timer < 68) {
             break;
         }
         apply_attack_power_and_element_effects(owner->creature.target, 0x18, body->spell.variant, ACTOR_ELEMENT_FIRE,
@@ -876,14 +869,14 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
         break;
     case APPROACHING_IMPACT_WAIT_PARTS:
         if (body->child_updates == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(body);
         }
         break;
     case APPROACHING_IMPACT_FLY_ASTRAY:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         if (body->timer < body->travel_frames) {
             break;
         }

@@ -7,13 +7,8 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/libcard.h"
 
-
-
-
-
 /* Creates the card slot menu, or resets it if active, with its four entries and row graphics; returns its node. */
-ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
-{
+ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner) {
     ObjectNodeHeader *base;
     CardDevSlotMenu *slot_state;
 
@@ -21,7 +16,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
     slot_state = NODE_BODY(card_dev_slot_object);
     if (card_server_find_active_list_node(base) == 0) {
         base = card_server_initialize_scene_object_in_buffer(0, base, 0x42);
-        if (base == 0) {
+        if (base == NULL) {
             card_server_printf(card_slot_assert_format, card_slot_filename, 0x136);
             card_server_exit(1);
         }
@@ -34,7 +29,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
     card_dev_init_slot_entry_tables(slot_state, 4);
     base->sprite = (struct SpriteFrameState *)&slot_state->frame;
     slot_state->frame.next = card_dev_bind_slot_rows_template(slot_state->entry_table);
-    func_80407688(slot_state, owner);
+    card_dev_init_slot_pair_panel(slot_state, owner);
     base->update_callback = card_dev_advance_slot_stream_pair;
     return base;
 }

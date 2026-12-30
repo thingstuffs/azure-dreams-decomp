@@ -22,10 +22,10 @@ void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBl
 
     entity->block = block;
     entity->vector = vector;
-    entity->draw_commands = 0;
+    entity->draw_commands = NULL;
 
-    entity->block->fields.x = -0xA0;
-    entity->block->fields.y = -0x78;
-    entity->block->fields.depth = 0x200;
+    entity->block->fields.x = -160;
+    entity->block->fields.y = -120;
+    entity->block->fields.depth = 512;
     entity->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

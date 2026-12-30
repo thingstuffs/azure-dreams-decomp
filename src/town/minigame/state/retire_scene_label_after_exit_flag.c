@@ -3,7 +3,6 @@
 #include "town/minigame.h"
 #include "town/minigame/state.h"
 
-
 /* Remove a state-zero label when the Tako game ends. */
 void retire_scene_label_after_exit_flag(TextGlyphBody *label, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 state = label->state;

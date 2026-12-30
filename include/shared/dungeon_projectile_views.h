@@ -6,7 +6,7 @@
 #include "shared/sprite_source.h"
 /* Partial game-object views jointly observed by projectile producers and callbacks.
  * Offsets and signed/unsigned access forms are retail constraints; sizes are views. */
-/* Particle work at node +0x20, initialized by update_brid_spell after allocate_list_node.
+/* Particle work at node +0x20, initialized by update_brid_spell after alloc_list_node.
  * move_and_fade_projectile_particle handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
     /* PAD: Bytes 0x08-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
@@ -28,6 +28,5 @@ typedef struct {
     s32 ry;
     s32 rz;
 } ProjectileTargetTransform;
-
 
 #endif

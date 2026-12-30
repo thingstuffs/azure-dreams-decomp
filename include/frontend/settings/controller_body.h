@@ -74,8 +74,6 @@ typedef struct TitleMenuBody {
 } TitleMenuBody;
 
 /* TitleMenuBody.flags tells the title child objects when to close. */
-enum TitleMenuFlags {
-    /* Retire the title sprites, highlight and flare after a choice or when a demo starts */
-    TITLE_REMOVE_CHILDREN = 1,
-};
+/* Retire the title sprites, highlight and flare after a choice or when a demo starts */
+#define TITLE_REMOVE_CHILDREN 1
 #endif

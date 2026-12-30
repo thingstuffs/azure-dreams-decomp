@@ -63,9 +63,9 @@ typedef struct ExpandingParticleBody {
     s32 velocity_z;
 } ExpandingParticleBody;
 void drift_and_grow_particle(ExpandingParticleBody *body, struct ObjectPosition *position, SpriteFrameState *sprite);
-void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
+void update_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, struct ObjectPosition *position);
-void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *spell_pos, SpriteFrameState *spell_sprite);
+void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 

@@ -9,7 +9,7 @@ void card_boot_release_slot_window_texts(CardSlotWindow *window) {
 
     for (entry_index = 0; entry_index < 3; entry_index++) {
         noop_release_notification(window->pointers[entry_index + BOOT_SLOT_TITLE]->draw_commands);
-        window->pointers[entry_index + BOOT_SLOT_TITLE]->draw_commands = 0;
+        window->pointers[entry_index + BOOT_SLOT_TITLE]->draw_commands = NULL;
     }
-    window->pointers[BOOT_SLOT_TOWER_COUNT]->draw_commands = 0;
+    window->pointers[BOOT_SLOT_TOWER_COUNT]->draw_commands = NULL;
 }

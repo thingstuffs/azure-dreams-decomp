@@ -4,7 +4,6 @@
 #include "town/scene/event.h"
 #include "town/scene/event_buffer_data.h"
 
-
 /* Sets script flags Ftt_pad124 and Ftt_pad70, then returns scene_event_buffer. */
 u8 *set_event_flags_and_get_buffer(void) {
     set_script_flag_bit(Ftt_pad124);

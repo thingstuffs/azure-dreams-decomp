@@ -3,13 +3,11 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 
-
-
 /* Adds velocity to all three position coordinates for active nodes with flag 0x8. */
 void integrate_active_node_vectors(void) {
     ObjectNodeHeader *node = active_node_list_head;
 
-    if (node != 0) {
+    if (node != NULL) {
         do {
             if (node->flags & NODE_INTEGRATE_MOTION) {
                 ObjectPosition *pos = node->position;
@@ -18,6 +16,6 @@ void integrate_active_node_vectors(void) {
                 pos->z.v += pos->velocity_z.v;
             }
             node = node->next;
-        } while (node != 0);
+        } while (node != NULL);
     }
 }

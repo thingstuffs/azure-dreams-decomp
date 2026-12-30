@@ -41,7 +41,6 @@ void old_wheel_update_choice_panel(BettingPanel *panel, ObjectPosition *position
     }
 
     case WHEEL_FIELD_OPEN:
-    {
         if (hit != 0 && panel->game->selection == WHEEL_NO_FIELD) {
             game->flags |= WHEEL_CHOICE_MADE;
             display->mesh_index = old_wheel_panel_mesh_indices[panel->index + WHEEL_CHOICE_MESH_BASE];
@@ -56,16 +55,13 @@ void old_wheel_update_choice_panel(BettingPanel *panel, ObjectPosition *position
             panel->state = WHEEL_FIELD_GO;
         }
         return;
-    }
 
     case WHEEL_FIELD_GO:
-    {
         position->z.v += WORLD_UNITS(8);
         if (position->z.v > 0x3FFFFF) {
             position->z.v = WORLD_UNITS(64);
         }
         return;
-    }
 
     case WHEEL_FIELD_CHOSEN:
         if (game->flags & WHEEL_CHOICE_MADE) {

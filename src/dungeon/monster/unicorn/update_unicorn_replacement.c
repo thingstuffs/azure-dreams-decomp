@@ -27,8 +27,6 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
@@ -82,7 +80,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         unicorn_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, unicorn_cue_seek_done);
         start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
@@ -109,7 +107,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
     {
         s16 effect_index;
 
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }
@@ -119,7 +117,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
-        unicorn_sprite_vertex_y_offset = -0x10;
+        unicorn_sprite_vertex_y_offset = -16;
         node->position->z.v = position->z.v;
         effect_sprite = node->sprite;
         effect_sprite->scale_x = effect_sprite->scale_y = ONE;
@@ -144,7 +142,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         node = body->tail.scratch.unicorn.effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            body->action_timer = 0x10;
+            body->action_timer = 16;
             body->action_phase++;
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -159,10 +157,10 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         if (create_status_linked_render_effect(position, unicorn_transition_sprite_source[0],
-            unicorn_sprite_vertex_y_offset, &monster_replacement_complete) == 0) {
+            unicorn_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -175,7 +173,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         if (actor->creature.target == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
         new_actor = actor->creature.target;

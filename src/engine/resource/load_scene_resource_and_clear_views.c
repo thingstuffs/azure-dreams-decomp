@@ -16,8 +16,7 @@ void set_scene_phase_callback(SceneUpdateCallback update) {
 
 /* Save the current scene index as an unsigned byte. Make the next scene current, load its resources and clear the
  * view callbacks. */
-void save_previous_scene_and_load_next(void)
-{
+void save_previous_scene_and_load_next(void) {
     runtime_dispatch_state.previous_entry = runtime_dispatch_state.current_entry;
     load_scene_resource_and_clear_views();
 }
@@ -26,8 +25,7 @@ void save_previous_scene_and_load_next(void)
  * Makes the next dispatch entry current, loads its resource group and clears the transition request and view
  * callbacks.
  */
-void load_scene_resource_and_clear_views(void)
-{
+void load_scene_resource_and_clear_views(void) {
     u8 entry_index = runtime_dispatch_state.next_entry;
 
     runtime_dispatch_state.current_entry = entry_index;
@@ -36,8 +34,8 @@ void load_scene_resource_and_clear_views(void)
     runtime_dispatch_state.transition_requested = 0;
     runtime_dispatch_state.next_entry = 0;
 
-    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
-    g_game_work.view.slot[VIEW_SLOT_ROTATION_QUEUED].callback = 0;
-    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = 0;
-    g_game_work.view.slot[VIEW_SLOT_POSITION_QUEUED].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION_QUEUED].callback = NULL;
+    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = NULL;
+    g_game_work.view.slot[VIEW_SLOT_POSITION_QUEUED].callback = NULL;
 }

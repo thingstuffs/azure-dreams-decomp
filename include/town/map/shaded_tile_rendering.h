@@ -13,7 +13,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-/* Scratchpad of render_shaded_map_tiles. The empty-cell pass reuses this storage with its own edge count and
+/* Scratchpad of draw_shaded_map_tiles. The empty-cell pass reuses this storage with its own edge count and
  * normal. */
 typedef struct ShadedTileScratch {
     MapScanScratch scan;
@@ -31,8 +31,7 @@ typedef struct ShadedTileScratch {
     s32 tile_flags;
 } ShadedTileScratch;
 
-
-/* UNION: set_texture_quad_32_uv stores the two coordinates of a corner as bytes, render_shaded_map_tiles copies
+/* UNION: set_texture_quad_32_uv stores the two coordinates of a corner as bytes, draw_shaded_map_tiles copies
  * the pair into the packet as a halfword. */
 typedef union MapTileCorner {
     struct { u8 u, v; } bytes;
@@ -48,7 +47,7 @@ typedef struct MapTileTextureCoords {
     MapTileCorner uv3;
 } MapTileTextureCoords;
 
-/* UNION: render_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
+/* UNION: draw_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
  * record pointer; casts do not match. */
 typedef union { ShadedTileScratch *ptr; u32 address; } ScratchAddress;
 
@@ -89,7 +88,6 @@ typedef struct MapQuadScratch {
     u8 pad_184[0x88];
     u16 uv_scroll;
 } MapQuadScratch;
-
 
 extern MapTileTextureCoords map_tile_uvs;
 #include "town/map.h"

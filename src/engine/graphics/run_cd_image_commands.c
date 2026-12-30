@@ -11,8 +11,7 @@
 
 /* With execute 0, queues the CD read of an image command stream and clears *load_done until it is in; else runs the
  * loaded commands. */
-void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
-{
+void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute) {
     CdImageStreamCommand *cmd;
     u8 *base;
     u32 *scratch;
@@ -31,7 +30,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     u32 offset_or_base;
 
     if (execute == IMAGE_QUEUE_READ) {
-        Control_CD(CdlReadN, read, 0);
+        Control_CD(CdlReadN, read, NULL);
         *load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, load_done);
         return;

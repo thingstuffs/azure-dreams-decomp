@@ -11,7 +11,6 @@
 #include "town/map.h"
 #include "slus.h"
 
-
 #include "town/map/position.h"
 
 /* Updates motion, handles ground contact, and checks the tile height limit. */

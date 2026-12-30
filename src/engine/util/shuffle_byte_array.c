@@ -2,7 +2,6 @@
 #include "dungeon/system/random.h"
 #include "engine/item.h"
 
-
 /* Shuffle a byte array in place using generate_random_value() for random swap indices. */
 void shuffle_byte_array(u8 *bytes, s32 length) {
     s32 index;

@@ -33,7 +33,7 @@ static __inline__ void set_direction_table(SpriteFrameState *sprite, ActorRecord
 
 /* Run an attack of Beldo: strike the pose of its form, send three ribbon trails at the player, pause and give
  * control back. */
-void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
+void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
                    SpriteFrameState *sprite, ActorRecord *actor) {
     s32 form;
     s16 timer_2;
@@ -54,7 +54,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
             set_direction_table(sprite, actor, beldo_initial_form_spell_direction_frames + BELDO_THIRD_FRAME_OFFSET);
             break;
         }
-        create_layered_sprite_pulse(motion);
+        create_layered_sprite_pulse(position);
         body->action_timer = 6;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_SPELL_CAST);
@@ -77,15 +77,15 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
 
         timer = ++body->action_timer;
         if ((s16)timer == 1) {
-            create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_RED);
+            create_targeted_ribbon_trail(body, position, sprite, &view_reference_entity, TARGET_RIBBON_RED);
             current_timer = body->action_timer;
             if (current_timer == 1) {
-                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_GREEN);
+                create_targeted_ribbon_trail(body, position, sprite, &view_reference_entity, TARGET_RIBBON_GREEN);
                 if (body->action_timer == 1)
-                    create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_BLUE);
+                    create_targeted_ribbon_trail(body, position, sprite, &view_reference_entity, TARGET_RIBBON_BLUE);
             }
         }
-        if (body->action_timer == 0xB) {
+        if (body->action_timer == 11) {
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -98,8 +98,8 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         pose = body->tail.scratch.beldo_large.pose;
         switch (pose) {
         case BELDO_FORM_FIRST:
@@ -135,7 +135,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
 
     case BELDO_TRAILS_PAUSE:
         timer_2 = body->action_timer++;
-        if (timer_2 < 0x3C)
+        if (timer_2 < 60)
             return;
 
 case0:
@@ -146,8 +146,8 @@ case0:
 
     case BELDO_TRAILS_RELEASE:
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        body->action_callback.handler = update_multi_form_actor_control;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_beldo_large_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;

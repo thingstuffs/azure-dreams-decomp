@@ -9,7 +9,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-
 /* Creates sixteen sprites, 64 units above the given position, each wider and taller than the one before. */
 void create_layered_sprite_pulse(ObjectPosition *origin) {
     s32 effect_index;
@@ -22,10 +21,10 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
     LayeredSpritePulseBody *effect_state;
 
     effect_index = 0;
-    initial_ticks = 0xE;
+    initial_ticks = 14;
     update = update_flickering_layer_sprite;
     do {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
             effect_state->ticks_remaining = initial_ticks;

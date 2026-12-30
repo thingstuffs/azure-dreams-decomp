@@ -36,7 +36,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         entry = &tab[actor->trap_index];
         if (entry->subtype == 0) {
             restore_player_control_callback(&actor->actor, target);
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             return;
@@ -63,7 +63,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
     }
     if (floor_objects[actor->trap_index].subtype == 0) {
         restore_player_control_callback(&actor->actor, target);
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         g_dungeon_status.trap_counts.pending_trap_count--;
         g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
         return;
@@ -71,7 +71,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         s16 result = run_floor_trap_effect(floor_objects[actor->trap_index].subtype, target, actor->trap_index,
                                            TRAP_TRIGGER_BY_STEP);
         if (result != TRAP_RESULT_PENDING) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             if (result > 0) {

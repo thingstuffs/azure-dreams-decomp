@@ -7,7 +7,6 @@
  * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
  * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 
-
 /* Tests whether (0,0) lies in the quad of the four corners: 0 at a gap over half a turn, 1 at a corner on that point
  * or when every gap passes. */
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {

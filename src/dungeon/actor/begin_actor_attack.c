@@ -19,13 +19,13 @@ typedef struct Pos Pos;
  * a monster in the other direction, that of the aim, loses hit points. */
 s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
         actor->creature.facing += generate_random_value() & ANGLE_OCTANT_MASK;
     }
     body->action_id = PLAYER_STATE_FROG_ATTACK;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     g_dungeon_status.active_actor = actor;
     body->action_data.halves.high = 0;
     advance_party_turn_fractions(actor->creature.next_actor_header);

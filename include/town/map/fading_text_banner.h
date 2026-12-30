@@ -34,5 +34,4 @@ extern SpritePartTexture banner_decoded_glyph_buffer[];
 void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source);
 extern SpritePartTexture banner_sprite_commands[];
 
-
 #endif

@@ -23,7 +23,7 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
 
     actor->action_id = PLAYER_STATE_FAMILIAR_CHANGE;
     actor->action_phase = 0;
-    actor->action_callback.handler = 0;
+    actor->action_callback.handler = NULL;
     sprite->frameTable = direction_table;
     saved_x = target_x;
     set_sprite_animation_frame(
@@ -34,7 +34,6 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
 
     actor->creature.target_tile_x = saved_x;
     actor->creature.target_tile_y = target_y;
-
 
     if (selected_item_record_alias.subject.item != NULL) {
         item_slot = get_item_slot_number(selected_item_record_alias.subject.item);

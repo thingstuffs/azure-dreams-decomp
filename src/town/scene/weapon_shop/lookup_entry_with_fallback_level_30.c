@@ -8,10 +8,9 @@
 #include "town/scene/weapon_shop_scene_data.h"
 #include "town/scene/position_entries.h"
 
-
 /* From deepest floor 30, call func_800179A0 first. Look up the response and substitute the level 30 fallback if the
  * repeat flag is set. */
-u8 *lookup_entry_with_fallback_level_30(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *select_response_with_level_30_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *result;
 
     if (get_deepest_floor() >= 0x1E) {

@@ -7,8 +7,6 @@
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-
-
 enum DeploymentOverlayState {
     DEPLOY_OVERLAY_GROW = 0,
     DEPLOY_OVERLAY_WAIT_SAVE = 1,
@@ -17,36 +15,36 @@ enum DeploymentOverlayState {
 };
 
 /* Updates an object's scale and brightness through its transition modes. */
-void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite_data) {
+void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 grow_scale;
     u16 scale_or_ticks;
     u8 dimmed_brightness;
     u8 brightness;
 
-    step_actor_animation(sprite_data, body->overlay_variant + 2);
+    step_actor_animation(sprite, body->overlay_variant + 2);
     if (reference_tile_object.flags & SPRITE_FLIP_X) {
-        sprite_data->flags |= SPRITE_FLIP_X;
+        sprite->flags |= SPRITE_FLIP_X;
     } else {
-        sprite_data->flags &= ~SPRITE_FLIP_X;
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
     switch (body->mode) {
     case DEPLOY_OVERLAY_GROW:
-        grow_scale = sprite_data->scale_x;
-        sprite_data->scale_x = grow_scale + ((ONE - grow_scale) / 4);
+        grow_scale = sprite->scale_x;
+        sprite->scale_x = grow_scale + ((ONE - grow_scale) / 4);
         body->ticks_left--;
         if (body->ticks_left <= 0) {
-            sprite_data->scale_x = ONE;
+            sprite->scale_x = ONE;
             body->mode++;
         }
         return;
     case DEPLOY_OVERLAY_WAIT_SAVE:
         if (body->overlay_variant == DEPLOY_OVERLAY_SHRINK_ON_SAVE) {
-            brightness = sprite_data->color.c.r;
+            brightness = sprite->color.c.r;
             if (brightness >= 0x81U) {
                 dimmed_brightness = brightness - 8;
-                sprite_data->color.c.r = dimmed_brightness;
-                sprite_data->color.c.b = dimmed_brightness;
-                sprite_data->color.c.g = dimmed_brightness;
+                sprite->color.c.r = dimmed_brightness;
+                sprite->color.c.b = dimmed_brightness;
+                sprite->color.c.g = dimmed_brightness;
             }
         }
         if (body->owner_sprite->frameTable != familiar_save_frames) {
@@ -60,11 +58,11 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         NODE_MARK_REMOVE(body);
         return;
     case DEPLOY_OVERLAY_SHRINK:
-        scale_or_ticks = sprite_data->scale_x;
-        sprite_data->scale_x = scale_or_ticks + ((0 - scale_or_ticks) / 4);
+        scale_or_ticks = sprite->scale_x;
+        sprite->scale_x = scale_or_ticks + ((0 - scale_or_ticks) / 4);
         body->ticks_left--;
         if (body->ticks_left <= 0) {
-            sprite_data->scale_x = 0;
+            sprite->scale_x = 0;
             body->mode++;
         }
         return;

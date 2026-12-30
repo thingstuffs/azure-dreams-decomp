@@ -19,7 +19,6 @@ struct ObjectPosition;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-
 struct ActorRecord;
 
 /* Starts the actor's ability as ACTOR_STATE_SPELL when turns allow. A familiar with action code 5 or more must also
@@ -85,7 +84,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 type_table = spell_definitions;
                 slot_or_spell = object->creature.abilities[slot_or_spell].id;
                 spell_def = type_table + slot_or_spell;
-                if ((spell_def->aim == SPELL_AIM_TARGET) && (object->creature.target == 0)) {
+                if ((spell_def->aim == SPELL_AIM_TARGET) && (object->creature.target == NULL)) {
                     object->creature.target = scan_actor_along_heading(
                         object,
                         sprite->tile_x,
@@ -101,8 +100,8 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
 
         actor->action_id = ACTOR_STATE_SPELL;
         actor->action_phase = 0;
-        actor->action_callback.handler = 0;
-        if (direction_table != 0) {
+        actor->action_callback.handler = NULL;
+        if (direction_table != NULL) {
             SELECT_VIEW_FRAMES(sprite, direction_table, object->creature.facing);
         }
         sprite->flags |= SPRITE_ANIM_PAUSED;

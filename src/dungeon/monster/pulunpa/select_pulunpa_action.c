@@ -11,7 +11,7 @@
 
 /* Carries out Pulunpa's turn choice to wait or move (an override forces a move) and returns 0; returns 1 when it
  * should go on to act. */
-s16 select_pulunpa_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override) {
+s16 resolve_pulunpa_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override) {
     ActorRecord *saved_object = actor;
     s16 action_result;
     s32 override_bits;
@@ -29,11 +29,11 @@ s16 select_pulunpa_action(ActorRecord *actor, ObjectPosition *position, SpriteFr
             update_actor_status_and_mp(saved_object);
             return 0;
         case TURN_CHOICE_MOVE:
-            choose_heading_and_advance_actor(saved_object, position, sprite, saved_object);
+            choose_pulunpa_move(saved_object, position, sprite, saved_object);
             return 0;
         }
     } else {
-        choose_heading_and_advance_actor(saved_object, position, sprite, saved_object);
+        choose_pulunpa_move(saved_object, position, sprite, saved_object);
         return 0;
     }
     saved_object->creature.movement_queue_state &= PATH_LENGTH_MASK;

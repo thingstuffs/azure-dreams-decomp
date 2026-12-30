@@ -20,7 +20,7 @@ struct TownPlayerRecord;
 struct SVECTOR;
 
 /* Turn the player as the orbit and mesh grow and adjust the motion steps with directional input. Cross can switch
- * actions once the radius reaches 0x800. */
+ * actions once the radius reaches 2048. */
 void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *game_work;
     Fixed1616 *rotation;
@@ -34,17 +34,17 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosit
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if (surface_height - position->z.w.i >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
-            town_saved_motion_pointer = 0;
+            init_action_object(player, position, sprite);
+            town_saved_motion_pointer = NULL;
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
 
-    if ((game_work->controller.pressed & PAD_CROSS) && town_orbit_radius >= 0x800) {
-        initialize_record_with_pointer_and_code(player, position, sprite);
-        town_saved_motion_pointer = 0;
+    if ((game_work->controller.pressed & PAD_CROSS) && town_orbit_radius >= 2048) {
+        start_player_throw_slide(player, position, sprite);
+        town_saved_motion_pointer = NULL;
         return;
     }
 
@@ -83,10 +83,10 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosit
     orbit_radius = town_orbit_radius;
     player->facing = rotation->w.i;
 
-    if (orbit_radius < 0x800) {
-        town_orbit_radius = orbit_radius + 0x80;
+    if (orbit_radius < 2048) {
+        town_orbit_radius = orbit_radius + 128;
     } else {
-        town_orbit_radius = 0x800;
+        town_orbit_radius = 2048;
     }
     if (town_mesh_scale < ONE) {
         town_mesh_scale += 0x100;

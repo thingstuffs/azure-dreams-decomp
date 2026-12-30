@@ -8,10 +8,6 @@
 #include "dungeon/effect/object.h"
 #include "dungeon/effect.h"
 
-
-
-
-
 /* Follow the attach point of the owner's sprite, leaving a trail behind it; remove it when the point is lost or its
  * time runs out. */
 void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition *position) {
@@ -28,12 +24,12 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
     SpriteFrameState *offset_source;
 
     offset_source = body->owner->sprite;
-    if (get_sprite_attachment_offset(offset_source->source, offset_source, &offset, 0) != 0) {
+    if (get_sprite_attachment_offset(offset_source->source, offset_source, &offset, 0) != NULL) {
         base_position = body->owner->position;
         if (body->started != 0) {
             old_x = position->x.w.i;
             old_y = position->y.w.i;
-            old_z_shifted = (u16)position->z.w.i << 0x10;
+            old_z_shifted = (u16)position->z.w.i << 16;
             new_x = base_position->x.w.i + offset.vx;
             position->x.w.i = new_x;
             new_position.x = new_x;
@@ -43,7 +39,7 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
             new_z = base_position->z.w.i + offset.vz;
             position->z.w.i = new_z;
             new_position.z = new_z;
-            create_shrinking_trail_segment(&body->owner->next, old_x, old_y, old_z_shifted >> 0x10, &new_position,
+            create_shrinking_trail_segment(&body->owner->next, old_x, old_y, old_z_shifted >> 16, &new_position,
                 body->trail_source, TRAIL_BLEND_ADD, 0x800, 1);
         } else {
             position->x.w.i = base_position->x.w.i + offset.vx;

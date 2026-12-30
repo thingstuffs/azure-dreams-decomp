@@ -9,8 +9,6 @@
 
 struct DungeonItemEntry;
 
-
-
 /* Town item-menu scene request words rooted at item_menu_scene_state.
  * The selected callback saves the item for the selection object and chooses phase 3, 5 or 7. */
 typedef struct ItemMenuSceneState {
@@ -25,7 +23,7 @@ typedef struct ItemMenuSceneState {
 typedef struct ItemMenuDisplayBlock {
     SpriteColor color; /* packed red/green/blue/code word */
     short scale_x; /* draw_tinted_node_sprites scales the parts of a head by these (ScaleMatrix) */
-    short scale_y; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
+    short scale_y; /* 0..0x1000 opening ramp written by update_item_menu_open_ramp; handler objects start at 0x1000 */
     short x; /* horizontal screen offset */
     short y; /* vertical screen offset */
     short depth;
@@ -59,7 +57,7 @@ typedef union MenuDisplayBlock {
 /* Item menu heads and parts use the same three-word display vector.
  * draw_tinted_node_sprites takes the first three halfwords as rotation
  * angles and the last three as signed offsets. */
-/* UNION: initialize_storage_display_links and the other routines that set up a menu part copy the three default words
+/* UNION: init_storage_display_links and the other routines that set up a menu part copy the three default words
  * and then set single halves. draw_tinted_node_sprites loads the words and takes their halves. settle_selection_menu_row_rotations
  * lowers rotation_y of a vector and reads the same angle as the upper half of the first word. */
 typedef union StorageVector {
@@ -76,13 +74,13 @@ typedef union StorageVector {
 typedef StorageVector ItemMenuDisplayPosition;
 
 /* One item-menu display part (rebuild_pointer_pool bank A, 16-byte records). The item-menu object
- * keeps a pointer to an array of 40 part pointers (allocated by allocate_item_menu_display_parts):
+ * keeps a pointer to an array of 40 part pointers (allocated by alloc_item_menu_display_parts):
  * parts 0-3 are the panel slots, 4 and 5 the selection cursor pair, 6-35 the item rows,
  * 38 and 39 the side indicators. */
 typedef struct ItemMenuPart {
     void *handler; /* what the part draws: slot handler data, the panel packet, an item label object or indicator data; null hides it */
     ItemMenuPartPosition *position;
-    ItemMenuDisplayPosition *vector; /* shared display vector; allocate_item_menu_display_parts points every part at the object's */
+    ItemMenuDisplayPosition *vector; /* shared display vector; alloc_item_menu_display_parts points every part at the object's */
     struct ItemMenuPart *next; /* draw chain built by link_item_menu_object_entries */
 } ItemMenuPart;
 
@@ -104,7 +102,7 @@ typedef struct ItemMenuState {
 } ItemMenuState;
 
 /* Head of a menu's chain of parts, which the menu's node addresses as its sprite part (node->sprite): its display block
- * and position place the whole chain (initialize_item_menu_linked_blocks), and each part has a position of its own.
+ * and position place the whole chain (init_item_menu_linked_blocks), and each part has a position of its own.
  * draw_tinted_node_sprites walks head and parts as MenuDisplayNode. */
 typedef struct ItemMenuDisplayLinks {
     void *draw_commands; /* null: the head itself draws nothing */
@@ -140,13 +138,13 @@ typedef struct ItemMenuObject {
     /* 0x00 */ ItemMenuState *menu; /* owning menu's state (owner node + 0x20) */
     /* 0x04 */ void (*saved_update)(); /* Update callback saved while retrying creation of the selected item's
                                         * display. */
-    /* 0x08 */ int open_step; /* opening ramp step, 0..6 (advance_item_menu_open_ramp) */
+    /* 0x08 */ int open_step; /* opening ramp step, 0..6 (update_item_menu_open_ramp) */
     /* 0x0C */ int repeat_delay; /* held-direction repeat counter */
     /* 0x10 */ int enabled;
     /* 0x14 */ unsigned int page_flags; /* bit 0: no next page, bit 1: no previous page */
     /* 0x18 */ ObjectNodeHeader *owner; /* the owning node; menu is its body */
     /* 0x1C */ FrameState cursor; /* selection cursor colour stream */
-    /* 0x28 */ PanelRectangleCommands panel; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
+    /* 0x28 */ PanelRectangleCommands panel; /* two-colour panel packet (init_item_menu_panel_rectangle) */
     /* 0x70 */ MenuDisplayBlock display;
     /* 0x80 */ ItemMenuDisplayPosition display_position;
     /* 0x8C */ ItemMenuDisplayPosition part_vector; /* shared by all parts (ItemMenuPart.vector) */
@@ -189,19 +187,13 @@ enum ItemPart {
 };
 
 /* Entries per page in the dungeon and town item lists. */
-enum ItemMenuPageSize {
-    /* Use two columns of five items for page boundaries, row selection and cursor placement */
-    ITEM_MENU_PAGE_SIZE = 10,
-};
+/* Use two columns of five items for page boundaries, row selection and cursor placement */
+#define ITEM_MENU_PAGE_SIZE 10
 
 /* The item menu draw order includes a terminating index after all its parts. */
-enum ItemPartOrderSize {
-    ITEM_PART_ORDER_LENGTH = 41, /* Reserve one index per part and one for the end marker */
-};
+#define ITEM_PART_ORDER_LENGTH 41 /* Reserve one index per part and one for the end marker */
 
 /* Indices of the cursor pair in the item menu part array. */
-enum ItemMenuCursorPart {
-    ITEM_PART_PANELS_END = 4, /* The part after the last panel */
-};
+#define ITEM_PART_PANELS_END 4 /* The part after the last panel */
 
 #endif

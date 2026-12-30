@@ -8,7 +8,7 @@
 #include "slus.h"
 
 /* Advance effect motion and animation, and flag completion when its lifetime ends. */
-void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *animation) {
+void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->velocity_x += effect->acceleration_x;
     effect->velocity_y += effect->acceleration_y;
     effect->velocity_z += effect->acceleration_z;
@@ -17,15 +17,15 @@ void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, Obje
     position->z.v += effect->velocity_z;
     effect->animation_ticks++;
     if (!(effect->animation_ticks & 1)) {
-        advance_sprite_animation_and_textures(animation);
+        advance_sprite_animation_and_textures(sprite);
     }
-    animation->scale_x += 0x28;
-    animation->scale_y += 0x28;
+    sprite->scale_x += 0x28;
+    sprite->scale_y += 0x28;
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(effect);
     }
-    if (animation->flags & SPRITE_OFFSCREEN) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         NODE_MARK_REMOVE(effect);
     }
 }

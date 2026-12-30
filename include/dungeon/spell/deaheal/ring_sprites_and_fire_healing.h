@@ -24,10 +24,6 @@ typedef struct RadialRingSpriteBody {
     u16 base_z;
 } RadialRingSpriteBody;
 
-
-
-
-
 #include "dungeon/effect/screen.h"
 #include "sdk/rand.h"
 #include "dungeon/system.h"
@@ -39,7 +35,7 @@ void apply_small_random_fire_hp_gain(ActorRecord *target, s32 variant, ActorReco
 void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused_position,
                    SpriteFrameState *sprite);
 ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
-void advance_counted_sprite_animation(struct OrbitRingSpell **owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_counted_sprite_animation(struct OrbitRingSpell **owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_black_animated_sprite(struct OrbitRingSpell *owner, struct ObjectPosition *initial_position);
 void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 initial_height, s16 frame_index);

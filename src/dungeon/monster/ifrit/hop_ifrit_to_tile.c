@@ -15,16 +15,15 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 
-
 #include "dungeon/monster/ifrit.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-enum { IFRIT_HOP_SCALE_COUNT = 8 };
+#define IFRIT_HOP_SCALE_COUNT 8
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
-void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_ifrit_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     UnsignedPair16 hop_scales[IFRIT_HOP_SCALE_COUNT] = {
         { 0x1000, 0x1000 }, { 0x1194, 3500 }, { 0x1000, 0x1000 }, { 3400, 0x12C0 },
         { 3800, 0x1130 }, { 0x1000, 0x1000 }, { 0x1388, 3400 }, { 0x1194, 3800 }
@@ -34,7 +33,6 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 current_y;
     s32 actor_flags;
     DungeonGlobalStatus *dungeon_status;
-
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:

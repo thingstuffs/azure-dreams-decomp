@@ -6,11 +6,9 @@
 #include "slus.h"
 #include "slus/utility_hooks.h"
 
-
 /* Sync text speed. For a pending script, finish scrolling, reset the return stack and switch scripts. Then run the
  * window handler. */
-void sync_and_run_message_window(MessageWindow *window)
-{
+void sync_and_run_message_window(MessageWindow *window) {
     ScriptController *window_controller;
     s8 text_speed;
 
@@ -26,7 +24,7 @@ void sync_and_run_message_window(MessageWindow *window)
         window->text_speed = text_speed;
     }
 
-    if (window->controller->pending_script != 0) {
+    if (window->controller->pending_script != NULL) {
         u8 *pending_script;
 
         if (window->message_handler == scroll_message_rows) {
@@ -40,10 +38,10 @@ void sync_and_run_message_window(MessageWindow *window)
         window->message_handler = update_message_window;
         window->returns.next = window->returns.addresses;
         window->cursor = pending_script;
-        window->controller->pending_script = 0;
+        window->controller->pending_script = NULL;
     }
 
-    if (window->message_handler == 0) {
+    if (window->message_handler == NULL) {
         window->message_handler = update_message_window;
     }
     window->message_handler(window);

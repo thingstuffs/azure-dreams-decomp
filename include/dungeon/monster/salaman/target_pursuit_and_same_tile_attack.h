@@ -21,7 +21,6 @@
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/player/object/action_state.h"
 
-
 s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord *actor, u16 height_offset);
 void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 

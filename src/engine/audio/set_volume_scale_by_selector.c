@@ -4,15 +4,13 @@
 #include "slus.h"
 
 /* Stores the CD playback scale in g_volume_scale[2] and reapplies the scaled stream volume. */
-void sound_set_cd_playback_volume_scale(s16 volume_scale)
-{
+void sound_set_cd_playback_volume_scale(s16 volume_scale) {
     g_volume_scale[2] = volume_scale;
     apply_scaled_cd_stream_volume();
 }
 
 /* Stores the signed 16-bit value in g_volume_scale[0] for primary voice gain scaling. */
-void sound_set_voice_gain_scale(s16 value)
-{
+void sound_set_voice_gain_scale(s16 value) {
     g_volume_scale[0] = value;
 }
 

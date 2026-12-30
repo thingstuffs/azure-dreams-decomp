@@ -14,13 +14,13 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
     SpriteFrameState **sprite_slot;
     s16 x;
 
-    coords[1] = 0x100;
-    coords[2] = 0x40;
-    coords[3] = 0x80;
-    coords[5] = 0x13C;
+    coords[1] = 256;
+    coords[2] = 64;
+    coords[3] = 128;
+    coords[5] = 316;
     x_offset = coords[2];
     do {
-        x = x_offset + 0x340;
+        x = x_offset + 832;
         coords[0] = x;
         x += (s16)coords[2] / 2;
         coords[4] = x;
@@ -38,7 +38,7 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
         }
         draw_transformed_sprite_with_clip_rect(actor, &coords[0], &coords[4], CLIP_CLEAR_BACKGROUND,
                                                CLIP_PAIRED_PRIORITY);
-        x_offset -= 0x40;
+        x_offset -= 64;
         sprite->color.word = saved_color;
     } while (x_offset >= 0);
 }

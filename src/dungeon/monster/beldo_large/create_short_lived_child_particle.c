@@ -5,7 +5,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 
-
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
@@ -15,12 +14,11 @@
 /* Attach an eight-tick particle at the supplied offset with random horizontal velocity and the given vertical
  * velocity. */
 void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y,
-                   s16 offset_z, s32 motion_z)
-{
+                   s16 offset_z, s32 motion_z) {
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = tick_colored_linear_effect;
         effect->position->x.w.i = parent->position->x.w.i + offset_x;

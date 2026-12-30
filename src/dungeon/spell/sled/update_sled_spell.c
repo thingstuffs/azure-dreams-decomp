@@ -105,13 +105,13 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
         height = caster_node->position->z.w.i;
         for (; i < distance; i++) {
             for (; j < 4; j++) {
-                node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+                node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (node) {
                     SpriteSourceEntry *entry;
                     void *command;
 
                     child = NODE_BODY(node);
-                    node->update_callback = advance_delayed_sprite_animation;
+                    node->update_callback = update_delayed_sprite_animation;
                     particle = node->sprite;
                     node->position->x.w.i = tile_origin(caster_sprite->tile_x + i * dx) + TILE_SIZE / 2 + dx * (j << 4);
                     node->position->y.w.i = tile_origin(caster_sprite->tile_y + i * dy) + TILE_SIZE / 2 + dy * (j << 4);
@@ -140,14 +140,14 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
         }
         spell->ticks_left = distance * 4 + 2;
         if (caster->creature.target) {
-            node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node) {
                 SpriteSourceEntry *entry;
                 void *command;
 
                 child = NODE_BODY(node);
                 particle = node->sprite;
-                node->update_callback = advance_delayed_sprite_animation;
+                node->update_callback = update_delayed_sprite_animation;
                 *node->position = endpoint;
                 particle->scale_x = particle->scale_y = ONE * 2;
                 particle->tpage_abr = 0;
@@ -165,14 +165,14 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
                 child->phase = SLED_SPRITE_WAIT;
             }
             for (i = 40; i >= 0; i--) {
-                node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                node = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (node) {
                     SpriteSourceEntry *entry;
                     void *command;
 
                     particle = node->sprite;
                     child = NODE_BODY(node);
-                    node->update_callback = advance_delayed_sprite_animation;
+                    node->update_callback = update_delayed_sprite_animation;
                     node->position->x.w.i = endpoint.x.w.i + (rand() & 63) - 32;
                     node->position->y.w.i = endpoint.y.w.i + (rand() & 63) - 32;
                     node->position->z.w.i = endpoint.z.w.i - rand() % 72 - 16;
@@ -220,7 +220,7 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
         if (spell->particle_flags & SPELL_PART_ALIVE) {
             spell->particle_flags &= ~SPELL_PART_ALIVE;
         } else if (spell->ticks_left <= 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(spell);
         }
         break;

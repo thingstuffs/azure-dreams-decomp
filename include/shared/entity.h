@@ -6,25 +6,29 @@
 #define PATH_LENGTH_MASK 0x7F /* number of tiles queued in path_x and path_y; `&= PATH_LENGTH_MASK` closes the choice */
 
 /* ActorRecord.action_work.player.input_flags. The upper four bits hold the last diagonal of the direction pad, while triangle is held. */
-#define PLAYER_LANDING_DUE 0x1 /* in the air: the landing frames follow */
-#define PLAYER_ON_GROUND 0x10
-#define PLAYER_CROSS_HELD 0x40 /* the cross button must be let go before it counts again */
-#define PLAYER_PICKUP_DUE 0x80 /* an item was picked up; its animation follows */
-#define PLAYER_WAKE_DUE 0x100 /* the monsters nearby will be woken */
-#define PLAYER_ON_MENU_TILE 0x200 /* the tile opens a menu, as an elevator does */
-#define PLAYER_TURNING 0x400 /* still turning, one step a frame, toward the direction pressed; walks after it */
-#define PLAYER_AIRBORNE 0x800 /* was above the ground in the last frame */
+enum PlayerInputFlags {
+    PLAYER_LANDING_DUE = 0x1, /* in the air: the landing frames follow */
+    PLAYER_ON_GROUND = 0x10,
+    PLAYER_CROSS_HELD = 0x40, /* the cross button must be let go before it counts again */
+    PLAYER_PICKUP_DUE = 0x80, /* an item was picked up; its animation follows */
+    PLAYER_WAKE_DUE = 0x100, /* the monsters nearby will be woken */
+    PLAYER_ON_MENU_TILE = 0x200, /* the tile opens a menu, as an elevator does */
+    PLAYER_TURNING = 0x400, /* still turning, one step a frame, toward the direction pressed; walks after it */
+    PLAYER_AIRBORNE = 0x800, /* was above the ground in the last frame */
+};
 
 /* ActorRecord.action_state_flags. The bits from 0x1000 up differ from species to species; its header names them. Bit 0x1 also has other
  * uses: hop frames shown (turns_movement_and_floor_contact.c), attack running (Manoeva). */
-#define ACTION_ABILITY_ALLOWED 0x1 /* this turn's roll lets the actor use an ability */
-#define ACTION_FACING_ROUNDED_UP 0x2 /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
-#define ACTION_NO_LANDING 0x4 /* the actor passes through the ground */
-#define ACTION_NO_GRAVITY 0x8 /* height speed is not increased by falling */
-#define ACTION_ABILITY_WAS_ALLOWED 0x10 /* an earlier roll allowed an ability, used or not: outside the party the next ones succeed 16 times less often */
-#define ACTION_SPELL_RELEASED 0x80 /* the caster lets the waiting spell effect start */
-#define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
-#define ACTION_WAS_OFFSCREEN 0x400 /* the frame for the present facing is chosen when the sprite comes into view */
+enum ActionStateFlags {
+    ACTION_ABILITY_ALLOWED = 0x1, /* this turn's roll lets the actor use an ability */
+    ACTION_FACING_ROUNDED_UP = 0x2, /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
+    ACTION_NO_LANDING = 0x4, /* the actor passes through the ground */
+    ACTION_NO_GRAVITY = 0x8, /* height speed is not increased by falling */
+    ACTION_ABILITY_WAS_ALLOWED = 0x10, /* an earlier roll allowed an ability, used or not: outside the party the next ones succeed 16 times less often */
+    ACTION_SPELL_RELEASED = 0x80, /* the caster lets the waiting spell effect start */
+    ACTION_ROLL_WON = 0x100, /* this turn's one-in-n ability roll succeeded */
+    ACTION_WAS_OFFSCREEN = 0x400, /* the frame for the present facing is chosen when the sprite comes into view */
+};
 
 /* FamiliarRecord.town_monster_slot of a monster that has no entry in GAME_STATE->town_monsters.
  * advance_actor_removal has a message of its own for TOWN_MONSTER_NONE and for TOWN_MONSTER_EGG_BOMB, and none for
@@ -55,7 +59,7 @@ enum FamiliarBehavior {
 #define ACCURACY_NORMAL 0x7C /* without that shield it misses only when the luck roll is 0 */
 #define ACCURACY_FULL 0x80 /* without that shield it needs no luck roll */
 
-#define ATTACK_HEIGHT_REACH 0x40 /* an attack finds a target whose height differs by less than this; most attack checks let the limit itself pass, those of Nyuel and Volcano do not */
+#define ATTACK_HEIGHT_REACH 64 /* an attack finds a target whose height differs by less than this; most attack checks let the limit itself pass, those of Nyuel and Volcano do not */
 
 #define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is SpellDefinition.range */
 
@@ -63,7 +67,7 @@ enum FamiliarBehavior {
  * from HOVER_HEIGHT - HOVER_BAND to HOVER_HEIGHT and brought back by HOVER_STEP outside. Kid and Kraken add the terrain
  * under them. Garuda, Cyclone, Flame, Zu and Univern have a band of their own; after a fast turn some of them are set to
  * HOVER_HEIGHT too. */
-#define HOVER_HEIGHT (-0x20)
+#define HOVER_HEIGHT (-32)
 #define HOVER_BAND 8
 #define HOVER_STEP 8 /* per call of the routine that runs once a frame */
 
@@ -86,7 +90,7 @@ struct DungeonItemEntry;
 /* One position component stored as a 16.16 word; position initializers and motion updates write it. */
 /* UNION: update_snowball_minigame_actor advances the whole position word through add_motion_deltas_to_position and
  * compares its signed integer half with the ground height; its position is the one that run_active_node_callbacks
- * passes for the node made by initialize_snowball_minigame. This covers both members. Where a read needs the unsigned
+ * passes for the node made by create_snowball_minigame. This covers both members. Where a read needs the unsigned
  * integer half, it uses a value cast. */
 typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
@@ -97,7 +101,7 @@ typedef union Fixed1616 {
 /* ObjectPosition: the 0x18-byte position and motion record that an object node points at through
  * ObjectNodeHeader.position. Node allocation places it at node+0xDC, +0xE8, +0xF4 or
  * +0x10C according to the flags (payload - 0x18). The static player and town scene nodes point it at
- * view_reference_entity, which initialize_dungeon_player_and_camera clears with six words. add_motion_deltas_to_position adds each
+ * view_reference_entity, which spawn_dungeon_player_and_init_camera clears with six words. add_motion_deltas_to_position adds each
  * velocity word to the matching coordinate. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position.
@@ -118,7 +122,7 @@ typedef struct ObjectPosition {
 
 /* ActorRecord: the body of a live actor (monster, familiar or the player), the 0xBC bytes after a 0x20-byte
  * ObjectNodeHeader in a pooled 0x124-byte node allocated with flags 0x112. reset_node_pool steps by 0x124,
- * and allocate_list_node puts the ObjectPosition at node+0xDC and the SpriteFrameState at node+0xF4, so
+ * and alloc_list_node puts the ObjectPosition at node+0xDC and the SpriteFrameState at node+0xF4, so
  * actor+0xBC is already the position record.
  * +0x00..+0x14 are the level stats, the three ability slots and the template flag word that
  * init_monster_from_stats seeds from the species' MonsterInitialStats (same layout up to +0x13). They are not
@@ -146,10 +150,10 @@ typedef struct ActorScratchHalves {
 } ActorScratchHalves;
 
 /* Live monster, familiar or player statistics and action state.
- * allocate_list_node owns pooled bodies; init_monster_from_stats seeds monster template bytes. */
+ * alloc_list_node owns pooled bodies; init_monster_from_stats seeds monster template bytes. */
 typedef struct ActorRecord {
     /* 0x000 */ FamiliarRecord creature; /* the part that a familiar's saved record and every actor share; the player's actor has it too */
-    /* UNION: update_salaman_actor calls the handler of any actor with the actor's own record. The player's
+    /* UNION: update_salaman_motion_and_facing calls the handler of any actor with the actor's own record. The player's
      * control routines take the whole PlayerRecord that this record begins: update_player_and_actor_turns installs and
      * compares them through player_handler and then calls handler on the same actor, and finish_frog_status_action
      * installs one too. They read members past this record, so one pointer type for both would need a cast in each. */
@@ -176,7 +180,7 @@ typedef struct ActorRecord {
     /* 0x09D */ signed char fall_ticks; /* ticks spent airborne: the gravity update adds it times 0x14000 to the fall speed, increments it while airborne and clears it on contact */
     /* 0x09E */ short action_count; /* a count of the current action: ticks of a bob, frames left in a move, number of child nodes.
                                       * The player keeps the view direction, 0 to 7, for resolve_player_input_facing */
-    /* UNION: advance_kewne_ellipse_attack reads and writes the high half and updates the whole word
+    /* UNION: update_kewne_ellipse_attack reads and writes the high half and updates the whole word
      * of the one body it is called with.
      * Other actions keep a child node here. Maximum and Naplass retain a SentinelSpriteNode,
      * while Cyclone keeps the node returned by create_directional_render_object. */
@@ -191,7 +195,7 @@ typedef struct ActorRecord {
      * select_creature_action_and_target reads the high half of a Stealth and the top byte (bytes[3]) of a Pulunpa.
      * The species and the running action decide the member: hops keep a height, timers, counts and other small
      * values use the halves, Dragon, Flame, Ghosh, Kid, Kraken, Manoeva, Nyuel, Univern and Volcano keep nodes, and the actor made by
-     * create_salaman_at_tile keeps its frame table. */
+     * spawn_salaman keeps its frame table. */
     /* 0x0A4 */ union {
         int height; /* 16.16 height added to height_offset or taken from it; landing adds the fall up here */
         ActorScratchHalves halves; /* high: 1 while a Stealth is vanished */
@@ -199,7 +203,7 @@ typedef struct ActorRecord {
         struct SpriteSourceEntry **frames; /* the frame table of the tile actor, one entry for each direction */
         struct ObjectNodeHeader *nodes[1]; /* child nodes, indexed by the spawner's loop below action_count, which kid, univern and kraken set to 1; a Manoeva keeps the actor it turned into, its split bodies their parent. Flame keeps three, in this word and the two after it, and reads all three through this member */
     } action_data; /* second work word of the current action */
-    /* UNION: initialize_dungeon_player_and_camera publishes the player and its first member.
+    /* UNION: spawn_dungeon_player_and_init_camera publishes the player and its first member.
      * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
      * body. The other 79 follow player pointers in source. Pooled actors use these
      * five words as action scratch. */
@@ -214,7 +218,7 @@ typedef struct ActorRecord {
             /* 0x0AC */ struct ActorRecord *familiars[4];
         } player;
         /* UNION: The action handler selects the scratch layout. The movement and attack handlers of a given monster
-         * share its body. For example, submerge_u_boat clears the phase and steps that update_u_boat_wall_following
+         * share its body. For example, update_u_boat_submerge clears the phase and steps that update_u_boat_wall_following
          * reads, and the spot of the scouting U-Boat reads the phase and step through its owner. */
         union {
             struct {
@@ -385,7 +389,7 @@ typedef struct ActorRecord {
                 /* 0x0B4 */ short unk_B4;
                 /* 0x0B6 */ short cycles_left; /* attacks and moves before it is defeated, 16 at the start */
                 /* 0x0B8 */ short fade_complete;
-            } salaman; /* the summoned creature made by create_salaman_at_tile */
+            } salaman; /* the summoned creature made by spawn_salaman */
             struct {
                 /* 0x0A8 */ short saved_height;
                 /* 0x0AA */ short unk_AA;
@@ -534,12 +538,12 @@ enum UBoatDepth {
     U_BOAT_SUBMERGED = 1, /* Leave only the periscope visible and exclude the actor from the target check */
 };
 
-/* PlayerRecord: the body of the dungeon player, 0x12C bytes after its static node header. initialize_dungeon_player_and_camera
+/* PlayerRecord: the body of the dungeon player, 0x12C bytes after its static node header. spawn_dungeon_player_and_init_camera
  * clears 0x53 words and gives the node view_reference_entity as position and reference_tile_object as sprite. The first
  * 0xBC bytes are the player's ActorRecord; the tail is player-only and never exists in a pooled actor.
  * dungeon_player_actor points at the player and primary_actor_record at its first member.
  * Player-only callbacks may use the tail when their installer guarantees it. */
-/* Player body in the static scene node; initialize_dungeon_player_and_camera clears and reuses it on setup.
+/* Player body in the static scene node; spawn_dungeon_player_and_init_camera clears and reuses it on setup.
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
 struct SpritePartCommand;
 
@@ -554,7 +558,7 @@ typedef struct PlayerRecord {
     /* 0x0CC */ unsigned char *action_frames;
     /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
-    /* 0x0DC */ int unk_DC[2]; /* initialize_dungeon_player_and_camera stores the player's object colour in both words */
+    /* 0x0DC */ int unk_DC[2]; /* spawn_dungeon_player_and_init_camera stores the player's object colour in both words */
     /* 0x0E4 */ void *replaced_familiars[2]; /* for each familiar slot, the familiar that a stand-in replaced there;
                                               * the menu still finds it by that slot */
     /* 0x0EC */ unsigned char pad_EC[4];
@@ -601,9 +605,7 @@ enum CollarSlot {
 };
 
 /* Word count for clearing an ObjectPosition. */
-enum ObjectPositionSize {
-    OBJECT_POSITION_WORDS = 6, /* Zero the reference position and its three velocity components */
-};
+#define OBJECT_POSITION_WORDS 6 /* Zero the reference position and its three velocity components */
 
 /* Special values of ActorRecord.route_room outside the room index range. */
 enum RouteRoom {

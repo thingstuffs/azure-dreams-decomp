@@ -35,7 +35,7 @@ s32 draw_sprite_shadows(TrackedSpriteEffect *body, ObjectPosition *unused_positi
             }
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);
@@ -45,8 +45,7 @@ s32 draw_sprite_shadows(TrackedSpriteEffect *body, ObjectPosition *unused_positi
 
 /* Draws the sprite's shadow on the plane shadow_z, smaller the higher the sprite is; depth_bias shifts its drawing
  * order. */
-void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 shadow_z, s32 depth_bias)
-{
+void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 shadow_z, s32 depth_bias) {
     SpriteQuadScratch *scratch_view = SPRITE_SCRATCH;
     GameWork *game_work;
     MATRIX *projection_matrix;
@@ -95,8 +94,8 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         PushMatrix();
 
         base_z = scratch_view->position.vz;
-        scratch_view->screen_origin.point.x -= 0xA0;
-        scratch_view->screen_origin.point.y -= 0x78;
+        scratch_view->screen_origin.point.x -= 160;
+        scratch_view->screen_origin.point.y -= 120;
         scale = ((position->z.w.i - base_z) << 5) + ONE;
         scratch_view->input.vz = scale;
         if (scale < 0) {

@@ -16,8 +16,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/nyuel.h"
 
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/monster/cyclone_frames.h"
@@ -85,7 +83,7 @@ static __inline__ void carry_out_cyclone_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 cyclone_move_direction_frames, dispatch_cyclone_actions);
+                                 cyclone_move_direction_frames, update_cyclone_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -96,7 +94,7 @@ static __inline__ void carry_out_cyclone_action(enum TurnActionCode action,
 }
 
 /* Paralysis suspends hovering. The special follows the result of a search ahead. */
-void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position,
+void update_cyclone_turn(ActorRecord *body, ObjectPosition *position,
                               SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_path_motion);

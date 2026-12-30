@@ -5,8 +5,7 @@
 #include "engine/scene.h"
 
 /* Updates controller state, clears invalid readings, and records newly pressed buttons. */
-void update_controller_buttons_and_triggers(void)
-{
+void update_controller_buttons_and_triggers(void) {
     GameWork *work = &g_game_work;
     ControllerButtonHistory *history = &work->controller;
     s32 buttons;

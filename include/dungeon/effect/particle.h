@@ -17,13 +17,12 @@ struct ScatteredTimedEffectBody;
 #include "shared/sprite_part_command.h"
 struct FadingSequenceChildBody;
 void fade_timed_quad_vertices(struct FadingSequenceChildBody *fade);
-void try_paralyze_fire_element_target(struct ActorRecord *owner);
-
+void paralyze_fire_element_target(struct ActorRecord *owner);
 
 struct FadingMotionParticleBody;
 void advance_centered_fading_effect(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offset, s16 y_offset, s16 z_offset);
-void update_neabreath_spell(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_neabreath_spell(struct ProjectileBurstImpactBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* The rows of a ribbon in ribbon_vertices. */
 enum RibbonSegmentCount {
@@ -36,9 +35,7 @@ enum RibbonSegmentCount {
 };
 
 /* Each ribbon_vertices sample has one endpoint pair shared by neighboring segments. */
-enum RibbonRowLayout {
-    RIBBON_EDGE_VERTICES = 2, /* Copy this many endpoints per edge and start the far edge after the near pair */
-};
+#define RIBBON_EDGE_VERTICES 2 /* Copy this many endpoints per edge and start the far edge after the near pair */
 
 /* Per ribbon, eight samples of two XYZ endpoints. */
 extern s16 ribbon_vertices[][RIBBON_SAMPLE_COUNT][RIBBON_EDGE_VERTICES][3];
@@ -103,7 +100,7 @@ typedef struct DirectionalParticleChainBody {
     s32 velocity_z;
 } DirectionalParticleChainBody;
 void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, ObjectPosition *position);
-void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
+void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Callback body of the directional projectile; child callbacks mark activity
  * at +0x10 while the controller waits to retire. */
@@ -117,7 +114,7 @@ typedef struct DirectionalEffectWork {
     s16 ticks_left;
     s16 frame;
 } DirectionalEffectWork;
-void update_lobind_spell(struct DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_lobind_spell(struct DirectionalEffectWork *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
@@ -181,9 +178,7 @@ typedef struct FreeSlotDisplayEffectBody {
 } FreeSlotDisplayEffectBody;
 
 /* Each afterimage spawner tracks one slot per texture rectangle. */
-enum AfterimageSlotCount {
-    AFTERIMAGE_SLOT_COUNT = 8, /* Limit the simultaneous copies of the player to the available texture rectangles */
-};
+#define AFTERIMAGE_SLOT_COUNT 8 /* Limit the simultaneous copies of the player to the available texture rectangles */
 
 /* Timer, slot flags, source owner, and copied sprite data for the high display updater. */
 typedef struct DisplaySpawnerEffectBody {
@@ -300,7 +295,7 @@ typedef struct TimedEffectBody {
 struct JitteredGroupEffectBody;
 struct FadingProjectileSpellBody;
 struct TimedSpellBody;
-void advance_jittered_effect_modes(struct JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_jittered_effect_modes(struct JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_linked_points_by_brightness(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 struct JitteringFivePointEffect;
@@ -313,8 +308,7 @@ void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, Obj
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
 void update_flickering_layer_sprite(struct LayeredSpritePulseBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void tick_colored_linear_effect(struct ColoredLinearParticleBody *effect, ObjectPosition *motion);
-void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
-
+void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct ObjectNodeHeader;
 void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state);
@@ -324,7 +318,7 @@ void create_short_lived_child_particle(struct ObjectNodeHeader *parent, s16 effe
 void create_short_lived_colored_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void create_ballistic_landing_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void create_short_lived_red_spark(struct ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
-void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Lifetime and original position for a short-lived red spark. */
 typedef struct ShortLivedRedSparkBody {
@@ -339,7 +333,7 @@ typedef struct ShortLivedRedSparkBody {
     u16 origin_y;
     u16 origin_z;
 } ShortLivedRedSparkBody;
-void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *pos, SpriteFrameState *sprite);
+void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* The ticks left and the whole lifetime of a layered sprite pulse, which dim its color, and the color channel it shows
  * brighter. */
@@ -389,7 +383,7 @@ void draw_textured_sphere_mesh(struct TexturedSparkSphereBody *mesh, ObjectPosit
 struct RotatingEffectQuadBody;
 void project_textured_quad_or_callback(struct RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 struct TargetParticleStatusSpellBody;
-void update_dewall_spell(struct TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_dewall_spell(struct TargetParticleStatusSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position);
 typedef struct ViperTrailWave {
     s16 amplitude;
@@ -426,7 +420,6 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, struct ObjectPosition *unused
 
 void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 ticks_left);
 
-
 /* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
  * the node it follows, the colour and the lifetime): the callbacks increment age and decrement lifetime. */
 typedef struct TimedParticleEmitter {
@@ -446,7 +439,7 @@ typedef struct TimedParticleEmitter {
     u16 offset_z;
 } TimedParticleEmitter;
 
-void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite);
+void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -471,12 +464,12 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
 void fall_and_fade_quad_point(FallingPointEffectBody *body, ObjectPosition *position);
 s32 project_scaled_colored_point(FallingPointEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
-void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
 struct PointRecord;
-void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *render_state);
+void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_randomized_motion_and_completion(struct PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of a sprite that flies with an acceleration of its own on each axis: the sparks of the fire attack and the
@@ -499,15 +492,13 @@ typedef struct SparkMotionBody {
 
 /* Dungeon effects sample animated strips from a shared four-bit texture page. */
 enum EffectStripTexture {
-    EFFECT_STRIP_CELL_SPAN = 0x1F, /* Add the inclusive texel span to reach the far edge of a 32-texel cell */
-    EFFECT_STRIP_U_ORIGIN = 0x80, /* The strips stand in the right half of the texture page */
-    EFFECT_STRIP_CLUT_X = 0xA0, /* Use this VRAM X coordinate for the strip palette */
+    EFFECT_STRIP_CELL_SPAN = 31, /* Add the inclusive texel span to reach the far edge of a 32-texel cell */
+    EFFECT_STRIP_U_ORIGIN = 128, /* The strips stand in the right half of the texture page */
+    EFFECT_STRIP_CLUT_X = 160, /* Use this VRAM X coordinate for the strip palette */
 };
 
 /* Both layered sprite pulse constructors use this many increasing scales. */
-enum SpritePulseSize {
-    SPRITE_PULSE_LAYERS = 0x10, /* Try to create this many overlapping sprites of increasing size */
-};
+#define SPRITE_PULSE_LAYERS 0x10 /* Try to create this many overlapping sprites of increasing size */
 
 /* create_targeted_ribbon_trail saves input_color_mode as TargetedRibbonBody.ribbon_index. */
 enum TargetRibbonColor {

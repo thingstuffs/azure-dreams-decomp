@@ -27,7 +27,7 @@
 
 /* Animates Kid falling asleep and waking and takes its sleeping turns, in which it may wake if the player is near,
  * then hands back to its behavior. */
-void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
 
     switch (body->action_phase) {
@@ -48,7 +48,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             actor->creature.state_flags |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = update_kid_behavior;
+                body->action_callback.handler = update_kid_turn;
                 return;
             }
             body->action_timer = 3;
@@ -62,7 +62,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, motion, sprite, 0) != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0) {
                     return;
                 }
             }
@@ -70,7 +70,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
-                begin_actor_out_of_mp(body, motion, sprite, actor);
+                begin_actor_out_of_mp(body, position, sprite, actor);
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
@@ -78,13 +78,13 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
             actor_flags = actor->creature.state_flags;
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(body, motion, sprite, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_carried_actor_state(body, motion, sprite, actor);
+                begin_carried_actor_state(body, position, sprite, actor);
                 body->tail.scratch.kid.bob_frame = 0;
-                update_carried_monster(body, motion, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {
@@ -122,7 +122,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             actor->creature.state_flags |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = update_kid_behavior;
+                body->action_callback.handler = update_kid_turn;
                 return;
             }
             body->action_timer = 3;
@@ -137,19 +137,19 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_timer--;
         if (body->action_timer <= 0) {
             body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */
-            motion->velocity_z.v = WORLD_UNITS(-20);
+            position->velocity_z.v = WORLD_UNITS(-20);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         body->tail.scratch.kid.bob_frame = 0;
         SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor->creature.facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
 
-        body->action_callback.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_turn;
 
         return;
     }

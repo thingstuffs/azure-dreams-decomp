@@ -10,10 +10,10 @@
 void card_boot_clear_slot_selection_marker(struct ObjectNodeHeader *object) {
     CardSlotWindow *window;
 
-    if (object != 0) {
+    if (object != NULL) {
         window = NODE_BODY(object);
         window->frame_block.words[0] = 0x606868;
-        window->pointers[BOOT_SLOT_MARKER]->draw_commands = 0;
+        window->pointers[BOOT_SLOT_MARKER]->draw_commands = NULL;
     }
 }
 
@@ -21,7 +21,7 @@ void card_boot_clear_slot_selection_marker(struct ObjectNodeHeader *object) {
 void card_boot_refresh_slot_window(struct ObjectNodeHeader *object) {
     struct CardSlotWindow *window;
 
-    if (object != 0) {
+    if (object != NULL) {
         window = NODE_BODY(object);
         card_boot_release_slot_window_texts(window);
         card_boot_clear_ten_display_slots(window);

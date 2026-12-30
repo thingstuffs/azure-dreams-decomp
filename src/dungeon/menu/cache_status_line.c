@@ -11,8 +11,7 @@
 const char *cached_status_label[2] = {tamer_label, health_label};
 
 /* Draw the player name followed by the selected actor's status. */
-void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts)
-{
+void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts) {
     char text[64];
 
     memcpy(text, cached_status_prefix, 5);
@@ -21,20 +20,18 @@ void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts)
     strcat(text, cached_status_label[0]);
     strcat(text, cached_status_separator);
     strcat(text, select_status_text(actor));
-    set_display_entry_text_and_position(parts[PLAYER_PANEL_NAME], text, GLYPH_BASE_STYLE, 0x47, 0x88);
+    set_display_entry_text_and_position(parts[PLAYER_PANEL_NAME], text, GLYPH_BASE_STYLE, 71, 136);
 }
 
 /* Initialize the party actor display and populate its alternate entry rows. */
-void initialize_party_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content)
-{
+void init_party_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content) {
     layout_status_icons(actor, entries, content);
     draw_formatted_monster_status_text(actor, entries);
     draw_party_actor_stats(actor, entries);
     forward_display_entry_update(actor, entries);
 }
 
-void initialize_actor_status_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content)
-{
+void init_actor_status_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content) {
     layout_cached_display_pair(actor, entries, content);
     build_actor_status_line(actor, entries);
     draw_cached_actor_stats(actor, entries);

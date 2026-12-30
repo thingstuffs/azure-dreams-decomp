@@ -17,8 +17,7 @@ enum {
 };
 
 /* Emits particles and sounds in two timed phases, then waits a few frames and removes itself. */
-void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
-{
+void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect) {
     s32 particle_index;
 
     switch (effect->phase) {

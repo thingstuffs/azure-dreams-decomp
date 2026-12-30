@@ -17,12 +17,9 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
 /* Follow the carrier's attachment point and turn with the carrier. Begin a throw when flagged or look for a place to
  * set the actor down when released. */
-s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_body) {
+s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     SVECTOR offset;
     u16 dest_x;
@@ -51,46 +48,46 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
             return 0;
         }
     } else {
-        parent_sprite = NODE_HEADER(actor_body->creature.target)->sprite;
-        if (find_flagged_record_by_id(parent_sprite->source, 0) == 0) {
+        parent_sprite = NODE_HEADER(actor->creature.target)->sprite;
+        if (find_flagged_record_by_id(parent_sprite->source, 0) == NULL) {
             return 0;
         }
         body->action_phase++;
     }
-    if (actor_body->creature.hp_delta < 0) {
+    if (actor->creature.hp_delta < 0) {
         clear_player_linked_action_flags();
     }
-    if (actor_body->creature.pending_turn_updates != 0) {
-        update_actor_status_and_mp(actor_body);
+    if (actor->creature.pending_turn_updates != 0) {
+        update_actor_status_and_mp(actor);
     }
-    if (actor_body->creature.state_flags & ACTOR_THROW_ACTIVE) {
-        begin_actor_throw_from_attachment(body, position, sprite, actor_body);
+    if (actor->creature.state_flags & ACTOR_THROW_ACTIVE) {
+        begin_actor_throw_from_attachment(body, position, sprite, actor);
         return 0;
     }
-    parent_body = actor_body->creature.target;
+    parent_body = actor->creature.target;
     parent_sprite = NODE_HEADER(parent_body)->sprite;
     parent_position = NODE_HEADER(parent_body)->position;
     sprite->tile_x = parent_sprite->tile_x;
     sprite->tile_y = parent_sprite->tile_y;
-    if (!(actor_body->creature.state_flags & ACTOR_LIFTED)) {
+    if (!(actor->creature.state_flags & ACTOR_LIFTED)) {
         position->velocity_x.v = position->velocity_y.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        facing = actor_body->creature.target->creature.facing;
-        actor_body->creature.movement_facing = facing;
+        facing = actor->creature.target->creature.facing;
+        actor->creature.movement_facing = facing;
         sprite->tile_x = parent_sprite->tile_x + dir_step_x[FACING_DIRECTION(facing)];
-        sprite->tile_y = parent_sprite->tile_y + dir_step_y[FACING_DIRECTION(actor_body->creature.movement_facing)];
+        sprite->tile_y = parent_sprite->tile_y + dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)];
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor_body->creature.ground_height - HEIGHT_STEP);
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high = 0;
-            actor_body->creature.ground_height = ground_height;
+            actor->creature.ground_height = ground_height;
         }
-        if (find_valid_nearby_position(actor_body, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) != 0) {
+        if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) != 0) {
             sprite->tile_x = dest_x;
             sprite->tile_y = dest_y;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            state_flags = actor_body->creature.state_flags | ACTOR_REFRESH_GROUND;
-            actor_body->creature.state_flags = state_flags;
+            state_flags = actor->creature.state_flags | ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags = state_flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -98,28 +95,28 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             set_tile_flags_or_count_occupant(tile_x, tile_y, tile_mask);
-            actor_body->creature.movement_queue_state = 0;
+            actor->creature.movement_queue_state = 0;
             return 1;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        try_move_actor_to_valid_position(body, position, sprite, actor_body);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
         return 0;
     }
-    if (get_sprite_attachment_offset(parent_sprite->source, parent_sprite, &offset, 0) != 0) {
+    if (get_sprite_attachment_offset(parent_sprite->source, parent_sprite, &offset, 0) != NULL) {
         position->x.w.i = *lift_jitter_offsets + (parent_position->x.w.i + offset.vx);
         position->y.w.i = lift_jitter_offsets[1] + (parent_position->y.w.i + offset.vy);
-        parent_height = actor_body->creature.target->creature.ground_height;
-        actor_body->creature.ground_height = parent_height;
+        parent_height = actor->creature.target->creature.ground_height;
+        actor->creature.ground_height = parent_height;
         body->height_offset.parts.high = ((parent_position->z.w.i + offset.vz) - parent_height) + 8;
-        sprite->depth_bias = 0x10;
-        actor_body->creature.state_flags |= ACTOR_REFRESH_GROUND;
-        carrier = actor_body->creature.target;
-        prev_parent_angle = actor_body->creature.movement_facing;
+        sprite->depth_bias = 16;
+        actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
+        carrier = actor->creature.target;
+        prev_parent_angle = actor->creature.movement_facing;
         parent_angle_raw = carrier->creature.facing;
         parent_angle = carrier->creature.facing;
-        angle = (u16)actor_body->creature.facing - (prev_parent_angle - parent_angle);
-        actor_body->creature.movement_facing = parent_angle_raw;
-        actor_body->creature.facing = angle;
+        angle = (u16)actor->creature.facing - (prev_parent_angle - parent_angle);
+        actor->creature.movement_facing = parent_angle_raw;
+        actor->creature.facing = angle;
     }
     return 0;
 }

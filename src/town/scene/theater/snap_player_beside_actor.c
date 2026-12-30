@@ -3,8 +3,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-
-
 /* If the player faces direction 3 and is less than 64 in X from Fon, sets the position's X to Fon's minus 64 and
  * returns 1; else 0. */
 #include "town/scene/entry_requests.h"
@@ -35,8 +33,8 @@ s32 snap_player_beside_actor(void) {
     }
 
     player_x = same_position->variables[TOWN_VAR_X];
-    target_x -= 0x40;
-    if ((target_x < player_x) && (player_x < target_x + 0x80)) {
+    target_x -= 64;
+    if ((target_x < player_x) && (player_x < target_x + 128)) {
         same_position->variables[TOWN_VAR_X] = target_x;
         return 1;
     }

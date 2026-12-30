@@ -9,14 +9,11 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-
-
 #include "sdk/libgte_matrix.h"
 #include "engine/graphics/sprite_scratch.h"
 
 /* Transform a textured quad and add it to the ordering table if visible. */
-void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
-{
+void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *draw_context;
     ShadedSpriteQuadPacket *packet;

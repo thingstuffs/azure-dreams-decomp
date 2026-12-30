@@ -10,7 +10,7 @@
 #include "shared/pad_state.h"
 
 /* Standing player: unless another action starts, Square tries to open the item menu, else the timer runs down to
- * init_button_transition_action. */
+ * start_player_idle_standing. */
 void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *game_work;
@@ -22,14 +22,14 @@ void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPositi
         if (game_work->controller.held & PAD_SQUARE) {
             clear_object_velocity(position);
             sync_collision_motion_xyz(position);
-            if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != 0) {
+            if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != NULL) {
                 suspend_player_action(player, position, sprite);
                 return;
             }
         } else {
             player->timer--;
             if (player->timer <= 0) {
-                init_button_transition_action(player, position, sprite);
+                start_player_idle_standing(player, position, sprite);
             }
         }
     }

@@ -15,19 +15,19 @@ void handle_player_up_down_and_cross_input(TownPlayerRecord *entity, ObjectPosit
     if (game_work->controller.pressed & PAD_CROSS) {
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(timed_action_direction_frames, entity, sprite);
-        entity->sub_callback = advance_timed_action_handler;
+        entity->sub_callback = update_timed_player_action;
     } else if ((game_work->controller.pressed & PAD_UP) && ((adjustment = town_player_target_adjustment) >= 0)) {
         town_player_target_adjustment = adjustment - 1;
         entity->facing = ANGLE_HALF_TURN;
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(slow_to_stop_direction_frames, entity, sprite);
-        entity->sub_callback = advance_player_toward_target;
+        entity->sub_callback = update_player_move_to_target;
     } else if ((game_work->controller.pressed & PAD_DOWN) && ((adjustment = town_player_target_adjustment) <= 0)) {
         town_player_target_adjustment = adjustment + 1;
         entity->facing = 0;
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(slow_to_stop_direction_frames, entity, sprite);
-        entity->sub_callback = advance_player_toward_target;
+        entity->sub_callback = update_player_move_to_target;
     }
 }
 

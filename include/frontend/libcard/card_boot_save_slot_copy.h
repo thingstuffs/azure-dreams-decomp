@@ -10,7 +10,4 @@ struct CardSaveImage;
 
 #include "frontend/libcard/slot_menu.h"
 
-
-
-
 #endif

@@ -7,7 +7,6 @@
 #include "engine/texture.h"
 #include "town/minigame.h"
 
-
 /* Select the racer's camera-relative frames and horizontal flip, restarting a completed animation. */
 void update_racer_sprite_direction(KeimaPathActor *orientation, KeimaPathActor *actor, SpriteFrameState *sprite) {
     s32 direction;
@@ -29,7 +28,7 @@ void update_racer_sprite_direction(KeimaPathActor *orientation, KeimaPathActor *
         /* Keep the current frame and still update the direction flag below. */
     } else {
         direction_data = sprite->frameTable;
-        if (direction_data != 0) {
+        if (direction_data != NULL) {
             set_sprite_group_frame(sprite, direction_data[direction], sprite->frame_index);
         }
         actor->sprite_direction = direction;

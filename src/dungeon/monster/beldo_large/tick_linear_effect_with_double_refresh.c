@@ -6,16 +6,15 @@
 #include "slus.h"
 
 /* Move once, advance the sprite animation and textures twice, then count down to removal. */
-void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *pos, SpriteFrameState *sprite)
-{
+void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 dy;
     s32 dz;
 
-    dy = pos->velocity_y.v;
-    dz = pos->velocity_z.v;
-    pos->x.v += pos->velocity_x.v;
-    pos->y.v += dy;
-    pos->z.v += dz;
+    dy = position->velocity_y.v;
+    dz = position->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += dy;
+    position->z.v += dz;
     advance_sprite_animation_and_textures(sprite);
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;

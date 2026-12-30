@@ -9,10 +9,8 @@
 #include "frontend/libcard/message_dialog.h"
 #include "shared/pad_state.h"
 
-
 /* Handles menu exit buttons and repeated left/right selection changes. */
-void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
-{
+void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu) {
     s32 direction;
     s32 held_buttons;
     s32 pressed_buttons;
@@ -32,7 +30,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
         SD_Call(AUDIO_CANCEL);
         card_boot_close_message_dialog(1);
         exit_status = menu->result;
-        if (exit_status != 0) {
+        if (exit_status != NULL) {
             *exit_status = 1;
         }
     } else if (pressed_buttons & PAD_CROSS) {
@@ -42,7 +40,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
 
         SD_Call(AUDIO_ACCEPT);
         exit_status = menu->result;
-        if (exit_status != 0) {
+        if (exit_status != NULL) {
             exit_result = card_boot_close_message_dialog(1);
             updated_status = menu->result;
             *updated_status = exit_result;

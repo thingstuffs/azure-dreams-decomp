@@ -12,13 +12,11 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node/registration.h"
 
-
 /*
  * Creates a small additive sprite at a random angle around effect_position_source, at or just above it, animated by
  * update_expanding_fade_effect.
  */
-void create_expand_fade_sprite_effect(void)
-{
+void create_expand_fade_sprite_effect(void) {
     s32 axis_offset;
     s32 angle_random;
     s32 height_random;
@@ -28,8 +26,8 @@ void create_expand_fade_sprite_effect(void)
     s32 height_quotient;
     ExpandingFadeEffectBody *motion;
     ObjectNodeHeader *obj;
-    obj = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         SpriteFrameState *render_data;
         SpriteSourceEntry *render_config;
         ObjectPosition *position;
@@ -38,7 +36,7 @@ void create_expand_fade_sprite_effect(void)
         motion = NODE_BODY(obj);
         obj->update_callback = &update_expanding_fade_effect;
         motion->age = 0;
-        motion->radius = 0x20;
+        motion->radius = 32;
         angle_random = rand();
         angle_quotient = angle_random;
         angle_quotient = angle_random / 4096;

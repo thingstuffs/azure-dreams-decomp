@@ -13,8 +13,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/player.h"
 
-
-
 #include "dungeon/player/state.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
@@ -51,13 +49,13 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
 
         display_actor_item_status_message(target, item);
 
-        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(target, item);
             return 1;
         }
     } else {
         weapon = player->actor.creature.weapon;
-        if (weapon != 0) {
+        if (weapon != NULL) {
             if (!(item->flags & ITEM_IN_USE)) {
                 player->upgrade_effect_color = 0x202080;
                 begin_player_directed_pose(player, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);

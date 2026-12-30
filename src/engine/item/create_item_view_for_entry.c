@@ -8,8 +8,7 @@
 #include "shared/item_ids.h"
 
 /* Opens an item view for a familiar item with the given subtype and text, and returns the view. */
-void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype)
-{
+void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype) {
     DungeonItemEntry item;
 
     load_bin_nametwin();
@@ -20,7 +19,6 @@ void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text
 }
 
 /* Opens the item view of entry zero with the given text; returns the view. */
-void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text)
-{
+void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text) {
     return create_item_view_for_entry(owner, item_text, 0);
 }

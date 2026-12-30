@@ -34,7 +34,7 @@ static __inline__ void carry_out_nyuel_action(enum TurnActionCode action,
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
         if (try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
-            try_begin_monster_attack(body, position, sprite, actor);
+            begin_monster_attack_at_normal_accuracy(body, position, sprite, actor);
         }
         return;
 
@@ -54,7 +54,7 @@ static __inline__ void carry_out_nyuel_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 nyuel_spell_direction_frames, update_nyuel_behavior);
+                                 nyuel_spell_direction_frames, update_nyuel_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -65,7 +65,7 @@ static __inline__ void carry_out_nyuel_action(enum TurnActionCode action,
 }
 
 /* Nyuel always ends this update after handling sleep, even if paralysis cancels it. */
-void update_nyuel_behavior(ActorRecord *body, ObjectPosition *position,
+void update_nyuel_turn(ActorRecord *body, ObjectPosition *position,
                            SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);

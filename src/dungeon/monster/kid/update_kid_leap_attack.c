@@ -21,11 +21,6 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/kid_frames.h"
 
-
-
-
-
-
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
@@ -42,8 +37,7 @@ enum KidAttackPhase {
 
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
  * spends MP. */
-void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor)
-{
+void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor) {
     s32 particle_x_offset;
     s32 index;
     s32 return_x_speed;
@@ -74,7 +68,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         index = 15;
         particle_x_offset = (x_step << 5) - 8;
         while (index >= 0) {
-            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != NULL) {
                 register_node(particle, project_sprite_chain);
                 particle_motion = NODE_BODY(particle);
@@ -134,8 +128,8 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
         if (actor_sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(actor_sprite, kid_backward_leap_direction_frames, actor->creature.facing);
-            motion->velocity_x.v = (-x_step) << 0x12;
-            motion->velocity_y.v = (-y_step) << 0x12;
+            motion->velocity_x.v = (-x_step) << 18;
+            motion->velocity_y.v = (-y_step) << 18;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
@@ -165,8 +159,8 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_z.v = z_speed - (z_speed >> 2);
         if (body->action_timer <= 0) {
             body->action_timer = 7;
-            motion->velocity_x.v = x_step << 0x12;
-            motion->velocity_y.v = y_step << 0x12;
+            motion->velocity_x.v = x_step << 18;
+            motion->velocity_y.v = y_step << 18;
             motion->velocity_z.v = WORLD_UNITS(3);
             play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         } else {
@@ -176,8 +170,8 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case KID_ATTACK_STRIKE:
-        motion->velocity_x.v += x_step << 0x12;
-        motion->velocity_y.v += y_step << 0x12;
+        motion->velocity_x.v += x_step << 18;
+        motion->velocity_y.v += y_step << 18;
         if (body->action_timer < 2) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
@@ -187,7 +181,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
         if (body->action_timer <= 0) {
             motion->velocity_z.v = WORLD_UNITS(-10);
-            body->action_timer = 0x14;
+            body->action_timer = 20;
             body->action_phase = KID_ATTACK_RETURN;
         }
         return;
@@ -196,14 +190,14 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return_x_speed = actor_sprite->tile_x << TILE_SHIFT;
         tilt_or_origin_x = motion->x.w.i - TILE_SIZE / 2;
         return_x_speed -= tilt_or_origin_x;
-        return_x_speed <<= 0xF;
+        return_x_speed <<= 15;
         return_x_speed >>= 1;
         motion->velocity_x.v = return_x_speed;
         motion->velocity_y.v = (distance_to_tile_center(actor_sprite->tile_y, motion->y.w.i) << 15) >> 1;
-        if (body->action_timer >= 0xA) {
+        if (body->action_timer >= 10) {
             motion->velocity_z.v += WORLD_UNITS(1);
         } else {
-            motion->velocity_z.v = -body->height_offset.parts.high << 0xD;
+            motion->velocity_z.v = -body->height_offset.parts.high << 13;
         }
         if (body->action_timer > 0 && !(actor_sprite->flags & SPRITE_OFFSCREEN)) {
             return;
@@ -212,8 +206,8 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         actor->creature.state_flags |= ACTOR_HOVERING;
         set_record_integer_tile_center(motion, actor_sprite->tile_x, actor_sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_kid_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_kid_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         motion->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;

@@ -31,9 +31,7 @@ enum {
     BELDO_CMD_RIBBON_KNOCK_BACK = 0xF0,
     BELDO_CMD_TO_SECOND = 0xF8
 };
-enum { BELDO_CMD_OPCODE_MASK = 0xF8 };
-
-
+#define BELDO_CMD_OPCODE_MASK 0xF8
 
 /* ActorRecord.action_phase tracks the shake command in Beldo's encounter script. */
 enum BeldoShakePhase {
@@ -43,8 +41,7 @@ enum BeldoShakePhase {
 
 /* Runs one step of Beldo's scripted scene from timed commands: turns, moves, actions, script jumps and changes of
  * form. */
-s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 facing_flags[4];
     ActorRecord *actor;
     EncounterScriptStep *script;
@@ -133,7 +130,6 @@ top:
             action_phase = entity->action_phase;
             switch (action_phase) {
             case BELDO_CHANGE_START:
-            {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_FIRST) {
                     break;
                 }
@@ -145,11 +141,9 @@ top:
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
-            }
             case BELDO_CHANGE_WAIT:
-            {
                 entity->action_timer++;
-                if (entity->action_timer < 0x28) {
+                if (entity->action_timer < 40) {
                     break;
                 }
                 entity->tail.scratch.beldo_large.pose = BELDO_FORM_SECOND;
@@ -157,14 +151,12 @@ top:
                 entity->action_phase++;
                 break;
             }
-            }
             break;
 
         case BELDO_CMD_TO_THIRD:
             final_transform_phase = entity->action_phase;
             switch (final_transform_phase) {
             case BELDO_CHANGE_START:
-            {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_SECOND) {
                     break;
                 }
@@ -176,27 +168,24 @@ top:
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
-            }
             case BELDO_CHANGE_WAIT:
-            {
                 entity->action_timer++;
-                if (entity->action_timer == 0x1A) {
+                if (entity->action_timer == 26) {
                     advance_blink_effect_phase();
                     advance_multi_form_ring_phase();
                     beldo_pulse_fade_trigger = final_transform_phase;
                     advance_blink_effect_phase_second_copy();
                 }
-                if (entity->action_timer == 0x24) {
+                if (entity->action_timer == 36) {
                     play_sound_if_enabled(AUDIO_BELDO_TRANSFORM);
                 }
-                if (entity->action_timer < 0x2C) {
+                if (entity->action_timer < 44) {
                     break;
                 }
                 entity->tail.scratch.beldo_large.pose = BELDO_FORM_THIRD;
                 SELECT_VIEW_FRAMES(sprite, beldo_final_form_direction_frames, actor->creature.facing);
                 entity->action_phase++;
                 break;
-            }
             }
             break;
 
@@ -234,7 +223,6 @@ top:
                 entity->tail.scratch.beldo_large.state = BELDO_STAGE_RETURN_TO_FIRST;
                 break;
             case BELDO_CHANGE_WAIT:
-            {
                 entity->action_timer++;
                 if (entity->action_timer >= 4) {
                     entity->action_timer = 0;
@@ -244,7 +232,6 @@ top:
                     entity->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
                     SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
                 }
-            }
             /* fallthrough */
             case BELDO_CHANGE_FACE_PLAYER:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,

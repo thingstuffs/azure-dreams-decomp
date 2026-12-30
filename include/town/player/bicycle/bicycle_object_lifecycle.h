@@ -17,7 +17,6 @@
 #include "town/person/position.h"
 #include "slus.h"
 
-
 /* The bicycle dispatcher passes the same Town body in its first two slots, followed by the node position and sprite. */
 
 #include "engine/object.h"

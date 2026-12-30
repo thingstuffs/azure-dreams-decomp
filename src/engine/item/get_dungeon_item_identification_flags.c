@@ -8,8 +8,7 @@
 
 /* Return the identification flags for the item's category in the dungeon, or zero outside it. Balls can report both
  * an unknown name and an unidentified item. */
-s32 get_dungeon_item_identification_flags(DungeonItemEntry *item)
-{
+s32 get_dungeon_item_identification_flags(DungeonItemEntry *item) {
     ItemCategory *categories;
     ItemCategory *category;
     s32 item_flags;

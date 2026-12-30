@@ -6,8 +6,6 @@
 #include "shared/town_pointees.h"
 #include "shared/dungeon_item_entries.h"
 
-
-
 /* Return the price of the fountain building minus the town progress total. */
 s32 get_fountain_price_remaining(void) {
     DungeonItemEntry building;

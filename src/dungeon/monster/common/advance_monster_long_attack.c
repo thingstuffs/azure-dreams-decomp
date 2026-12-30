@@ -17,10 +17,9 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Run Ashra's long attack: strike at animation frame 6 (at once off screen), then spend 1 MP, finish the turn and
  * return to choosing actions. */
-void advance_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
 
     state = body->action_phase;
@@ -52,7 +51,7 @@ void advance_monster_long_attack(ActorRecord *body, ObjectPosition *position, Sp
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = dispatch_monster_actions_without_special;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             advance_status_timers(actor);
             if (actor->creature.pending_turn_updates == 0) {
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

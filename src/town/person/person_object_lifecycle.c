@@ -19,7 +19,7 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
         if ((check_result != TOWN_BOUNDS_OUT_OF_VIEW) || (object->state_callback != &call_object_callback)) {
             unlink_scene_list_node(object);
             spawn_entry = object->spawn_entry;
-            if (spawn_entry != 0) {
+            if (spawn_entry != NULL) {
                 spawn_entry->active = 0;
             }
             unlink_node_if_registered(object);
@@ -95,11 +95,11 @@ void dispatch_object_state(TownObjectRecord *object, ObjectPosition *position, S
 }
 
 /* Initialize the object and its animation, then dispatch its current state. */
-void initialize_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *animation) {
+void init_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     register_node_if_unregistered(object, project_sprite_chain);
-    object->roam_range_x = 0x40;
-    object->roam_range_y = 0x40;
-    clear_animation_hold_and_select_sprite_frame(object, animation, **object->animation_tables.lists, 0);
+    object->roam_range_x = 64;
+    object->roam_range_y = 64;
+    clear_animation_hold_and_select_sprite_frame(object, sprite, **object->animation_tables.lists, 0);
     init_scene_node_mode_1(&object->collider.head, position, &person_default_collision_bounds);
-    dispatch_object_state(object, position, animation);
+    dispatch_object_state(object, position, sprite);
 }

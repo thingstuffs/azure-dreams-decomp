@@ -11,11 +11,9 @@
 #include "engine/node/registration.h"
 #include "dungeon/data.h"
 
-
 /* Create a flight trail sprite at the given point. Its first update clears the random starting rotation, and each
  * update keeps the spell busy. */
-void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position)
-{
+void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position) {
     s32 random_value;
     s32 random_rotation;
     SpriteFrameState *visual;
@@ -25,9 +23,9 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
     u16 pos_z;
     void *result;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
-        object->update_callback = advance_sprite_random_number_of_frames;
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
+        object->update_callback = update_flight_sprite_at_random_rate;
         visual = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;
@@ -49,7 +47,7 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
         object_pos->z.w.i = pos_z;
         return result;
     } else {
-        result = 0;
+        result = NULL;
         return result;
     }
 }

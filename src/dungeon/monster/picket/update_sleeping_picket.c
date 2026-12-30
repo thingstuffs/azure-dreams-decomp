@@ -18,7 +18,6 @@
 #include "dungeon/monster/picket_movement_data.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -27,7 +26,6 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/awareness.h"
-
 
 /* Takes Picket through sleep: plays its sleep animations and sleeping turns, in which it may wake if the player is
  * near, then hands back to its behavior. */
@@ -80,7 +78,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
         }
 
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, position, in_sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, in_sprite, NULL) != 0) {
                 return;
             }
         }
@@ -173,5 +171,5 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
     }
 
     actor->creature.state_flags &= ~ACTOR_ASLEEP;
-    body->action_callback.handler = update_picket_behavior;
+    body->action_callback.handler = update_picket_turn;
 }

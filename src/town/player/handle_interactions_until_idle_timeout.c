@@ -2,9 +2,6 @@
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 
-
-
-
 /* Process player interactions and count down only if the action stays unchanged. Return to standing on timeout. */
 void handle_interactions_until_idle_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void (*previous_action)();

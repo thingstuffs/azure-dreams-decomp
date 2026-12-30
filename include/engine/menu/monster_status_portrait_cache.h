@@ -9,14 +9,10 @@
 #include "engine/entity.h"
 #include "sdk/libgpu.h"
 
-
-
-
 #include "engine/resource.h"
 #include "engine/cd/cd_command_queue.h"
 #include "slus/display_resource_cache_keys_data.h"
 #include "sdk/memory.h"
-
 
 /* Address of the RAM that receives the picture and the palettes of the monster shown on the status panel. */
 #define STATUS_PICTURE_ADDRESS 0x8002B800

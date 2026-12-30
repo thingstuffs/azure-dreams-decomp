@@ -8,8 +8,7 @@
 #include "town/scene/pool_scene_data.h"
 
 /* Toggles F_sbs13_pad08 and F_player_mizugi, then changes the map. */
-void toggle_mizugi_flags_and_change_map(void)
-{
+void toggle_mizugi_flags_and_change_map(void) {
     struct InputRecord *map_change;
 
     if (get_script_flag_mask(F_sbs13_pad08) != 0) {

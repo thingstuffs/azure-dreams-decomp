@@ -6,7 +6,6 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card/service/operation_state_data.h"
 
-
 /* Initializes memory card support when card_first_flg is clear and resets card server state. */
 void card_dev_init(void) {
     card_server_printf(card_decimal_format, card_first_flg_label, card_first_flg);

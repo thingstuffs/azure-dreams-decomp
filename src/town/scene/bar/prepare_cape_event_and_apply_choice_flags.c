@@ -12,8 +12,7 @@
 
 /* Check for Okami's cape event and apply the choice. On success set F_sbs32_pad07 and return 1. Otherwise suppress
  * the sound effect, reserve stream 14 and return 0. */
-s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_index)
-{
+s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_index) {
     s32 result;
 
     set_script_flag_sbs32_pad34();

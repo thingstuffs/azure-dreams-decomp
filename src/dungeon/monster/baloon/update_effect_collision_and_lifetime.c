@@ -11,8 +11,7 @@
 /* Updates effect motion, terrain collisions, visual properties, and lifetime.
  * BUG: the velocity already includes the braking when a hit takes the step back in x or y, so the step back is too
  * short and the sprite ends less than one unit nearer the wall. */
-void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual)
-{
+void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 current_z;
     s32 life_scale;
     u16 x;
@@ -29,7 +28,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         effect->velocity_z = 0;
         position->z.w.i =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i - 4) - 0x11;
+                          position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (effect->state == 0) {
             effect->state = 1;
@@ -61,22 +60,22 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     }
 
     life_scale = (effect->lifetime << 7) / effect->lifetime_divisor;
-    visual->color.c.r = visual->color.c.g = visual->color.c.b = life_scale;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = life_scale;
 
     effect->animation_counter++;
     if (effect->animation_counter == 3) {
-        advance_sprite_animation_and_textures(visual);
+        advance_sprite_animation_and_textures(sprite);
         effect->animation_counter = 0;
     }
 
-    visual->scale_x += 0xC8;
-    if (visual->scale_x > ONE) {
-        visual->scale_x = ONE;
+    sprite->scale_x += 0xC8;
+    if (sprite->scale_x > ONE) {
+        sprite->scale_x = ONE;
     }
 
-    visual->scale_y += 0xC8;
-    if (visual->scale_y > ONE) {
-        visual->scale_y = ONE;
+    sprite->scale_y += 0xC8;
+    if (sprite->scale_y > ONE) {
+        sprite->scale_y = ONE;
     }
 
     effect->lifetime--;

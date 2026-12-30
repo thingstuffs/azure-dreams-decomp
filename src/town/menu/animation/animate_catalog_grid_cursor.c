@@ -6,8 +6,7 @@
 #include "town/menu/catalog_cursor_data.h"
 
 /* Updates numbered slots and sprite display fields according to the object state. */
-void animate_catalog_grid_cursor(CatalogDisplay *display)
-{
+void animate_catalog_grid_cursor(CatalogDisplay *display) {
     s32 slot_base;
     s32 entry_id;
     s32 slot_index;

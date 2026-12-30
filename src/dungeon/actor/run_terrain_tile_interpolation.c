@@ -2,9 +2,10 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 
-/* Runs terrain-tile interpolation and installs update_idle_actor_turn when it completes. */
-void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (interpolate_actor_to_terrain_tile(body, motion, sprite, actor) != 0) {
-        body->action_callback.handler = update_idle_actor_turn;
+/* Moves Frog to the middle of a free tile; when it is there, update_frog_turn takes over. Two further places of
+ * this source do the same with the random warp and with the fade in. */
+void settle_frog_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (interpolate_actor_to_terrain_tile(body, position, sprite, actor) != 0) {
+        body->action_callback.handler = update_frog_turn;
     }
 }

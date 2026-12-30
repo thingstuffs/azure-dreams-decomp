@@ -10,8 +10,7 @@
 #include "shared/direction.h"
 
 /* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
-void spawn_ground_burst_for_tile(ObjectPosition *origin)
-{
+void spawn_ground_burst_for_tile(ObjectPosition *origin) {
     ObjectPosition source_motion;
     u16 flags;
     s32 tile_x;
@@ -52,8 +51,7 @@ void spawn_ground_burst_for_tile(ObjectPosition *origin)
 }
 
 /* Throws 8 to 15 small particles outward in a ring from the origin; they start upward and fade out. */
-void spawn_randomized_radial_burst(ObjectPosition *origin)
-{
+void spawn_randomized_radial_burst(ObjectPosition *origin) {
     s32 particle_count;
     s32 angle_step;
     s32 angle;
@@ -70,7 +68,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
     angle = rand();
     if ((u16)particle_count != 0) {
         do {
-            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
             if (particle != NULL) {
                 motion = particle->position;

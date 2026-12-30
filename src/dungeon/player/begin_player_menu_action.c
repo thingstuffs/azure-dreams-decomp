@@ -29,7 +29,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_positio
             play_sound_if_enabled(AUDIO_ACCEPT);
             dungeon_menu_action_state.open = open;
             actor->action_phase = 0;
-            actor->action_callback.handler = 0;
+            actor->action_callback.handler = NULL;
             selected_item_record_alias.request = MENU_REQUEST_NONE;
             dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
         }

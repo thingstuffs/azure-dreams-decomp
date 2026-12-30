@@ -3,10 +3,8 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/mandara.h"
 
-
 /* Fade the primitive as the effect countdown expires, then set completion flags. */
-void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 ticks_left;
 
     ticks_left = effect->ticks_remaining;

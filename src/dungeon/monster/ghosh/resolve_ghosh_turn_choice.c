@@ -3,8 +3,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
@@ -12,8 +10,7 @@
 #include "dungeon/actor/awareness.h"
 
 /* Carries out Ghosh's choice to wait or move; returns 1 if it may act instead, else 0. */
-s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
-{
+s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
     ActorRecord *entity_data = actor;
     s16 action_state;
     s32 action_id;

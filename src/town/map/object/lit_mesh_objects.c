@@ -12,7 +12,7 @@
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *position) {
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
-        if (object->spawn_entry != 0) {
+        if (object->spawn_entry != NULL) {
             object->spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -30,7 +30,7 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->rotation[0] = 0;
     sprite->rotation[1] = 0;
     sprite->rotation[2] = 0;
-    sprite->frame_entry = 0;
+    sprite->frame_entry = NULL;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
     sprite->scale[0] = ONE;

@@ -6,8 +6,7 @@
 #include "engine/cd_commands.h"
 
 /* Gets the code's bundle, refreshing for the large Beldo, and initializes callback state on success. */
-SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state)
-{
+SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state) {
     s16 code = species;
     SpriteBundle *bundle;
 
@@ -16,7 +15,7 @@ SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state)
         clear_marked_slot_entries();
     }
     bundle = prepare_uncached_sprite_resource(code);
-    if (bundle != 0) {
+    if (bundle != NULL) {
         *callback_state = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_flag_and_return_success, callback_state);
     }
@@ -24,8 +23,7 @@ SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state)
 }
 
 /* Set the pointed-to flag and return one. */
-int set_flag_and_return_success(int *flag)
-{
+int set_flag_and_return_success(int *flag) {
     *flag = 1;
     return 1;
 }

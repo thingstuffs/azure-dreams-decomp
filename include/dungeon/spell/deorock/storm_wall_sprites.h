@@ -54,5 +54,5 @@ extern SpriteSourceEntry wall_of_storm_sprite_sources[];
 ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, ObjectPosition *origin, s16 duration);
 void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform);
-void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

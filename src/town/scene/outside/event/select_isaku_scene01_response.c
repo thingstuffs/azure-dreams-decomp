@@ -11,8 +11,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene/map_entry_responses.h"
 
-
-
 /* Issac with Guru's pot held sets Ftt_fkoya_isaku_scene01_ok. Returns the person's response from the table that flag
  * selects. */
 u8 *select_isaku_scene01_response(SceneObjectSet *set, s32 unused, s32 person_id) {

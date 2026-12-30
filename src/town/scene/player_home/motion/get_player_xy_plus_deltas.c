@@ -5,8 +5,7 @@
 #include "town/scene.h"
 
 /* Call a scene service for the player, then move the scene's position record by the signed X and Y step. */
-void get_player_xy_plus_deltas(SignedPair16 *deltas)
-{
+void set_position_to_player_plus_deltas(SignedPair16 *deltas) {
     ScriptVariableBlock *position;
     ScriptVariableBlock *same_position;
 

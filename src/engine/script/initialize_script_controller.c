@@ -2,7 +2,7 @@
 #include "slus/map_state.h"
 #include "engine/message.h"
 
-void initialize_script_controller(ScriptController *controller) {
+void init_script_controller(ScriptController *controller) {
     MapRuntimeState *defaults = &map_runtime_state;
 
     controller->window_mode = 2;

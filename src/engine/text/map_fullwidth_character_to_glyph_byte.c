@@ -10,8 +10,7 @@ enum GlyphAsciiBase {
 };
 
 /* Converts fullwidth alphanumerics to ASCII, delegating other character codes. */
-u8 map_fullwidth_character_to_glyph_byte(s32 char_code)
-{
+u8 map_fullwidth_character_to_glyph_byte(s32 char_code) {
     s32 code;
     s32 letter_code;
     s32 range_index;
@@ -54,7 +53,7 @@ u8 map_fullwidth_character_to_glyph_byte(s32 char_code)
     if ((u32)(letter_code & 0xFFFF) < 26) {
         output_char = letter_code + GLYPH_ASCII_LOWER_A;
     } else {
-        output_char = lookup_resident_byte_by_key(char_code & 0xFFFF);
+        output_char = find_resident_byte_by_key(char_code & 0xFFFF);
     }
 
     return output_char & 0xFF;

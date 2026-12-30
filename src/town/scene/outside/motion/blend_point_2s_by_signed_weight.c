@@ -5,8 +5,7 @@
 
 /* Blend two points using the signed weight over the absolute weight sum; return the scaled y delta. */
 s32 blend_point_2s_by_signed_weight(SignedPair16 *base_point, SignedPair16 *other_point,
-                                    s32 blend_weight, s32 other_weight, SignedPair16 *result_point)
-{
+                                    s32 blend_weight, s32 other_weight, SignedPair16 *result_point) {
     s32 scaled_y_delta;
     s32 other_x;
     s32 other_y;

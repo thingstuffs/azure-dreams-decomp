@@ -29,7 +29,6 @@ typedef struct ActorActionEffectBody {
     s16 divisor;
 } ActorActionEffectBody;
 
-
 /* Body of the growing particle grow_effect_until_landing_or_expiry moves: it stops at walls, is removed when it first meets
  * the ground, when its ticks run out or when it is off screen. */
 typedef struct GrowingLandingEffectBody {
@@ -55,10 +54,8 @@ typedef struct GrowingLandingEffectBody {
 
 #endif
 
-
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-
 
 typedef struct GrowingRotatingFlashBody {
     u8 pad_00[0x18];
@@ -77,21 +74,18 @@ typedef struct TrackedAttachmentSpriteBody {
 
 #include "shared/sprite_frame_state.h"
 
-
 #include "engine/scene.h"
 extern SignedPair16 troll_facing_effect_xy_offsets[8];
 extern u8 troll_ranged_effect_direction_frames[];
 extern SpritePartTexture troll_rotating_flash_sprite_source;
 #include "dungeon/monster/troll_frames.h"
 
-
 extern SpritePartTexture troll_tracked_attachment_sprite_source;
-
 
 void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
+void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);

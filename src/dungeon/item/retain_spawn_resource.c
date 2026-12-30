@@ -4,7 +4,6 @@
 #include "dungeon/item.h"
 #include "shared/monster_ids.h"
 
-
 /* Retain a monster's sprite resource for a slot type and count the monster; the first-visit Kewne counts as Kewne.
  * Returns 1, or 0 without a slot. */
 s32 retain_spawn_resource(s32 species, s16 slot_type) {

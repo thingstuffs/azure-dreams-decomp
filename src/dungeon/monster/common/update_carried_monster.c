@@ -11,14 +11,12 @@
 
 struct SpriteFrameState;
 
-
 /* Follow the carrier while the actor is lifted, restoring its frames if it is awake and has MP. Once set down,
  * resume its behavior unless a floor trap goes off. */
-void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = dispatch_kewne_actions;
+            body->action_callback.handler = update_kewne_turn;
             return;
         }
     } else if (sprite->frameTable == kewne_sleep_direction_frames &&

@@ -7,8 +7,6 @@
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
 
-
-
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
@@ -20,7 +18,7 @@
  * Runs Saber's hit recoil: knocks it back along movement_facing, glides it to its tile, then clears the busy mark of
  * its pending display and restores its behavior handler. At zero HP the defeat starts instead.
  */
-void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_saber_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
     s16 timer;
     s16 timer_bits;
@@ -29,12 +27,12 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
     state = body->action_phase;
     switch (state) {
     case ACTOR_RECOIL_RETURN_HIT:
-        apply_actor_hp_delta(entity);
+        apply_actor_hp_delta(actor);
         body->action_timer = 12;
         body->action_phase++;
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, saber_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, saber_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -47,20 +45,20 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
         timer_bits = --body->action_timer;
         timer = timer_bits;
         if (timer >= 11) {
-            motion->velocity_x.v =
-                dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 20;
-            motion->velocity_y.v =
-                dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 20;
+            position->velocity_x.v =
+                dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
+            position->velocity_y.v =
+                dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         if (timer >= 7) {
-            motion->velocity_x.v /= 4;
-            motion->velocity_y.v /= 4;
+            position->velocity_x.v /= 4;
+            position->velocity_y.v /= 4;
             return;
         }
         if (timer >= 2) {
-            motion->velocity_x.v = motion->velocity_y.v = 0;
+            position->velocity_x.v = position->velocity_y.v = 0;
             return;
         }
         if (timer == 1) {
@@ -75,31 +73,31 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
-        if (entity->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, saber_defeat_direction_frames);
+        if (actor->creature.hp == 0) {
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, saber_defeat_direction_frames);
             return;
         }
         timer = body->action_timer;
         if (timer != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         timer_bits = body->action_timer--;
         if (timer_bits > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_phase++;
         return;
     case ACTOR_RECOIL_RETURN_SETTLE:
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable == saber_hurt_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, saber_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, saber_direction_frames, actor->creature.facing);
         }
         owner_node = g_dungeon_status.pending_display_owner;
-        if (owner_node == NODE_HEADER(entity)) {
+        if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = saber_behavior_entry;

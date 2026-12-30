@@ -22,20 +22,20 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Creates the actor at a tile center and installs its script, movement, and animation callbacks. */
-ActorRecord *create_kewne_actor_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_kewne_uncached(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ActorRecord *entity;
 
     entity = NULL;
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
-        if (active_action_object == 0) {
+        if (active_action_object == NULL) {
             active_action_object = node;
         }
         entity = NODE_BODY(node);
-        node->update_callback = update_actor_scripts_and_motion;
+        node->update_callback = update_kewne_uncached_motion_and_facing;
         entity->creature.species = MONSTER_KEWNE_FIRST_VISIT;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;
@@ -50,10 +50,10 @@ ActorRecord *create_kewne_actor_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y,
         entity->creature.species = MONSTER_KEWNE;
         entity->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         entity->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         entity->action_id = ACTOR_STATE_NONE;
         entity->route_room = ROUTE_ROOM_NONE;
-        entity->action_callback.handler = dispatch_kewne_uncached_actions;
+        entity->action_callback.handler = update_kewne_uncached_turn;
         entity->height_offset.parts.high = HOVER_HEIGHT;
         entity->creature.species = MONSTER_KEWNE_FIRST_VISIT;
         entity->creature.state_flags |= ACTOR_HOVERING;
@@ -378,12 +378,12 @@ static __inline__ void check_attack_lesson(ActorRecord *body, ActorRecord *actor
     }
 }
 
-static __inline__ void update_kewne_tutorial(ActorRecord *body, ObjectPosition *motion,
+static __inline__ void update_kewne_tutorial(ActorRecord *body, ObjectPosition *position,
                                              SpriteFrameState *sprite, ActorRecord *actor) {
     u16 opposite_direction[DIRECTION_COUNT] = { 4, 5, 6, 7, 0, 1, 2, 3 };
     GameWork *game_work = &g_game_work;
 
-    update_kewne_conversation(body, motion, sprite, actor, opposite_direction);
+    update_kewne_conversation(body, position, sprite, actor, opposite_direction);
     update_pulunpa_sleep(body);
 
     /* Start a new script only at a tile centre, outside playback and move selection. */
@@ -409,7 +409,7 @@ static __inline__ void update_kewne_tutorial(ActorRecord *body, ObjectPosition *
         body->action_phase = 0;
         body->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_FACES_PLAYER;
 
-        direction = get_direction_to_player(motion);
+        direction = get_direction_to_player(position);
         actor->creature.facing = direction << DIRECTION_SHIFT;
         if (dungeon_player_actor->actor.action_id == ACTOR_STATE_NO_OP) {
             dungeon_player_actor->actor.creature.facing =
@@ -486,22 +486,22 @@ static __inline__ void clear_bob_and_check_landing(ActorRecord *body, ObjectPosi
     }
 }
 
-static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectPosition *motion,
+static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectPosition *position,
                                                       SpriteFrameState *sprite,
                                                       ActorRecord *actor) {
     s16 view_direction;
 
     /* Add velocity even while offscreen. Hovering suppresses the increase from gravity. */
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (!(actor->creature.state_flags & ACTOR_HOVERING) && !(body->action_state_flags & ACTION_NO_GRAVITY)) {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
     /* Keep the frame index when turning the sprite relative to the camera. */
     view_direction = VIEW_DIRECTION(actor->creature.facing);
@@ -533,7 +533,7 @@ static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectP
         if (actor->creature.state_flags & ACTOR_HOVERING) {
             update_kewne_hover(body, sprite);
         } else {
-            clear_bob_and_check_landing(body, motion, actor);
+            clear_bob_and_check_landing(body, position, actor);
         }
     } else {
         /* Offscreen, report the animation flags without advancing frames here. */
@@ -545,7 +545,7 @@ static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectP
 
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         if (!(actor->creature.state_flags & ACTOR_HOVERING)) {
-            clear_bob_and_check_landing(body, motion, actor);
+            clear_bob_and_check_landing(body, position, actor);
         } else {
             update_kewne_hover(body, sprite);
         }
@@ -565,20 +565,20 @@ static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectP
         }
     }
 
-    motion->z.w.i = actor->creature.ground_height + body->height_offset.parts.high
+    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high
                     - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
 /* Queues scripts for player actions and tile triggers, then updates actor callbacks, motion, and
  * animation. */
-void update_actor_scripts_and_motion(ActorRecord *body, ObjectPosition *motion,
+void update_kewne_uncached_motion_and_facing(ActorRecord *body, ObjectPosition *position,
                                      SpriteFrameState *sprite) {
     /* The callbacks take Kewne as both the action body and the actor taking the turn. */
     ActorRecord *actor = body;
     s16 previous_turn_updates;
 
-    update_kewne_tutorial(body, motion, sprite, actor);
+    update_kewne_tutorial(body, position, sprite, actor);
 
     /* A conversation can start or end this frame. Set the menu block afterwards. */
     if (kewne_talk_state(body) != KEWNE_TALK_NONE) {
@@ -589,8 +589,8 @@ void update_actor_scripts_and_motion(ActorRecord *body, ObjectPosition *motion,
 
     /* During move selection, run only the normal dispatcher or close the path choice. */
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        if (body->action_callback.handler == dispatch_kewne_uncached_actions) {
-            body->action_callback.handler(body, motion, sprite, actor);
+        if (body->action_callback.handler == update_kewne_uncached_turn) {
+            body->action_callback.handler(body, position, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -599,20 +599,20 @@ void update_actor_scripts_and_motion(ActorRecord *body, ObjectPosition *motion,
 
     /* When motion is held, the lifecycle update handles the sprite and returns nonzero. */
     previous_turn_updates = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, actor) != 0) {
         return;
     }
 
     /* The handler can change the action ID. Use the resulting ID for the second callback. */
     if (body->action_callback.handler != NULL) {
-        body->action_callback.handler(body, motion, sprite, actor);
+        body->action_callback.handler(body, position, sprite, actor);
     }
-    kewne_uncached_callbacks[body->action_id](body, motion, sprite, actor);
+    kewne_uncached_callbacks[body->action_id](body, position, sprite, actor);
 
     /* A change in the pending turn count calls for another tile check. */
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, actor);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
-    update_kewne_motion_and_sprite(body, motion, sprite, actor);
+    update_kewne_motion_and_sprite(body, position, sprite, actor);
 }

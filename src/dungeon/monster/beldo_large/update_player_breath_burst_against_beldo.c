@@ -51,7 +51,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         if (player->action_id != ACTOR_STATE_ATTACK) {
             return;
         }
-        player->action_timer += 0x3C;
+        player->action_timer += 60;
         effect->ticks = 0;
         effect->phase++;
         player->tail.player.attack_spell_id = SPELL_BREATH;
@@ -112,19 +112,19 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
                     -(rand() & 0x3F) - 0x10);
             } while (ramp_count > 0);
         }
-        if (effect->ticks >= 0x3C) {
+        if (effect->ticks >= 60) {
             effect->ticks = 0; effect->phase++;
         }
         return;
     case ENCOUNTER_BURST_EMIT:
         old_timer = effect->ticks++;
-        if (old_timer >= 0xE && old_timer <= 0x16) {
+        if (old_timer >= 14 && old_timer <= 22) {
             for (late_count = 8; late_count > 0; late_count--) {
                 create_damped_directional_projectile(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                     -(rand() & 0x1F) - 0x18);
             }
         }
-        if (effect->ticks < 0xE) {
+        if (effect->ticks < 14) {
             for (early_count = 5; early_count > 0; early_count--) {
                 create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                     -(rand() & 0x3F) - 0x10);
@@ -146,7 +146,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         effect->phase = phase + 1;
         return;
     case ENCOUNTER_BURST_REMOVE:
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
 
         return;

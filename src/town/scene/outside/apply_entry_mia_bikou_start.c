@@ -6,7 +6,6 @@
 #include "town/scene/hooks.h"
 #include "town/data.h"
 
-
 s32 apply_entry_mia_bikou_start(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5217) != 0) {
         set_current_entry_script_flag();

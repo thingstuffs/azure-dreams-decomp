@@ -10,11 +10,9 @@
 #include "town/player/state.h"
 #include "shared/town_root.h"
 
-
 /* Choose bar dialogue by speaker and pad14. With pad14 clear, Okami sets pad13, pad14 and pad35 and clears pad34.
  * With pad14 and pad35 set, Vivian clears pad35, sets pad34 and chooses a line by Y. */
-u8 *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id)
-{
+u8 *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id) {
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:

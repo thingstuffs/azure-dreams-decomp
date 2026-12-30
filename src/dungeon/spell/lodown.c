@@ -31,7 +31,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_192a800_entry)(struct LoDownSpell *, struct ObjectPosition *, struct SpriteFrameState *) = update_lodown_spell;
+void (*const lodown_entry)(struct LoDownSpell *, struct ObjectPosition *, struct SpriteFrameState *) = update_lodown_spell;
 
 /* lodown_copy_rect bounds the target capture, texture and erase grid in VRAM. */
 enum LodownCopyRect {
@@ -48,9 +48,8 @@ const Rect rising_clear_cell_rect = {LODOWN_COPY_X,LODOWN_COPY_Y,LODOWN_CLEAR_BL
 #include "dungeon/effect/screen.h"
 #include "dungeon/system/random_range.h"
 
-/* Attempts to lower the target's level after a random threshold check and displays the fallback result
-   on failure. */
-void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *owner_context) {
+/* Unless a mirror catches it, tries to lower the target's level: a random roll decides, and a failure is reported. */
+void lower_actor_level_unless_reflected(ActorRecord *target, s32 threshold_arg, ActorRecord *owner_context) {
     s32 roll;
     s32 threshold;
 
@@ -76,8 +75,7 @@ void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -119,13 +117,13 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
@@ -148,8 +146,7 @@ enum LodownChildActivity {
 /* Drop the capture point by 0x20000 plus 12 bits of jitter in fixed-point units while any terrain, or the 0x400 that
  * stands for none, lies two units or more below it; so it can fall through a floor. Subtract eight from brightness
  * and mark it for removal at zero or below. */
-void fall_and_fade_capture_point(PointRecord *point, ObjectPosition *position)
-{
+void fall_and_fade_capture_point(PointRecord *point, ObjectPosition *position) {
     lodown_children_updated = LODOWN_CHILDREN_ACTIVE;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
@@ -184,14 +181,14 @@ void spawn_falling_capture_point(ObjectNodeHeader *parent, s16 direction, s32 po
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (spawned != 0) {
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (spawned != NULL) {
         spawned->update_callback = fall_and_fade_capture_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
-        bias_x = offset_x - 0x10;
+        bias_x = offset_x - 16;
         position_x += bias_x;
         dest_x->x.w.i = position_x;
 
@@ -199,7 +196,7 @@ void spawn_falling_capture_point(ObjectNodeHeader *parent, s16 direction, s32 po
         position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
-        bias_y = offset_y - 0x10;
+        bias_y = offset_y - 16;
         position_y += bias_y;
         dest_y->y.w.i = position_y;
 
@@ -209,7 +206,7 @@ void spawn_falling_capture_point(ObjectNodeHeader *parent, s16 direction, s32 po
         point = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
-        bias_z = offset_z - 0x10;
+        bias_z = offset_z - 16;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         point->direction = direction;
@@ -288,8 +285,7 @@ enum LodownCopyStatus {
  * and 44 row indices to clear its VRAM area over 44 updates. Signals the linked state and flags
  * removal when the clearing sequence finishes.
  */
-void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
-{
+void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite) {
     Rect capture_rect;
     Rect draw_rect;
     SignedPair16 capture_origin;
@@ -312,7 +308,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     switch (state) {
     case LODOWN_COPY_CAPTURE:
         capture_origin.x = capture_rect.x + (capture_rect.w >> 1);
-        capture_origin.y = capture_rect.y + 0x48;
+        capture_origin.y = capture_rect.y + 72;
         draw_transformed_sprite_with_clip_rect(effect->target, &capture_rect, &capture_origin, CLIP_CLEAR_BACKGROUND,
                                                CLIP_SET_PRIORITY);
 
@@ -324,7 +320,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         sprite->scale_x -= 0x20;
         sprite->scale_y += 0x80;
         effect->timer++;
-        if (effect->timer < 0x28) {
+        if (effect->timer < 40) {
             return;
         }
         effect->timer = 0; effect->state++;
@@ -432,7 +428,6 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 
 const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
-
 /* spell.phase of the spell LoDown. */
 enum LoDownSpellPhase {
     LODOWN_BEGIN = 0,
@@ -444,8 +439,7 @@ enum LoDownSpellPhase {
     LODOWN_FINISH = 8, /* wait until no part was updated, then remove */
 };
 
-static __inline__ s32 lodown_flight_brightness(const LoDownSpell *effect)
-{
+static __inline__ s32 lodown_flight_brightness(const LoDownSpell *effect) {
     s32 elapsed_frames = effect->travel_steps - effect->steps_left + 1;
 
     return elapsed_frames * elapsed_frames * 108 / effect->travel_steps_squared + 20;
@@ -454,14 +448,11 @@ static __inline__ s32 lodown_flight_brightness(const LoDownSpell *effect)
 #define LODOWN_FADE_BRIGHTNESS(fade_frame) (((100 - (fade_frame)) * 54) / 20)
 
 /* LoDownSpell.draw_flags tracks projectile registration. */
-enum LodownDrawFlags {
-    LODOWN_DRAW_REGISTERED = 4, /* Register the released LoDown sprite only once */
-};
+#define LODOWN_DRAW_REGISTERED 4 /* Register the released LoDown sprite only once */
 
 /* Runs a spell that flies to the target, holds it, copies its picture, tints it, then lets it go and tries to lower
  * its level. */
-void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFrameState *spell_sprite)
-{
+void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SpriteFrameState *child_sprite;
     SpritePartTexture *source_part;
     s32 part_tpage;
@@ -484,9 +475,9 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
     case LODOWN_BEGIN:
     {
         s16 owner_facing;
-        spell_sprite->color.word = COLOR_NEUTRAL;
+        sprite->color.word = COLOR_NEUTRAL;
         effect->part = lodown_sprite_source;
-        spell_sprite->source = &effect->part;
+        sprite->source = &effect->part;
         owner_facing = owner->creature.facing;
         lodown_children_updated = LODOWN_CHILDREN_ACTIVE;
         effect->direction = FACING_DIRECTION(owner_facing);
@@ -508,26 +499,26 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
             !(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        motion->x.w.i = source_pos->x.w.i;
-        motion->y.w.i = source_pos->y.w.i;
+        position->x.w.i = source_pos->x.w.i;
+        position->y.w.i = source_pos->y.w.i;
         base_z = source_pos->z.w.i;
-        motion->z.w.i = base_z;
+        position->z.w.i = base_z;
         if (!(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += start_offset.vx;
-            motion->y.w.i += start_offset.vy;
-            motion->z.w.i += start_offset.vz;
+            position->x.w.i += start_offset.vx;
+            position->y.w.i += start_offset.vy;
+            position->z.w.i += start_offset.vz;
         } else {
-            motion->z.w.i =
+            position->z.w.i =
                 (base_z - 64);
         }
 
         if (effect->spell.context[0] & ACTION_SPELL_RELEASED) {
             if (!(effect->draw_flags & LODOWN_DRAW_REGISTERED)) {
                 register_node(NODE_HEADER(effect), project_sprite_chain);
-                spell_sprite->color.c.r = spell_sprite->color.c.g = spell_sprite->color.c.b = 20;
-                spell_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                spell_sprite->tpage_abr = 0;
-                spell_sprite->scale_x = spell_sprite->scale_y = ONE / 2;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 20;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                sprite->tpage_abr = 0;
+                sprite->scale_x = sprite->scale_y = ONE / 2;
                 effect->draw_flags |= LODOWN_DRAW_REGISTERED;
             }
         } else {
@@ -535,7 +526,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
         }
 
         target = owner->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
             aim_height = entity_height_offsets[target->creature.species] + 32;
             effect->target_z = target_pos->z.w.i - aim_height;
@@ -564,12 +555,12 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
             effect->target_z = base_height - 80;
         }
 
-        motion->velocity_x.v =
+        position->velocity_x.v =
             directions.entries[effect->direction].x << 16;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             directions.entries[effect->direction].y << 16;
-        motion->velocity_z.v =
-            (((s16)effect->target_z << 16) - motion->z.v) /
+        position->velocity_z.v =
+            (((s16)effect->target_z << 16) - position->z.v) /
             effect->steps_left;
         effect->phase_ticks = 0;
         effect->spell.phase++;
@@ -592,52 +583,52 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
             spawn_falling_capture_point(NODE_HEADER(effect), effect->direction,
                           0x00202020, particle_shade, 0, 0, 0);
         }
-        angle = spell_sprite->angle_z + 400;
-        spell_sprite->angle_z = angle;
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
         if (angle > ANGLE_FULL_TURN) {
-            spell_sprite->angle_z =
+            sprite->angle_z =
                 (angle - ANGLE_FULL_TURN);
         }
-        spell_sprite->color.c.r = lodown_flight_brightness(effect);
-        spell_sprite->color.c.g = lodown_flight_brightness(effect);
-        spell_sprite->color.c.b = lodown_flight_brightness(effect);
-        over_gap = is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
-                                  motion->z.w.i, owner->creature.target);
+        sprite->color.c.r = lodown_flight_brightness(effect);
+        sprite->color.c.g = lodown_flight_brightness(effect);
+        sprite->color.c.b = lodown_flight_brightness(effect);
+        over_gap = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
+                                  position->z.w.i, owner->creature.target);
         if (over_gap != 0) {
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
-            spell_sprite->color.c.b = 0;
-            spell_sprite->color.c.g = 0;
-            spell_sprite->color.c.r = 0;
-            spell_sprite->scale_y = 0;
-            spell_sprite->scale_x = 0;
+            sprite->color.c.b = 0;
+            sprite->color.c.g = 0;
+            sprite->color.c.r = 0;
+            sprite->scale_y = 0;
+            sprite->scale_x = 0;
             return;
         }
         effect->steps_left--;
         if (effect->steps_left <= 0) {
-            if (owner->creature.target != 0) {
+            if (owner->creature.target != NULL) {
                 effect->spell.phase = LODOWN_COPY_TARGET;
                 effect->phase_ticks = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 owner->creature.target->creature.property_flags |= ACTOR_MOTION_HELD;
                 target_pos = NODE_HEADER(owner->creature.target)->position;
-                motion->x.w.i = target_pos->x.w.i;
-                motion->y.w.i = target_pos->y.w.i;
-                motion->z.w.i = effect->target_z;
+                position->x.w.i = target_pos->x.w.i;
+                position->y.w.i = target_pos->y.w.i;
+                position->z.w.i = effect->target_z;
                 return;
             }
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
-            spell_sprite->color.c.b = 0;
-            spell_sprite->color.c.g = 0;
-            spell_sprite->color.c.r = 0;
-            spell_sprite->scale_y = 0;
-            spell_sprite->scale_x = 0;
+            sprite->color.c.b = 0;
+            sprite->color.c.g = 0;
+            sprite->color.c.r = 0;
+            sprite->scale_y = 0;
+            sprite->scale_x = 0;
             return;
         }
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         return;
     }
 
@@ -651,10 +642,10 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
         ActorRecord *target;
         s32 current_frame;
         u32 spawn_frame;
-        angle = spell_sprite->angle_z + 400;
-        spell_sprite->angle_z = angle;
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
         if (angle > ANGLE_FULL_TURN) {
-            spell_sprite->angle_z =
+            sprite->angle_z =
                 (angle - ANGLE_FULL_TURN);
         }
         effect->phase_ticks++;
@@ -670,8 +661,8 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
         if (spawn_frame != 4) {
             return;
         }
-        child_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (child_object != 0) {
+        child_object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (child_object != NULL) {
             child_data = NODE_BODY(child_object);
             child_data->owner = owner;
             child_data->target = owner->creature.target;
@@ -715,25 +706,25 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
         ActorRecord *target;
         SpriteFrameState *target_sprite;
         effect->phase_ticks++;
-        angle = spell_sprite->angle_z + 400;
-        spell_sprite->angle_z = angle;
+        angle = sprite->angle_z + 400;
+        sprite->angle_z = angle;
         if (angle > ANGLE_FULL_TURN) {
-            spell_sprite->angle_z =
+            sprite->angle_z =
                 (angle - ANGLE_FULL_TURN);
         }
         if (effect->phase_ticks < 42) {
-            motion->z.v -= WORLD_UNITS(2);
+            position->z.v -= WORLD_UNITS(2);
         }
         if (effect->phase_ticks == 81) {
-            spell_sprite->tpage_abr = BLEND_ADD;
-            spell_sprite->color.c.r = 54;
-            spell_sprite->color.c.g = 54;
-            spell_sprite->color.c.b = 54;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->color.c.r = 54;
+            sprite->color.c.g = 54;
+            sprite->color.c.b = 54;
         }
         if (effect->phase_ticks >= 81) {
-            spell_sprite->color.c.r = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
-            spell_sprite->color.c.g = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
-            spell_sprite->color.c.b = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
+            sprite->color.c.r = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
+            sprite->color.c.g = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
+            sprite->color.c.b = LODOWN_FADE_BRIGHTNESS(effect->phase_ticks);
         }
         if (effect->phase_ticks >= 0) {
             target = owner->creature.target;
@@ -781,7 +772,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
             if (spell_variant != threshold) {
                 threshold = effect->spell.variant;
             }
-            try_lower_actor_level(owner->creature.target, threshold, owner);
+            lower_actor_level_unless_reflected(owner->creature.target, threshold, owner);
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 30;
         }
@@ -803,11 +794,9 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion, SpriteFram
         effect->phase_ticks = old_frame;
         switch (children_updated) {
         case LODOWN_CHILDREN_IDLE:
-        {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(effect);
             break;
-        }
         default:
             lodown_children_updated = LODOWN_CHILDREN_IDLE;
             break;

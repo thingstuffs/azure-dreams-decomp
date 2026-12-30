@@ -19,8 +19,7 @@ static s32 runtime_directory_entry_count = 4;
 static struct CdReadCommand *runtime_resource_load_target;
 
 /* Return the index of a matching table key, or -1 if absent. */
-s32 find_runtime_table_key_index(struct CdReadCommand *key)
-{
+s32 find_runtime_table_key_index(struct CdReadCommand *key) {
     s32 entry_index;
     s32 result;
 
@@ -46,8 +45,7 @@ s32 find_runtime_table_key_index(struct CdReadCommand *key)
 }
 
 /* Moves the selected entry to the front, shifting preceding entries back one slot. */
-void move_directory_entry_to_front(s32 index)
-{
+void move_directory_entry_to_front(s32 index) {
     RuntimeResourceEntry selected;
 
     selected.key = runtime_resource_directory.entries[index].key;
@@ -67,8 +65,7 @@ void move_directory_entry_to_front(s32 index)
 
 /* Store the supplied read command in the directory slot, select its image buffer as the destination and load the
  * file. */
-void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
-{
+void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index) {
     RuntimeResourceEntry *entry;
     RuntimeResourceEntry *entries;
     void *paired_data;
@@ -87,8 +84,7 @@ void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
 }
 
 /* Returns the key's index, assigning the last index if lookup fails or is bypassed. */
-s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
-{
+s32 find_or_load_runtime_resource_key(struct CdReadCommand *key) {
     s32 index;
 
     if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON &&
@@ -115,9 +111,9 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
 
     if (entry_index >= 0) {
         entries = find_speaker_resource_entries(entry_group);
-        if (entries != 0) {
+        if (entries != NULL) {
             read_command = entries[entry_index].read_command;
-            if (read_command != 0) {
+            if (read_command != NULL) {
                 fade_manager->source = entries[entry_index].source;
                 directory_index = find_or_load_runtime_resource_key(read_command);
                 move_directory_entry_to_front(directory_index);
@@ -139,27 +135,25 @@ s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index) {
     SpeakerResourceEntry *entry_table;
 
     if (entry_index < 0 ||
-        (entry_table = find_speaker_resource_entries(speaker_id), entry_table == 0)) {
+        (entry_table = find_speaker_resource_entries(speaker_id), entry_table == NULL)) {
         return 0;
     }
-    return entry_table[entry_index].read_command != 0;
+    return entry_table[entry_index].read_command != NULL;
 }
 
 /* Return the speaker's saved resource selection state, or null if the speaker has no matching key. */
-SpeakerSoundEntry *find_speaker_resource_state(s32 speaker_id)
-{
+SpeakerSoundEntry *find_speaker_resource_state(s32 speaker_id) {
     s32 index;
 
     index = find_resource_key_index(speaker_id);
     if (index >= 0) {
         return &GAME_STATE->speaker_resource_states[index];
     }
-    return 0;
+    return NULL;
 }
 
 /* Sets up the resource directory: one entry in the dungeon, the four default entries elsewhere. */
-void initialize_runtime_resource_directory(void)
-{
+void init_runtime_resource_directory(void) {
     GpTablePrefix default_state;
 
     __builtin_memcpy(&default_state, &runtime_directory_defaults, sizeof(default_state));
@@ -167,7 +161,7 @@ void initialize_runtime_resource_directory(void)
         runtime_resource_directory = runtime_directory_defaults;
         runtime_directory_entry_count = 4;
     } else {
-        runtime_resource_directory.entries[0].key = 0;
+        runtime_resource_directory.entries[0].key = NULL;
         runtime_resource_directory.entries[0].images = runtime_single_resource_data;
         runtime_directory_entry_count = 1;
     }

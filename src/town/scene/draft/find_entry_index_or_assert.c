@@ -6,17 +6,15 @@
 #include "town/scene/position_entry.h"
 #include "town/scene/entry_lookup_diagnostics.h"
 
-
 /* Return the index of the matching key, or assert and terminate if absent. */
-s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key)
-{
+s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key) {
     ScenePositionEntry *entry;
     s32 index;
 
     index = 0;
-    if (entries[0].result != 0) {
+    if (entries[0].result != NULL) {
         entry = entries;
-        while (entry->result != 0) {
+        while (entry->result != NULL) {
             if (entry->id == key) {
                 break;
             }
@@ -24,7 +22,7 @@ s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key)
             index++;
         }
 
-        if (entries[index].result != 0) {
+        if (entries[index].result != NULL) {
             return index;
         }
     }

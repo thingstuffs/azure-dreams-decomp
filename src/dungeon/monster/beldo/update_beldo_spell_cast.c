@@ -46,7 +46,7 @@ void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
 
         spend_empty_spell_turn(position, sprite, actor);
-        return_from_empty_spell(body, actor, update_beldo_turn_action);
+        return_from_empty_spell(body, actor, update_beldo_turn);
         return;
     }
 
@@ -127,7 +127,7 @@ void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
             return;
         }
         /* Always spends an update, here before the target tile is cleared. */
-        return_to_turn_handler(body, actor, update_beldo_turn_action);
+        return_to_turn_handler(body, actor, update_beldo_turn);
         actor->creature.pending_turn_updates--;
         clear_order_and_fade_cd(actor);
         return;

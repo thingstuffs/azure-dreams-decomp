@@ -3,10 +3,6 @@
 #include "town/scene/choice_data.h"
 #include "town/scene.h"
 
-
-
-
-
 /* Give the choice the spawn entries of the present state. */
 s32 store_state_selected_entry_pointer(SceneObjectSet *set, s32 entry_index) {
     TownSpawnEntry *state_pointers[2];

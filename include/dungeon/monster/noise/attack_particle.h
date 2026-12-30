@@ -19,6 +19,6 @@ typedef struct NoiseAttackParticleBody {
     s32 initial_value;
 } NoiseAttackParticleBody;
 
-void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

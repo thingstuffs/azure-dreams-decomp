@@ -2,16 +2,13 @@
 #include "common.h"
 #include "dungeon/system/random.h"
 
-
-
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
 
 /* Try to put the actor to sleep: unless protected, roll half the chance against its luck (a chance of 255 always
  * passes). Return 1 on success. */
-s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 duration)
-{
+s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 duration) {
     s32 roll_or_chance;
     s16 luck;
     s16 half_chance;

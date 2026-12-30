@@ -54,14 +54,14 @@ void move_player_toward_target_with_timer(struct TownPlayerRecord *player, Objec
 
 void restore_player_drawing_and_stand(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void initialize_player_motion_parameters(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_player_motion_parameters(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void initialize_motion_action(struct TownPlayerRecord *entity, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void init_motion_action(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 *motion_interpolation_direction_frames[];
 extern IntVector3 player_halfway_target;
 
 /* no_op_town_player_update.c */
-void no_op_town_player_update(void);
+void noop_update(void);
 
 #endif

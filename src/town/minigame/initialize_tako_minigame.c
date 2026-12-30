@@ -20,12 +20,11 @@
 #include "main/data.h"
 #include "engine/text.h"
 
-enum { TAKO_COUNTER_ROWS = 2 };
+#define TAKO_COUNTER_ROWS 2
 
 /* Sets up the tako minigame: its controller, three targets, the shot count and score rows and a darkening panel. */
 /* The dispatcher passes four explicit zero arguments. */
-s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
-{
+s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3) {
     TakoMinigameState *parent_state = NULL;
     void * counter_labels[TAKO_COUNTER_ROWS] = { tako_shot_count_label, tako_score_label };
     u8 *counter_texts[TAKO_COUNTER_ROWS] = { tako_shot_count_text_buffer, tako_score_text_buffer };
@@ -41,10 +40,10 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     s32 margin_and_height;
 
     tw_sd_sq_ld_call(TOWN_SEQUENCE_MINIGAME, AUDIO_PLAY_SEQUENCE);
-    create_timed_sound(0x5A);
+    create_timed_sound(90);
     set_packed_2bit_flag(CATALOG_FLAG_TAKO, CATALOG_MARK_AVAILABLE);
 
-    object = allocate_flagged_object_node(NODE_SPRITE);
+    object = alloc_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = update_tako_minigame;
@@ -52,7 +51,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = 2; index >= 0; index--) {
-        object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
          * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->targets[index] = (struct TakoChildNode *)object;
@@ -62,8 +61,8 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             child_state = NODE_BODY(object);
             draw_state = object->sprite;
             position = object->position;
-            position->x.v = WORLD_UNITS(0x560);
-            position->y.v = (index << 0x16) + 0x03E00000;
+            position->x.v = WORLD_UNITS(1376);
+            position->y.v = (index << 22) + 0x03E00000;
             position->z.v = WORLD_UNITS(128);
             position->velocity_z.v = WORLD_UNITS(-4);
             child_state->parent = parent_state;
@@ -77,15 +76,15 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = TAKO_ROW_SCORE; index >= 0; index--) {
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         left_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = retire_scene_label_after_exit_flag;
             register_node(object, build_text_glyph_sprites);
-            left_state->x = 0x20;
+            left_state->x = 32;
             left_state->blend_mode = BLEND_RATE_ADD_QUARTER;
             left_state->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            left_state->y = index * 0xC + 0x20;
+            left_state->y = index * 12 + 32;
             left_state->color = COLOR_NEUTRAL;
             left_state->text = counter_labels[index];
             left_state->owner = parent_state;
@@ -97,15 +96,15 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     for (index = TAKO_ROW_SCORE; index >= 0; index--) {
-        object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+        object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         right_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_value_text_entry;
             register_node(object, build_text_glyph_sprites);
-            right_state->x = 0x50;
+            right_state->x = 80;
             right_state->blend_mode = BLEND_RATE_ADD_QUARTER;
             right_state->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
-            right_state->y = index * 0xC + 0x20;
+            right_state->y = index * 12 + 32;
             right_state->color = COLOR_NEUTRAL;
             right_state->text = counter_texts[index];
             switch (index) {
@@ -120,15 +119,15 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
     }
 
-    object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
+    object = alloc_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = fade_scene_tile_after_linked_flag;
         register_node(object, build_menu_line_tile_packets);
         panel = NODE_BODY(object);
-        margin_and_height = 0x1C;
+        margin_and_height = 28;
         panel->panel.x = margin_and_height;
         panel->panel.y = margin_and_height;
-        panel->panel.width = 0x48;
+        panel->panel.width = 72;
         panel->panel.height = margin_and_height;
         panel->panel.blend_mode = BLEND_RATE_SUBTRACT;
         panel->panel.flags |= MENU_LINE_SEMI_TRANS;

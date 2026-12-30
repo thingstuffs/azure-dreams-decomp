@@ -12,7 +12,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/actor_status_flags.h"
 
-
 /* Start recoil with the normal or effect damage pose, end carrying and give the player a one-in-two chance to clear
  * sleep, paralysis and confusion. */
 void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -33,7 +32,7 @@ void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_p
     set_sprite_animation_frame(sprite, *direction_entry, 0, PLAYER_SPRITE_SLOT);
     player->actor.action_id = ACTOR_STATE_RECOIL;
     player->actor.action_phase = 0;
-    player->actor.action_callback.handler = 0;
+    player->actor.action_callback.handler = NULL;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
         end_actor_status_effects(actor, STATUS_SLEEP);

@@ -10,12 +10,11 @@
 
 /* With an item, copy its familiar record and apply any matching player slot's AI mode and follow direction,
  * shifting a duplicate direction one step. Always mark the actor aware of the player. */
-void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item)
-{
+void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item) {
     FamiliarRecord *template_entry;
     s32 slot;
 
-    if (item != 0) {
+    if (item != NULL) {
         template_entry = &familiar_record_storage[item->flags & FAMILIAR_RECORD_MASK];
         copy_entity_record(actor, template_entry);
         actor->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
@@ -37,8 +36,7 @@ void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonI
 
 /* Copy the item's familiar record to the actor, if there is an item, mark it aware of the player and, for species
  * from MONSTER_DRAGON to MONSTER_MAXIMUM, set the palette by class. */
-void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
-{
+void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item) {
     apply_actor_template_and_direction(entity, species, item);
     set_monster_sprite_clut_by_class(entity);
 }

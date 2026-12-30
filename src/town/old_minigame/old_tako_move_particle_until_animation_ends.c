@@ -9,14 +9,13 @@
 #include "shared/object_flags.h"
 
 /* Moves and animates a particle and marks it for removal when its animation ends. */
-void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
     old_minigame_advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        u16 *flags = &NODE_HEADER(body)->flags;
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(body);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -10,8 +10,7 @@
 
 /* Returns the entry's response; once its flag is set, one of two status responses replaces it, according to the set's
  * flag. */
-u8 *select_status_override_result(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_status_override_result(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *response_entries;
     void *result;
 

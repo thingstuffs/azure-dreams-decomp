@@ -6,8 +6,7 @@
 
 /* Copies a linked object's coordinates and color, or removes the effect when the linked object is
    marked for deletion. */
-void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *owner;
     ObjectPosition *owner_position;
     s32 owner_removed;

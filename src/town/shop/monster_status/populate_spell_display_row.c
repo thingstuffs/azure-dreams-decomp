@@ -13,14 +13,14 @@
 void populate_spell_display_row(ActorAbility *ability, ItemMenuPart **parts, s32 row_index) {
     u8 text_buffer[12];
     s32 icon_id;
-    s32 text_y = row_index * 0x10 + 0xD8;
+    s32 text_y = row_index * 16 + 216;
     SpellDefinition *entry = &spell_definitions[ability->id];
 
     set_display_entry_text_and_position(parts[row_index + MONSTER_PANEL_DETAIL_NAME_BASE], entry->normal_name,
-                                        GLYPH_BASE_STYLE, 0x58, text_y);
-    set_menu_part_text_at(parts[row_index + MONSTER_PANEL_DETAIL_VALUE_BASE], format_ability_level_text(ability->effective_level, text_buffer), GLYPH_BASE_STYLE, 0xA0, text_y);
+                                        GLYPH_BASE_STYLE, 88, text_y);
+    set_menu_part_text_at(parts[row_index + MONSTER_PANEL_DETAIL_VALUE_BASE], format_ability_level_text(ability->effective_level, text_buffer), GLYPH_BASE_STYLE, 160, text_y);
     icon_id = get_low_flag_priority(entry->element_flags);
-    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = test_spell_element_pattern(ability->id) != 0 ? lookup_patterned_display_icon(icon_id) : lookup_unpatterned_display_icon(icon_id);
-    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->position->x = -0x30;
-    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->position->y = row_index * 0x10 + 0x67;
+    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = test_spell_element_pattern(ability->id) != 0 ? get_patterned_display_icon(icon_id) : get_unpatterned_display_icon(icon_id);
+    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->position->x = -48;
+    parts[row_index + MONSTER_PANEL_DETAIL_ICON_BASE]->position->y = row_index * 16 + 103;
 }

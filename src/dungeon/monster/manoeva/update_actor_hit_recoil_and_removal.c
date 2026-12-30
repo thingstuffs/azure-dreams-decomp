@@ -17,15 +17,15 @@
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
 /* Slides a struck actor backwards, then removes it if its HP is 0, else centers it on its tile and hands over to
  * update_manoeva_item_disguise_and_fade. */
-void update_actor_hit_recoil_and_removal(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_manoeva_item_disguise_recoil(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 initial_delay;
     s16 frames_left;
 
     switch (motion_state->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(entity);
-        motion->velocity_x.v = (-dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)]) << 0xf;
-        motion->velocity_y.v = (-dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)]) << 0xf;
+        motion->velocity_x.v = (-dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)]) << 15;
+        motion->velocity_y.v = (-dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)]) << 15;
         motion_state->action_phase++;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             void *body;
@@ -82,9 +82,9 @@ void update_actor_hit_recoil_and_removal(ActorRecord *motion_state, ObjectPositi
     case ACTOR_RECOIL_SETTLE:
         frames_left = motion_state->action_timer;
         if (frames_left != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0xf) / frames_left;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / frames_left;
             motion->velocity_y.v =
-                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xf) / motion_state->action_timer;
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / motion_state->action_timer;
         }
         motion_state->action_timer--;
         if (motion_state->action_timer > 0) {

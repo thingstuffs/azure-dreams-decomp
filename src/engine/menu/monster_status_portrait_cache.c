@@ -9,10 +9,8 @@
 #include "town/shop/stat_panel_callbacks_api.h"
 
 /* fill_cd_read_descriptor adds a bias to the cached address of the status picture. */
-enum StatusPictureRead {
-    /* Cancel the RAM segment bit and set the one-sector count above the destination */
-    STATUS_PICTURE_ONE_SECTOR_BIAS = 0x80800000,
-};
+/* Cancel the RAM segment bit and set the one-sector count above the destination */
+#define STATUS_PICTURE_ONE_SECTOR_BIAS 0x80800000
 
 /* Set up a one-sector picture read into the supplied buffer. Add the species code to sector 0x42DB for mode 0 or
  * 0x42E6 otherwise. */

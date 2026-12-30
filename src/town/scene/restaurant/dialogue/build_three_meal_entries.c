@@ -4,8 +4,7 @@
 
 /* Build meal entries for subtypes 6, 7 and 9 with zero flags and amounts. End the list with zero kind and subtype. */
 /* The list of subtypes ends at its zero. */
-DungeonItemEntry *build_three_meal_entries(DungeonItemEntry *entries)
-{
+DungeonItemEntry *build_three_meal_entries(DungeonItemEntry *entries) {
     u8 subtypes[4] = { 6, 7, 9, 0 };
     s32 index;
 

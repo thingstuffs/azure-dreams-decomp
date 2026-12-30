@@ -21,7 +21,6 @@
 
 typedef struct Node Node;
 
-
 /* ActorRecord.action_phase of the attack. */
 enum PicketAttackPhase {
     PICKET_ATTACK_BEGIN = 0, /* set the frames; off screen do the damage at once and go to RETURN */
@@ -32,8 +31,7 @@ enum PicketAttackPhase {
 
 /* Runs Picket's leaping attack: it leaps forward, strikes, glides back to its own tile and spends 1 MP. Off screen it
  * strikes at once. */
-void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
     s32 direction;
     s32 direction_x;
@@ -70,10 +68,10 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             body->height_offset.value = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            motion->velocity_z.v = WORLD_UNITS(-11);
+            position->velocity_z.v = WORLD_UNITS(-11);
             body->action_timer = 4;
-            motion->velocity_x.v = (direction_x << 23) / 5;
-            motion->velocity_y.v = (direction_y << 23) / 5;
+            position->velocity_x.v = (direction_x << 23) / 5;
+            position->velocity_y.v = (direction_y << 23) / 5;
             body->action_phase++;
         }
         return;
@@ -83,36 +81,36 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
 
-        motion->velocity_z.v += (5 - body->action_timer) << 16;
+        position->velocity_z.v += (5 - body->action_timer) << 16;
         if (body->action_timer < 3) {
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
         }
-        motion->velocity_x.v -= (motion->velocity_x.v << 2) / 5;
-        motion->velocity_y.v -= (motion->velocity_y.v << 2) / 5;
+        position->velocity_x.v -= (position->velocity_x.v << 2) / 5;
+        position->velocity_y.v -= (position->velocity_y.v << 2) / 5;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
+        position->velocity_z.v = 0;
         body->action_phase = PICKET_ATTACK_RETURN;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         return;
     case PICKET_ATTACK_RETURN:
         target_x = tile_origin(sprite->tile_x);
-        current_x = motion->x.w.i - TILE_SIZE / 2;
+        current_x = position->x.w.i - TILE_SIZE / 2;
 
-        motion->velocity_x.v = (target_x - current_x) << 14;
+        position->velocity_x.v = (target_x - current_x) << 14;
         target_y = tile_origin(sprite->tile_y);
-        current_y = motion->y.w.i - TILE_SIZE / 2;
+        current_y = position->y.w.i - TILE_SIZE / 2;
 
-        motion->velocity_y.v = (target_y - current_y) << 14;
+        position->velocity_y.v = (target_y - current_y) << 14;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_picket_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_picket_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

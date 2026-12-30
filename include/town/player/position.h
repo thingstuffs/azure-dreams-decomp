@@ -53,9 +53,9 @@ void face_player_target_in_own_frames(struct TownPlayerRecord *player, ObjectPos
 /* store_position_and_compute_delta.c */
 void store_position_and_compute_delta(ObjectPosition *position);
 
-void move_player_to_target_on_ground(struct TownPlayerRecord *player, ObjectPosition *position_data, struct SpriteFrameState *sprite);
+void move_player_to_target_on_ground(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void fall_player_until_ground(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void fall_player_until_ground(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void move_position_toward_target_and_finish(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 

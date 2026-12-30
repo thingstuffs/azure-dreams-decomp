@@ -15,8 +15,6 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-
-
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/actor_action_flags.h"
 #include "shared/game_state.h"
@@ -36,8 +34,7 @@ enum BeldoStrikePhase {
 
 /* Runs Beldo's attack, then returns to its turn control; if its target is the player and they are left under 2 HP,
  * also starts a scripted scene. */
-void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *player;
     u8 *anim_table;
     ObjectNodeHeader *familiar_node;
@@ -47,16 +44,15 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
 
     switch (body->action_phase) {
     case BELDO_STRIKE_BEGIN:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
         encounter_recovery_flag = 0;
         return;
 
     case BELDO_STRIKE_WAIT_SCENE:
-    {
         if (encounter_recovery_flag == 0) {
             body->action_timer = 0;
             body->action_phase++;
@@ -71,16 +67,15 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
             SELECT_VIEW_FRAMES(sprite, beldo_large_strike_direction_frames, actor->creature.facing);
         }
         return;
-    }
 
     case BELDO_STRIKE_STRIKE:
         body->action_timer++;
-        if (body->action_timer == 0x11) {
+        if (body->action_timer == 17) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
-        if (body->action_timer != 0xF) {
+        if (body->action_timer != 15) {
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
@@ -103,7 +98,7 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
 
     case BELDO_STRIKE_WAIT_CUE:
         body->action_timer++;
-        if (body->action_timer < 0x28) {
+        if (body->action_timer < 40) {
             return;
         }
         body->action_phase++;
@@ -114,8 +109,8 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
         if (player->creature.hp < 2) {
             if (actor->creature.target == player) {
                 script = encounter_transition_pool_script;
-                body->action_callback.handler = update_multi_form_actor_control;
-                g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
+                body->action_callback.handler = update_beldo_large_turn;
+                g_dungeon_status.active_actor = NULL; g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(script);
@@ -124,7 +119,7 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
 
                 for (familiar_index = 0; familiar_index < 2; familiar_index++) {
                     familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
-                    if (familiar != 0) {
+                    if (familiar != NULL) {
                         clear_actor_action_markers(familiar);
                         familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
                         *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
@@ -133,8 +128,8 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
                 return;
             }
         }
-        body->action_callback.handler = update_multi_form_actor_control;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_beldo_large_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;

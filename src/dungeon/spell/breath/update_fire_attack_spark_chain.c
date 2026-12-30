@@ -16,7 +16,7 @@
 #include "shared/direction.h"
 
 /* Linked copy of spawn_falling_capture_point. */
-void func_800245BC(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_rising_fire_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 
 /* Moves one link of the spark chain and leaves particles behind. At the target it bursts; link 4 also hits with a
  * fire attack and darkens the target for a while. */
@@ -33,10 +33,10 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
 
     if (effect->state == 0) {
         if (!(effect->chain_index & 1)) {
-            func_800245BC(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
+            spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
                 -0x20 - (rand() & 0x1F));
         }
-        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
 
             spark = NODE_BODY(particle);
@@ -61,14 +61,14 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
         if (effect->timer <= 0) {
             if (effect->has_target != 0) {
                 for (effect_index = 0; effect_index < 4; effect_index++) {
-                    func_800245BC(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0, -0x20 - (rand() & 0x1F));
+                    spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0, -0x20 - (rand() & 0x1F));
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
-                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                    particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     spark = NODE_BODY(particle);
                     if (particle != NULL) {
 
-                        spark->remaining_ticks = 0xD;
+                        spark->remaining_ticks = 13;
                         target_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
@@ -80,7 +80,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         spark_position = particle->position;
                         spark_position->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
                         spark_position->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
-                        spark_position->z.w.i = (target_position->z.w.i - 0x20);
+                        spark_position->z.w.i = (target_position->z.w.i - 32);
                         sprite = particle->sprite;
                         sprite->scale_x = sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -88,11 +88,11 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                     }
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
-                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                    particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (particle != NULL) {
 
                         spark = NODE_BODY(particle);
-                        spark->remaining_ticks = 0xB;
+                        spark->remaining_ticks = 11;
                         target_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
@@ -108,7 +108,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         if (effect_index == 0) {
                             sprite->scale_x = ONE;
                             sprite->scale_y = ONE * 2;
-                            spark_position->z.w.i -= 0x14;
+                            spark_position->z.w.i -= 20;
                         } else {
                             sprite->scale_x = ONE * 2;
                             sprite->scale_y = ONE;
@@ -152,7 +152,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
     state = effect->state;
     if (state == 1) {
         effect->timer++;
-        if (effect->timer >= 0x15) {
+        if (effect->timer >= 21) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {
                 effect->target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                 target_sprite = NODE_HEADER(effect->target)->sprite;

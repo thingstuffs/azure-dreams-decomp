@@ -11,8 +11,7 @@
 #include "town/scene/position_entries.h"
 
 /* Look up the response and substitute a fixed reply for IDs 45-47 only when their repeat flag is set. */
-u8 *select_response_with_three_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
-{
+u8 *select_response_with_three_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
     result = update_entry_flags_and_get_response(grandpa_house_three_override_response_entries, grandpa_house_required_entry_flags, set, person_id);

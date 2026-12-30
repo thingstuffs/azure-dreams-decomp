@@ -18,10 +18,8 @@ enum {
     JITTER_WRAP_STOP = 7
 };
 
-
-
 /* Updates effect motion and color, then marks it inactive when its lifetime expires. */
-void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_speed;
     u32 phase;
 
@@ -34,18 +32,18 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
         break;
     case JITTER_WRAP_PICK_VELOCITY:
     case JITTER_MID_PICK_VELOCITY:
-        motion->velocity_x.v = (((rand() & 0x3FFF) - 0x2000) << 5);
+        position->velocity_x.v = (((rand() & 0x3FFF) - 0x2000) << 5);
         y_speed = ((rand() & 0x3FFF) - 0x2000) << 5;
-        motion->velocity_y.v = y_speed;
+        position->velocity_y.v = y_speed;
         break;
     case JITTER_MID_STOP:
     case JITTER_WRAP_STOP:
-        motion->velocity_x.v = motion->velocity_y.v = 0;
+        position->velocity_x.v = position->velocity_y.v = 0;
         break;
     }
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
     sprite->color.c.r = effect->color.c.r * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.g = effect->color.c.g * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.b = effect->color.c.b * effect->remaining_ticks / effect->initial_ticks;

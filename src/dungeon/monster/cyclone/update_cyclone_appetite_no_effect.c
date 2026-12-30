@@ -41,7 +41,7 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
             show_entity_message(alternate_message, actor);
         }
         play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
-        delay = 0x20;
+        delay = 32;
         body->action_timer = delay; body->action_phase++;
         break;
     case CYCLONE_EFFECT_WAIT:
@@ -63,8 +63,8 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
         }
         spend_actor_mp(actor, MP_POINTS(4));
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        body->action_callback.handler = dispatch_cyclone_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_cyclone_turn;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 

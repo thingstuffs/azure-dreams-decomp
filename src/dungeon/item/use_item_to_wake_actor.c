@@ -22,11 +22,8 @@
 
 #include "shared/dungeon_floor.h"
 
-
-
 /* Defer player use and drop a refused feed. Otherwise clear sleep and consume the item. */
-s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
-{
+s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     if (entity == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
@@ -36,7 +33,7 @@ s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 acti
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(
-                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

@@ -8,7 +8,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-
 #include "town/minigame/entry_state.h"
 
 /* Local entry points for the shared text and tile creators. */
@@ -39,9 +38,7 @@ typedef struct KeimaSelectionMenu {
 } KeimaSelectionMenu;
 
 /* KeimaSelectionMenu.flags signals the attached betting menu widgets. */
-enum KeimaMenuFlag {
-    KEIMA_MENU_DISMISS = 0x8000, /* Retire the labels and highlight and begin fading the betting panel */
-};
+#define KEIMA_MENU_DISMISS 0x8000 /* Retire the labels and highlight and begin fading the betting panel */
 
 void update_race_track_bet_menu(KeimaSelectionMenu *menu);
 
@@ -153,10 +150,10 @@ extern RaceTrackBox race_track_linked_boxes[];
 s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 void update_race_track_minigame(KeimaState *game);
 s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s32 *impulse_x, s32 *impulse_y);
-void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* fade_completed_race_track_color fades the panel out when the owner sets KEIMA_CLOSE_DISPLAYS.
- * advance_timed_color_fade fades in, waits and fades out on a timer. */
+ * update_timed_color_fade fades in, waits and fades out on a timer. */
 typedef struct KeimaFadeState {
     s16 phase;
     u16 delay;
@@ -193,7 +190,6 @@ void func_80021120(void *update, const void *panel);
 
 void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);
-
 
 extern u8 path_actor_direction_frames[];
 void keima_sprite_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

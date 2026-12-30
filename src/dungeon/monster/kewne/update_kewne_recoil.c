@@ -11,10 +11,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Kewne takes a hit: applies the HP change, knocks it back and returns it to its tile, or starts its defeat at zero
  * HP. */
-void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 motion_frames;
     s32 align_frames;
 
@@ -23,8 +22,8 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         apply_actor_hp_delta(actor);
         body->action_phase++;
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, kewne_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, kewne_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -32,9 +31,9 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        motion->velocity_x.v =
+        position->velocity_x.v =
             (-dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             (-dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
         motion_frames = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
@@ -42,11 +41,10 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         body->action_timer = motion_frames;
 
-
     /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -56,8 +54,8 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, kewne_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, kewne_defeat_direction_frames);
             return;
         }
         motion_frames = 8;
@@ -67,19 +65,19 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_SETTLE:
         align_frames = body->action_timer;
         if (align_frames != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 15) / align_frames;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 15) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / align_frames;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = dispatch_kewne_actions;
+        body->action_callback.handler = update_kewne_turn;
         return;
 
     default:

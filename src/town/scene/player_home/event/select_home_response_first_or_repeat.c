@@ -12,11 +12,9 @@
 
 typedef s32 (*Callback)(s32, void *);
 
-
 /* Return a speaker's response, from the first-time table on the first call and the repeat table later; the player's
  * entry 4 has its own replies. */
-u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
-{
+u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id) {
     s32 index;
     TownEventState *event_state;
     u8 **response_table;

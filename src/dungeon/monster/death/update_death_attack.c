@@ -17,7 +17,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* ActorRecord.action_phase of the attack with a leap. */
 enum DeathLeapPhase {
     DEATH_LEAP_BEGIN = 0, /* wait for the height to reach 0; off screen do the damage at once and go to RETURN */
@@ -29,7 +28,7 @@ enum DeathLeapPhase {
 };
 
 /* Runs Death's leap attack: winds up, leaps and strikes, lands and slides back to its tile center, then spends 1 MP. */
-void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s16 timer_2;
 
@@ -43,7 +42,7 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (body->action_data.height != 0) {
             return;
         }
@@ -63,9 +62,9 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->tail.scratch.death.velocity = 0x80000;
         body->tail.scratch.death.acceleration = -0x20000;
         body->action_phase++;
-        motion->velocity_x.v =
+        position->velocity_x.v =
             -dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 18;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             -dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         return;
 
@@ -73,9 +72,9 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_data.height += body->tail.scratch.death.velocity;
         body->tail.scratch.death.velocity += body->tail.scratch.death.acceleration;
         if (body->action_timer < 2) {
-            motion->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 19;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 19;
         }
         timer = body->action_timer--;
@@ -95,8 +94,8 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         SELECT_VIEW_FRAMES(sprite, death_leap_land_direction_frames, actor->creature.facing);
         body->action_phase++;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_data.height = 0;
         return;
 
@@ -108,28 +107,28 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_timer = 4;
         body->action_data.height = 0;
         body->action_phase++;
-        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / body->action_timer;
-        motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+        position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / body->action_timer;
+        position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         return;
 
     case DEATH_LEAP_RETURN:
         timer_2 = body->action_timer;
 
         if (timer_2 != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / timer_2;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer_2;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         body->action_timer--;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dispatch_death_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_death_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
-        motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->x.w.i = tile_center(sprite->tile_x);
-        motion->y.w.i = tile_center(sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = 0;
+        position->x.w.i = tile_center(sprite->tile_x);
+        position->y.w.i = tile_center(sprite->tile_y);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

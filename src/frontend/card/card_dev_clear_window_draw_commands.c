@@ -8,6 +8,6 @@ void card_dev_clear_window_draw_commands(CardDevMenu10 *window) {
 
     index = 0;
     do {
-        window->entries[index]->display.draw_commands = 0;
+        window->entries[index]->display.draw_commands = NULL;
     } while (++index < 10);
 }

@@ -12,7 +12,6 @@
 #include "shared/dungeon_status.h"
 #include "engine/town.h"
 
-
 #include "dungeon/player/item.h"
 #include "dungeon/system.h"
 #include "dungeon/player/state.h"
@@ -21,9 +20,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item/effect.h"
 
-
 #include "shared/dungeon_floor.h"
-
 
 /* Uses a healing item: queues 7 to 10 HP up to what is missing, with a message for party members. The player's use is
  * deferred. */

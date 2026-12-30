@@ -24,31 +24,31 @@ struct SpriteFrameState;
 
 /* Runs Ghosh's attack, then returns to its turn routine; if the player is left with less than 2 HP, also starts a
  * scripted scene. */
-void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
+void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 stage;
 
     stage = body->action_phase;
     switch (stage) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase++;
-        if (!(animation->flags & SPRITE_OFFSCREEN)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
     /* fallthrough */
     case ACTOR_STAGED_ATTACK_START:
         body->action_timer = 0;
         body->action_phase++;
-        animation->frameTable = ghosh_attack_direction_frames;
-        select_sprite_entry(animation, ghosh_attack_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+        sprite->frameTable = ghosh_attack_direction_frames;
+        select_sprite_entry(sprite, ghosh_attack_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
     /* fallthrough */
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
-        if (body->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
+        if (body->action_timer == 10 || (sprite->flags & SPRITE_OFFSCREEN)) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -57,7 +57,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
         }
         break;
     case ACTOR_STAGED_ATTACK_FINISH:
-        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (dungeon_player_actor->actor.creature.hp < 2) {
                 s32 familiar_index;
                 u8 *script;
@@ -65,7 +65,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
                 create_scene_brighten_effect();
                 script = ghosh_player_low_hp_script;
                 body->action_callback.handler = update_main_actor_action_and_facing;
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
@@ -77,7 +77,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
                     ActorRecord *familiar;
 
                     familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
-                    if (familiar != 0) {
+                    if (familiar != NULL) {
                         ObjectNodeHeader *familiar_node;
 
                         clear_actor_action_markers(familiar);
@@ -91,7 +91,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
                 }
             } else {
                 body->action_callback.handler = update_main_actor_action_and_facing;
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 advance_status_timers(actor);
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }

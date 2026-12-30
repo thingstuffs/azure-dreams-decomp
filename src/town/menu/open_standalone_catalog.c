@@ -12,8 +12,6 @@
 #include "slus/animation_tick_data.h"
 #include "town/menu/state.h"
 
-
-
 /* Create and start the standalone catalog with its display nodes, glyph cache and projection settings. */
 void open_standalone_catalog(void) {
     CatalogDisplay *display;
@@ -21,19 +19,19 @@ void open_standalone_catalog(void) {
     u16 object_flags;
     ObjectNodeHeader *obj;
 
-    obj = allocate_flagged_object_node(0);
+    obj = alloc_flagged_object_node(0);
     if (obj != NULL) {
         display = NODE_BODY(obj);
-        if (initialize_catalog_display_nodes(display) != 0) {
+        if (init_catalog_display_nodes(display) != 0) {
             animation_tick_scale = 1;
-            initialize_catalog_glyph_cache();
+            init_catalog_glyph_cache();
             obj->sprite = &display->links;
-            initialize_catalog_state(display);
+            init_catalog_state(display);
             register_node(obj, draw_tinted_node_sprites_scratch);
             obj->update_callback = update_catalog;
-            g_game_work.view.projection_distance = 0x200;
-            SetGeomScreen(0x200);
-            SetGeomOffset(0xA0, 0x78);
+            g_game_work.view.projection_distance = 512;
+            SetGeomScreen(512);
+            SetGeomOffset(160, 120);
             SD_Call(AUDIO_CATALOG_OPEN);
             return;
         }

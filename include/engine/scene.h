@@ -72,19 +72,18 @@ s32 has_enough_available_nodes(s32 limit);
 void init_double_buffered_gpu_environments(void);
 
 /* initialize_hardware_and_game_state.c */
-void initialize_hardware_and_game_state(void);
+void init_hardware_and_game_state(void);
 
 /* reset_scene_sprite_history.c */
 void reset_scene_sprite_history(void);
 
 /* inline_fn.c */
 inline s32 inline_fn(s32 value);
-void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count);
+void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count);
 
 /* load_and_open_monster_status_display.c */
 struct ActorRecord;
 struct ObjectNodeHeader *load_and_open_monster_status_display(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
-
 
 /* load_resource_and_mirror_palette.c */
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index);
@@ -117,10 +116,10 @@ s32 read_combined_controller_buttons(s32 unused_mode);
 void remove_marked_active_nodes(void);
 
 /* render_object_scene_frame.c */
-void render_object_scene_frame(void);
+void run_object_scene_frame(void);
 
 /* render_scene_frame_with_timing.c */
-void render_scene_frame_with_timing(void);
+void run_scene_frame_with_timing(void);
 
 /* reserve_transition_slot.c */
 s16 reserve_transition_slot(s16 fade_type, s16 duration);
@@ -164,19 +163,19 @@ void select_second_house_map(void);
 void begin_object_scene_resource_loading(void);
 
 /* cd_wait_animation.c */
-void render_cd_wait_animation_on_new_field(void);
+void draw_cd_wait_animation_on_new_field(void);
 void draw_cd_wait_sprite_trail(s32 blend_step);
 
 /* timed_scene_transition.c */
 void load_scene_dispatch_resources(void);
-void render_scene_until_slot_idle(void);
-void render_scene_until_fade_out_requested(void);
+void run_scene_until_slot_idle(void);
+void run_scene_until_fade_out_requested(void);
 void finish_scene_when_slot_idle(void);
 
 /* object_scene_transition.c */
 void load_object_scene_dispatch_resources(void);
-void render_object_scene_until_slot_idle(void);
-void render_object_scene_until_fade_out_requested(void);
+void run_object_scene_until_slot_idle(void);
+void run_object_scene_until_fade_out_requested(void);
 void finish_object_scene_when_slot_idle(void);
 
 /* start_scene_load_task.c */

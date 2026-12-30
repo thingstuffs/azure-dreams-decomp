@@ -18,7 +18,6 @@
 #include "dungeon/item/position.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/actor/state.h"
 
 #include "dungeon/item/get_actor_height_difference_api.h"
@@ -33,12 +32,8 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/path_choice.h"
 
-
-
-
 static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFrameState *sprite,
-    ActorRecord *actor, SpriteFrameState *goal, SpriteFrameState *first)
-{
+    ActorRecord *actor, SpriteFrameState *goal, SpriteFrameState *first) {
     actor->creature.facing = get_rounded_facing_and_rounding_flag(
         sprite->tile_x, sprite->tile_y, goal->tile_x, goal->tile_y, &body->action_state_flags);
     return are_tiles_adjacent_no_cross_room_diagonal(
@@ -65,8 +60,7 @@ enum PulunpaHeadingMode {
  * Steers Pulunpa toward the nearer companion or a player-relative tile, tries clear headings, and
  * updates its path and occupancy.
  */
-void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 turn_or_height;
     s16 stop_fallback = 0;
     s16 target_x;
@@ -97,7 +91,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
             target = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
-            if (target != 0) {
+            if (target != NULL) {
                 SpriteFrameState *target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                                                     target_sprite->tile_x, target_sprite->tile_y,
@@ -110,7 +104,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         } else if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-            actor->creature.facing) != 0) {
+            actor->creature.facing) != NULL) {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
@@ -146,7 +140,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
                     actor->creature.facing);
-                if (target != 0 && (target->creature.state_flags & ACTOR_PLAYER_SIDE)
+                if (target != NULL && (target->creature.state_flags & ACTOR_PLAYER_SIDE)
                     && get_actor_height_difference(target, actor) < PATH_STOP_DROP_LIMIT) {
                     if (check_diagonal_side_height(((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF),
                                       sprite->tile_x, sprite->tile_y,
@@ -161,12 +155,12 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 ActorRecord *second_familiar;
                 body->action_data.bytes[2] = PULUNPA_USE_FACING;
                 first_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED];
-                if (first_familiar == 0 || (second_familiar =
-                                            primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == 0) {
+                if (first_familiar == NULL || (second_familiar =
+                                            primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == NULL) {
                     s32 dir;
                     s32 bearing_to_actor;
                     s32 angle_sum;
-                    bearing_to_actor = calculate_planar_heading(reference_tile_object.tile_x, reference_tile_object.tile_y,
+                    bearing_to_actor = compute_planar_heading(reference_tile_object.tile_x, reference_tile_object.tile_y,
                                           sprite->tile_x, sprite->tile_y);
                     angle_sum = ((u16)primary_actor_record->creature.facing + bearing_to_actor) & ANGLE_MASK;
                     if (angle_sum > ANGLE_QUARTER_TURN && angle_sum < 3 * ANGLE_QUARTER_TURN) {

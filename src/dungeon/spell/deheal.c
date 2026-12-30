@@ -19,8 +19,7 @@ enum {
     DEHEAL_PART_REMOVE = 4
 };
 
-static __inline__ void advance_deheal_flight(TargetTravelStatusBody *effect, ObjectPosition *motion)
-{
+static __inline__ void advance_deheal_flight(TargetTravelStatusBody *effect, ObjectPosition *motion) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
@@ -31,7 +30,7 @@ static __inline__ void advance_deheal_flight(TargetTravelStatusBody *effect, Obj
     effect->spell.phase++;
 }
 
-void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = update_deheal_spell;
+void (*const deheal_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = update_deheal_spell;
 
 /* Unless a mirror catches it, restores a random amount of the target's HP (an eighth more when HP bit 1 is set), up
    to the maximum, with a popup. */
@@ -55,8 +54,7 @@ void apply_large_random_water_hp_gain(ActorRecord *target, s32 variant, ActorRec
 
 /* Delays a rotating sprite, eases it to its destination, expands and fades it, then plays its final
    animation. */
-void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 quarter_turn;
     s32 rot;
     s32 rand_value;
@@ -136,8 +134,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
 }
 
 /* Creates a small white sprite with a random rotation and a destination scattered around the given center. */
-ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index)
-{
+ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index) {
     s16 amplitude;
     s32 polar_angle;
     s32 azimuth;
@@ -146,7 +143,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != NULL) {
         s32 direction_z;
 
@@ -165,33 +162,8 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
         body->start_y = start->y.v;
         body->start_z = start->z.v;
 
-        {
-            s32 trig_x, trig_y;
-            s32 raw_trig_x;
-            s32 sample_angle;
-            raw_trig_x = rsin(polar_angle);
-            sample_angle = azimuth;
-            trig_x = raw_trig_x;
-            trig_y = rsin(sample_angle);
-            trig_x >>= 4;
-            trig_y >>= 4;
-            body->target_x = center->x.v +
-                (trig_x * trig_y * amplitude);
-        }
-
-        {
-            s32 trig_x, trig_y;
-            s32 raw_trig_x;
-            s32 sample_angle;
-            raw_trig_x = rsin(polar_angle);
-            sample_angle = azimuth;
-            trig_x = raw_trig_x;
-            trig_y = rcos(sample_angle);
-            trig_x >>= 4;
-            trig_y >>= 4;
-            body->target_y = center->y.v +
-                (trig_x * trig_y * amplitude);
-        }
+        body->target_x = center->x.v + (rsin(polar_angle) >> 4) * (rsin(azimuth) >> 4) * amplitude;
+        body->target_y = center->y.v + (rsin(polar_angle) >> 4) * (rcos(azimuth) >> 4) * amplitude;
 
         direction_z = rcos(polar_angle);
         body->target_z = center->z.v +
@@ -233,7 +205,7 @@ enum TargetTravelSpellPhase {
 
 /* Runs a healing spell: 32 particles fly from the caster to the target, then restore its HP; with no target they fly
  * ahead. */
-void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     SVECTOR offset;
     ObjectPosition *destination;
@@ -258,21 +230,21 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
     case TARGET_TRAVEL_AT_CASTER:
         source_record = NODE_HEADER(source);
         source_sprite = source_record->sprite;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0 &&
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == NULL &&
             !(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
             effect->active_children = 0;
             return;
         }
         source_pos = source_record->position;
-        motion->x.w.i = source_pos->x.w.i;
-        motion->y.w.i = source_pos->y.w.i;
-        motion->z.w.i = source_pos->z.w.i;
+        position->x.w.i = source_pos->x.w.i;
+        position->y.w.i = source_pos->y.w.i;
+        position->z.w.i = source_pos->z.w.i;
         if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += offset.vx;
-            motion->y.w.i += offset.vy;
-            motion->z.w.i += offset.vz;
+            position->x.w.i += offset.vx;
+            position->y.w.i += offset.vy;
+            position->z.w.i += offset.vz;
         } else {
-            motion->z.w.i -= 0x40;
+            position->z.w.i -= 64;
         }
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             effect->active_children = 0;
@@ -280,11 +252,11 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
         }
         target = source->creature.target;
         index = 1;
-        if (target != 0) {
+        if (target != NULL) {
             destination = NODE_HEADER(target)->position;
-            offset.vx = target_x_dist = abs(destination->x.w.i - motion->x.w.i);
-            offset.vy = abs(destination->y.w.i - motion->y.w.i);
-            origin_z = motion->z.w.i + 0x20;
+            offset.vx = target_x_dist = abs(destination->x.w.i - position->x.w.i);
+            offset.vy = abs(destination->y.w.i - position->y.w.i);
+            origin_z = position->z.w.i + 32;
             offset.vz = abs(destination->z.w.i - origin_z);
             effect->travel_ticks = target_x_dist;
             for (; index < 3; index++) {
@@ -296,9 +268,9 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             if (effect->travel_ticks == 0) {
                 effect->travel_ticks = 1;
             }
-            motion->velocity_x.v = (destination->x.v - motion->x.v) / effect->travel_ticks;
-            motion->velocity_y.v = (destination->y.v - motion->y.v) / effect->travel_ticks;
-            motion->velocity_z.v = (destination->z.v - motion->z.v) / effect->travel_ticks;
+            position->velocity_x.v = (destination->x.v - position->x.v) / effect->travel_ticks;
+            position->velocity_y.v = (destination->y.v - position->y.v) / effect->travel_ticks;
+            position->velocity_z.v = (destination->z.v - position->z.v) / effect->travel_ticks;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
         } else {
@@ -343,10 +315,10 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             destination->x.w.i = dest_x;
             dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[effect->direction] + 1) << 5);
             destination->y.w.i = dest_y;
-            destination->z.w.i = motion->z.w.i + 32;
-            offset.vx = abs(destination->x.w.i - motion->x.w.i);
-            offset.vy = abs(destination->y.w.i - motion->y.w.i);
-            offset.vz = abs(destination->z.w.i - motion->z.w.i);
+            destination->z.w.i = position->z.w.i + 32;
+            offset.vx = abs(destination->x.w.i - position->x.w.i);
+            offset.vy = abs(destination->y.w.i - position->y.w.i);
+            offset.vz = abs(destination->z.w.i - position->z.w.i);
             effect->travel_ticks = offset.vx;
             for (index = 1; index < 3; index++) {
                 if ((&offset.vx)[index] > effect->travel_ticks) {
@@ -357,18 +329,18 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             if (effect->travel_ticks == 0) {
                 effect->travel_ticks = 1;
             }
-            motion->velocity_x.v = (destination->x.v - motion->x.v) / effect->travel_ticks;
-            motion->velocity_y.v = (destination->y.v - motion->y.v) / effect->travel_ticks;
-            motion->velocity_z.v = (destination->z.v - motion->z.v) / effect->travel_ticks;
+            position->velocity_x.v = (destination->x.v - position->x.v) / effect->travel_ticks;
+            position->velocity_y.v = (destination->y.v - position->y.v) / effect->travel_ticks;
+            position->velocity_z.v = (destination->z.v - position->z.v) / effect->travel_ticks;
             effect->spell.phase = TARGET_TRAVEL_FLY_ASTRAY;
         }
         for (index = 0x1F; index >= 0; index--) {
-            effect->children[index] = create_randomized_target_effect(effect, motion, destination, index);
+            effect->children[index] = create_randomized_target_effect(effect, position, destination, index);
         }
         effect->phase_ticks = 0;
         break;
     case TARGET_TRAVEL_RAISE:
-        if (effect->phase_ticks < 0x28) {
+        if (effect->phase_ticks < 40) {
             break;
         }
         apply_large_random_water_hp_gain(source->creature.target, effect->spell.variant, source);
@@ -379,17 +351,17 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
         if (effect->active_children != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
         break;
     case TARGET_TRAVEL_FLY:
-        advance_deheal_flight(effect, motion);
+        advance_deheal_flight(effect, position);
         break;
     case TARGET_TRAVEL_FLY_ASTRAY:
-        advance_deheal_flight(effect, motion);
+        advance_deheal_flight(effect, position);
         break;
     case TARGET_TRAVEL_WAIT_ASTRAY:
-        if (effect->phase_ticks < 0x28) {
+        if (effect->phase_ticks < 40) {
             break;
         }
         effect->spell.phase = TARGET_TRAVEL_WAIT_PARTS;

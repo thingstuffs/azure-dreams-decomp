@@ -4,7 +4,6 @@
 #include "shared/game_work.h"
 #include "town/scene/resource.h"
 
-
 /* Sets the camera X rotation to -0x240 for SCENE_PLACE, map 62. */
 void set_camera_rotation_for_map_scene(void) {
     GameWork *game_work = &g_game_work;

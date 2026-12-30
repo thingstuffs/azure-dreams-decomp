@@ -57,7 +57,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
 
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     if (body->action_state_flags & DREAMIN_HYPNOSIS_CHOSEN) {
         body->action_id = DREAMIN_STATE_HYPNOSIS;
         actor->creature.accuracy = 0x10;
@@ -73,7 +73,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (body->action_id != ACTOR_STATE_ATTACK) {
         return attack_result;
     }
-    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     return attack_result;
 
 }

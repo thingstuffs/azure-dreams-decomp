@@ -66,8 +66,8 @@ typedef struct FadingSequenceChildBody {
     SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
 
-s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *quad, ObjectPosition *transform, SpriteFrameState *sprite);
-void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual);
+s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
+void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Countdown initialized by create_fading_jittered_sprite. */
 typedef struct QuarterColorFadeBody {
@@ -78,7 +78,7 @@ typedef struct QuarterColorFadeBody {
     s16 phase;
 } QuarterColorFadeBody;
 
-void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 
 #endif

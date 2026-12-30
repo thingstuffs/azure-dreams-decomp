@@ -47,9 +47,7 @@ void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *dialog, s32 n
 extern void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block, StorageVector *vector);
 
 /* The boot dialog uses the same outline colour for both window sizes. */
-enum BootDialogColor {
-    BOOT_DIALOG_LINE_RGB = 0x104058, /* Draw both outlines of the boot message window */
-};
+#define BOOT_DIALOG_LINE_RGB 0x104058 /* Draw both outlines of the boot message window */
 
 /* The mode field of a boot or devkit card dialog controls how it receives a response. */
 enum CardDialogMode {

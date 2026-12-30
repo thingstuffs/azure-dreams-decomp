@@ -12,7 +12,6 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 
-
 /* Start Ghosh's scripted playback with the scripts for its direction, turn it to the player and take familiars out of
  * the actor ring. */
 void start_ghosh_scene_and_unlink_familiars(void) {
@@ -53,7 +52,7 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     for (familiar_index = 0; familiar_index < 2; familiar_index++) {
         ActorRecord *actor = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
 
-        if (actor != 0) {
+        if (actor != NULL) {
             clear_actor_action_markers(actor);
             unlink_entity_node(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);

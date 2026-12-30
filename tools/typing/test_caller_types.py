@@ -26,7 +26,7 @@ typedef struct ObjectNodeHeader {
 } ObjectNodeHeader;
 #define NODE_BODY(node) ((void *)((ObjectNodeHeader *)(node) + 1))
 #define NODE_HEADER(body) ((ObjectNodeHeader *)(body) - 1)
-void *allocate_flagged_object_node(int flags);
+void *alloc_flagged_object_node(int flags);
 s32 register_node(void *objectPtr, void (*callback)(void));
 '''
 ENTITY = '''
@@ -158,13 +158,13 @@ void update_other(void *body, u8 *motion, SpriteFrameState *sprite)
 }
 ObjectNodeHeader *spawn_node(void *callback)
 {
-    ObjectNodeHeader *node = allocate_flagged_object_node(0x157);
+    ObjectNodeHeader *node = alloc_flagged_object_node(0x157);
     node->update_callback = callback;
     return node;
 }
 void create_fx(void)
 {
-    ObjectNodeHeader *node = allocate_flagged_object_node(0x157);
+    ObjectNodeHeader *node = alloc_flagged_object_node(0x157);
     node->update_callback = update_fx;
     spawn_node(update_other);
 }
@@ -374,7 +374,7 @@ def rt_arg(file, function, arg, cells):
                 cur_function=function, how='address+file', address='', images='')
 
 
-def rt_kind(kid, creator, allocator='allocate_flagged_object_node', flags='0x157', size=0x124):
+def rt_kind(kid, creator, allocator='alloc_flagged_object_node', flags='0x157', size=0x124):
     return dict(id=kid, role='pool', size=size, flags=flags, allocator=allocator, creator=creator,
                 layout=CT.kind_layout(allocator, flags, size))
 
@@ -417,7 +417,7 @@ class RuntimeEvidence(unittest.TestCase):
             rt_arg('src/ghosh/update_boss_actor_action.c', 'update_boss_actor_action', 0, 'rk5+0x20=1'),
         ]
         kinds = {'rk1': rt_kind('rk1', creator), 'rk2': rt_kind('rk2', creator),
-                 'rk3': rt_kind('rk3', creator, 'initialize_scene_object_in_buffer', '0x0', 0x60),
+                 'rk3': rt_kind('rk3', creator, 'init_scene_object_in_buffer', '0x0', 0x60),
                  'rk4': rt_kind('rk4', creator), 'rk5': rt_kind('rk5', 'port:core/debug.c:force_entities')}
         cls.model, cls.rows = CT.analyze(flows, rt=dict(args=args, kinds=kinds))
 
@@ -430,11 +430,11 @@ class RuntimeEvidence(unittest.TestCase):
         return got[0] if got else None
 
     def test_kind_layout_follows_the_allocator(self):
-        lay = CT.kind_layout('allocate_list_node', '0x157', 0x124)
+        lay = CT.kind_layout('alloc_list_node', '0x157', 0x124)
         self.assertEqual(lay, {0: ('header', 0x20), 0x20: ('body', 0xBC), 0xF4: ('sprite', 0x30),
                                0xDC: ('position', 0x18)})
-        self.assertEqual(CT.kind_layout('allocate_flagged_object_node', '0x12', 0x124)[0x20], ('body', 0xC8))
-        self.assertEqual(CT.kind_layout('initialize_scene_object_in_buffer', '0x0', 0x88),
+        self.assertEqual(CT.kind_layout('alloc_flagged_object_node', '0x12', 0x124)[0x20], ('body', 0xC8))
+        self.assertEqual(CT.kind_layout('init_scene_object_in_buffer', '0x0', 0x88),
                          {0: ('header', 0x20), 0x20: ('body', 0x68)})
         self.assertIsNone(CT.kind_layout('malloc', '0x0', 0x40))
 

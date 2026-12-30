@@ -7,7 +7,6 @@
 #include "shared/object_node.h"
 #include "main.h"
 
-
 /* Build one slot window per call. On a header read failure, show the load failure notice before returning to the
  * chooser. After five windows, enable slot input. */
 void create_next_card_slot_window(CardSlotMenuState *menu) {

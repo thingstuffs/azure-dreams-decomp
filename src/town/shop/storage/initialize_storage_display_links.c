@@ -14,7 +14,7 @@
 #include "town/shop/state.h"
 #include "town/menu/common/money_panel.h"
 
-void initialize_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+void init_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 rotation_xy;
@@ -29,11 +29,11 @@ void initialize_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBl
     position->words.offset_yz = vector->offset_yz;
     links->display = &display->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
     links->display->x = offset;
     links->display->y = offset;
-    links->display->depth = 0x228;
+    links->display->depth = 552;
     links->display->scale_y = 0;
-    links->position->position.offset_y = 0x30;
+    links->position->position.offset_y = 48;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

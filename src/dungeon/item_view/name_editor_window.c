@@ -17,11 +17,13 @@
 #include "slus.h"
 #include "engine/util.h"
 
-enum { EDITOR_ACTION_COUNT = 5 };
-enum { ITEMWIN_PART_CURSOR = 1 };
-enum { EDITOR_PANEL_PART = 3 };
-enum { ITEMWIN_PART_LABELS = 5 };
+#define EDITOR_ACTION_COUNT 5
 
+enum NameEditorWindowPart {
+    ITEMWIN_PART_CURSOR = 1,
+    EDITOR_PANEL_PART = 3,
+    ITEMWIN_PART_LABELS = 5,
+};
 
 /* Runs the window action with that index. */
 void dispatch_item_window_action(ItemWindowBody *window, s32 handler_index) {
@@ -42,8 +44,7 @@ s32 text_editor_returns_zero(ItemWindowBody *menu) { return 0; }
 
 /* Puts the old name back when a name edit is cancelled: an item with a fallback text returns to it, others and
  * familiars get the saved copy. */
-void restore_item_text_before_edit(ItemWindowBody *item_object)
-{
+void restore_item_text_before_edit(ItemWindowBody *item_object) {
     s32 category;
     ItemWindowBody *object = item_object;
     ItemViewBody *owner_body;
@@ -51,7 +52,7 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
     category = object->item_kind;
     owner_body = NODE_BODY(object->owner);
     if (category != ITEM_KIND_FAMILIAR) {
-        if (owner_body->original_text != 0) {
+        if (owner_body->original_text != NULL) {
             ItemRecord *records;
 
             free_item_data_slot(category, owner_body->item_index);
@@ -67,10 +68,9 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
  * Selects null data when the object byte-pair check passes, or inventory_default_entry_data
  * otherwise.
  */
-void select_item_window_entry_data(ItemWindowBody *window_body)
-{
+void select_item_window_entry_data(ItemWindowBody *window_body) {
     if (has_text_editor_content(window_body->owner_body->children[ITEM_VIEW_SELECTION])) {
-        window_body->parts[12]->handler = 0;
+        window_body->parts[12]->handler = NULL;
         return;
     }
 
@@ -164,7 +164,7 @@ void step_text_editor_open_animation(ItemWindowBody *window) {
 
 /* Clears the word addressed by the entry field at offset 4. */
 void clear_item_window_entry_data(struct ItemMenuPart **parts) {
-    parts[ITEMWIN_PART_CURSOR]->handler = 0;
+    parts[ITEMWIN_PART_CURSOR]->handler = NULL;
 }
 
 /* Stores menu_cursor_marker_widget_resource through the destination field at offset 4. */
@@ -199,10 +199,10 @@ void init_large_editor_descriptor(ColorCommand *packet) {
     zero = 0;
     packet->code = GPU_POLY_F4;
     color = *&zero;
-    packet->x = -0x18;
+    packet->x = -24;
     packet->y = 4;
-    packet->width = 0x30;
-    packet->height = 0x58;
+    packet->width = 48;
+    packet->height = 88;
     packet->color = color;
     packet->flags |= DISPLAY_LAST;
 }
@@ -219,8 +219,8 @@ void init_small_editor_descriptor(ColorCommand *packet) {
     flags = packet->flags;
     packet->x = 2;
     packet->y = 2;
-    packet->width = 0xC;
-    packet->height = 0xC;
+    packet->width = 12;
+    packet->height = 12;
     packet->color = color;
     packet->flags = flags | DISPLAY_LAST;
 }
@@ -250,19 +250,18 @@ void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLi
 
     links->display = &patch->fields;
     links->position = position;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
 
-    links->display->x = 0x2C;
+    links->display->x = 44;
     links->display->y = -8;
-    links->display->depth = 0x200;
+    links->display->depth = 512;
     links->display->scale_y = 0;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Gives the name editor's parts their graphics and positions, among them the cursor marks, the command labels and
  * five rows. */
-void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts)
-{
+void init_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts) {
     s32 part_index;
 
     parts[0]->handler = item_window_part_0_widget_resource;
@@ -300,8 +299,7 @@ void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart *
 
 /* Sets up the text editor's two commands, stores the item kind and owner, backs up the text and starts the opening
  * animation. */
-void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text)
-{
+void init_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text) {
     init_large_editor_descriptor(&window->commands[0]);
     init_small_editor_descriptor(&window->commands[1]);
     window->item_kind = item_kind;
@@ -316,15 +314,14 @@ void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *ow
  * Starts the text editor, sets up the window's draw block and position and lays out its parts.
  */
 void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text) {
-    initialize_text_editor_context(window, owner, item_kind, text);
+    init_text_editor_context(window, owner, item_kind, text);
     init_item_window_display_defaults(window, &window->draw_root, &window->display, &window->position);
-    initialize_item_window_layout(window, window->parts);
+    init_item_window_layout(window, window->parts);
 }
 
 /* Allocates the name editor's parts and commands and gives 13 parts one default vector. Returns 1, or 0 if an
  * allocation fails. */
-s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
-{
+s32 alloc_item_window_buffers(ItemWindowBody *window, s32 entry_count) {
     s32 success = 0;
     void **buffer = window->buffers;
     void *parts;
@@ -332,10 +329,10 @@ s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
 
     parts = rebuild_pointer_pool(buffer, entry_count, 6);
     window->parts = parts;
-    if (parts != 0) {
+    if (parts != NULL) {
         commands = append_allocated_node_body(buffer, 6);
         window->commands = commands;
-        if (commands != 0) {
+        if (commands != NULL) {
             window->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
             window->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
             window->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
@@ -347,15 +344,14 @@ s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
 }
 
 /* Creates the name editor window for a text, enables it and returns it, or 0 if it cannot be set up. */
-ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, char *text)
-{
+ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, char *text) {
     ObjectNodeHeader *obj;
     ItemWindowBody *window;
 
-    obj = allocate_flagged_object_node(0);
+    obj = alloc_flagged_object_node(0);
     window = NODE_BODY(obj);
-    if (obj != 0) {
-        if (allocate_item_window_buffers(window, 13) != 0) {
+    if (obj != NULL) {
+        if (alloc_item_window_buffers(window, 13) != 0) {
             obj->sprite = (SpriteFrameState *)&window->draw_root;
             window->draw_root.next = create_item_window_chain(window->parts);
             init_item_window_object(window, parent, item_kind, text);
@@ -364,7 +360,7 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, ch
         } else {
             release_null_terminated_entries(window->buffers);
             obj->flags |= NODE_REMOVE;
-            obj = 0;
+            obj = NULL;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -374,19 +370,18 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, ch
 /* Flags the referenced object for removal and clears its handle. */
 void release_item_window_handle(struct ItemMenuPart **parts) {
     flag_optional_object_for_removal(parts[ITEMWIN_PART_LABELS]->handler);
-    parts[ITEMWIN_PART_LABELS]->handler = 0;
+    parts[ITEMWIN_PART_LABELS]->handler = NULL;
 }
 
 /*
  * For a nonnull object, releases its referenced handle and display entries, then sets the object
  * and global removal flags.
  */
-void close_item_window(ObjectNodeHeader *object)
-{
+void close_item_window(ObjectNodeHeader *object) {
     u16 object_flags;
     s32 global_flags;
 
-    if (object != 0) {
+    if (object != NULL) {
         ItemWindowBody *body = NODE_BODY(object);
 
         release_item_window_handle(body->parts);

@@ -283,7 +283,7 @@ void load_variant_texture_set(void);
 void set_selection_menu_opening_ratio(struct MenuDisplayNode *gauge, s32 numerator, s32 denominator);
 
 /* advance_selection_menu_opening.c */
-void advance_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void update_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* sprite_projection.c */
 void project_sprite_commands(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
@@ -334,13 +334,10 @@ void step_actor_animation(SpriteFrameState *sprite, s32 slot_index);
 struct Controller;
 void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *owner);
 
-
 extern SpritePartCommand shaded_line_render_templates[16];
 
 /* The value argument to convert_hsv_to_rgb sets the brightest channel. */
-enum HsvValue {
-    HSV_VALUE_MAX = 0xFF, /* Full brightness */
-};
+#define HSV_VALUE_MAX 0xFF /* Full brightness */
 
 /* The use_alt_rect argument of clear_alternate_texture_regions selects the rectangle and palette rows. */
 enum TextureClearRegion {
@@ -356,13 +353,9 @@ enum FanShading {
 };
 
 /* A palette block contains a fixed number of 16-bit colors for four-bit pixels. */
-enum PaletteBlockLayout {
-    PALETTE_BLOCK_SHIFT = 4, /* Convert a palette block count to a color count by shifting left */
-};
+#define PALETTE_BLOCK_SHIFT 4 /* Convert a palette block count to a color count by shifting left */
 
 /* The id_mode argument selects the elapsed field bits used by the sound service. */
-enum SoundVsyncIdMode {
-    SOUND_VSYNC_WIDE_ID = 2, /* Compare and cache nine bits of elapsed timing when servicing queued sound */
-};
+#define SOUND_VSYNC_WIDE_ID 2 /* Compare and cache nine bits of elapsed timing when servicing queued sound */
 
 #endif

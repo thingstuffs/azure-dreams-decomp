@@ -15,19 +15,12 @@
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
 
-
-
-
-
-
-
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/actor/state_ids.h"
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
-ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
     s32 spawn_side;
@@ -39,11 +32,11 @@ ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     ActorRecord *spawned_actor;
     ActorRecord *actor;
 
-    spawned_actor = 0;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    spawned_actor = NULL;
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         spawned_actor = NODE_BODY(object);
-        object->update_callback = update_actor_visual_motion;
+        object->update_callback = update_u_boat_motion_and_facing;
         spawned_actor->creature.species = MONSTER_U_BOAT;
         register_node(object, project_sprite_chain);
 
@@ -72,10 +65,10 @@ ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
             }
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_actor_turn_and_action;
+        actor->action_callback.handler = update_u_boat_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);

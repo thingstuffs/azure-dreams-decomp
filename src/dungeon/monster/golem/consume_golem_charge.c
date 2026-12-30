@@ -1,7 +1,6 @@
 #include "dungeon/monster/golem.h"
 #include "shared/actor_property_flags.h"
 
-
 /* If the Golem's charge_state is set, clears it and ACTOR_CHARGED and returns 1; else returns 0. */
 s32 consume_golem_charge(ActorRecord *body, ActorRecord *flag_actor) {
     if (body->tail.scratch.golem.charge_state) {

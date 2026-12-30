@@ -10,15 +10,13 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/particle.h"
 
-
 #include "shared/sprite_source.h"
 #include "dungeon/system.h"
 #include "dungeon/effect.h"
 
 /* Create a 50-tick colored particle emitter attached to the source, play the optional sound and count a pending
  * action. */
-void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id)
-{
+void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id) {
     DungeonGlobalStatus *dungeon_status;
     s32 *color_ptr;
     s32 sound;
@@ -30,12 +28,12 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     color_ptr = &color;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
+    if (effect != NULL) {
         effect_data = NODE_BODY(effect);
         effect_data->anchor = anchor;
         effect->update_callback = &emit_randomized_relative_particles;
-        effect_data->lifetime = 0x32;
+        effect_data->lifetime = 50;
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

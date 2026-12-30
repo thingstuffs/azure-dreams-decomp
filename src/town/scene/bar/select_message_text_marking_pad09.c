@@ -8,11 +8,9 @@
 #include "town/player/state.h"
 #include "town/scene/dialogue/close_dialogue_data.h"
 
-
 /* Returns the text for the person: Okami's also sets F_sbs32_pad09, and hunters 52 to 54 get
  * get_bar_milestone_reward's result. */
-u8 *select_message_text_marking_pad09(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
-{
+u8 *select_message_text_marking_pad09(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
         return dialogue_close_default_script;

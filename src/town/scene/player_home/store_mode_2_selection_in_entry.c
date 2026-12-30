@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-
 /* In mode 2 attach a spawn list for the selected entry, using zero for an unlisted entry. Rank 2 also uses the
  * selection flags. */
 s32 store_mode_2_selection_in_entry(SceneObjectSet *set, s32 entry_index) {

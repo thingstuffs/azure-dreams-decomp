@@ -12,11 +12,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* The monster takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
  * zero HP. */
-void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_monster_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 direction;
     ObjectNodeHeader *owner_node;
@@ -25,15 +23,15 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
-        motion->velocity_x.v =
+        position->velocity_x.v =
             dir_step_x[direction] << 18;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, ifrit_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, ifrit_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -47,14 +45,14 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v -=
+        position->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y.v -=
+        position->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -65,8 +63,8 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, ifrit_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, ifrit_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 8;
@@ -82,20 +80,20 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             s32 current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
+            current_x = position->x.w.i - TILE_SIZE / 2;
 
-            motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
+            position->velocity_x.v = ((target_x - current_x) << 15) >> 1;
             target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
+            current_y = position->y.w.i - TILE_SIZE / 2;
 
-            motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
+            position->velocity_y.v = ((target_y - current_y) << 15) >> 1;
         }
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {

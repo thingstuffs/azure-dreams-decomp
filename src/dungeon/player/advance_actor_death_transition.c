@@ -28,7 +28,7 @@ enum PlayerDeathPhase {
 
 /* After the death animation and a delay, leaves for town (for the title screen on the demo floor). A separate revive
  * phase restores full HP and control. */
-void advance_actor_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_player_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     GameWork *work;
     s32 state;
 
@@ -38,7 +38,7 @@ void advance_actor_death_transition(PlayerRecord *player, ObjectPosition *unused
     case PLAYER_DEATH_FALL:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             display_message_after_actor_name(entity, dungeon_actor_exhausted_tail_message);
-            player->actor.action_timer = 0x80;
+            player->actor.action_timer = 128;
             player->actor.action_phase++;
         }
         break;

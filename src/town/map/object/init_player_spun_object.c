@@ -26,7 +26,7 @@ void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position,
     mesh->rotation[0] = 0;
     mesh->rotation[1] = 0;
     mesh->rotation[2] = 0;
-    mesh->frame_entry = 0;
+    mesh->frame_entry = NULL;
     mesh->frame_index = 0;
     mesh->frame_ticks = 0;
     mesh->color.c.r = g_game_work.view.tint.parts.r;

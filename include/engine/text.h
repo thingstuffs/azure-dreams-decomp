@@ -20,7 +20,7 @@ union CommandSlot *build_positioned_text_glyphs(struct SpritePartTexture *glyphs
 struct SpritePartTexture *decode_glyph_fields(struct SpritePartTexture *glyph, s32 code);
 
 /* initialize_styled_glyph_rectangle.c */
-void initialize_styled_glyph_rectangle(s32 glyph_id, s32 style_flags, struct SpritePartTexture *glyph);
+void init_styled_glyph_rectangle(s32 glyph_id, s32 style_flags, struct SpritePartTexture *glyph);
 
 /* draw_double_byte_text.c */
 void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y);
@@ -41,7 +41,7 @@ char *format_int_zero_padded(int value, unsigned short width, char *buf);
 char *format_reversed_unsigned_decimal(u32 value, s32 width, char *buf, s32 pad);
 
 /* get_glyph_vram_rectangle.c */
-void get_glyph_vram_rectangle(s32 rect_id, struct RECT *vram_rect);
+void compute_glyph_vram_rectangle(s32 rect_id, struct RECT *vram_rect);
 
 /* is_sound_mode_unblocked.c */
 s32 is_sound_mode_unblocked(void);
@@ -71,10 +71,12 @@ void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBl
 /* Digit and ASCII flags share an 8x8 grid. Katakana uses different rows. Table glyphs supply position and size.
  * With none of these flags, the rectangle stays unchanged. */
 /* glyph_code_flags: where the picture of a character lies */
-#define GLYPH_DIGIT 0x10
-#define GLYPH_ASCII 0x20
-#define GLYPH_KATAKANA 0x40
-#define GLYPH_FROM_TABLE 0x80 /* packed_glyph_rectangles holds place and size: small signs in place of the lower case letters */
+enum GlyphCodeFlags {
+    GLYPH_DIGIT = 0x10,
+    GLYPH_ASCII = 0x20,
+    GLYPH_KATAKANA = 0x40,
+    GLYPH_FROM_TABLE = 0x80, /* packed_glyph_rectangles holds place and size: small signs in place of the lower case letters */
+};
 
 /* Small signs */
 #define GLYPH_SMALL_DIGITS 'a' /* the ten digits, 'a' to 'j' */
@@ -97,14 +99,10 @@ enum GlyphStyle {
 };
 
 /* write_char_pair and the name entry grid use a fixed byte width for a fullwidth character. */
-enum TextCellSize {
-    TEXT_CELL_BYTES = 2, /* Advance by one fullwidth character when reading or writing a text cell */
-};
+#define TEXT_CELL_BYTES 2 /* Advance by one fullwidth character when reading or writing a text cell */
 
 /* Fullwidth digits and Latin letters share a Shift JIS lead byte. */
-enum FullwidthLeadByte {
-    FULLWIDTH_ALNUM_LEAD = 0x82, /* Introduce a fullwidth digit or Latin letter before its trail byte */
-};
+#define FULLWIDTH_ALNUM_LEAD 0x82 /* Introduce a fullwidth digit or Latin letter before its trail byte */
 
 /* The card text builders and choice handlers pass these style indices to the glyph routines. */
 enum CardTextStyle {
@@ -114,7 +112,7 @@ enum CardTextStyle {
 
 /* Text palettes share a VRAM row with an alternate bank used for fullwidth glyphs. */
 enum GlyphPaletteLocation {
-    GLYPH_ALTERNATE_CLUT_X = 0x80, /* X of the second set of text palettes */
+    GLYPH_ALTERNATE_CLUT_X = 128, /* X of the second set of text palettes */
     GLYPH_CLUT_ROW = 498, /* Start the glyph palettes on this row in video memory */
     GLYPH_BASE_CLUT = 0x7C80, /* Use the palette at X zero on the glyph palette row for labels */
 };

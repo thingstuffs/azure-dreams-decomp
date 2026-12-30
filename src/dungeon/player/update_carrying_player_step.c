@@ -16,7 +16,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
 /* Updates timed movement and directional animation, then selects the next handler. */
 void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in, PlayerRecord *actor_in) {
     PlayerRecord *entity = entity_in;
@@ -69,9 +68,9 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
     case PLAYER_HOP_HIGH_MOVE:
         if (g_dungeon_status.movement_frames_left != 0) {
             motion->velocity_x.v =
-                (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10) / g_dungeon_status.movement_frames_left;
+                (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / g_dungeon_status.movement_frames_left;
             motion->velocity_y.v =
-                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10) / g_dungeon_status.movement_frames_left;
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
         if (g_dungeon_status.movement_frames_left > 0) {

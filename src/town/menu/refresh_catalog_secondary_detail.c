@@ -10,8 +10,7 @@
 
 /* Redraws the previous entry's detail, copies the scroll offset, picks its page handler and places part 22 by its
  * detail value. */
-void refresh_catalog_secondary_detail(CatalogDisplay *display)
-{
+void refresh_catalog_secondary_detail(CatalogDisplay *display) {
     draw_catalog_secondary_detail(display);
     catalog_secondary_scroll_offset[0] = catalog_scroll_offset;
 
@@ -23,5 +22,5 @@ void refresh_catalog_secondary_detail(CatalogDisplay *display)
     }
 
     catalog_display_node_slots[22]->position->x =
-        (((5 - catalog_glyphs[display->previous_entry].detail_x_steps) * 6) + 0xD2);
+        (((5 - catalog_glyphs[display->previous_entry].detail_x_steps) * 6) + 210);
 }

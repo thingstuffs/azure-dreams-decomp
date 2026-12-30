@@ -17,7 +17,7 @@
 #include "shared/sprite_part_command.h"
 #include "shared/slus_callbacks.h"
 
-enum { ANGLE_STEP_MASK = 0x1FF };
+#define ANGLE_STEP_MASK 0x1FF
 
 /* Inferred present ownership of the retail zero word. */
 s32 sprite_command_depth_scale = 0;
@@ -25,8 +25,7 @@ s32 sprite_command_depth_scale = 0;
 /* set to 0 at entry and again on the "list exhausted" exit path */
 
 /* Projects unhidden sprite groups until the chain ends or the frame packet arena overflows. */
-s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *sprite) {
     void *current_data = group_data;
     SpriteFrameState *current_sprite = sprite;
     ObjectNodeHeader *next_group;
@@ -43,7 +42,7 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
         }
 
         next_group = NODE_HEADER(current_data)->chain_next;
-        if (next_group == 0) {
+        if (next_group == NULL) {
             sprite_command_depth_scale = 0;
             return 0;
         }
@@ -53,11 +52,8 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
     }
 }
 
-
-
 /* Project sprite commands and link visible textured quads into the ordering table. */
-void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
-{
+void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     u32 base_depth;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *render_state = &g_game_work;
@@ -88,11 +84,11 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
     base_depth = scratch->sort_depth - 10;
     sort_depth = base_depth - depth_bias;
     scratch->sort_depth = sort_depth;
-    if (sort_depth < 0x1D6U) {
+    if (sort_depth < 470U) {
         PushMatrix();
 
-        scratch->screen_origin.point.x -= 0xA0;
-        scratch->screen_origin.point.y -= 0x78;
+        scratch->screen_origin.point.x -= 160;
+        scratch->screen_origin.point.y -= 120;
         scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
@@ -218,14 +214,14 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
                         scratch->depth_offset = 0;
                     }
 
-                    if (scratch->sort_depth + scratch->depth_offset < 0x1D6U) {
+                    if (scratch->sort_depth + scratch->depth_offset < 470U) {
                         addPrim(scratch->ordering_table + scratch->sort_depth + scratch->depth_offset, packet);
                     }
                     packet++;
                 }
             } else {
                 SpritePartCallback callback = command->data.callback;
-                if (callback != 0) {
+                if (callback != NULL) {
                     scratch->depth_offset = scratch->sort_depth;
                     part_or_packet = callback(body, position, sprite, command, packet);
                     if (SPRITE_PART_IS_JUMP(part_or_packet)) {

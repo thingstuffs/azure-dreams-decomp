@@ -18,13 +18,13 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 
-enum { MAP_NORMAL_XY_FRACTION_MASK = 0xFFF0FFF };
-enum { SCAN_EDGE_COUNT = 4 };
-enum { MAP_VERTEX_X_MASK = 0xFFFF };
-enum { GPU_DRAW_MODE_PAGE_MASK = 0x9FF };
+#define MAP_NORMAL_XY_FRACTION_MASK 0xFFF0FFF
+#define SCAN_EDGE_COUNT 4
+#define MAP_VERTEX_X_MASK 0xFFFF
+#define GPU_DRAW_MODE_PAGE_MASK 0x9FF
 
 /* Render visible dungeon cells as lit, textured polygons in the ordering table. */
-void render_map_cell_mesh(void) {
+void draw_map_cell_mesh(void) {
     MapCellMeshScratch *scratch;
     MapCellMeshScratch *view_scratch;
     SVECTOR view_corners[VIEW_OUTLINE_POINTS];
@@ -89,7 +89,7 @@ void render_map_cell_mesh(void) {
         SetLightMatrix(&view->light_matrix);
         scratch = view_scratch;
         view_height = scratch->view_height;
-        scene->view.clip_height = 0x1BA;
+        scene->view.clip_height = 442;
         build_screen_outline(view, view_corners, view_height);
         if (view_outline_snap_pending != 0) {
             corner_0_x = view_corners[0].vx;
@@ -366,7 +366,7 @@ void render_map_cell_mesh(void) {
                                             scratch->vtx.word =
                                                 vertices[face->vertex_indices[3]].xy.word;
                                             scratch->scan.v[3].xy = ((scratch->scan.min_x.parts.x + scratch->vtx.parts.x) & MAP_VERTEX_X_MASK)
-                                                | ((scratch->scan.scan_y + (s16) scratch->vtx.parts.y) << 0x10);
+                                                | ((scratch->scan.scan_y + (s16) scratch->vtx.parts.y) << 16);
                                             gte_ldv0(&scratch->scan.v[3]);
                                             packet->uv0.word = face->uv_clut;
                                             gte_rtps_b();
@@ -377,7 +377,7 @@ void render_map_cell_mesh(void) {
                                             gte_stszotz(&scratch->scan.fourth_depth);
 
                                             scratch->scan.depth = (scratch->scan.depth + scratch->scan.depth * 2 + scratch->scan.fourth_depth) >> 2;
-                                            if ((u32)scratch->scan.depth < 0x1BE) {
+                                            if ((u32)scratch->scan.depth < 446) {
                                                 packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
                                                 if (scratch->face_control.parts.flags & LIT_FACE_BLEND) {
@@ -409,7 +409,7 @@ void render_map_cell_mesh(void) {
                                                 }
                                                 addPrim(&scratch->scan.ordering_table[scratch->scan.depth], packet);
                                                 packet++;
-                                            } else if ((u32)scratch->scan.depth < 0x1DE) {
+                                            } else if ((u32)scratch->scan.depth < 478) {
                                                 packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
                                                 packet->color.c.cd |= GPU_CODE_SEMI_TRANS;

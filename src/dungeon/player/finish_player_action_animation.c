@@ -22,6 +22,6 @@ void finish_player_action_animation(ActorRecord *body, ObjectPosition *unused_po
 
     body->action_callback.player_handler = handler;
     if (can_entity_gain_level(actor) == 0) {
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
     }
 }

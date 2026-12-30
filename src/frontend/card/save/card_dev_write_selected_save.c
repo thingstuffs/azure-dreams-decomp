@@ -5,11 +5,9 @@
 #include "shared/object_node.h"
 #include "frontend/card/server_aliases.h"
 
-
 /* Writes the save to the selected slot; shows the overwrite failure notice if that fails, else refreshes the slot's
  * display and picks the next update callback. */
-void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen)
-{
+void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen) {
     CardDevSaveWork *save = CARD_DEV_SAVE_WORK;
     ObjectNodeHeader *state_base;
     s32 written;

@@ -17,9 +17,7 @@ enum InputOctant {
 };
 
 /* input_angle in resolve_player_input_facing holds a heading or an unset marker before masking. */
-enum InputFacingResult {
-    INPUT_FACING_UNSET = -1, /* Skip stepped turning until the pad supplies a direction */
-};
+#define INPUT_FACING_UNSET (-1) /* Skip stepped turning until the pad supplies a direction */
 
 /* Converts directional input to an angle, optionally stepping from the current angle, and updates
  * input_flags. */

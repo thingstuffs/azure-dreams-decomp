@@ -11,7 +11,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-
 /* Returns the first valid candidate found while checking eight neighboring positions. */
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
@@ -34,7 +33,7 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     for (attempt = 0; attempt < DIRECTION_COUNT; attempt++, direction = (direction + 1) & DIRECTION_MASK) {
         candidate = find_eligible_actor_at_tile_and_height(entity_ptr, (u16)(origin_x + x_offsets[direction]),
             (u16)(origin_y + y_offsets[direction]), entity_ptr->creature.ground_height);
-        if (candidate != 0 && (check_entity_interaction_compatibility(entity_ptr, candidate) != 0)) {
+        if (candidate != NULL && (check_entity_interaction_compatibility(entity_ptr, candidate) != 0)) {
             if ((check_diagonal_side_height(direction, sprite->tile_x, sprite->tile_y,
                 entity_ptr->creature.ground_height - HEIGHT_STEP) == 0)) {
                 continue;
@@ -43,5 +42,5 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
             return candidate;
         }
     }
-    return 0;
+    return NULL;
 }

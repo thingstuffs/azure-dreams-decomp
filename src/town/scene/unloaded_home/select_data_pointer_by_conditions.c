@@ -8,7 +8,6 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-
 /* Stores the function that gives the object sets, chosen by F_veld_kill, sn_open_sekkyo_end and a flag that depends
  * on the scene entry. */
 void select_object_set_callback_by_flags(SceneObjectSet *(**getter_out)()) {

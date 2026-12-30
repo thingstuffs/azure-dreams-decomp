@@ -85,8 +85,8 @@ typedef struct ActionLog {
 
 typedef struct GameOptions {
     u32 option_color;  /* options rows 4..6, three 0..255 channels in the low 24 bits */
-    u8 draw_mode;       /* options menu stores shade << 5, shade cycled 0..3; render_shaded_map_tiles copies it into its draw_mode local */
-    u8 blend_enabled;       /* reset to 1; render_map_cell_mesh reads it as draw flags */
+    u8 draw_mode;       /* options menu stores shade << 5, shade cycled 0..3; draw_shaded_map_tiles copies it into its draw_mode local */
+    u8 blend_enabled;       /* reset to 1; draw_map_cell_mesh reads it as draw flags */
     u8 toggle_flags;       /* bit 0 = inverse of the options row-0 toggle */
     u8 pad_3187;
 } GameOptions;                        /* 0x08 */
@@ -131,21 +131,17 @@ typedef struct FloorCarry {
 } FloorCarry;                                     /* 0xBC8 */
 
 /* GameState.item_mark_bits holds eight bytes for each item category through eggs. */
-enum ItemMarkLayout {
-    ITEM_MARK_GROUP_COUNT = 0x13, /* Scan all categories whose unknown names are saved in the bitmap */
-};
+#define ITEM_MARK_GROUP_COUNT 0x13 /* Scan all categories whose unknown names are saved in the bitmap */
 
 /* GameState.building_slots and town_building_slot_rectangles share the same lot count. */
-enum TownLotCount {
-    TOWN_LOT_COUNT = 0x22, /* Visit every lot including the monster hut when processing all buildings */
-};
+#define TOWN_LOT_COUNT 0x22 /* Visit every lot including the monster hut when processing all buildings */
 
 typedef struct GameState {
     u8 card_header[0x200];        /* 0x0000 card file header: magic word, title +0x04, CLUT +0x60, 3 icon frames +0x80 */
     u8 slot_header[4];            /* 0x0200 marker word of the save slot's 128-byte header (CardSaveSlot), which runs on from here */
     s32 checksum;                 /* 0x0204 XOR of 0x177E words from +0x208 */
     s16 dungeon_save_marker;      /* 0x0208 1 when the save mode is 2 (card title "D" or "T"); a load clears it in the card file */
-    s16 dungeon_exit_pending;        /* 0x020A same (mode == 2) value; when a loaded save enters the town with it set, dispatch_town_transition clears it and calls delete_items_and_reset_state */
+    s16 dungeon_exit_pending;        /* 0x020A same (mode == 2) value; when a loaded save enters the town with it set, dispatch_town_transition clears it and calls remove_items_and_reset_state */
     char player_name[16];         /* 0x020C default "Koh" */
     u32 ticks;                    /* 0x021C main() adds animation_tick_scale once per frame; the card screen shows it as play time (1/60 second) */
     u8 unk_0220[4];
@@ -222,9 +218,7 @@ typedef struct GameState {
 } GameState;                                      /* 0x5C84 */
 
 /* GameState.items and its inventory list have the same last usable item index. */
-enum CarriedItemIndex {
-    CARRIED_ITEM_LAST_INDEX = 19, /* Start a reverse inventory scan here or stop shifting when this slot is reached */
-};
+#define CARRIED_ITEM_LAST_INDEX 19 /* Start a reverse inventory scan here or stop shifting when this slot is reached */
 
 /* The newest entry of this goods group picks the town's map entry lists and texture sets (0xB, 0xC or 0xD). */
 #define TOWN_MAP_GOODS_GROUP 10
@@ -244,25 +238,17 @@ enum FloorDropCounter {
 };
 
 /* A zero species in a stored monster snapshot marks a vacant record. */
-enum TownSlotSpecies {
-    TOWN_SLOT_EMPTY_SPECIES = 0, /* Free the monster snapshot so a later familiar can occupy the slot */
-};
+#define TOWN_SLOT_EMPTY_SPECIES 0 /* Free the monster snapshot so a later familiar can occupy the slot */
 
 /* TextRecord comparisons and menu page slots span the text bytes and the subtype byte. */
-enum TextRecordWidth {
-    TEXT_RECORD_COPY_BYTES = 18, /* The text of a record up to and with its subtype */
-};
+#define TEXT_RECORD_COPY_BYTES 18 /* The text of a record up to and with its subtype */
 
 /* Missing entries in the saved FloorCarry inventory and equipment indices. */
-enum CarryIndex {
-    CARRY_INDEX_NONE = 0xFF, /* Leave the corresponding familiar, item or equipment pointer empty */
-};
+#define CARRY_INDEX_NONE 0xFF /* Leave the corresponding familiar, item or equipment pointer empty */
 
 /* TownSlotSnapshot begins with the actor fields copied in both directions. */
-enum SlotSnapshotSize {
-    /* Copy the common stats before handling equipment indices and talents separately */
-    SLOT_SNAPSHOT_PREFIX_WORDS = 0x13,
-};
+/* Copy the common stats before handling equipment indices and talents separately */
+#define SLOT_SNAPSHOT_PREFIX_WORDS 0x13
 
 /* The second index of GameState.building_slots selects a building ID on the lot. */
 enum BuildingSlotColumn {
@@ -271,8 +257,6 @@ enum BuildingSlotColumn {
 };
 
 /* A name row copies a fixed span starting at TextRecord.text. */
-enum NamePageRowSize {
-    NAME_PAGE_ROW_BYTES = 0x12, /* One row of the page of saved names */
-};
+#define NAME_PAGE_ROW_BYTES 0x12 /* One row of the page of saved names */
 
 #endif

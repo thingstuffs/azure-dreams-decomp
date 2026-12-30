@@ -3,8 +3,7 @@
 #include "engine/audio/spu.h"
 
 /* Sets the volumes of one voice from two 7-bit values. */
-s32 set_spu_voice_volume(s32 voice_index, s32 left_volume, s32 right_volume)
-{
+s32 set_spu_voice_volume(s32 voice_index, s32 left_volume, s32 right_volume) {
     SpuVoiceAttr request;
     s32 voice_mask;
 

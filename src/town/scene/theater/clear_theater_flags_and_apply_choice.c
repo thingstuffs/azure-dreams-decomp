@@ -5,7 +5,6 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-
 /* With F_sbs11_pad34 set: clears it and two flags, applies the choice, returns 1. Else applies it if the entry flag
  * is set, returning 1 on failure. */
 s32 clear_theater_flags_and_apply_choice(SceneObjectSet *set, s32 entry_index) {

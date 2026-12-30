@@ -10,5 +10,4 @@ extern s16 entry_direction_octants[4];
 extern s32 entry_slot_indices[4];
 #include "town/player/action_object.h"
 
-
 #endif

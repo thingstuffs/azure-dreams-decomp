@@ -33,7 +33,7 @@ typedef struct ItemDropEffectBody {
     s16 grid_y;
 } ItemDropEffectBody;
 
-void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display);
+void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body allocated with flags 0x201 by the bank timed-visual sequence and its
  * relinks. update_blinking_light_beam decrements +0x48, advances +0x4C and
@@ -83,9 +83,9 @@ typedef struct LinkedCounterSpriteBody {
 } LinkedCounterSpriteBody;
 
 struct ObjectNodeHeader;
-struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
+struct ObjectNodeHeader *create_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
 struct DelayedSpellSprite;
-void advance_delayed_sprite_animation(struct DelayedSpellSprite *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_delayed_sprite_animation(struct DelayedSpellSprite *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void animate_sprite_once_marking_owner_busy(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void select_target_sprite_scale(ActorRecord *actor, s16 pair_index);
@@ -99,7 +99,7 @@ typedef struct IndexedColorSpriteBody {
     s16 orbit_angle;
 } IndexedColorSpriteBody;
 
-void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite);
+void update_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of the sprite spawn_sprite_at_random_radial_offset makes: the random angle, chosen at the spawn, that places it
  * beside the origin and turns it. */
@@ -139,11 +139,11 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct ObjectPosition *position);
-void advance_sprite_random_number_of_frames(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_flight_sprite_at_random_rate(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void *create_effect_sprite_at(struct ObjectPosition *origin);
 void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
-s32 draw_orbit_burst_by_phase(struct OrbitBurstSpell *spell, struct ObjectPosition *center, struct SpriteFrameState *sprite);
+s32 draw_orbit_burst_by_phase(struct OrbitBurstSpell *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
@@ -152,10 +152,10 @@ extern u8 paired_sequence_target_suffix_text[];
 /* Shuffled column and row tables cover the captured LoDown sprite in square blocks. */
 enum LodownClearGrid {
     LODOWN_CLEAR_BLOCK_SIDE = 2, /* Use square erase blocks and advance by their side length along each axis */
-    LODOWN_CLEAR_LAST_ROW = 0x2B, /* Fill the row order backward from its last slot */
-    LODOWN_CLEAR_ROWS = 0x2C, /* Rows of blocks, and the ticks that clearing them takes */
-    LODOWN_CLEAR_LAST_COLUMN = 0x2F, /* Fill the column order backward from its last slot */
-    LODOWN_CLEAR_COLUMNS = 0x30, /* Columns of blocks, cleared in shuffled order */
+    LODOWN_CLEAR_LAST_ROW = 43, /* Fill the row order backward from its last slot */
+    LODOWN_CLEAR_ROWS = 44, /* Rows of blocks, and the ticks that clearing them takes */
+    LODOWN_CLEAR_LAST_COLUMN = 47, /* Fill the column order backward from its last slot */
+    LODOWN_CLEAR_COLUMNS = 48, /* Columns of blocks, cleared in shuffled order */
 };
 
 extern u8 shuffled_clear_column_order[LODOWN_CLEAR_COLUMNS];
@@ -169,13 +169,9 @@ enum ParticleActivity {
 };
 
 /* select_target_sprite_scale bounds pair_index by the number of scale pairs. */
-enum TargetScaleTableSize {
-    TARGET_SCALE_PAIR_COUNT = 6, /* Pairs of scales for a target that is hit, one for each tick */
-};
+#define TARGET_SCALE_PAIR_COUNT 6 /* Pairs of scales for a target that is hit, one for each tick */
 
 /* Initial packed shade of the bark beam in CylindricalEffectWork.shade. */
-enum ZuBeamShade {
-    ZU_BEAM_INITIAL_RED = 0x80, /* Start the beam with red at the center and black at the edges */
-};
+#define ZU_BEAM_INITIAL_RED 0x80 /* Start the beam with red at the center and black at the edges */
 
 #endif

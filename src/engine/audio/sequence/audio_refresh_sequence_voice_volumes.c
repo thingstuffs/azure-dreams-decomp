@@ -2,8 +2,6 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-
-
 /* Recomputes and applies the stereo volume of every voice on a channel below 16, the sequence channels. */
 void audio_refresh_sequence_voice_volumes(void) {
     s32 entry_index;

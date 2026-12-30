@@ -5,7 +5,7 @@
 #include "town/scene/collision.h"
 #include "shared/object_node.h"
 
-/* Body of a Tako target: initialize_tako_minigame allocates three and installs update_tako_target, which throws the
+/* Body of a Tako target: create_tako_minigame allocates three and installs update_tako_target, which throws the
  * projectiles (TakoProjectileBody) that keep the target in their first word. */
 typedef struct TakoChildBody {
     /* 0x00 */ struct TakoMinigameState *parent; /* the minigame state */
@@ -37,7 +37,7 @@ enum TakoThrowIndex {
     TAKO_THROW_GROW = 2,
 };
 
-/* A target node as the minigame state keeps it: initialize_tako_minigame stores each allocated node in
+/* A target node as the minigame state keeps it: create_tako_minigame stores each allocated node in
  * TakoMinigameState.targets[] and fills its body; update_tako_minigame waits for the first one to be ready, shuffles
  * their throws and sends them away at the end. */
 typedef struct TakoChildNode {
@@ -45,7 +45,7 @@ typedef struct TakoChildNode {
     TakoChildBody body;
 } TakoChildNode;
 
-/* Owner state of the three-target tako shuffle minigame (the body of the node initialize_tako_minigame
+/* Owner state of the three-target tako shuffle minigame (the body of the node create_tako_minigame
  * allocates and gives update_tako_minigame). */
 typedef struct TakoMinigameState {
     /* 0x00 */ struct TakoChildNode *targets[3]; /* the three target nodes */
@@ -60,14 +60,10 @@ typedef struct TakoMinigameState {
 } TakoMinigameState;
 
 /* TakoMinigameState.timing_pattern selects the throw schedule for the entire game. */
-enum TakoScheduleMask {
-    TAKO_SCHEDULE_MASK = 1, /* Use the low random bit to choose one of the two timing schedules */
-};
+#define TAKO_SCHEDULE_MASK 1 /* Use the low random bit to choose one of the two timing schedules */
 
 /* TakoMinigameState.round indexes the rounds of the selected timing schedule. */
-enum TakoRoundCount {
-    TAKO_ROUND_COUNT = 10, /* Finish after ten rounds of three shots each */
-};
+#define TAKO_ROUND_COUNT 10 /* Finish after ten rounds of three shots each */
 
 /* TakoMinigameState.press_ticks sets the response window for an incoming shot. */
 enum TakoResponseTiming {
@@ -107,9 +103,7 @@ typedef struct TakoHitSparkBody {
 } TakoHitSparkBody;
 
 /* The throws of one round, TakoRoundTiming.throws. */
-enum TakoThrowCount {
-    TAKO_THROWS_PER_ROUND = 3, /* Each of the three targets gets a different throw record for the round */
-};
+#define TAKO_THROWS_PER_ROUND 3 /* Each of the three targets gets a different throw record for the round */
 
 /* The Tako counter row selects a text buffer and a number in TakoMinigameState. */
 enum TakoCounterRow {

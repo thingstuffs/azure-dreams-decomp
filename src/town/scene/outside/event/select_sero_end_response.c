@@ -8,7 +8,6 @@
 #include "town/scene/flags.h"
 #include "shared/town_person_ids.h"
 
-
 /* Returns the script for Chero or for the cat, 0 for anyone else. Chero has two: the first while the entry flag of the given
  * set is clear, when F_sero_end and the entry flag of the current set are set, and the other once it is set. */
 u8 *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id) {
@@ -23,5 +22,5 @@ u8 *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_
     if (person_id == TOWN_PERSON_CAT) {
         return town_map_sero_code_68_response;
     }
-    return 0;
+    return NULL;
 }

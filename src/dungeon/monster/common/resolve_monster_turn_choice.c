@@ -8,8 +8,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/awareness.h"
 
-
-
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
  * out the action. */
 s16 resolve_monster_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {

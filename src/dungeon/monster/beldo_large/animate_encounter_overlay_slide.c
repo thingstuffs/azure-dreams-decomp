@@ -33,7 +33,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         return;
 
     case BELDO_OVERLAY_START_ROUND_TRIP:
-        next_timer = 0x11;
+        next_timer = 17;
         transition->slide_timer = next_timer; transition->phase++;
         return;
 
@@ -43,7 +43,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         if (transition->slide_timer > 0) {
             return;
         }
-        transition->slide_timer = 0x11;
+        transition->slide_timer = 17;
         transition->phase++;
         position->z.w.i = 3;
         return;
@@ -55,15 +55,15 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
             return;
         }
         if (transition->variant == BELDO_OVERLAY_PRIMARY) {
-            *encounter_object_slots = 0;
+            *encounter_object_slots = NULL;
         } else {
-            *encounter_overlay_object = 0;
+            *encounter_overlay_object = NULL;
         }
         NODE_MARK_REMOVE(transition);
         return;
 
     case BELDO_OVERLAY_BEGIN_EXIT:
-        next_timer = 0x14;
+        next_timer = 20;
         transition->slide_timer = next_timer; transition->phase++;
         return;
 
@@ -74,9 +74,9 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
             return;
         }
         if (transition->variant == BELDO_OVERLAY_PRIMARY) {
-            *encounter_object_slots = 0;
+            *encounter_object_slots = NULL;
         } else {
-            *encounter_overlay_object = 0;
+            *encounter_overlay_object = NULL;
         }
         NODE_MARK_REMOVE(transition);
         return;

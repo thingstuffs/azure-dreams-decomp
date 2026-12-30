@@ -6,9 +6,7 @@
 #include "shared/menu_display.h"
 
 /* The linked actor selectors share a capacity for their actors and display entries. */
-enum PartyChoiceLimit {
-    PARTY_CHOICE_CAPACITY = 2, /* The two linked familiars */
-};
+#define PARTY_CHOICE_CAPACITY 2 /* The two linked familiars */
 
 /* The two actor selectors have different node bodies and the same linked actor list. */
 typedef struct CachedActorChoice {
@@ -28,14 +26,22 @@ typedef struct CachedActorChoice {
     ObjectNodeHeader *owner;
 } CachedActorChoice;
 
+/* Moves one coordinate of an entry on its way from its old key to its new one. `row` holds the keys of the entry, `unit` is the
+ * length of a key step, and `base` and `extra` are added. For both actor selectors; a statement of its own inside braces. */
+#define SET_KEY_POSITION(value, choice, row, unit, base, extra) { \
+    s32 start = (row)[(choice)->previous_index]; \
+    s32 delta = (row)[(choice)->selected_index] - start; \
+    s32 weight = (choice)->transition_tick * (unit); \
+    s32 offset = delta * weight / (choice)->transition_frames + (extra); \
+    (value) = start * (unit) + (base) + offset; \
+}
+
 typedef struct CachedActorMessage {
     ObjectNodeHeader *owner;
 } CachedActorMessage;
 
 /* Number of selectable rows in CachedFamiliarBehaviorPanel. */
-enum BehaviorRowCount {
-    BEHAVIOR_ROW_COUNT = 5, /* Size the behavior labels and highlights and limit the cursor to available rows */
-};
+#define BEHAVIOR_ROW_COUNT 5 /* Size the behavior labels and highlights and limit the cursor to available rows */
 
 typedef struct CachedFamiliarBehaviorPackets {
     PanelRectangleCommands backdrop;
@@ -43,9 +49,7 @@ typedef struct CachedFamiliarBehaviorPackets {
 } CachedFamiliarBehaviorPackets;
 
 /* Number of pointers in CachedFamiliarBehaviorPanel.resources. */
-enum BehaviorResourceCapacity {
-    BEHAVIOR_RESOURCE_SLOTS = 12, /* Pointers in the panel's list of resources */
-};
+#define BEHAVIOR_RESOURCE_SLOTS 12 /* Pointers in the panel's list of resources */
 
 /* Chooses one of five behavior modes for the selected familiar. */
 typedef struct CachedFamiliarBehaviorPanel {
@@ -90,16 +94,15 @@ typedef struct CachedPartyChoice {
     ObjectNodeHeader *owner;
 } CachedPartyChoice;
 
-static inline void fill_cached_choice_actors(ActorRecord **actors, s32 *count)
-{
+static inline void fill_cached_choice_actors(ActorRecord **actors, s32 *count) {
     *count = list_menu_linked_actor_records(actors);
 }
 
-void initialize_actor_choice(CachedActorChoice *choice);
+void init_actor_choice(CachedActorChoice *choice);
 s32 find_actor_choice(CachedActorChoice *choice, s32 actor_index);
 void shade_actor_choices(CachedActorChoice *choice);
 
-void initialize_party_choice(CachedPartyChoice *choice);
+void init_party_choice(CachedPartyChoice *choice);
 s32 find_party_choice(CachedPartyChoice *choice, s32 actor_index);
 void shade_party_choices(CachedPartyChoice *choice);
 
@@ -177,7 +180,7 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node);
     } \
 } while (0)
 
-s32 initialize_actor_choice_entries(CachedActorChoice *choice);
+s32 create_actor_choice_entries(CachedActorChoice *choice);
 ObjectNodeHeader *create_actor_choice(ObjectNodeHeader *owner, s32 actor_index, s32 mode,
                                              s32 origin_y, s32 directional_enabled);
 ObjectNodeHeader *create_fusion_actor_selector(ObjectNodeHeader *owner, s32 actor_index, s32 origin_y);
@@ -196,15 +199,15 @@ extern FrameNode cached_behavior_cursor_template;
 
 void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 index, s32 highlight);
 void confirm_familiar_behavior(ObjectNodeHeader *node);
-void advance_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel);
+void update_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel);
 void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel);
-void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
+void init_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
                                                   MenuDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position);
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 selected_index);
-void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);
-void initialize_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);
+void init_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);
+void init_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);
 void configure_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);
 s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 count);
 
@@ -215,12 +218,11 @@ s32 compare_selection_menu_entry_order_for_party(void *left, void *right);
 
 extern const char *const cached_familiar_behavior_descriptions[BEHAVIOR_ROW_COUNT];
 
-
 extern const s16 cached_party_focus_targets[2][2];
 
-void advance_actor_choice_transition(CachedActorChoice *choice);
-void advance_party_choice_focus(CachedPartyChoice *choice);
-void advance_party_choice_transition(CachedPartyChoice *choice);
+void update_actor_choice_transition(CachedActorChoice *choice);
+void update_party_choice_focus(CachedPartyChoice *choice);
+void update_party_choice_transition(CachedPartyChoice *choice);
 void spread_actor_choices(CachedActorChoice *choice);
 void spread_party_choices(CachedPartyChoice *choice);
 void remove_familiar_behavior_panel(struct CachedFamiliarBehaviorPanel *panel);

@@ -12,11 +12,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* Runs Glacier's hit reaction: applies the damage, knocks it back and slides it to its tile center, or starts its
  * defeat at 0 HP. */
-void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_glacier_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s16 motion_timer;
     s16 countdown;
@@ -28,8 +26,8 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_timer = 4;
         body->action_phase++;
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, glacier_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, glacier_defeat_direction_frames);
             return;
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -42,18 +40,18 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
     case ACTOR_RECOIL_RETURN_KNOCK_BACK:
         timer = --body->action_timer;
         if (timer > 0) {
-            motion->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
             return;
         }
         if (timer != 0) {
             return;
         }
-        motion->velocity_x.v =
+        position->velocity_x.v =
             dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
         body->action_timer = 12;
         body->action_phase++;
@@ -61,33 +59,33 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
 
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, glacier_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, glacier_defeat_direction_frames);
             return;
         }
         motion_timer = body->action_timer;
 
         if (motion_timer != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / motion_timer;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / motion_timer;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         countdown = body->action_timer--;
         if (countdown > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_phase++;
         return;
 
     case ACTOR_RECOIL_RETURN_SETTLE:
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x,
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x,
             sprite->tile_y);
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_glacier_actor_behavior;
+        body->action_callback.handler = update_glacier_turn;
         return;
     }
 }

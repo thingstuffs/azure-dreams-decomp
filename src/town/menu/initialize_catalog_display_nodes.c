@@ -5,14 +5,10 @@
 #include "engine/graphics.h"
 #include "town/menu.h"
 
-
-
 #include "town/data.h"
 
-
-
 /* Initializes 98 linked nodes and attaches their table to the context. */
-s32 initialize_catalog_display_nodes(CatalogDisplay *display) {
+s32 init_catalog_display_nodes(CatalogDisplay *display) {
     ItemMenuPart **node_slots;
     ItemMenuPart *nodes;
     ItemMenuPartPosition *positions;

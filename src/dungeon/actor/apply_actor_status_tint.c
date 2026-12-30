@@ -3,8 +3,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Fades the colour from neutral grey (0x80) toward the source tint and back over 32 frames. */
-void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color)
-{
+void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color) {
     s16 red;
     s16 green;
     s16 blue;

@@ -26,7 +26,7 @@ s32 set_item_equip_00(s32 item_id, s32 item_kind) {
     s32 result;
 
     item = find_carried_item(item_id, item_kind);
-    if (item == 0) {
+    if (item == NULL) {
         result = -1;
     } else {
         result = equip_entry_and_save_slot(item);

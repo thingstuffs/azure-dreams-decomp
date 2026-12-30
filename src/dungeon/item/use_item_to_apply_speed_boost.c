@@ -20,7 +20,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 
-
 /* Defer player use and drop refused items. Raise agility by one up to 255, then cancel slow or try to grant eight
  * turns of haste. */
 s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
@@ -33,7 +32,7 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *item, s
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

@@ -3,7 +3,6 @@
 #include "engine/window/model.h"
 #include "engine/object.h"
 
-
 /* Initialize a model relative to its parent, with unit scale and no rotation or translation. */
 void init_unit_scale_record(WindowModel *model, WindowModel *parent) {
     model->in_use = 1;

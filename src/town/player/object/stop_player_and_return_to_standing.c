@@ -7,8 +7,6 @@ struct TownPlayerRecord;
 #include "town/player/object.h"
 #include "town/player.h"
 
-
-
 /* Stops the town player, selects standing frames and starts a scene action handled by
  * update_standing_player_and_item_menu. */
 void stop_player_and_return_to_standing(void) {

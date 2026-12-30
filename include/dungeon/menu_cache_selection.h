@@ -40,11 +40,11 @@ void process_selection_input(CachedSelectionPanel *panel);
 void update_selection_panel(CachedSelectionPanel *panel);
 void open_selection_panel(CachedSelectionPanel *panel);
 void slide_selection_panel_out(CachedSelectionPanel *panel);
-void initialize_selection_positions(CachedSelectionPanel *panel);
-void initialize_selection_panel_packets(struct OutlinedGradientCommands *packets);
+void init_selection_positions(CachedSelectionPanel *panel);
+void init_selection_panel_packets(struct OutlinedGradientCommands *packets);
 void populate_selection_parts(CachedSelectionPanel *panel);
 void style_selection_rows(CachedSelectionPanel *panel);
-void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
+void init_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
                                          MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner);

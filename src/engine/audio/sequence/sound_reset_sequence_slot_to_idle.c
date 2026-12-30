@@ -4,10 +4,8 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-
 /* Stop sequence updates, reset tracks and channels, and leave the slot loaded at full gain. */
-void sound_reset_sequence_slot_to_idle(s16 slot_index)
-{
+void sound_reset_sequence_slot_to_idle(s16 slot_index) {
     SoundSequenceSlot *slots;
 
     audio_update_guard = AUDIO_UPDATE_BUSY;

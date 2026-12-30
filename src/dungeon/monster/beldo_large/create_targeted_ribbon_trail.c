@@ -8,17 +8,15 @@
 #include "engine/node.h"
 #include "slus.h"
 
-
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "shared/direction.h"
 
-enum { RIBBON_ROWS = 8 };
+#define RIBBON_ROWS 8
 
 /* Seed eight rows of a targeted ribbon. The mode selects red, green or blue and combines with the actor's facing to
  * set launch velocity. */
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
-                   ObjectPosition *target_position, s32 input_color_mode)
-{
+                   ObjectPosition *target_position, s32 input_color_mode) {
     s16 color_mode = input_color_mode;
     ActorRecord *held_source = actor;
     s16 launch_vectors[DIRECTION_COUNT][3][3] = {
@@ -42,11 +40,11 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
     s32 vertex_index;
     s32 axis;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         payload = NODE_BODY(object);
-        payload->ticks_left = 0x50;
-        payload->unk_1A = 0x50;
+        payload->ticks_left = 80;
+        payload->unk_1A = 80;
         payload->ribbon_index = color_mode;
         payload->target = target_position;
         object->update_callback = update_targeted_ribbon_trail;

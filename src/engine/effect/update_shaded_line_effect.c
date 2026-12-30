@@ -9,8 +9,7 @@
 #include "engine/graphics.h"
 
 /* Moves a sprite with a shaded line, copies sixteen VRAM rows, then returns and hides the sprite. */
-void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *sprite) {
     RECT source_rect;
     s16 row_offset;
 
@@ -38,7 +37,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
     case CUE_LINE_SLIDE_IN:
         line->line_x += 6;
         line->x += 8;
-        if (line->timer >= 0x30) {
+        if (line->timer >= 48) {
             line->timer = 0;
             line->state++;
         }
@@ -46,7 +45,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
         draw_shaded_horizontal_line(line->line_x, line->y + 15, line->line_width, 0);
         break;
     case CUE_LINE_HOLD:
-        if (line->timer >= 0x50) {
+        if (line->timer >= 80) {
             line->timer = 0;
             line->state++;
         }
@@ -59,7 +58,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
             line->rows_moved++;
             source_rect.x = CUE_TEXT_RIGHT_X;
             source_rect.y = (line->slot + 1) * CUE_TEXT_ROWS - line->rows_moved;
-            source_rect.w = 0x3F;
+            source_rect.w = 63;
             source_rect.h = 1;
             MoveImage(&source_rect, CUE_TEXT_LEFT_X, (line->slot + 1) * CUE_TEXT_ROWS - line->rows_moved);
             if (line->rows_moved < CUE_TEXT_ROWS) {
@@ -78,14 +77,14 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
         }
         break;
     case CUE_LINE_HOLD_REVEALED:
-        if (line->timer >= 0x50) {
+        if (line->timer >= 80) {
             line->timer = 0;
             line->state++;
         }
         break;
     case CUE_LINE_SLIDE_OUT:
         line->x -= 8;
-        if (line->timer >= 0x30) {
+        if (line->timer >= 48) {
             line->timer = 0;
             line->state++;
         }

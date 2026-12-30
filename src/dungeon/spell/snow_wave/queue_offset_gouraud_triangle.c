@@ -11,8 +11,7 @@
  * effect_position_source, and projects them. Links the packet into the ordering table only for
  * depths below 0x1E0.
  */
-s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2)
-{
+s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2) {
     GpuContext *draw_buffer;
     POLY_GT3 *packet;
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;

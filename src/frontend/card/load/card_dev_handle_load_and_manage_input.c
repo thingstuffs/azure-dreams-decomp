@@ -12,11 +12,9 @@
 extern s32 boot_pad_state;
 extern s32 boot_pressed_buttons;
 
-
 /* Navigate four management options or five save slots and refresh the selection. Circle enters slot selection or
  * runs the option, and Cross returns to the card chooser. */
-void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
-{
+void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 direction;

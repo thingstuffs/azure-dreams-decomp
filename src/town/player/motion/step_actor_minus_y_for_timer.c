@@ -6,7 +6,6 @@
 #include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "town/person/position.h"
 
-
 /* Move the player 2 units toward smaller Y each update, following the height, until the timer runs out, then returns
  * to standing. */
 void step_actor_minus_y_for_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {

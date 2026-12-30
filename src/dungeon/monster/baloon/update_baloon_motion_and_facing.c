@@ -13,7 +13,6 @@
 #include "dungeon/actor.h"
 #include "sdk/libgte.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -23,11 +22,9 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Runs Baloon's callbacks, facing, and motion, adds its idle bob, and uses a separate height rule for
  * BALOON_STATE_CARRY_UP. */
-void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 previous_turn_updates;
     ActorRecord *actor_alias = actor;
     ActorActionHandler first_callback;
@@ -44,10 +41,10 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         first_callback = actor->action_callback.handler;
-        if (first_callback == update_baloon_turn_action) {
+        if (first_callback == update_baloon_turn) {
             ActorRecord *callback_actor = actor;
 
-            first_callback(callback_actor, motion, sprite, callback_actor);
+            first_callback(callback_actor, position, sprite, callback_actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -56,30 +53,30 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
 
     previous_turn_updates = actor->creature.pending_turn_updates;
 
-    if (refresh_actor_facing_and_lifecycle(actor, motion, sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(actor, position, sprite, actor) != 0) {
         return;
     }
     dispatch_callback = actor->action_callback.handler;
-    if (dispatch_callback != 0) {
-        dispatch_callback(actor, motion, sprite, actor);
+    if (dispatch_callback != NULL) {
+        dispatch_callback(actor, position, sprite, actor);
     }
-    baloon_callbacks[actor->action_id](actor, motion, sprite, actor);
+    baloon_callbacks[actor->action_id](actor, position, sprite, actor);
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(actor, motion, sprite, actor);
+        try_move_actor_to_valid_position(actor, position, sprite, actor);
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (!(actor->creature.state_flags & ACTOR_HOVERING) &&
         !(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-        motion->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     } else {
         actor->fall_ticks = 0;
     }
 
-    actor->height_offset.value += motion->velocity_z.v;
+    actor->height_offset.value += position->velocity_z.v;
     sprite_flags_or_hover_offset = sprite->flags;
 
     if (!(sprite_flags_or_hover_offset & SPRITE_OFFSCREEN)) {
@@ -119,13 +116,13 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             actor->action_work.height = 0;
             actor->height_offset.value -= saved_bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                landing_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                landing_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                       actor_alias->creature.ground_height - HEIGHT_STEP) -
                         actor_alias->creature.ground_height;
                 if (landing_delta < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = landing_delta;
                     actor->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     actor_alias->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -175,13 +172,13 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             actor->action_work.height = 0;
             actor->height_offset.value -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                       actor_alias->creature.ground_height - HEIGHT_STEP) -
                         actor_alias->creature.ground_height;
                 if (ground_delta < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_delta;
                     actor->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     actor_alias->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -227,11 +224,11 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
         }
     }
     if (actor->action_id != BALOON_STATE_CARRY_UP) {
-        motion->z.w.i =
+        position->z.w.i =
             actor_alias->creature.ground_height + actor->height_offset.parts.high -
             actor->action_work.parts.high;
     } else {
-        motion->z.w.i = actor->height_offset.parts.high - actor->action_work.parts.high;
+        position->z.w.i = actor->height_offset.parts.high - actor->action_work.parts.high;
     }
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

@@ -12,8 +12,7 @@
 
 /* When the animation ends or the sprite is off screen, unlinks it, restores the view tint over 16 updates and
  * removes the effect. */
-void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
 
     if (task->phase == MONSTER_TINT_PLAY_OVERLAY) {
@@ -21,7 +20,7 @@ void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, Objec
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(task));
-            task->ticks = 0x10;
+            task->ticks = 16;
             task->phase++;
             return;
         }

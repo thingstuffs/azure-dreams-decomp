@@ -12,9 +12,9 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* A draft scene program: its first word is the address of its routine that takes the packet. Five of the 25 disc
- * records in draft_scene_records begin like this; the other 20 hold script only. The programs are linked at
+ * records in draft_scene_records begin like this; the other 20 do not. The programs are linked at
  * 0x80700000, above the memory of the console, but the CD queue reads each record to LOADED_IMAGE_BASE and nowhere
- * else. initialize_town_resource_context then stores the town state over the first word. So the call cannot work in
+ * else. init_town_resource_context then stores the town state over the first word. So the call cannot work in
  * the released game, and no shipped script makes it. This is read from the code and the disc, not seen in a run.
  * At least three of the five programs, those that print a trace of the packet, were built for another form of it:
  * they take 13 words and print through a table at +0x18, where flgtst puts draft_records (OvWork, town/devkit.h). */

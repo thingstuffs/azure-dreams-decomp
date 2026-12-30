@@ -5,8 +5,7 @@
 #include "town/player/state.h"
 
 /* Sets the indexed bit in the global bitfield, ignoring index zero. */
-void set_script_flag_bit(s32 bit_index)
-{
+void set_script_flag_bit(s32 bit_index) {
     if (bit_index != 0) {
         town_scene_root->event_flags[bit_index / 32] |= (1 << (bit_index % 32));
     }

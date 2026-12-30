@@ -7,15 +7,14 @@
 #include "engine/scene/dispatch_image.h"
 
 /* Uploads a null-terminated image list to VRAM through a staging buffer. */
-void decode_and_upload_image_array(DispatchImage *images)
-{
+void decode_and_upload_image_array(DispatchImage *images) {
     DispatchImage *entry;
     s32 width;
     s32 column_bytes;
     s32 image_bytes;
 
     entry = images;
-    while (entry->compressed_pixels != 0) {
+    while (entry->compressed_pixels != NULL) {
         width = entry->rect.w;
         column_bytes = entry->rect.h * 2;
         image_bytes = width * column_bytes;

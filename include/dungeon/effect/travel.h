@@ -9,7 +9,6 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/spell_effect.h"
 
-
 /* Target-tracking work passed at node +0x20 to update_deamirror_spell. The signed
  * packed tile pairs are compared together when the effect crosses a tile. */
 /* UNION: update_deomirror_spell and update_deamirror_spell store the tile x and y bytes of the current tile and then
@@ -90,9 +89,9 @@ typedef struct RisingFadingEmitterBody {
 
 void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *projectile_sprite);
 
-void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
+void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position, SpriteFrameState *sprite);
 
-void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "shared/dungeon_moving_views.h"
 #include "shared/fade_effect.h"
@@ -130,7 +129,6 @@ typedef struct WarpTrailMotion {
     u8 pad36[2];
     s16 segment_index;
 } WarpTrailMotion;
-
 
 void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src);
 void fade_warp_color_by_quarter(TrailFadeBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);

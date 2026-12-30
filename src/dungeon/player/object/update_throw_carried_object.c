@@ -17,11 +17,6 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 
-
-
-
-
-
 /* Runs the player's throw: jumps, throws the carried object if the path allows, lands, then ends the turn's action
  * and gives back control, with or without the object. */
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {

@@ -5,8 +5,7 @@
 #include "slus.h"
 
 /* Clear the selected record and its paired values when the index is below 20. */
-void free_item_data_slot(int kind, int subtype)
-{
+void free_item_data_slot(int kind, int subtype) {
     s32 record_index = find_item_data_slot(kind, subtype);
 
     if (record_index < 0x14) {
@@ -17,8 +16,7 @@ void free_item_data_slot(int kind, int subtype)
 }
 
 /* Finds the item data slot and clears both halfwords when the returned index is below 20. */
-void item_clear_recorded_category_pair(int kind, int subtype)
-{
+void item_clear_recorded_category_pair(int kind, int subtype) {
     int index = find_item_data_slot(kind, subtype);
     if (index < 0x14) {
         GAME_STATE->item_data_keys[index].category = 0;

@@ -19,8 +19,8 @@ ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition 
     CopiedRenderObjectBody *body;
 
     owner_node = NODE_HEADER(owner);
-    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &owner_node->next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &owner_node->next);
+    if (object != NULL) {
         object->update_callback = update_golem_charge_sprite;
         register_node(object, project_sprite_chain);
 
@@ -40,12 +40,12 @@ ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition 
         *effect_position = *origin;
         offsets.vx = offsets.vy = offsets.vz = 0;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
-                          &offsets, GOLEM_EFFECT_ATTACHMENT) != 0) {
+                          &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
             effect_position->x.w.i += offsets.vx;
             effect_position->y.w.i += offsets.vy;
             effect_position->z.w.i += offsets.vz;
         }
         return object;
     }
-    return 0;
+    return NULL;
 }

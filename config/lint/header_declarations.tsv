@@ -4,10 +4,10 @@
 # random_dungeon_range_16 stays: its calls in the floor generator narrow the upper bound to 16 bits, and the routine reads 32.
 # routine	header	compared with	kinds of difference
 advance_sprite_animation_and_textures	include/dungeon/menu/familiar_formation_menu.h	definition	count
-calculate_planar_heading	include/dungeon/spell/mt_burn.h	definition	return, parameter 1, parameter 2, parameter 3, parameter 4
+compute_planar_heading	include/dungeon/spell/mt_burn.h	definition	return, parameter 1, parameter 2, parameter 3, parameter 4
 create_rock_actor	include/dungeon/monster/volcano.h	definition	parameter 1, parameter 2, parameter 3
-create_wall_of_fire_actor	include/dungeon/spell/dearock.h	definition	parameter 1, parameter 2, parameter 3
-create_wall_of_ice_actor	include/dungeon/spell/derock.h	definition	parameter 1, parameter 2, parameter 3
+spawn_wall_of_fire	include/dungeon/spell/dearock.h	definition	parameter 1, parameter 2, parameter 3
+spawn_wall_of_ice	include/dungeon/spell/derock.h	definition	parameter 1, parameter 2, parameter 3
 find_active_room_at_tile	include/dungeon/level/setup.h	definition	return, count
 find_monster_entry_by_type_and_id	include/dungeon/monster/manoeva/manoeva_transform_and_restore.h	definition	parameter 1
 find_or_retain_sprite_resource_slot	include/engine/message/end_actor_status_effect.h	definition	parameter 2

@@ -29,10 +29,9 @@ struct SpriteFrameState;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/player.h"
 
-
 /* Move the carrying player one tile. Walk on level or fast moves, use the step action for other height changes and
  * resume carrying input if blocked. */
-void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void move_carrying_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     GameWork *game_work;
     s16 move_result;
     u8 direction_index;
@@ -54,7 +53,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
-        player->actor.action_callback.handler = 0;
+        player->actor.action_callback.handler = NULL;
 
         if (move_result != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {

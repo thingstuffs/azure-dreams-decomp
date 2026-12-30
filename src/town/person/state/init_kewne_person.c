@@ -6,8 +6,6 @@
 #include "town/person.h"
 #include "town/person/state.h"
 
-
-
 /*
  * Registers the object as TOWN_PERSON_KEWNE with its tables, sets shared_animation and uses
  * loaded_town_sprite_bundle_slots[0] as animation resource.

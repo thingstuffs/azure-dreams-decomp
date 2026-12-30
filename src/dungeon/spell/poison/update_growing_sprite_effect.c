@@ -4,7 +4,6 @@
 #include "slus.h"
 #include "dungeon/effect/sprite.h"
 
-
 /* Raises the spiral controller's active count, grows the sprite and removes the node when its animation ends. */
 void update_growing_sprite_effect(GrowingSparkBody *spark, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     spark->owner->child_updates++;

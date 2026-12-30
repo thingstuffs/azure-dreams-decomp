@@ -23,9 +23,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
-
 enum PlayerItemUsePhase {
     PLAYER_ITEM_ALIGN = 0,
     PLAYER_ITEM_DISPLAY = 1,
@@ -89,7 +86,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         actor->creature.facing = step_facing + ANGLE_STEP;
         return;
     case PLAYER_ITEM_DISPLAY:
-        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 0) == 0 &&
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 0) == NULL &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
@@ -97,7 +94,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         if (!(actor->creature.state_flags & ACTOR_CARRYING)) {
             effect_obj = create_item_render_object(
                 &NODE_HEADER(body)->next, body->pending_item_action, 0, 0, 0);
-            if (effect_obj != 0) {
+            if (effect_obj != NULL) {
 
                 effect_obj->update_callback = update_held_item_attachment;
                 effect_position = effect_obj->position;
@@ -106,7 +103,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                 effect = NODE_BODY(effect_obj);
                 if (sprite->flags & SPRITE_OFFSCREEN) {
-                    effect_position->z.w.i = actor->creature.ground_height - 0x50;
+                    effect_position->z.w.i = actor->creature.ground_height - 80;
                 } else {
                     effect_position->x.w.i += offset.vx;
                     effect_position->y.w.i += offset.vy;
@@ -114,17 +111,17 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                     item_z += (u16)actor->creature.ground_height;
                     effect_position->z.w.i = item_z;
                 }
-                effect->lifetime = 0x1E;
+                effect->lifetime = 30;
                 effect->attachment_mode = 2;
                 effect->source_sprite = sprite;
                 effect->target_position = target_position;
                 effect->item = &body->shown_item;
 
                 pending_item = body->pending_item_action;
-                if (pending_item != 0 && pending_item->kind == ITEM_KIND_BALL &&
+                if (pending_item != NULL && pending_item->kind == ITEM_KIND_BALL &&
                     pending_item->amount != 0) {
                     effect->pulse = 1;
-                    effect->lifetime = 0x3C;
+                    effect->lifetime = 60;
                 }
             }
 
@@ -141,7 +138,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             display_text_with_fullwidth_adjustment(text_root);
         }
 
-        body->actor.action_timer = 0x1E;
+        body->actor.action_timer = 30;
         body->actor.action_phase++;
         return;
     case PLAYER_ITEM_COMPLETE:
@@ -149,7 +146,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             (timer = body->actor.action_timer - 1,
              body->actor.action_timer = timer,
              timer <= 0)) {
-            if (body->pending_item_action != 0) {
+            if (body->pending_item_action != NULL) {
                 begin_deferred_player_item_effect(&body->actor, target_position, sprite, actor);
                 return;
             }

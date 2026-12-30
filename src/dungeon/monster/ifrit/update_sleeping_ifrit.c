@@ -17,7 +17,6 @@
 #include "engine/entity.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -54,7 +53,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if ((actor->creature.hp_delta != 0) &&
-                (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
+                (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0)) {
                 return;
             }
 

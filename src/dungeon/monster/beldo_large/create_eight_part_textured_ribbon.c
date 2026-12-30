@@ -11,12 +11,10 @@
 #include "sdk/memory.h"
 #include "shared/direction.h"
 
-enum { RIBBON_STRIPS = 8 };
-
+#define RIBBON_STRIPS 8
 
 /* Build eight ribbon strips along the actor's facing, 56 units above the origin. The middle strips last longest. */
-void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position)
-{
+void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position) {
     ActorRecord *owner = actor;
     s16 directions[DIRECTION_COUNT][2] = {
         { 10, 0 }, { 7, 7 }, { 0, 10 }, { -7, 7 }, { -10, 0 }, { -7, -7 }, { 0, -10 }, { 7, -7 }
@@ -28,9 +26,9 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
     s32 segment;
 
     for (segment = 0; segment < RIBBON_STRIPS; segment++) {
-        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        object = alloc_flagged_object_node(NODE_WITH_SPRITE);
         effect = NODE_BODY(object);
-        if (object != 0) {
+        if (object != NULL) {
             effect->ticks_remaining = 14;
             if (segment == 0 || segment == 7) {
                 effect->ticks_remaining = 8;

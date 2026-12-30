@@ -13,8 +13,7 @@
 
 /* Looks up what a person says. Nico also sets the script flag of the current object set and may give the repeat response;
  * Nico's dad gives a script of his own the first time. */
-u8 *lookup_entry_with_selector_overrides(SceneObjectSet *set, s32 unused_arg, s32 person_id)
-{
+u8 *select_response_with_nico_and_dad_overrides(SceneObjectSet *set, s32 unused_arg, s32 person_id) {
     void *entry_data;
     ScenePositionEntry *entry_table;
 

@@ -4,8 +4,7 @@
 
 /* Sets the script of the message window. The window is built anew when it is not open, when a reset is requested or
  * when the mode changes. */
-void reset_script_message_window(ScriptController *controller, u8 *script, s32 requested_selector)
-{
+void reset_script_message_window(ScriptController *controller, u8 *script, s32 requested_selector) {
     s32 selector;
 
     if (is_list_nonempty(controller) != 0) {

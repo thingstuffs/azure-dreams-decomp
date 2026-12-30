@@ -6,5 +6,5 @@
 
 /* Open message 13 for the owner and wait for a button. */
 void card_dev_show_format_success_notice(struct ObjectNodeHeader *owner) {
-    init_card_message_object(owner, 0xd, CARD_DIALOG_NOTICE, 0);
+    init_card_message_object(owner, 0xd, CARD_DIALOG_NOTICE, NULL);
 }

@@ -6,14 +6,13 @@
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
 
-
 /* Mark the card chooser, its backdrop and its choices for removal and set the global removal bit. */
 void card_dev_remove_chooser_and_children(ObjectNodeHeader *node) {
     CardChooserBody *menu;
     u16 object_flags;
     s32 global_flags;
 
-    if (node == 0) {
+    if (node == NULL) {
         card_server_printf(card_memory_assert_format, card_memory_assert_filename, 0x183);
         card_server_exit(1);
     }

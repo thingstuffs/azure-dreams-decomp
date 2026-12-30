@@ -9,12 +9,9 @@
 #include "sdk/memory.h"
 #include "shared/audio_commands.h"
 
-
-
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture
  * coordinates. */
-void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite)
-{
+void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 bottom_z;
     u16 sound_tick;
     s32 frame_count;
@@ -84,10 +81,10 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
     row = 0;
     one = 1;
-    top_z = -0x20;
+    top_z = -32;
     animation->frame_count++;
     for (;;) {
-        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        object = alloc_flagged_object_node(NODE_WITH_SPRITE);
         part = NODE_BODY(object);
         if (object != NULL) {
             part->ticks_left = one;
@@ -145,7 +142,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             part->vertices[2][2] = bottom_z;
         }
         row++;
-        top_z -= 0x20;
+        top_z -= 32;
         if (row < 2) {
             continue;
         }

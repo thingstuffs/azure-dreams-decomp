@@ -10,10 +10,8 @@
 #include "town/map/building_display_data.h"
 #include "town/menu/window.h"
 
-
-
 /* Draws the active town entry and its state-dependent overlays. */
-void initialize_building_scene_objects(u16 *grid) {
+void place_active_building_and_rebuild_spawns(u16 *grid) {
     Event6 *quad_texture;
     Event6 *quad_textures;
     u8 *draw_state;
@@ -35,34 +33,34 @@ void initialize_building_scene_objects(u16 *grid) {
         if (draw_kind == 0x26) {
             switch (GAME_STATE->building_slots[TOWN_LOT_VIVIAN_WALK][BUILDING_SLOT_CURRENT]) {
             case TOWN_BUILDING_CASINO:
-                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_value_6_tiles, grid);
+                blit_tile_block_with_origin(46, 36, map_entry_kind_38_slot_31_value_6_tiles, grid);
                 break;
             case TOWN_BUILDING_GYM:
-                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_value_8_tiles, grid);
+                blit_tile_block_with_origin(46, 36, map_entry_kind_38_slot_31_value_8_tiles, grid);
                 break;
             case TOWN_BUILDING_ARCADE:
-                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_value_9_tiles, grid);
+                blit_tile_block_with_origin(46, 36, map_entry_kind_38_slot_31_value_9_tiles, grid);
                 break;
             case TOWN_BUILDING_THEATER:
-                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_value_11_tiles, grid);
+                blit_tile_block_with_origin(46, 36, map_entry_kind_38_slot_31_value_11_tiles, grid);
                 break;
             case TOWN_BUILDING_BOWLING_ALLEY:
-                blit_tile_block_with_origin(0x2E, 0x24, map_entry_kind_38_slot_31_value_12_tiles, grid);
+                blit_tile_block_with_origin(46, 36, map_entry_kind_38_slot_31_value_12_tiles, grid);
                 break;
             }
 
             if (TOWN_BUILDING_LIBRARY == GAME_STATE->building_slots[TOWN_LOT_LIBRARY][BUILDING_SLOT_CURRENT]) {
-                blit_tile_block_with_origin(0x40, 0xC, map_entry_kind_38_slot_18_overlay_tiles, grid);
+                blit_tile_block_with_origin(64, 12, map_entry_kind_38_slot_18_overlay_tiles, grid);
             }
             if (GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][BUILDING_SLOT_CURRENT] == TOWN_BUILDING_FOUNTAIN) {
-                blit_tile_block_with_origin(0xE, 0xE, map_entry_kind_38_slot_16_overlay_tiles, grid);
+                blit_tile_block_with_origin(14, 14, map_entry_kind_38_slot_16_overlay_tiles, grid);
             }
         } else if (draw_kind == 0x27) {
             s32 building_id;
 
             building_id = GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][BUILDING_SLOT_CURRENT];
             if (TOWN_BUILDING_FOUNTAIN == building_id) {
-                blit_tile_block_with_origin(0x38, 0xE, map_entry_kind_39_slot_16_overlay_tiles, grid);
+                blit_tile_block_with_origin(56, 14, map_entry_kind_39_slot_16_overlay_tiles, grid);
             }
         }
         quad_textures = town_building_quad_textures;

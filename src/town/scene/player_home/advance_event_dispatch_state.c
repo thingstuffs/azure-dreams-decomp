@@ -2,8 +2,6 @@
 #include "common.h"
 #include "town/scene.h"
 
-
-
 /* Increment the record counter if it is below two. */
 void advance_event_dispatch_state(void) {
     u8 counter;

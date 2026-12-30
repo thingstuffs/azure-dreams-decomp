@@ -22,7 +22,7 @@ void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, Obje
         sprite->color.c.b = pulse_color;
         sprite->color.c.r = pulse_color;
         if (beldo_pulse_fade_trigger != 0) {
-            body->fade_ticks = 0x20;
+            body->fade_ticks = 32;
             body->phase++;
         }
     } else {

@@ -6,8 +6,6 @@
 #include "town/person.h"
 #include "shared/direction.h"
 
-
-
 /* Use evenly stepped input angles to spawn four to seven effects around randomly shifted points near the source. */
 void spawn_person_radial_effects(ObjectPosition *origin) {
     ObjectPosition effect;

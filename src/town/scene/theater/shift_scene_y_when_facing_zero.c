@@ -3,8 +3,6 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 
-
-
 /* Call two scene services, then, if script variable 0 is zero, move the scene position 32 along Y and return 1; else
  * return 0. */
 s32 shift_scene_y_when_facing_zero(void) {

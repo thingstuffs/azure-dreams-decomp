@@ -56,13 +56,13 @@ void release_paged_menu(CachedPagedMenu *menu);
 
 void cancel_paged_menu(CachedPagedMenu *menu);
 struct PanelRectangleCommands;
-void initialize_cached_compact_panel_rectangle(struct PanelRectangleCommands *packet);
-void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets);
-void initialize_paged_rows(CachedPagedMenu *menu);
-void initialize_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
+void init_cached_compact_panel_rectangle(struct PanelRectangleCommands *packet);
+void init_paged_panel_packets(struct OutlinedGradientCommands *packets);
+void init_paged_rows(CachedPagedMenu *menu);
+void init_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
                                      ObjectNodeHeader *owner, struct DungeonItemEntry *item,
                                      s32 owner_action, s32 source_mode);
-void setup_paged_menu(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
+void init_paged_menu(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
                              ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
                              s32 owner_action, s32 source_mode);
 s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count);
@@ -85,7 +85,7 @@ void run_paged_menu_action(CachedPagedMenu *menu);
 void poll_paged_menu_input(CachedPagedMenu *menu);
 void run_paged_menu_input(CachedPagedMenu *menu);
 void update_cached_paged_row_motion(CachedPagedMenu *menu);
-void advance_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
+void update_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
                                        ItemMenuDisplayLinks *display);
 void start_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
                                      ItemMenuDisplayLinks *display);
@@ -122,7 +122,6 @@ s32 open_paged_familiar_prompt(CachedPagedMenu *menu);
 
 extern const char *const cached_paged_item_action_labels[];
 const char *get_paged_item_action_label(s32 action);
-
 
 ObjectNodeHeader *open_paged_item_view(CachedPagedMenu *menu);
 

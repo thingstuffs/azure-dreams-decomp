@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/entity.h"
 
-/* update_glacier_actor_behavior initializes this body and installs
+/* update_glacier_turn initializes this body and installs
  * apply_relative_projected_depth to track depth against a reference position. */
 typedef struct GlacierProjectedDepthBody {
     /* PAD: Bytes 0x00-0x1B, 0x1E-0x27 keep the body layout. Nothing uses them after the node is cleared. */
@@ -17,7 +17,7 @@ typedef struct GlacierProjectedDepthBody {
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct ActorRecord;
-void initialize_depth_sprite_object(struct ObjectNodeHeader *object, struct ActorRecord *owner, struct ObjectPosition *origin);
+void init_depth_sprite_object(struct ObjectNodeHeader *object, struct ActorRecord *owner, struct ObjectPosition *origin);
 
 struct SpriteFrameState;
 void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);

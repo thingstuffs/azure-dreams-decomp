@@ -58,29 +58,25 @@ enum {
     BALOON_IDLE_FIRST_FRAME_TICKS = 1
 };
 
-static __inline__ void start_next_ride_phase(ActorRecord *body, s16 ticks)
-{
+static __inline__ void start_next_ride_phase(ActorRecord *body, s16 ticks) {
     body->action_timer = ticks;
     body->action_phase++;
 }
 
 /* Count the current tick and report whether the wait continues. */
-static __inline__ s32 advance_ride_wait(ActorRecord *body, s16 duration)
-{
+static __inline__ s32 advance_ride_wait(ActorRecord *body, s16 duration) {
     return body->action_timer++ < duration - 1;
 }
 
 /* Count horizontal and vertical tile steps separately, even on a diagonal. */
-static __inline__ s32 baloon_approach_ticks(const SpriteFrameState *sprite)
-{
+static __inline__ s32 baloon_approach_ticks(const SpriteFrameState *sprite) {
     s32 tile_dx = __builtin_abs(reference_tile_object.tile_x - sprite->tile_x);
     s32 tile_dy = __builtin_abs(reference_tile_object.tile_y - sprite->tile_y);
 
     return (tile_dx + tile_dy) * BALOON_TICKS_PER_TILE + BALOON_APPROACH_BASE_TICKS;
 }
 
-static __inline__ s32 direction_to_player(const SpriteFrameState *sprite)
-{
+static __inline__ s32 direction_to_player(const SpriteFrameState *sprite) {
     /* Direction indices in dir_step_x and dir_step_y, relative to Baloon. */
     enum {
         NEG_X_NEG_Y = 5, NEG_Y = 6, POS_X_NEG_Y = 7,
@@ -104,15 +100,14 @@ static __inline__ s32 direction_to_player(const SpriteFrameState *sprite)
 
 /* Only the first two slots are for deployed familiars. Their effects orbit
  * the player without counting down to an exit. */
-static __inline__ void start_other_familiar_orbits(const ActorRecord *baloon)
-{
+static __inline__ void start_other_familiar_orbits(const ActorRecord *baloon) {
     enum { DEPLOYED_FAMILIAR_SLOTS = 2, ORBIT_NO_TIMEOUT = 0 };
     s32 slot;
 
     for (slot = 0; slot < DEPLOYED_FAMILIAR_SLOTS; slot++) {
         ActorRecord *companion = dungeon_player_actor->actor.tail.player.familiars[slot];
 
-        if (companion != 0 && companion != baloon) {
+        if (companion != NULL && companion != baloon) {
             create_orbiting_teleport_effect(companion,
                                             teleport_hue_by_class[get_entity_class(companion)],
                                             slot, ORBIT_NO_TIMEOUT);
@@ -120,21 +115,18 @@ static __inline__ void start_other_familiar_orbits(const ActorRecord *baloon)
     }
 }
 
-static __inline__ s32 fixed_tile_center(s32 tile)
-{
+static __inline__ s32 fixed_tile_center(s32 tile) {
     return WORLD_UNITS(tile_center(tile));
 }
 
-static __inline__ void stop_baloon_motion(ObjectPosition *motion)
-{
+static __inline__ void stop_baloon_motion(ObjectPosition *motion) {
     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
 }
 
 /* begin_baloon_carry_up folds ground height into height_offset. Use it for Z
  * because the displayed position also includes the idle bob. */
 static __inline__ void set_baloon_velocity(const ActorRecord *body, ObjectPosition *motion,
-                                           s32 x, s32 y, s32 z, s32 reserved_ticks)
-{
+                                           s32 x, s32 y, s32 z, s32 reserved_ticks) {
     motion->velocity_x.v = (x - motion->x.v) / (body->action_timer - reserved_ticks);
     motion->velocity_y.v = (y - motion->y.v) / (body->action_timer - reserved_ticks);
     motion->velocity_z.v = (z - body->height_offset.value) / (body->action_timer - reserved_ticks);
@@ -143,8 +135,7 @@ static __inline__ void set_baloon_velocity(const ActorRecord *body, ObjectPositi
 /* Each leg starts with a shortened divisor. As the timer counts down,
  * reduce the reserve until the last four ticks use the full time left. */
 static __inline__ void advance_baloon_flight(ActorRecord *body, ObjectPosition *motion,
-                                             s32 target_x, s32 target_y, s32 target_z)
-{
+                                             s32 target_x, s32 target_y, s32 target_z) {
     enum {
         EARLY_MIN_TICKS = 14, EARLY_RESERVE = 9,
         MID_MIN_TICKS   = 11, MID_RESERVE   = 7,
@@ -169,8 +160,7 @@ static __inline__ void advance_baloon_flight(ActorRecord *body, ObjectPosition *
 }
 
 static __inline__ void start_baloon_animation(SpriteFrameState *sprite, const ActorRecord *actor,
-                                              u8 *frames)
-{
+                                              u8 *frames) {
     s32 view_direction;
 
     sprite->frameTable = frames;
@@ -179,8 +169,7 @@ static __inline__ void start_baloon_animation(SpriteFrameState *sprite, const Ac
     select_sprite_entry(sprite, frames[view_direction & DIRECTION_MASK], 0);
 }
 
-static __inline__ void save_party_and_check_floor_music(void)
-{
+static __inline__ void save_party_and_check_floor_music(void) {
     snapshot_inventory_and_familiars(dungeon_player_actor);
     snapshot_inventory_familiar_records();
 
@@ -190,8 +179,7 @@ static __inline__ void save_party_and_check_floor_music(void)
 
 /* The scene node also belongs to the player. Both height fields get the
  * same difference here. The player update adds them to calculate Z. */
-static __inline__ void release_baloon_passenger(ActorRecord *player, ObjectNodeHeader *scene_node)
-{
+static __inline__ void release_baloon_passenger(ActorRecord *player, ObjectNodeHeader *scene_node) {
     ActorRecord *scene_actor = NODE_BODY(scene_node);
 
     player->creature.property_flags &= ~ACTOR_MOTION_HELD;
@@ -200,15 +188,13 @@ static __inline__ void release_baloon_passenger(ActorRecord *player, ObjectNodeH
     scene_actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 }
 
-static __inline__ u8 *append_baloon_message_line(const u8 *line, u8 *cursor)
-{
+static __inline__ u8 *append_baloon_message_line(const u8 *line, u8 *cursor) {
     cursor = expand_text_control_codes(line, cursor);
     return write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor);
 }
 
 /* Insert Baloon's display text only in the explanation about its level. */
-static __inline__ void show_baloon_refusal(ActorRecord *actor)
-{
+static __inline__ void show_baloon_refusal(ActorRecord *actor) {
     void *message;
     u8 *cursor;
 
@@ -231,9 +217,8 @@ static __inline__ void show_baloon_refusal(ActorRecord *actor)
 }
 
 /* Reset the idle bob and put Baloon over its own tile center. */
-static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *motion,
-                                            SpriteFrameState *sprite, ActorRecord *actor)
-{
+static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.state_flags |= ACTOR_HOVERING;
     body->action_state_flags &= ~ACTION_NO_GRAVITY;
     start_baloon_animation(sprite, actor, baloon_direction_frames);
@@ -243,9 +228,9 @@ static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *m
 
     body->height_offset.parts.high = HOVER_HEIGHT;
     actor->creature.ground_height = body->tail.scratch.baloon.saved_ground_height;
-    motion->x.w.i = tile_center(sprite->tile_x);
-    motion->y.w.i = tile_center(sprite->tile_y);
-    motion->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->x.w.i = tile_center(sprite->tile_x);
+    position->y.w.i = tile_center(sprite->tile_y);
+    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
                     body->action_work.parts.high;
 }
 
@@ -253,9 +238,8 @@ static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *m
  * floor. On the story's top floor, or with a level below the floor number, it refuses with a message and flies
  * back.
  * The dispatcher passes Baloon as both body (ride state) and actor (level, MP and facing). */
-void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
-                                          SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *position,
+                                          SpriteFrameState *sprite, ActorRecord *actor) {
     s32 target_x;
     s32 target_y;
     s32 target_z;
@@ -280,7 +264,7 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
         target_y = fixed_tile_center(reference_tile_object.tile_y);
         target_z = view_reference_entity.z.v - BALOON_GRAB_HEIGHT;
 
-        advance_baloon_flight(body, motion, target_x, target_y, target_z);
+        advance_baloon_flight(body, position, target_x, target_y, target_z);
         return;
 
     case BALOON_RIDE_POSE:
@@ -303,7 +287,7 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
     case BALOON_RIDE_LIFT:
         /* The caller moves Baloon. While held, the player skips its own
          * movement update, so lift the player directly. */
-        motion->velocity_z.v = BALOON_LIFT_VELOCITY;
+        position->velocity_z.v = BALOON_LIFT_VELOCITY;
         view_reference_entity.z.v += BALOON_LIFT_VELOCITY;
 
         if (advance_ride_wait(body, BALOON_LIFT_TICKS)) {
@@ -334,7 +318,7 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
         request_scene_dispatch_state(current_scene);
         mark_sprite_resources_for_purge();
 
-        stop_baloon_motion(motion);
+        stop_baloon_motion(position);
         body->action_timer = 0;
         body->action_phase = BALOON_RIDE_LEAVING;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -351,16 +335,16 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
         target_y = fixed_tile_center(sprite->tile_y);
         target_z = WORLD_UNITS(body->tail.scratch.baloon.saved_ground_height + HOVER_HEIGHT);
 
-        advance_baloon_flight(body, motion, target_x, target_y, target_z);
+        advance_baloon_flight(body, position, target_x, target_y, target_z);
         return;
 
     case BALOON_RIDE_FINISH:
         /* Release the action slot and resume normal turns at home. */
-        stop_baloon_motion(motion);
-        body->action_callback.handler = update_baloon_turn_action;
+        stop_baloon_motion(position);
+        body->action_callback.handler = update_baloon_turn;
         body->action_id = ACTOR_STATE_NO_OP;
-        g_dungeon_status.active_actor = 0;
-        restore_baloon_hover(body, motion, sprite, actor);
+        g_dungeon_status.active_actor = NULL;
+        restore_baloon_hover(body, position, sprite, actor);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 

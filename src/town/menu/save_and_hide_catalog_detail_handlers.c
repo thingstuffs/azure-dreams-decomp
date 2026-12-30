@@ -15,6 +15,6 @@ void save_and_hide_catalog_detail_handlers(struct CatalogDisplay *unused_display
 
     for (; i < CATALOG_GRID_BASE; i++, slot++, backup++) {
         *backup = (*slot)->handler;
-        (*slot)->handler = 0;
+        (*slot)->handler = NULL;
     }
 }

@@ -10,7 +10,6 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
 
-
 /* Advance the repeated command stream and apply its direction and action to the actor. */
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *saved_actor;

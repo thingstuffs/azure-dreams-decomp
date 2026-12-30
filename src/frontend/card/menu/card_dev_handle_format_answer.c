@@ -5,7 +5,6 @@
 #include "frontend/card/menu.h"
 #include "main/data.h"
 
-
 /* On a nonzero answer, resume card selection. On zero, show the active formatting notice and start a two-tick
  * countdown. */
 void card_dev_handle_format_answer(CardChooserBody *chooser) {

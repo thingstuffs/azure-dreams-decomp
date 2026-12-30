@@ -27,7 +27,7 @@ struct ItemCategory;
 struct GameWork;
 struct MapRuntimeState;
 
-/* Resource and table graph reached through the town scene root at +0x24: initialize_town_resource_context
+/* Resource and table graph reached through the town scene root at +0x24: init_town_resource_context
  * publishes the static town_resource_links table there (src/town/menu/window.c). The members below are typed
  * from the words of that table. */
 typedef struct TownResourceLinks {
@@ -81,6 +81,5 @@ enum {
     TOWN_PROGRESS_CHOICE_ENTRY = 22,
     TOWN_PROGRESS_TOTAL_ENTRY = 34
 };
-
 
 #endif

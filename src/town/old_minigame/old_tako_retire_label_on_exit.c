@@ -10,8 +10,7 @@ void old_tako_retire_label_on_exit(TextGlyphBody *text_display) {
     TakoMinigameState *controller = text_display->owner;
     if (text_display->state == 0) {
         if (controller->flags & TAKO_GAME_OVER) {
-            u16 *flags = &NODE_HEADER(text_display)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(text_display);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

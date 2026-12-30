@@ -12,13 +12,13 @@ struct MenuAnimationPhaseObject;
 struct SpriteFrameState;
 struct DoorTransitionEffect;
 
-s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite);
+s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* layout_catalog_frame.c */
 void layout_catalog_frame(void);
 
 /* An object node (the pooled node of a town object, header first): the recorded runs load a node pointer from
- * it, and advance_animation_phase_and_frame reads the handler of that node's body. */
+ * it, and update_animation_phase_and_frame reads the handler of that node's body. */
 extern struct ObjectNodeHeader *town_menu_watched_actor;
 
 #endif

@@ -2,8 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
 /* Clear any active card operation and return 4 if one was active, otherwise 0. */
 s32 card_boot_timeout_operation(void) {
     s32 status;

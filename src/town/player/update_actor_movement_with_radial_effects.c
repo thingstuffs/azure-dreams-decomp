@@ -20,29 +20,29 @@
 #include "town/map/surface_queries.h"
 
 /* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
-void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 update_threshold;
     GameWork *game_work;
 
     game_work = &g_game_work;
-    resolve_collision_axis_order(motion);
+    resolve_collision_axis_order(position);
     store_input_angle(player);
-    accelerate_toward_input_with_speed_cap(motion);
+    accelerate_toward_input_with_speed_cap(position);
     if (game_work->controller.pressed & PAD_CROSS) {
-        begin_airborne_player_action(player, motion, sprite);
+        begin_airborne_player_action(player, position, sprite);
     }
-    update_threshold = query_capped_surface_height(motion, &position_query_scratch);
-    if (motion->z.w.i >= update_threshold) {
+    update_threshold = query_capped_surface_height(position, &position_query_scratch);
+    if (position->z.w.i >= update_threshold) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity((motion), update_threshold, &position_query_scratch);
-        spawn_person_radial_effects(motion);
-        begin_town_player_carry(player, motion, sprite);
+        set_height_and_slope_velocity((position), update_threshold, &position_query_scratch);
+        spawn_person_radial_effects(position);
+        begin_town_player_carry(player, position, sprite);
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
-        begin_town_player_carry(player, motion, sprite);
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
+        begin_town_player_carry(player, position, sprite);
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
 }

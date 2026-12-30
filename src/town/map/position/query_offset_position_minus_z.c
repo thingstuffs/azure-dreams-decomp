@@ -4,8 +4,7 @@
 #include "town/player/position/jump_ceiling_probes_and_clamp.h"
 
 /* Query the offset position. Return -0x7FFF on a miss, otherwise subtract the offset's Z in whole units. */
-s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, s32 offset_index)
-{
+s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, s32 offset_index) {
     SurfaceQueryScratch query_position;
     TownProbeSample *offset;
     s16 result;

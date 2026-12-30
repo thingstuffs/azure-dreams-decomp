@@ -11,7 +11,7 @@ s32 clear_paired_flags_and_install_handler(void) {
     ObjectNodeHeader *object;
 
     clear_paired_resident_flags();
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     if (object != NULL) {
         object->update_callback = update_resident_flags_node;
     }
@@ -20,8 +20,7 @@ s32 clear_paired_flags_and_install_handler(void) {
 
 /* Clear both flags for an empty hut slot. Set only the second for a familiar taken from the hut, and only the first
  * for any other occupied slot. */
-void sync_resident_flags_with_hut_familiars(void)
-{
+void sync_resident_flags_with_hut_familiars(void) {
     s32 i = 0;
     u8 entry_kind;
     if (paired_scene_flag_ids[0] != 0) {

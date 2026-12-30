@@ -17,15 +17,15 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
     Template96 *buffer_addr;
     void *display_link;
 
-    entity = (AnimatedMenuPanelNode *)allocate_flagged_object_node(0);
-    if (entity != 0) {
+    entity = (AnimatedMenuPanelNode *)alloc_flagged_object_node(0);
+    if (entity != NULL) {
         panel = &entity->body;
-        buffer_addr = allocate_node_body(0);
+        buffer_addr = alloc_node_body(0);
         panel->template_buffer = buffer_addr;
-        if (buffer_addr != 0) {
+        if (buffer_addr != NULL) {
             panel->flags = panel_flags;
-            panel->target_x = target_x - 0xA0;
-            panel->target_y = target_y - 0x80;
+            panel->target_x = target_x - 160;
+            panel->target_y = target_y - 128;
             init_menu_panel(panel, style_flags, label_text, start_x,
                           start_y,
                           width);
@@ -36,7 +36,7 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
         } else {
             entity->header.flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
-            entity = 0;
+            entity = NULL;
         }
     }
     return entity;

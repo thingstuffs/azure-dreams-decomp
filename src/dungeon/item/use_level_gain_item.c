@@ -29,13 +29,13 @@ s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_id);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
     if (entity->creature.level < ACTOR_LEVEL_MAX) {
-        entity->creature.experience = lookup_level_experience_threshold(entity, 0);
+        entity->creature.experience = get_level_experience_threshold(entity, 0);
         entity->creature.pending_experience_low = 0;
         entity->creature.pending_experience_high = 0;
         dungeon_floor_flags |= FLOOR_LEVEL_UP_PENDING;

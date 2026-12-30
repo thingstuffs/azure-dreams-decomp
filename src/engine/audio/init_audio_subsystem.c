@@ -15,7 +15,7 @@ void init_audio_subsystem(void) {
     set_spu_reverb_mode(SPU_REV_MODE_STUDIO_C);
     SpuClearReverbWorkArea(SPU_REV_MODE_STUDIO_C);
     enable_spu_reverb();
-    set_reverb_depth(0x3C, 0x3C);
+    set_reverb_depth(60, 60);
     sound_set_spu_master_volume(AUDIO_LEVEL_MAX, AUDIO_LEVEL_MAX);
     set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
     set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, 0, 0);

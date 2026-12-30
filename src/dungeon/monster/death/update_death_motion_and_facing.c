@@ -14,7 +14,6 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -22,12 +21,9 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* Runs Death state callbacks from death_callbacks, updates sprite facing and height offsets, and resolves
  * ground contact. */
-void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler update_callback;
     ActorRecord *entity_base = body;
     s16 previous_updates;
@@ -47,8 +43,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         ActorActionHandler entry_callback;
 
         entry_callback = body->action_callback.handler;
-        if (entry_callback == dispatch_death_actions) {
-            entry_callback(body, motion, sprite, body);
+        if (entry_callback == update_death_turn) {
+            entry_callback(body, position, sprite, body);
             return;
         }
         body->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -56,34 +52,34 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     }
 
     previous_updates = body->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
         return;
     }
 
     update_callback = body->action_callback.handler;
 
-    if (update_callback != 0) {
-        update_callback(body, motion, sprite, body);
+    if (update_callback != NULL) {
+        update_callback(body, position, sprite, body);
     }
-    death_callbacks[body->action_id](body, motion, sprite, body);
+    death_callbacks[body->action_id](body, position, sprite, body);
 
     if (previous_updates != body->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, body);
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        try_move_actor_to_valid_position(body, position, sprite, body);
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
     } else {
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
     }
 
     if (!(body->creature.state_flags & ACTOR_HOVERING) &&
         !(body->action_state_flags & ACTION_NO_GRAVITY)) {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & SPRITE_OFFSCREEN)) {
@@ -160,13 +156,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             body->height_offset.value = height_accum;
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
-                ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                               entity_base->creature.ground_height - HEIGHT_STEP) -
                             entity_base->creature.ground_height;
                 if (ground_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_delta;
                     body->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -190,13 +186,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             body->height_offset.value = height_accum;
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
-                ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                               entity_base->creature.ground_height - HEIGHT_STEP) -
                             entity_base->creature.ground_height;
                 if (ground_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_delta;
                     body->fall_ticks = 0;
-                    motion->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
                     entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
@@ -239,7 +235,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             entity_base->creature.ground_height = ground_height;
         }
     }
-    motion->z.w.i = entity_base->creature.ground_height +
+    position->z.w.i = entity_base->creature.ground_height +
                              body->height_offset.parts.high -
                              body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

@@ -15,7 +15,7 @@ void stop_player_and_schedule_quarter_turn(TownPlayerRecord *player, ObjectPosit
     dispatch_selected_entry_if_nonzero(reset_countdown_direction_frames, player, sprite);
     player->sub_callback = &face_player_quarter_turn_on_timeout;
     town_action_reset_byte[0] = 0;
-    player->timer = 0x15;
+    player->timer = 21;
     clear_object_velocity((position));
     player->facing = 0;
 }

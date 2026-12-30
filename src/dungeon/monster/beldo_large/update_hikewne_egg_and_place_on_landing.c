@@ -13,8 +13,6 @@ enum {
     HIKEWNE_EGG_DROP = 2
 };
 
-
-
 /* Bobs the object above its resting height, then lowers it there, tries to place a HiKewne egg on the floor and
  * removes the node. */
 void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -31,7 +29,7 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
     switch (motion->phase) {
     case HIKEWNE_EGG_HOVER:
         frame = motion->bob_counter++;
-        phase = (u32)frame << 0x10;
+        phase = (u32)frame << 16;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
@@ -40,14 +38,14 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         return;
     case HIKEWNE_EGG_PREPARE_DROP:
         frame = motion->bob_counter++;
-        phase = (u32)frame << 0x10;
+        phase = (u32)frame << 16;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
         position->z.v = position->velocity_z.v + height_offset;
 
         elapsed = motion->bob_counter++;
-        if (elapsed < 0x14) {
+        if (elapsed < 20) {
             return;
         }
 
@@ -69,13 +67,13 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         if (world_x - TILE_SIZE / 2 >= 0) {
             motion->tile_x = (world_x - TILE_SIZE / 2) >> TILE_SHIFT;
         } else {
-            motion->tile_x = (world_x + 0x1F) >> TILE_SHIFT;
+            motion->tile_x = (world_x + 31) >> TILE_SHIFT;
         }
 
         world_y = position->y.w.i;
         centered_y = world_y - TILE_SIZE / 2;
         if (centered_y < 0) {
-            centered_y = world_y + 0x1F;
+            centered_y = world_y + 31;
         }
         tile_y = centered_y >> TILE_SHIFT;
         motion->tile_y = tile_y;

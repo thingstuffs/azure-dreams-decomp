@@ -3,7 +3,6 @@
 #include "shared/game_state.h"
 #include "town.h"
 
-
 /* Returns the first carried item with this id and kind, or NULL when there is none. The id comes first. */
 DungeonItemEntry *find_carried_item(s32 item_id, s32 item_kind) {
     GameState *game;

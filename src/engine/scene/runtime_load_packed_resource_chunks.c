@@ -12,7 +12,6 @@
 #include "slus/gpu_scratch_data.h"
 #include "engine/cd_commands.h"
 
-
 /* The scene category determines gpu_scratch_ring_size after the map has been unpacked. */
 enum MapScratchRingSize {
     /* Limit the scratch ring to the smaller work area after loading a dungeon map */
@@ -21,15 +20,12 @@ enum MapScratchRingSize {
 };
 
 /* Packed map reads advance by the same sector count as the next request. */
-enum MapChunkSize {
-    MAP_CHUNK_SECTORS = 0x10, /* Read one compressed map chunk and advance to the next sector range */
-};
+#define MAP_CHUNK_SECTORS 0x10 /* Read one compressed map chunk and advance to the next sector range */
 
 /* Read the packed map file of an entry chunk by chunk, unpack the chunks one behind the other to `output`, and bind the
  * map's lists to the unpacked file. The chunks are read into the GPU scratch buffer, whose write pointer is set back
  * to its start at the end. */
-void runtime_load_packed_resource_chunks(s16 entry_id, u8 *output)
-{
+void runtime_load_packed_resource_chunks(s16 entry_id, u8 *output) {
     CdReadCommand request;
     u8 *map_base;
     u8 *buffer_start;
@@ -47,12 +43,12 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *output)
 
     if (remaining > 0) {
         do {
-            Control_CD(CdlReadN, &request, 0);
+            Control_CD(CdlReadN, &request, NULL);
             data_offset += MAP_CHUNK_SECTORS;
             drain_cd_command_queue();
             output = decompress_lz(gpu_scratch_write_pointer, output);
             remaining--;
-            pack_tagged_resource_descriptor(MAP_CHUNK_SECTORS, 0, &request, data_offset);
+            pack_tagged_resource_descriptor(MAP_CHUNK_SECTORS, NULL, &request, data_offset);
         } while (remaining > 0);
     }
 

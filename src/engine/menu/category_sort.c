@@ -7,28 +7,26 @@
 #include "sdk/memory.h"
 #include "slus.h"
 
-static u8 *current_sort_rank_table = 0;
+static u8 *current_sort_rank_table = NULL;
 
 /* Count entries in a NULL-terminated pointer array. */
-s32 count_pointer_list_entries(DungeonItemEntry **entries)
-{
+s32 count_pointer_list_entries(DungeonItemEntry **entries) {
     DungeonItemEntry **list;
     s32 count;
 
     list = entries;
     count = 0;
-    if (*list != 0) {
+    if (*list != NULL) {
         do {
             list++;
             count++;
-        } while (*list != 0);
+        } while (*list != NULL);
     }
     return count;
 }
 
 /* Sort comparator: order two items by the rank their first byte has in current_sort_rank_table. */
-int compare_mapped_leading_bytes(void *left, void *right)
-{
+int compare_mapped_leading_bytes(void *left, void *right) {
     unsigned char **left_slot = left;
     unsigned char **right_slot = right;
 
@@ -71,15 +69,13 @@ void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *
 }
 
 /* Use in-place selection sort with the supplied comparator. */
-void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *, void *))
-{
+void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *, void *)) {
     selection_sort_elements(base, count, size, compar);
 }
 
 /* Returns how many items at the start of the NULL-ended table have the same kind as the first.
  */
-s32 count_entries_matching_first(DungeonItemEntry **entries)
-{
+s32 count_entries_matching_first(DungeonItemEntry **entries) {
     s32 count;
     s32 first_kind;
     DungeonItemEntry **entry;
@@ -90,7 +86,7 @@ s32 count_entries_matching_first(DungeonItemEntry **entries)
     /* BUG: the table ends in a null pointer, and retail loads the kind through each entry before the cursor test
      * (0x8004AFFC, 0x8004B004), so at the terminator it reads the kind byte at address 1 through a null item.
      * Harmless on the console: the low 64 KB is mapped kernel RAM, so the load does not fault. */
-    while (entry != 0 && (*entry)->kind == first_kind) {
+    while (entry != NULL && (*entry)->kind == first_kind) {
         entry += 1;
         count += 1;
     }
@@ -98,13 +94,12 @@ s32 count_entries_matching_first(DungeonItemEntry **entries)
 }
 
 /* Mark unmarked slots with the one-based positions of matching entries in a NULL-terminated list. */
-void stamp_first_matching_entry_ranks(u8 *marks, DungeonItemEntry **entries, s32 match_key)
-{
+void stamp_first_matching_entry_ranks(u8 *marks, DungeonItemEntry **entries, s32 match_key) {
     s32 entry_index;
     DungeonItemEntry *entry;
 
     entry_index = 0;
-    while (*entries != 0) {
+    while (*entries != NULL) {
         entry = *entries;
         if (entry->kind == match_key) {
             u8 *mark_slot = &marks[entry->subtype];
@@ -131,11 +126,11 @@ void sort_entries_by_category(DungeonItemEntry **entries) {
     count = count_pointer_list_entries(entries);
     saved_entries = original_entries;
     memcpy(saved_entries, group, count * 4);
-    saved_entries[count] = 0;
+    saved_entries[count] = NULL;
     sort_with_comparator(group, count, 4, compare_record_sort_weights);
     group_category = 0;
-    while (*group != 0) {
-        if (group == 0) {
+    while (*group != NULL) {
+        if (group == NULL) {
             break;
         }
         if ((*group)->kind != group_category) {

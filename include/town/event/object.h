@@ -15,10 +15,10 @@ s32 is_music_box_item(struct DungeonItemEntry *item);
 void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_moving_object.c */
-void initialize_moving_object(TownObjectRecord *state_owner, TownObjectRecord *object);
+void init_moving_object(TownObjectRecord *state_owner, TownObjectRecord *object);
 
 /* initialize_object_action_with_default_data.c */
-void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* init_carried_object_and_play_music_box.c */
 struct MovingCollider;

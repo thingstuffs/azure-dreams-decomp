@@ -36,8 +36,8 @@ void old_slots_initialize(void) {
         parent = NODE_BODY(controller);
         position = object->position;
         controller->update_callback = old_slots_update_machine;
-        position->x.v = WORLD_UNITS(0x460);
-        position->y.v = WORLD_UNITS(0x360);
+        position->x.v = WORLD_UNITS(1120);
+        position->y.v = WORLD_UNITS(864);
         parent->interaction_script = interaction_script;
         func_8023FA58(parent, position, &devkit_slot_machine_trigger_bounds);
     }
@@ -72,7 +72,7 @@ void old_slots_initialize(void) {
         mesh->rotation[0] = 0;
         mesh->rotation[1] = 0;
         mesh->rotation[2] = 0;
-        mesh->frame_entry = 0;
+        mesh->frame_entry = NULL;
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
         mesh->scale[0] = ONE;
@@ -80,8 +80,8 @@ void old_slots_initialize(void) {
         mesh->scale[2] = ONE;
         mesh->mesh_index = 0x2B;
         mesh->color.word = COLOR_NEUTRAL;
-        position->x.v = WORLD_UNITS(0x440);
-        position->y.v = WORLD_UNITS(0x2C0);
+        position->x.v = WORLD_UNITS(1088);
+        position->y.v = WORLD_UNITS(704);
         position->z.v = 0;
         lever->interaction_script = interaction_script;
         func_8023FA58(&lever->scene, object->position, town_hud_gauge_collision_bounds);
@@ -110,13 +110,13 @@ void old_slots_initialize(void) {
             }
         }
     }
-    rect.x = 0x40;
-    rect.y = 0x1D0;
+    rect.x = 64;
+    rect.y = 464;
     rect.w = JACKPOT_PAIR_COLORS;
     rect.h = 1;
     old_minigame_StoreImage(&rect, old_slots_two_phase_strip_backup);
-    rect.x = 0xC0;
-    rect.y = 0x1F8;
+    rect.x = 192;
+    rect.y = 504;
     rect.w = JACKPOT_TRIO_COLORS;
     rect.h = 1;
     old_minigame_StoreImage(&rect, old_slots_three_phase_strip_backup);

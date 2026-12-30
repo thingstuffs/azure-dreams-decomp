@@ -12,7 +12,7 @@ s32 start_actor_fade_effect(void) {
     actor = NODE_BODY(source);
     fade_node = create_return_magic_ascent_effect(source);
     actor->action_data.nodes[0] = fade_node;
-    if (fade_node == 0) {
+    if (fade_node == NULL) {
         return 0;
     }
     actor->tail.scratch.ghosh.state = 1;

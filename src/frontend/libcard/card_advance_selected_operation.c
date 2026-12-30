@@ -4,8 +4,7 @@
 
 /* Report ready for an already loaded channel or start loading when a port is ready. On load completion, mark the
  * channel loaded and report a change. */
-s32 card_advance_selected_operation(void)
-{
+s32 card_advance_selected_operation(void) {
     u32 operation;
     u32 card_result;
     s32 status;

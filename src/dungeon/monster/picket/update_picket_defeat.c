@@ -14,7 +14,7 @@
  * Waits for pending actions, then defeats Picket: shows and removes any carried item, plays the defeat sound and runs
  * the shared fade and removal.
  */
-void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 phase;
 
     phase = body->action_phase;
@@ -26,23 +26,23 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        if (entity->creature.carried_item.kind != ITEM_KIND_NONE) {
-            create_picket_held_item_sprite(position, sprite, entity);
-            entity->creature.carried_item.subtype = 0;
-            entity->creature.carried_item.kind = ITEM_KIND_NONE;
+        if (actor->creature.carried_item.kind != ITEM_KIND_NONE) {
+            create_picket_held_item_sprite(position, sprite, actor);
+            actor->creature.carried_item.subtype = 0;
+            actor->creature.carried_item.kind = ITEM_KIND_NONE;
         }
 
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_DEFEAT);
         return;
     case ACTOR_FADE_DEFEAT_FADE_OUT:
-        update_actor_defeat_removal(body, position, sprite, entity);
+        update_actor_defeat_removal(body, position, sprite, actor);
         return;
     }
 }

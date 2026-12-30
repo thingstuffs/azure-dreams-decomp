@@ -6,7 +6,6 @@
 
 #include "shared/object_node.h"
 
-
 /* Sets up TOWN_PERSON_WEEDY with Weedy's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 

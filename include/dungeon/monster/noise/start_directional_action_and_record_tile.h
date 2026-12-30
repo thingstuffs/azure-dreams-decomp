@@ -40,9 +40,7 @@ enum NoiseAnchor {
     NOISE_ANCHOR_TARGET = 1, /* Use the target position and a fixed depth bias when a target exists */
 };
 
-
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
-
 
 u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target);
 #include "dungeon/effect/sprite/directional_depth_bias.h"

@@ -3,13 +3,11 @@
 #include "engine/item.h"
 #include "engine/util.h"
 
-
 /*
  * Gives each item record named by the 20 item data keys the data slot of the same index; keys of category 0 are
  * skipped.
  */
-void assign_item_category_data_blocks(void)
-{
+void assign_item_category_data_blocks(void) {
     ResourceCategoryPair *item_pair = GAME_STATE->item_data_keys;
     ItemDataSlotRecord *item_data = GAME_STATE->item_data;
     ItemCategory *category_table;

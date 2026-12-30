@@ -14,10 +14,6 @@
 #include "shared/game_state.h"
 #include "shared/item_ids.h"
 
-
-
-
-
 /* Copies an item into a slot and creates a saved actor record for ITEM_KIND_FAMILIAR entries. */
 static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonItemEntry *source_entry) {
     s32 record_index;
@@ -34,7 +30,7 @@ static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonIt
 
         memset(&town_actor_scratch, 0, 0x54);
         init_monster_from_stats(&town_actor_scratch, entry->subtype);
-        apply_actor_template_and_direction(&town_actor_scratch, entry->subtype, 0);
+        apply_actor_template_and_direction(&town_actor_scratch, entry->subtype, NULL);
         record_buffer = &town_slot_snapshot;
         build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         record_index = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
@@ -45,7 +41,7 @@ static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonIt
     }
     game = GAME_STATE;
     game->item_list[slot_index] = entry;
-    game->item_list[slot_index + 1] = 0;
+    game->item_list[slot_index + 1] = NULL;
     return entry;
 }
 
@@ -57,7 +53,7 @@ void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags) {
 
     slot = get_item_chk();
     if (slot == -1) {
-        result = 0;
+        result = NULL;
     } else {
         item.subtype = item_id;
         item.kind = item_kind;

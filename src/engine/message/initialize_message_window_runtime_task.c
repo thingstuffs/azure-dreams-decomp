@@ -12,8 +12,7 @@
 
 /* Sets up the message window task: clears object slots and script variables, sets the text speed and leaves the
  * window inactive. */
-void initialize_message_window_runtime_task(void)
-{
+void init_message_window_runtime_task(void) {
     ObjectNodeHeader *task;
     MessageWindowLinks *links;
     ScriptController *controller;
@@ -21,7 +20,7 @@ void initialize_message_window_runtime_task(void)
     u8 *default_script;
     s32 index;
 
-    task = initialize_scene_object_in_buffer(0, &window_node_list_storage, SCENE_NODE_WORDS);
+    task = init_scene_object_in_buffer(0, &window_node_list_storage, SCENE_NODE_WORDS);
     links = NODE_BODY(task);
     task->update_callback = sync_message_window_state;
     links->controller = &runtime_script_state;
@@ -40,7 +39,7 @@ void initialize_message_window_runtime_task(void)
     } while (0);
     default_script = message_window_default_script;
     controller->script_data.default_script = default_script;
-    controller->script_start = 0;
+    controller->script_start = NULL;
     linked_controller = links->controller;
     linked_controller->text_speed = GAME_STATE->message_speed;
     init_message_window(links->controller, 3);

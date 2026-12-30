@@ -3,10 +3,8 @@
 #include "frontend/libcard/message.h"
 #include "sdk/libgpu.h"
 
-
 /* Puts the chosen icon's palette into the save and reads that icon's three frames from VRAM into CARD_SAVE_IMAGE. */
-void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_index)
-{
+void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_index) {
     RECT descriptor;
     u32 *entry;
     s32 entry_index;
@@ -15,7 +13,7 @@ void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_i
     save->icon_clut = card_boot_save_icon_palettes[record_index];
     entry_index = 0;
     entry = CARD_SAVE_IMAGE->icon_frames[0];
-    descriptor.y += record_index * 0x10;
+    descriptor.y += record_index * 16;
     do {
         StoreImage(&descriptor, entry);
         descriptor.x += 4;

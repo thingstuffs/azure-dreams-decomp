@@ -158,8 +158,8 @@ evidenced follow-up rather than an unsupported rewrite.
 Reuse `ActorRecord`, `PlayerRecord` and `ObjectPosition` from
 [include/shared/entity.h](include/shared/entity.h). Actor +0x24/+0x25 is
 fractional/integer familiar or monster MP, with `max_mp` at +0x66; the player
-has none. `EntityRec` is a legacy view to avoid in new code. Reuse the existing
-shared types, flags and IDs described in [LAYOUT.md](docs/LAYOUT.md).
+has none. Reuse the existing shared types, flags and IDs described in
+[LAYOUT.md](docs/LAYOUT.md).
 
 ### Declarations and ownership
 

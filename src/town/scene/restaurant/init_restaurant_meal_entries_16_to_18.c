@@ -4,8 +4,7 @@
 #include "town/scene/dialogue.h"
 
 /* Build a terminated list of meals 16-18 with flag 8 set to hide their prices. */
-DungeonItemEntry *init_restaurant_meal_entries_16_to_18(DungeonItemEntry *entries)
-{
+DungeonItemEntry *init_restaurant_meal_entries_16_to_18(DungeonItemEntry *entries) {
     u8 subtypes[4] = { 16, 17, 18, 0 };
     s32 index;
 

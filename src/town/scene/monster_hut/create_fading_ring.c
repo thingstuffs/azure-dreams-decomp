@@ -7,15 +7,14 @@
 #include "town/scene/monster_hut/item_pickup_and_egg_hatching.h"
 
 /* Allocate an expanding menu ring object at the origin; return it, or 0. */
-ObjectNodeHeader *create_fading_ring(ObjectPosition *origin)
-{
+ObjectNodeHeader *create_fading_ring(ObjectPosition *origin) {
     ObjectNodeHeader *obj;
     MenuRingAnimationState *ring;
     ObjectPosition *position;
 
-    obj = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
-    if (obj == 0) {
-        return 0;
+    obj = alloc_list_node(NODE_POSITION, &scene_object_list_anchor.next);
+    if (obj == NULL) {
+        return NULL;
     }
 
     position = obj->position;
@@ -24,6 +23,6 @@ ObjectNodeHeader *create_fading_ring(ObjectPosition *origin)
     position->z.v = origin->z.v;
     obj->update_callback = invoke_body_update;
     ring = NODE_BODY(obj);
-    ring->update = initialize_fading_ring;
+    ring->update = init_fading_ring;
     return obj;
 }

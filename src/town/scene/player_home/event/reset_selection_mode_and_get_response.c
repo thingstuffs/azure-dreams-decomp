@@ -4,7 +4,6 @@
 #include "common.h"
 #include "town/scene/event.h"
 
-
 /* Resets the event selection mode, marks the event as dispatched and returns the reset response. */
 u8 *reset_selection_mode_and_get_response(void) {
     town_event_state->selection_mode = HOME_EVENT_DEFAULT;

@@ -3,15 +3,14 @@
 #include "dungeon/effect/shade.h"
 #include "shared/object_flags.h"
 
-
 /* Advance and damp motion, fade the effect color, and flag expiration. */
-void advance_damped_effect_motion(FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    motion->velocity_x.v /= 2;
-    motion->velocity_y.v /= 2;
-    motion->velocity_z.v /= 2;
+void update_damped_effect_motion(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    position->velocity_x.v /= 2;
+    position->velocity_y.v /= 2;
+    position->velocity_z.v /= 2;
     sprite->color.c.r =
         effect->color.c.r * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.g =

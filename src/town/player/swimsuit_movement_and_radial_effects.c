@@ -20,7 +20,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if ((surface_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(actor, position, sprite);
+            init_action_object(actor, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -45,7 +45,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
         accelerate_toward_input_angle(position);
         return;
     }
-    init_flagged_action_fallback(actor, position, sprite);
+    start_player_animation_before_standing(actor, position, sprite);
 }
 
 /* When the animation finishes, select the periodic action frames and restore update_actor_with_periodic_effect. Run

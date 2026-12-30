@@ -29,13 +29,10 @@ void transform_vector(MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed
 }
 
 /* MeshQuadRecord.quad_indices ends before the next group of four vertex indices. */
-enum MeshQuadTerminator {
-    MESH_QUAD_END = -1, /* Stop reading the list when a group starts with the end marker */
-};
+#define MESH_QUAD_END (-1) /* Stop reading the list when a group starts with the end marker */
 
 /* Transform mesh quads to the given origin and queue each as a translucent four-point line in random masked colors. */
-void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
-{
+void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3]) {
     SpriteLinkedScratch *scratch;
     GpuContext *initial_state;
     SVECTOR *vertices;
@@ -105,7 +102,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
                 vertex_0, vertex_1, vertex_2, vertex_3,
                 &scratch->screen[0].word, &scratch->screen[1].word,
                 &scratch->screen[2].word, &scratch->screen[3].word,
-                &scratch->depth_cue, &scratch->gte_flag) - 0x30;
+                &scratch->depth_cue, &scratch->gte_flag) - 48;
 
             line->vertices[0].x = scratch->screen[0].point.x;
             line->vertices[0].y = scratch->screen[0].point.y;
@@ -125,7 +122,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
             addPrim(&scratch->ordering_table[scratch->ordering_depth], line);
@@ -134,7 +131,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
 
             quad_indices += 4;
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);

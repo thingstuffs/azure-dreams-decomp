@@ -19,7 +19,7 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
     FamiliarDeploymentOverlayBody *effect_state;
     ObjectPosition *position;
 
-    effect = allocate_list_node(NODE_ANIMATION | NODE_POSITION | NODE_EVICTABLE, &owner_node->next);
+    effect = alloc_list_node(NODE_ANIMATION | NODE_POSITION | NODE_EVICTABLE, &owner_node->next);
     if (effect != NULL) {
         position = effect->position;
         effect->update_callback = &update_familiar_deployment_overlay;
@@ -39,6 +39,6 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
         register_node(effect, project_sprite_chain);
         effect_state = NODE_BODY(effect);
         effect_state->owner_sprite = source_sprite;
-        effect_state->ticks_left = 0x10;
+        effect_state->ticks_left = 16;
     }
 }

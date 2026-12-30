@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "dungeon/system.h"
 
-
 /* Release the item view's children. Mark the view for removal in town or if its mode callback succeeds. */
 void release_entity_and_flag_removal(ItemViewBody *view) {
     if (view) {

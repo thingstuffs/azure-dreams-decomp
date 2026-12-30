@@ -27,8 +27,7 @@ enum GolemLineIndex {
  * Projects six jittered red three-point lines plus a center line between two positions, and queues
  * them by depth.
  */
-void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos)
-{
+void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos) {
     GameWork *render_state = &g_game_work;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G3 *prim;

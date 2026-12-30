@@ -13,7 +13,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/direction.h"
 
-
 /* Creates an effect at an offset position with direction-based motion and sprite settings. */
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset) {
     SignedPair16 direction_table[8] = {
@@ -27,11 +26,11 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
 
     anchor_node = &scene_object_list_anchor;
     anchor_actor = NODE_BODY(anchor_node);
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         SpriteFrameState *render_state;
 
-        effect->update_callback = &advance_damped_animated_sprite;
+        effect->update_callback = &update_damped_animated_sprite;
         register_node(effect, project_sprite_chain);
 
         render_state = effect->sprite;

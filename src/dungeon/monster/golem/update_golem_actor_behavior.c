@@ -21,10 +21,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/golem_frames.h"
 
-
-
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/data.h"
@@ -37,7 +33,7 @@
 
 /* Updates the Golem: moves it, reacts to pushes and hits and takes its turn. While it is charged, it shows its
  * charged frames with an extra additive sprite. */
-void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 heading_flags;
     s32 room_index;
 
@@ -62,7 +58,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         if (sprite->frameTable == golem_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
-            body->action_callback.handler = 0;
+            body->action_callback.handler = NULL;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
@@ -168,7 +164,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
 
         case TURN_ACTION_ATTACK:
             consume_golem_charge(body, actor);
-            if (try_golem_front_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
+            if (try_golem_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_golem_attack(body, position, sprite, actor);
@@ -211,7 +207,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
             consume_golem_charge(body, actor);
-            begin_actor_spell_action(body, position, sprite, golem_spell_direction_frames, update_golem_actor_behavior);
+            begin_actor_spell_action(body, position, sprite, golem_spell_direction_frames, update_golem_turn);
             return;
 
         default:

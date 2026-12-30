@@ -44,7 +44,7 @@ enum ActionLogCode {
     LOG_ACTION_POSE = 0xC8, /* scripts: hold a pose for payload frames */
     LOG_ACTION_JUMP_BACK = 0xD0, /* scripts: add the signed payload to the cursor; the Beldo scripts hold -1, which repeats the entry before */
     LOG_ACTION_CALL_HANDLER = 0xD8, /* scripts: call actor_command_handlers[payload & 0x7F] */
-    /* Steps of scripted scenes. try_move_player changes the frames, the tiles moved or the time. */
+    /* Steps of scripted scenes. move_player_forward changes the frames, the tiles moved or the time. */
     LOG_ACTION_MOVE_IN_PLACE = 0xE0, /* put-down frames, then the tile advance is undone */
     LOG_ACTION_MOVE_BACK = 0xE8,
     LOG_ACTION_MOVE_FAST = 0xF0,

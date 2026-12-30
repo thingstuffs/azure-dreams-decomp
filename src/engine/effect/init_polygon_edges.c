@@ -3,7 +3,7 @@
 #include "engine/effect.h"
 #include "dungeon/level/movement_limits.h"
 
-enum { SCAN_QUAD_EDGES = 4 };
+#define SCAN_QUAD_EDGES 4
 
 /* Initialize four polygon edges for rasterization and return the aligned minimum y. */
 s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
@@ -43,9 +43,9 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             if (edge->x_inc > 0) {
                 edge->x_inc = TILE_SIZE;
             } else if (edge->x_inc < 0) {
-                edge->x_inc = -0x40;
+                edge->x_inc = -64;
             }
-            edge->remaining_x += 0x20;
+            edge->remaining_x += 32;
             edge->pad_24 = edge->remaining_x;
             edge->state = SCAN_EDGE_WAITING;
         }

@@ -19,7 +19,6 @@ void reset_resource_entry(s32 index);
 void reserve_twch_load(s32 character_id);
 void load_reserved_slot_resources(void);
 
-
 extern u8 gym_test_format_argument[];
 
 extern CdReadCommand town_init_runtime_resource_key_a;

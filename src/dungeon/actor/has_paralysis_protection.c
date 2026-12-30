@@ -6,13 +6,12 @@
 
 /* Returns 1 if paralysis is blocked: for a party member by either of the player's familiars, else by the actor's own
  * talent. */
-s32 has_paralysis_protection(ActorRecord *entity)
-{
+s32 has_paralysis_protection(ActorRecord *entity) {
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 index;
         for (index = 1; index >= 0; index--) {
             ActorRecord *linked = dungeon_player_actor->actor.tail.player.familiars[index];
-            if (linked != 0 && (linked->creature.talent_flags & TALENT_PARALYSIS_PROOF)) {
+            if (linked != NULL && (linked->creature.talent_flags & TALENT_PARALYSIS_PROOF)) {
                 return 1;
             }
         }

@@ -6,7 +6,6 @@
 #include "dungeon/player/object.h"
 typedef struct Ent Ent;
 
-
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"
@@ -16,14 +15,14 @@ typedef struct Ent Ent;
 
 /* Request camera tracking ahead of nearby Mandara, then start the chosen spin or ordinary attack and spend one turn
  * update. */
-void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (try_claim_dungeon_action_slot(actor) == 0) &&
         (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH),
          (try_claim_dungeon_action_slot(actor) == 0))) {
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
 
         if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
@@ -38,6 +37,6 @@ void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, S
 
         SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     }
 }

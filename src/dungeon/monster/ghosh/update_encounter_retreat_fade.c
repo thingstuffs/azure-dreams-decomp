@@ -17,7 +17,6 @@ enum {
     GHOSH_PULUNPA_SLIDE_AND_FADE = 2
 };
 
-
 /* After a short wait, shows an impact on Pulunpa, then makes it slide off toward smaller X while it fades out. */
 void update_encounter_retreat_fade(void) {
     ActorRecord *actor;
@@ -43,9 +42,9 @@ void update_encounter_retreat_fade(void) {
     /* fallthrough */
     case GHOSH_PULUNPA_WAIT_FOR_IMPACT:
         elapsed = actor->action_timer++;
-        if (elapsed >= 0x24) {
-            actor->action_timer = 0x14;
-            actor->action_count = 0x14;
+        if (elapsed >= 36) {
+            actor->action_timer = 20;
+            actor->action_count = 20;
             actor->action_id++;
             start_camera_shake(6, 12);
             create_fixed_offset_effect_sprite(actor, position, sprite);

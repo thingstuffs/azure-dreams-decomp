@@ -5,7 +5,6 @@
 #include "common.h"
 #include "engine/audio.h"
 
-
 #include "town/map.h"
 #include "slus.h"
 

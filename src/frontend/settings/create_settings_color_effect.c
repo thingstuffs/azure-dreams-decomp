@@ -11,8 +11,8 @@ void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffe
     ObjectNodeHeader *record;
     ColorEffect *effect;
 
-    record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
-    if (record != 0) {
+    record = alloc_flagged_object_node(NODE_PLAIN_SPRITE);
+    if (record != NULL) {
         effect = NODE_BODY(record);
         *effect = *template;
         record->update_callback = update;

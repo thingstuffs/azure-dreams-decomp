@@ -14,8 +14,7 @@
 /* Six scale settings selected by the directional attack timer. */
 typedef UnsignedPair16 TargetSpriteScale;
 
-
-void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *visual);
+void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_jittered_effect_strips(DirectionalActorEffectBody *effect);
-s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data);
+s32 draw_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data);
 #endif

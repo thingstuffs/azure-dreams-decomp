@@ -14,7 +14,6 @@
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
-
 /* Timed player action: may start a fall where the ground drops away; while the timer runs, a direction starts walking
  * and Triangle another action. On the special maps it only waits. */
 void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -36,7 +35,7 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
         ground_height = query_capped_surface_height(position, &position_query_scratch);
         if ((ground_height - position->z.w.i) >= 4) {
             if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-                initialize_action_object(self, position, sprite_alias);
+                init_action_object(self, position, sprite_alias);
                 return;
             }
         } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -46,7 +45,7 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
         self->timer = countdown;
         if (countdown >= 0) {
             if (game_work->controller.held & PAD_DIRECTIONS) {
-                initialize_motion_action(self, position, sprite_alias);
+                init_motion_action(self, position, sprite_alias);
                 return;
             }
             if (game_work->controller.pressed & PAD_TRIANGLE) {

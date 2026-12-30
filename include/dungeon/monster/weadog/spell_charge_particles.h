@@ -13,7 +13,6 @@
 #include "engine/node/allocation.h"
 struct ObjectNodeHeader;
 
-
 typedef struct SteeringEffectWork {
     s32 color; /* the packed colour word; the fade reads its red, green and blue bytes */
     SpriteColor fade_color; /* the faded colour; the fourth byte is not written */
@@ -36,7 +35,6 @@ typedef struct SteeringEffectWork {
     s32 accel_x, accel_y, accel_z;
     Fixed1616 target_x, target_y, target_z;
 } SteeringEffectWork;
-
 
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);

@@ -23,7 +23,7 @@ void fade_manager_step_black(
 
     if ((s16)sprite->scale_x <= 0) {
         sprite->scale_y = 0;
-        manager->step = 0;
+        manager->step = NULL;
         clear_fade_has_source(manager, sprite);
     }
 }

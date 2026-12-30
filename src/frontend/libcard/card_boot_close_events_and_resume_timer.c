@@ -10,7 +10,6 @@
 #include "slus.h"
 #include "frontend/card.h"
 
-
 /* Leave the card screens: close the card events, restore animation speed and the timer event, resume town audio or
  * drop the music hold, and unlock scene reset. */
 void card_boot_close_events_and_resume_timer(void) {

@@ -15,14 +15,14 @@ chain.  So arg0 of an update callback is the body of every object that callback 
 `extract` parses each registered physical TU with clang (tools/typing/field_census.py front end: mipsel layouts,
 JSON AST, file/line replay) and walks each function in source order.  Unlike field_census's flow-insensitive
 union-find, pointer locals are *rebound* at each assignment (the binding in force at a statement is the last one
-in source order), so `object = allocate_list_node(...)` used three times in one function stays three objects.
+in source order), so `object = alloc_list_node(...)` used three times in one function stays three objects.
 A value is (root, delta): root is a parameter (p:F:i), a call result (c:<id>:<callee>), a global (g:name), a
 function symbol (fn:name) or the pointee loaded from root+off (*(root+off)).  Per function it records member/raw
 access sites, stores (lhs address and rhs value), calls (resolved arguments), casts to record pointers (target,
 operand value and operand type) and returned values.
 
 `report` links functions into object kinds:
-  header roots   allocator results (allocate_list_node, allocate_flagged_object_node, initialize_scene_object_in_buffer,
+  header roots   allocator results (alloc_list_node, alloc_flagged_object_node, init_scene_object_in_buffer,
                  and wrappers that return one of these at a fixed delta, found to a fixpoint), values typed
                  ObjectNodeHeader * (or a record whose first member is one), and arg0 of a known callback (-0x20);
   installs       a store of a function symbol to header+0x10 (any spelling: ->update_callback, ->header.update_callback,
@@ -73,8 +73,8 @@ HEX_NAME = re.compile(r'^(?:D|func|g)_([0-9A-Fa-f]{8})$')
 HEADER = 'ObjectNodeHeader'
 HEADER_SIZE = 0x20
 CALLBACK_SLOT = 0x10
-SEED_ALLOCATORS = {'allocate_list_node': 0, 'allocate_flagged_object_node': 0, 'func_8003FD64': 0,
-                   'initialize_scene_object_in_buffer': 0}
+SEED_ALLOCATORS = {'alloc_list_node': 0, 'alloc_flagged_object_node': 0, 'func_8003FD64': 0,
+                   'init_scene_object_in_buffer': 0}
 DRAW_REGISTRARS = {'register_node': (0, 1), 'register_node_if_unregistered': (0, 1), 'func_8004491C': (0, 1)}
 
 

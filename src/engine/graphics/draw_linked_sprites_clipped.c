@@ -8,8 +8,7 @@
 #include "engine/graphics.h"
 
 /* Draws the sprites of the chain that are not hidden, until the chain ends or the packet arena overflows. Returns 0. */
-s32 draw_linked_sprites_clipped(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 draw_linked_sprites_clipped(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite) {
     void *body = first_body;
     ObjectNodeHeader *next_link;
 
@@ -21,7 +20,7 @@ s32 draw_linked_sprites_clipped(void *first_body, struct ObjectPosition *positio
             }
         }
         next_link = NODE_HEADER(body)->chain_next;
-        if (next_link == 0) {
+        if (next_link == NULL) {
             return 0;
         }
         body = NODE_BODY(next_link);

@@ -10,8 +10,6 @@
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/monster/beldo.h"
 
-
-
 /* End Ghosh's script: clear its pending action, the player's protection from death and the playback flags, and point
  * the action log back at its first entry. */
 void end_ghosh_scene(void) {

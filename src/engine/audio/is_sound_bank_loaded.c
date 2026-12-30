@@ -2,8 +2,6 @@
 #include "common.h"
 #include "engine/audio.h"
 
-
-
 /* Return 1 only if the indexed sound bank is marked loaded and has no load pending. */
 s16 is_sound_bank_loaded(s16 bit_index) {
     SoundPlaybackState *playback = &sound_playback_state;

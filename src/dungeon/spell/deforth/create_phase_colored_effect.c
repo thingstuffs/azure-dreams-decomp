@@ -9,8 +9,6 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-
-
 #define NORETURN
 
 #include "dungeon/effect/sprite/shared_entries.h"
@@ -18,8 +16,7 @@
 
 /* Creates a sprite colored by phase, with random rotation, and stores the center it orbits, offset on Z from the
  * source. */
-void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 angle)
-{
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 angle) {
     s32 orbit_scale;
     s16 phase_half;
     s16 channel_bit;
@@ -31,13 +28,13 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
     ObjectNodeHeader *node;
     s32 center_z;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         node->update_callback = update_orbital_motion_effect;
         body = NODE_BODY(node);
         body->owner = owner->owner;
         body->elapsed_ticks = 0;
-        body->lifetime = 0x10;
+        body->lifetime = 16;
 
         orbit_scale = entity_height_offsets[owner->target->creature.species] * 3 / 4;
         phase = (s16)(phase_index + 1);

@@ -10,9 +10,6 @@
 #include "town/event/motion.h"
 #include "town/player/effect/orbit_and_spinning_meshes.h"
 
-
-
-
 /* Sets up the player for input-driven motion: resets the orbit and mesh motion values and saves the starting
  * position. */
 void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite) {

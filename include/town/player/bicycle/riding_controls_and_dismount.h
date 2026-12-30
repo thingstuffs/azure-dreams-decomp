@@ -25,20 +25,9 @@ struct ObjectPosition;
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 
-
-
 struct IntVector3;
 
-
-
-
-
-
-
 extern s32 bicycle_dismount_z_offset[];
-
-
-
 
 #include "town/data.h"
 #include "engine/texture.h"
@@ -49,6 +38,5 @@ extern s32 bicycle_dismount_z_offset[];
 #include "slus.h"
 
 #include "town/player/action_object.h"
-
 
 #endif

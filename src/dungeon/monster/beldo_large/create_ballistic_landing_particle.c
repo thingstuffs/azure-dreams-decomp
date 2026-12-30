@@ -18,7 +18,7 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 effect_para
     ScatterLandingSparksOnGridBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != NULL) {
         effect->update_callback = &update_landing_particle_fade;
         effect->position->x.w.i =

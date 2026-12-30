@@ -10,14 +10,13 @@
 
 /* Create the current round's eight snowball targets at the positions of that round, with their update and draw
  * callbacks. */
-void old_snowball_create_targets(TownCollectionSequence *owner)
-{
+void old_snowball_create_targets(TownCollectionSequence *owner) {
     s32 slot;
 
     for (slot = SNOWBALL_LAST_TARGET; slot >= 0; slot--) {
         ObjectNodeHeader *object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
         owner->targets[slot] = object;
-        if (object != 0) {
+        if (object != NULL) {
             ObjectPosition *position;
             SpriteFrameState *sprite;
             SnowballTargetBody *target;

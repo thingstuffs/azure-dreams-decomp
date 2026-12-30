@@ -31,9 +31,8 @@ enum BeldoRecoilPhase {
 
 /* Knock Beldo back, glide to the tile center and restore the facing frames for his form. Begin defeat at zero HP or
  * return to normal control. */
-void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
-    ActorRecord *actor)
-{
+void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+    ActorRecord *actor) {
     u16 facing_flags;
     s16 frame_count;
     u8 *anim_table;
@@ -58,18 +57,18 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
     case BELDO_RECOIL_KNOCK_BACK:
         frame_count = --body->action_timer;
         if (frame_count > 0) {
-            motion->velocity_x.v =
+            position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-            motion->velocity_y.v =
+            position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
             return;
         }
         if (frame_count != 0) {
             return;
         }
-        motion->velocity_x.v =
+        position->velocity_x.v =
             dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-        motion->velocity_y.v =
+        position->velocity_y.v =
             dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
         body->action_timer = 8;
         body->action_phase++;
@@ -78,13 +77,13 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
     case BELDO_RECOIL_GLIDE_BACK:
         frame_count = body->action_timer;
         if (frame_count != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / frame_count;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frame_count;
+            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         if ((body->action_timer--) > 0) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_phase++;
 
         switch (body->tail.scratch.beldo_large.pose) {
@@ -150,32 +149,32 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
 
     case BELDO_RECOIL_FINISH:
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             switch (body->tail.scratch.beldo_large.pose) {
             case BELDO_FORM_FIRST:
-                begin_actor_defeat_with_frames(body, motion, sprite, beldo_initial_form_defeat_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, beldo_initial_form_defeat_direction_frames);
                 return;
             case BELDO_FORM_UNUSED:
-                begin_actor_defeat_with_frames(body, motion, sprite, beldo_variant_form_defeat_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, beldo_variant_form_defeat_direction_frames);
                 return;
             case BELDO_FORM_SECOND:
-                begin_actor_defeat_with_frames(body, motion, sprite, beldo_mid_form_defeat_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, beldo_mid_form_defeat_direction_frames);
                 return;
             case BELDO_FORM_THIRD:
-                begin_actor_defeat_with_frames(body, motion, sprite, beldo_final_form_defeat_direction_frames);
+                begin_actor_defeat_with_frames(body, position, sprite, beldo_final_form_defeat_direction_frames);
                 return;
             default:
                 return;
             }
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         world_state = &g_dungeon_status;
         if (world_state->pending_display_owner == NODE_HEADER(actor)) {
             world_state->pending_display_owner = DISPLAY_OWNER_DONE(world_state->pending_display_owner);
         }
-        body->action_callback.handler = update_multi_form_actor_control;
+        body->action_callback.handler = update_beldo_large_turn;
         return;
     }
 }

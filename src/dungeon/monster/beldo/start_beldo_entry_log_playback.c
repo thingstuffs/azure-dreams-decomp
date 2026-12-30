@@ -4,8 +4,6 @@
 #include "dungeon/data.h"
 #include "shared/action_log_codes.h"
 
-
-
 /* Starts playback of Beldo's entry script 3 as a scripted scene, from its beginning. */
 void start_beldo_entry_log_playback(void) {
     GameState *game = GAME_STATE;

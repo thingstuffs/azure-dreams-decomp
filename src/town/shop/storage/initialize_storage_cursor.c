@@ -14,7 +14,7 @@
 #include "town/shop/state.h"
 #include "town/shop/shop_window_layout.h"
 
-void initialize_storage_cursor(StorageOwner *storage) {
-    initialize_scaled_entry_cursor(&storage->cursor, &shop_cursor_template, &storage->parts[ITEM_PART_CURSOR]->handler);
+void init_storage_cursor(StorageOwner *storage) {
+    init_scaled_entry_cursor(&storage->cursor, &shop_cursor_template, &storage->parts[ITEM_PART_CURSOR]->handler);
     storage->parts[ITEM_PART_SECOND_CURSOR]->handler = cached_item_secondary_cursor;
 }

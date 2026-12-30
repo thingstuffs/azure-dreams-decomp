@@ -24,12 +24,10 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "dungeon/player.h"
 
-
 /* Uses a holy item: puts a timed Holy Beam on the user's room if it has none. A monster eats it instead, and thrown
  * it attacks. */
 s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown)
-{
+    struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *sprite;
     u8 *text_cursor;
     void *message_start;
@@ -60,7 +58,7 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
             if (create_timed_region_flag_expiry(sprite->tile_x,
                               sprite->tile_y,
                               target->creature.ground_height,
-                              item->subtype, room_index) == 0) {
+                              item->subtype, room_index) == NULL) {
                 return 0;
             }
 

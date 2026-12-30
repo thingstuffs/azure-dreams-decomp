@@ -9,8 +9,7 @@
 
 /* Fill the scene record list's positions and facings for the current case, turning the first callback ID 11 into 10
  * if a stored value check gives 0. */
-TownSpawnEntry *fill_spawn_records_and_adjust_callback(void)
-{
+TownSpawnEntry *fill_spawn_records_and_adjust_callback(void) {
     s32 index;
     TownSpawnOffset **offset_tables = home_record_list_spawn_offsets;
     u8 **facing_tables = home_record_list_facing_indices;
@@ -26,7 +25,7 @@ TownSpawnEntry *fill_spawn_records_and_adjust_callback(void)
     }
     for (index = 0; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
         if (scene_record_list[index].callback.word == 11) {
-            if (apply_stored_value_17974() == 0) {
+            if (is_scene_event_flag_set_d() == 0) {
                 scene_record_list[index].callback.word = 10;
             }
             break;

@@ -20,7 +20,6 @@
 
 typedef MonsterFactory SpawnFunc;
 
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -30,9 +29,7 @@ typedef MonsterFactory SpawnFunc;
 #include "shared/item_ids.h"
 
 /* FloorMonsterSpawn.species can mark an empty table entry. */
-enum FloorSpawnSpecies {
-    FLOOR_SPAWN_EMPTY = 0, /* Skip this entry without loading or spawning a monster */
-};
+#define FLOOR_SPAWN_EMPTY 0 /* Skip this entry without loading or spawning a monster */
 
 /* Modes 0 and 1 place a random monster of the spawn table and raise it to its level, mode 0 only away from the
  * player. From mode 2 on the monster of a fixed entry is made and removed at once. */
@@ -52,12 +49,12 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     s32 dy;
     u8 tile_x;
     u8 tile_y;
-    u32 *limits = 0;
+    u32 *limits = NULL;
     u32 *next_limits;
     SpawnFunc spawn_monster;
     ActorRecord *level_monster; /* level_monster is a separate local because the original tests the carried item through it. */
 
-    distance = 0x100;
+    distance = 256;
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return;
     }
@@ -84,7 +81,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             dy = abs(reference_object->tile_y - tile_y);
             distance = dx + dy;
         }
-        if (distance < 0x21) {
+        if (distance < 33) {
             continue;
         }
 
@@ -101,14 +98,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             return;
         }
         resource_slot = find_or_retain_sprite_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
-        if (resource_slot == 0) {
+        if (resource_slot == NULL) {
             continue;
         }
 
         spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), TERRAIN_FROM_TOP);
         spawn_monster = load_monster_code_module(monster_type, resource_slot, MONSTER_MODULE_WAIT);
         monster = spawn_monster(MONSTER_SPAWN_WILD, tile_x, tile_y, spawn_height);
-        if (monster == 0) {
+        if (monster == NULL) {
             return;
         }
 

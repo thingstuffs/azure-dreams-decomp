@@ -26,7 +26,6 @@ void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, struct O
 
 struct IntVector3;
 
-
 /* read_map_cell_at_tile_g01115.c */
 s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y);
 u16 read_map_cell_at_world_position(s16 world_x, s16 world_y);
@@ -38,7 +37,6 @@ void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor
 
 /* write_map_mod_square.c */
 void write_map_mod_square(s16 top_left, s16 top_right, s16 bottom_left, s16 bottom_right, struct ObjectPosition *pos);
-
 
 extern u8 town_map_packed_pixels[0x2000];
 #endif

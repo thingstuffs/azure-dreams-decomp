@@ -7,7 +7,6 @@
 #include "town/scene.h"
 #include "town/scene/position_entries.h"
 
-
 /* Use the table for the prior dispatch state. Orchid, Sung and Ming mark dispatch started for later calls. Pop uses
  * Ftt_pad82 instead of the table. */
 u8 *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {

@@ -7,11 +7,9 @@
 #include "engine/message/state.h"
 #include "engine/message.h"
 
-
 /* Opcode 0x1D: Play a voice cue from two words once the stream is idle; while skipping with Circle or Cross, wait
  * only for starting or fading out. */
-void script_play_voice_cue(MessageWindow *window)
-{
+void script_play_voice_cue(MessageWindow *window) {
     s32 stream_status;
     s32 not_skipping;
     u8 *command_ptr;
@@ -24,12 +22,12 @@ void script_play_voice_cue(MessageWindow *window)
     not_skipping = is_message_skip_inactive(window);
     if (not_skipping != 0) {
         if (stream_status != SOUND_STATUS_IDLE) {
-            window->message_handler = 0;
+            window->message_handler = NULL;
             window->cursor--;
             return;
         }
     } else if (stream_status == SOUND_STATUS_STARTING || stream_status == SOUND_STATUS_FADING_OUT) {
-        window->message_handler = 0;
+        window->message_handler = NULL;
         window->cursor--;
         return;
     }
@@ -50,5 +48,5 @@ void script_play_voice_cue(MessageWindow *window)
                   command_word,
                   payload_word);
     SD_Call(AUDIO_PLAY_CD_CUE);
-    window->message_handler = 0;
+    window->message_handler = NULL;
 }

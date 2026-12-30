@@ -17,13 +17,13 @@ void complete_display_transfer(ShopFirstCallbackObject *status) {
     SpritePartCommand *texture;
     s16 *slot_table;
 
-    if (status->completion_handle != 0) {
+    if (status->completion_handle != NULL) {
         DrawSync(GPU_SYNC_WAIT);
         slot_table = display_resource_cache_keys;
         table_index = status->slot_index;
         texture = status->texture;
-        status->read_handle = 0;
-        status->completion_handle = 0;
+        status->read_handle = NULL;
+        status->completion_handle = NULL;
         slot_table[table_index * STATUS_KEY_STRIDE] = status->species_code;
         slot_table[(status->slot_index * STATUS_KEY_STRIDE) + STATUS_KEY_PALETTE] = status->palette_index;
 
@@ -55,20 +55,20 @@ void complete_display_transfer(ShopFirstCallbackObject *status) {
 }
 
 /* Place the shared sprites and supplied texture at (-56, 8) and the actor's patterned element icon at (-16, 22). */
-void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *texture) {
+void init_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *texture) {
     s32 entry_offset = 8;
 
-    entries[STATUS_PART_SHARED_SPRITE]->position->x = -0x38;
+    entries[STATUS_PART_SHARED_SPRITE]->position->x = -56;
     entries[STATUS_PART_SHARED_SPRITE]->position->y = entry_offset;
     entries[STATUS_PART_SHARED_SPRITE]->handler = &status_display_shared_sprite_commands[0];
 
-    entries[STATUS_PART_PICTURE]->position->x = -0x38;
+    entries[STATUS_PART_PICTURE]->position->x = -56;
     entries[STATUS_PART_PICTURE]->position->y = entry_offset;
     entries[STATUS_PART_PICTURE]->handler = texture;
 
-    entries[MONSTER_PANEL_ELEMENT]->position->x = -0x10;
-    entries[MONSTER_PANEL_ELEMENT]->position->y = 0x16;
-    entries[MONSTER_PANEL_ELEMENT]->handler = lookup_patterned_display_icon(get_actor_element_priority(actor));
+    entries[MONSTER_PANEL_ELEMENT]->position->x = -16;
+    entries[MONSTER_PANEL_ELEMENT]->position->y = 22;
+    entries[MONSTER_PANEL_ELEMENT]->handler = get_patterned_display_icon(get_actor_element_priority(actor));
 }
 
 /* Return the first town status label in town. Elsewhere choose a label from the actor's status. */
@@ -88,7 +88,7 @@ void draw_formatted_monster_status_text(ActorRecord *actor, ItemMenuPart **displ
     strcat(text, actor->creature.name);
     strcat(text, monster_status_name_separator_text);
     strcat(text, get_monster_status_label(actor));
-    set_display_entry_text_and_position(display[MONSTER_PANEL_NAME], text, GLYPH_BASE_STYLE, 0x47, 0x88);
+    set_display_entry_text_and_position(display[MONSTER_PANEL_NAME], text, GLYPH_BASE_STYLE, 71, 136);
 }
 
 /* Gives Kewne for the guide of the first visit and every other species unchanged. */
@@ -132,15 +132,15 @@ void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     format_int_space_padded(entity->creature.max_mp, 3, number_text);
     strcat(text, number_text);
 
-    set_menu_part_text_at(panel[MONSTER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 0x6C, 0x98);
+    set_menu_part_text_at(panel[MONSTER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 108, 152);
     species_name = monster_get_species_name_text(normalize_monster_status_species_code(entity->creature.species));
     text_style = GLYPH_BASE_STYLE;
     if (entity->creature.town_monster_slot >= TOWN_MONSTER_FREE_THRESHOLD) {
         text_style = GLYPH_REDUCED_STYLE;
     }
-    set_display_entry_text_and_position(panel[MONSTER_PANEL_SPECIES], species_name, text_style, 0x68, 0x98);
-    set_menu_part_text_at(panel[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 0x48, 0xB8);
-    set_menu_part_text_at(panel[MONSTER_PANEL_GAUGE], format_gauge_text(text, entity), GLYPH_BASE_STYLE, 0x48, 0xC8);
+    set_display_entry_text_and_position(panel[MONSTER_PANEL_SPECIES], species_name, text_style, 104, 152);
+    set_menu_part_text_at(panel[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 72, 184);
+    set_menu_part_text_at(panel[MONSTER_PANEL_GAUGE], format_gauge_text(text, entity), GLYPH_BASE_STYLE, 72, 200);
     set_menu_part_text_at(panel[STATUS_PART_STAT_VALUES], format_compared_stat_pairs(text, entity), GLYPH_BASE_STYLE,
-                          0x48, 0xB8);
+                          72, 184);
 }

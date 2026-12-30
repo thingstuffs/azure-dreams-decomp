@@ -27,9 +27,7 @@ typedef struct MenuRingAnimationState {
 struct ObjectNodeHeader;
 
 /* DoorTransitionEffect.children supplies the vertices for two triangle outlines. */
-enum DoorTransitionSize {
-    DOOR_CHILD_COUNT = 6, /* Create one child for each vertex of the two spinning triangles */
-};
+#define DOOR_CHILD_COUNT 6 /* Create one child for each vertex of the two spinning triangles */
 
 /* The entrance door uses this same state for its textured quad and the two
  * three-node groups transformed by its spin animation. */
@@ -49,7 +47,7 @@ typedef struct DoorTransitionEffect {
     s16 half_height;
 } DoorTransitionEffect;
 
-/* Body of the resource display object advanced by advance_animation_phase_and_frame. */
+/* Body of the resource display object advanced by update_animation_phase_and_frame. */
 typedef struct MenuAnimationPhaseObject {
     /* 0x00 */ s16 frame;
     /* 0x02 */ s16 transition;
@@ -78,13 +76,13 @@ enum StripResource {
 
 void invoke_body_update(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center);
-void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
+void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 
 void draw_textured_sprite_quad(struct DoorTransitionEffect *effect, struct ObjectPosition *position);
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* The first update of a new fading ring: sets its growth rates, timer and radii. From the next update on,
  * update_fading_ring runs it. */
-void initialize_fading_ring(MenuRingAnimationState *ring, struct ObjectPosition *unused_position);
+void init_fading_ring(MenuRingAnimationState *ring, struct ObjectPosition *unused_position);
 
 #endif

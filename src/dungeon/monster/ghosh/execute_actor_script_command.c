@@ -8,10 +8,8 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
-
 
 /* The opcodes of execute_actor_script_command. */
 enum GhoshActorCommand {
@@ -25,9 +23,7 @@ enum GhoshActorCommand {
 };
 
 /* Pending actions added for GHOSH_ACTOR_START_RETURN_EFFECT. */
-enum GhoshReturnActivity {
-    GHOSH_RETURN_PENDING_ACTIONS = 2, /* Reserve two pending actions once the five-point return effect succeeds */
-};
+#define GHOSH_RETURN_PENDING_ACTIONS 2 /* Reserve two pending actions once the five-point return effect succeeds */
 
 /* Executes the current actor script command and advances its repeat counter. */
 s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -101,7 +97,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
                               sprite->tile_y,
                               actor->creature.ground_height,
                               return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR,
-                              start_actor_fade_effect) == 0) {
+                              start_actor_fade_effect) == NULL) {
                 return 0;
             }
             actor->action_timer = 0;

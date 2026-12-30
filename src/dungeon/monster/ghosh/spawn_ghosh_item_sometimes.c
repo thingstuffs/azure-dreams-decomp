@@ -12,8 +12,6 @@
 #include "shared/direction.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
 /* When Ghosh's counter is 1 modulo 4, spawns a hidden Wind Crystal 128 units above Ghosh in half of the calls. */
 void spawn_ghosh_item_sometimes(void) {
     s32 world_x;
@@ -36,7 +34,7 @@ void spawn_ghosh_item_sometimes(void) {
     source_pos = ghosh_actor_node->position;
     source_state = NODE_BODY(source);
     if (((count & 3) == 1) && !(rand() & 1)) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
             effect_state->phase = GHOSH_ITEM_WAIT;
@@ -48,7 +46,7 @@ void spawn_ghosh_item_sometimes(void) {
             effect_pos = effect->position;
             effect_pos->x.w.i = source_pos->x.w.i;
             effect_pos->y.w.i = source_pos->y.w.i;
-            effect_pos->z.w.i = source_pos->z.w.i - 0x80;
+            effect_pos->z.w.i = source_pos->z.w.i - 128;
             effect_state->velocity_y = 0;
             effect_state->velocity_x = 0;
             effect_state->velocity_z = 0;

@@ -11,7 +11,6 @@ struct TownPlayerRecord;
 #include "shared/game_work.h"
 #include "shared/entity.h"
 
-
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/player/coordinates.h"
 #include "town/map.h"
@@ -30,9 +29,6 @@ struct TownObjectRecord; struct ObjectPosition;
 #include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 
-
-
-
 /* While walking, check for a fall, jump, Cross action or directional interaction before handling Circle, continued
  * movement or a stop. */
 void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -49,7 +45,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     height = query_capped_surface_height(position, &position_query_scratch);
     if ((height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(actor, position, sprite);
+            init_action_object(actor, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -84,7 +80,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         if (action_result == DIRECTION_ENTRY_SCRIPT) {
             store_input_angle(actor);
             save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
-            actor->carried_object = 0;
+            actor->carried_object = NULL;
             run_town_object_script(town_actor_control.collider.head.selected);
             return;
         } else {
@@ -102,7 +98,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
                 init_input_angle_random_timer_action(actor, (position), sprite);
                 return;
             } else {
-                init_ground_input_fallback(actor, position, sprite);
+                start_player_slowing_while_circle_held(actor, position, sprite);
                 return;
             }
         } else {

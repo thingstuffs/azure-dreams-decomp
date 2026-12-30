@@ -24,12 +24,10 @@ s32 check_door_status_inverted(TownObjectRecord *door) {
 }
 
 /* A door starts with work_90 display parts left to create. */
-enum DoorDisplaySize {
-    DOOR_LEAF_COUNT = 2, /* Create mirrored door meshes on opposite sides of the origin */
-};
+#define DOOR_LEAF_COUNT 2 /* Create mirrored door meshes on opposite sides of the origin */
 
 /* Initialize the record and select its handler according to its state_index. */
-void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void init_door_variant(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     u32 state_index;
 
     state_index = ((u8)(record_data->state_index));
@@ -51,8 +49,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
 
 /* If the bounds check fails, deactivate the door's spawn entry, unlink the door and mark it for removal; else run its
  * state handler. */
-void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     s32 check_result;
     void (*callback)(void *, void *, ObjectPosition *, SpriteFrameState *);
@@ -61,7 +58,7 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
 
     if (check_result != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
-        if (spawn_entry != 0) {
+        if (spawn_entry != NULL) {
             spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
@@ -78,7 +75,7 @@ void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unuse
     TownSpawnEntry *spawn_entry = object->spawn_entry;
     u8 part_index = object->state_index;
 
-    if (create_default_display_object(object, spawn_entry, origin, part_index) != 0) {
+    if (create_default_display_object(object, spawn_entry, origin, part_index) != NULL) {
         object->state_callback = &check_door_entry_and_open;
     }
 }
@@ -105,16 +102,16 @@ void open_door_to_target(TownObjectRecord *object, TownObjectRecord *collision_b
     if ((s16) object->origin_heading >= ANGLE_QUARTER_TURN) {
         object->origin_heading = ANGLE_QUARTER_TURN;
         change_door_map(object, collision_body->creation_argument);
-        object->state_callback = &door_no_op;
+        object->state_callback = &noop_door_state;
     }
 }
 
 /* Returns without performing any work. */
-void door_no_op(void) {
+void noop_door_state(void) {
 }
 
 /* Increase the door opening angle and switch handlers when fully open. */
-void advance_door_open_angle(TownObjectRecord *door) {
+void update_door_open_angle(TownObjectRecord *door) {
     door->origin_heading += 0x40;
     if ((s16) door->origin_heading >= ANGLE_QUARTER_TURN) {
         door->origin_heading = ANGLE_QUARTER_TURN;
@@ -122,16 +119,16 @@ void advance_door_open_angle(TownObjectRecord *door) {
     }
 }
 
-/* Decrement the countdown and switch to advance_door_close_angle when it expires. */
+/* Decrement the countdown and switch to update_door_close_angle when it expires. */
 void tick_door_open_countdown(TownObjectRecord *object) {
     object->timer--;
     if (object->timer <= 0) {
-        object->state_callback = &advance_door_close_angle;
+        object->state_callback = &update_door_close_angle;
     }
 }
 
 /* Decrease the door opening angle and switch handlers when closed. */
-void advance_door_close_angle(TownObjectRecord *door) {
+void update_door_close_angle(TownObjectRecord *door) {
     door->origin_heading -= 0x40;
     if ((s16)door->origin_heading <= 0) {
         door->origin_heading = 0;
@@ -140,15 +137,14 @@ void advance_door_close_angle(TownObjectRecord *door) {
 }
 
 /* Finds the active door object that was created with the given map change record or table. Suspended nodes and nodes with flag 0x400 are passed over. */
-void *find_door_keyed_node(struct InputRecord *map_change)
-{
+void *find_door_keyed_node(struct InputRecord *map_change) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next_node;
     TownObjectRecord *node_data;
     void *result;
 
     node = active_node_list_head;
-    if (node != 0) {
+    if (node != NULL) {
         do {
             next_node = node->next;
             if ((s32)node->update_callback < 0) {
@@ -161,9 +157,9 @@ void *find_door_keyed_node(struct InputRecord *map_change)
                 }
             }
             node = next_node;
-        } while (node != 0);
+        } while (node != NULL);
     }
-    result = 0;
+    result = NULL;
     return result;
 }
 
@@ -174,8 +170,8 @@ void door_open_demo_set_sub(struct InputRecord *map_change, s16 open_ticks) {
 
     door_object = find_door_keyed_node(map_change);
     door = NODE_BODY(door_object);
-    if (door_object != 0) {
-        door->state_callback = &advance_door_open_angle;
+    if (door_object != NULL) {
+        door->state_callback = &update_door_open_angle;
         door->timer = open_ticks;
     }
 }
@@ -205,7 +201,7 @@ void into_dn_door_demo_set(void) {
 
     door_object = find_door_keyed_node(&dungeon_entrance_map_change);
     door = NODE_BODY(door_object);
-    if (door_object != 0) {
+    if (door_object != NULL) {
         door->work_90 = DOOR_CHILD_COUNT;
         door->state_callback = &start_door_transition_effect;
     }
@@ -227,7 +223,7 @@ void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *
         return;
     }
     change_door_map(actor, collision_body->creation_argument);
-    actor->state_callback = &door_no_op;
+    actor->state_callback = &noop_door_state;
     start_timed_player_walk_to_xy(actor->heading, position->x.w.i, position->y.w.i);
 }
 
@@ -286,10 +282,10 @@ void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectReco
 void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 remaining_parts;
 
-    remaining_parts = initialize_door_transition_parts(&door_transition_state, position, door->work_90);
+    remaining_parts = create_door_transition_parts(&door_transition_state, position, door->work_90);
     door->work_90 = remaining_parts;
     if (remaining_parts == 0) {
-        no_op_callback_a(&door_transition_state, position, sprite);
+        noop_door_transition_hook(&door_transition_state, position, sprite);
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
@@ -303,7 +299,7 @@ void update_door_transition_spin(TownObjectRecord *door, TownObjectRecord *unuse
     step_door_transition_sprite(&door_transition_state, position, sprite);
     door->origin_heading += 0x10;
     if (animate_spinning_shrinking_object(&door_transition_state, position, sprite) != 0) {
-        door->timer = 0x20;
+        door->timer = 32;
         door->state_callback = &tick_door_countdown;
     }
 }
@@ -314,7 +310,7 @@ void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *collision_b
     object->timer--;
     if (object->timer <= 0) {
         change_door_map(object, collision_body->creation_argument);
-        object->state_callback = &door_no_op;
+        object->state_callback = &noop_door_state;
         into_dn_door_jobs();
     }
 }
@@ -333,7 +329,7 @@ void into_dn_door_jobs(void) {
 /* Returns 1 if the player walks or runs against the door, facing within a quarter turn of its heading (without
  * wrap-around), else 0. */
 s32 can_player_use_door(TownObjectRecord *object, TownObjectRecord *collision_body) {
-    if (get_box_overlap_axis(&collision_body->collider.head, &town_actor_control.collider) != 0) {
+    if (get_box_overlap_axis(&collision_body->collider.head, &town_actor_control.collider) != NULL) {
         TownPlayerRecord *player = &town_player_record;
         s32 player_facing = player->facing & ANGLE_MASK;
         s32 object_angle = object->heading & ANGLE_MASK;

@@ -3,8 +3,6 @@
 #include "shared/entity.h"
 #include "dungeon/effect/screen.h"
 
-
-
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "shared/actor_property_flags.h"

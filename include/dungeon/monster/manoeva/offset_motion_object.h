@@ -13,7 +13,7 @@ typedef struct OffsetMotionObjectBody {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_offset_motion_object(OffsetMotionObjectBody *object, struct ObjectPosition *motion,
+void update_offset_motion_object(OffsetMotionObjectBody *object, struct ObjectPosition *position,
                                  struct SpriteFrameState *sprite);
 
 #endif

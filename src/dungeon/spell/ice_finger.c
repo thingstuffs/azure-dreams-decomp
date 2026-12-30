@@ -29,14 +29,14 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_198a800_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
+void (*const ice_finger_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
 const StagedParticleDirectionTable target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/screen.h"
 
-enum { STAGED_RECT_SLOT_COUNT = 8 };
+#define STAGED_RECT_SLOT_COUNT 8
 
 /* Shifts the sprite color toward blue, lowers its depth bias, and clears its owner's indexed slot when
    the timer ends. */
@@ -61,8 +61,7 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unus
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
-{
+s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -106,13 +105,13 @@ s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *f
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;
-        if (next_node != 0) {
+        if (next_node != NULL) {
             point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
@@ -127,8 +126,7 @@ s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *f
 }
 
 /* Dims the point and schedules removal when its brightness reaches zero. */
-void fade_out_point(PointRecord *point)
-{
+void fade_out_point(PointRecord *point) {
     particle_activity = 1;
     point->brightness -= 8;
     if (point->brightness <= 0) {
@@ -144,8 +142,8 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
     s32 jitter;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (spawned != 0) {
+    spawned = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (spawned != NULL) {
         spawned->update_callback = fade_out_point;
         /* The sum is stored through a (u16) cast because the original does it so; the cast also keeps the code before
          * the next rand call matching. */
@@ -170,7 +168,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
 }
 
 /* Update effect motion, collisions, sprite fading and growth, and expiration. */
-void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
     s32 brightness;
     u16 collide_x;
@@ -208,12 +206,12 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
         < height) {
         effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 0x11;
+            position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (effect->bounced == 0) {
             effect->bounced = 1;
-            effect->velocity_x = (((rand() & 0x7F) << 0xB) + (-0x20000)) * 2;
-            effect->velocity_y = (((rand() & 0x7F) << 0xB) + (-0x20000)) * 2;
+            effect->velocity_x = (((rand() & 0x7F) << 11) + (-0x20000)) * 2;
+            effect->velocity_y = (((rand() & 0x7F) << 11) + (-0x20000)) * 2;
         }
     }
     brightness = (effect->remaining_ticks << 7) / effect->initial_ticks;
@@ -241,7 +239,7 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
 }
 
    /* Advance motion, resolve collisions, and mark expired objects for removal. */
-void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
 
     particle_activity = 1; motion->ticks_left--;
@@ -271,7 +269,7 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, Obje
                        position->z.w.i - 4) - 0x10) < height) {
         motion->velocity_x = motion->velocity_y = motion->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                               position->z.w.i - 4) - 0x11;
+                                               position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         motion->ticks_left = 0;
     }
@@ -312,13 +310,13 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
     s16 lifetime;
     s32 jitter;
 
-    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (node != 0) {
+    node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (node != NULL) {
         body = NODE_BODY(node);
-        lifetime = (rand() & 7) + 0x20;
+        lifetime = (rand() & 7) + 32;
         body->remaining_ticks = lifetime;
         body->initial_ticks = lifetime;
-        node->update_callback = advance_colliding_particle_sprite;
+        node->update_callback = update_colliding_particle_sprite;
         register_node(node, project_sprite_chain);
         render = node->sprite;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -333,13 +331,13 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
         position->y.w.i += view_reference_entity.y.w.i;
         position->z.w.i += view_reference_entity.z.w.i;
         jitter = rand() & 0x1F;
-        position->x.w.i -= 0x10;
+        position->x.w.i -= 16;
         position->x.w.i += jitter;
         jitter = rand() & 0x1F;
-        position->y.w.i -= 0x10;
+        position->y.w.i -= 16;
         position->y.w.i += jitter;
         jitter = rand() & 0x1F;
-        position->z.w.i -= 0x10;
+        position->z.w.i -= 16;
         position->z.w.i += jitter;
         body->velocity_z = rand();
         body->accel_z = 0x1000;
@@ -353,12 +351,9 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
     }
 }
 
-
-
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
 void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y,
-                   s16 offset_z)
-{
+                   s16 offset_z) {
     StagedParticleDirectionTable direction_points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
@@ -370,11 +365,11 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
 
     direction_points = target_effect_direction_steps;
     directions = direction_points.steps;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->ticks_left = 0xF;
-        effect->update_callback = advance_terrain_colliding_sprite;
+        motion->ticks_left = 15;
+        effect->update_callback = update_terrain_colliding_sprite;
         register_node(effect, project_sprite_chain);
 
         sprite = effect->sprite;
@@ -423,13 +418,9 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
     }
 }
 
-
-
-
 /* Spawns an effect with randomized position and direction-based motion. */
 void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 x, s16 y,
-                   s16 z)
-{
+                   s16 z) {
     StagedParticleDirectionTable points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
@@ -441,11 +432,11 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
 
     points = target_effect_direction_steps;
     point_base = points.steps;
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->ticks_left = 0x4;
-        effect->update_callback = advance_terrain_colliding_sprite;
+        motion->ticks_left = 4;
+        effect->update_callback = update_terrain_colliding_sprite;
         register_node(effect, project_sprite_chain);
 
         sprite = effect->sprite;
@@ -494,7 +485,6 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
     }
 }
 
-
 /* Use the first free rectangle out of eight for a seven-tick blue player afterimage. Count down even if none is free
  * and retire the spawner at expiry. */
 void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
@@ -523,8 +513,8 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
         draw_transformed_sprite_with_clip_rect(primary_actor_record, &slot_rects.rect[slot], capture_origin,
                                                CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
-        child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (child != 0) {
+        child = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (child != NULL) {
             child_work = NODE_BODY(child);
             child_work->ticks_left = 7;
             child_work->total_ticks = 7;
@@ -549,7 +539,7 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
 
             __builtin_memcpy(&child_work->part, &staged_particle_sprite_data, sizeof(child_work->part));
             display->source = &child_work->part;
-            child_work->part.rect.u0 = slot_rects.rect[slot].x - 0x40;
+            child_work->part.rect.u0 = slot_rects.rect[slot].x - 64;
             child_work->part.rect.v0 = slot_rects.rect[slot].y;
         }
     }
@@ -560,7 +550,6 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
     }
 }
 
-
 /* Creates a display object at the source position with zero scale and color. */
 void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *object;
@@ -569,10 +558,10 @@ void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPos
     ObjectPosition *source_pos;
     ObjectPosition *object_pos;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         body = NODE_BODY(object);
-        body->ticks_left = 0xB;
+        body->ticks_left = 11;
         body->source = spell;
         object->update_callback = spawn_blue_player_afterimage;
         register_node(object, project_sprite_chain);
@@ -611,10 +600,10 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
         effect->elapsed_ticks++;
         if (effect->elapsed_ticks < 7) {
             effect->frame_ticks = 0;
-            effect->part.rect.u0 += 0x18;
-            if ((effect->part.rect.u0 & 0xFF) == 0x60) {
+            effect->part.rect.u0 += 24;
+            if ((effect->part.rect.u0 & 0xFF) == 96) {
                 effect->part.rect.u0 = 0;
-                effect->part.rect.v0 += 0x20;
+                effect->part.rect.v0 += 32;
             }
         }
     }
@@ -628,10 +617,10 @@ void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosi
     effect->ticks_left--;
     sprite->scale_x -= 0x300;
     sprite->scale_y -= ONE / 8;
-    effect->part.rect.u0 -= 0x18;
-    if ((effect->part.rect.u0 & 0xFF) == 0xE8) {
-        effect->part.rect.u0 = 0x18;
-        effect->part.rect.v0 -= 0x20;
+    effect->part.rect.u0 -= 24;
+    if ((effect->part.rect.u0 & 0xFF) == 232) {
+        effect->part.rect.u0 = 24;
+        effect->part.rect.v0 -= 32;
     }
     if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
@@ -640,8 +629,7 @@ void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosi
 
    /* Moves the projectile against the terrain, shrinks it and throws off a particle each tick, until its time is up, it
     * meets the ground or it leaves the screen. */
-void advance_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectPosition *position, struct SpriteFrameState *render_state)
-{
+void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s32 height;
     s16 scale_x;
     s16 scale_y;
@@ -681,14 +669,14 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *body, Object
         body->velocity_x = body->velocity_y = body->velocity_z = 0;
         position->z.w.i =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i - 4) - 0x11;
+                          position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         body->ticks_left = 0;
     }
 
     if (body->elapsed_ticks++ >= 3) {
-        scale_x = render_state->scale_x;
-        scale_y = render_state->scale_y;
+        scale_x = sprite->scale_x;
+        scale_y = sprite->scale_y;
         scale_x -= 0x100;
         if (scale_x < 0) {
             scale_x = 0;
@@ -697,11 +685,11 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *body, Object
         if (scale_y < 0) {
             scale_y = 0;
         }
-        render_state->scale_x = scale_x;
-        render_state->scale_y = scale_y;
+        sprite->scale_x = scale_x;
+        sprite->scale_y = scale_y;
     }
 
-    create_randomized_paletted_sprite(body, position, render_state,
+    create_randomized_paletted_sprite(body, position, sprite,
                   position->x.w.i - view_reference_entity.x.w.i,
                   position->y.w.i - view_reference_entity.y.w.i,
                   position->z.w.i - view_reference_entity.z.w.i);
@@ -710,7 +698,7 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *body, Object
         NODE_MARK_REMOVE(body);
     }
 
-    if (render_state->flags & SPRITE_OFFSCREEN) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         NODE_MARK_REMOVE(body);
     }
 }
@@ -757,7 +745,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_x = effect->velocity_y = effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4)
-        - 0x11;
+        - 17;
         position->z.w.frac = 0;
         effect->ticks_left = 0;
     }
@@ -804,8 +792,7 @@ enum StagedParticlesPhase {
 };
 
 /* Update the staged particle effect and clear its actor state when it finishes. */
-void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, SpriteFrameState *sprite_arg)
-{
+void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, SpriteFrameState *sprite_arg) {
     StagedParticleDirectionTable offsets;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
@@ -827,7 +814,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
     case STAGED_PARTICLES_BEGIN:
         player = (PlayerRecord *)primary_actor_record;
         init_timer = 33;
-        player->trail_sprite_source = 0;
+        player->trail_sprite_source = NULL;
         player->actor.action_timer = init_timer;
         linked_effect_chain_count[0] = 6;
         particle_activity = 1;
@@ -855,8 +842,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
         if (spell->timer < 39) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&spell->x, 0)) {
                 if (spell->timer == 38) {
-                    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                    if (effect != 0) {
+                    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                    if (effect != NULL) {
                         effect_body = NODE_BODY(effect);
                         effect_body->ticks_left = 33;
                         effect->update_callback = expand_and_animate_sprite_effect;
@@ -882,8 +869,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                 }
 
                 if (spell->timer < 6) {
-                    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                    if (effect != 0) {
+                    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                    if (effect != NULL) {
                         StagedRectangleSpriteBody *rectangle = NODE_BODY(effect);
 
                         rectangle->ticks_left = 1;
@@ -938,7 +925,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
         return;
 
     case STAGED_PARTICLES_SCATTER:
-        if (primary_actor_record->creature.target != 0) {
+        if (primary_actor_record->creature.target != NULL) {
             if (spell->timer >= 13) {
                 if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&spell->x,
                     0)) {
@@ -950,12 +937,12 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                     }
                     spawn_timer = spell->timer;
                     if (spawn_timer == 16) {
-                        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                        if (effect != 0) {
+                        effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                        if (effect != NULL) {
                             effect_body = NODE_BODY(effect);
                             effect_body->ticks_left = 30;
                             effect_body->initial_ticks = 30;
-                            effect->update_callback = advance_particle_emitting_projectile;
+                            effect->update_callback = update_particle_emitting_projectile;
                             register_node(effect, project_sprite_chain);
                             sprite = effect->sprite;
                             sprite->tpage_abr = BLEND_ADD;
@@ -984,8 +971,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                             sprite->source = &effect_body->part;
                         }
                         if (spell->timer == spawn_timer) {
-                            effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                            if (effect != 0) {
+                            effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                            if (effect != NULL) {
                                 effect_body = NODE_BODY(effect);
                                 effect_body->ticks_left = 30;
                                 effect_body->initial_ticks = 30;
@@ -1023,8 +1010,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
             }
         } else {
             if (spell->timer == 16) {
-                effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (effect != 0) {
+                effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (effect != NULL) {
                     effect_body = NODE_BODY(effect);
                     effect_body->ticks_left = 7;
                     effect_body->initial_ticks = 7;
@@ -1067,7 +1054,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
 
     case STAGED_PARTICLES_WAIT_PARTS:
         if (particle_activity == 0) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             NODE_MARK_REMOVE(spell);

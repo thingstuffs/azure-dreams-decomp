@@ -18,8 +18,6 @@
 #include "engine/entity.h"
 #include "engine/object.h"
 
-
-
 #include "engine/sprite/set_sprite_group_frame.h"
 #include "slus.h"
 #include "engine/texture.h"
@@ -27,8 +25,7 @@
 #include "shared/action_log_codes.h"
 
 /* Updates actor callbacks, facing, movement, and terrain height. */
-void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     void *call_owner;
     ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
@@ -73,8 +70,8 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         special_callback = body->action_callback.handler;
-        if (special_callback == update_multi_form_actor_control) {
-            special_callback(body, motion, sprite, actor);
+        if (special_callback == update_beldo_large_turn) {
+            special_callback(body, position, sprite, actor);
             return;
         } else {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -83,7 +80,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     }
 
     call_owner = body;
-    call_motion = motion;
+    call_motion = position;
     call_sprite = sprite;
 
     previous_turn_updates = actor->creature.pending_turn_updates;
@@ -93,11 +90,11 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     update_callback = body->action_callback.handler;
     if (update_callback != NULL) {
-        update_callback(body, motion, sprite, actor);
+        update_callback(body, position, sprite, actor);
     }
-    beldo_large_callbacks[body->action_id](body, motion, sprite, actor);
+    beldo_large_callbacks[body->action_id](body, position, sprite, actor);
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, actor);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
     sprite_flags = sprite->flags;
@@ -131,18 +128,18 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
                                 (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
-        ((terrain_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        ((terrain_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                            actor->creature.ground_height - HEIGHT_STEP)),
          terrain_height < TERRAIN_NO_FLOOR)) {
         height_offset = body->height_offset.parts.high;
@@ -156,7 +153,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             } else {
                 body->height_offset.parts.high = terrain_height - height;
             }
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
@@ -172,7 +169,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i = body->tail.scratch.beldo_large.shake_step +
+    position->z.w.i = body->tail.scratch.beldo_large.shake_step +
                               (actor->creature.ground_height +
                                body->height_offset.parts.high);
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

@@ -4,12 +4,8 @@
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-
-
-
 /* Initialize each track's positions, timing and event state for the sequence format. */
-s32 initialize_audio_sequence_tracks(void)
-{
+s32 init_audio_sequence_tracks(void) {
     u32 track_index;
     SequenceTrack *track;
     s32 offset;

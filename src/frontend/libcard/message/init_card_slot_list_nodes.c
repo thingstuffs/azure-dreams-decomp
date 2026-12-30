@@ -1,11 +1,8 @@
 #include "frontend/libcard/slot_list.h"
 #include "frontend/libcard/message.h"
 
-
-
 /* Build the requested node links and copy their common display defaults. */
-void init_card_slot_list_nodes(CardSlotWindow *window, s32 count)
-{
+void init_card_slot_list_nodes(CardSlotWindow *window, s32 count) {
     s32 i;
     s32 word0;
     s32 word3;

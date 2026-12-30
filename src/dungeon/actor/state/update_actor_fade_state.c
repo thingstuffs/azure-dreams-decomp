@@ -11,9 +11,6 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/player/object.h"
 
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
@@ -21,7 +18,7 @@
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
-void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_wall_of_storm_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
     s16 countdown;
     s32 scale_x;
@@ -41,10 +38,10 @@ void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_SHORT_DEFEAT_REMOVE:
@@ -65,21 +62,21 @@ void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_
         body->action_timer--;
         if ((body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
             owner = g_dungeon_status.pending_display_owner;
-            if (owner == NODE_HEADER(entity)) {
+            if (owner == NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner);
             }
-            detach_record_and_update_slot_state(entity);
-            if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            detach_record_and_update_slot_state(actor);
+            if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-                if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
+                if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
                     tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             }
-            unlink_entity_node(entity);
-            NODE_MARK_REMOVE(entity);
+            unlink_entity_node(actor);
+            NODE_MARK_REMOVE(actor);
             decrement_bounded_counter();
         }
     }

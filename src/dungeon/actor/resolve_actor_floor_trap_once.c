@@ -22,7 +22,7 @@ s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, S
 
         result = trigger_actor_floor_trap(sprite, actor);
         if ((s16)result != TRAP_RESULT_PENDING) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             g_dungeon_status.trap_counts.pending_trap_count -= 1;
             body->action_phase = ACTOR_FLOOR_TRAP_DONE;
         }

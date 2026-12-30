@@ -10,7 +10,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/nyuel.h"
 
-
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -18,12 +17,9 @@ struct SpriteFrameState;
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
-/* Updates monster facing, runs actor callbacks, and applies motion and floor contact. */
-void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+/* Updates facing and animation first, then runs actor callbacks, and applies motion and ground contact.
+ * update_monster_motion_and_facing runs the callbacks before the facing. */
+void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s32 direction;
     s16 flip_index;
@@ -38,8 +34,8 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
         ActorActionHandler early_callback;
 
         early_callback = body->action_callback.handler;
-        if (early_callback == update_nyuel_behavior) {
-            early_callback(body, motion, sprite, body);
+        if (early_callback == update_nyuel_turn) {
+            early_callback(body, position, sprite, body);
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
@@ -47,7 +43,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
     }
 
     previous_turn_updates = body->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
         return;
     }
 
@@ -59,7 +55,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
 
         if (body->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
-            if (direction_frames != 0) {
+            if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite, direction_frames[direction_index], sprite->frame_index);
             }
             body->sprite_direction = direction;
@@ -89,30 +85,30 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
     }
 
     callback = body->action_callback.handler;
-    if (callback != 0) {
-        callback(body, motion, sprite, actor);
+    if (callback != NULL) {
+        callback(body, position, sprite, actor);
     }
 
-    nyuel_callbacks[body->action_id](body, motion, sprite, actor);
+    nyuel_callbacks[body->action_id](body, position, sprite, actor);
 
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, sprite, actor);
+        try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (body->action_state_flags & ACTION_NO_GRAVITY) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
 
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
@@ -126,7 +122,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
                     body->height_offset.parts.high = floor_height - actor->creature.ground_height;
                 }
 
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 body->fall_ticks = 0;
             }
@@ -144,7 +140,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 

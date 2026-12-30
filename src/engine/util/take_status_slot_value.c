@@ -4,7 +4,6 @@
 #include "engine/util.h"
 #include "shared/actor_status_ids.h"
 
-
 /* Clear the last slot of the requested type and return its value, or zero if absent. */
 s32 take_status_slot_value(ActorRecord *actor, s8 type) {
     s32 slot_index;

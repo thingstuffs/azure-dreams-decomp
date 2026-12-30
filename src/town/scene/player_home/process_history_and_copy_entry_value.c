@@ -8,8 +8,7 @@
 #include "town/data.h"
 
 /* Call process_history_entries_by_mode, then copy the table entry selected by the current index. */
-void process_history_and_copy_entry_value(void)
-{
+void process_history_and_copy_entry_value(void) {
     process_history_entries_by_mode();
     history_active_sets = history_entry_object_sets[town_scene_root->entry_index];
 }

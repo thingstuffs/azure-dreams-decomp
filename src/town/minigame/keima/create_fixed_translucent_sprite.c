@@ -16,18 +16,18 @@ void create_fixed_translucent_sprite(s32 user_data) {
     TownUserDataBody *instance_data;
     s32 color;
 
-    object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
+    object = alloc_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = noop_user_data_object;
         instance_data = NODE_BODY(object);
         register_node(object, draw_linked_sprites);
         render_state = object->sprite;
         instance_data->user_data = user_data;
-        object->position->x.w.i = 0xF0;
-        object->position->y.w.i = 0xAC;
+        object->position->x.w.i = 240;
+        object->position->y.w.i = 172;
         object->position->z.w.i = 0;
         render_state->scale_x = render_state->scale_y = ONE;
-        render_state->depth_bias = 0x10;
+        render_state->depth_bias = 16;
         render_state->source = &user_data_object_sprite_source;
         render_state->frame_index = 0;
         render_state->frame_ticks = 0;

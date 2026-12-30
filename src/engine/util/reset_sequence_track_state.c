@@ -3,8 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "slus/audio_sequence_state_data.h"
 
-
-
 /* Marks every sequence track finished and sets its read position back to zero. */
 void reset_sequence_track_state(void) {
     int one;

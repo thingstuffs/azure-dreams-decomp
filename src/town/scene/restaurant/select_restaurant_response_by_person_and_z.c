@@ -4,10 +4,6 @@
 #include "town/scene/restaurant_mode_responses.h"
 #include "town/scene.h"
 
-
-
-
-
 /* Returns the reply for Coppe, Dar, Bet or Hunter 52, the alternate one while the scene anchor's Z is -48 or -56; 0
  * for others. */
 u8 *select_restaurant_response_by_person_and_z(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id) {

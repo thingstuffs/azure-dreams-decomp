@@ -8,11 +8,6 @@
 #include "town/player/door_approach.h"
 #include "shared/direction.h"
 
-
-
-
-
-
 /* Stop the player, select walking frames and store the masked facing and target coordinates. Schedule eight ticks of
  * walking toward the offset point. */
 void start_player_walk_to_offset_point(s32 facing, s32 x, s32 y) {

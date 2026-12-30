@@ -2,7 +2,6 @@
 #include "town/shop/storage_menu.h"
 #include "common.h"
 
-
 /* Fills the ten storage slots, from display part 6 on, with the current page. */
 void fill_storage_page_slots(StorageOwner *storage) {
     ItemMenuInputObject *source_data;

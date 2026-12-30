@@ -5,7 +5,7 @@
 #include "shared/direction.h"
 
 /* Creates the door effect's shaded children from the last one down and sets the effect's starting values. Returns 0. */
-s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count) {
+s32 create_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count) {
     struct ObjectNodeHeader **items;
     s32 remaining;
 
@@ -14,7 +14,7 @@ s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct
     while (remaining > 0) {
         remaining--;
         items[remaining] = create_shaded_primitive_object(effect, remaining, origin);
-        if (items == 0) {
+        if (items == NULL) {
             return remaining + 1;
         }
     }
@@ -26,12 +26,12 @@ s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct
     effect->intensity = 0;
     effect->timer = 0;
     effect->brightness = COLOR_CHANNEL_MAX;
-    effect->texture_x = 0x340;
+    effect->texture_x = 832;
     effect->texture_y = 0;
-    effect->texture_width = 0x80;
-    effect->texture_height = 0x80;
-    effect->half_width = 0x80;
-    effect->half_height = 0xA0;
+    effect->texture_width = 128;
+    effect->texture_height = 128;
+    effect->half_width = 128;
+    effect->half_height = 160;
     effect->finished = 0;
     return 0;
 }

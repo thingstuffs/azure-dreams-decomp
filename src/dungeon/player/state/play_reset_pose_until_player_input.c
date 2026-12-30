@@ -13,8 +13,7 @@
 
 /* Holds the player's idle pose until a button is pressed, then plays the exit frames. Action input can start the
  * next action before those frames finish. */
-void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor)
-{
+void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
     ActorRecord *actor_state = &player->actor;
 

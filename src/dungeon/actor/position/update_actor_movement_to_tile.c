@@ -15,25 +15,24 @@ typedef struct Motion Motion;
 typedef struct TilePos TilePos;
 typedef struct ObjA3 ObjA3;
 
-
 /* Update motion toward the target tile and finalize movement when the countdown expires. */
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     u16 new_height;
 
     if (g_dungeon_status.flags & TURN_FAST) {
-        move_state->action_timer = 0;
+        body->action_timer = 0;
     }
-    frames_left = move_state->action_timer;
+    frames_left = body->action_timer;
     if (frames_left != 0) {
-        motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10) / frames_left;
-        motion->velocity_y.v =
-            (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10) / move_state->action_timer;
+        position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
+        position->velocity_y.v =
+            (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
     }
-    move_state->action_timer--;
-    if (move_state->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x,
+    body->action_timer--;
+    if (body->action_timer <= 0) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x,
                       sprite->tile_y);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
@@ -46,10 +45,10 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
             new_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
                 actor->creature.ground_height - HEIGHT_STEP);
-            move_state->height_offset.parts.high += actor->creature.ground_height - new_height;
+            body->height_offset.parts.high += actor->creature.ground_height - new_height;
             actor->creature.ground_height = new_height;
             if (!(actor->creature.state_flags & ACTOR_HOVERING)) {
-                move_state->height_offset.value = 0;
+                body->height_offset.value = 0;
             }
         }
         return 1;

@@ -2,8 +2,7 @@
 #include "town/devkit.h"
 
 /* Clears bitmap bits for three pairs of stored IDs. */
-void clear_stored_id_bits(void)
-{
+void clear_stored_id_bits(void) {
     s32 slot;
     s32 slot_offset;
 

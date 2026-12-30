@@ -31,8 +31,6 @@
 #include "shared/spell_ids.h"
 #include "sdk/rand.h"
 
-
-
 /* Both groups initialize the spell link and the tail. Only the burst sets the target coordinates. */
 typedef struct HomingParticleInit {
     /* PAD: Bytes 0x04-0x0B, 0x12-0x4B keep the body layout.
@@ -46,7 +44,7 @@ typedef struct HomingParticleInit {
     s16 unk_4C;
 } HomingParticleInit;
 
-void (*const dungeon_1852800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noasled_spell;
+void (*const noasled_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noasled_spell;
 
 /* SpellEffectHeader.phase of update_noasled_spell. */
 enum DistortionStrikePhase {
@@ -99,7 +97,7 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
         }
         particle_texture = &secondary_sprite;
         while (facing_count_or_distance >= 0) {
-            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 s32 scale;
                 register_node(object, project_sprite_chain);
@@ -109,12 +107,12 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
                 particle_data = NODE_BODY(object);
                 object->position->y.v = position->y.v;
                 for (jitter_count = 1; jitter_count >= 0; jitter_count--) {
-                    object->position->x.w.i += rand() % 32 - 0x10;
-                    object->position->y.w.i += rand() % 32 - 0x10;
+                    object->position->x.w.i += rand() % 32 - 16;
+                    object->position->y.w.i += rand() % 32 - 16;
                 }
                 object->position->z.w.i =
                     sample_terrain_surface_height(object->position->x.w.i, object->position->y.w.i,
-                        position->z.w.i - 0x30);
+                        position->z.w.i - 48);
                 if (object->position->z.w.i >= TERRAIN_NO_FLOOR) {
                     object->position->z.w.i = position->z.w.i;
                 }
@@ -166,8 +164,8 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
                 facing_count_or_distance = jitter_count;
             }
             strike->ticks_left = facing_count_or_distance * 4;
-            position->velocity_x.v = step_x << 0x14;
-            position->velocity_y.v = step_y << 0x14;
+            position->velocity_x.v = step_x << 20;
+            position->velocity_y.v = step_y << 20;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             strike->effect.phase += 1;
             return;
@@ -192,7 +190,7 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
                 return;
             }
             target->creature.property_flags |= ACTOR_MOTION_HELD;
-            strike->ticks_left = 0x14;
+            strike->ticks_left = 20;
             strike->effect.phase += 1;
             return;
         }
@@ -200,17 +198,17 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
 
     case DISTORTION_STRIKE_DISTORT:
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 0x30);
+            position->z.w.i - 48);
         for (facing_count_or_distance = 3; facing_count_or_distance >= 0; facing_count_or_distance--) {
-            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 register_node(object, project_sprite_chain);
                 particle_data = NODE_BODY(object);
                 sprite = object->sprite;
                 object->update_callback = update_homing_brightening_effect;
-                object->position->x.w.i = (particle_data->target_x = position->x.w.i) + rand() % 128 - 0x40;
-                object->position->y.w.i = (particle_data->target_y = position->y.w.i) + rand() % 128 - 0x40;
-                object->position->z.w.i = (particle_data->target_z = ground_height) + rand() % 64 - 0x80;
+                object->position->x.w.i = (particle_data->target_x = position->x.w.i) + rand() % 128 - 64;
+                object->position->y.w.i = (particle_data->target_y = position->y.w.i) + rand() % 128 - 64;
+                object->position->z.w.i = (particle_data->target_z = ground_height) + rand() % 64 - 128;
                 color = 0x101010;
                 sprite_flags = sprite->flags;
                 sprite->scale_x = sprite->scale_y = ONE;
@@ -270,13 +268,13 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
             strike->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(strike);
     }
 }
 
 /* Paralyses the caster's target for a random time if it is of the fire element and can be paralysed. */
-void try_paralyze_fire_element_target(ActorRecord *owner) {
+void paralyze_fire_element_target(ActorRecord *owner) {
     u32 flags;
     ActorRecord *target;
 

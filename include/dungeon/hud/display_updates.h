@@ -10,13 +10,7 @@
 struct DungeonMenuSetupBody;
 typedef void (*Func)(struct DungeonMenuSetupBody *, MenuDisplayNode *);
 
-
-
 struct DungeonMenuSetupBody;
-
-
-
-
 
 typedef void (*FinalFunc)(void *);
 

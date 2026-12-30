@@ -3,10 +3,8 @@
 #include "engine/menu.h"
 #include "engine/effect.h"
 
-
 /* Checks sub-state, restores the saved callback and cleans up on a nonzero result, then returns the result. */
-s32 run_state_callback_and_restore(MenuSelectionBody *menu)
-{
+s32 run_state_callback_and_restore(MenuSelectionBody *menu) {
     s32 check_result = call_menu_state_callback(menu);
 
     if (check_result != 0) {

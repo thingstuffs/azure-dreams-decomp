@@ -8,7 +8,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "engine/node.h"
 
-
 /* Creates a black Ghosh effect at the supplied position and links its owner and source position for later
  * updates. */
 void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused_sprite) {
@@ -17,8 +16,8 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
     GhoshTrackedFadeBody *effect_state;
     ObjectPosition *effect_pos;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE, &NODE_HEADER(owner)->next);
-    if (effect != 0) {
+    effect = alloc_list_node(NODE_WITH_SPRITE, &NODE_HEADER(owner)->next);
+    if (effect != NULL) {
         owner->tail.scratch.scene_u_boat.effect = effect;
         effect->update_callback = spin_and_fade_u_boat_effect;
         register_node(effect, draw_linked_sprites_clipped);

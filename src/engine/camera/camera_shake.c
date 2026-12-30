@@ -7,8 +7,7 @@
 
 /* The horizontal shift reads the amplitude's integer half through
  * timed_entity_motion_delta_alias at offset 6. */
-void apply_camera_shake(MATRIX *matrix)
-{
+void apply_camera_shake(MATRIX *matrix) {
     GameWork *game_work = &g_game_work;
     CameraShakeState *motion_state = &camera_shake_state;
 

@@ -20,7 +20,7 @@ enum FlightLineTick {
 };
 
 /* The velocity is the distance to the target divided by this many ticks. */
-enum { FLIGHT_LINE_TICKS = 15 };
+#define FLIGHT_LINE_TICKS 15
 
 enum LineEndpoint { LINE_TAIL = 0, LINE_TIP = 1 };
 
@@ -31,8 +31,7 @@ enum {
 };
 
 /* The tip and tail each travel from 2/8 to 8/8 of the path. Their colors use the same count. */
-static __inline__ s32 line_eighths(enum LineEndpoint moving, s32 ticks)
-{
+static __inline__ s32 line_eighths(enum LineEndpoint moving, s32 ticks) {
     return moving == LINE_TIP ? ticks + 1 : ticks - FLIGHT_LINE_EXTEND_LAST;
 }
 
@@ -53,24 +52,21 @@ static __inline__ s32 line_eighths(enum LineEndpoint moving, s32 ticks)
     ADVANCE_LINE_AXIS(points, moving, vz, ticks, delta);                                            \
 }
 
-static __inline__ void set_gray_tail(LINE_G2 *packet)
-{
+static __inline__ void set_gray_tail(LINE_G2 *packet) {
     packet->r0 = LINE_GRAY;
     packet->g0 = LINE_GRAY;
     packet->b0 = LINE_GRAY;
 }
 
 /* The tip stays violet while the tail catches up. */
-static __inline__ void set_violet_tip(LINE_G2 *packet, s32 violet_red)
-{
+static __inline__ void set_violet_tip(LINE_G2 *packet, s32 violet_red) {
     packet->r1 = violet_red;
     packet->g1 = 0;
     packet->b1 = LINE_VIOLET_BLUE;
 }
 
 /* Color the moving tip while the tail stays gray. Red, green and blue rise with each eighth. */
-static __inline__ void shade_moving_tip(LINE_G2 *packet, s32 ticks)
-{
+static __inline__ void shade_moving_tip(LINE_G2 *packet, s32 ticks) {
     s32 red_step = 15;
     s32 green_step = 8;
     s32 blue_step = 23;
@@ -86,8 +82,7 @@ static __inline__ void shade_moving_tip(LINE_G2 *packet, s32 ticks)
 }
 
 /* Color the moving tail while the tip stays violet. Red and blue rise with each eighth, green falls. */
-static __inline__ void shade_moving_tail(LINE_G2 *packet, s32 ticks, s32 violet_red)
-{
+static __inline__ void shade_moving_tail(LINE_G2 *packet, s32 ticks, s32 violet_red) {
     s32 red_step = 15;
     s32 green_step = 8;
     s32 blue_step = 23;
@@ -103,15 +98,13 @@ static __inline__ void shade_moving_tail(LINE_G2 *packet, s32 ticks, s32 violet_
 }
 
 /* RotTransPers packs screen X and Y into one word and returns a quarter of the screen Z. */
-static __inline__ s32 project_line_endpoint(ProjectedQuadScratch *scratch, enum LineEndpoint end)
-{
+static __inline__ s32 project_line_endpoint(ProjectedQuadScratch *scratch, enum LineEndpoint end) {
     return RotTransPers(&scratch->vertices[end], &scratch->screen[end].word,
                         &scratch->depth_cue, &scratch->gte_flag);
 }
 
 /* Project both ends and link the packet at their mean depth. */
-static __inline__ void queue_flight_line(ProjectedQuadScratch *scratch, LINE_G2 *packet)
-{
+static __inline__ void queue_flight_line(ProjectedQuadScratch *scratch, LINE_G2 *packet) {
     scratch->start_depth = project_line_endpoint(scratch, LINE_TAIL);
     scratch->end_depth = project_line_endpoint(scratch, LINE_TIP);
     packet->x0 = scratch->screen[LINE_TAIL].parts.x;

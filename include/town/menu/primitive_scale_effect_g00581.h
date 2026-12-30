@@ -5,8 +5,6 @@
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 void start_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

@@ -37,7 +37,7 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
                     menu->destination_index, dest_capacity);
                 *new_item = *selected_item;
                 dest_slot[0] = new_item;
-                dest_slot[1] = 0;
+                dest_slot[1] = NULL;
                 source_group = menu->source_index;
                 remove_selected_entry_from_list(menu->lists[source_group], menu->groups[source_group].position);
                 menu->groups[menu->source_index].count--;

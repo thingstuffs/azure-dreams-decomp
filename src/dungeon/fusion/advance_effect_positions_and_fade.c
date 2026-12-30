@@ -3,9 +3,8 @@
 #include "shared/object_node.h"
 #include "dungeon/actor/effect.h"
 
-
 /* Advance effect positions, fade the color, and flag expiration when the timer ends. */
-void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite) {
+void update_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite) {
     u8 intensity;
 
     positions->x.v += effect->step_x;

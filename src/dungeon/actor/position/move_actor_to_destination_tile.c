@@ -17,9 +17,9 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
         g_dungeon_status.movement_frames_left = 0;
     }
     if (g_dungeon_status.movement_frames_left != 0) {
-        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 0x10)
+        motion->velocity_x.v = ((tile_center(sprite->tile_x) << 16)
             - motion->x.v) / g_dungeon_status.movement_frames_left;
-        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 0x10)
+        motion->velocity_y.v = ((tile_center(sprite->tile_y) << 16)
             - motion->y.v) / g_dungeon_status.movement_frames_left;
     }
     input_flags = player->actor.action_work.player.input_flags;

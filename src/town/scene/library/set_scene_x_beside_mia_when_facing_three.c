@@ -4,9 +4,7 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 
-
-
-/* Puts the player's facing and position into the script variables. At facing 3 X becomes Mia's, 0x30 to the side
+/* Puts the player's facing and position into the script variables. At facing 3 X becomes Mia's, 48 to the side
  * where the player is, and 1 is returned; else 0. */
 s32 set_scene_x_beside_mia_when_facing_three(void) {
     TownResourceContext *root;
@@ -32,9 +30,9 @@ s32 set_scene_x_beside_mia_when_facing_three(void) {
     same_position = (*context_ptr)->position;
     if (same_position->variables[0] == 3) {
         if (mia_x < same_position->variables[TOWN_VAR_X]) {
-            new_x = mia_x + 0x30;
+            new_x = mia_x + 48;
         } else {
-            new_x = mia_x - 0x30;
+            new_x = mia_x - 48;
         }
         same_position->variables[TOWN_VAR_X] = new_x;
         return 1;

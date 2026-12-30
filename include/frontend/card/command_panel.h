@@ -15,9 +15,7 @@ enum {
 };
 
 /* The devkit command panel and its cursor use the same number of rows. */
-enum CardOptionCount {
-    CARD_OPTION_COUNT = 4, /* Wrap the option cursor after the last visible devkit row */
-};
+#define CARD_OPTION_COUNT 4 /* Wrap the option cursor after the last visible devkit row */
 
 /* CARD_DEV's four-row panel has a distinct pointer-table layout. */
 typedef struct CardDevCommandPanel {

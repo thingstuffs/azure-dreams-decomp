@@ -7,17 +7,15 @@
 #include "dungeon/monster/beldo_large_overlay_object_data.h"
 #include "engine/node.h"
 
-
 /* Creates a sprite object with the selected sprite command and stores its global pointer. */
-void create_encounter_overlay(s32 variant)
-{
+void create_encounter_overlay(s32 variant) {
     ObjectNodeHeader *obj;
     EncounterOverlayBody *overlay;
     SpriteFrameState *sprite;
     SpritePartTexture *copy_src;
     ObjectPosition *coords;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
         overlay = NODE_BODY(obj);
         overlay->slide_timer = 0;
@@ -29,8 +27,8 @@ void create_encounter_overlay(s32 variant)
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
         coords = obj->position;
-        coords->x.w.i = 0xA0;
-        coords->y.w.i = 0xA;
+        coords->x.w.i = 160;
+        coords->y.w.i = 10;
         coords->z.w.i = 2;
 
         sprite = obj->sprite;

@@ -4,7 +4,7 @@
 #include "town/shop/storage_command_display_setup.h"
 
 /* The renderer uses the links as the parent display node and walks each following part as a separate child node. */
-void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector) {
+void init_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;
@@ -21,15 +21,15 @@ void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlo
 
     links->display = &part->fields;
     links->position = vector;
-    links->draw_commands = 0;
+    links->draw_commands = NULL;
 
     links->display->color.c.r = 0;
     links->display->color.c.g = 0;
     links->display->color.c.b = 0;
     links->display->x = 0;
     links->display->y = 0;
-    links->display->depth = 0x200;
+    links->display->depth = 512;
     links->display->scale_y = 0x1000;
-    links->position->position.offset_y = 0x30;
+    links->position->position.offset_y = 48;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

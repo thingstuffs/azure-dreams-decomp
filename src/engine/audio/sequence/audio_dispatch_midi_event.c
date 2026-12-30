@@ -4,10 +4,8 @@
 #include "slus.h"
 #include "slus/audio_sequence_state_data.h"
 
-
 /* Dispatch a MIDI channel event and handle track state save, restore, and repeat controls. */
-void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data)
-{
+void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data) {
     s32 channel;
     u32 track_index;
     s32 track_count;

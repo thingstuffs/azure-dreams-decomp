@@ -6,10 +6,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
-
-
-
 /* Clears the hospital first-visit flags; sets F_sbs16_pad04 and returns 1 after F_sbs16_top while pad00 is clear,
  * else reserves stream 0x10 and returns 0. */
 s32 check_hospital_sbs16_prerequisites(void) {

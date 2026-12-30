@@ -15,7 +15,6 @@
 #include "dungeon/system.h"
 #include "dungeon/item/message.h"
 
-
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -82,7 +81,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         }
     } else {
         log_entry = read_next_action_log_entry();
-        if (log_entry != 0) {
+        if (log_entry != NULL) {
             if ((log_entry->action & LOG_ACTION_CODE_MASK) == LOG_ACTION_LEAVE_ITEM) {
                 return 1;
             }

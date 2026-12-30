@@ -24,13 +24,13 @@ struct ObjectPosition;
  * stepping, the player enters the level-up state and the target gains a level. Returns 1 while a level-up is pending
  * and any actor is active. */
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
-    if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == 0) {
+    if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == NULL) {
         return 0;
     }
     if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         actor_state->action_id = PLAYER_STATE_LEVEL_UP;
         actor_state->action_phase = 0;
-        actor_state->action_callback.handler = 0;
+        actor_state->action_callback.handler = NULL;
         start_camera_tracking_if_near(NODE_HEADER(actor_state), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (!(target->creature.state_flags & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
@@ -42,7 +42,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *pos
             dungeon_music_restart_pending = 1;
             scene_music_hold = SCENE_MUSIC_FREE;
         }
-        actor_state->action_timer = 0x78;
+        actor_state->action_timer = 120;
         raise_entity_level(target, LEVEL_UP_SHOW_MESSAGE);
     }
     return 1;

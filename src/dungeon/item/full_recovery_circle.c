@@ -22,8 +22,7 @@ enum {
 };
 
 /* Processes the two object slots if has_enough_available_nodes(2) succeeds. */
-s32 begin_familiar_restoration_effects(void)
-{
+s32 begin_familiar_restoration_effects(void) {
     s32 slot;
     ActorRecord *familiar;
     SpriteFrameState *sprite;
@@ -34,7 +33,7 @@ s32 begin_familiar_restoration_effects(void)
 
     for (slot = 0; slot < 2; slot++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             sprite = NODE_HEADER(familiar)->sprite;
             create_familiar_restoration_effect(sprite->tile_x, sprite->tile_y,
                           familiar->creature.ground_height);
@@ -56,7 +55,7 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s
     }
     if (target == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
-        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, 0);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, NULL);
         return 0;
     }
     if (!ITEM_TARGET_IS_RESUMED(target)) {
@@ -69,7 +68,7 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->creature.ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
+            target->creature.ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == NULL) {
             return 0;
         }
         display_formatted_context_message(full_recovery_circle_message);
@@ -171,13 +170,13 @@ ObjectNodeHeader *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32
     SpriteFrameState *render_state;
     FamiliarRestorationBody *object_state;
 
-    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    if (object != NULL) {
         object->update_callback = update_familiar_restoration_effect;
         register_node(object, draw_linked_sprites_clipped);
         position = object->position;
-        position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
-        position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
+        position->x.w.i = ((tile_x << 16) >> 10) + 32;
+        position->y.w.i = ((tile_y << 16) >> 10) + 32;
         position->z.w.i = z;
         render_state = object->sprite;
         render_state->source = &familiar_restore_sprite_data[0];

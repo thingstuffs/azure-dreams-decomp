@@ -19,7 +19,7 @@
 #include "shared/direction.h"
 #include "shared/actor_property_flags.h"
 
-enum { RISE_ORB_COUNT = 32 };
+#define RISE_ORB_COUNT 32
 
 #define ORBIT_FLIGHT_TICKS(ticks, delta, axis) { \
     (ticks) = (delta).vx; \
@@ -44,7 +44,7 @@ enum { RISE_ORB_COUNT = 32 };
     (motion)->z.w.i -= (motion)->velocity_z.w.i * (rewind); \
 }
 
-void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
     SVECTOR delta;
@@ -67,9 +67,9 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         spell->direction = FACING_DIRECTION(caster->creature.facing);
         spell->age = 0;
         spell->busy = 0;
-        spell->core = 0;
+        spell->core = NULL;
         for (i = 0; i < RISE_ORB_COUNT; i++) {
-            spell->orbs[i] = 0;
+            spell->orbs[i] = NULL;
         }
         sprite->color.word = COLOR_NEUTRAL;
         /* fall through */
@@ -81,15 +81,15 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         }
         caster_position = caster_node->position;
 
-        motion->x.w.i = caster_position->x.w.i;
-        motion->y.w.i = caster_position->y.w.i;
-        motion->z.w.i = caster_position->z.w.i;
+        position->x.w.i = caster_position->x.w.i;
+        position->y.w.i = caster_position->y.w.i;
+        position->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta.vx;
-            motion->y.w.i += delta.vy;
-            motion->z.w.i += delta.vz;
+            position->x.w.i += delta.vx;
+            position->y.w.i += delta.vy;
+            position->z.w.i += delta.vz;
         } else {
-            motion->z.w.i -= 64;
+            position->z.w.i -= 64;
         }
         if (!(spell->flags & 1)) {
             register_node(NODE_HEADER(spell), draw_orbit_burst_by_phase);
@@ -100,13 +100,13 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         }
         if (caster->creature.target) {
             target_position = NODE_HEADER(caster->creature.target)->position;
-            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
-            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
-            delta.vz = abs(caster->creature.target->creature.ground_height - motion->z.w.i);
+            delta.vx = abs(target_position->x.w.i - position->x.w.i);
+            delta.vy = abs(target_position->y.w.i - position->y.w.i);
+            delta.vz = abs(caster->creature.target->creature.ground_height - position->z.w.i);
             ORBIT_FLIGHT_TICKS(spell->duration, delta, i);
-            motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
-            motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
-            motion->velocity_z.w.i = (caster->creature.target->creature.ground_height - motion->z.w.i) / spell->duration;
+            position->velocity_x.w.i = (target_position->x.w.i - position->x.w.i) / spell->duration;
+            position->velocity_y.w.i = (target_position->y.w.i - position->y.w.i) / spell->duration;
+            position->velocity_z.w.i = (caster->creature.target->creature.ground_height - position->z.w.i) / spell->duration;
             spell->effect.phase++;
         } else {
             i = 0;
@@ -139,40 +139,40 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             target_position->x.w.i = end_x;
             end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
             target_position->y.w.i = end_y;
-            target_position->z.w.i = motion->z.w.i + 32;
-            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
-            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
-            delta.vz = abs(target_position->z.w.i - motion->z.w.i);
+            target_position->z.w.i = position->z.w.i + 32;
+            delta.vx = abs(target_position->x.w.i - position->x.w.i);
+            delta.vy = abs(target_position->y.w.i - position->y.w.i);
+            delta.vz = abs(target_position->z.w.i - position->z.w.i);
             ORBIT_FLIGHT_TICKS(spell->duration, delta, i);
-            motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
-            motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
-            motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
+            position->velocity_x.v = (target_position->x.v - position->x.v) / spell->duration;
+            position->velocity_y.v = (target_position->y.v - position->y.v) / spell->duration;
+            position->velocity_z.v = (target_position->z.v - position->z.v) / spell->duration;
             spell->effect.phase = ORBIT_BURST_FLY_ASTRAY;
         }
         spell->timer = 0;
         spell->age = 0;
         break;
     case ORBIT_BURST_FLY:
-        motion->x.w.i += motion->velocity_x.w.i;
-        motion->y.w.i += motion->velocity_y.w.i;
-        motion->z.w.i += motion->velocity_z.w.i;
+        position->x.w.i += position->velocity_x.w.i;
+        position->y.w.i += position->velocity_y.w.i;
+        position->z.w.i += position->velocity_z.w.i;
         if (spell->timer >= spell->duration) {
             spell->timer = 0;
             spell->effect.phase++;
             target_position = NODE_HEADER(caster->creature.target)->position;
-            motion->x.w.i = target_position->x.w.i;
-            motion->y.w.i = target_position->y.w.i;
-            motion->z.w.i = caster->creature.target->creature.ground_height;
-            spell->core = create_effect_sprite_at(motion);
+            position->x.w.i = target_position->x.w.i;
+            position->y.w.i = target_position->y.w.i;
+            position->z.w.i = caster->creature.target->creature.ground_height;
+            spell->core = create_effect_sprite_at(position);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         } else {
-            allocate_effect_at_coordinates(spell, motion);
+            create_effect_at_coordinates(spell, position);
         }
         break;
     case ORBIT_BURST_ARRIVE:
         if (spell->timer >= 16) {
             for (i = 31; i >= 0; i--) {
-                spell->orbs[i] = create_orbit_sprite_at_index(motion, i);
+                spell->orbs[i] = create_orbit_sprite_at_index(position, i);
             }
             spell->timer = 0;
             spell->effect.phase++;
@@ -180,7 +180,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         break;
     case ORBIT_BURST_ORBIT:
         if (!(spell->timer & 3)) {
-            spawn_sprite_at_random_radial_offset(motion);
+            spawn_sprite_at_random_radial_offset(position);
         }
         if (spell->timer >= 32) {
             spell->timer = 0;
@@ -188,13 +188,13 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             if (spell->core) {
                 spell->core->flags |= NODE_REMOVE;
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
-                spell->core = 0;
+                spell->core = NULL;
             }
             for (i = 31; i >= 0; i--) {
                 if (spell->orbs[i]) {
                     spell->orbs[i]->flags |= NODE_REMOVE;
                     object_removal_flags |= OBJECT_REMOVE_PENDING;
-                    spell->orbs[i] = 0;
+                    spell->orbs[i] = NULL;
                 }
             }
         }
@@ -209,23 +209,23 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         break;
     case ORBIT_BURST_WAIT_PARTS:
         if (!spell->busy) {
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(spell);
         }
         break;
     case ORBIT_BURST_FLY_ASTRAY:
         if (spell->timer < 5 && spell->timer <= spell->duration) {
-            EMIT_RISE_TRAIL(spell, motion, spell->timer, spell->timer);
+            EMIT_RISE_TRAIL(spell, position, spell->timer, spell->timer);
         } else if (spell->timer <= spell->duration) {
             if (spell->duration < 4) {
-                EMIT_RISE_TRAIL(spell, motion, spell->duration + 1, spell->duration);
+                EMIT_RISE_TRAIL(spell, position, spell->duration + 1, spell->duration);
             } else {
-                EMIT_RISE_TRAIL(spell, motion, 5, 4);
+                EMIT_RISE_TRAIL(spell, position, 5, 4);
             }
         } else if (spell->timer <= spell->duration + 4 && spell->timer <= spell->duration * 2) {
-            motion->x.w.i += motion->velocity_x.w.i;
-            motion->y.w.i += motion->velocity_y.w.i;
-            motion->z.w.i += motion->velocity_z.w.i;
+            position->x.w.i += position->velocity_x.w.i;
+            position->y.w.i += position->velocity_y.w.i;
+            position->z.w.i += position->velocity_z.w.i;
         } else {
             spell->effect.phase = ORBIT_BURST_WAIT_PARTS;
             spell->timer = 0;

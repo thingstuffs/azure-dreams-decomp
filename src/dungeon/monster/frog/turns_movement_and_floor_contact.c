@@ -18,8 +18,7 @@
 #include "dungeon/monster/path_choice.h"
 
 /* Update entity callbacks, facing, movement, and floor contact. */
-void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler callback;
     ActorRecord *actor;
     s16 previous_turn_updates;
@@ -33,8 +32,8 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = entity->action_callback.handler;
-        if (early_callback == update_idle_actor_turn) {
-            early_callback(entity, motion, sprite, entity);
+        if (early_callback == update_frog_turn) {
+            early_callback(entity, position, sprite, entity);
             return;
         }
         entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -42,18 +41,18 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     }
 
     previous_turn_updates = entity->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, entity) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
     callback = entity->action_callback.handler;
-    if (callback != 0) {
-        callback(entity, motion, sprite, entity);
+    if (callback != NULL) {
+        callback(entity, position, sprite, entity);
     }
-    actor_contact_callbacks[entity->action_id](entity, motion, sprite, entity);
+    actor_contact_callbacks[entity->action_id](entity, position, sprite, entity);
 
     if (previous_turn_updates != entity->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(entity, motion, sprite, entity);
+        try_move_actor_to_valid_position(entity, position, sprite, entity);
     }
 
     sprite_flags = sprite->flags;
@@ -62,7 +61,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         compare_direction = lookup_direction;
         if (entity->sprite_direction != compare_direction) {
             unsigned char **direction_table = sprite->frameTable;
-            if (direction_table != 0) {
+            if (direction_table != NULL) {
                 select_record_entry_and_value(sprite,
                               direction_table[compare_direction],
                               sprite->frame_index);
@@ -91,8 +90,8 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
     }
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (entity->action_id == ACTOR_STATE_NO_OP) {
         s16 hop_timer;
@@ -106,13 +105,13 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         }
 
         if (entity->action_work.parts.ticks == 0) {
-            motion->velocity_z.v = WORLD_UNITS(-32);
+            position->velocity_z.v = WORLD_UNITS(-32);
         }
 
         if (entity->action_work.parts.ticks >= -7 && entity->action_work.parts.ticks <= 0) {
-            motion->velocity_z.v += WORLD_UNITS(4);
+            position->velocity_z.v += WORLD_UNITS(4);
         } else {
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
         }
 
         if (entity->action_work.parts.ticks < -7) {
@@ -126,25 +125,25 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     if (entity->action_state_flags & ACTION_NO_GRAVITY) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v +=
+        position->velocity_z.v +=
             (entity->fall_ticks * 5) << 14;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += motion->velocity_z.v;
+    entity->height_offset.value += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             if (entity->height_offset.parts.high + actor->creature.ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else if (floor_height >= actor->creature.ground_height) {
                 entity->height_offset.value = 0;
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             } else {
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
                 entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
@@ -164,29 +163,28 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     } else {
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i =
+    position->z.w.i =
         actor->creature.ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
 /* An actor's waiting state: handles queued moves, sleep, pushes, lifting, level ups and its turn, and faces a player
  * next to it. */
-void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteSourceEntry **anim_table;
     s8 room_index;
     u16 facing_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_queued_path(body, motion, sprite, actor);
+        advance_actor_queued_path(body, position, sprite, actor);
         return;
     }
 
     if (actor->creature.mp == 0) {
         void *current_table;
 
-        begin_actor_out_of_mp(body, motion, sprite, actor);
+        begin_actor_out_of_mp(body, position, sprite, actor);
         current_table = sprite->frameTable;
         anim_table = actor_action_frames;
         if (current_table == anim_table) {
@@ -202,14 +200,14 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 actor->creature.state_flags &= ~ACTOR_HOVERING;
                 return;
             }
-            if (try_begin_actor_sleep(body, motion, sprite, 0)) {
+            if (try_begin_actor_sleep(body, position, sprite, NULL)) {
                 return;
             }
         }
 
         if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
             if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(body, motion, sprite, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
@@ -227,7 +225,7 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
             if (actor->creature.hp_delta != 0) {
-                if (apply_healing_or_begin_recoil(body, motion, sprite, 0)) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, NULL)) {
                     return;
                 }
             }
@@ -235,20 +233,20 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
             if (actor->creature.state_flags & ACTOR_LIFTED) {
                 body->height_offset.value = 0;
                 body->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
-                motion->velocity_z.v = 0;
+                position->velocity_z.v = 0;
                 /*
                  * BUG: Tumna leaves an already lifted familiar on Koh's tile. Restarting lift setup here
                  * clears Koh's occupancy; resume the attachment without clearing the tile.
                  * Found and documented by the Azure Dreams community
                  * (adrando.com/guide/bugs.html).
                  */
-                begin_carried_actor_state(body, motion, sprite, actor);
-                finish_actor_parent_motion(body, motion, sprite, actor);
+                begin_carried_actor_state(body, position, sprite, actor);
+                update_carried_actor_until_set_down(body, position, sprite, actor);
                 return;
             }
 
             if (can_entity_gain_level(actor) != 0) {
-                apply_pending_actor_level_up(body, motion, sprite, actor);
+                apply_pending_actor_level_up(body, position, sprite, actor);
             }
         }
 
@@ -261,7 +259,7 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 update_actor_status_and_mp(actor);
                 return;
             }
-            choose_and_queue_actor_step(body, motion, sprite, actor);
+            choose_frog_move(body, position, sprite, actor);
             return;
         }
 
@@ -305,8 +303,7 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
 }
 
 /* Advance the actor along its queued path and update movement timing. */
-void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *anim_table;
     s32 tile_mask;
     s16 direction;
@@ -364,7 +361,7 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
         } else {
             begin_actor_hop_to_tile(body, position, sprite, actor);
         }
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         if (g_dungeon_status.flags & TURN_FAST) {
             body->action_timer = 0;
@@ -381,7 +378,7 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
 
 /* Moves an actor a step for each turn update it has, trying up to eight headings for a free tile and recording the
  * tiles left. */
-void choose_and_queue_actor_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 target_y;
     s32 target_x;
     s16 candidate_heading;

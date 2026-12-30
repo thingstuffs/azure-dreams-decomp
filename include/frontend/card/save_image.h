@@ -62,8 +62,6 @@ enum CardSaveSize {
 };
 
 /* The file unit offset locates the cached CardSaveSlot within a save image. */
-enum CardSlotHeaderOffset {
-    CARD_SLOT_HEADER_UNIT = 4, /* Seek to the slot header at byte offset 0x200 before transferring one unit */
-};
+#define CARD_SLOT_HEADER_UNIT 4 /* Seek to the slot header at byte offset 0x200 before transferring one unit */
 
 #endif

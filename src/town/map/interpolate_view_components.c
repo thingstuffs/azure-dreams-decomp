@@ -5,8 +5,7 @@
 
 /* Moves the view offset toward its target over the transition ticks, then saves it and hands over to
  * update_current_and_saved_coordinates. */
-void interpolate_view_components(MapSecondaryCallbackState *transition)
-{
+void interpolate_view_components(MapSecondaryCallbackState *transition) {
     GameWork *state_base;
     u16 target_component;
 

@@ -21,7 +21,7 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     SpriteFrameState *sprite;
     ObjectNodeHeader *node;
 
-    node = initialize_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
+    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
     node->update_callback = update_cursor_blink_colors;
     register_node(node, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(node);
@@ -33,10 +33,10 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     init_unit_scale_record(transform, overlay->head.draw.render.model);
     cursor->head.draw.render.model = transform;
     transform->ordering_depth = 6;
-    cursor->head.draw.render.model->offset.vx = 0x47;
+    cursor->head.draw.render.model->offset.vx = 71;
     cursor->head.draw.render.model->offset.vy = 2;
-    cursor->head.draw.render.image = 0;
-    cursor->head.draw.render.draw_callback = 0;
+    cursor->head.draw.render.image = NULL;
+    cursor->head.draw.render.draw_callback = NULL;
     prepend_embedded_object_node(owner, &cursor->head);
     sprite->color.word = COLOR_BRIGHT_GRAY;
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
@@ -46,7 +46,7 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
     sprite->source = cursor_texture_descriptor_1;
-    sprite->frame_entry = 0;
+    sprite->frame_entry = NULL;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;

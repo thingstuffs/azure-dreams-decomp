@@ -3,5 +3,5 @@
 #include "town/map/effect.h"
 
 /* Performs no operation. */
-void no_op_effect_callback(void) {
+void noop_effect_callback(void) {
 }

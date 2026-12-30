@@ -10,8 +10,7 @@
 
 /* Builds character sprites and draw modes for a linked list of text records. */
 s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *unused_position,
-                             struct SpriteFrameState *unused_sprite)
-{
+                             struct SpriteFrameState *unused_sprite) {
     TextGlyphBody *text_record = first_text;
     GameWork *draw_work = &g_game_work;
     TextGlyphBody *text;
@@ -52,11 +51,11 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
         }
         draw_mode = draw_work->draw_buffer->packetCursor;
         draw_work->draw_buffer->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, texture_page = GetTPage(TEXTURE_4BIT, text->blend_mode, 0x3C0,
-                                                                          0) & 0xFFFF, 0);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, texture_page = GetTPage(TEXTURE_4BIT, text->blend_mode, 960,
+                                                                          0) & 0xFFFF, NULL);
         addPrim(&draw_work->draw_buffer->orderTag[0], draw_mode);
         next_node = NODE_HEADER(text_record)->chain_next;
-        if (next_node == 0)
+        if (next_node == NULL)
             break;
         text_record = NODE_BODY(next_node);
     }

@@ -3,8 +3,7 @@
 #include "engine/script.h"
 
 /* Render text glyphs and advance the cursor according to the display rate. */
-void render_message_glyphs(MessageWindow *window)
-{
+void draw_message_glyphs(MessageWindow *window) {
     s32 neg_glyph_count;
     s32 glyph_delay;
     s32 column_or_rate;

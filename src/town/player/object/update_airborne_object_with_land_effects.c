@@ -15,26 +15,25 @@ struct SVECTOR;
 
 /* Steers the airborne player under gravity; on landing plays a sound and returns to standing, with radial effects
  * on the ground surface. */
-void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite)
-{
+void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s16 ground_height;
 
-    resolve_collision_axis_order(motion);
+    resolve_collision_axis_order(position);
     store_input_angle(player);
-    accelerate_toward_input_with_speed_cap(motion);
-    ground_height = query_capped_surface_height(motion, &position_query_scratch);
+    accelerate_toward_input_with_speed_cap(position);
+    ground_height = query_capped_surface_height(position, &position_query_scratch);
 
-    if (motion->z.w.i >= ground_height) {
+    if (position->z.w.i >= ground_height) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity(motion, ground_height, &position_query_scratch);
-        spawn_person_radial_effects(motion);
-        start_player_standing(player, motion, sprite);
+        set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
+        spawn_person_radial_effects(position);
+        start_player_standing(player, position, sprite);
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion(motion);
-        start_player_standing(player, motion, sprite);
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion(position);
+        start_player_standing(player, position, sprite);
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
 }

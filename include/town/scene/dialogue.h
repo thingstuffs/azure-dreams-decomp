@@ -51,7 +51,6 @@ u8 *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id)
 /* apply_flagged_choice_or_reserve_sequence.c */
 s32 apply_flagged_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
 
-
 /* The shop registration uses the same record array for each initializer. */
 struct DungeonItemEntry *build_three_meal_entries(struct DungeonItemEntry *entries);
 struct DungeonItemEntry *init_restaurant_meal_entries_16_to_18(struct DungeonItemEntry *entries);

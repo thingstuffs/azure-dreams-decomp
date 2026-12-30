@@ -7,10 +7,9 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-
 /* Updates a spiraling effect's motion and color, and removes it once it has risen more than 96 units above its
  * center. */
-void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 radius_step;
     s32 velocity_y;
     s32 velocity_z;
@@ -19,11 +18,11 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     u32 green;
     u32 blue;
 
-    velocity_y = motion->velocity_y.v;
-    velocity_z = motion->velocity_z.v;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += velocity_y;
-    motion->z.v += velocity_z;
+    velocity_y = position->velocity_y.v;
+    velocity_z = position->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += velocity_y;
+    position->z.v += velocity_z;
 
     switch (effect->stage) {
     case 0:
@@ -33,14 +32,14 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             sprite->frame_ticks = 0;
         }
 
-        motion->x.w.i = (effect->center.x +
+        position->x.w.i = (effect->center.x +
             ((rsin((s16)effect->angle) *
               effect->radius.w.i) >> 12));
-        motion->y.w.i = (effect->center.y +
+        position->y.w.i = (effect->center.y +
             ((rcos((s16)effect->angle) *
               effect->radius.w.i) >> 12));
 
-        motion->velocity_z.v += (-0x20000) +
+        position->velocity_z.v += (-0x20000) +
             ((rand() & 0xFF) << 9);
         effect->angle = (s16)(effect->angle + 0x80 +
             (rand() & 0x3F));
@@ -66,7 +65,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             sprite->frame_ticks = 0;
         }
 
-        if (motion->z.w.i < effect->center.z - 0x60) {
+        if (position->z.w.i < effect->center.z - 96) {
             effect->stage++;
         }
         break;

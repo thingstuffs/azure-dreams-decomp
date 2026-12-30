@@ -7,12 +7,9 @@
 #include "engine/texture.h"
 #include "slus.h"
 
-
-
 /* Animates the Pulunpa of the Ghosh encounter and keeps its direction frames and horizontal flip matched to its
  * facing as the camera sees it. */
-void update_facing_sprite_actor(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void update_facing_sprite_actor(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     ActorRecord *entity;
     u8 *direction_flags;
     s16 calculated_direction;
@@ -20,7 +17,7 @@ void update_facing_sprite_actor(ActorRecord *actor, ObjectPosition *unused_posit
 
     entity = NODE_BODY(ghosh_pulunpa_node);
     advance_sprite_animation_and_textures(sprite);
-    if (ghosh_pulunpa_node != 0) {
+    if (ghosh_pulunpa_node != NULL) {
         calculated_direction =
             VIEW_DIRECTION(entity->creature.facing);
         direction = calculated_direction;

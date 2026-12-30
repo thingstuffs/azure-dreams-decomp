@@ -8,8 +8,7 @@
 
 /* Returns the 24 voice bits of the registers low and high after the change. While register writes are held
  * back, the change goes to the copy in memory and the pair is marked for the later transfer. */
-u32 _SpuSetAnyVoice(s32 voice_operation, u32 voices, s32 low, s32 high)
-{
+u32 _SpuSetAnyVoice(s32 voice_operation, u32 voices, s32 low, s32 high) {
     u32 register_voice_mask;
 
     if (_spu_env & 1) {

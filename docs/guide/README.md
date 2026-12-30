@@ -55,11 +55,11 @@ inlined member extents. The generated container indexes
 For a known symbol, search its feature folder and owning headers, for example:
 
 ```sh
-rg --max-filesize 4M -n 'allocate_list_node' src/engine/node include/engine/node.h
+rg --max-filesize 4M -n 'alloc_list_node' src/engine/node include/engine/node.h
 ```
 
 Start reading at
-[`allocate_list_node`](../../src/engine/node/allocate_list_node.c), then
+[`alloc_list_node`](../../src/engine/node/allocate_list_node.c), then
 [`run_active_node_callbacks`](../../src/engine/node/run_active_node_callbacks.c):
 allocation explains the node/payload layout, and callback execution shows why
 one object update receives body, position and sprite arguments. For scene
@@ -78,15 +78,15 @@ are different counts. The tables behind them are [row records](../../ledger/rows
 
 The README's source census uses
 [`tools/readability/score.py`](../../tools/readability/score.py), schema
-`readability-v2`. It reads every physical `.c`/`.h` file under `src/` once,
-including local headers, static helpers, K&R definitions and both sides of
+`readability-v2`. It reads every physical `.c` file under `src/` once,
+including static helpers, K&R definitions and both sides of
 conditional compilation, without expanding includes or multiplying placements.
 A function counts as named when its name is not an address: names that match
 `(?:func_|w_|sub_)[0-9A-Fa-f]{8}(?:_.*)?` in full are left out. This measures
 spelling, not recovered original names or reviewed gameplay meanings.
 
 <!-- generated:source-census -->
-Counted in the tree that follows landing 297: 5,483 C files and 0 local
+Counted in the tree that follows landing 298: 5,483 C files and 0 local
 headers with 8,412 function definitions, of which 8,397 (99.8%) are named.
 <!-- /generated -->
 

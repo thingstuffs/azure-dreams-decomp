@@ -28,7 +28,6 @@ s32 card_boot_latch_hw_timeout(void);
 /* card_boot_latch_hw_new_card.c */
 s32 card_boot_latch_hw_new_card(void);
 
-
 /* card_boot_get_operation_state.c */
 s32 card_boot_get_operation_state(void);
 
@@ -72,7 +71,7 @@ s32 card_boot_debounce_card_status_events(void);
 s32 *card_boot_debounce_card_presence(void);
 
 /* no_op_card_stub.c */
-void no_op_card_stub(void);
+void noop_card_input_hook(void);
 
 /* card_boot_get_selected_channel_index.c */
 s32 card_boot_get_selected_channel_index(void);

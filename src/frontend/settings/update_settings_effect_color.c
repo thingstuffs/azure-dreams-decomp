@@ -3,13 +3,12 @@
 #include "frontend/settings.h"
 #include "shared/object_node.h"
 
-enum { LABEL_SELECTOR_COUNT = 2 };
-enum { LABEL_CHOICE_DIM = 0x303030 };
+#define LABEL_SELECTOR_COUNT 2
+#define LABEL_CHOICE_DIM 0x303030
 
 /* Brighten a choice label while its choice matches the owner's option bit, else dim it; remove it when owner flag
  * 0x8000 is set. */
-void update_settings_effect_color(ColorEffect *effect)
-{
+void update_settings_effect_color(ColorEffect *effect) {
     u16 flag_masks[LABEL_SELECTOR_COUNT];
     SettingsScreenBody *owner;
     s32 brighten;

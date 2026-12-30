@@ -12,7 +12,6 @@
 #include "engine/graphics.h"
 #include "dungeon/spell/breath/update_breath_spell.h"
 
-
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/motion.h"
 #include "shared/direction.h"
@@ -80,38 +79,36 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
 
     /* fallthrough */
     case PARTICLE_CHAIN_AT_CASTER:
-        {
-            parent_sprite = parent_node->sprite;
-            if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
-                || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                position->x.w.i = parent_position->x.w.i;
-                position->y.w.i = parent_position->y.w.i;
-                position->z.w.i = parent_position->z.w.i;
-                if (!(parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                    position->x.w.i += offset.vx;
-                    position->y.w.i += offset.vy;
-                    position->z.w.i += offset.vz;
-                } else {
-                    position->z.w.i -= 0x40;
-                }
-
-                effect->spawn_x = position->x.v;
-                effect->spawn_y = position->y.v;
-                effect->spawn_z = position->z.v;
-                if (*effect->spell.context & ACTION_SPELL_RELEASED) {
-                    effect->phase_timer = 0;
-                    effect->spell.phase++;
-                    play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                }
+        parent_sprite = parent_node->sprite;
+        if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != NULL)
+            || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
+            position->x.w.i = parent_position->x.w.i;
+            position->y.w.i = parent_position->y.w.i;
+            position->z.w.i = parent_position->z.w.i;
+            if (!(parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
+                position->x.w.i += offset.vx;
+                position->y.w.i += offset.vy;
+                position->z.w.i += offset.vz;
+            } else {
+                position->z.w.i -= 64;
             }
-            return;
+
+            effect->spawn_x = position->x.v;
+            effect->spawn_y = position->y.v;
+            effect->spawn_z = position->z.v;
+            if (*effect->spell.context & ACTION_SPELL_RELEASED) {
+                effect->phase_timer = 0;
+                effect->spell.phase++;
+                play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+            }
         }
+        return;
 
     case PARTICLE_CHAIN_LAUNCH:
         effect->phase_timer++;
         if (effect->phase_timer & 1) {
 
-            node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+            node = alloc_flagged_object_node(NODE_WITH_SPRITE);
             if (node != NULL) {
                 DirectionalParticleChainBody *body;
                 SpriteFrameState *caster_sprite;
@@ -189,7 +186,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
             }
         }
         FOLLOW_BREATH_PARTICLE(effect, position, node, spawn_position);
-        if (effect->phase_timer >= 0xB) {
+        if (effect->phase_timer >= 11) {
 
             effect->phase_timer = 0; effect->spell.phase++;
         }
@@ -206,7 +203,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
 
             effect->phase_timer = old_counter;
             if (effect_active == PARTICLE_ACTIVITY_IDLE) {
-                g_dungeon_status.active_actor = 0;
+                g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(effect);
             } else {
                 particle_effect_active = PARTICLE_ACTIVITY_IDLE;

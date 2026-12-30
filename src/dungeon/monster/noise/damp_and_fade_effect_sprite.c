@@ -14,8 +14,7 @@
 
 /* Moves, damps, expands, and fades the effect sprite, adjusting its draw depth against the stored anchor
  * and facing. */
-void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     DepthProjectionWork projection;
     s16 life;
     s32 effect_depth;
@@ -23,12 +22,12 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     s32 brightness;
     ObjectPosition *anchor;
 
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
-    motion->velocity_x.v = motion->velocity_x.v * 9 / 10;
-    motion->velocity_y.v = motion->velocity_y.v * 9 / 10;
-    motion->velocity_z.v = motion->velocity_z.v * 8 / 10;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
+    position->velocity_x.v = position->velocity_x.v * 9 / 10;
+    position->velocity_y.v = position->velocity_y.v * 9 / 10;
+    position->velocity_z.v = position->velocity_z.v * 8 / 10;
 
     if (sprite->scale_x == 0) {
         sprite->scale_x = sprite->scale_y = ONE / 4;
@@ -37,9 +36,9 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     scale = sprite->scale_y + 0x32;
     sprite->scale_x = sprite->scale_y = scale;
 
-    projection.position.vx = motion->x.w.i;
-    projection.position.vy = motion->y.w.i;
-    projection.position.vz = motion->z.w.i;
+    projection.position.vx = position->x.w.i;
+    projection.position.vy = position->y.w.i;
+    projection.position.vz = position->z.w.i;
     effect_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
     anchor = effect->anchor;

@@ -4,8 +4,7 @@
 #include "slus/data.h"
 
 /* Stops hardware timer 2 in a critical section, then clears the update and setup guards. */
-void stop_timer_2_updates(void)
-{
+void stop_timer_2_updates(void) {
     audio_timer_setup_guard = 1;
     EnterCriticalSection();
     StopRCnt(RCntCNT2);

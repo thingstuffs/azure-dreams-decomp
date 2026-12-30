@@ -26,7 +26,7 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *query_point, s32 entry
     s32 index;
     s32 distance_sq;
     best_distance_sq = 0x7FFFFFFF;
-    best_entry = 0;
+    best_entry = NULL;
     for (index = 0; index < entry_count; index++) {
         distance_sq = squared_distance_3s(entries, query_point);
         if (distance_sq < best_distance_sq) {
@@ -35,7 +35,7 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *query_point, s32 entry
         }
         entries += 1;
     }
-    if (best_entry == 0) {
+    if (best_entry == NULL) {
         town_scene_root->services->assert_printf(player_assert_format, player_assert_filename, 0x40);
         town_scene_root->services->assert_exit(1);
     }

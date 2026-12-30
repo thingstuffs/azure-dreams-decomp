@@ -15,7 +15,6 @@
 #include "shared/object_flags.h"
 #include "engine/text.h"
 
-
 /* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
 void old_mole_update_controller(MoleGameController *self) {
     char *finish_text;
@@ -50,18 +49,18 @@ void old_mole_update_controller(MoleGameController *self) {
                     self->spawns_left--;
                 }
                 obj = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
-                if (obj != 0) {
+                if (obj != NULL) {
                     obj->update_callback = old_mole_update_mole;
                     old_minigame_register_node(obj, old_minigame_project_sprite_chain);
                     mole_sprite = obj->sprite;
                     mole = NODE_BODY(obj);
-                    obj->position->x.v = WORLD_UNITS(0x320);
-                    obj->position->y.v = WORLD_UNITS(0x2E0);
+                    obj->position->x.v = WORLD_UNITS(800);
+                    obj->position->y.v = WORLD_UNITS(736);
                     obj->position->z.v = WORLD_UNITS(-4);
                     mole->hole = self->hole_index;
                     mole->controller = self;
                     mole_sprite->scale_x = mole_sprite->scale_y = ONE;
-                    mole_sprite->depth_bias = -0x100;
+                    mole_sprite->depth_bias = -256;
                     old_minigame_select_record_entry_and_value(mole_sprite, old_mole_spawn_frames, 0);
                     mole_sprite->color.word = COLOR_NEUTRAL;
                 }
@@ -80,62 +79,62 @@ void old_mole_update_controller(MoleGameController *self) {
             break;
         }
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
             old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
-            label->x = 0x7C;
-            label->y = 0x78;
+            label->x = 124;
+            label->y = 120;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->color = COLOR_NEUTRAL;
             label->text = finish_text;
-            label->timer = 0x96;
+            label->timer = 150;
         }
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
             old_minigame_register_node(obj, old_minigame_build_menu_line_tile_packets);
-            panel->panel.x = 0x74;
-            panel->panel.y = 0x74;
-            panel->panel.width = 0x58;
-            panel->panel.height = 0x10;
+            panel->panel.x = 116;
+            panel->panel.y = 116;
+            panel->panel.width = 88;
+            panel->panel.height = 16;
             panel->panel.color = MOLE_NOTICE_BACKGROUND;
-            panel->timer = 0x96;
+            panel->timer = 150;
             panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
-        self->timer = 0x96;
+        self->timer = 150;
         self->state = MOLE_GAME_END;
         break;
 
     case MOLE_GAME_BEGIN_SURVIVAL:
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
             old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
-            label->x = 0x80;
-            label->y = 0x78;
+            label->x = 128;
+            label->y = 120;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->text = old_mole_second_round_label;
             label->color = COLOR_NEUTRAL;
-            label->timer = 0x96;
+            label->timer = 150;
         }
         obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
-        if (obj != 0) {
+        if (obj != NULL) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
             old_minigame_register_node(obj, old_minigame_build_menu_line_tile_packets);
-            panel->panel.x = 0x78;
-            panel->panel.y = 0x74;
-            panel->panel.width = 0x50;
-            panel->panel.height = 0x10;
+            panel->panel.x = 120;
+            panel->panel.y = 116;
+            panel->panel.width = 80;
+            panel->panel.height = 16;
             panel->panel.color = MOLE_NOTICE_BACKGROUND;
-            panel->timer = 0x96;
+            panel->timer = 150;
             panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
         self->state = MOLE_GAME_WAIT_SURVIVAL;
-        self->timer = 0x64;
+        self->timer = 100;
         break;
 
     case MOLE_GAME_WAIT_SURVIVAL:
@@ -159,10 +158,7 @@ void old_mole_update_controller(MoleGameController *self) {
             old_minigame_clear_resident_bit(F_sbs09_pad06);
         }
         old_minigame_clear_alternate_texture_regions(1);
-        {
-            u16 *flags = &NODE_HEADER(self)->flags;
-            *flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(self);
         self->flags |= MOLE_GAME_OVER;
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;

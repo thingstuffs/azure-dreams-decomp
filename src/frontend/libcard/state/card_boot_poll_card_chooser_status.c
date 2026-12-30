@@ -9,7 +9,6 @@
 #include "main.h"
 #include "shared/pad_state.h"
 
-
 /* Waits for the card status: Circle switches card and returns to chooser input, a status goes to its handler, a
  * running load shows the wait notice once. */
 void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
@@ -24,7 +23,7 @@ void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
     }
 
     callback_index = card_boot_debounce_card_status_events();
-    no_op_card_stub();
+    noop_card_input_hook();
     if (callback_index != 0) {
         chooser->wait_notice_state = 0;
         chooser->slot_status = callback_index;

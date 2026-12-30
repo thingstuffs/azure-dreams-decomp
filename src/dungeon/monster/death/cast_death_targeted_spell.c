@@ -51,8 +51,7 @@ enum DeathSpellFrame {
 
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
-void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     u16 i;
@@ -120,18 +119,18 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != NULL) {
                 body->action_phase++;
             }
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        g_dungeon_status.active_actor = NULL;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
-        body->action_callback.handler = dispatch_death_actions;
+        body->action_callback.handler = update_death_turn;
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
@@ -152,7 +151,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         if (sprite->frame_index == DEATH_SPELL_GATHER_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x16;
+            body->action_timer = 22;
         }
         if (sprite->frame_index < DEATH_SPELL_GATHER_FRAME) {
             return;
@@ -169,28 +168,28 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                                             (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40);
             }
         }
-        if (!(body->action_timer & 1) || body->action_timer < 0x13) {
+        if (!(body->action_timer & 1) || body->action_timer < 19) {
             return;
         }
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (node == NULL) {
             return;
         }
         fade = NODE_BODY(node);
-        fade->ticks_left = 0x19;
-        fade->duration = 0x19;
+        fade->ticks_left = 25;
+        fade->duration = 25;
         node->update_callback = update_shrinking_fading_death_effect;
         register_node(node, project_sprite_chain);
         fade_position = node->position;
-        fade_position->x.w.i = motion->x.w.i;
-        fade_position->y.w.i = motion->y.w.i;
-        fade_position->z.w.i = motion->z.w.i - 0x60;
+        fade_position->x.w.i = position->x.w.i;
+        fade_position->y.w.i = position->y.w.i;
+        fade_position->z.w.i = position->z.w.i - 96;
         fade_sprite = node->sprite;
         fade->sprite_source = death_spell_effect_sprite_source;
         fade_sprite->source = &fade->sprite_source;
         fade_sprite->tpage_abr = BLEND_SUBTRACT;
         fade_sprite->scale_x = fade_sprite->scale_y = 0x32C8;
-        fade_sprite->depth_bias = 0x64;
+        fade_sprite->depth_bias = 100;
         fade_sprite->color.word = 0;
         fade_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade->base_red = fade->base_green = fade->base_blue = COLOR_NEUTRAL_LEVEL;
@@ -198,7 +197,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     case DEATH_SPELL_RELEASE:
         if ((sprite->frame_index == DEATH_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0x14;
+            body->action_timer = 20;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             for (i = 0; i < 20; i++) {
@@ -207,7 +206,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         return;
     case DEATH_SPELL_HOLD:
-        if (g_dungeon_status.active_actor == 0) {
+        if (g_dungeon_status.active_actor == NULL) {
             body->action_timer = 0;
         }
         body->action_timer--;
@@ -222,8 +221,8 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != death_direction_frames) {
             sprite->frameTable = death_direction_frames;
             select_sprite_entry(sprite, death_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2);
@@ -235,11 +234,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             body->tail.scratch.death.acceleration = 0;
             body->tail.scratch.death.saved_motion = saved_motion;
         }
-        if (g_dungeon_status.active_actor != 0) {
+        if (g_dungeon_status.active_actor != NULL) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = dispatch_death_actions;
+        body->action_callback.handler = update_death_turn;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         actor->creature.pending_turn_updates--;

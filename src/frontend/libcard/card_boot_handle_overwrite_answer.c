@@ -6,7 +6,6 @@
 
 /* func_800263C0 is a placed copy of enter_card_write_progress. */
 
-
 /* Selects card_boot_update_save_slot_menu_input when the state field is nonzero or enters copying progress. */
 void card_boot_handle_overwrite_answer(CardSaveMenuBody *menu) {
     if (menu->overwrite_answer != 0) {

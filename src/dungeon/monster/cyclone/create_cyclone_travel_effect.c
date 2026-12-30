@@ -15,8 +15,7 @@
 
 /* Creates the translucent sprite that travels from Cyclone forward, half a tile beyond the stored offset, in 32
  * ticks. */
-ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
-{
+ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite) {
     ObjectPosition target_pos;
     SVECTOR source_offset;
     u16 facing;
@@ -41,9 +40,9 @@ ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPositio
         (axis_step * actor->tail.scratch.cyclone.offset * TILE_SIZE) +
         (axis_step * (TILE_SIZE / 2));
 
-    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
-    if (object != 0) {
-        object->update_callback = advance_cyclone_bobbing_effect;
+    object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
+    if (object != NULL) {
+        object->update_callback = update_cyclone_bobbing_effect;
         register_node(object, project_sprite_chain);
 
         render = object->sprite;
@@ -59,7 +58,7 @@ ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPositio
         motion->path = *start_pos;
 
         source_offset.vx = source_offset.vy = source_offset.vz = 0;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &source_offset, 1) != 0) {
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &source_offset, 1) != NULL) {
             motion->path.x.w.i += source_offset.vx;
             child_pos->x.w.i = motion->path.x.w.i;
             motion->path.y.w.i += source_offset.vy;
@@ -76,5 +75,5 @@ ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPositio
         return object;
     }
 
-    return 0;
+    return NULL;
 }

@@ -16,11 +16,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/sprite.h"
 
-
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/tile.h"
@@ -42,8 +37,7 @@ enum BaloonTeleportPhase {
 
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
  * MP and restores idle. */
-void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 particle_index;
     s32 tries_left;
     s32 burst_x;
@@ -100,7 +94,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case BALOON_TELEPORT_WAIT_BURST:
-        if ((body->action_timer++) < 0xB) {
+        if ((body->action_timer++) < 11) {
             return;
         }
         body->action_timer = 0;
@@ -108,9 +102,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_z.v = 0;
         body->tail.scratch.baloon.motion.v = 0;
         for (particle_index = 0; particle_index < 6; particle_index++) {
-            burst_x = (s16)(random_below_limit(0x2C) - 0x16);
-            random_y = random_below_limit(0x2C) - 0x16;
-            create_timed_collision_effect(body, position, sprite, burst_x, random_y, 0x1E);
+            burst_x = (s16)(random_below_limit(44) - 22);
+            random_y = random_below_limit(44) - 22;
+            create_timed_collision_effect(body, position, sprite, burst_x, random_y, 30);
         }
         create_radial_effect_segments(body, position, sprite, actor);
         return;
@@ -135,7 +129,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             for (particle_index = 0; particle_index < 4; particle_index++) {
                 scatter_x = (s16)((rand() & 0x1F) - 0x10);
                 random_y = (rand() & 0x1F) - 0x10;
-                create_timed_collision_effect(body, position, sprite, scatter_x, random_y, 0x1E);
+                create_timed_collision_effect(body, position, sprite, scatter_x, random_y, 30);
             }
         }
         if (body->action_timer == 1) {
@@ -146,10 +140,10 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             create_baloon_translucent_copy(body, position, sprite, actor);
         }
         if (body->action_timer == 6) {
-            create_anchored_directional_object(body, position, sprite, actor, 0x1A);
+            create_anchored_directional_object(body, position, sprite, actor, 26);
             play_sound_if_enabled(AUDIO_TELEPORT);
         }
-        if ((body->action_timer++) < 0x2E) {
+        if ((body->action_timer++) < 46) {
             return;
         }
         body->action_timer = 0;
@@ -189,22 +183,22 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->x.w.i = tile_center(sprite->tile_x);
         position->y.w.i = tile_center(sprite->tile_y);
         appear_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            -0x200);
-        appear_height -= 0x11;
+            -512);
+        appear_height -= 17;
         position->z.w.i = appear_height;
         body->height_offset.parts.high = HOVER_HEIGHT;
         body->action_work.height = 0;
-        actor->creature.ground_height = -0x200;
+        actor->creature.ground_height = -512;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            -0x200);
+            -512);
         actor->creature.ground_height = ground_height;
 
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
             (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         refresh_actor_proximity_state(actor);
         spend_actor_mp(actor, MP_POINTS(16));
-        body->action_callback.handler = update_baloon_turn_action;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_baloon_turn;
+        g_dungeon_status.active_actor = NULL;
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;

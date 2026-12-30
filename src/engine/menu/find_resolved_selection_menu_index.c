@@ -4,8 +4,7 @@
 #include "dungeon/menu_cache.h"
 
 /* Finds the resolved target ID's index, returning the count if absent or zero if empty. */
-s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id)
-{
+s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id) {
     ActorRecord *target_actor = get_menu_actor(requested_id);
     s32 id_count = menu->count;
     s32 id_index;

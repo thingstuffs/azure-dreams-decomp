@@ -15,7 +15,7 @@
 #include "shared/direction.h"
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
-void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR height_adjustment;
     SpriteFrameState *source_object;
     ActorRecord *thrower;
@@ -30,44 +30,44 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
 
     body->action_id = ACTOR_STATE_THROWN;
     body->action_phase = 0;
-    body->action_callback.handler = 0;
-    initial_direction = entity->creature.target->creature.facing;
-    entity->creature.state_flags &= ~ACTOR_LIFTED;
-    entity->creature.movement_facing = initial_direction;
+    body->action_callback.handler = NULL;
+    initial_direction = actor->creature.target->creature.facing;
+    actor->creature.state_flags &= ~ACTOR_LIFTED;
+    actor->creature.movement_facing = initial_direction;
     body->action_timer = 2;
 
-    thrower = entity->creature.target;
+    thrower = actor->creature.target;
     source_object = NODE_HEADER(thrower)->sprite;
     resource = source_object->animation_resource;
     selection = source_object->frameTable;
     resource_entry = (*resource)->parts.list.groups[selection->group_index].entries;
-    if (get_sprite_attachment_offset(resource_entry->source.commands, source_object, &height_adjustment, 0) == 0) {
-        height_adjustment.vz = -0x60;
+    if (get_sprite_attachment_offset(resource_entry->source.commands, source_object, &height_adjustment, 0) == NULL) {
+        height_adjustment.vz = -96;
     }
 
-    thrower = entity->creature.target;
-    motion->z.w.i = NODE_HEADER(thrower)->position->z.w.i + height_adjustment.vz;
+    thrower = actor->creature.target;
+    position->z.w.i = NODE_HEADER(thrower)->position->z.w.i + height_adjustment.vz;
     sprite->tile_x = source_object->tile_x;
     sprite->tile_y = source_object->tile_y;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-    travel_steps = entity->creature.action_param;
+    travel_steps = actor->creature.action_param;
     if (travel_steps != 0) {
-        direction = FACING_DIRECTION(entity->creature.movement_facing);
+        direction = FACING_DIRECTION(actor->creature.movement_facing);
         target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
             + dir_step_x[direction] * travel_steps),
             tile_center(sprite->tile_y + dir_step_y[direction] * travel_steps),
-            motion->z.w.i);
-        travel_duration = entity->creature.action_param + 2;
-        entity->creature.action_param = travel_duration;
+            position->z.w.i);
+        travel_duration = actor->creature.action_param + 2;
+        actor->creature.action_param = travel_duration;
         if (target_height < TERRAIN_NO_FLOOR) {
-            motion->velocity_z.v = -((motion->z.w.i - target_height) << 15) / travel_duration;
+            position->velocity_z.v = -((position->z.w.i - target_height) << 15) / travel_duration;
         } else {
-            motion->velocity_z.v = -((motion->z.w.i - entity->creature.target->creature.ground_height) << 15) / travel_duration;
+            position->velocity_z.v = -((position->z.w.i - actor->creature.target->creature.ground_height) << 15) / travel_duration;
         }
-        entity->creature.action_param -= 2;
+        actor->creature.action_param -= 2;
     }
 
-    sprite->tile_x += dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)];
-    sprite->tile_y += dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)];
+    sprite->tile_x += dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)];
+    sprite->tile_y += dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)];
 }

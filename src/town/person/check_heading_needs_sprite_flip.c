@@ -2,7 +2,6 @@
 #include "shared/game_work.h"
 #include "town/person.h"
 
-
 /* Returns 1 when the sprite should be flipped: the camera-relative heading, rounded to one of `divisions` sectors,
  * lies past half of them. Returns 0 for fewer than two divisions. */
 s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {

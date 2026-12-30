@@ -100,14 +100,11 @@ typedef struct FlagPairObjectSet {
     s16 flag_pair_count;
 } FlagPairObjectSet;
 
-
 extern PackedResourceEntry scene_object_image_data[];
 
 struct TextGlyphBody;
 
-
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-
 
 /* Collider list operations, object-set builders and resource lookups. */
 
@@ -117,7 +114,7 @@ PackedResourceEntry *find_resource_by_packed_key(PackedResourceEntry *entries, s
 PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, SceneObjectSet *set);
 PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *set);
 
-void initialize_scene_object_lists_and_resources(void);
+void init_scene_object_lists_and_resources(void);
 
 s32 check_two_or_more_home_records_and_rank_two(void);
 
@@ -181,6 +178,5 @@ extern char cdhd_count_second_label[0x10];
 extern char object_count_trace_second_format[0x10];
 extern char object_select_count_expression_second_label[0x10];
 extern char spawn_entry_count_expression_second_label[0x10];
-
 
 #endif

@@ -12,8 +12,8 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
     ObjectPosition *effect_position;
     JitterEffectBody *jitter;
     SpriteFrameState *render;
-    node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &previous->next);
-    if (node != 0) {
+    node = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &previous->next);
+    if (node != NULL) {
         s32 blend_mode;
 
         node->update_callback = jitter_effect_position_and_fade;

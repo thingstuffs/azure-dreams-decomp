@@ -19,10 +19,9 @@
 #include "dungeon/item/actor_target.h"
 #include "dungeon/system/random.h"
 
-
 /* Bytes of an actor record that the staged replacement of a party member copies to the new actor: all before its action
  * callback. */
-enum { ACTOR_STATE_COPY_SIZE = 0x8C };
+#define ACTOR_STATE_COPY_SIZE 0x8C
 
 typedef MonsterFactory SpawnFunc;
 

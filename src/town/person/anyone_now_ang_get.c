@@ -10,7 +10,6 @@
 #include "town/person.h"
 #include "shared/town_person_ids.h"
 
-
 /* anyone_now_ang_get: if the object in the slot exists, store its heading as one of four directions in script
  * variable 0. */
 void anyone_now_ang_get(s32 object_slot) {
@@ -20,7 +19,7 @@ void anyone_now_ang_get(s32 object_slot) {
 
     if (object_slot != 0) {
         entry = object_index_slots[object_slot].node;
-        if (entry != 0) {
+        if (entry != NULL) {
             void *body = NODE_BODY(entry);
             if (object_slot == TOWN_PERSON_PLAYER && entry->update_callback != update_object_position_or_cleanup &&
                 entry->update_callback != update_person_state_and_facing_sprite) {

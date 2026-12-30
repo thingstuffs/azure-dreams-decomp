@@ -25,8 +25,7 @@
 
 /* Starts the frog player's step onto an open tile ahead: moves its occupancy mark and picks the hop or the fast
  * walk. If the way is blocked, gives control back to the player. */
-void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     GameWork *globals;
     s16 movement_kind;
     s16 move_result;
@@ -53,7 +52,7 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
 
         move_state = &g_dungeon_status;
         move_state->flags |= TURN_PLAYER_STEP;
-        player->actor.action_callback.handler = 0;
+        player->actor.action_callback.handler = NULL;
 
         if (movement_kind != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {

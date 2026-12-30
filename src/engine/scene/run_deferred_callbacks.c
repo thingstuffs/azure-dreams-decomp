@@ -10,15 +10,15 @@ void run_deferred_callbacks(MovieListNode *head) {
     MovieListNode *node;
 
     node = head;
-    if (node != 0) {
+    if (node != NULL) {
         do {
             next_node = node->next;
             callback = node->callback;
-            node->next = 0;
-            if (callback != 0) {
+            node->next = NULL;
+            if (callback != NULL) {
                 callback(node->args[0], node->args[1], node->args[2], node->args[3]);
             }
             node = next_node;
-        } while (node != 0);
+        } while (node != NULL);
     }
 }

@@ -5,11 +5,10 @@
 #include "engine/audio/sequence.h"
 #include "slus/cue_parameters_data.h"
 
-enum { CD_CUE_SECTOR_MASK = 0xFFFFFF };
+#define CD_CUE_SECTOR_MASK 0xFFFFFF
 
 /* Return 0x5F for mode one and 0x7F otherwise. */
-int select_audio_mode_attenuation(int mode)
-{
+int select_audio_mode_attenuation(int mode) {
     if (mode == CD_CUE_REDUCED_LEVEL) {
         return STREAM_ATTENUATED_LEVEL;
     }
@@ -17,8 +16,7 @@ int select_audio_mode_attenuation(int mode)
 }
 
 /* Starts the CD stream of the current cue, or stops, pauses or resumes the stream, as the message's type asks. */
-void audio_dispatch_stream_request(s32 message)
-{
+void audio_dispatch_stream_request(s32 message) {
     s32 message_type = message & AUDIO_OPERATION_MASK;
     switch (message_type) {
     case AUDIO_OP_PLAY:

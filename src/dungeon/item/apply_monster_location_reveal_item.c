@@ -9,7 +9,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
@@ -27,8 +26,7 @@ struct DroppedObjectMotionBody;
 /* Uses the monster revealing item: shows monsters on the map, or a monster eats it, or thrown it attacks. 0 while
  * deferred. */
 s32 apply_monster_location_reveal_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown)
-{
+    struct DroppedObjectMotionBody *thrown) {
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }

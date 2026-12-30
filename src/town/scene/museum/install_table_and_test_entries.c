@@ -7,7 +7,6 @@
 #include "town/player.h"
 #include "shared/town_building_ids.h"
 
-
 /* Install the museum object sets. Set F_sbs36_pad08 for a pending library and F_sbs36_pad07 for a finished one. */
 void install_table_and_test_entries(void) {
     museum_active_sets = museum_object_sets;

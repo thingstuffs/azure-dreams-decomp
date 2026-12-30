@@ -7,9 +7,7 @@
 #include "sdk/libgte.h"
 #include "engine/node.h"
 
-
-
-/* Creates the sixteen segments of a ring centered -0x440 units on Y from the given position. */
+/* Creates the sixteen segments of a ring centered -1088 units on Y from the given position. */
 void create_multi_form_segment_ring(ObjectPosition *origin) {
     s32 origin_z;
     s32 start_angle;
@@ -29,11 +27,11 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
     segment_index = 0;
     effect_handler = &emit_multi_form_ring_geometry;
     while (segment_index < BELDO_RING_SEGMENT_COUNT) {
-        effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
-        if (effect != 0) {
+        effect = alloc_flagged_object_node(NODE_WITH_SPRITE);
+        if (effect != NULL) {
             effect_data = NODE_BODY(effect);
-            effect_data->phase_timer = 0x32;
-            effect_data->sound_timer = 0x32;
+            effect_data->phase_timer = 50;
+            effect_data->sound_timer = 50;
             effect->update_callback = effect_handler;
             register_node(effect, project_sprite_chain);
             appearance = effect->sprite;
@@ -44,7 +42,7 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             origin_z = origin->z.v;
-            position->y.w.i -= 0x440;
+            position->y.w.i -= 1088;
             position->z.v = origin_z;
             effect_data->vertices[1][2] = -0x40;
             effect_data->vertices[0][2] = -0x40;
@@ -52,16 +50,16 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             effect_data->vertices[2][2] = 0;
             start_angle = segment_index << 8;
             end_angle = start_angle + 0x100;
-            end_x = (rcos(end_angle) << 5) >> 0xC;
+            end_x = (rcos(end_angle) << 5) >> 12;
             effect_data->vertices[2][0] = end_x;
             effect_data->vertices[0][0] = end_x;
-            start_x = (rcos(start_angle) << 5) >> 0xC;
+            start_x = (rcos(start_angle) << 5) >> 12;
             effect_data->vertices[3][0] = start_x;
             effect_data->vertices[1][0] = start_x;
-            end_y = (rsin(end_angle) << 5) >> 0xC;
+            end_y = (rsin(end_angle) << 5) >> 12;
             effect_data->vertices[2][1] = end_y;
             effect_data->vertices[0][1] = end_y;
-            start_y = (rsin(start_angle) << 5) >> 0xC;
+            start_y = (rsin(start_angle) << 5) >> 12;
             effect_data->vertices[3][1] = start_y;
             effect_data->vertices[1][1] = start_y;
             appearance = effect->sprite;

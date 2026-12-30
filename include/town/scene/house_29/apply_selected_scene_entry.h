@@ -4,6 +4,5 @@
 
 struct SceneObjectSet;
 
-
 u8 *apply_selected_scene_entry(struct SceneObjectSet *, s32, s32);
 #endif

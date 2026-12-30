@@ -15,8 +15,7 @@
 
 /* Spawns a hovering Kid on the side its flags give; without flags it may be asleep. Adds its linked sprite, tries to
  * place it and returns it, or NULL if no node is free. */
-ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -26,7 +25,7 @@ ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height
     s32 entry_index;
 
     actor = NULL;
-    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
         node->update_callback = update_kid_motion_and_facing;
@@ -57,12 +56,12 @@ ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height
             }
         }
 
-        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(node, position, sprite, spawn_flags);
 
         child_index = 0;
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = ROUTE_ROOM_NONE;
-        body->action_callback.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->height_offset.parts.high = HOVER_HEIGHT;
         body->tail.scratch.kid.bob_frame = 0;
@@ -70,7 +69,7 @@ ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height
         body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */
 
         do {
-            ObjectNodeHeader *child = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            ObjectNodeHeader *child = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
             body->action_data.nodes[child_index] = child;
             if (child != NULL) {

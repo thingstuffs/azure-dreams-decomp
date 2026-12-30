@@ -5,15 +5,13 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-
 /* Subtract the color step, move the particle, mark it for removal if its lifetime expires, then advance its
  * animation. */
-void tick_object_motion_and_expire(ActorImpactEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void tick_object_motion_and_expire(ActorImpactEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->color.word -= body->color_step;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
 
     body->lifetime--;
     if (body->lifetime <= 0) {

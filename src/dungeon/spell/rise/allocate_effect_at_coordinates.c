@@ -11,13 +11,13 @@
 #include "dungeon/data.h"
 
 /* Create the positioned sprite that advances the controller's counter. */
-ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, ObjectPosition *source_coords) {
+ObjectNodeHeader *create_effect_at_coordinates(struct OrbitBurstSpell *owner, ObjectPosition *source_coords) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     LinkedCounterSpriteBody *body;
     ObjectPosition *coords;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = animate_sprite_once_marking_owner_busy;
         sprite = object->sprite;

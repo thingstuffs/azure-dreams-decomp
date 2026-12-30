@@ -3,6 +3,6 @@
 #include "shared/entity.h"
 #include "dungeon/monster/beldo.h"
 
-void (*const beldo_slot_g_update_pointer[1])(ActorRecord *, ObjectPosition *, SpriteFrameState *) __attribute__((aligned(4))) = {
+void (*const beldo_update_entry[1])(ActorRecord *, ObjectPosition *, SpriteFrameState *) __attribute__((aligned(4))) = {
     update_beldo_motion_and_facing
 };

@@ -9,12 +9,12 @@ struct SceneObjectSet;
 void advance_town_event_counter(void);
 void clear_hal_flags_and_update_sbs36(void);
 void mark_sbs01_pad12_once(void);
-void set_theater_build_flag(void);
-void set_fkoya_isaku_scene00_ok_flag(void);
+void set_script_flag_engei_build(void);
+void set_script_flag_fkoya_isaku_scene00_ok(void);
 void set_patty_kuinige_and_change_map(void);
-void set_rain_delete_flag(void);
+void set_script_flag_tw_rain_del(void);
 void start_sbs11_pad37_countdown_and_change_map(void);
-void set_script_flag_cheriru_love(void);
+void set_script_flag_cherrl_love(void);
 void set_script_flag_sbs07_pad25(void);
 void set_script_flag_sbs07_pad27(void);
 void set_script_flag_sbs14_pad21(void);
@@ -44,7 +44,7 @@ void update_sbs48_pad15_flag(void);
 void install_table_and_test_entries(void);
 void init_restaurant_entries_and_default_script(void);
 void init_vivian_outing_sets_and_script(void);
-void update_cheril_door_and_nurse_flags(void);
+void update_cherrl_door_and_nurse_flags(void);
 void process_history_and_bind_pointers(void);
 void process_history_and_copy_entry_value(void);
 void install_sbs27_object_sets(void);
@@ -72,7 +72,6 @@ s32 get_goods_history_variant(void);
 /* The two callbacks of invoke_event_state_callback. Each returns the script of its answer. */
 u8 *advance_event_state_and_get_resource(void);
 u8 *reset_selection_mode_and_get_response(void);
-
 
 /* Choice predicates of SceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
 s32 store_prepared_buffer_if_mode_three(struct SceneObjectSet *set, s32 index);

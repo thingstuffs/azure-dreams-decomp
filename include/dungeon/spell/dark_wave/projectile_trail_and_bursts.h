@@ -30,7 +30,6 @@ typedef struct RadialSparkBody {
     s16 duration;
 } RadialSparkBody;
 
-
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
@@ -115,7 +114,6 @@ typedef struct ResolvedItemProjectile {
 
 #include "dungeon/spell/dark_wave/rand_below_clamped_limit.h"
 
-
 extern SpritePartTexture positioned_effect_sprite_commands_template;
 
 #include "dungeon/data.h"
@@ -128,5 +126,5 @@ void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPos
 void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

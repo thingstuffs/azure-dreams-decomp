@@ -11,7 +11,7 @@
 #include "sdk/libgpu.h"
 
 /* Build textured strips and queue visible quads. */
-void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
+void draw_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
 /* Draw each linked effect with its own depth offset. */
 s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

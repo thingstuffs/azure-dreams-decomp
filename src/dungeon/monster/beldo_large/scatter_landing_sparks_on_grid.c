@@ -34,7 +34,7 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
         grid_y = -5;
         do {
             if (!(rand() & 7)) {
-                particle = allocate_flagged_object_node(NODE_WITH_SPRITE);
+                particle = alloc_flagged_object_node(NODE_WITH_SPRITE);
                 if (particle != NULL) {
                     particle->update_callback = update_callback;
                     jitter_or_scale = rand();
@@ -43,7 +43,7 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     y_random = rand();
                     y_base = (u16)source->position->y.w.i + (grid_y << TILE_SHIFT);
                     particle->position->y.w.i = y_base + ((y_random & 0x3F) - 0x20);
-                    particle->position->z.w.i = source->position->z.w.i - 0x100;
+                    particle->position->z.w.i = source->position->z.w.i - 256;
                     motion = particle->position;
                     motion->velocity_x.v = motion->velocity_y.v = 0;
                     particle->position->velocity_z.v = WORLD_UNITS(32);

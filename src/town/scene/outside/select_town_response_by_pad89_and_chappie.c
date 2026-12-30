@@ -7,7 +7,6 @@
 #include "town/scene/event_buffer_data.h"
 #include "town/data.h"
 
-
 /* Returns the Ftt_pad89 override if set; else, when responses are enabled, one by whether Chappie is held, or the
  * event buffer. */
 u8 *select_town_response_by_pad89_and_chappie(void) {

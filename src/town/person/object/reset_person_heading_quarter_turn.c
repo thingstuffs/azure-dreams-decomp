@@ -3,12 +3,10 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
 
-
 #include "town/person/object/object_entries_aliases.h"
 #include "town/person/object.h"
 #include "town/person/object_setup.h"
 #include "shared/direction.h"
-
 
 void reset_person_heading_quarter_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, object->descriptor->entries[5]);

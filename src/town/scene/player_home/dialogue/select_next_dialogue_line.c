@@ -12,8 +12,6 @@
 #include "town/scene/event/home_responses.h"
 #include "town/shop/home_rank.h"
 
-
-
 /* Pick the home dialogue from progress flags, deepest floor and town state; each first invitation sets its once-only
  * flag. */
 u8 *select_next_dialogue_line(void) {

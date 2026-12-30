@@ -7,7 +7,7 @@ typedef struct SpritePartTextureRect {
 
 /* Twelve-byte sprite part command: SpriteFrameState.source points at a list of them, and the sprite part
  * renderers (draw_transformed_sprite_parts, draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite,
- * render_rotated_effect_quads) advance by 12. */
+ * draw_rotated_effect_quads) advance by 12. */
 enum SpritePartFlags {
     SPRITE_PART_FLIP_X = 0x1,      /* mirrored left to right; SPRITE_FLIP_X of the sprite turns it back */
     SPRITE_PART_FLIP_Y = 0x2,      /* mirrored top to bottom; SPRITE_FLIP_Y of the sprite turns it back */
@@ -26,9 +26,9 @@ struct SpritePartCommand;
  * packet) with the drawing node's body, its ObjectPosition and SpriteFrameState, the command and the next free
  * packet.  It returns an address: the next free packet (a KSEG0 address, negative as an int), or the
  * physical (positive) address of the command after which to go on.  draw_transformed_sprite_parts,
- * draw_sprite_parts_as_quad_grid and project_sprite_commands take either; draw_wave_distorted_sprite, render_rotated_effect_quads, build_textured_sprite_strips
+ * draw_sprite_parts_as_quad_grid and project_sprite_commands take either; draw_wave_distorted_sprite, draw_rotated_effect_quads, build_textured_sprite_strips
  * and project_sprite_entries_to_quads take the result only as the next packet. transform_sprite_parts_to_quads,
- * render_textured_effect_parts, project_textured_quad_or_callback and draw_sprite_clipped pass no packet and drop
+ * draw_textured_effect_parts, project_textured_quad_or_callback and draw_sprite_clipped pass no packet and drop
  * the result, so the type has no parameter list. */
 typedef void *(*SpritePartCallback)();
 
@@ -37,7 +37,7 @@ typedef struct SpritePartCommand {
     signed char offset_x, offset_y; /* signed offsets of the part from the sprite origin */
     unsigned short tpage, clut; /* with SPRITE_PART_CALLBACK, clut is the number of the attachment point (find_flagged_record_by_id) */
     /* UNION: SPRITE_PART_CALLBACK in the flags of the command says which member it holds. draw_transformed_sprite_parts,
-     * draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite and render_rotated_effect_quads walk the command list
+     * draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite and draw_rotated_effect_quads walk the command list
      * of a sprite, test the flag of each command first, and read the texture bytes when it is clear and the callback
      * when it is set. */
     union {
@@ -66,13 +66,9 @@ typedef struct SpritePartTexture {
 #define TILE_PART_HEAD 0xF8F82CC0
 
 /* The texture byte offset selects the code field of SpritePartCommand. */
-enum SpritePartByte {
-    SPRITE_PART_CODE_OFFSET = 1, /* Read the drawing command byte immediately after the sprite part flags */
-};
+#define SPRITE_PART_CODE_OFFSET 1 /* Read the drawing command byte immediately after the sprite part flags */
 
 /* Byte stride of a SpritePartCommand in a sprite source list. */
-enum SpritePartSize {
-    SPRITE_PART_COMMAND_BYTES = 12, /* Copy or skip one complete sprite part command */
-};
+#define SPRITE_PART_COMMAND_BYTES 12 /* Copy or skip one complete sprite part command */
 
 #endif

@@ -6,11 +6,8 @@
 #include "town.h"
 #include "town/player.h"
 
-
-
-
 /* Selects direction frame set 7, clears the motion of the player's object slot and sets launch_player_after_countdown
- * with the timer at 0x20.
+ * with the timer at 32.
  */
 #include "town/player/action_initializers.h"
 
@@ -18,5 +15,5 @@ void init_player_jump_countdown(TownPlayerRecord *player, struct ObjectPosition 
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[7], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = launch_player_after_countdown;
-    player->timer = 0x20;
+    player->timer = 32;
 }

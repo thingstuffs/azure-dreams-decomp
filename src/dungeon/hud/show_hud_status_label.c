@@ -12,6 +12,6 @@ void show_hud_status_label(char *label) {
     menu = NODE_BODY(dungeon_menu_object);
     turn_frames = menu->turn_frames;
     unused_turn_frames = turn_frames;
-    menu->turn_frames = (turn_frames % 32) + 0x20;
+    menu->turn_frames = (turn_frames % 32) + 32;
     menu->label_text = label;
 }

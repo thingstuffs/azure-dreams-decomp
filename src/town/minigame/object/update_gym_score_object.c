@@ -12,8 +12,7 @@
 #include "shared/disc_layout.h"
 
 /* Update object motion, scoring, and timed state transitions. */
-void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
-{
+void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
     GymState *controller;
     s16 ticks_left;
 
@@ -128,8 +127,6 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     }
 
     case GYM_OBJECT_LAST_HELD:
-    {
-
         if (ticks_left > 0) {
             break;
         }
@@ -146,7 +143,6 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         SD_Call(AUDIO_PLAY_CD_CUE);
         obj->timer = 7; obj->state++;
         return;
-    }
 
     case GYM_OBJECT_LAST_PLACE:
     {

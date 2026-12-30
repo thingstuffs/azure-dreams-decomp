@@ -4,11 +4,8 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 
-
 /* The trail animation loops relative to trailing_effect_frame_limit. */
-enum TrailFrameLoop {
-    TRAIL_FRAME_REWIND = 6, /* Rewind six entries from the last frame to restart the inclusive loop */
-};
+#define TRAIL_FRAME_REWIND 6 /* Rewind six entries from the last frame to restart the inclusive loop */
 
 /* ActorTrailWork.state controls the head when the trail has no preceding link. */
 enum TrailHeadState {
@@ -26,8 +23,7 @@ enum TrailHistoryIndex {
 };
 
 /* Update a trailing effect's position, brightness, and animation frame. */
-void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *sprite)
-{
+void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 history_index;
     s16 brightness;
     s32 brightness_delta;
@@ -50,23 +46,23 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         effect->history[history_index].z = effect->history[history_index - 1].z;
     }
 
-    effect->history[TRAIL_CURRENT_SAMPLE].x = transform->x.w.i;
-    effect->history[TRAIL_CURRENT_SAMPLE].y = transform->y.w.i;
-    effect->history[TRAIL_CURRENT_SAMPLE].z = transform->z.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].x = position->x.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].y = position->y.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].z = position->z.w.i;
 
     related = effect->follow;
-    if (related == 0) {
+    if (related == NULL) {
         phase = effect->state;
         switch (phase) {
         case TRAIL_APPROACH_TARGET:
-            transform->x.w.i += ((effect->target->x.w.i - transform->x.w.i) * 4) /
+            position->x.w.i += ((effect->target->x.w.i - position->x.w.i) * 4) /
                                effect->timer;
-            transform->y.w.i += ((effect->target->y.w.i - transform->y.w.i) * 4) /
+            position->y.w.i += ((effect->target->y.w.i - position->y.w.i) * 4) /
                                effect->timer;
-            transform->z.v +=
+            position->z.v +=
                 (effect->target->z.v -
                  (rsin(effect->timer * 42) << 12) -
-                 transform->z.v) /
+                 position->z.v) /
                 effect->timer;
 
             if (effect->brightness < 0xC0) {
@@ -80,15 +76,15 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
             frames_left = effect->timer - 1;
             effect->timer = frames_left;
             if (frames_left <= 0) {
-                transform->x.w.i = effect->target->x.w.i;
-                transform->y.w.i = effect->target->y.w.i;
-                transform->z.w.i = effect->target->z.w.i;
+                position->x.w.i = effect->target->x.w.i;
+                position->y.w.i = effect->target->y.w.i;
+                position->z.w.i = effect->target->z.w.i;
                 effect->state++;
             }
             break;
         case TRAIL_FADE_AND_FLASH_OWNER:
             related = effect->owner;
-            if (related != 0) {
+            if (related != NULL) {
                 related = NODE_HEADER(related)->sprite;
                 related_sprite = related;
                 related_sprite->color.c.r = ((effect->ticks & 3) * 0x10) + 0x40;
@@ -111,9 +107,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     } else {
         related = NODE_BODY(related);
         linked_data = related;
-        transform->x.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].x;
-        transform->y.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].y;
-        transform->z.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].z;
+        position->x.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].x;
+        position->y.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].y;
+        position->z.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].z;
 
         parent = effect->follow;
         related = parent->sprite;
@@ -134,9 +130,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
 
-    transform->velocity_x.w.i = effect->history[TRAIL_JITTER_SAMPLE].x + (rand() & 0xF) - 8;
-    transform->velocity_y.w.i = effect->history[TRAIL_JITTER_SAMPLE].y + (rand() & 0xF) - 8;
-    transform->velocity_z.w.i = effect->history[TRAIL_JITTER_SAMPLE].z + (rand() & 0xF) - 8;
+    position->velocity_x.w.i = effect->history[TRAIL_JITTER_SAMPLE].x + (rand() & 0xF) - 8;
+    position->velocity_y.w.i = effect->history[TRAIL_JITTER_SAMPLE].y + (rand() & 0xF) - 8;
+    position->velocity_z.w.i = effect->history[TRAIL_JITTER_SAMPLE].z + (rand() & 0xF) - 8;
 
     next_frame = sprite->source;
     next_frame++;

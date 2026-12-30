@@ -7,5 +7,5 @@
 /* Clear F_sbs11_pad27, look up the theater response and set the object's entry flag before returning the response. */
 u8 *clear_sbs11_pad27_and_get_response(SceneObjectSet *set, s32 unused, s32 lookup_key) {
     clear_script_flag_bit(F_sbs11_pad27);
-    return lookup_entry_value_and_set_flag(scene_operation_5be_entries, set, lookup_key);
+    return find_entry_value_and_set_flag(scene_operation_5be_entries, set, lookup_key);
 }

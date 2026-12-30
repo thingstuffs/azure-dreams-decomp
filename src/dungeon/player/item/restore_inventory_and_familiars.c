@@ -23,11 +23,6 @@
 #include "shared/item_ids.h"
 #include "shared/action_log_codes.h"
 
-
-
-
-
-
 /* Restore the player's stats, money, items, familiar records and equipment from the carried save, then respawn the
  * familiars that were out. */
 void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u16 base_x, u16 base_y) {
@@ -95,7 +90,7 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
                 slot--;
                 resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_FAMILIAR);
                 if (resource != NULL) {
-                    if (find_valid_nearby_position(0, base_x, base_y, &place_x, &place_y) == 0) {
+                    if (find_valid_nearby_position(NULL, base_x, base_y, &place_x, &place_y) == 0) {
                         do {
                         } while (select_dungeon_spawn_tile(&rand_x, &rand_y) < 0);
                         place_x = rand_x;

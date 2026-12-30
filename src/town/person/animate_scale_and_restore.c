@@ -4,7 +4,6 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-
 /* Advance the scale animation countdown and restore normal scale when it ends. */
 void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frames_left;

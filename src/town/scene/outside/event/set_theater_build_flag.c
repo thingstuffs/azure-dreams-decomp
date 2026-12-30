@@ -5,6 +5,6 @@
 #include "town/scene/event.h"
 
 /* Set flag F_engei_build. */
-void set_theater_build_flag(void) {
+void set_script_flag_engei_build(void) {
     set_script_flag_bit(F_engei_build);
 }

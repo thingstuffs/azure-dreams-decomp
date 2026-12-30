@@ -8,8 +8,7 @@
  * audio_sequence_stream_limit is the table length or bound.
  * The four bytes are fixed data compared against entries in the audio_sequence_data_base table.
  */
-s32 find_sequence_tag(s32 start_index)
-{
+s32 find_sequence_tag(s32 start_index) {
     s32 byte_index = start_index;
 
     do {

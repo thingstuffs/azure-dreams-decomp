@@ -8,8 +8,7 @@
 
 /* For a Troll familiar carrying a Troll Sword or a Bow Gun, sets entity_spawn_variant_code to 0xF or 0xA
  * respectively. */
-void map_familiar_spawn_variant_code(DungeonItemEntry *item)
-{
+void map_familiar_spawn_variant_code(DungeonItemEntry *item) {
     if (item->subtype == MONSTER_TROLL) {
         FamiliarRecord *entries = familiar_record_storage;
         u8 carried_subtype = entries[item->flags & FAMILIAR_RECORD_MASK].carried_item.subtype;

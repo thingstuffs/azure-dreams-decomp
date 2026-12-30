@@ -4,7 +4,6 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Apply the selection's tints to both choices and restart only the enabled cursors. */
 void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
     s32 slot;
@@ -22,7 +21,7 @@ void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
     while (slot < 2) {
         mapped_slot = slot_map[panel->selection][slot];
         entry = panel->entry_table[mapped_slot + 2];
-        if (entry->display.draw_commands != 0) {
+        if (entry->display.draw_commands != NULL) {
             card_server_initialize_scaled_entry_cursor(&panel->cursors[mapped_slot],
                           card_dev_paired_choice_data.entries[slot], &entry->display.draw_commands);
         }

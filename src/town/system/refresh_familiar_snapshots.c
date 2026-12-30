@@ -43,7 +43,7 @@ void refresh_item_list_snapshots(void) {
     s32 i;
     DungeonItemEntry *object;
 
-    if (GAME_STATE->item_list[0] != 0) {
+    if (GAME_STATE->item_list[0] != NULL) {
         items = GAME_STATE->item_list;
         i = 0;
         do {
@@ -52,7 +52,7 @@ void refresh_item_list_snapshots(void) {
                 refresh_entity_slot_snapshot(&GAME_STATE->item_monsters[object->flags & FAMILIAR_RECORD_MASK]);
             }
             i++;
-        } while (items[i] != 0);
+        } while (items[i] != NULL);
     }
 }
 

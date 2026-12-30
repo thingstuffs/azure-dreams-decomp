@@ -14,8 +14,7 @@
  * Alternates Hikewne's idle frames and moves it with its parent; when that motion ends and no floor trap goes off,
  * restores its behavior.
  */
-void update_hikewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_carried_hikewne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *direction_table;
 
     direction_table = sprite->frameTable;
@@ -31,7 +30,7 @@ void update_hikewne_parent_motion(ActorRecord *body, ObjectPosition *position, S
 
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_hikewne_actor_behavior;
+            body->action_callback.handler = update_hikewne_turn;
         }
     } else if ((sprite->frameTable == hikewne_sleep_direction_frames) &&
                !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {

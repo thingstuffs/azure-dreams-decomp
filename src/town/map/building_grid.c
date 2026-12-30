@@ -15,13 +15,13 @@ void clear_building_grid(u16 *grid) {
     }
 }
 
-/* Updates the active entries through initialize_building_region_resources. */
+/* Updates the active entries through rebuild_building_regions_and_spawns. */
 void update_active_building_entries(void) {
-    initialize_building_region_resources();
+    rebuild_building_regions_and_spawns();
 }
 
 /* Clears the 128 by 128 grid and initializes its building scene objects. */
 void clear_and_initialize_building_grid(u16 *grid) {
     clear_building_grid(grid);
-    initialize_building_scene_objects(grid);
+    place_active_building_and_rebuild_spawns(grid);
 }

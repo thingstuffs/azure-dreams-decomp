@@ -10,7 +10,6 @@
 #include "slus.h"
 #include "shared/pad_state.h"
 
-
 /* Sort the currently selected carried or stored item list. */
 static void sort_selected_record_entries(ItemMenuInputObject *menu) {
     sort_entries_by_category(menu->lists[menu->source_index]);

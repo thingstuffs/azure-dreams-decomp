@@ -9,8 +9,8 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
 
     draw->render.model->offset.vx = signed_offset;
     if (signed_offset >= 0x37) {
-        draw->textured.origin.x = -0x38;
-        draw->textured.size.width = 0x30;
+        draw->textured.origin.x = -56;
+        draw->textured.size.width = 48;
     } else {
         draw->textured.origin.x = -input_offset - 2;
         draw->textured.size.width = input_offset - 6;
@@ -19,8 +19,8 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
         }
     }
 
-    if ((s16)input_offset < 0x36) {
-        draw->textured.tex_x = -input_offset + 0x36;
+    if ((s16)input_offset < 54) {
+        draw->textured.tex_x = -input_offset + 54;
     } else {
         draw->textured.tex_x = 0;
     }
@@ -32,8 +32,8 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
     if (draw->gradient.size.width <= 0) {
         draw->gradient.size.width = 1;
     }
-    if ((s16)input_offset < 0x40) {
-        draw->gradient.tex_x = offset + 0x40;
+    if ((s16)input_offset < 64) {
+        draw->gradient.tex_x = offset + 64;
     } else {
         draw->gradient.tex_x = 0;
     }

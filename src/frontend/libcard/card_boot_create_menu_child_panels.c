@@ -2,14 +2,11 @@
 #include "frontend/libcard/card_chooser.h"
 #include "common.h"
 
-
-
 #include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard/interfaces.h"
 #include "engine/menu.h"
 #include "frontend/libcard.h"
 #include "main.h"
-
 
 /* Creates the card chooser's backdrop and choices, switches the selected card channel and sets the chooser input
  * handler to run next. */

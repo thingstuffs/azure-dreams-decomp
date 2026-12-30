@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-s32 apply_choice_after_selfy_dungeon_outcome(SceneObjectSet *set, s32 entry_index) {
+s32 apply_choice_after_selfi_dungeon_outcome(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_selfy_dungeon_tasuketa) != 0 ||
         get_script_flag_mask(F_selfy_dungeon_tasukenai) != 0) {
         set_script_flag_bit(set->entry_flag);

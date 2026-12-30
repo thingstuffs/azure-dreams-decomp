@@ -3,7 +3,7 @@
 #include "town/menu.h"
 
 /* Initializes fourteen objects from the source table and overrides the last two value pairs. */
-void initialize_catalog_slot_records(void) {
+void init_catalog_slot_records(void) {
     ItemMenuPart **slots;
     CatalogPartLayout *records;
     ItemMenuPart **slot_base;
@@ -14,13 +14,13 @@ void initialize_catalog_slot_records(void) {
     s16 default_y;
 
     slot_index = 0;
-    default_x = 0x10;
-    default_y = 0xE0;
+    default_x = 16;
+    default_y = 224;
     slot_base = catalog_display_node_slots;
     slot = slot_base + CATALOG_SECONDARY_BASE;
     for (; slot_index < 14; slot_index++) {
         record = &catalog_frame_layout[slot_index];
-        (*slot)->handler = 0;
+        (*slot)->handler = NULL;
         (*slot)->position->x = record->x;
         (*slot)->position->y = record->y;
         (*slot)->vector->position.offset_x = default_x;

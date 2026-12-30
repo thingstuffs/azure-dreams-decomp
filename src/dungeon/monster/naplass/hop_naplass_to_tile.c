@@ -14,19 +14,15 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-
-
 struct SpriteFrameState;
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-
-
 /* Wait for the current animation to finish, then hop to the tile centre. When time runs out, pay the step cost,
  * advance statuses and check for a trap. */
-void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 jump_ticks;
     s32 actor_flags;
@@ -38,7 +34,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         SELECT_VIEW_FRAMES(sprite, naplass_hop_start_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = WORLD_UNITS(-18);
+        position->velocity_z.v = WORLD_UNITS(-18);
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
@@ -54,16 +50,16 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             s32 current_y;
 
             target_x = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
+            current_x = position->x.w.i - TILE_SIZE / 2;
 
-            motion->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
+            position->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
             target_y = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
+            current_y = position->y.w.i - TILE_SIZE / 2;
 
-            motion->velocity_y.v = ((target_y - current_y) << 16) /
+            position->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
-            body->action_data.height += motion->velocity_z.v;
-            motion->velocity_z.v += WORLD_UNITS(4);
+            body->action_data.height += position->velocity_z.v;
+            position->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {
@@ -77,8 +73,8 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_HOP_LAND:
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, naplass_landing_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
@@ -90,8 +86,8 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     body->action_timer--;
     if (body->action_timer <= 0) {
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 

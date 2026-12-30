@@ -2,8 +2,7 @@
 #include "engine/util.h"
 
 /* Converts an unsigned integer to a NUL-terminated decimal string. */
-char *uint_to_dec_str(u32 num, char *buf)
-{
+char *uint_to_dec_str(u32 num, char *buf) {
     s32 digit_count = 0;
 
     do {

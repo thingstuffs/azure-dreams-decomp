@@ -10,8 +10,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/garuda/direction_frames.h"
 #include "shared/actor_action_flags.h"
@@ -20,7 +18,7 @@
 
 /* Garuda strikes two ticks after winding up or immediately offscreen, then recenters, pays a base cost of 1 MP and
  * advances status timers. */
-void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
+void update_garuda_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_ATTACK_STEP_ON:
@@ -33,7 +31,7 @@ void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             break;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, garuda_attack_stop_frames, actor->creature.facing);
         body->action_phase++;
         body->action_timer = 0;
@@ -51,10 +49,10 @@ void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = dispatch_garuda_actions;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_garuda_turn;
+        g_dungeon_status.active_actor = NULL;
         advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -13,7 +13,7 @@ void build_offset_transform(SVECTOR *angles, s32 offset, VECTOR *output) {
 
     transform.t[0] = transform.t[1] = transform.t[2] = 0;
     local_offset[0] = 0;
-    local_offset[1] = offset << 0xC;
+    local_offset[1] = offset << 12;
     RotMatrix(angles, &transform);
     transform_vector_with_saved_matrix(&transform, local_offset, output);
 }

@@ -19,7 +19,6 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
@@ -43,18 +42,16 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
 
     switch (state) {
     case 0:
-        {
-            sound_frame = 3;
-            if ((sprite->frame_index == sound_frame) &&
-                (sprite->flags & SPRITE_ANIM_STEPPED)) {
-                play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-            }
-            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                body->action_phase++;
-                return;
-            }
+        sound_frame = 3;
+        if ((sprite->frame_index == sound_frame) &&
+            (sprite->flags & SPRITE_ANIM_STEPPED)) {
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
+        }
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            body->action_phase++;
             return;
         }
+        return;
 
     case 1:
         saved_action_param = dungeon_player_actor->actor.creature.action_param;
@@ -86,8 +83,8 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
                 return;
             }
 
-            dungeon_player_actor->actor.tail.player.familiars[body->tail.scratch.pulunpa.slot] = 0;
-            dungeon_player_actor->familiar_items[body->tail.scratch.pulunpa.slot] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[body->tail.scratch.pulunpa.slot] = NULL;
+            dungeon_player_actor->familiar_items[body->tail.scratch.pulunpa.slot] = NULL;
             decrement_monster_entry_count(target->creature.species, MONSTER_SLOT_FAMILIAR);
             tile = NODE_HEADER(target)->sprite;
             x = tile->tile_x;
@@ -114,7 +111,7 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
         actor->creature.ai_mode = FAMILIAR_FOLLOWS;
         show_pulunpa_collar_takeover_message(actor->creature.target);
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = update_pulunpa_behavior;
+        body->action_callback.handler = update_pulunpa_turn;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
 

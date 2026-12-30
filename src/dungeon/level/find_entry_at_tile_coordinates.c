@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/level.h"
 
-
 #include "dungeon/level/floor_object_positions.h"
 #include "dungeon/level/generation_cell.h"
 #include "shared/direction.h"

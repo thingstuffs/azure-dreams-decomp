@@ -6,7 +6,6 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-
 /* Count down, then switch to the followed-owner animations, create the sprite that follows the person and apply the
  * normal setup. */
 void add_following_sprite_on_timeout(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {

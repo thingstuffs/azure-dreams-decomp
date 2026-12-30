@@ -7,7 +7,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/system.h"
 
-TintedSpriteActionEntry const dungeon_1966800_entry = update_flame_sword_spell;
+TintedSpriteActionEntry const flame_sword_entry = update_flame_sword_spell;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
@@ -20,8 +20,7 @@ enum CasterCopyPhase {
 };
 
 /* Runs a spell that shows a tinted copy of the caster's sprite with a CD cue and ends when its parts are gone. */
-void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
-{
+void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position) {
     ActorRecord *caster;
     ObjectNodeHeader *owner;
     ObjectNodeHeader *effect;
@@ -46,7 +45,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
     action->ticks_left = timer;
     switch (state) {
     case CASTER_COPY_BEGIN:
-        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = NULL;
 
         saved_position->x.v = owner->position->x.v;
         saved_position->y.v = owner->position->y.v;
@@ -62,14 +61,14 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
         action->ticks_left = 10;
         player->action_data.halves.high--;
         player->tail.player.attack_spell_id = action->effect.spell_id;
-        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (effect != 0) {
+        effect = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (effect != NULL) {
             ObjectPosition *owner_position;
             ObjectPosition *effect_position;
             u16 coord_integer;
 
             attachment_sprite = owner->sprite;
-            if (get_sprite_attachment_offset(attachment_sprite->source, attachment_sprite, &offsets, 0) == 0) {
+            if (get_sprite_attachment_offset(attachment_sprite->source, attachment_sprite, &offsets, 0) == NULL) {
                 offsets.vx = offsets.vy = offsets.vz = 0;
             }
             effect->update_callback = update_attached_sprite_burst;
@@ -141,7 +140,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             return;
         }
         shared_state = &g_dungeon_status;
-        shared_state->active_actor = 0;
+        shared_state->active_actor = NULL;
         shared_state->activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(action);
     }

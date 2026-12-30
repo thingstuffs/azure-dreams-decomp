@@ -1,10 +1,8 @@
 #include "common.h"
 #include "town/minigame.h"
 
-
 /* Accelerate the slot reel through a strip of 12 positions and ease its scroll offset back to zero when stopping. */
-void update_slot_reel(SlotReelBody *reel)
-{
+void update_slot_reel(SlotReelBody *reel) {
     switch (reel->state) {
 
     case SLOT_REEL_DRAW:

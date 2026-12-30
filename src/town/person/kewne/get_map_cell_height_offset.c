@@ -3,8 +3,6 @@
 #include "town/person.h"
 #include "town/map.h"
 
-
-
 /* Returns 0x18 for lookup codes in three special ranges, or 0x60 otherwise. */
 s32 get_map_cell_height_offset(ObjectPosition *coordinates) {
     s32 lookupCode;

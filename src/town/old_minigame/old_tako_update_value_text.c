@@ -8,7 +8,6 @@
 
 /* Update of a tako game counter in state 0: writes the value into its text, and removes the text at game over. */
 void old_tako_update_value_text(TextGlyphBody *text_display) {
-    u16 *flags;
     TakoMinigameState *controller;
 
     controller = text_display->owner;
@@ -16,8 +15,7 @@ void old_tako_update_value_text(TextGlyphBody *text_display) {
         old_minigame_format_decimal_field_space_padded(*text_display->number, old_minigame_strlen(text_display->text),
             text_display->text);
         if (controller->flags & TAKO_GAME_OVER) {
-            flags = &NODE_HEADER(text_display)->flags;
-            *flags |= NODE_REMOVE;
+            NODE_SET_REMOVE(text_display);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }

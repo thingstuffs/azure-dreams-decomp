@@ -7,16 +7,15 @@
 #include "slus.h"
 #include "town/person.h"
 
-
 /* Update effect motion, fade its brightness, and mark it expired when its timer ends. */
-void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 brightness;
 
-    motion->velocity_z.v += body->vertical_acceleration << 0xB;
+    position->velocity_z.v += body->vertical_acceleration << 11;
     body->vertical_acceleration++;
-    motion->x.v += motion->velocity_x.v;
-    motion->y.v += motion->velocity_y.v;
-    motion->z.v += motion->velocity_z.v;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+    position->z.v += position->velocity_z.v;
     advance_sprite_animation_and_textures(sprite);
     brightness = sprite->color.c.r;
     if (brightness != 0) {

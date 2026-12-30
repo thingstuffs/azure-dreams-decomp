@@ -4,5 +4,4 @@
 #include "common.h"
 #include "town/scene/position_entry.h"
 
-
 #endif

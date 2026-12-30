@@ -42,8 +42,8 @@ CardChooser *card_boot_open_request_mode_two(ObjectNodeHeader *request) {
 /* Set the projection distance to 512 and the screen centre to (160, 120), then open the chooser in mode 0. */
 CardChooser *card_boot_open_request_at_screen_center(ObjectNodeHeader *request) {
     card_boot_stop_timer_and_init_server();
-    g_game_work.view.projection_distance = 0x200;
-    SetGeomScreen(0x200);
-    SetGeomOffset(0xA0, 0x78);
+    g_game_work.view.projection_distance = 512;
+    SetGeomScreen(512);
+    SetGeomOffset(160, 120);
     return init_card_boot_request_object(request, 0);
 }

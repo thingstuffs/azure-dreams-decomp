@@ -11,8 +11,6 @@ struct TimedPrimitiveBody;
 #include "engine/node.h"
 #include "sdk/rand.h"
 
-
-
 #include "town/data.h"
 
 #include "town/map.h"

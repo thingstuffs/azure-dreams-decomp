@@ -9,10 +9,6 @@
 #include "town/scene.h"
 #include "town/scene/theater_event_data.h"
 
-
-
-
-
 /* Sets the theater's object sets; if F_sbs11_pad31 is set, picks the entry script by F_sbs11_pad28 and clears pad31,
  * else clears F_sbs11_pad33. */
 void install_theater_sets_and_entry_script(void) {

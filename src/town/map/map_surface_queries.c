@@ -34,8 +34,7 @@ s32 find_greatest_surface_y_at(const FixedVector3 *components) {
 }
 
 /* Sets the map's width and height in world units from its cell-count shifts. */
-void update_map_world_extents(void)
-{
+void update_map_world_extents(void) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
 
@@ -52,7 +51,7 @@ enum TownHeightSearch {
 
 enum {
     TOWN_HEIGHT_REACH = 20,
-    TOWN_NO_FLOOR = 0x400,
+    TOWN_NO_FLOOR = 1024,
     TOWN_NO_CEILING = -0x7FFF,
     TOWN_CELLS_PER_AXIS = 2,
 
@@ -62,8 +61,7 @@ enum {
 
 /* Two by two tiles: the containing one and its nearer neighbours in X, in Y and
  * diagonally. At the midpoint the step is positive. */
-static __inline__ void begin_height_scan(ScratchQuad *scratch, s16 x, s16 y)
-{
+static __inline__ void begin_height_scan(ScratchQuad *scratch, s16 x, s16 y) {
     if (scratch->x >= TILE_SIZE / 2) {
         scratch->scan.x_step = TILE_SIZE;
     } else {
@@ -84,8 +82,7 @@ static __inline__ void begin_height_scan(ScratchQuad *scratch, s16 x, s16 y)
 /* Solve the plane through the first vertex for Z at the query point. Divide the full
  * numerator once to round towards zero only at the end. */
 static __inline__ s32 plane_z_at_point(const ScratchQuad *scratch, const SVECTOR *normal,
-                                       const MapVertex *v0)
-{
+                                       const MapVertex *v0) {
     return (normal->vx * (v0->xy.parts.x - scratch->x) +
             normal->vy * (v0->xy.parts.y - scratch->y) +
             normal->vz * v0->z) / normal->vz;
@@ -102,8 +99,7 @@ static __inline__ s32 plane_z_at_point(const ScratchQuad *scratch, const SVECTOR
 /* The angle test takes vectors from the probe to the corners in perimeter
  * order. Downward normals need the opposite winding. */
 static __inline__ s32 floor_covers_xy(ScratchQuad *scratch, const MapVertex *vertices,
-                                      const LitMeshFace *face)
-{
+                                      const LitMeshFace *face) {
     s16 local_x = scratch->x;
     s16 local_y = scratch->y;
 
@@ -115,8 +111,7 @@ static __inline__ s32 floor_covers_xy(ScratchQuad *scratch, const MapVertex *ver
 }
 
 static __inline__ s32 ceiling_covers_xy(ScratchQuad *scratch, const MapVertex *vertices,
-                                        const TownCeilingFace *face)
-{
+                                        const TownCeilingFace *face) {
     SET_HEIGHT_CORNER(scratch->corners[0], vertices[face->vertex_indices[2]], scratch->x, scratch->y);
     SET_HEIGHT_CORNER(scratch->corners[1], vertices[face->vertex_indices[3]], scratch->x, scratch->y);
     SET_HEIGHT_CORNER(scratch->corners[2], vertices[face->vertex_indices[1]], scratch->x, scratch->y);
@@ -127,8 +122,7 @@ static __inline__ s32 ceiling_covers_xy(ScratchQuad *scratch, const MapVertex *v
 #undef SET_HEIGHT_CORNER
 
 static __inline__ void scan_floor_faces(ScratchQuad *scratch, const MapGrid *map,
-                                        const u16 *tiles, const MapVertex *vertices)
-{
+                                        const u16 *tiles, const MapVertex *vertices) {
     const LitMeshFace *face;
 
     scratch->x = scratch->base_x - scratch->scan.inner_offset;
@@ -166,8 +160,7 @@ static __inline__ void scan_floor_faces(ScratchQuad *scratch, const MapGrid *map
 }
 
 static __inline__ void scan_ceiling_faces(ScratchQuad *scratch, const MapGrid *map,
-                                          const u16 *grid, const MapVertex *vertices)
-{
+                                          const u16 *grid, const MapVertex *vertices) {
     LitMeshFace *faces;
     TownCeilingFace *face;
 
@@ -198,8 +191,7 @@ static __inline__ void scan_ceiling_faces(ScratchQuad *scratch, const MapGrid *m
 }
 
 static __inline__ void search_height_cells(ScratchQuad *scratch, s16 scan_x, s16 scan_y,
-                                           s16 height, enum TownHeightSearch search)
-{
+                                           s16 height, enum TownHeightSearch search) {
     GameWork *game_work = &g_game_work;
     MapGrid *map = &game_work->map;
     const u16 *grid;
@@ -259,8 +251,7 @@ static __inline__ void search_height_cells(ScratchQuad *scratch, s16 scan_x, s16
 
 /* Choose the highest floor no more than 20 units above the probe.
  * On a miss the caller gets TOWN_NO_FLOOR and the default normal. */
-s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, SVECTOR **plane_out)
-{
+s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, SVECTOR **plane_out) {
     ScratchQuad *scratch = (ScratchQuad *)0x1F800000;
 
     scratch->plane_best = TOWN_NO_FLOOR;
@@ -273,8 +264,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
 
 /* Choose the lowest ceiling no more than 20 units below the probe.
  * A miss leaves TOWN_NO_CEILING in place. */
-s16 find_lowest_surface_within_range(s32 world_x, s32 world_y, s16 height)
-{
+s16 find_lowest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
     ScratchQuad *scratch = (ScratchQuad *)0x1F800000;
 
     scratch->plane_best = TOWN_NO_CEILING;
@@ -284,8 +274,7 @@ s16 find_lowest_surface_within_range(s32 world_x, s32 world_y, s16 height)
 
 /* Return the smallest X at least query X minus 20 where a nearby unblended face pointing toward negative X covers
  * the given Y and Z, or 0x7FFF. */
-s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
-{
+s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z) {
     ScratchQuad *scratch;
     MapGrid *grid;
     u16 *cell_entries;
@@ -422,8 +411,7 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
 
 /* Returns the largest X where nearby map faces turned toward +X cover the given Y and Z, past the start of the
  * 64-unit cell of the query X and up to 20 past the query X itself, or 0 if there is none. */
-s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
-{
+s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z) {
     s16 query_x = x;
     u16 query_y = y;
     u16 query_z = z;
@@ -558,8 +546,7 @@ s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
 
 /* Return the smallest Y, from about 20 behind the query Y, where nearby map faces turned toward -Y cover the given X
  * and Z, or 0x7FFF. */
-s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z)
-{
+s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z) {
     ScratchQuad *scratch = (ScratchQuad *)0x1F800000;
     u16 *grid;
     MapVertex *vertices;
@@ -689,8 +676,7 @@ s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z)
 
 /* Returns the largest Y where nearby map faces turned toward +Y cover the given X and Z, past the start of the 64-unit
  * cell of the query Y and up to 20 past the query Y itself, or 0 if there is none. */
-s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z)
-{
+s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z) {
     ScratchQuad *scratch = (ScratchQuad *)0x1F800000;
     s16 scan_x = world_x;
     s16 scan_y = world_y;

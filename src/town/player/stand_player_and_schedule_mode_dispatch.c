@@ -5,7 +5,6 @@ struct TownPlayerRecord;
 #include "town/player/handler_reset_data.h"
 #include "shared/sprite_frame_state.h"
 
-
 #include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "town/player/object.h"
 #include "shared/town_handler.h"

@@ -5,7 +5,6 @@
 #include "shared/town_root.h"
 #include "town/shop/home_rank.h"
 
-
 /* In selection mode 2, gives the choice the home spawn list built for the selected entry and returns 0; else
  * returns 1. */
 s32 store_state_2_entry_by_callback(SceneObjectSet *set, s32 entry_index) {

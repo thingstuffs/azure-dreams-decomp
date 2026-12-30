@@ -4,8 +4,7 @@
 #include "slus/data.h"
 
 /* Interpolates table values and fills each entry's three-byte buffer with the result. */
-void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu)
-{
+void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu) {
     s32 entry_index;
     u8 *key_row;
     s32 start_value;

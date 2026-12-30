@@ -8,11 +8,8 @@
 /* 128-by-128 tile IDs shared by the town map and building grid. */
 extern u16 town_tile_grid[];
 
-
 /* Lots 16, 18 and 31 select tile overlays for map variants. The variant's tile entry indexes the texture page,
  * palette and UV coordinates. */
-
-
 
 struct GameWork;
 
@@ -30,6 +27,5 @@ typedef struct {
     u8 texture_u;
     u8 texture_v;
 } Event6;
-
 
 #endif

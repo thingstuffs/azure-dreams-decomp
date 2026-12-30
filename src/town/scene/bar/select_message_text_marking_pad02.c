@@ -10,10 +10,8 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-
 /* Select event response data and set flags when using fallback responses. */
-u8 *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
-{
+u8 *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *response;
 
     switch (person_id) {
@@ -23,7 +21,7 @@ u8 *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_inde
             response = get_bar_message_if_sbs32_pad06(set, entry_index);
         } while (0);
         scene_event_results[0] = response;
-        if (response != 0) {
+        if (response != NULL) {
             return response;
         }
         if (get_script_flag_mask(F_sbs32_pad02) == 0) {
@@ -34,7 +32,7 @@ u8 *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_inde
     case TOWN_PERSON_OKAMI:
         response = select_response_and_set_sbs32_flags();
         scene_event_results[0] = response;
-        if (response != 0) {
+        if (response != NULL) {
             return response;
         }
         if (get_script_flag_mask(F_okami_talk_00) == 0) {

@@ -38,7 +38,7 @@ struct AnimatedPanelLink;
 struct MenuSelectionWidgets;
 struct MenuDisplayNode;
 
-void initialize_memory_card_services(s32 enable_pad);
+void init_memory_card_services(s32 enable_pad);
 void copy_words_forward(void *dst, const void *src, int count);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
@@ -53,7 +53,7 @@ void append_frame_callback(void (*callback)(void));
 #include "shared/timed_stream.h"
 void apply_actor_template_and_class(struct ActorRecord *entity, int species, struct DungeonItemEntry *item);
 int draw_linked_lit_meshes(void *object, struct ObjectPosition *position, struct LitMeshSprite *mesh);
-short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite);
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
 u16 *get_image_palette_address(struct SpriteSheetImage *image);
@@ -71,7 +71,7 @@ void submit_item_description(struct DungeonItemEntry *item);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);
 int get_low_flag_priority(int flags);
 int set_flag_and_return_success(int *flag);
-void initialize_packet_pair_from_record(struct ColorCommand *line, const struct RECT *rect);
+void init_packet_pair_from_record(struct ColorCommand *line, const struct RECT *rect);
 int advance_index_with_single_wrap(int index, int delta, int limit);
 #include "slus/menu_count_template.h"
 int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *item);
@@ -82,12 +82,12 @@ int compare_int_values(void *left, void *right);
 s32 count_pointer_list_entries(struct DungeonItemEntry **entries);
 int compare_mapped_leading_bytes(void *left, void *right);
 void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *, void *));
-void allocate_node_without_callback(unsigned long unused_value);
+void create_node_without_callback(unsigned long unused_value);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
 void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text);
-void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output);
+void init_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output);
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
 void glyph_id_to_rect(u32 glyph_id, struct SpritePartTextureRect *rect);
@@ -110,7 +110,7 @@ void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *back
 void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
-void initialize_menu_record_value(struct AnimatedSelectionMenuBody *menu);
+void init_menu_record_value(struct AnimatedSelectionMenuBody *menu);
 struct ActorRecord *read_selected_menu_entry_word(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
 void handle_selection_menu_object_input(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position, struct MenuDisplayNode *unused_gauge);
@@ -130,7 +130,7 @@ void func_800555FC(void);
 void func_80055604(void);
 void stop_matching_effect_voices(s32 packed_key, s32 note_pitch);
 #include "engine/audio/commands.h"
-void initialize_audio_ramp_defaults(SoundTask *task);
+void init_audio_ramp_defaults(SoundTask *task);
 void func_80055CEC(void);
 void func_80055E6C(void);
 void noop_voice_start_notification(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4);
@@ -195,10 +195,10 @@ void resource_load_current_optional_descriptor(void);
 /* resource_directory.c */
 s32 find_runtime_table_key_index(struct CdReadCommand *key);
 s32 find_or_load_runtime_resource_key(struct CdReadCommand *key);
-void initialize_runtime_resource_directory(void);
+void init_runtime_resource_directory(void);
 
 /* initialize_script_controller.c */
-void initialize_script_controller(struct ScriptController *controller);
+void init_script_controller(struct ScriptController *controller);
 
 /* interpret_script_opcodes.c */
 s32 interpret_script_opcodes(struct MessageWindow *window, struct ScriptController *controller);
@@ -256,7 +256,7 @@ union CommandSlot *build_menu_backdrop_corner_glow_mirrored(union CommandSlot *s
 /* saved_menu_value.c */
 void begin_selection_menu_teardown_and_fade(struct ObjectNodeHeader *object);
 
-void destroy_selection_menu_and_release_owner(struct ObjectNodeHeader *object);
+void remove_selection_menu_and_owner(struct ObjectNodeHeader *object);
 
 /* read_sound_mode_blocking_status.c */
 /* mode 1: the sequence, 4: the stream. Returns 0 when idle and -1 for another mode; 1 while it plays, 2 when paused, 3

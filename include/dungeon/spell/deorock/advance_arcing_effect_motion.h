@@ -6,5 +6,5 @@
 
 /* Advances the arcing motion and rotation and removes the effect once elapsed is greater than duration. */
 
-void advance_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

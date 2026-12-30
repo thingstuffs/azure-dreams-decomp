@@ -7,11 +7,10 @@
 #include "slus/data.h"
 #include "engine/audio/bank_table.h"
 
-enum { VAB_PROGRAM_MASK = 0x7F };
+#define VAB_PROGRAM_MASK 0x7F
 
 /* Allocates and configures voices for program tones matching the requested note. */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb)
-{
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb) {
     SpuVoiceAttr voice_req;
     s32 note;
     s32 tone_group_index;

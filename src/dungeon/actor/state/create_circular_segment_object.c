@@ -9,7 +9,6 @@
 #include "engine/scene.h"
 #include "dungeon/level/draw_background_cylinder.h"
 
-
 #include "dungeon/data.h"
 
 /* Load the package if needed and create the background cylinder. Use state 1 on the story summit, 2 in the second
@@ -27,9 +26,9 @@ void create_circular_segment_object(s16 package_index) {
         load_indexed_resource_package(package_index);
         *loaded_index = package_index;
     }
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
-        obj->update_callback = &advance_object_phase_counters;
+        obj->update_callback = &update_object_phase_counters;
         register_node(obj, &draw_background_cylinder);
         obj->sprite->source = circular_segment_sprite_source;
         color_sprite = obj->sprite;

@@ -7,17 +7,12 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-
-
-
-
-
 /* Expand and fade a spiraling effect while updating its position. */
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 brightness;
 
     effect->age++;
-    if (effect->age >= 0xA) {
+    if (effect->age >= 10) {
         brightness = sprite->color.c.b - 0x10;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }

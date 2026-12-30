@@ -14,11 +14,9 @@
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
 
-
 /* Launch and move a Tako shot, using player distance and button timing to score hits and deflections. Handle the
  * burst effects and remove the shot. */
-void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite) {
     TakoChildBody *target;
     TakoMinigameState *owner;
     s32 remaining;
@@ -67,7 +65,7 @@ loop_0:
 
     switch (projectile->phase) {
     case TAKO_SHOT_WIND_UP:
-        if (projectile->timer == 0x10) {
+        if (projectile->timer == 16) {
             target->flags |= TAKO_TARGET_THROWING;
         } else {
             target->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
@@ -124,8 +122,8 @@ loop_0:
         projectile->flags |= TAKO_SHOT_ANSWERED;
         target->parent->score++;
         do {
-            effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-            if (effect != 0) {
+            effect = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+            if (effect != NULL) {
                 effect_state = NODE_BODY(effect);
                 effect->update_callback = drift_and_shrink_reaction_effect;
                 register_node(effect, project_sprite_chain);

@@ -8,7 +8,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large/timed_offset_motion.h"
 
-
 /* Start a dark additive particle at the given offset from the player and accelerate it toward the player's original
  * position. */
 void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
@@ -18,11 +17,11 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (obj != 0) {
+    obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (obj != NULL) {
         body = NODE_BODY(obj);
         body->timer = duration;
-        obj->update_callback = advance_beldo_large_particle;
+        obj->update_callback = update_beldo_large_particle;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
         sprite->tpage_abr = BLEND_ADD;

@@ -11,11 +11,9 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-
-
 #include "dungeon/monster/baloon/teleport_ring_and_rising_points.h"
 
-enum { EXPIRING_RING_SEGMENTS = 8 };
+#define EXPIRING_RING_SEGMENTS 8
 
 /* Creates eight radial effect segments using the source position and render data. */
 void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
@@ -27,11 +25,11 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
     s32 radius = 3;
 
     for (segment = 0; segment < EXPIRING_RING_SEGMENTS; segment++) {
-        effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+        effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         body = NODE_BODY(effect);
         if (effect != NULL) {
-            body->ticks_remaining = 0x1E;
-            body->total_ticks = 0x1E;
+            body->ticks_remaining = 30;
+            body->total_ticks = 30;
             body->origin_position = origin;
             body->segment_index = segment;
             sprite = effect->sprite;
@@ -43,7 +41,7 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
             position = effect->position;
             position->x.w.i = origin->x.w.i;
             position->y.w.i = origin->y.w.i;
-            position->z.w.i = origin->z.w.i + 0x28;
+            position->z.w.i = origin->z.w.i + 40;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFA;
             body->x[0] = body->x[2] = (radius * rcos(segment << DIRECTION_SHIFT)) >> 12;

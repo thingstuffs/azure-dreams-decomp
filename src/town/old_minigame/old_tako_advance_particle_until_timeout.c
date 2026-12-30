@@ -14,9 +14,8 @@ void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, Ob
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     ticks_left = --effect->ticks;
-    if ((ticks_left << 0x10) <= 0) {
-        u16 *flags = &NODE_HEADER(effect)->flags;
-        *flags |= NODE_REMOVE;
+    if ((ticks_left << 16) <= 0) {
+        NODE_SET_REMOVE(effect);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

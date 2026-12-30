@@ -5,13 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
-
-
-
-
-
-void update_metal_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_metal_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 metal_attack_direction_frames[];
 extern u8 metal_sleep_direction_frames[];

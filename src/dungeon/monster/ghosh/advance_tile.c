@@ -28,10 +28,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/frog/turns_movement_and_floor_contact.h"
 
-
 /* Add one signed direction step, retaining the low tile byte. */
-static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
-{
+static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction) {
     return tile + table[direction];
 }
 
@@ -67,7 +65,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
         if (state_flags & ACTOR_CONFUSED) {
             target = find_adjacent_actor(actor, sprite->tile_x,
                 sprite->tile_y);
-            if (target != 0) {
+            if (target != NULL) {
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                     sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y,
@@ -84,7 +82,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
         } else {
             target = probe_directional_neighbor(actor, sprite->tile_x,
                 sprite->tile_y, actor->creature.facing);
-            if (target != 0) {
+            if (target != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }

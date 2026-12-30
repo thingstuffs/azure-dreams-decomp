@@ -7,7 +7,6 @@
 #include "dungeon/monster/golem.h"
 #include "dungeon/data.h"
 
-
 struct SpriteFrameState;
 
 /* Start Golem's idle pose and select its facing frames when the incremented counter reaches 61 or more. Leave the
@@ -19,7 +18,7 @@ void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *positi
 
         body->action_data.halves.high = 0x3C;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_id = GOLEM_STATE_IDLE_POSE;
         body->action_phase = 0;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);

@@ -400,7 +400,7 @@
       ],
       "owned_data": [
         {
-          "symbol": "dungeon_1852800_entry",
+          "symbol": "noasled_entry",
           "section": ".rodata",
           "foff": 25503744,
           "vma": 2147631104,
@@ -590,7 +590,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1870800_entry",
+          "symbol": "nearise_entry",
           "target": "func_80024004"
         }
       ],
@@ -784,7 +784,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1858800_entry",
+          "symbol": "brid_entry",
           "target": "func_80024020"
         },
         {
@@ -1057,7 +1057,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1840800_entry",
+          "symbol": "noabreath_entry",
           "target": "func_80024020"
         },
         {
@@ -1292,7 +1292,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_185e800_entry",
+          "symbol": "neabrid_entry",
           "target": "func_80024020"
         },
         {
@@ -1490,7 +1490,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18ac800_entry",
+          "symbol": "deomirror_entry",
           "target": "func_80024050"
         },
         {
@@ -1771,7 +1771,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18fa800_entry",
+          "symbol": "labind_entry",
           "target": "func_80024020"
         },
         {
@@ -1968,7 +1968,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19ba800_entry",
+          "symbol": "thunder_blade_entry",
           "target": "func_8002401C"
         },
         {
@@ -2219,7 +2219,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_199c800_entry",
+          "symbol": "aqua_blade_entry",
           "target": "func_8002401C"
         },
         {
@@ -2527,7 +2527,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18f4800_entry",
+          "symbol": "loblind_entry",
           "target": "func_80024668"
         },
         {
@@ -2859,7 +2859,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19a8800_entry",
+          "symbol": "aqua_wheel_entry",
           "target": "func_8002401C"
         },
         {
@@ -2958,7 +2958,7 @@
           "symbol": "func_80024D58",
           "kind": "function",
           "vma": 2147634520,
-          "basis": "respelled callback address: render_rotated_grid_surface, the C function linked at this address (config/names.tsv); formerly the address-only view D_80024D58"
+          "basis": "respelled callback address: draw_rotated_grid_surface, the C function linked at this address (config/names.tsv); formerly the address-only view D_80024D58"
         },
         {
           "symbol": "func_8003DE58",
@@ -3201,7 +3201,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_189a800_entry",
+          "symbol": "deowall_entry",
           "target": "func_80025C5C"
         },
         {
@@ -3672,7 +3672,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_188e800_entry",
+          "symbol": "deawall_entry",
           "target": "func_800248C4"
         },
         {
@@ -4174,7 +4174,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_198a800_entry",
+          "symbol": "ice_finger_entry",
           "target": "func_80025D68"
         },
         {
@@ -4616,7 +4616,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1876800_entry",
+          "symbol": "noarise_entry",
           "target": "func_80024020"
         },
         {
@@ -4921,7 +4921,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1894800_entry",
+          "symbol": "dewall_entry",
           "target": "func_800259D8"
         },
         {
@@ -5475,7 +5475,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18a6800_entry",
+          "symbol": "demirror_entry",
           "target": "func_80024064"
         },
         {
@@ -5961,7 +5961,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19d2800_entry",
+          "symbol": "earth_shaker_entry",
           "target": "func_8002401C"
         },
         {
@@ -6270,7 +6270,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1972800_entry",
+          "symbol": "burning_blade_entry",
           "target": "func_8002401C"
         },
         {
@@ -6604,7 +6604,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1990800_entry",
+          "symbol": "blizzard_sword_entry",
           "target": "func_8002512C"
         },
         {
@@ -7023,7 +7023,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1960800_entry",
+          "symbol": "flay_finger_entry",
           "target": "func_80024B38"
         },
         {
@@ -7449,7 +7449,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_183a800_entry",
+          "symbol": "neabreath_entry",
           "target": "func_80024BE8"
         },
         {
@@ -7886,7 +7886,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18a0800_entry",
+          "symbol": "deamirror_entry",
           "target": "func_80024050"
         },
         {
@@ -8238,7 +8238,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19c6800_entry",
+          "symbol": "thunder_wave_entry",
           "target": "func_80024020"
         },
         {
@@ -8654,7 +8654,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19cc800_entry",
+          "symbol": "gaia_shoot_entry",
           "target": "func_80024020"
         },
         {
@@ -9263,7 +9263,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_192a800_entry",
+          "symbol": "lodown_entry",
           "target": "func_80024AD0"
         },
         {
@@ -9759,7 +9759,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1918800_entry",
+          "symbol": "losleep_entry",
           "target": "func_8002592C"
         },
         {
@@ -10395,7 +10395,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19de800_entry",
+          "symbol": "dark_shoot_entry",
           "target": "func_80026418"
         },
         {
@@ -11899,7 +11899,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_fa7000_entry",
+          "symbol": "zu_spawn_entry",
           "target": "func_80170880"
         },
         {
@@ -11908,7 +11908,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_fa7000_update",
+          "symbol": "zu_update_entry",
           "target": "func_80170A70"
         },
         {
@@ -12809,7 +12809,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1924800_entry",
+          "symbol": "ledown_entry",
           "target": "func_800257D0"
         },
         {
@@ -13400,7 +13400,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_19b4800_entry",
+          "symbol": "thunder_finger_entry",
           "target": "func_8002458C"
         },
         {
@@ -13718,7 +13718,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_184c800_entry",
+          "symbol": "neasled_entry",
           "target": "func_8002401C"
         },
         {
@@ -13979,7 +13979,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1864800_entry",
+          "symbol": "noabrid_entry",
           "target": "func_80024020"
         },
         {
@@ -14395,7 +14395,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_197e800_entry",
+          "symbol": "mt_burn_entry",
           "target": "func_8002401C"
         },
         {
@@ -15027,7 +15027,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18d6800_entry",
+          "symbol": "deaforth_entry",
           "target": "func_80025738"
         },
         {
@@ -15336,7 +15336,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18ee800_entry",
+          "symbol": "leblind_entry",
           "target": "func_80025374"
         },
         {
@@ -15702,7 +15702,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18e8800_entry",
+          "symbol": "lablind_entry",
           "target": "func_800247D0"
         },
         {
@@ -16038,7 +16038,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_18b2800_entry",
+          "symbol": "dearock_entry",
           "target": "func_80024C74"
         },
         {
@@ -21511,7 +21511,7 @@
           "symbol": "func_800CB9DC",
           "kind": "function",
           "vma": 2148317660,
-          "basis": "respelled callback address: advance_go_up_trap_sequence, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800CB9DC"
+          "basis": "respelled callback address: update_go_up_trap_sequence, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800CB9DC"
         },
         {
           "symbol": "func_800CEEFC",
@@ -30628,7 +30628,7 @@
           "foff": 26880000,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_19a332c_entry",
+          "symbol": "snow_shoot_entry",
           "target": "func_80024064"
         },
         {
@@ -31214,7 +31214,7 @@
           "foff": 26413056,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_1930844_entry",
+          "symbol": "lagrave_entry",
           "target": "func_80025954"
         },
         {
@@ -31559,7 +31559,7 @@
           "foff": 26019840,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_18d0850_entry",
+          "symbol": "deoheal_entry",
           "target": "func_80024E64"
         },
         {
@@ -31894,7 +31894,7 @@
           "foff": 25724928,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_188898c_entry",
+          "symbol": "noapoison_entry",
           "target": "func_80024CD4"
         },
         {
@@ -32221,7 +32221,7 @@
           "foff": 25700352,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_188298c_entry",
+          "symbol": "neapoison_entry",
           "target": "func_80024AE4"
         },
         {
@@ -32516,7 +32516,7 @@
           "foff": 25995264,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_18ca83c_entry",
+          "symbol": "deheal_entry",
           "target": "func_80024660"
         },
         {
@@ -32825,7 +32825,7 @@
           "foff": 25921536,
           "vma": 2147631104,
           "size": 4,
-          "symbol": "dungeon_ovl_18b8824_entry",
+          "symbol": "derock_entry",
           "target": "func_800246BC"
         },
         {
@@ -35730,7 +35730,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "e0365c_spawn_entry",
+          "symbol": "volcano_spawn_entry",
           "target": "func_80170854"
         },
         {
@@ -38577,7 +38577,7 @@
           "vma": 2147631104,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "dungeon_1966800_entry",
+          "symbol": "flame_sword_entry",
           "target": "func_80024004"
         }
       ],
@@ -38778,7 +38778,7 @@
           "symbol": "func_80024020",
           "kind": "function",
           "vma": 2147631136,
-          "basis": "respelled callback address: advance_arcing_effect_motion, the C function linked at this address (config/names.tsv); formerly the address-only view D_80024020"
+          "basis": "respelled callback address: update_arcing_effect_motion, the C function linked at this address (config/names.tsv); formerly the address-only view D_80024020"
         },
         {
           "symbol": "func_8003DB94",
@@ -42748,7 +42748,7 @@
           "symbol": "func_80171400",
           "kind": "function",
           "vma": 2148996096,
-          "basis": "The Kid spawner installs update_kid_behavior in the actor action slot."
+          "basis": "The Kid spawner installs update_kid_turn in the actor action slot."
         },
         {
           "symbol": "D_80175140",
@@ -43107,7 +43107,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource03_slot0_entry0",
+          "symbol": "dragon_spawn_entry",
           "target": "func_80170854"
         },
         {
@@ -43116,7 +43116,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource03_slot0_entry1",
+          "symbol": "dragon_update_entry",
           "target": "func_80170A28"
         },
         {
@@ -43830,7 +43830,7 @@
       "name": "resource17_slot0.c",
       "source": "src/dungeon/monster/univern/create_anchored_directional_object.c",
       "source_names": {
-        "dungeon/func_80C17E14": "advance_univern_defeat_removal"
+        "dungeon/func_80C17E14": "update_univern_defeat"
       },
       "region": "native_resource_17_slot_0",
       "headers": [
@@ -44083,7 +44083,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource17_slot0_entry0",
+          "symbol": "univern_spawn_entry",
           "target": "func_8017089C"
         },
         {
@@ -44092,7 +44092,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource17_slot0_entry1",
+          "symbol": "univern_update_entry",
           "target": "func_80170BB8"
         },
         {
@@ -45120,7 +45120,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource07_slot0_entry0",
+          "symbol": "grineut_spawn_entry",
           "target": "func_80170854"
         },
         {
@@ -45129,7 +45129,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource07_slot0_entry1",
+          "symbol": "grineut_update_entry",
           "target": "func_80170A28"
         },
         {
@@ -45254,7 +45254,7 @@
           "symbol": "func_800D79B0",
           "kind": "function",
           "vma": 2148366768,
-          "basis": "respelled callback address: advance_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
+          "basis": "respelled callback address: update_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
         },
         {
           "symbol": "D_800DEA68",
@@ -46173,7 +46173,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource08_slot0_entry0",
+          "symbol": "griffon_spawn_entry",
           "target": "func_8017087C"
         },
         {
@@ -46182,7 +46182,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource08_slot0_entry1",
+          "symbol": "griffon_update_entry",
           "target": "func_80170A50"
         },
         {
@@ -46343,7 +46343,7 @@
           "symbol": "func_800D79B0",
           "kind": "function",
           "vma": 2148366768,
-          "basis": "respelled callback address: advance_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
+          "basis": "respelled callback address: update_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
         },
         {
           "symbol": "D_800DCEEC",
@@ -47514,7 +47514,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource10_slot0_entry0",
+          "symbol": "snowman_spawn_entry",
           "target": "func_80170F3C"
         },
         {
@@ -47523,7 +47523,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource10_slot0_entry1",
+          "symbol": "snowman_update_entry",
           "target": "func_80171104"
         },
         {
@@ -48583,7 +48583,7 @@
       "name": "resource12_slot0.c",
       "source": "src/dungeon/monster/arachne/arachne.c",
       "source_names": {
-        "dungeon/func_80B45E14": "advance_arachne_hop_and_shrink"
+        "dungeon/func_80B45E14": "update_arachne_recall"
       },
       "region": "native_resource_12_slot_0",
       "headers": [
@@ -48954,7 +48954,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource12_slot0_entry0",
+          "symbol": "arachne_spawn_entry",
           "target": "func_8017087C"
         },
         {
@@ -48963,7 +48963,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource12_slot0_entry1",
+          "symbol": "arachne_update_entry",
           "target": "func_80170A44"
         },
         {
@@ -50248,7 +50248,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource16_slot0_entry0",
+          "symbol": "clown_spawn_entry",
           "target": "func_80170878"
         },
         {
@@ -51489,7 +51489,7 @@
           "vma": 2148993024,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource06_slot0_entry0",
+          "symbol": "flame_spawn_entry",
           "target": "func_8017087C"
         },
         {
@@ -51498,7 +51498,7 @@
           "vma": 2148993028,
           "size": 4,
           "kind": "typed_function_pointer",
-          "symbol": "resource06_slot0_entry1",
+          "symbol": "flame_update_entry",
           "target": "func_80170BB8"
         },
         {
@@ -53360,7 +53360,7 @@
           "symbol": "func_80171320",
           "kind": "function",
           "vma": 2148995928,
-          "basis": "respelled callback address: update_entity_callbacks_and_floor_motion, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171358"
+          "basis": "respelled callback address: update_monster_motion_and_facing_second, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171358"
         },
         {
           "symbol": "func_80171760",
@@ -53752,7 +53752,7 @@
           "symbol": "func_80171320",
           "kind": "function",
           "vma": 2148999348,
-          "basis": "respelled callback address: update_entity_callbacks_and_floor_motion, the C function linked at this address (config/names.tsv); formerly the address-only view D_801720B4"
+          "basis": "respelled callback address: update_monster_motion_and_facing_second, the C function linked at this address (config/names.tsv); formerly the address-only view D_801720B4"
         },
         {
           "symbol": "func_801724BC",
@@ -71867,7 +71867,7 @@
           "symbol": "func_80091F64",
           "kind": "function",
           "vma": 2148081508,
-          "basis": "respelled callback address: update_movement_and_expire_state, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80091F64"
+          "basis": "respelled callback address: update_player_jump_wind_up, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80091F64"
         },
         {
           "symbol": "func_8009204C",
@@ -75781,7 +75781,7 @@
           "symbol": "func_80171058",
           "kind": "function",
           "vma": 2148995160,
-          "basis": "respelled callback address: dispatch_garuda_actions, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171058"
+          "basis": "respelled callback address: update_garuda_turn, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171058"
         },
         {
           "symbol": "func_80174574",
@@ -76081,7 +76081,7 @@
           "symbol": "func_801719DC",
           "kind": "function",
           "vma": 2148997596,
-          "basis": "respelled callback address: dispatch_death_actions, the C function linked at this address (config/names.tsv); formerly the address-only view D_801719DC"
+          "basis": "respelled callback address: update_death_turn, the C function linked at this address (config/names.tsv); formerly the address-only view D_801719DC"
         },
         {
           "symbol": "func_80174574",

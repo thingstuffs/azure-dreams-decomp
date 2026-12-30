@@ -10,7 +10,7 @@
 
 /* Rebuilds the script rectangle list from the default region and the buildings in lots 0 to 32, then creates the
  * entry builder. */
-void initialize_building_region_resources(void) {
+void rebuild_building_regions_and_spawns(void) {
     s32 region_x;
     s32 region_y;
     s32 region_width;
@@ -21,7 +21,7 @@ void initialize_building_region_resources(void) {
     TownBuildingSlotRectangle *region;
 
     reset_script_rect_list();
-    append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &default_building_region_rectangle);
+    append_scaled_rect_to_script_list(63U, 0U, 16U, 16U, &default_building_region_rectangle);
     for (slot_counter = 0; slot_counter < TOWN_LOT_MONSTER_HUT; slot_counter++) {
         slot_index = slot_counter;
         building_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];

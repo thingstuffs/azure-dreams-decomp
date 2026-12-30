@@ -9,7 +9,6 @@
 
 #include "town/data.h"
 
-
 /* If the Blue Cape is held, sets the cape flags and returns Okami's event; else returns a later part of it once
  * F_sbs32_pad06 is set, or NULL. */
 u8 *select_response_and_set_sbs32_flags(void) {
@@ -26,5 +25,5 @@ u8 *select_response_and_set_sbs32_flags(void) {
     if (get_script_flag_mask(F_sbs32_pad06) != 0) {
         return bar_okami_give_cape_event + 0x21A;
     }
-    return 0;
+    return NULL;
 }

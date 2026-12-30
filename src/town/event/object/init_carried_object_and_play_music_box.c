@@ -7,8 +7,7 @@
 
 /* Start an object's carried state: stop it, turn its collision off and follow the player; a Music Box also starts its
  * music. */
-void init_carried_object_and_play_music_box(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite)
-{
+void init_carried_object_and_play_music_box(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     collider->head.active = 0;
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;

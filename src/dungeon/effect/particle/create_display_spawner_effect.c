@@ -23,16 +23,13 @@
 #include "shared/audio_commands.h"
 #include "dungeon/effect/screen.h"
 
-void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_thunder_finger_spell;
+void (*const thunder_finger_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_thunder_finger_spell;
 const RectTable linked_particle_texture_rects = {{
- {0x340,0x140,0x40,0x40}, {0x340,0x180,0x40,0x40},
- {0x340,0x1C0,0x40,0x40}, {0x380,0x100,0x40,0x40},
- {0x380,0x140,0x40,0x40}, {0x380,0x180,0x40,0x40},
- {0x380,0x1C0,0x40,0x40}, {0x340,0x100,0x40,0x40}
+ {832,320,64,64}, {832,384,64,64},
+ {832,448,64,64}, {896,256,64,64},
+ {896,320,64,64}, {896,384,64,64},
+ {896,448,64,64}, {832,256,64,64}
 }};
-
-
-
 
 /* Fades an afterimage sprite and, when its time is up, frees its slot and removes it. */
 void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -40,7 +37,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     u16 ticks_left;
 
     ticks_left = effect->remaining - 1;
-    shade = ((ticks_left << 0x10) >> 9) / effect->fade_duration;
+    shade = ((ticks_left << 16) >> 9) / effect->fade_duration;
     palette_transition_part_updated = 1;
     effect->remaining = ticks_left;
     sprite->color.c.g -= 4;
@@ -54,7 +51,6 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     }
 }
 
-
 /* Draws the player into a free texture slot and leaves it as a green copy that fades; removes the owner when its timer ends. */
 void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
     s16 draw_origin[2];
@@ -65,7 +61,6 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
     SpriteFrameState *display;
     ObjectPosition *player_position;
     ObjectPosition *child_position;
-
 
     palette_transition_part_updated = 1;
 
@@ -81,8 +76,8 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
         draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], draw_origin,
                                                CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
-        child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (child != 0) {
+        child = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (child != NULL) {
             child_work = NODE_BODY(child);
             child_work->remaining = 7;
             child_work->fade_duration = 7;
@@ -107,7 +102,7 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
             child_work->part = free_slot_display_sprite_source;
             display->source = &child_work->part;
-            child_work->part.rect.u0 = rect_table.rect[slot].x - 0x40;
+            child_work->part.rect.u0 = rect_table.rect[slot].x - 64;
             child_work->part.rect.v0 = rect_table.rect[slot].y;
         }
     }
@@ -117,8 +112,6 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
     }
 }
 
-
-
 /* Create the node that leaves afterimages of the player, placed at its parent's position. */
 void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
@@ -127,10 +120,10 @@ void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *
     DisplaySpawnerEffectBody *body;
     ObjectPosition *parent_position;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != NULL) {
         body = NODE_BODY(object);
-        body->timer = 0x9;
+        body->timer = 9;
         body->source_owner = parent;
         object->update_callback = spawn_green_player_afterimage;
         register_node(object, project_sprite_chain);
@@ -195,14 +188,12 @@ enum TransitionPhase {
 };
 
 /* Brightness shared by the center and rim of the Thunder Finger pulse. */
-enum ThunderFingerPulse {
-    FINGER_ELLIPSE_PULSE = 0x50, /* Alternate a gray pulse between the center and rim of the ellipse */
-};
+#define FINGER_ELLIPSE_PULSE 0x50 /* Alternate a gray pulse between the center and rim of the ellipse */
 
 /* Five-stage palette and particle transition.
  * ACTOR_NO_STATUS_TINT is a bit of creature.state_flags and works for the target. The updates of the
  * player's action_state_flags change nothing: that member has 16 bits and the mask lies above them. */
-void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *effect_pos, SpriteFrameState *effect_sprite) {
+void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     PaletteControl *ellipse_colors;
     GpuRectBuffer ellipse_rect;
@@ -235,8 +226,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         transition_ellipse_parameters.outer_r = COLOR_CHANNEL_MAX;
         transition_ellipse_parameters.outer_g = COLOR_CHANNEL_MAX;
         transition_ellipse_parameters.outer_b = COLOR_CHANNEL_MAX;
-        ellipse_rect.words[0] = RECT_WORD(0x340, 0x100);
-        ellipse_rect.words[1] = RECT_WORD(0x40, 0x40);
+        ellipse_rect.words[0] = RECT_WORD(832, 256);
+        ellipse_rect.words[1] = RECT_WORD(64, 64);
         draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         palette_transition_part_updated = 1;
         body->spell.phase++;
@@ -244,29 +235,29 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     case PHASE_WAIT_RELEASE: /* wait for the trigger bit, then snapshot facing and start the effect */
         if (*body->spell.context & ACTION_SPELL_RELEASED) {
             casting_player = primary_actor_record;
-            body->countdown = 0x14;
+            body->countdown = 20;
             casting_player->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
             casting_player->tail.player.attack_spell_id = body->spell.spell_id;
             actor_facing = primary_actor_record->creature.facing;
             body->spell.phase++;
             body->ticks = 0;
             body->facing = actor_facing;
-            create_green_afterimage_spawner(&body->spell, effect_pos, effect_sprite);
-            if (body->overlay_display != 0) {
-                clip_rect[0] = 0x340;
-                clip_rect[1] = 0x100;
-                clip_rect[2] = 0x40;
-                clip_rect[3] = 0x40;
+            create_green_afterimage_spawner(&body->spell, position, sprite);
+            if (body->overlay_display != NULL) {
+                clip_rect[0] = 832;
+                clip_rect[1] = 256;
+                clip_rect[2] = 64;
+                clip_rect[3] = 64;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
                 draw_transformed_sprite_with_clip_rect(body->overlay_display, clip_rect, destination_xy,
                                                        CLIP_KEEP_BACKGROUND, CLIP_SET_PRIORITY);
             }
-            if (body->clearing_display != 0) {
-                clip_rect[0] = 0x340;
-                clip_rect[1] = 0x100;
-                clip_rect[2] = 0x40;
-                clip_rect[3] = 0x40;
+            if (body->clearing_display != NULL) {
+                clip_rect[0] = 832;
+                clip_rect[1] = 256;
+                clip_rect[2] = 64;
+                clip_rect[3] = 64;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
                 draw_transformed_sprite_with_clip_rect(body->clearing_display, clip_rect, destination_xy,
@@ -292,10 +283,10 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             }
         }
         if (--body->countdown <= 0) {
-            body->countdown = 0x10;
+            body->countdown = 16;
             body->spell.phase++;
         }
-        if (body->countdown == 0x11) {
+        if (body->countdown == 17) {
             sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
             sound_request = AUDIO_RESUME_CD;
             if (sound_status != SOUND_STATUS_PAUSED) {
@@ -303,11 +294,11 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((body->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != 0)) {
+        if ((body->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != NULL)) {
             if (body->countdown >= 7) {
-                particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
+                particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
                 particle_body = NODE_BODY(particle);
-                if (particle != 0) {
+                if (particle != NULL) {
                     particle_body->lifetime = 1;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
@@ -325,12 +316,12 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.u0 = 0x40;
-                    particle_body->resource.v0 = 0x40;
+                    particle_body->resource.u0 = 64;
+                    particle_body->resource.v0 = 64;
                 }
                 if (!(body->countdown & 1)) {
-                    particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
-                    if (particle != 0) {
+                    particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
+                    if (particle != NULL) {
                         particle_body = NODE_BODY(particle);
                         particle_body->lifetime = 1;
                         particle->update_callback = fade_primitive_effect;
@@ -354,10 +345,10 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     }
                 }
             } else {
-                particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
+                particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
                 particle_body = NODE_BODY(particle);
-                if (particle != 0) {
-                    particle_body->lifetime = 0xC;
+                if (particle != NULL) {
+                    particle_body->lifetime = 12;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
@@ -377,8 +368,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     particle_body->resource.u0 = 0;
                     particle_body->resource.v0 = 0;
                 }
-                particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
-                if (particle != 0) {
+                particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
+                if (particle != NULL) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;
                     particle->update_callback = fade_primitive_effect;
@@ -404,10 +395,10 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 body->midpoint_x = (body->current_x + body->previous_x) / 2;
                 body->midpoint_y = (body->current_y + body->previous_y) / 2;
                 body->midpoint_z = (body->current_z + body->previous_z) / 2;
-                particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
+                particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
                 particle_body = NODE_BODY(particle);
-                if (particle != 0) {
-                    particle_body->lifetime = 0xC;
+                if (particle != NULL) {
+                    particle_body->lifetime = 12;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
@@ -435,7 +426,7 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         break;
     case PHASE_EXIT: /* tint flicker, growing particles, target highlight */
         if (body->countdown >= 7) {
-            if (body->countdown < 0xD) {
+            if (body->countdown < 13) {
                 player = primary_actor_record;
                 exit_tint = TINT_FLASH_BRIGHT;
                 player->action_state_flags |= ACTOR_NO_STATUS_TINT;
@@ -450,14 +441,14 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 tint_part->color.word = TINT_FLASH_BRIGHT;
             }
         }
-        if ((body->countdown >= 0xD) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != 0)) {
-            particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
+        if ((body->countdown >= 13) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != NULL)) {
+            particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
             particle_body = NODE_BODY(particle);
-            if (particle != 0) {
+            if (particle != NULL) {
                 s32 scale;
 
-                particle_body->lifetime = 0xC;
-                if (body->countdown != 0xD) {
+                particle_body->lifetime = 12;
+                if (body->countdown != 13) {
                     particle_body->lifetime = 1;
                 }
                 particle->update_callback = fade_primitive_effect;
@@ -472,17 +463,17 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 particle_pos->x.w.i += view_reference_entity.x.w.i;
                 particle_pos->y.w.i += view_reference_entity.y.w.i;
                 particle_pos->z.w.i += view_reference_entity.z.w.i;
-                scale = (0x10 - body->countdown) * 0x300 + PARTICLE_SCALE_BASE;
+                scale = (16 - body->countdown) * 0x300 + PARTICLE_SCALE_BASE;
                 render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                 render_part->scale_x = render_part->scale_y = scale;
                 particle_body->resource = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
-                particle_body->resource.u0 = 0x40;
-                particle_body->resource.v0 = 0x40;
+                particle_body->resource.u0 = 64;
+                particle_body->resource.v0 = 64;
             }
             if (!(body->countdown & 1)) {
-                particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
-                if (particle != 0) {
+                particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
+                if (particle != NULL) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;
                     particle->update_callback = fade_primitive_effect;
@@ -506,7 +497,7 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             }
         }
         target = primary_actor_record->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             tint_part = NODE_HEADER(target)->sprite;
             target_tint = 0;
@@ -522,12 +513,12 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     case PHASE_FINISH: /* restore tints and release the transition */
         if (palette_transition_part_updated == 0) {
             target = primary_actor_record->creature.target;
-            if (target != 0) {
+            if (target != NULL) {
                 target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                 tint_part = NODE_HEADER(target)->sprite;
                 tint_part->color.word = COLOR_NEUTRAL;
             }
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             tint_part = NODE_HEADER(primary_actor_record)->sprite;
@@ -540,7 +531,7 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         break;
     }
     /* From tick 12 on the ellipse is drawn in colours that change with every count, from tick 15 on twice. */
-    if ((body->spell.phase >= PHASE_ENTER) && (body->ticks >= 0xC)) {
+    if ((body->spell.phase >= PHASE_ENTER) && (body->ticks >= 12)) {
         if (!(body->countdown & 1)) {
             ellipse_colors = &transition_ellipse_parameters;
             gray_level = 0;
@@ -559,9 +550,9 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         ellipse_colors->outer_r = gray_level;
         ellipse_colors->outer_g = gray_level;
         ellipse_colors->outer_b = gray_level;
-        ellipse_rect = (GpuRectBuffer) { {RECT_WORD(0x380, 0x140), RECT_WORD(0x40, 0x40)} };
+        ellipse_rect = (GpuRectBuffer) { {RECT_WORD(896, 320), RECT_WORD(64, 64)} };
         draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
-        if (body->ticks >= 0xF) {
+        if (body->ticks >= 15) {
             if (!(body->countdown & 1)) {
                 transition_ellipse_parameters.center_r = 0;
                 transition_ellipse_parameters.center_g = 0;
@@ -577,8 +568,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 transition_ellipse_parameters.outer_g = 0;
                 transition_ellipse_parameters.outer_b = 0;
             }
-            ellipse_rect.words[0] = RECT_WORD(0x380, 0x180);
-            ellipse_rect.words[1] = RECT_WORD(0x40, 0x40);
+            ellipse_rect.words[0] = RECT_WORD(896, 384);
+            ellipse_rect.words[1] = RECT_WORD(64, 64);
             draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         }
     }

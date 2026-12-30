@@ -7,7 +7,6 @@
 #include "shared/sprite_part_command.h"
 #include "engine/texture/sprite_part_list.h"
 
-
 #include "engine/texture/packing_state.h"
 
 /* Packs a texture into the atlas, decodes its data, and uploads it to VRAM. */

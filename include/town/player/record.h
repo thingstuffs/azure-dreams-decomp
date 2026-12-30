@@ -6,7 +6,7 @@
 
 struct KeimaState;
 
-/* initialize_scene_for_mode clears a 0x88-byte node buffer: its 0x20-byte
+/* spawn_town_player clears a 0x88-byte node buffer: its 0x20-byte
  * ObjectNodeHeader precedes this 0x68-byte body. Position and sprite storage
  * are supplied separately through the header. The same body sits in the scene
  * object anchor (town_player_record) and, in the course minigame, in the
@@ -57,16 +57,12 @@ enum TownSpriteMode {
 };
 
 /* TownPlayerRecord.facing_sector caches the last camera-relative sprite direction. */
-enum TownFacingSector {
-    TOWN_SECTOR_UNSET = -1, /* Force a direction frame update on the first tick */
-};
+#define TOWN_SECTOR_UNSET (-1) /* Force a direction frame update on the first tick */
 
 /* The scene object anchor's own body: the town player. */
 #include "shared/town_handler.h"
 
 /* The town player node stores an ObjectNodeHeader followed by a TownPlayerRecord. */
-enum TownPlayerNodeSize {
-    TOWN_PLAYER_NODE_WORDS = 0x22, /* Clear the complete player node in both town and course setup */
-};
+#define TOWN_PLAYER_NODE_WORDS 0x22 /* Clear the complete player node in both town and course setup */
 
 #endif

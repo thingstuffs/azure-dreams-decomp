@@ -9,8 +9,7 @@
 /* A familiar_record_slots entry points to the live actor or to its saved copy in familiar_record_storage. */
 
 /* Clear the saved species bytes, then snapshot each familiar referenced by an inventory item with a populated slot. */
-void snapshot_inventory_familiar_records(void)
-{
+void snapshot_inventory_familiar_records(void) {
     TownSlotSnapshot *slot;
     u8 *item_flags;
     void **slot_table;
@@ -33,7 +32,7 @@ loop_1:
     if (item_flags[-2] == familiar_kind) {
         slot_index = item_flags[0] & FAMILIAR_RECORD_MASK;
         linked_slot = slot_table[slot_index];
-        if (linked_slot != 0) {
+        if (linked_slot != NULL) {
             build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
         }
     }

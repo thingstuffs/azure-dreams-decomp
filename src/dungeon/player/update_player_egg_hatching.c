@@ -33,8 +33,6 @@
 #include "sdk/libc.h"
 #include "dungeon/player/input.h"
 
-
-
 #include "engine/graphics.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -58,8 +56,6 @@
 #include "shared/pad_state.h"
 #include "shared/monster_ids.h"
 
-
-
 /* ActorRecord.action_phase of PLAYER_STATE_HATCH_EGG. */
 enum PlayerHatchPhase {
     PLAYER_HATCH_TURN = 0, /* turn to the camera */
@@ -77,7 +73,7 @@ enum PlayerHatchPhase {
 };
 
 #define GET_EGG_SPAWN_OFFSET(frame, offset) { \
-    if (get_sprite_attachment_offset((frame)->source, (frame), &(offset), 0) == 0) { \
+    if (get_sprite_attachment_offset((frame)->source, (frame), &(offset), 0) == NULL) { \
         (offset).vx = (offset).vy = 0; \
         (offset).vz = -entity_height_offsets[MONSTER_PLAYER]; \
     } \
@@ -89,8 +85,7 @@ void update_player_egg_hatching(
     PlayerRecord *player,
     ObjectPosition *position,
     SpriteFrameState *sprite,
-    ActorRecord *actor)
-{
+    ActorRecord *actor) {
     SVECTOR spawn_offset;
     s16 spawn_height;
     MonsterResourceSlot *resource_slot;
@@ -129,7 +124,7 @@ void update_player_egg_hatching(
         if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = item_interaction_start_direction_frames;
             set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
-            player->actor.action_timer = 0x12;
+            player->actor.action_timer = 18;
             player->actor.action_phase++;
             return;
         }
@@ -147,8 +142,8 @@ void update_player_egg_hatching(
         set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-            build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0xBA, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL, 8);
-            build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xCE, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED, 8);
+            build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 242, 186, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL, 8);
+            build_hud_button_label_widget(HUD_BUTTON_CROSS, 224, 206, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED, 8);
         }
         player->saved_summoning_item = player->action_item;
         /* BYTES: The held item is read with an aligned word load. */
@@ -173,9 +168,9 @@ void update_player_egg_hatching(
         if (GAME_STATE->log.head.flags & LOG_PLAYBACK) {
             input_command = read_next_action_log_entry();
             if (input_command == NULL) {
-                build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0xBA, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL,
+                build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 242, 186, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL,
                                               8);
-                build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xCE, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED,
+                build_hud_button_label_widget(HUD_BUTTON_CROSS, 224, 206, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED,
                                               8);
                 return;
             }
@@ -277,7 +272,7 @@ void update_player_egg_hatching(
         entity_spawn_variant_code = 1;
         resource_slot = find_or_retain_sprite_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
         summoned = load_monster_code_module(player->saved_summoning_item->subtype, resource_slot, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y,
-            actor->creature.ground_height - 0x20);
+            actor->creature.ground_height - 32);
         if (summoned == NULL) {
             return;
         }
@@ -294,7 +289,7 @@ void update_player_egg_hatching(
         summoned->creature.ground_height = spawn_height;
         actor->creature.target = summoned;
         init_monster_from_stats(summoned, summoned->creature.species);
-        apply_actor_template_and_class(summoned, summoned->creature.species, 0);
+        apply_actor_template_and_class(summoned, summoned->creature.species, NULL);
         summoned->creature.town_monster_slot = TOWN_MONSTER_NONE;
         summoned->creature.target = actor;
         summoned->creature.state_flags |= ACTOR_LIFTED;
@@ -323,7 +318,7 @@ void update_player_egg_hatching(
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
-        player->actor.action_timer = 0x20;
+        player->actor.action_timer = 32;
         player->actor.action_phase++;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2) {

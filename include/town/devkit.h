@@ -108,7 +108,6 @@ void propagate_devkit_page_flag_pair(s32 index);
 /* read_flag_row_report_2.c */
 s32 read_flag_row_report_2(void);
 
-
 /* set_stage_flag_four_if_ready.c */
 s32 set_stage_flag_four_if_ready(s32 entry_index);
 
@@ -136,20 +135,17 @@ s32 test_page_flag_with_targets_clear(s32 value_index);
 /* clear_stored_id_bits.c */
 void clear_stored_id_bits(void);
 
-
 /* copy_overlay_work_record_trace.c */
 void copy_overlay_work_record_trace(struct OvWork *source);
 
 /* copy_scene_buffer_data.c */
 void copy_scene_buffer_data(OvWork *source);
 
-
 /* copy_and_trace_overlay_work_record.c */
 void copy_and_trace_overlay_work_record(struct OvWork *source);
 
 /* dev_copy_overlay_work_and_trace_47.c */
 void dev_copy_overlay_work_and_trace_47(OvWork *source);
-
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
@@ -166,7 +162,6 @@ void print_selection_trace(s32 kind);
 /* dev_report_kind_mode_sno.c */
 void dev_report_kind_mode_sno(s32 kind);
 
-
 /* dispatch_by_leading_id_flags.c */
 s32 dispatch_by_leading_id_flags(void);
 
@@ -179,7 +174,6 @@ s32 dispatch_first_clear_flag_row(void);
 /* set_stage_flag_one_if_ready.c */
 s32 set_stage_flag_one_if_ready(s32 fallback_result);
 
-
 /* find_devkit_callback_value_index.c */
 s32 find_devkit_callback_value_index(void);
 
@@ -189,13 +183,11 @@ s32 finish_stage_for_index(s32 index);
 /* clear_six_flag_pairs.c */
 void clear_six_flag_pairs(void);
 
-
 /* bind_scene_rows_by_index_and_remap_ids.c */
 void bind_scene_rows_by_index_and_remap_ids(s32 list_index, s32 unused_setup_argument);
 
 /* set_flag_152_if_entry_bit_0.c */
 void set_flag_152_if_entry_bit_0(s32 row, s32 column);
-
 
 /* propagate_flag_pair_and_get_dispatch_value.c */
 s32 propagate_flag_pair_and_get_dispatch_value(s32 table_index);
@@ -242,7 +234,6 @@ s32 propagate_flag_pair_and_get_cursor_value(void);
 /* mark_devkit_list_busy_and_remap_callbacks.c */
 void mark_devkit_list_busy_and_remap_callbacks(s32 unused_cursor_index, s32 unused_row_value);
 
-
 /* dispatch_page_one_from_stage_two.c */
 s32 dispatch_page_one_from_stage_two(s32 fallback_result);
 
@@ -270,11 +261,8 @@ s32 reset_devkit_cursor_and_prepare_list(void);
 /* rounded_bit_index.c */
 void clear_six_devkit_bitmap_bits(void);
 
-
-
 /* scale_index_and_add_offset.c */
 void scale_index_and_add_offset(void);
-
 
 /* set_devkit_value_to_nine.c */
 void set_devkit_value_to_nine(void);
@@ -286,7 +274,6 @@ void set_overlay_kind_from_callback(void);
 
 /* set_slot_bit_when_allowed.c */
 s32 set_slot_bit_when_allowed(s32 slot);
-
 
 /* advance_selected_flag_row.c */
 s32 advance_selected_flag_row(s32 index);

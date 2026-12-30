@@ -36,33 +36,33 @@ void dismount_bicycle_with_jump(TownPlayerRecord *player, ObjectPosition *positi
 
 /* Town player update used on the bicycle: moves and collides, runs the action and pushes the player back from the low
  * Y limit. */
-void update_player_on_bicycle(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
-    apply_actor_control_offsets(motion);
+void update_player_on_bicycle(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    apply_actor_control_offsets(position);
     update_record_overlap_node(&town_motion_list);
-    add_motion_deltas_to_position(motion);
-    clamp_xy_and_stop_blocked_motion(motion);
-    store_position_and_compute_delta(motion);
-    resolve_collider_overlaps(&town_actor_control.collider, motion);
-    player->action_callback(player, motion, sprite);
+    add_motion_deltas_to_position(position);
+    clamp_xy_and_stop_blocked_motion(position);
+    store_position_and_compute_delta(position);
+    resolve_collider_overlaps(&town_actor_control.collider, position);
+    player->action_callback(player, position, sprite);
     if (!(NODE_HEADER(player)->flags & NODE_REMOVE)) {
-        if (motion->y.v <= WORLD_UNITS(0x650)) {
-            motion->y.v = WORLD_UNITS(0x650);
-            motion->velocity_y.v = WORLD_UNITS(24);
-            if (motion->z.v > 0) {
-                motion->z.v = 0;
+        if (position->y.v <= WORLD_UNITS(1616)) {
+            position->y.v = WORLD_UNITS(1616);
+            position->velocity_y.v = WORLD_UNITS(24);
+            if (position->z.v > 0) {
+                position->z.v = 0;
             }
         }
         if (NODE_HEADER(player)->update_callback == update_town_player) {
-            update_player_camera_turn_and_sprite(player, motion, sprite);
+            update_player_camera_turn_and_sprite(player, position, sprite);
             return;
         }
-        turn_entity_toward_target(player, motion, sprite);
+        turn_entity_toward_target(player, position, sprite);
     }
 }
 
 /* Turns the player's shown facing toward the facing, one step aside while Left or Right steers the bicycle, and
  * updates the directional sprite. */
-void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *transform, SpriteFrameState *sprite) {
+void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *position, SpriteFrameState *sprite) {
     void (*action_callback)();
     s16 *flip_table;
     ObjectPosition *reference_position;
@@ -72,7 +72,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     s32 target_angle;
 
     input_state = &g_game_work;
-    clear_blocked_motion(transform);
+    clear_blocked_motion(position);
 
     action_callback = entity->action_callback;
     if (action_callback == update_camera_steered_bicycle && (input_state->controller.held & PAD_RIGHT)) {
@@ -107,7 +107,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     step_actor_animation(sprite, 0);
     reference_position = &town_position_reference_state;
 
-    copy_object_position_and_velocity(reference_position, transform);
+    copy_object_position_and_velocity(reference_position, position);
     reference_position->z.v = 0;
 }
 
@@ -298,7 +298,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
 
 /* Settles the player while the camera swings back; when the timer is over and the camera is straight, restores the
  * normal update or town movement action by the player's state. */
-void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite) {
+void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s32 shifted_ticks;
     s32 ticks;
     s16 threshold;
@@ -310,24 +310,24 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     struct SVECTOR **slope_vector;
 
     scene_state = &g_game_work;
-    resolve_collision_axis_order((motion));
+    resolve_collision_axis_order((position));
     slope_vector = &position_query_scratch;
-    threshold = query_capped_surface_height(motion, slope_vector);
-    if (motion->z.w.i >= threshold) {
-        set_height_and_slope_velocity((motion), threshold, slope_vector);
+    threshold = query_capped_surface_height(position, slope_vector);
+    if (position->z.w.i >= threshold) {
+        set_height_and_slope_velocity((position), threshold, slope_vector);
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
 
     if (get_cell_height_limit_group(read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
-        velocity_z_or_pitch = motion->velocity_z.v - compute_height_based_offset((motion));
-        motion->velocity_z.v = velocity_z_or_pitch;
+        velocity_z_or_pitch = position->velocity_z.v - compute_height_based_offset((position));
+        position->velocity_z.v = velocity_z_or_pitch;
     }
-    apply_velocity_friction((motion));
-    apply_velocity_friction((motion));
+    apply_velocity_friction((position));
+    apply_velocity_friction((position));
     angle = step_angle_toward(scene_state->view.camera_rotation.parts.viewAngle, 0, 0x80);
     scene_state->view.camera_rotation.parts.viewAngle = angle;
     if ((angle & ANGLE_MASK) < 0x80) {
@@ -348,7 +348,7 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
         if (player->state != BICYCLE_KEEP_RIDING) {
-            dismount_bicycle_with_jump(player, (motion), sprite);
+            dismount_bicycle_with_jump(player, (position), sprite);
         } else {
             player->timer = 0;
             player->action_callback = update_town_movement_and_actions;
@@ -358,8 +358,7 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
 }
 
 /* Updates town movement, terrain response, facing, and action state from input. */
-void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *globals;
     u16 random_choice;
     s32 tile_id;
@@ -372,13 +371,13 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     s16 ground_height;
 
     globals = &g_game_work;
-    resolve_collision_axis_order(motion);
+    resolve_collision_axis_order(position);
 
     player->timer--;
     if (player->timer <= 0) {
         player->timer = scale_random_by_limit(3) + 5;
         random_choice = scale_random_by_limit(2);
-        spawn_directional_effects(motion, random_choice + 2);
+        spawn_directional_effects(position, random_choice + 2);
     }
 
     input_flags = globals->controller.held;
@@ -387,34 +386,34 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
         direction = input_angle_with_offset(globals->controller.held,
                                   globals->view.camera_rotation.parts.viewAngle);
         if (direction != -1) {
-            accelerate_toward_angle_capped(direction, town_movement_speed, motion);
+            accelerate_toward_angle_capped(direction, town_movement_speed, position);
         }
         random_choice = scale_random_by_limit(1);
-        spawn_directional_effects(motion, random_choice);
+        spawn_directional_effects(position, random_choice);
     } else {
         if (input_flags & PAD_TRIANGLE) {
-            apply_velocity_friction(motion);
+            apply_velocity_friction(position);
         }
-        apply_velocity_friction(motion);
+        apply_velocity_friction(position);
     }
 
-    ground_height = query_capped_surface_height(motion, &position_query_scratch);
-    if (motion->z.w.i >= ground_height) {
-        set_height_and_slope_velocity((motion), ground_height, &position_query_scratch);
+    ground_height = query_capped_surface_height(position, &position_query_scratch);
+    if (position->z.w.i >= ground_height) {
+        set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
-        motion->velocity_z.v = 0;
-        copy_z_to_collision_motion((motion));
+        position->velocity_z.v = 0;
+        copy_z_to_collision_motion((position));
     } else {
-        add_vertical_gravity(motion);
+        add_vertical_gravity(position);
     }
     tile_id = read_map_cell_at_world_position(view_reference_entity.x.w.i,
                             view_reference_entity.y.w.i);
     if (get_cell_height_limit_group(tile_id) != 0) {
-        motion->velocity_z.v -= compute_height_based_offset(motion);
+        position->velocity_z.v -= compute_height_based_offset(position);
     }
 
-    speed = estimate_vector_length(motion->velocity_x.v,
-                          motion->velocity_y.v);
+    speed = estimate_vector_length(position->velocity_x.v,
+                          position->velocity_y.v);
     if (town_movement_speed != 0) {
         speed_delta = abs(town_movement_speed - speed);
         sound_interval = (s32)(speed_delta * 7U) / town_movement_speed;
@@ -440,7 +439,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
 
     if ((globals->controller.pressed & PAD_TRIANGLE) &&
         (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] == 0)) {
-        dismount_bicycle_with_jump(player, motion, sprite);
+        dismount_bicycle_with_jump(player, position, sprite);
         return;
     }
 

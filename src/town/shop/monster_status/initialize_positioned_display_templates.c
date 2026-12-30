@@ -4,7 +4,7 @@
 #include "town/shop/monster_status_initialization_g00634.h"
 
 /* Attach the default display block and vector, clear the part's handler and set its X, Y, depth and drawing order 4. */
-void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *vector,
+void init_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *vector,
                                             s32 x, MenuPartCoordinate y_arg, MenuPartCoordinate z_arg) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -24,7 +24,7 @@ void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlo
 
     owner->position = &display->fields;
     owner->vector = vector;
-    owner->handler = 0;
+    owner->handler = NULL;
 
     owner->position->x = x;
     owner->position->y = y;

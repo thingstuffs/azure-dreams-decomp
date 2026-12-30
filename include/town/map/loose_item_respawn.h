@@ -9,7 +9,6 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/list_setup.h"
 
-
 /* UNION: a queue entry is filled item byte by item byte, and moved and cleared as one word. */
 typedef union QueuedTownItem {
     DungeonItemEntry item;

@@ -11,12 +11,9 @@
 #include "dungeon/actor.h"
 #include "engine/entity.h"
 
-
-
 /* Apply the pending HP change; when the animation ends (or off screen), give control back, or at 0 HP end the frog
  * form instead. */
-void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *owner_node;
 
     if (body->action_phase == 0) {
@@ -39,11 +36,11 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, Sprite
 
         if (actor->creature.hp == 0) {
             actor->creature.hp = 0;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             end_actor_status_effects(actor, STATUS_FROG);
-            begin_player_defeat(body, motion, sprite, actor);
+            begin_player_defeat(body, position, sprite, actor);
             return;
         }
 

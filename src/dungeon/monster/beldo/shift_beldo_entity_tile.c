@@ -13,8 +13,7 @@
 #include "dungeon/level/tile.h"
 
 /* Shows Beldo and puts it on a tile diagonal to the player, moving its tile occupancy along. */
-void shift_beldo_entity_tile(s32 offset_index)
-{
+void shift_beldo_entity_tile(s32 offset_index) {
     SignedPair16 offsets[1] = { { 1, -1 } };
     ObjectNodeHeader *object = beldo_active_entity;
     ActorRecord *actor = NODE_BODY(object);

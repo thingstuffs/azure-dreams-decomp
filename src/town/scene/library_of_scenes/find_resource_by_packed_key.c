@@ -6,7 +6,7 @@ PackedResourceEntry *find_resource_by_packed_key(PackedResourceEntry *entries, s
     PackedResourceEntry *entry;
 
     entry = entries;
-    while (entry->descriptor != 0 && entry->packed_key != key) {
+    while (entry->descriptor != NULL && entry->packed_key != key) {
         entry++;
     }
     return entry;

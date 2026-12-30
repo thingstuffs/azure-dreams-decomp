@@ -4,4 +4,4 @@
 #include "town/player/state.h"
 
 /* Calls set_script_flag_bit with F_sbs32_pad12. */
-void set_sbs32_pad12_flag(void) { set_script_flag_bit(F_sbs32_pad12); }
+void set_script_flag_sbs32_pad12(void) { set_script_flag_bit(F_sbs32_pad12); }

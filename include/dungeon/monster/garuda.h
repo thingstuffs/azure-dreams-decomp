@@ -7,31 +7,26 @@
 #include "shared/sprite_frame_state.h"
 
 /* Garuda measures clearance upwards from the floor under its current position. */
-#define GARUDA_MIN_CLEARANCE 0x18
-#define GARUDA_MAX_CLEARANCE 0x20
+#define GARUDA_MIN_CLEARANCE 24
+#define GARUDA_MAX_CLEARANCE 32
 #define GARUDA_BOB_ANGLE_STEP 0xAA
 #define GARUDA_BOB_SHIFT 5
 
-void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
+void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+void update_garuda_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
+void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_garuda_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 garuda_spell_direction_frames[];
 
-
 extern ActorActionHandler garuda_callbacks[];
-
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -43,14 +38,14 @@ extern u8 garuda_hover_direction_frames[9];
 extern u8 garuda_took_text[16];
 
 /* ActorRecord.action_state_flags of this monster. */
-#define GARUDA_TARGET_HOVERS 0x1000 /* the abducted actor was ACTOR_HOVERING; restored at the landing */
-#define GARUDA_TARGET_NO_LANDING 0x2000 /* it had ACTION_NO_LANDING; cleared at the landing if not */
-#define GARUDA_TARGET_NO_GRAVITY 0x4000 /* it had ACTION_NO_GRAVITY; cleared at the landing if not */
+enum GarudaStateFlags {
+    GARUDA_TARGET_HOVERS = 0x1000, /* the abducted actor was ACTOR_HOVERING; restored at the landing */
+    GARUDA_TARGET_NO_LANDING = 0x2000, /* it had ACTION_NO_LANDING; cleared at the landing if not */
+    GARUDA_TARGET_NO_GRAVITY = 0x4000, /* it had ACTION_NO_GRAVITY; cleared at the landing if not */
+};
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum GarudaState {
-    GARUDA_STATE_ABDUCT = 0x17, /* carry the actor ahead off to a random tile and land beside it */
-};
+#define GARUDA_STATE_ABDUCT 0x17 /* carry the actor ahead off to a random tile and land beside it */
 
 /* ActorRecord.action_phase of the action with which Garuda takes an actor away. */
 enum GarudaAbductPhase {

@@ -6,7 +6,6 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 
-
 /* Give the map gift once: if Ftt_pad79 is clear and a slot is free, set it, add the item and return the gift
  * response; else the unavailable one. */
 u8 *give_gift_once_and_select_response(SceneObjectSet *unused_set, s32 unused_index, s32 unused_code) {

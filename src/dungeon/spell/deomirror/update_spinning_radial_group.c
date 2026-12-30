@@ -18,8 +18,7 @@ enum {
 
 /* Spin the two groups in opposite directions around the center. As each sprite approaches its target height, pull it
  * towards half radius and fade its green channel before removal. */
-void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     GpuRectBuffer glow_rect;
     s16 angle;
     s32 base_angle;
@@ -69,7 +68,7 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             if ((s16)frames_left > 0) {
                 return;
             }
-            phase_duration = 0x18;
+            phase_duration = 24;
             effect->stage_ticks = phase_duration; effect->stage++;
             return;
         }
@@ -84,7 +83,7 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             if ((s16)frames_left > 0) {
                 return;
             }
-            effect->stage_ticks = 0x10;
+            effect->stage_ticks = 16;
             effect->stage++;
             return;
         }
@@ -100,9 +99,9 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
                 (effect->object_index == 0)) {
                 glow = &glow_texture_ellipse_parameters;
                 glow_radius = glow->radius_x;
-                radius_step = (0x14 - glow_radius) / effect->stage_ticks;
-                glow_rect.words[0] = RECT_WORD(0x340, 0x100);
-                glow_rect.words[1] = RECT_WORD(0x20, 0x20);
+                radius_step = (20 - glow_radius) / effect->stage_ticks;
+                glow_rect.words[0] = RECT_WORD(832, 256);
+                glow_rect.words[1] = RECT_WORD(32, 32);
                 glow_radius += radius_step;
                 glow->radius_x = glow_radius;
                 glow->radius_y = glow_radius;
@@ -140,10 +139,10 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
                 (effect->object_index == 0)) {
                 glow = &glow_texture_ellipse_parameters;
                 glow_radius = glow->radius_x;
-                radius_step = (0x10 - glow_radius) /
+                radius_step = (16 - glow_radius) /
                     effect->stage_ticks;
-                glow_rect.words[0] = RECT_WORD(0x340, 0x100);
-                glow_rect.words[1] = RECT_WORD(0x20, 0x20);
+                glow_rect.words[0] = RECT_WORD(832, 256);
+                glow_rect.words[1] = RECT_WORD(32, 32);
                 glow_radius += radius_step;
                 glow->radius_x = glow_radius;
                 glow->radius_y = glow_radius;

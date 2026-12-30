@@ -6,20 +6,18 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-
 /* Create a 30-tick color pulse 24 units below the origin. */
-void create_color_cycling_pulse(ObjectPosition *origin)
-{
+void create_color_cycling_pulse(ObjectPosition *origin) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ColorCyclingPulseBody *body;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
-        body->ticks_remaining = 0x1E;
-        body->total_ticks = 0x1E;
+        body->ticks_remaining = 30;
+        body->total_ticks = 30;
         object->update_callback = update_color_cycling_pulse;
         register_node(object, project_sprite_chain);
 

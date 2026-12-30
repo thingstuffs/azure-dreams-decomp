@@ -5,7 +5,6 @@
 #include "town/player/object.h"
 #include "town/player/position.h"
 
-
 #include "shared/object_node.h"
 
 /* Saves the player's X and Y as movement target, stops the player and runs interpolate_position_by_angle_offset with

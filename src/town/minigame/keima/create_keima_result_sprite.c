@@ -12,23 +12,22 @@
 
 /* Create a race result sprite from source_index at the absolute value of signed_position. Negate the rotation angle
  * for negative input. */
-void create_keima_result_sprite(s32 signed_position, s32 source_index, KeimaState *settings, s32 scale_enabled)
-{
+void create_keima_result_sprite(s32 signed_position, s32 source_index, KeimaState *settings, s32 scale_enabled) {
     KeimaResultSpriteSources result_sources = race_track_result_sprite_sources;
     s32 angle;
     ObjectNodeHeader *object;
     EffectScaleState *effect;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
-    if (object != 0) {
+    object = alloc_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
+    if (object != NULL) {
         object->update_callback = D_80023FA8;
         effect = NODE_BODY(object);
         register_node(object, draw_linked_sprites);
 
         sprite = object->sprite;
         object->position->x.w.i = abs(signed_position);
-        object->position->y.w.i = 0x80;
+        object->position->y.w.i = 128;
 
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

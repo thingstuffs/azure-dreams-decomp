@@ -6,8 +6,7 @@
 #include "slus/data.h"
 
 /* Copy XYZ for all six outline points, then scale the first four about their center. */
-void copy_and_scale_screen_outline_points(void)
-{
+void copy_and_scale_screen_outline_points(void) {
     u16 *dst_x = scaled_window_quad_points;
     u16 *dst_base = dst_x;
     GameWork *state = &g_game_work;

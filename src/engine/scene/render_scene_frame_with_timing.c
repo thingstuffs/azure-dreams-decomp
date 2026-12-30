@@ -18,11 +18,8 @@
 #include "dungeon/player.h"
 #include "shared/action_log_codes.h"
 
-
-
 /* Present the frame, switch draw buffers, and synchronize frame timing. */
-void render_scene_frame_with_timing(void)
-{
+void run_scene_frame_with_timing(void) {
     u8 *buffer_base;
     GpuContext *next_buffer;
     void *ordering_table;
@@ -56,7 +53,7 @@ void render_scene_frame_with_timing(void)
     }
     flush_sprite_resource_slots();
     DrawSync(GPU_SYNC_WAIT);
-    frame_ticks = GetRCnt(1) + 0xFF;
+    frame_ticks = GetRCnt(1) + 255;
     log_flags = GAME_STATE->log.head.flags;
     frame_ticks >>= 8;
     last_frame_ticks = frame_ticks;

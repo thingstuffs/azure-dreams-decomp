@@ -50,7 +50,6 @@ typedef struct MapSecondaryCallbackState {
     MapSecondaryCallback update_coordinates;
 } MapSecondaryCallbackState;
 
-
 /* Data declarations. */
 extern ObjectNodeHeader *betting_display_object;
 extern u32 building_palette_backup[];
@@ -201,7 +200,6 @@ extern u8 town_wrapped_entry_order[ ];
  * object set. */
 
 extern s16 hospital_position_required_flags[];
-
 
 /* Imported data that no C file defines. */
 /* Town map sprite source table; its allocation extent is not established. */
@@ -546,14 +544,10 @@ extern u8 scene_event_reset_resource[];
 extern s32 town_familiar_clut_flags;
 
 /* The spinning effect uses one mesh and one orbiting sprite per part index. */
-enum MapParticleSize {
-    MAP_PARTICLE_PART_COUNT = 4, /* Cycle through the mesh parts and create the matching ring of sprites */
-};
+#define MAP_PARTICLE_PART_COUNT 4 /* Cycle through the mesh parts and create the matching ring of sprites */
 
 /* The picture upload rectangle measures texture height in VRAM rows. */
-enum CatalogPictureSize {
-    CATALOG_TEXTURE_HEIGHT = 0x80, /* Upload this many rows of decompressed picture data */
-};
+#define CATALOG_TEXTURE_HEIGHT 128 /* Upload this many rows of decompressed picture data */
 
 /* The catalog texture resource contains a palette followed by compressed image data. */
 enum CatalogTextureLayout {
@@ -564,8 +558,6 @@ enum CatalogTextureLayout {
 };
 
 /* The first word of each player_blocking_rects entry can mark the end of the list. */
-enum PlayerRectSentinel {
-    PLAYER_RECTS_END = 0x80000000, /* Stop the scan when the minimum X word holds this end marker */
-};
+#define PLAYER_RECTS_END 0x80000000 /* Stop the scan when the minimum X word holds this end marker */
 
 #endif

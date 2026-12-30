@@ -7,12 +7,11 @@
 #include "dungeon/player/object/action_state.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void begin_throw_carried_object(ActorRecord *player_actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_throw_carried_object(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void clear_counted_action(void);
 s32 find_free_familiar_record_slot(void);
 struct DungeonItemEntry *register_item_object_in_free_slot(struct DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message);
-void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
+void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
@@ -20,12 +19,9 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
 s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 
-
-
 void mark_linked_manoevas_to_leave(struct ActorRecord *owner_entity);
 
 struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor);
-
 
 void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner);
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);

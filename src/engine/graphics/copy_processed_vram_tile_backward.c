@@ -7,8 +7,7 @@
 
 /* Reads a 16-color CLUT from VRAM, passes it through set_palette_stp_bits and uploads it two rows before, not kept in
  * the palette cache. */
-s32 copy_processed_vram_tile_backward(s32 clut_id)
-{
+s32 copy_processed_vram_tile_backward(s32 clut_id) {
     RECT rect;
     u16 palette[PALETTE_COLORS];
 

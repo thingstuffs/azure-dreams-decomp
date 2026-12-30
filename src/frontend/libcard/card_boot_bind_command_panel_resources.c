@@ -4,10 +4,8 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 
-
 /* Give the command panel's heading, marker and three command rows their draw commands. */
-void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
-{
+void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel) {
 
     void *highlight_packets;
     void *left_commands;

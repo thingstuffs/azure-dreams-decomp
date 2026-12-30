@@ -26,8 +26,8 @@ void update_race_track_marker(MenuLineBody *tile) {
         s32 offset;
 
         coords_ref = tile->owner;
-        tile->panel.x = ((*coords_ref)->x.w.i / 32) + 0x94;
-        tile->panel.y = ((*coords_ref)->y.w.i / 32) + 0x75;
+        tile->panel.x = ((*coords_ref)->x.w.i / 32) + 148;
+        tile->panel.y = ((*coords_ref)->y.w.i / 32) + 117;
         height = (*coords_ref)->z.w.i;
         height = 0 - height;
         offset = height >> 6;

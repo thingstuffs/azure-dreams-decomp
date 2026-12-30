@@ -28,7 +28,7 @@ void start_beldo_scene_unlink_familiars(void) {
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
 
-        if (familiar != 0) {
+        if (familiar != NULL) {
             ObjectNodeHeader *node;
 
             unlink_entity_node(familiar);

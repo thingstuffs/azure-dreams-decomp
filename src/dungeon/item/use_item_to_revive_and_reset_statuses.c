@@ -21,8 +21,7 @@
 #include "shared/actor_status_flags.h"
 /* Defer the item for the player; a refused feed drops it. Otherwise revive the actor if out of action, restore
  * attack and defense and clear statuses. */
-s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *item, s16 action_type)
-{
+s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     u8 *text_cursor;
     void *message_start;
     u8 *msg;
@@ -36,7 +35,7 @@ s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *
     }
     if (!ITEM_TARGET_IS_RESUMED(actor)) {
         show_item_feeding_or_hit_message(actor, item, action_type);
-        if (feed_actor_restore_mp(actor, (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(actor, (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(actor, item);
             return 1;
         }

@@ -4,7 +4,7 @@
 
 /* If the player's sprite mode has direction frames, store them and show the frame for the current facing. */
 void dispatch_selected_entry_if_nonzero(u8 **entries, TownPlayerRecord *player, SpriteFrameState *sprite) {
-    if (entries[player->sprite_mode] != 0) {
+    if (entries[player->sprite_mode] != NULL) {
         set_sprite_mode_direction_frames(entries, player, sprite);
     }
 }
@@ -31,7 +31,7 @@ void store_entry_and_set_frame(u8 *frames, TownPlayerRecord *player, SpriteFrame
  * the mode has none. */
 void set_sprite_mode_direction_frames(u8 **entries, TownPlayerRecord *selector, SpriteFrameState *sprite) {
     u8 *frames = entries[selector->sprite_mode];
-    if (frames != 0) {
+    if (frames != NULL) {
         store_entry_and_set_frame(frames, selector, sprite);
     }
 }

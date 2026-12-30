@@ -42,7 +42,7 @@ static __inline__ void carry_out_killer_action(enum TurnActionCode action,
             body->action_state_flags &= ~KILLER_GET_SERIOUS_CHOSEN;
         }
         if (try_killer_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
-            begin_killer_attack_action(body, position, sprite, actor);
+            begin_killer_attack(body, position, sprite, actor);
         }
         return;
 
@@ -62,7 +62,7 @@ static __inline__ void carry_out_killer_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 killer_spell_direction_frames, update_killer_behavior);
+                                 killer_spell_direction_frames, update_killer_turn);
         return;
 
     case TURN_ACTION_MOVE:
@@ -73,7 +73,7 @@ static __inline__ void carry_out_killer_action(enum TurnActionCode action,
 }
 
 /* Get Serious uses the attack path. An ordinary allied attack cancels the choice. */
-void update_killer_behavior(ActorRecord *body, ObjectPosition *position,
+void update_killer_turn(ActorRecord *body, ObjectPosition *position,
                             SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);
@@ -117,7 +117,7 @@ void update_killer_behavior(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            update_killer_parent_motion(body, position, sprite, actor);
+            update_carried_killer(body, position, sprite, actor);
             return;
         }
 

@@ -18,8 +18,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/floor_flags.h"
 
-
-
 /* The player's recoil from a hit: applies the damage and slides back, then returns to input; at 0 HP starts the
  * defeat unless the floor leaves 1 HP. PLAYER_DAMAGE_REACTION_DUE restarts the reaction. */
 void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -35,7 +33,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         player->actor.action_phase++;
         motion->velocity_x.v = rcos(actor->creature.movement_facing) << 9;
         motion->velocity_y.v = rsin(actor->creature.movement_facing) << 9;
-        player->actor.action_timer = 0xC;
+        player->actor.action_timer = 12;
     }
     if (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE) {
         begin_player_damage_reaction(player, motion, sprite, actor);
@@ -54,11 +52,11 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         pos_x = motion->x.v;
         pos_y = motion->y.v;
         motion->x.v = pos_x + (((((sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2)
-            << 0x10) - pos_x) / frames_left);
+            << 16) - pos_x) / frames_left);
         motion->y.v = pos_y + (((((sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2)
-            << 0x10) - pos_y) / player->actor.action_timer);
+            << 16) - pos_y) / player->actor.action_timer);
         velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = (s32) (velocity_x + (velocity_x >> 0x1F)) >> 1;
+        motion->velocity_x.v = (s32) (velocity_x + (velocity_x >> 31)) >> 1;
         motion->velocity_y.v /= 2;
         player->actor.action_timer--;
         if (player->actor.action_timer == 0) {

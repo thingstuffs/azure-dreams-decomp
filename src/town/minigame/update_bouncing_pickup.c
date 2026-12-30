@@ -18,10 +18,8 @@
 #include "town/player/initialize_scene_for_mode.h"
 #include "shared/sprite_source.h"
 
-
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
-void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
-{
+void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, SpriteFrameState *sprite) {
     BettingGame *betting_game = pickup->game;
     int reward_hundreds[WHEEL_COIN_KIND_COUNT] = { 1, 10, 100 };
     s16 timer;
@@ -82,17 +80,17 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
     /* fallthrough */
     case WHEEL_COIN_FALL:
         advance_sprite_animation_and_textures(sprite);
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += WORLD_UNITS(3);
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
+        position->velocity_z.v += WORLD_UNITS(3);
         timer = --pickup->timer;
         if (timer > 0) {
             return;
         }
         SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
-        motion->z.v = WORLD_UNITS(-64);
-        motion->velocity_z.v = ((rand() & 0xFF) << 11) + (-0x180000);
+        position->z.v = WORLD_UNITS(-64);
+        position->velocity_z.v = ((rand() & 0xFF) << 11) + (-0x180000);
         pickup->timer = (rand() & 0xF) + 30;
         pickup->state = WHEEL_COIN_BOUNCE;
         return;
@@ -103,14 +101,14 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         SpritePartCommand *rest_source;
 
         advance_sprite_animation_and_textures(sprite);
-        motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += WORLD_UNITS(3);
-        if (floor_z < motion->z.v) {
+        position->z.v += position->velocity_z.v;
+        position->velocity_z.v += WORLD_UNITS(3);
+        if (floor_z < position->z.v) {
             SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
-            motion->z.v = floor_z;
-            motion->velocity_z.v = -motion->velocity_z.v >> 1;
+            position->z.v = floor_z;
+            position->velocity_z.v = -position->velocity_z.v >> 1;
         }
-        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(casino_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
             divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;
@@ -128,12 +126,12 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->source = rest_source;
-        motion->z.v = floor_z;
+        position->z.v = floor_z;
         return;
     }
 
     case WHEEL_COIN_REST:
-        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(casino_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
             divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;
@@ -154,7 +152,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         } else {
             sprite->flags &= ~SPRITE_HIDDEN;
         }
-        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(casino_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
             divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;

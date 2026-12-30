@@ -21,7 +21,7 @@ import re
 import sqlite3
 
 
-ALLOC = re.compile(r'\b(allocate_list_node|allocate_flagged_object_node|initialize_scene_object_in_buffer|allocate_\w*node)\s*\(')
+ALLOC = re.compile(r'\b(alloc_list_node|alloc_flagged_object_node|init_scene_object_in_buffer|alloc_\w*node)\s*\(')
 IDENT = re.compile(r'\b[A-Za-z_]\w*\b')
 CALLBACK_STORE = re.compile(r'\bupdate_callback\s*=\s*&?\s*([A-Za-z_]\w*)\b')
 GENERIC_STORE = re.compile(r'(?:\.|->)\s*(\w*(?:callback|handler|update|draw)\w*)\s*=\s*&?\s*([A-Za-z_]\w*)\b')

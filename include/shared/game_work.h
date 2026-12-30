@@ -48,8 +48,8 @@ enum ViewTrackingMode {
 
 typedef struct ViewSlot {
     /* 0x000 */ void (*callback)(ViewSlotWork *work); /* active view callback; null when idle */
-    /* UNION: the callback of the slot says which record the words hold: advance_camera_interpolation, installed by
-     * initialize_three_component_interpolation, steps interpolation (it finds the slot from the work it gets);
+    /* UNION: the callback of the slot says which record the words hold: update_camera_interpolation, installed by
+     * init_three_component_interpolation, steps interpolation (it finds the slot from the work it gets);
      * every other callback works on tracking.
      * The tracking setters compare the old target and mode whatever the callback was. */
     /* 0x004 */ union {
@@ -59,9 +59,7 @@ typedef struct ViewSlot {
 } ViewSlot;
 
 /* GameView.outline stores the projected corners, the closing point and the transformed camera origin. */
-enum ViewOutlineSize {
-    VIEW_OUTLINE_POINTS = 6, /* Reserve four corners, a repeat of the first corner and the camera origin */
-};
+#define VIEW_OUTLINE_POINTS 6 /* Reserve four corners, a repeat of the first corner and the camera origin */
 
 /* GameView: g_game_work+0x018..0x1DB (0x1C4 bytes). It is a sub-object of the work block. "View": 0x094..0x0B3 are four
  * x,y,z,pad short vectors (8 bytes each; sync_saved_view_vectors copies them as 8-byte aggregates into
@@ -90,7 +88,7 @@ typedef struct GameView {
     /* 0x088 */ int projection_distance; /* GTE projection distance; dungeon initialization sets 0x200 */
     /* 0x08C */ short unk_08C;
     /* 0x08E */ unsigned char pad_08E[0x2];
-    /* UNION: initialize_map_and_build_dungeon_floor stores the whole tint word of g_game_work.view, and
+    /* UNION: init_map_and_build_dungeon_floor stores the whole tint word of g_game_work.view, and
      * update_player_familiar_fusion steps its red byte (parts.r) and copies it to the green and
      * blue bytes. */
     /* 0x090 */ union ViewTint {
@@ -205,7 +203,7 @@ enum TownGridLayout {
     TOWN_GRID_SHIFT = 7, /* The map of the town is 128 tiles wide and high */
     TOWN_GRID_MASK = 0x7F, /* Wrap either tile coordinate into the town grid */
     TOWN_GRID_SIDE = 128, /* Clear every tile along each axis of the square grid */
-    TOWN_GRID_SPAN = 0x2000, /* Cover 128 tiles of 64 world units along each axis */
+    TOWN_GRID_SPAN = 8192, /* Cover 128 tiles of 64 world units along each axis */
 };
 
 #endif

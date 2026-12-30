@@ -10,7 +10,6 @@
 
 typedef void (*Callback)(s32);
 
-
 /* Keeps the chosen lot, script variable 15, in carpenter_selected_lot and calls the town service town_map_del. */
 void save_selected_lot_and_close_town_map(void) {
     carpenter_selected_lot = town_scene_root->position->variables[15];

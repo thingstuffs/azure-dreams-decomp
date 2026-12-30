@@ -9,8 +9,7 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 /* Update position, reduce movement speed, and flag completion when speed runs out. */
-void update_speed_damped_effect(MotionRecord *motion, ObjectPosition *position)
-{
+void update_speed_damped_effect(MotionRecord *motion, ObjectPosition *position) {
     u16 update_count = sprite_effect_update_count;
     u16 z = position->z.w.i;
     u16 x = position->x.w.i;

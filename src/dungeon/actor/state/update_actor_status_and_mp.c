@@ -13,7 +13,6 @@
 #include "shared/action_log_codes.h"
 #include "shared/monster_ids.h"
 
-
 /* Outside turn selection and preparation, consume pending turns and clear the pending action. Skip status ticks and
  * species MP costs in scripted scenes. */
 void update_actor_status_and_mp(ActorRecord *entity) {

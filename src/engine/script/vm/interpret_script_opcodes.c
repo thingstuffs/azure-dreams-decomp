@@ -112,8 +112,7 @@ ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT] = {
 };
 
 /* Dispatch script opcodes, advance active text, and report whether processing can continue. */
-s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller)
-{
+s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller) {
     u8 *cursor;
     u8 opcode;
     ScriptOpcodeHandler *opcode_handlers;
@@ -121,7 +120,7 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
 
     if ((s8)*window->cursor <= 0) {
         if (window->active != 0) {
-            render_message_glyphs(window);
+            draw_message_glyphs(window);
             if ((window->text_advance_mode == 2) &&
                 (can_continue_instant_text_at_byte(*window->cursor) != 0)) {
                 return 1;
@@ -143,7 +142,7 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
     } while ((s8)*window->cursor > 0 && window->message_handler == dispatch_action);
 
     if (window->message_handler == noop_script_terminator_action) {
-        window->message_handler = 0;
+        window->message_handler = NULL;
         if (window->active == 0) {
 fallback:
             if (is_list_nonempty(controller) == 0) {

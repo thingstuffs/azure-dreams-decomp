@@ -4,10 +4,8 @@
 #include "engine/audio/spu.h"
 #include "engine/audio/bank_table.h"
 
-
 /* Uploads a sound slot's whole body to sound RAM and records its addresses. Returns the slot id, or -1 on failure. */
-s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id)
-{
+s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id) {
     s32 start_address;
     s16 marker;
     SoundBankSlot *entries;

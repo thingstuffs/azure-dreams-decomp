@@ -6,7 +6,6 @@
 
 #include "shared/object_node.h"
 
-
 /* Sets up TOWN_PERSON_ETTO with Etto's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 

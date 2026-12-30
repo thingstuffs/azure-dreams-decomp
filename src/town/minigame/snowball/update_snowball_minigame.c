@@ -27,14 +27,11 @@
 #include "engine/text.h"
 
 /* The current entry in snowball_round_scores determines the hit sound. */
-enum SnowballHitThreshold {
-    SNOWBALL_HIGH_HIT_THRESHOLD = 7, /* Switch to the second sound from the seventh hit of the round onward */
-};
+#define SNOWBALL_HIGH_HIT_THRESHOLD 7 /* Switch to the second sound from the seventh hit of the round onward */
 
 /* Runs the snowball game: brings the player into place, shows the aim, counts the targets hit in each of eight rounds
  * and ends the game. */
-void update_snowball_minigame(TownCollectionSequence *scene)
-{
+void update_snowball_minigame(TownCollectionSequence *scene) {
     TextGlyphBody score_label;
     SVECTOR aim_endpoints[2];
     SpriteColor color[2];
@@ -81,13 +78,13 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         if (scene->timer_or_angle > 0) {
             break;
         }
-        scene->timer_or_angle = 0x10;
+        scene->timer_or_angle = 16;
         scene->state = SNOWBALL_TWIRL_ACROSS;
         motion = &view_reference_entity;
         motion->velocity_x.v =
-            ((0x420 - scene->saved_x) << 16) /
+            ((1056 - scene->saved_x) << 16) /
             scene->timer_or_angle;
-        velocity_y = ((0x460 - scene->saved_y) << 16) / scene->timer_or_angle;
+        velocity_y = ((1120 - scene->saved_y) << 16) / scene->timer_or_angle;
         motion->velocity_z.v = WORLD_UNITS(-12);
         motion->velocity_y.v = velocity_y;
         break;
@@ -103,8 +100,8 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         player_x = motion->x.w.i;
         next_facing += ANGLE_STEP;
         player->facing = next_facing & ANGLE_MASK;
-        if (player_x < 0x420) {
-            motion->x.w.i = 0x420;
+        if (player_x < 1056) {
+            motion->x.w.i = 1056;
         }
         scene->timer_or_angle--;
         if (scene->timer_or_angle > 0) {
@@ -117,12 +114,12 @@ void update_snowball_minigame(TownCollectionSequence *scene)
 
     case SNOWBALL_TWIRL_LAND:
         player_position = &view_reference_entity;
-        if (player_position->y.v < WORLD_UNITS(0x450)) {
-            player_position->y.v += (WORLD_UNITS(0x450) - player_position->y.v) >> 1;
+        if (player_position->y.v < WORLD_UNITS(1104)) {
+            player_position->y.v += (WORLD_UNITS(1104) - player_position->y.v) >> 1;
         }
         current_y = player_position->y.v;
-        if (current_y > WORLD_UNITS(0x470)) {
-            player_position->y.v = current_y + ((WORLD_UNITS(0x470) - current_y) >> 1);
+        if (current_y > WORLD_UNITS(1136)) {
+            player_position->y.v = current_y + ((WORLD_UNITS(1136) - current_y) >> 1);
         }
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         height_or_index = query_ground_height(player_position);
@@ -252,8 +249,8 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         }
         return_town_player_to_standing();
         player->action_callback = update_actor_interaction_actions;
-        score_label.x = scene->round_index * 0x10 + 0x64;
-        score_label.y = 0xB6;
+        score_label.x = scene->round_index * 16 + 100;
+        score_label.y = 182;
         score_label.blend_mode = BLEND_RATE_ADD_QUARTER;
         score_label.color = COLOR_NEUTRAL;
         score_label.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -283,7 +280,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
 
                 distance_x = abs(node_pos->x.w.i - actor_position->x.w.i);
                 distance_y = abs(node_pos->y.w.i - actor_position->y.w.i);
-                if (distance_x + distance_y < 0x20) {
+                if (distance_x + distance_y < 32) {
                     target->flags = target_flags | SNOWBALL_TARGET_STRUCK;
                     snowball_round_scores[scene->round_index]++;
                     if (snowball_round_scores[scene->round_index] < SNOWBALL_HIGH_HIT_THRESHOLD) {
@@ -295,7 +292,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
             }
         }
         if (actor->state == SNOWBALL_ACTOR_RETURN) {
-            scene->timer_or_angle = 0x1E;
+            scene->timer_or_angle = 30;
             scene->state = SNOWBALL_ROLLED;
         }
         break;
@@ -317,7 +314,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         scene->round_index++;
         if (scene->round_index == SNOWBALL_ROUND_COUNT) {
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
-            scene->timer_or_angle = 0x78;
+            scene->timer_or_angle = 120;
             scene->state = SNOWBALL_END;
         } else {
             create_snowball_targets(scene);
@@ -344,17 +341,17 @@ void update_snowball_minigame(TownCollectionSequence *scene)
     if (scene->state >= SNOWBALL_PICK_UP) {
         ObjectPosition *motion = &view_reference_entity;
 
-        if (motion->x.v < WORLD_UNITS(0x3D0)) {
-            motion->x.v = WORLD_UNITS(0x3D0);
+        if (motion->x.v < WORLD_UNITS(976)) {
+            motion->x.v = WORLD_UNITS(976);
         }
-        if (motion->y.v < WORLD_UNITS(0x450)) {
-            motion->y.v = WORLD_UNITS(0x450);
+        if (motion->y.v < WORLD_UNITS(1104)) {
+            motion->y.v = WORLD_UNITS(1104);
         }
-        if (motion->x.v > WORLD_UNITS(0x470)) {
-            motion->x.v = WORLD_UNITS(0x470);
+        if (motion->x.v > WORLD_UNITS(1136)) {
+            motion->x.v = WORLD_UNITS(1136);
         }
-        if (motion->y.v > WORLD_UNITS(0x470)) {
-            motion->y.v = WORLD_UNITS(0x470);
+        if (motion->y.v > WORLD_UNITS(1136)) {
+            motion->y.v = WORLD_UNITS(1136);
         }
     }
 }

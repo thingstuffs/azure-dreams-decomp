@@ -2,6 +2,5 @@
 #include "shared/menu_display.h"
 
 /* Returns without reading or changing state. */
-void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, MenuDisplayNode *unused_node)
-{
+void noop_hud_dispatch(struct DungeonMenuSetupBody *unused_menu, MenuDisplayNode *unused_node) {
 }

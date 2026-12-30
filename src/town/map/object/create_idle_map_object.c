@@ -3,12 +3,13 @@
 #include "town/map/object.h"
 #include "town/map.h"
 
-/* Creates a map object whose update does nothing. */
+/* Creates a map object whose update does nothing. In a further place of this source the update is
+ * animate_and_schedule_dungeon_spawn. */
 void create_idle_map_object(void) {
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0);
+    object = alloc_flagged_object_node(0);
     if (object != NULL) {
-        object->update_callback = &no_op_map_callback;
+        object->update_callback = &noop_map_callback;
     }
 }

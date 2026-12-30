@@ -205,9 +205,7 @@ enum EffectSelectorField {
 };
 
 /* Bank zero offsets the program number when selecting sound effects. */
-enum SequenceBankProgram {
-    SEQUENCE_BANK_EFFECT_BASE = 0x10, /* Skip the sequence programs when addressing an effect in bank zero */
-};
+#define SEQUENCE_BANK_EFFECT_BASE 0x10 /* Skip the sequence programs when addressing an effect in bank zero */
 
 /* The first argument selects the SPU input for volume, mixing and reverb. */
 enum AudioInput {

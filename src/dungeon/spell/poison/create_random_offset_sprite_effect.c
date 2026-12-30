@@ -13,8 +13,7 @@
 #include "dungeon/effect.h"
 
 /* Creates a growing spark 32 to 47 units above the source position. */
-void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos)
-{
+void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos) {
     s32 random_offset;
     SpriteFrameState *sprite;
     int color;
@@ -22,8 +21,8 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
     ObjectNodeHeader *effect;
     GrowingSparkBody *spark;
 
-    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect->update_callback = update_growing_sprite_effect;
         sprite = effect->sprite;
         spark = NODE_BODY(effect);
@@ -44,7 +43,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
             source_pos->y.w.i;
         random_offset = rand();
         effect_pos->z.w.i =
-            (((u16)source_pos->z.w.i - 0x20) -
+            (((u16)source_pos->z.w.i - 32) -
                   (random_offset % 16));
     }
 }

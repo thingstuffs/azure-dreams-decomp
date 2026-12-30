@@ -10,7 +10,7 @@ void update_tile_row_position(MenuLineBody *tile) {
     KeimaSelectionMenu *menu;
 
     menu = tile->owner;
-    tile->panel.y = (menu->selection * 0xC) + 0x1E;
+    tile->panel.y = (menu->selection * 12) + 30;
     if (menu->flags & KEIMA_MENU_DISMISS) {
         NODE_MARK_REMOVE(tile);
     }

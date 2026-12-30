@@ -4,8 +4,7 @@
 #include "shared/saved_view_vectors.h"
 
 /* Update the four saved vectors and return 1 if any coordinate changed, otherwise return 0. */
-s32 sync_saved_view_vectors(void)
-{
+s32 sync_saved_view_vectors(void) {
     GameView *source;
     SVECTOR *saved;
 

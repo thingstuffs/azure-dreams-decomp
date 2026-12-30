@@ -12,8 +12,7 @@
 #include "slus/data.h"
 
 /* Creates four groups of 32 effect objects with angularly distributed motion. */
-void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused)
-{
+void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused) {
     GpuRectBuffer rect;
     u8 direction;
     u16 facing;
@@ -28,10 +27,10 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     AngularSegmentBody *effect_state;
     SpriteFrameState *sprite;
     void *scratch;
-    void *callback = advance_effect_positions_and_fade;
+    void *callback = update_effect_positions_and_fade;
 
-    rect.words[0] = RECT_WORD(0x380, 0x180);
-    rect.words[1] = RECT_WORD(0x40, 0x40);
+    rect.words[0] = RECT_WORD(896, 384);
+    rect.words[1] = RECT_WORD(64, 64);
     direction = ((view_facing_angle_alias + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
     facing = direction << DIRECTION_SHIFT;
     sprite = angular_effect_ellipse_source;
@@ -44,8 +43,8 @@ next_group:
     motion_angle = base_angle + ANGLE_QUARTER_TURN;
     scale_shift = 5 - group_index;
 spawn:
-    effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
-    if (effect != 0) {
+    effect = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+    if (effect != NULL) {
         effect->update_callback = callback;
         scratch = draw_linked_segment_aligned_quads;
         register_node(effect, scratch);
@@ -69,7 +68,7 @@ spawn:
         sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = (s32)scratch;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        effect_state->fade_ticks = 0xC;
+        effect_state->fade_ticks = 12;
         effect_state->facing = facing;
     }
     sample_index++;

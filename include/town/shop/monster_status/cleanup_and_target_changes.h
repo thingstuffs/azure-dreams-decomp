@@ -5,7 +5,6 @@
 #include "town/shop/object.h"
 #include "common.h"
 
-
 #include "engine/resource.h"
 #include "slus.h"
 #include "town/shop/monster_status/monster_status_display_chains.h"

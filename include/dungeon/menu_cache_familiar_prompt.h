@@ -10,9 +10,7 @@
 struct CachedFamiliarPromptPackets;
 
 /* CachedFamiliarPrompt.resources holds the allocations for the parts and packet buffer. */
-enum FamiliarPromptResources {
-    PROMPT_RESOURCE_SLOTS = 9, /* Pointers in the prompt's list of resources */
-};
+#define PROMPT_RESOURCE_SLOTS 9 /* Pointers in the prompt's list of resources */
 
 /* The prompt creator allocates the 27 part pointers and their backing resources. */
 typedef struct CachedFamiliarPrompt {
@@ -93,12 +91,12 @@ void disable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 
 s32 find_familiar_prompt_actor(ActorRecord **actors, ActorRecord *actor, s32 count);
 s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count);
-void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor);
+void init_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor);
 void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart **parts);
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector,
                                           MenuPartCoordinate x, MenuPartCoordinate y);
-void setup_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y);
+void init_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y);
 
 typedef struct CachedFamiliarCursorShape {
     u8 flags;
@@ -114,7 +112,7 @@ typedef struct CachedFamiliarCursorShape {
     u8 height;
 } CachedFamiliarCursorShape;
 
-void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape);
+void init_familiar_cursor_shape(CachedFamiliarCursorShape *shape);
 void set_familiar_previous_page_indicator(ItemMenuPart **parts, s32 show);
 void set_familiar_next_page_indicator(ItemMenuPart **parts, s32 show);
 void position_familiar_prompt_cursors(ItemMenuPart **parts, s32 index);
@@ -129,7 +127,7 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
 void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *prompt);
 void update_familiar_prompt_description(CachedFamiliarPrompt *prompt);
 void run_familiar_prompt_input(CachedFamiliarPrompt *prompt);
-void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt);
+void update_familiar_prompt_opening(CachedFamiliarPrompt *prompt);
 void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt);
 void set_item_panel_height(void *packet, s32 height);
 extern char cached_familiar_empty_description[];

@@ -19,7 +19,7 @@ void restore_shop_script_state(ShopMenu *shop) {
     runtime_script_state.script_start = shop->resume_script;
     runtime_script_state.window.cursor = shop->resume_script;
     runtime_script_state.window.text_advance_mode = 0;
-    runtime_script_state.window.message_handler = 0;
+    runtime_script_state.window.message_handler = NULL;
     runtime_script_state.window.returns = shop->returns;
 }
 
@@ -29,22 +29,22 @@ ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, Dunge
     ShopMenu *shop_state;
     ObjectNodeHeader *shop;
 
-    shop = allocate_flagged_object_node(0);
-    if (shop != 0) {
+    shop = alloc_flagged_object_node(0);
+    if (shop != NULL) {
         shop_state = NODE_BODY(shop);
         shop_state->grid.entry_base = items;
         shop_state->grid.price_mode = price_mode;
         shop_state->grid.dispatch_mode = dispatch_mode;
         shop_state->grid.repeat_ticks = 6;
         refresh_paged_selection_state(&shop_state->grid);
-        shop->update_callback = &advance_dispatch_when_countdown_expires;
-        shop_state->grid.window_node = allocate_paged_shop_item_list(shop, shop_state->grid.selected_index, shop_state->grid.entry_count, shop_state->grid.page,
+        shop->update_callback = &update_shop_input_delay;
+        shop_state->grid.window_node = create_paged_shop_item_list(shop, shop_state->grid.selected_index, shop_state->grid.entry_count, shop_state->grid.page,
             shop_state->grid.last_page, shop_state->grid.entry_base, price_mode);
-        money_widget = create_floating_number_widget(shop, 0x48, -0xC);
+        money_widget = create_floating_number_widget(shop, 72, -12);
         shop_state->grid.money_widget = money_widget;
-        if ((shop_state->grid.window_node == 0) || (money_widget == 0)) {
+        if ((shop_state->grid.window_node == NULL) || (money_widget == NULL)) {
             close_shop(shop_state);
-            shop = 0;
+            shop = NULL;
         }
         save_shop_script_state(shop_state);
     }

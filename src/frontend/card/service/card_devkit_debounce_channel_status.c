@@ -4,8 +4,7 @@
 #include "main/data.h"
 
 /* Updates a slot's flag after four repeats of a nonzero state and returns the flag array. */
-s32 *card_devkit_debounce_channel_status(void)
-{
+s32 *card_devkit_debounce_channel_status(void) {
     s32 event;
     s32 slot_index;
 

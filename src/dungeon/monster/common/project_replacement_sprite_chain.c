@@ -7,10 +7,8 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/kid.h"
 
-
 /* Draws the visible sprites of the linked chain, all with the same vertical vertex offset. */
-s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite)
-{
+s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite) {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_entry;
@@ -23,7 +21,7 @@ s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, Obj
         }
 
         next_entry = NODE_HEADER(payload)->chain_next;
-        if (next_entry == 0) {
+        if (next_entry == NULL) {
             return 0;
         }
         payload = NODE_BODY(next_entry);

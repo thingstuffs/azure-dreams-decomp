@@ -13,7 +13,6 @@
 #include "town/shop/item.h"
 #include "town/shop/item_menu/item_menu_display_lifecycle.h"
 
-
 #include "engine/node/registration.h"
 
 /* Allocates menu display entries, copies the default vector, and shares it among the entries on success. */
@@ -22,7 +21,7 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 e
     ItemMenuPart **parts = rebuild_pointer_pool(transition->allocations, entry_count, 8);
 
     transition->parts = parts;
-    if (parts != 0) {
+    if (parts != NULL) {
         transition->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
         transition->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         transition->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
@@ -33,26 +32,25 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 e
 }
 
 /* Creates a linked item menu display at the requested position and cleans up if resource loading fails. */
-ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 display_config,
-                    s32 entry_count, u8 *entry_ids)
-{
+ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 item_index,
+                    s32 entry_count, u8 *entry_ids) {
     ObjectNodeHeader *object;
     ItemMenuTransition *payload;
 
-    object = allocate_list_node(0, &parent->next);
-    if (object != 0) {
+    object = alloc_list_node(0, &parent->next);
+    if (object != NULL) {
         payload = NODE_BODY(object);
         if (load_item_menu_display_resource(payload, ITEM_ROW_PART_COUNT) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
             payload->position_links.next = link_item_menu_display_entries(payload->parts);
-            initialize_item_menu_list_display(payload, parent, display_config, entry_count, x, y, entry_ids);
+            init_item_menu_list_display(payload, parent, item_index, entry_count, x, y, entry_ids);
             register_node(object, draw_tinted_node_sprites_scratch);
-            object->update_callback = advance_item_menu_object_animation;
+            object->update_callback = update_item_menu_object_animation;
         } else {
             release_null_terminated_entries(payload->allocations);
             object->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            object = 0;
+            object = NULL;
         }
     }
     return object;

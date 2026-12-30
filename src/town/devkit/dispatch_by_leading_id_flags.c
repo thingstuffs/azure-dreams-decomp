@@ -2,7 +2,6 @@
 #include "town/devkit/flag_callbacks.h"
 #include "town/devkit.h"
 
-
 /* Dispatch a callback based on the number of leading set flags in the ID list. */
 s32 dispatch_by_leading_id_flags(void) {
     DevkitFlagCallbacks callbacks;

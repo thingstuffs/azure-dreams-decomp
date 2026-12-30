@@ -8,10 +8,10 @@ void create_building_texture_animator(void) {
     ObjectNodeHeader *object;
     BuildingSelectionHandlerBody *body;
 
-    object = allocate_flagged_object_node(0);
-    if (object != 0) {
+    object = alloc_flagged_object_node(0);
+    if (object != NULL) {
         body = NODE_BODY(object);
-        object->update_callback = advance_building_texture_and_palette;
+        object->update_callback = update_building_texture_and_palette;
         body->animation_tick = 0;
         body->selection_kind = 0;
     }

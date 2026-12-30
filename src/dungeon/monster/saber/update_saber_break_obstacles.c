@@ -5,7 +5,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/player/object.h"
 
-
 #include "dungeon/monster/saber.h"
 #include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
@@ -13,24 +12,20 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
-
 /* Saber strikes the tile ahead: actors there are hit, walls and rocks break. Then it spends 4 MP. */
-void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     s32 target_y_or_x_offset;
 
     switch (body->action_phase) {
     case ACTOR_BREAK_OBSTACLES_BEGIN:
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        body->action_timer = 0x14;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        body->action_timer = 20;
         body->action_phase++;
         break;
 
     case ACTOR_BREAK_OBSTACLES_STRIKE:
-        if (((--body->action_timer) == 0x12) ||
+        if (((--body->action_timer) == 18) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             SignedPair16 *offset;
             s32 height;
@@ -39,7 +34,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             s32 y_offset;
 
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            height = motion->z.w.i;
+            height = position->z.w.i;
             tile_x = sprite->tile_x;
             offset = &offsets.entries[FACING_DIRECTION(actor->creature.facing)];
             x_sum = tile_x + offset->x;
@@ -48,7 +43,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             target_y_or_x_offset = sprite->tile_y + y_offset;
             prepare_attack_on_actors_on_tile(actor, x_sum, target_y_or_x_offset & 0xFFFF, height);
         }
-        if ((body->action_timer == 0x0A) ||
+        if ((body->action_timer == 10) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_SWING_WEAPON);
@@ -64,7 +59,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
 
             angle = actor->creature.facing;
             offset = offsets.entries + FACING_DIRECTION(angle);
-            height = motion->z.w.i;
+            height = position->z.w.i;
             tile_x = sprite->tile_x;
             target_y_or_x_offset = offset->x;
             x_sum = tile_x + target_y_or_x_offset;
@@ -81,8 +76,8 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
 
     case ACTOR_BREAK_OBSTACLES_PLAY_OUT:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion,
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position,
                 sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != saber_direction_frames) {
                 u8 *facing_frames;
@@ -101,7 +96,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
     case ACTOR_BREAK_OBSTACLES_FINISH:
         spend_actor_mp(actor, MP_POINTS(4));
         body->action_callback.handler = saber_behavior_entry;
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
     }

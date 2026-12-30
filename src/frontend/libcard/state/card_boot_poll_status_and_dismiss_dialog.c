@@ -8,7 +8,6 @@
 #include "frontend/libcard/state.h"
 #include "main.h"
 
-
 /* Restore the saved callback once the dialog is done; at card status no card or higher, close it and return to slot
  * selection. */
 void card_boot_poll_status_and_dismiss_dialog(CardSlotMenuState *menu) {

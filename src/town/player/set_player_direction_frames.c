@@ -3,7 +3,6 @@
 #include "town/player.h"
 struct TownPlayerRecord;
 
-
 /* Gives the town player the direction frames listed for its current sprite mode, if there are any. */
 void set_player_direction_frames(u8 **entries) {
     struct TownPlayerRecord *player = &town_player_record;

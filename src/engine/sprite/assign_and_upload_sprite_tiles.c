@@ -3,8 +3,7 @@
 #include "engine/sprite.h"
 
 /* Gives a sprite's tiles their places in VRAM (flag 2) and uploads their textures there (flag 1). */
-void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags)
-{
+void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags) {
     SpritePackTile *record;
     struct SpriteBundle **image_ref_ptr;
     s32 *data_offset_ptr;

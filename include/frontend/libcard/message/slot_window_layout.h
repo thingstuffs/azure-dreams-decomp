@@ -14,5 +14,4 @@ extern u8 card_boot_occupied_slot_display_payload[16];
 extern u8 card_alternate_slot_label_message[2];
 extern u8 *func_80023BE4(u8 *packets, s32 width, s32 height);
 
-
 #endif

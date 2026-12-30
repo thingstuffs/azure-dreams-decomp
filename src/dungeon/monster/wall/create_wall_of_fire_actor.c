@@ -23,7 +23,7 @@ struct ObjectNodeHeader;
 
 /* Creates a wall monster on a tile, on the player's side if spawn_kind is 1. It starts as a Wall of Ice; the caller
  * makes it a Wall of Fire. Returns its actor record, or NULL. */
-void *create_wall_of_fire_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
+void *spawn_wall_of_fire(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -34,11 +34,11 @@ void *create_wall_of_fire_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heig
     u8 call_x;
     u8 call_y;
 
-    actor = 0;
+    actor = NULL;
     saved_x = tile_x;
     saved_y = tile_y;
-    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (object != 0) {
+    object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (object != NULL) {
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_WALL_OF_ICE;
         if (spawn_kind == WALL_SPAWN_PLAYER_SIDE) {
@@ -55,7 +55,7 @@ void *create_wall_of_fire_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heig
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
         object->update_callback = &update_wall_of_fire;
-        actor->action_callback.handler = &process_actor_status_transitions;
+        actor->action_callback.handler = &update_wall_of_fire_turn;
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);

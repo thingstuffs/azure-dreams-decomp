@@ -13,8 +13,7 @@
  * through CD, installs the scratch sound payload, and requests the slot load. Services audio
  * commands and waits until the bank channel reports availability.
  */
-void audio_load_sound_effect_bank(s16 record_id)
-{
+void audio_load_sound_effect_bank(s16 record_id) {
     SoundEffectBankDescriptor *record;
     s16 slot;
     u8 *processed_id;
@@ -29,8 +28,8 @@ void audio_load_sound_effect_bank(s16 record_id)
         *processed_id = record_id + 1;
         DrawSync(GPU_SYNC_WAIT);
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        Control_CD(CdlReadN, record->header_read, 0);
-        Control_CD(CdlReadN, record->body_read, 0);
+        Control_CD(CdlReadN, record->header_read, NULL);
+        Control_CD(CdlReadN, record->body_read, NULL);
         drain_cd_command_queue();
         ready_value = 1;
         set_sound_payload_slot(gpu_scratch_buffer_base);

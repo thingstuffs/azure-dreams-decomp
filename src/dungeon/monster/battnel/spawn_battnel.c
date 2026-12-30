@@ -19,8 +19,7 @@
 
 /* Creates Battnel with default frames at battnel_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ActorRecord *spawned_actor;
     ObjectNodeHeader *obj;
@@ -30,11 +29,11 @@ ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_x;
     s8 saved_tile_y;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
         spawned_actor->creature.species = MONSTER_BATTNEL;
@@ -61,10 +60,10 @@ ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 sprite->frameTable = battnel_slot_f_sleep_direction_frames;
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_battnel_turn_action;
+        actor->action_callback.handler = update_battnel_turn;
         actor->action_data.halves.low = -1;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

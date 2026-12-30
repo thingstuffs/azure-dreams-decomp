@@ -5,13 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 
-
-
-
-
-
-
-
 // Initializes the state and applies a table entry selected by the combined source and global index.
 struct SpriteFrameState;
 extern u8 noise_hop_start_direction_frames[9];

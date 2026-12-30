@@ -24,21 +24,14 @@ typedef struct HikewneExpandingFadeBody {
     ObjectPosition *source_position;
 } HikewneExpandingFadeBody;
 
-
-
-
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/object_links.h"
 #include "shared/entity.h"
 
-
 #include "engine/graphics/select_sprite_entry_api.h"
-void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state);
+void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 hikewne_tracking_fade_direction_frames[8];
-
-
-
 
 #endif

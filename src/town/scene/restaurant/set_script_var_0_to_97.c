@@ -3,7 +3,6 @@
 #include "shared/resident_resources.h"
 
 /* Sets the first script variable to 0x61. */
-void set_script_var_0_to_97(void)
-{
+void set_script_var_0_to_97(void) {
     town_scene_root->position->variables[0] = 0x61;
 }

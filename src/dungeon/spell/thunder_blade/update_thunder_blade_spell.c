@@ -26,14 +26,9 @@
 #include "shared/object_node.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 
-
-
-
-
-
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_thunder_blade_spell;
+void (*const thunder_blade_entry)(TargetTintWork *) = update_thunder_blade_spell;
 
 /* spell.phase of the spell. */
 enum TargetTintSpellPhase {
@@ -46,8 +41,7 @@ enum TargetTintSpellPhase {
 
 /* Start Thunder Blade's arc at the caster, animate the ellipse after release and flash the player's target green
  * and black before restoring its color. */
-void update_thunder_blade_spell(TargetTintWork *body)
-{
+void update_thunder_blade_spell(TargetTintWork *body) {
     GameWork *game_work;
     s32 phase;
     s32 sound_status;
@@ -70,7 +64,7 @@ void update_thunder_blade_spell(TargetTintWork *body)
         }
         player = primary_actor_record;
 
-        body->timer = 0x12;
+        body->timer = 18;
         player->action_data.halves.high--;
         sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
         if (sound_status != SOUND_STATUS_PAUSED) {
@@ -88,13 +82,13 @@ void update_thunder_blade_spell(TargetTintWork *body)
         if (body->timer > 0) {
             break;
         }
-        body->timer = 0x10;
+        body->timer = 16;
         body->spell.phase++;
         break;
 
     case TARGET_TINT_TINT_TARGET:
         target = primary_actor_record->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             s32 entry_flags = target->creature.state_flags | ACTOR_NO_STATUS_TINT;
             u32 tint = 0;
 
@@ -112,7 +106,7 @@ void update_thunder_blade_spell(TargetTintWork *body)
             }
         }
         target = primary_actor_record->creature.target;
-        if (target != 0) {
+        if (target != NULL) {
             u32 clear_effect_mask = ~ACTOR_NO_STATUS_TINT;
             u32 tint = COLOR_NEUTRAL;
 
@@ -127,7 +121,7 @@ void update_thunder_blade_spell(TargetTintWork *body)
     case TARGET_TINT_WAIT_PARTS:
         if (target_tint_part_updates == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            g_dungeon_status.active_actor = 0;
+            g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(body);
         }
     }
@@ -135,20 +129,13 @@ void update_thunder_blade_spell(TargetTintWork *body)
         DungeonParameters *parameters = &target_tint_ellipse_parameters;
         GpuRectBuffer ellipse_rect;
 
-        ellipse_rect.words[0] = RECT_WORD(0x360, 0x100);
-        ellipse_rect.words[1] = RECT_WORD(0x20, 0x20);
+        ellipse_rect.words[0] = RECT_WORD(864, 256);
+        ellipse_rect.words[1] = RECT_WORD(32, 32);
         draw_textured_ellipse(parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
-        parameters->tex_u += 0x10;
+        parameters->tex_u += 16;
     }
     target_tint_part_updates = 0;
 }
-
-
-
-
-
-
-
 
 /* Values of LinkedEffectControllerBody.state. */
 enum DelayedArcState {
@@ -162,8 +149,7 @@ enum DelayedArcState {
 
 /* Waits at the caster; nine ticks after release traces an eight-step arc to the player, leaving trail effects,
  * flashes there and removes itself. */
-void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords)
-{
+void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords) {
     SVECTOR delta;
     s32 target[3];
     s32 start_x;
@@ -193,7 +179,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
                 coords->y.w.i += delta.vy;
                 coords->z.w.i += delta.vz;
             } else {
-                coords->z.w.i -= 0x20;
+                coords->z.w.i -= 32;
             }
         }
 
@@ -271,19 +257,15 @@ loop_top:
     }
 }
 
-
-
-
 /* Set up the delayed arc from the caster to the player, saving the release flags and the player's ground height. */
-void create_delayed_arc_trail(ObjectNodeHeader *owner, u16 *context)
-{
+void create_delayed_arc_trail(ObjectNodeHeader *owner, u16 *context) {
     ObjectNodeHeader *node;
     LinkedEffectControllerBody *child;
     ActorRecord *player;
     SpritePartCommand *command;
     u16 ground_height;
 
-    node = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_POSITION, &scene_object_list_anchor.next);
     if (node != NULL) {
         child = NODE_BODY(node);
         node->update_callback = update_delayed_arc_effect;

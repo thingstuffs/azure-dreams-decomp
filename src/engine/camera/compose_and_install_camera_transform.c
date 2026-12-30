@@ -7,8 +7,7 @@
 #include "engine/resource/camera_shake.h"
 
 /* Build and install the combined rotation and translation from global transform state. */
-void compose_and_install_camera_transform(void)
-{
+void compose_and_install_camera_transform(void) {
     GameView *transform = &g_game_work.view;
     VECTOR rotated_pos;
     MATRIX view_offset_matrix;

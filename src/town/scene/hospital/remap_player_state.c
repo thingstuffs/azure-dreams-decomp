@@ -3,10 +3,8 @@
 
 typedef s32 Callback(s32);
 
-
 /* Puts the player's facing plus one into script variable 14 for the facings 0 to 2, else 0. */
-void remap_player_state(void)
-{
+void remap_player_state(void) {
     ScriptVariableBlock *state_check_one;
     ScriptVariableBlock *state_check_zero;
     ScriptVariableBlock *state_check_two;

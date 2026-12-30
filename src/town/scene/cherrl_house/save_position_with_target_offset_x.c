@@ -4,8 +4,6 @@
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
 
-
-
 /* Saves the player's position, X plus 32, in script variables 4 and 5, then Cherrl's position in 6 and 7. */
 void save_position_with_target_offset_x(void) {
     ScriptVariableBlock *offset_x_state;

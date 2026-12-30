@@ -54,9 +54,9 @@ void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block
 extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 #include "dungeon/hud/display_setup.h"
 
-void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget);
+void init_panel_content_and_positions(FloatingNumberWidgetBody *widget);
 void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x);
-void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y);
-void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget);
+void init_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y);
+void init_four_anchored_nodes(FloatingNumberWidgetBody *widget);
 
 #endif

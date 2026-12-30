@@ -26,7 +26,6 @@ void town_se_reserve(s16 effect_bank, s16 sound_command);
 /* town_seq_reserve.c */
 void town_seq_reserve(s16 stream_index, s16 sequence_command);
 
-
 #include "town/map/state_data.h"
 
 extern CdReadCommand town_map_resource_load_descriptor;

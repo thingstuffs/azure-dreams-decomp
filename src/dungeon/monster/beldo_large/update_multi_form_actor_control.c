@@ -31,7 +31,6 @@ struct ActorRecord;
 #include "dungeon/level/room_flags.h"
 #include "shared/action_log_codes.h"
 
-
 /* The rest handlers test these pose codes. The encounter script writes
  * BELDO_FORM_FIRST, BELDO_FORM_SECOND and BELDO_FORM_THIRD instead. */
 enum BeldoRestPose {
@@ -54,42 +53,42 @@ enum BeldoIdleStep {
     BELDO_IDLE_TICK
 };
 
-static __inline__ void advance_beldo_move(ActorRecord *actor, ObjectPosition *position,
-                                          SpriteFrameState *sprite, ActorRecord *entity) {
-    actor->action_id = ACTOR_STATE_NO_OP;
-    advance_multi_form_turn_path(actor, position, sprite, entity);
+static __inline__ void advance_beldo_move(ActorRecord *body, ObjectPosition *position,
+                                          SpriteFrameState *sprite, ActorRecord *actor) {
+    body->action_id = ACTOR_STATE_NO_OP;
+    advance_multi_form_turn_path(body, position, sprite, actor);
 
     /* While speed is boosted, count every pass even if the path was empty. */
-    if (actor->tail.scratch.beldo_large.state != BELDO_SPEED_UP) {
+    if (body->tail.scratch.beldo_large.state != BELDO_SPEED_UP) {
         return;
     }
-    actor->tail.scratch.beldo_large.pending_actions++;
+    body->tail.scratch.beldo_large.pending_actions++;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
 }
 
-static __inline__ void handle_beldo_exhaustion(ActorRecord *actor, ObjectPosition *position,
-                                               SpriteFrameState *sprite, ActorRecord *entity) {
-    begin_actor_out_of_mp(actor, position, sprite, entity);
+static __inline__ void handle_beldo_exhaustion(ActorRecord *body, ObjectPosition *position,
+                                               SpriteFrameState *sprite, ActorRecord *actor) {
+    begin_actor_out_of_mp(body, position, sprite, actor);
 
     /* All three cases reach the same two tables: the guard is the sleep table, the replacement the reset table. */
-    switch (actor->tail.scratch.beldo_large.pose) {
+    switch (body->tail.scratch.beldo_large.pose) {
     case BELDO_REST_POSE_D:
         if (sprite->frameTable == beldo_large_reset_direction_frames + 8) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, beldo_final_form_idle_variant_direction_frames + 0x68, entity->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, beldo_final_form_idle_variant_direction_frames + 0x68, actor->creature.facing);
         return;
     case BELDO_REST_POSE_E:
         if (sprite->frameTable == beldo_final_form_idle_variant_direction_frames + 0x70) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, beldo_large_reset_direction_frames, entity->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, beldo_large_reset_direction_frames, actor->creature.facing);
         return;
     case BELDO_REST_POSE_F:
         if (sprite->frameTable == beldo_large_sleep_direction_frames) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, beldo_initial_form_hurt_direction_frames + 0xC0, entity->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, beldo_initial_form_hurt_direction_frames + 0xC0, actor->creature.facing);
         return;
     }
 }
@@ -97,7 +96,7 @@ static __inline__ void handle_beldo_exhaustion(ActorRecord *actor, ObjectPositio
 static __inline__ void hold_beldo_sleep(ActorRecord *actor, ActorRecord *entity) {
     actor->action_id = ACTOR_STATE_ASLEEP;
     actor->action_phase = ACTOR_REST_WAIT;
-    actor->action_callback.handler = 0;
+    actor->action_callback.handler = NULL;
     entity->creature.state_flags &= ~ACTOR_HOVERING;
 }
 
@@ -202,7 +201,7 @@ static __inline__ void tick_beldo_idle(ActorRecord *actor, SpriteFrameState *spr
 /* A failed attempt to join an attack can return to this controller. */
 static __inline__ void begin_beldo_spell(ActorRecord *actor, ObjectPosition *position,
                                          SpriteFrameState *sprite, u8 *frames) {
-    begin_actor_spell_action(actor, position, sprite, frames, update_multi_form_actor_control);
+    begin_actor_spell_action(actor, position, sprite, frames, update_beldo_large_turn);
 }
 
 static __inline__ void use_beldo_ability(ActorRecord *actor, ObjectPosition *position,
@@ -223,146 +222,146 @@ static __inline__ void use_beldo_ability(ActorRecord *actor, ObjectPosition *pos
     }
 }
 
-static __inline__ void dispatch_beldo_action(ActorRecord *actor, ObjectPosition *position,
-                                             SpriteFrameState *sprite, ActorRecord *entity) {
-    switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
+static __inline__ void carry_out_beldo_large_action(ActorRecord *body, ObjectPosition *position,
+                                             SpriteFrameState *sprite, ActorRecord *actor) {
+    switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
     case TURN_ACTION_ATTACK:
         /* A nonzero result means an attack started or the actor must wait. */
-        if (try_actor_attack(actor, position, sprite, entity) == MONSTER_ATTACK_REJECTED) {
-            start_actor_attack(actor, position, sprite, entity);
+        if (try_beldo_large_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+            begin_beldo_large_attack(body, position, sprite, actor);
         }
         return;
 
     case TURN_ACTION_SPECIAL:   /* Targeted ribbons */
-        begin_large_beldo_targeted_ribbons(actor, position, sprite, entity);
+        begin_large_beldo_targeted_ribbons(body, position, sprite, actor);
         return;
     case TURN_ACTION_SPECIAL_2: /* Ribbon knockback */
-        begin_large_beldo_ribbon_knockback(actor, position, sprite, entity);
+        begin_large_beldo_ribbon_knockback(body, position, sprite, actor);
         return;
 
     case TURN_ACTION_WAIT:
-        update_actor_status_and_mp(entity);
+        update_actor_status_and_mp(actor);
         return;
 
     /* Face the player even if there is no attack to join. */
     case TURN_ACTION_COMBINED_1:
     case TURN_ACTION_COMBINED_2:
     case TURN_ACTION_COMBINED_3:
-        if (look_at_player_and_get_action(entity, sprite) != ACTOR_STATE_ATTACK) {
-            update_actor_status_and_mp(entity);
+        if (look_at_player_and_get_action(actor, sprite) != ACTOR_STATE_ATTACK) {
+            update_actor_status_and_mp(actor);
             return;
         }
         /* Fall through to the ability cases. */
     case TURN_ACTION_ABILITY_1:
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
-        use_beldo_ability(actor, position, sprite);
+        use_beldo_ability(body, position, sprite);
         return;
 
     case TURN_ACTION_UNUSED:
     case TURN_ACTION_MOVE:
     default:
-        advance_actor_movement_step(actor, position, sprite, entity);
+        advance_actor_movement_step(body, position, sprite, actor);
         return;
     }
 }
 
-static __inline__ void take_beldo_turn(ActorRecord *actor, ObjectPosition *position,
-                                       SpriteFrameState *sprite, ActorRecord *entity) {
-    if (entity->creature.state_flags & ACTOR_PARALYZED) {
-        update_actor_status_and_mp(entity);
+static __inline__ void take_beldo_turn(ActorRecord *body, ObjectPosition *position,
+                                       SpriteFrameState *sprite, ActorRecord *actor) {
+    if (actor->creature.state_flags & ACTOR_PARALYZED) {
+        update_actor_status_and_mp(actor);
         return;
     }
 
     /* On the player's tile, leave the turn to advance_actor_movement_step. */
     if (sprite->tile_x == reference_tile_object.tile_x &&
         sprite->tile_y == reference_tile_object.tile_y) {
-        advance_actor_movement_step(actor, position, sprite, entity);
+        advance_actor_movement_step(body, position, sprite, actor);
         return;
     }
 
     /* An existing order bypasses both the encounter script and automatic choice. */
-    if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         /* Defer the choice if Beldo moves to the end of the actor ring. */
         if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
             move_actor_after_in_turn_order(
-                entity, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
             return;
         }
 
         if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
-            run_beldo_large_action_script(actor, position, sprite);
-            entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
-            update_actor_status_and_mp(entity);
-            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            run_beldo_large_action_script(body, position, sprite);
+            actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+            update_actor_status_and_mp(actor);
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
 
         /* The chooser can handle a wait or movement on its own. */
-        if (resolve_beldo_turn_choice(actor, position, sprite, 0) == 0) {
+        if (resolve_beldo_turn_choice(body, position, sprite, 0) == 0) {
             return;
         }
-        entity->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
-        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
-            advance_actor_movement_step(actor, position, sprite, entity);
+        actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
+            advance_actor_movement_step(body, position, sprite, actor);
             return;
         }
     }
 
-    dispatch_beldo_action(actor, position, sprite, entity);
+    carry_out_beldo_large_action(body, position, sprite, actor);
 }
 
 /* Runs movement, attacks and spells for Beldo's forms; when idle, the second and third forms also play a gesture now
  * and then. */
-void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *position,
-                                     SpriteFrameState *sprite, ActorRecord *entity) {
+void update_beldo_large_turn(ActorRecord *body, ObjectPosition *position,
+                                     SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        advance_beldo_move(actor, position, sprite, entity);
+        advance_beldo_move(body, position, sprite, actor);
         return;
     }
 
     /* Release the actions counted during the movement pass. */
-    if (actor->tail.scratch.beldo_large.state == BELDO_SPEED_UP &&
-        actor->tail.scratch.beldo_large.pending_actions != 0) {
+    if (body->tail.scratch.beldo_large.state == BELDO_SPEED_UP &&
+        body->tail.scratch.beldo_large.pending_actions != 0) {
         g_dungeon_status.activity_counts.parts.pending_action_count -=
-            actor->tail.scratch.beldo_large.pending_actions;
-        actor->tail.scratch.beldo_large.pending_actions = 0;
+            body->tail.scratch.beldo_large.pending_actions;
+        body->tail.scratch.beldo_large.pending_actions = 0;
     }
 
     /* At zero MP this update ends before the sleep check, whatever the pose. */
-    if (entity->creature.mp == 0) {
-        handle_beldo_exhaustion(actor, position, sprite, entity);
+    if (actor->creature.mp == 0) {
+        handle_beldo_exhaustion(body, position, sprite, actor);
         return;
     }
 
     /* Only the three rest codes try to sleep. Paralysis can cancel sleep during reset. */
-    if (entity->creature.state_flags & ACTOR_ASLEEP) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
         /* BYTES: Grouping the three cases has the same effect but changes the branches. */
-        switch (actor->tail.scratch.beldo_large.pose) {
+        switch (body->tail.scratch.beldo_large.pose) {
         case BELDO_REST_POSE_D:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(actor, entity);
+                hold_beldo_sleep(body, actor);
                 return;
             }
-            if (try_begin_actor_sleep(actor, position, sprite, beldo_large_reset_direction_frames) != 0) {
+            if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {
                 return;
             }
             break;
         case BELDO_REST_POSE_E:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(actor, entity);
+                hold_beldo_sleep(body, actor);
                 return;
             }
-            if (try_begin_actor_sleep(actor, position, sprite, beldo_large_reset_direction_frames) != 0) {
+            if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {
                 return;
             }
             break;
         case BELDO_REST_POSE_F:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(actor, entity);
+                hold_beldo_sleep(body, actor);
                 return;
             }
-            if (try_begin_actor_sleep(actor, position, sprite, beldo_large_reset_direction_frames) != 0) {
+            if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {
                 return;
             }
             break;
@@ -371,82 +370,82 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
 
     /* Outside the choice pass a push takes priority over returning to idle. */
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, sprite, entity);
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        restore_beldo_idle(actor, sprite, entity);
+        restore_beldo_idle(body, sprite, actor);
 
         /* For the four forms, healing is immediate and recoil ends this update. */
-        if (entity->creature.hp_delta != 0) {
-            switch (actor->tail.scratch.beldo_large.pose) {
+        if (actor->creature.hp_delta != 0) {
+            switch (body->tail.scratch.beldo_large.pose) {
             case BELDO_FORM_FIRST:
                 if (apply_healing_or_begin_recoil(
-                        actor, position, sprite, beldo_initial_form_hurt_direction_frames) != 0) {
+                        body, position, sprite, beldo_initial_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
             case BELDO_FORM_UNUSED:
                 if (apply_healing_or_begin_recoil(
-                        actor, position, sprite, beldo_variant_form_hurt_direction_frames) != 0) {
+                        body, position, sprite, beldo_variant_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
             case BELDO_FORM_SECOND:
                 if (apply_healing_or_begin_recoil(
-                        actor, position, sprite, beldo_mid_form_hurt_direction_frames) != 0) {
+                        body, position, sprite, beldo_mid_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
             case BELDO_FORM_THIRD:
                 if (apply_healing_or_begin_recoil(
-                        actor, position, sprite, beldo_final_form_hurt_direction_frames) != 0) {
+                        body, position, sprite, beldo_final_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
             }
         }
 
-        if (entity->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(actor, position, sprite, entity);
-            update_multi_form_actor_movement(actor, position, sprite, entity);
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(body, position, sprite, actor);
+            update_carried_beldo_large(body, position, sprite, actor);
             return;
         }
 
         /* At the level threshold, Beldo can release his slot and clear experience without leveling up. */
-        if (can_entity_gain_level(entity) != 0) {
-            if (g_dungeon_status.active_actor != entity ||
-                g_dungeon_status.pending_display_owner != 0 ||
+        if (can_entity_gain_level(actor) != 0) {
+            if (g_dungeon_status.active_actor != actor ||
+                g_dungeon_status.pending_display_owner != NULL ||
                 (s16)g_dungeon_status.activity_counts.parts.pending_action_count >= 2 ||
                 (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
                 return;
             }
-            entity->creature.experience = 0;
-            g_dungeon_status.active_actor = 0;
+            actor->creature.experience = 0;
+            g_dungeon_status.active_actor = NULL;
         }
     }
 
     /* Update the room even between turns. A negative index means no room. */
     sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
 
-    if (entity->creature.pending_turn_updates > 0) {
-        take_beldo_turn(actor, position, sprite, entity);
+    if (actor->creature.pending_turn_updates > 0) {
+        take_beldo_turn(body, position, sprite, actor);
         return;
     }
 
     /* Outside Holy Beam rooms, an enemy can turn to a neighboring player.
      * Diagonal neighbors must have matching room indices. */
-    if (!(entity->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
         !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) &&
         (sprite->room_index < 0 || !(dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM)) &&
-        !(entity->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) &&
+        !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) &&
         are_tiles_adjacent_no_cross_room_diagonal(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-        look_at_player(entity, sprite);
+        look_at_player(actor, sprite);
     }
 
     /* Turning is allowed even when the idle animation cannot advance. */
-    tick_beldo_idle(actor, sprite, entity);
+    tick_beldo_idle(body, sprite, actor);
 }

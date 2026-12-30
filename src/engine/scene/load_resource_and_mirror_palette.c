@@ -11,8 +11,7 @@
 
 /* Loads an element's resource and, after drawing ends, writes a copy of its 16-color palette, with bit 15 set on
  * colors 1 to 15, two rows above it. */
-s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index)
-{
+s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index) {
     CdImageStreamCommand *commands;
     s32 clut_id;
 
@@ -25,19 +24,16 @@ s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index)
 }
 
 /* Load the indexed entry from table zero. */
-void load_default_object_palette(short index)
-{
+void load_default_object_palette(short index) {
     load_resource_and_mirror_palette(index, 0);
 }
 
 /* Load the indexed entry from table one and return the result. */
-int load_wand_palette(short index)
-{
+int load_wand_palette(short index) {
     return load_resource_and_mirror_palette(index, 1);
 }
 
 /* Load the indexed entry from table two. */
-void load_equipment_change_palette(short index)
-{
+void load_equipment_change_palette(short index) {
     load_resource_and_mirror_palette(index, 2);
 }

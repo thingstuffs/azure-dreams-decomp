@@ -33,8 +33,7 @@
 /* Runs the floor exit: saves the carried state and either loads the next floor or returns to town; on the demo floor
  * goes to the title screen. */
 void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position,
-                                  SpriteFrameState *sprite, ActorRecord *actor)
-{
+                                  SpriteFrameState *sprite, ActorRecord *actor) {
     s32 slot_index;
     ActorRecord *slot_object;
     ObjectNodeHeader *rectangle_node;
@@ -55,7 +54,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         do {
             slot_object = player->actor.tail.player.familiars[slot_index];
-            if (slot_object != 0) {
+            if (slot_object != NULL) {
                 create_orbiting_teleport_effect(slot_object, class_hues[get_entity_class(slot_object)], slot_index,
                                                 TELEPORT_HOLD_ORBIT);
             }
@@ -65,7 +64,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     /* fallthrough */
     case FLOOR_EXIT_NEXT_FLOOR:
         player->actor.action_timer++;
-        if (player->actor.action_timer < 0x3D) {
+        if (player->actor.action_timer < 61) {
             break;
         }
         if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
@@ -106,7 +105,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     case FLOOR_EXIT_CLOSE_VIEW:
         rectangle_node = create_expanding_screen_rectangle();
         floor_exit_screen_rectangle = rectangle_node;
-        if (rectangle_node == 0) {
+        if (rectangle_node == NULL) {
             break;
         }
         player->actor.action_phase++;
@@ -154,7 +153,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     default:
         break;
     }
-    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = 0;
-    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = NULL;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
     dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
 }

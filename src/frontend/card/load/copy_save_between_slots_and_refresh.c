@@ -7,7 +7,6 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card/server_aliases.h"
 
-
 /* Copies the saved_entry_index save to the selected slot without its dungeon save marker; refreshes the five slot
  * windows, or shows the copy failure notice. */
 void copy_save_between_slots_and_refresh(CardSaveOperationBody *menu) {
@@ -20,7 +19,7 @@ void copy_save_between_slots_and_refresh(CardSaveOperationBody *menu) {
         save->dungeon_save_marker = 0;
         selected = &menu->entry_index;
         if (card_dev_write_save_via_temporary_path(*selected, save) != 0) {
-            card_dev_no_op_save(CARD_DEV_SAVE_WORK);
+            noop_card_dev_save(CARD_DEV_SAVE_WORK);
             card_dev_cache_slot_summary();
             for (index = 0; index < CARD_SLOT_COUNT; index++) {
                 card_dev_refresh_slot_window_display(menu->windows[index]);

@@ -19,8 +19,7 @@
 
 /* Chooses the actor's heading and, unless it must stay, moves it one tile, records the old tile in its path and
  * spends a turn update. */
-void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_state = &beldo_old_dungeon_status;
     u16 dungeon_flags = dungeon_state->flags;
     s16 limit_detour = 0;
@@ -53,7 +52,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         if (actor_flags & ACTOR_CONFUSED) {
             neighbor = beldo_old_find_valid_monster_neighbor(actor, sprite->tile_x,
                                   sprite->tile_y);
-            if (neighbor != 0) {
+            if (neighbor != NULL) {
                 SpriteFrameState *neighbor_sprite = NODE_HEADER(neighbor)->sprite;
                 s16 target_angle = beldo_old_get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
@@ -72,7 +71,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         } else {
             if (beldo_old_place_actor_at_directional_neighbor(actor, sprite->tile_x,
                                                               sprite->tile_y,
-                                                              actor->creature.facing) != 0) {
+                                                              actor->creature.facing) != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -124,7 +123,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         neighbor = beldo_old_place_actor_at_directional_neighbor(actor, sprite->tile_x,
                               sprite->tile_y,
                               actor->creature.facing);
-        if (neighbor != 0 &&
+        if (neighbor != NULL &&
             (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             beldo_old_get_actor_height_difference(neighbor, actor) < PATH_STOP_DROP_LIMIT) {
             if (beldo_old_check_diagonal_side_height(

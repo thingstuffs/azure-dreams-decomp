@@ -21,7 +21,7 @@ s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, S
     body->action_id = ACTOR_STATE_RECOIL;
     body->action_phase = 0;
     body->action_callback.handler = NULL;
-    if (direction_frames != 0) {
+    if (direction_frames != NULL) {
         if (!(body->creature.state_flags & ACTOR_PARALYZED)) {
             sprite->frameTable = direction_frames;
             select_sprite_entry(sprite, *(direction_frames + VIEW_DIRECTION(body->creature.facing)), 0);

@@ -11,8 +11,7 @@
 
 /* Resets the progress state if the set's flag is up, then sets the row's flag and returns 1 when all conditions hold;
  * else reserves town stream 0x11 and returns 0. */
-s32 clear_entry_flag_and_dispatch(SceneObjectSet *set, s32 entry_index)
-{
+s32 clear_entry_flag_and_dispatch(SceneObjectSet *set, s32 entry_index) {
     s32 flag_id;
 
     flag_id = set->entry_flag;

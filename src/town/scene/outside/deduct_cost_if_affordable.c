@@ -5,7 +5,6 @@
 #include "town/scene/common/carried_item_list.h"
 #include "shared/town_root.h"
 
-
 /* Pays for the square's sale item from the town money; returns 1, or 0 if the money is short. */
 s32 deduct_cost_if_affordable(void) {
     TownResourceContext *context;

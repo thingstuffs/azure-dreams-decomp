@@ -2,7 +2,7 @@
 #include "town/menu/catalog.h"
 
 /* Initialize the header and its two records from default templates. */
-void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
+void init_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
@@ -22,9 +22,9 @@ void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBl
     header->position = secondary_record;
     header->draw_commands = NULL;
 
-    header->display->x = -0xA0;
-    header->display->y = -0x78;
-    header->display->depth = 0x200;
+    header->display->x = -160;
+    header->display->y = -120;
+    header->display->depth = 512;
     header->display->order = MENU_DISPLAY_ORDER_CATALOG;
     header->position->position.rotation_x = 0;
     header->position->position.rotation_y = 0;

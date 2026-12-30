@@ -204,8 +204,6 @@ void script_store_system_variable(struct MessageWindow *window);
 void script_subtract(struct MessageWindow *window);
 
 /* The jump table read by script_jump_by_choice stores consecutive script addresses. */
-enum ScriptChoiceAddressSize {
-    SCRIPT_CHOICE_ADDRESS_BYTES = 4, /* Size of one encoded jump address */
-};
+#define SCRIPT_CHOICE_ADDRESS_BYTES 4 /* Size of one encoded jump address */
 
 #endif

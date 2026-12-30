@@ -7,8 +7,7 @@ u8 menu_element_order[4] = { 1, 3, 2, 4 };
 #include "engine/menu.h"
 
 /* Initializes four menu elements and links the first to the others in the order listed by menu_element_order. */
-void init_animated_panel_elements(AnimatedMenuPanelBody *obj)
-{
+void init_animated_panel_elements(AnimatedMenuPanelBody *obj) {
     s32 i;
     AnimatedPanelLink *tail;
     AnimatedPanelLink *next;
@@ -43,5 +42,5 @@ void init_animated_panel_elements(AnimatedMenuPanelBody *obj)
             tail = next;
         } while (*order != expected_marker);
     }
-    tail->next = 0;
+    tail->next = NULL;
 }

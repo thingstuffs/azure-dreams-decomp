@@ -6,9 +6,7 @@ struct KeimaPathActorNode;
 struct MinigameProgressPair16;
 
 /* KeimaState.flags */
-enum KeimaRaceFlag {
-    KEIMA_CLOSE_DISPLAYS = 0x8000
-};
+#define KEIMA_CLOSE_DISPLAYS 0x8000
 
 /* KeimaState.stage */
 enum KeimaRaceStage {
@@ -62,9 +60,7 @@ enum KeimaRaceLimit {
 };
 
 /* The entries of KeimaState.times. */
-enum KeimaTimeIndex {
-    KEIMA_BEST_LAP_TIME = 4, /* The slot of the best lap, after the slots of the laps */
-};
+#define KEIMA_BEST_LAP_TIME 4 /* The slot of the best lap, after the slots of the laps */
 void advance_path_waypoint(struct ObjectPosition *position, struct MinigameProgressPair16 *progress);
 void record_race_track_finisher_after_four_laps(KeimaState *course, struct MinigameProgressPair16 *progress, short lane);
 

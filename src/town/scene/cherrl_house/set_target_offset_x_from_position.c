@@ -4,8 +4,7 @@
 #include "shared/town_root.h"
 /* Call the scene service player_now_pos_get, then set script variable 4 to the state's X plus 40 and variable 5 to its
  * Y. */
-s32 set_target_offset_x_from_position(void)
-{
+s32 set_target_offset_x_from_position(void) {
     ScriptVariableBlock *position;
     ScriptVariableBlock *same_position;
     town_scene_root->services->player_now_pos_get(0);

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
 
-
 /* Advance the envelope delay, level ramp, and triangular modulation output. */
 void audio_update_voice_vibrato(SoundVoiceRecord *voice) {
     s32 target_level;

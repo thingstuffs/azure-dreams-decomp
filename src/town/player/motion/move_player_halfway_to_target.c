@@ -6,12 +6,8 @@
 #include "town/player/object.h"
 #include "town/minigame/tako_player_controls.h"
 
-
-
-
 /* Compute half the offset to the target, then snap to it and advance state when the timer expires. */
-void move_player_halfway_to_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void move_player_halfway_to_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 timer;
     IntVector3 *target;
 

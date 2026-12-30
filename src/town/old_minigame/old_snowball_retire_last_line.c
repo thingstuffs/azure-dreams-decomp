@@ -8,8 +8,7 @@
 
 void old_snowball_retire_last_line(TownCollectionLine *line) {
     if (line->sequence->state == SNOWBALL_CURVE) {
-        u16 *flags = &NODE_HEADER(line)->flags;
-        *flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(line);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

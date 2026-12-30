@@ -7,7 +7,7 @@
 #include "slus/data.h"
 #include "engine/audio/slots.h"
 
-enum { VAB_HEADER_BYTES = 32 };
+#define VAB_HEADER_BYTES 32
 
 /* Sets the playback state's pending selection to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
@@ -19,18 +19,13 @@ int cancel_pending_sound_selection(void) {
 }
 
 /* The low nibble of selection indexes a sequence within the current bank. */
-enum SequenceIndex {
-    SEQUENCE_INDEX_MASK = 0xF, /* Select the sequence within the bank after separating volume and fade bits */
-};
+#define SEQUENCE_INDEX_MASK 0xF /* Select the sequence within the bank after separating volume and fade bits */
 
 /* The copied VAB header exposes VabHdr.mvol at this byte offset. */
-enum VabHeaderOffset {
-    VAB_MASTER_VOLUME_OFFSET = 0x18, /* Read the bank master volume before adjusting for the sequence selection */
-};
+#define VAB_MASTER_VOLUME_OFFSET 0x18 /* Read the bank master volume before adjusting for the sequence selection */
 
 /* Starts playback of the pending selection when available and initializes its mode. */
-void start_pending_selection(void)
-{
+void start_pending_selection(void) {
     u8 bank_header[VAB_HEADER_BYTES];
     s16 volume_offset;
     u16 selection;

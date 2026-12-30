@@ -6,8 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-
-
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
@@ -22,7 +20,7 @@
  * Starts Mandara's attack against a compatible neighbor within 64 height units and selects its
  * directional sprite; returns 1, 0 if unsuitable, or -1 if busy.
  */
-s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 attack_result;
     ActorRecord *neighbor;
 
@@ -56,7 +54,7 @@ s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position
     }
 
     body->action_phase = 0;
-    body->action_callback.handler = 0;
+    body->action_callback.handler = NULL;
     if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
         body->action_id = MANDARA_STATE_SPIN;
         actor->creature.accuracy = 0x28;
@@ -69,6 +67,6 @@ s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position
 
     SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     return attack_result;
 }

@@ -10,7 +10,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/town_handler.h"
 
-
 extern u8 *timed_action_direction_frames[];
 extern u8 *slow_to_stop_direction_frames[];
 #include "town/data.h"

@@ -11,20 +11,18 @@
 #include "slus.h"
 
 /* Show the notice for an item action with no matching target. */
-void show_cached_action_unavailable(void)
-{
+void show_cached_action_unavailable(void) {
     show_message_and_wait_button(item_action_nothing_found_notice);
 }
 
-void poll_item_action_confirmation(CachedItemActionMenu *menu)
-{
+void poll_item_action_confirmation(CachedItemActionMenu *menu) {
     s32 result = poll_window_switch_flags();
 
     if (result != WINDOW_SWITCH_NONE) {
         if (result == WINDOW_SWITCH_FIRST) {
             close_item_action_menus(NODE_HEADER(menu));
             enqueue_script_message_command();
-            selected_item_record_alias.subject.item = 0;
+            selected_item_record_alias.subject.item = NULL;
             selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
         } else {
             schedule_action_menu_close(NODE_HEADER(menu));
@@ -35,8 +33,7 @@ void poll_item_action_confirmation(CachedItemActionMenu *menu)
     }
 }
 
-void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner)
-{
+void init_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner) {
     DungeonItemEntry *selected = get_selected_item_data();
 
     menu->owner = owner;
@@ -46,24 +43,23 @@ void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner)
     if (selected->kind != ITEM_KIND_NONE) {
         menu->selected_item = selected;
     }
-    if (menu->held_item != 0) {
+    if (menu->held_item != NULL) {
         menu->selected_slot = 0;
     } else {
         menu->selected_slot = 1;
     }
 }
 
-ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_item_index)
-{
-    ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
+ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_item_index) {
+    ObjectNodeHeader *node = alloc_list_node(0, &owner->next);
 
-    if (node != 0) {
+    if (node != NULL) {
         CachedItemActionMenu *menu = NODE_BODY(node);
         void *callback;
 
         clear_win_sw0_resident_bit();
-        initialize_item_action(menu, owner);
-        if (menu->selected_item != 0 && menu->selected_slot == 1 &&
+        init_item_action(menu, owner);
+        if (menu->selected_item != NULL && menu->selected_slot == 1 &&
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
             set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
             call_message_mode_handler();
@@ -80,14 +76,13 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
     return node;
 }
 
-void poll_item_action_notice(CachedItemActionMenu *menu)
-{
+void poll_item_action_notice(CachedItemActionMenu *menu) {
     s32 result = poll_window_switch_flags();
 
     if (result != WINDOW_SWITCH_NONE) {
         if (result == WINDOW_SWITCH_FIRST) {
             enqueue_script_message_command();
-            selected_item_record_alias.subject.item = 0;
+            selected_item_record_alias.subject.item = NULL;
             selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
         } else {
             enqueue_script_message_command();
@@ -98,12 +93,11 @@ void poll_item_action_notice(CachedItemActionMenu *menu)
     }
 }
 
-ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument)
-{
+ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument) {
     DungeonItemEntry *item = get_selected_item_data();
-    ObjectNodeHeader *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
-    if (node != 0) {
+    if (node != NULL) {
         clear_win_sw0_resident_bit();
         set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
         call_message_mode_handler();

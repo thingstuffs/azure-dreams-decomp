@@ -22,23 +22,17 @@
 #include "script_symbols.h"
 #include "engine/text.h"
 
-enum { KEIMA_BET_OPTIONS = 6 };
-
+#define KEIMA_BET_OPTIONS 6
 
 /* The betting menu prices each ticket in units of town_money. */
-enum KeimaTicket {
-    KEIMA_TICKET_PRICE = 100, /* Charge or refund this amount per ticket and use it as the payout base */
-};
+#define KEIMA_TICKET_PRICE 100 /* Charge or refund this amount per ticket and use it as the payout base */
 
 /* KeimaSelectionMenu.selection indexes the six possible pairs of runners. */
-enum KeimaBetOption {
-    KEIMA_LAST_OPTION = 5, /* Stop the cursor at the final pair and start laying out the labels there */
-};
+#define KEIMA_LAST_OPTION 5 /* Stop the cursor at the final pair and start laying out the labels there */
 
 /* Sells race tickets: one of six pairs, then 1 to 10 tickets at 100 each. Giving up returns the money; confirming
  * stores the pair and the possible payout. */
-void update_race_track_bet_menu(KeimaSelectionMenu *menu)
-{
+void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
     TextGlyphBody text_record;
     MenuLineBody panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
@@ -59,10 +53,10 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
     case KEIMA_MENU_OPEN:
         if (test_resident_bit(F_sbs10_pad26) != 0)
             return;
-        panel_record.panel.x = 0xC8;
-        panel_record.panel.y = 0x10;
-        panel_record.panel.width = 0x38;
-        panel_record.panel.height = 0x58;
+        panel_record.panel.x = 200;
+        panel_record.panel.y = 16;
+        panel_record.panel.width = 56;
+        panel_record.panel.height = 88;
         panel_record.panel.blend_mode = BLEND_RATE_SUBTRACT;
         panel_record.panel.flags = MENU_LINE_SEMI_TRANS;
         panel_record.panel.color = 0x606060;
@@ -70,10 +64,10 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         panel_record.owner = menu;
         func_8002025C(fade_keima_panel_when_menu_closes, &panel_record);
 
-        panel_record.panel.x = 0xCA;
-        panel_record.panel.y = 0x1E;
-        panel_record.panel.width = 0x34;
-        panel_record.panel.height = 0x0C;
+        panel_record.panel.x = 202;
+        panel_record.panel.y = 30;
+        panel_record.panel.width = 52;
+        panel_record.panel.height = 12;
         panel_record.panel.blend_mode = BLEND_RATE_HALF;
         panel_record.panel.flags = MENU_LINE_SEMI_TRANS;
         panel_record.panel.color = 0xB0B0B0;
@@ -81,8 +75,8 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         panel_record.owner = menu;
         func_8002025C(update_tile_row_position, &panel_record);
 
-        text_record.x = 0xCC;
-        text_record.y = 0x14;
+        text_record.x = 204;
+        text_record.y = 20;
         text_record.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
         text_record.blend_mode = BLEND_RATE_ADD_QUARTER;
         text_record.flags = 0;
@@ -94,9 +88,9 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
 
         option_index = KEIMA_LAST_OPTION;
         label = &text_record;
-        text_record.x = 0xDC;
+        text_record.x = 220;
         while (option_index >= 0) {
-            text_record.y = option_index * 12 + 0x20;
+            text_record.y = option_index * 12 + 32;
             text_record.text = options.labels[option_index];
             func_800201C8(remove_race_track_menu_text_on_close, label);
             option_index--;
@@ -127,7 +121,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             GAME_STATE->town_money -= KEIMA_TICKET_PRICE;
             keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
-            keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
+            keima_panel_object = create_floating_number_widget(NULL, -72, -40);
             menu->timer = -1;
             menu->state++;
             return;
@@ -142,7 +136,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         if (menu->timer > 0)
             return;
         if (menu->timer < 0) {
-            menu->timer = 0x10;
+            menu->timer = 16;
         }
         menu->state++;
         return;
@@ -159,7 +153,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             set_resident_bit(F_sbs10_pad28); /* one ticket more */
             menu->quantity++;
             GAME_STATE->town_money -= KEIMA_TICKET_PRICE;
-            menu->timer = 0x10;
+            menu->timer = 16;
             menu->state--;
             return;
         }
@@ -170,7 +164,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             set_resident_bit(F_sbs10_pad29); /* one ticket less */
             menu->quantity--;
             GAME_STATE->town_money += KEIMA_TICKET_PRICE;
-            menu->timer = 0x10;
+            menu->timer = 16;
             menu->state--;
             return;
         }

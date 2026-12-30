@@ -7,8 +7,7 @@
 #include "engine/scene.h"
 
 /* Loads the title screen, or the boot movie on the first start when no button is held. */
-void select_and_load_startup_scene(void)
-{
+void select_and_load_startup_scene(void) {
     RuntimeDispatchState *state_ptr = &runtime_dispatch_state;
     RuntimeDispatchState *reset_state;
     u8 *buffer_base;

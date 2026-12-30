@@ -12,7 +12,7 @@
  * Selects idle frames for Beldo's four forms, updates parent-relative movement, and handles the
  * floor-trap result.
  */
-void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_carried_beldo_large(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->tail.scratch.beldo_large.pose) {
     case BELDO_FORM_FIRST:
         if (sprite->frameTable != beldo_initial_form_direction_frames) {
@@ -38,7 +38,7 @@ void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *positio
 
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_multi_form_actor_control;
+            body->action_callback.handler = update_beldo_large_turn;
         }
     }
 }

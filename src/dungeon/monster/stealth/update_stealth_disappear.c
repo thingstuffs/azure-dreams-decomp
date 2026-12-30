@@ -7,7 +7,6 @@
 
 #include "dungeon/effect/tracked_sprite.h"
 
-
 #include "dungeon/monster/stealth.h"
 #include "shared/actor_action_flags.h"
 

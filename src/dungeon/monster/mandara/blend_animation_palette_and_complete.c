@@ -5,18 +5,17 @@
 #include "shared/object_node.h"
 #include "engine/texture/sprite_part_list.h"
 
-enum { MANDARA_CHANNEL_MASK = 0x1F };
+#define MANDARA_CHANNEL_MASK 0x1F
 
 /* Dimensions of the LoadImage rectangle for the blended Mandara palette. */
 enum MandaraBlendRect {
     MANDARA_BLEND_ROWS = 2, /* Upload the blended colors across two rows */
-    MANDARA_BLEND_WIDTH = 0x80, /* Upload half the palette buffer per VRAM row */
+    MANDARA_BLEND_WIDTH = 128, /* Upload half the palette buffer per VRAM row */
 };
 
 /* Uploads Mandara's palette for this frame: the colors at source_rect blended toward those 48 entries on by frame /
  * duration, or back in the other mode; removes the effect after the last frame. */
-void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
-{
+void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect) {
     struct {
         RECT rect;
         u16 colors[MANDARA_PALETTE_COLORS];

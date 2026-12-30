@@ -10,13 +10,12 @@ struct ViewSlot;
 struct CameraInterpolationBody;
 
 /* The camera slot of its work words, by either member of their union: they start right after the callback word. */
-static inline struct ViewSlot *view_slot_of_work(void *work)
-{
+static inline struct ViewSlot *view_slot_of_work(void *work) {
     return (struct ViewSlot *)((void **)work - 1);
 }
 
 /* initialize_three_component_interpolation.c */
-void initialize_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values);
+void init_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values);
 
 /* move_camera_to_reference_entity.c */
 void move_camera_to_reference_entity(void);

@@ -16,8 +16,6 @@ struct TownPlayerRecord;
 
 struct SVECTOR;
 
-
-
 /* Update the player in a timed ground action: fall off a drop or follow the slope, and leave it on time-out, a
  * direction input or Triangle. */
 void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -30,7 +28,7 @@ void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPo
 
     if ((surface_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(player, position, sprite);
+            init_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -44,7 +42,7 @@ void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPo
     }
 
     if (game_work->controller.held & PAD_DIRECTIONS) {
-        initialize_motion_action(player, position, sprite);
+        init_motion_action(player, position, sprite);
         return;
     }
 

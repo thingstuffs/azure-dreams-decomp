@@ -22,8 +22,7 @@
 
 /* Use an item that lowers attack by 1, never below 1, and finish item use. The player defers it; a monster that does
  * not eat it has it dropped. */
-s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action)
-{
+s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action) {
     if (entity == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
@@ -32,7 +31,7 @@ s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 ac
 
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

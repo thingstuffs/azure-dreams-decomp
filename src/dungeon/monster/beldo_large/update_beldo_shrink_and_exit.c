@@ -54,7 +54,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         sprite->scale_x -= 0x14;
         shrink_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 0xE, 0, 0, shrink_offset_z);
+            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 14, 0, 0, shrink_offset_z);
         }
         if (actor->action_timer == 1)
             play_sound_if_enabled(AUDIO_FADE_SEQUENCE_FAST);
@@ -73,7 +73,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
             reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         burst_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 0xE, 0, 0, burst_offset_z);
+            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 14, 0, 0, burst_offset_z);
         }
         actor->action_timer++;
         if (!(actor->action_timer & 1)) {
@@ -98,7 +98,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         break;
     case BELDO_ENCOUNTER_TURN_AWAY:
         turn_ticks = ++actor->action_timer;
-        if ((turn_ticks == 3) || (turn_ticks == 6) || (turn_ticks == 9) || (turn_ticks == 0xC)) {
+        if ((turn_ticks == 3) || (turn_ticks == 6) || (turn_ticks == 9) || (turn_ticks == 12)) {
             angle = beldo_actor->creature.facing;
             turned_angle = angle - ANGLE_STEP;
             angle = turned_angle;
@@ -106,7 +106,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
                 angle += ANGLE_FULL_TURN;
             beldo_actor->creature.facing = angle;
         }
-        if (actor->action_timer < 0xE)
+        if (actor->action_timer < 14)
             break;
         actor->action_timer = 0;
         direction_offsets = beldo_large_direction_offsets; actor->action_id++;
@@ -132,7 +132,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     default:
         break;
     }
-    if (beldo_actor_node != 0) {
+    if (beldo_actor_node != NULL) {
         s16 sprite_direction;
         s32 old_direction;
         view_angle = g_game_work.view.camera_rotation.parts.viewAngle;

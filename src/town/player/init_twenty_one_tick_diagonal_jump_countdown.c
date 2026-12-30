@@ -6,7 +6,6 @@
 #include "town.h"
 #include "town/data.h"
 
-
 /* Shows direction frame set 4, clears the motion ID and installs tick_countdown_and_initialize_object with a count of
  * 21.
  */
@@ -17,5 +16,5 @@ void init_twenty_one_tick_diagonal_jump_countdown(TownPlayerRecord *player, stru
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[4], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = &tick_countdown_and_initialize_object;
-    player->timer = 0x15;
+    player->timer = 21;
 }

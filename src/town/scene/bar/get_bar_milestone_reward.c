@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/town_person_ids.h"
 
-enum { BAR_FLOOR_20_FLAG_INDEX = 2 };
+#define BAR_FLOOR_20_FLAG_INDEX 2
 
 /* Each bar_milestone_award_levels slot caches one hunter’s reply. */
 enum BarReward {
@@ -21,8 +21,7 @@ enum BarReward {
 
 /* Return a hunter's line for the first 5, 10 or 20 floor tier not yet seen or reached; after these one
  * that depends on Veld being killed. The line is picked once and cached. */
-u8 *get_bar_milestone_reward(s32 person_id)
-{
+u8 *get_bar_milestone_reward(s32 person_id) {
     s32 index;
     s32 deepest_floor;
     s16 result;

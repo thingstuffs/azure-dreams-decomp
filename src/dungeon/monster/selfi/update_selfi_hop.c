@@ -11,19 +11,16 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
 /* Hops the actor in place along a sine arc, lands it at its tile center and restores its directional frames. */
-void update_selfi_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, ActorRecord *actor)
-{
+void update_selfi_hop(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 timer;
     u8 *anim_table;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         anim_table = ghosh_frame_bank + 0x4A7C;
-        if (animation->frameTable != anim_table) {
-            SELECT_VIEW_FRAMES(animation, anim_table, actor->creature.facing);
+        if (sprite->frameTable != anim_table) {
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -52,13 +49,13 @@ void update_selfi_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
             return;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, animation->tile_x, animation->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_phase++;
         return;
     case ACTOR_HOP_RECOVER:
-        if (animation->frameTable != ghosh_selfi_hop_direction_frames - 0x50) {
-            SELECT_VIEW_FRAMES(animation, ghosh_selfi_hop_direction_frames - 0x50, actor->creature.facing);
+        if (sprite->frameTable != ghosh_selfi_hop_direction_frames - 0x50) {
+            SELECT_VIEW_FRAMES(sprite, ghosh_selfi_hop_direction_frames - 0x50, actor->creature.facing);
         }
     }
 }

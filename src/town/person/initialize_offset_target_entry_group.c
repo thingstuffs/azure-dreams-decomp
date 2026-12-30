@@ -7,11 +7,8 @@
 #include "town/person/motion_callbacks_api.h"
 #include "town/person/object.h"
 
-
-
 /* Loads the animations, clears the motion ID and moves the person toward the offset target for 120 ticks. */
-void initialize_offset_target_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite)
-{
+void init_offset_target_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, offset_target_motion_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = move_toward_offset_target;

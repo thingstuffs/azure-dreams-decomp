@@ -3,8 +3,7 @@
 #include "engine/audio/spu.h"
 
 /* Checks SPU transfer completion, waiting when requested. */
-s16 sound_check_or_wait_for_spu_transfer(s16 wait_for_completion)
-{
+s16 sound_check_or_wait_for_spu_transfer(s16 wait_for_completion) {
     if (!wait_for_completion)
         return SpuIsTransferCompleted(0);
     return SpuIsTransferCompleted(1);

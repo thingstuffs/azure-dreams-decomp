@@ -9,8 +9,7 @@ struct ObjectNodeHeader;
 
 /* Ease the two menus toward their preset depths and shades, then link them in increasing depth order with the item
  * menu first on ties. */
-void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
-{
+void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state) {
     s32 depths[2];
     s32 index;
     s32 delta;

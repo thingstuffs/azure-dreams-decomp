@@ -4,7 +4,6 @@
 #include "dungeon/actor.h"
 #include "shared/actor_property_flags.h"
 
-
 /* Returns 1 when the creature, or for a party member either familiar, is proof against poison. */
 s32 is_actor_poison_proof(ActorRecord *entity) {
     s32 slot_index;
@@ -16,7 +15,7 @@ s32 is_actor_poison_proof(ActorRecord *entity) {
         talent_mask = TALENT_POISON_PROOF;
         while (slot_index >= 0) {
             candidate = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-            if (candidate != 0 && (candidate->creature.talent_flags & talent_mask)) {
+            if (candidate != NULL && (candidate->creature.talent_flags & talent_mask)) {
                 return 1;
             }
             slot_index--;

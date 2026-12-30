@@ -148,7 +148,7 @@ struct ScreenTransitionSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_fire_shoot_spell(struct ScreenTransitionSpellBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void rebuild_packed_tile_heights(void);
 
@@ -193,19 +193,13 @@ enum TrailBlend {
 };
 
 /* The flag argument of create_fullscreen_fade selects the additive flash color. */
-enum ScreenFadeColor {
-    FULLSCREEN_FADE_RED = 0, /* Fade only the red channel when the flag is clear */
-};
-
-/* The flag argument of create_fullscreen_fade selects the additive flash color. */
 enum FullscreenFadeColor {
+    FULLSCREEN_FADE_RED = 0, /* Fade only the red channel when the flag is clear */
     FULLSCREEN_FADE_WHITE = 1, /* Fade a white flash with equal red, green and blue levels */
 };
 
 /* Particle color passed to create_five_point_effect for return magic. */
-enum ReturnEffectColor {
-    RETURN_EFFECT_COLOR = 0x208020, /* Tint the five-point return effect green */
-};
+#define RETURN_EFFECT_COLOR 0x208020 /* Tint the five-point return effect green */
 
 /* The fourth argument to attack preparation and damage resolution measures tiles along the facing. */
 enum AttackDistance {

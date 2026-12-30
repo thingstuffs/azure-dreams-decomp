@@ -64,7 +64,7 @@ enum MonsterId {
     MONSTER_WALL_OF_STORM = 0x35,
     MONSTER_ROCK = 0x36,
     MONSTER_BELDO = 0x37,
-    MONSTER_BELDO_LARGE = 0x38, /* the last boss in the forms of create_multi_form_actor */
+    MONSTER_BELDO_LARGE = 0x38, /* the last boss in the forms of spawn_beldo_large */
     MONSTER_KEWNE_FIRST_VISIT = 0x39, /* Kewne as the guide of the first visit to the tower; has the names and sprites of MONSTER_KEWNE, whose familiar takes this number for the visit */
     /* Mark a dropped item or reflected spell in the actor list. Signed species tests exclude it */
     MONSTER_NON_CREATURE = 0xFF,

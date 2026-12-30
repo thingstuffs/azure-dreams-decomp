@@ -12,32 +12,31 @@
 
 /* Load four shared image sets and one for the town map variant, using goods history except for variant 2. Unpack
  * the variant's map data. */
-void load_variant_texture_set(void)
-{
+void load_variant_texture_set(void) {
     u8 load_status;
     u8 *resource;
     s32 command;
 
     load_status = 0;
-    Control_CD(CdlReadN, scene_common_texture_resource_0, 0);
+    Control_CD(CdlReadN, scene_common_texture_resource_0, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
-    Control_CD(CdlReadN, scene_common_texture_resource_1, 0);
+    Control_CD(CdlReadN, scene_common_texture_resource_1, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
-    Control_CD(CdlReadN, scene_common_texture_resource_2, 0);
+    Control_CD(CdlReadN, scene_common_texture_resource_2, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
-    Control_CD(CdlReadN, scene_common_texture_resource_3, 0);
+    Control_CD(CdlReadN, scene_common_texture_resource_3, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
@@ -93,7 +92,7 @@ void load_variant_texture_set(void)
         break;
     }
 
-    Control_CD(command, resource, 0);
+    Control_CD(command, resource, NULL);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
@@ -102,7 +101,6 @@ void load_variant_texture_set(void)
 }
 
 /* Calls file_load_com with & direct_load_resource_descriptor. */
-void load_direct_resource_descriptor(void)
-{
+void load_direct_resource_descriptor(void) {
     file_load_com(&direct_load_resource_descriptor);
 }

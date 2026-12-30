@@ -20,7 +20,7 @@ void clear_resident_bit(s16 bit_id);
 s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu);
 
 /* destroy_animated_selection_menu.c */
-void destroy_animated_selection_menu(struct ObjectNodeHeader *entity);
+void remove_animated_selection_menu(struct ObjectNodeHeader *entity);
 
 /* message_commands.c */
 int poll_window_switch_flags(void);

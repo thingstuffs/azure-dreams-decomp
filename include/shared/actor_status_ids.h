@@ -48,8 +48,6 @@ enum ActorStatusId {
 #define NEW_MONSTER_SLEEP_TIME() ((generate_random_value() & 0x3F) | 0x20)
 
 /* The random roll for ending STATUS_SLEEP near the player. */
-enum MonsterSleepRoll {
-    MONSTER_WAKE_ROLL_MASK = 7, /* Wake the sleeping monster when all three low random bits are clear */
-};
+#define MONSTER_WAKE_ROLL_MASK 7 /* Wake the sleeping monster when all three low random bits are clear */
 
 #endif

@@ -17,8 +17,7 @@
 #include "engine/graphics/lit_mesh.h"
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
-void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
-{
+void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     LitMeshDrawScratch *scratch;
     ShadedModelQuad *face;
     PackedQuadVertex *positions;
@@ -35,7 +34,6 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
     u32 z_index3;
     s32 sprite_flags;
     MATRIX saved_transform;
-
 
     PushMatrix();
 
@@ -217,7 +215,7 @@ s32 queue_linked_rectangles_at_position(RectangleCopy *first_copy, struct Object
         scratch->sort_depth = position->z.w.i;
         queue_visible_rectangle_copy(copy, scratch);
         next_node = NODE_HEADER(copy)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         copy = NODE_BODY(next_node);

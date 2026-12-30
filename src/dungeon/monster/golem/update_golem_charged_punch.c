@@ -16,7 +16,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
 
-
 /* ActorRecord.action_phase of the charged punch. */
 enum GolemChargedPunchPhase {
     GOLEM_CHARGED_PUNCH_WAIT = 0, /* wait for the ticks */
@@ -27,8 +26,7 @@ enum GolemChargedPunchPhase {
     GOLEM_CHARGED_PUNCH_FINISH = 4, /* the same end for a punch off screen */
 };
 
-void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     u16 punch_sprite_flags;
     u16 sprite_flags;
@@ -44,9 +42,9 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, golem_charged_punch_direction_frames, actor->creature.facing);
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_phase++;
         return;
 
@@ -68,7 +66,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-        body->tail.scratch.golem.child = create_golem_punch_line_effect(body, motion, sprite);
+        body->tail.scratch.golem.child = create_golem_punch_line_effect(body, position, sprite);
         body->action_phase++;
         return;
 
@@ -94,14 +92,14 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
         body->tail.scratch.golem.charge_state = GOLEM_PUNCH_UNCHARGED;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(8));
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = update_golem_actor_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_golem_turn;
+        g_dungeon_status.active_actor = NULL;
         break;
 
     case GOLEM_CHARGED_PUNCH_FINISH:
@@ -111,14 +109,14 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
         body->tail.scratch.golem.charge_state = GOLEM_PUNCH_UNCHARGED;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(8));
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = update_golem_actor_behavior;
-        g_dungeon_status.active_actor = 0;
+        body->action_callback.handler = update_golem_turn;
+        g_dungeon_status.active_actor = NULL;
         break;
     default:
         return;

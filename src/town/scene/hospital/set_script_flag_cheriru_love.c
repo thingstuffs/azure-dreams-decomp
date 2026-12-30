@@ -3,8 +3,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-
 /* Sets Ft_cheriru_love. */
-void set_script_flag_cheriru_love(void) {
+void set_script_flag_cherrl_love(void) {
     set_script_flag_bit(Ft_cheriru_love);
 }

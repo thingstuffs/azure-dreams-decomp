@@ -5,25 +5,14 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-
-
-
-
-
-
-
-
 struct FlashLineBody;
 void draw_segmented_motion_lines(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias);
-void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-
-
+void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void spawn_growing_rotating_flash(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
@@ -47,7 +36,6 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-
 
 /* carried_item.subtype holds the weapon ID. Wild Trolls use spawn level and party Trolls use a variant code that
  * can reflect a saved weapon. Below 10 gives a hammer (accuracy 0x70, bonus 2), 10-12 a bow gun (0x74, bonus 1,

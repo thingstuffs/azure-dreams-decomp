@@ -191,7 +191,7 @@ enum AudioPan {
 
 extern SoundVoiceRecord audio_voice_records[SPU_VOICE_COUNT];
 
-/* One of the 32 sequence tracks of audio_sequence_tracks (0x50 bytes): initialize_audio_sequence_tracks sets up the
+/* One of the 32 sequence tracks of audio_sequence_tracks (0x50 bytes): init_audio_sequence_tracks sets up the
  * tracks of the sequence, the reset loop marks all of them finished, dispatch_sequence_event reads the next event
  * through read_sequence_byte, the meta-event handler sets the tempo and marks the end of a track, and the tick loop
  * steps each active track. */
@@ -289,21 +289,16 @@ typedef struct SoundSequenceSlot {
 } SoundSequenceSlot;
 
 /* SoundSequenceSlot.bank_slot identifies its bank or marks the sequence slot free. */
-enum SequenceBankSlot {
-    SEQUENCE_BANK_SLOT_FREE = -1, /* No sequence uses this entry */
-};
+#define SEQUENCE_BANK_SLOT_FREE (-1) /* No sequence uses this entry */
 
 /* SoundSequenceSlot.left_gain and right_gain scale the two output channels. */
-enum AudioSlotGain {
-    AUDIO_GAIN_FULL = 0x7F, /* Reset a sequence output channel to full gain */
-};
+#define AUDIO_GAIN_FULL 0x7F /* Reset a sequence output channel to full gain */
 
 /* Resident table at 0x80086C00: 16 records through 0x80086CBF. */
 extern SoundSequenceSlot audio_sequence_slots[16];
 
 /* Working sequence bytes; element zero holds the currently selected header. */
 extern SequenceData *audio_sequence_data_base;
-
 
 /* activate_sequence_slot.c */
 void activate_sequence_slot(s16 slot_index);
@@ -387,7 +382,7 @@ int read_sequence_halfword(SequenceTrack *track);
 void key_off_voices_and_reset_reverb(void);
 
 /* initialize_audio_sequence_tracks.c */
-s32 initialize_audio_sequence_tracks(void);
+s32 init_audio_sequence_tracks(void);
 
 /* find_sequence_entry_marker.c */
 s32 find_sequence_entry_marker(s32 offset);
@@ -462,14 +457,10 @@ extern AudioMaintenanceCounter audio_maintenance_ticks;
 void audio_update_voice_vibrato(SoundVoiceRecord *voice);
 
 /* The seven-bit audio level sets full scale for volume, expression and fades. */
-enum AudioLevel {
-    AUDIO_LEVEL_MAX = 0x7F, /* Use full volume or expression on the seven-bit scale */
-};
+#define AUDIO_LEVEL_MAX 0x7F /* Use full volume or expression on the seven-bit scale */
 
 /* The high byte of bank_program identifies the sound bank for starting or stopping effects. */
-enum EffectProgramField {
-    EFFECT_BANK_SHIFT = 8, /* Pack the bank above the program or recover it when matching voices */
-};
+#define EFFECT_BANK_SHIFT 8 /* Pack the bank above the program or recover it when matching voices */
 
 /* The effect selector maps its note index to the packed note_pitch used to match voices. */
 enum EffectNotePitch {
@@ -484,8 +475,6 @@ enum KdtEventResult {
 };
 
 /* Voice selection returns a slot index or a signed failure marker. */
-enum VoiceSlotResult {
-    VOICE_SLOT_NONE = -1, /* Report that no usable voice was selected */
-};
+#define VOICE_SLOT_NONE (-1) /* Report that no usable voice was selected */
 
 #endif

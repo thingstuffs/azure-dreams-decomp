@@ -7,16 +7,15 @@
 #include "engine/effect.h"
 
 /* Save and disable any update callback, unlink the draw node and release and clear its attached menu. */
-void release_selection_menu_object(ObjectNodeHeader *object)
-{
+void release_selection_menu_object(ObjectNodeHeader *object) {
     void (*pending_callback)() = object->update_callback;
     MenuSelectionBody *menu = NODE_BODY(object);
 
-    if (pending_callback != 0) {
+    if (pending_callback != NULL) {
         menu->pending_callback = pending_callback;
-        object->update_callback = 0;
+        object->update_callback = NULL;
     }
     unlink_node(object);
-    destroy_animated_selection_menu(menu->attachment);
-    menu->attachment = 0;
+    remove_animated_selection_menu(menu->attachment);
+    menu->attachment = NULL;
 }

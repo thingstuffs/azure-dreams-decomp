@@ -7,8 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
-
-/* Body of the attached message window node initialize_attached_message_window_node makes; its handler slot runs
+/* Body of the attached message window node init_attached_message_window_node makes; its handler slot runs
  * install_speaker_name_plate_handler, display_speaker_name_plate and the grow and shrink handlers, which the
  * node update dispatch_window_fade_and_update_extents calls with the node position and sprite. */
 typedef struct AttachedMessageWindowBody {

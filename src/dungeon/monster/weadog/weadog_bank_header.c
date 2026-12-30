@@ -6,5 +6,5 @@ const struct {
     void (*update)(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 } weadog_bank_header = {
     spawn_weadog,
-    update_entity_callbacks_and_floor_motion,
+    update_monster_motion_and_facing_second,
 };

@@ -17,6 +17,4 @@ typedef struct {
 } SoundSetResourceEntry;
 extern SoundSetResourceEntry sound_set_resources[];
 
-
-
 #endif

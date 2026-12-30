@@ -9,10 +9,6 @@
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
 
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
@@ -22,7 +18,7 @@
 #include "shared/direction.h"
 
 /* Advance an entity through directional motion, fading, and removal. */
-void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_kid_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
     s32 direction_x;
     s32 direction_y;
@@ -34,13 +30,13 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     u8 brightness;
 
     phase = body->action_phase;
-    direction = FACING_DIRECTION(entity->creature.movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
     direction_x = dir_step_x[direction];
     direction_y = dir_step_y[direction];
     switch (phase) {
     case ACTOR_HOP_DEFEAT_JUMP:
     {
-        ActorRecord *entity_view = entity;
+        ActorRecord *entity_view = actor;
         u32 entity_flags;
 
         body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -48,25 +44,25 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         entity_flags &= ~ACTOR_GROUNDED;
         entity_flags &= ~ACTOR_HOVERING;
         entity_view->creature.state_flags = entity_flags;
-        motion->velocity_x.v = direction_x << 0x10;
-        motion->velocity_y.v = direction_y << 0x10;
-        motion->velocity_z.v = WORLD_UNITS(-12);
+        position->velocity_x.v = direction_x << 16;
+        position->velocity_y.v = direction_y << 16;
+        position->velocity_z.v = WORLD_UNITS(-12);
         play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_phase++;
     }
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_FALL:
-        motion->velocity_z.v += WORLD_UNITS(7) / 4;
+        position->velocity_z.v += WORLD_UNITS(7) / 4;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_ANNOUNCE:
-        property_flags = entity->creature.property_flags;
+        property_flags = actor->creature.property_flags;
         if (property_flags & ACTOR_PARTY_MEMBER) {
             if (!(property_flags & ACTOR_STAND_IN)) {
-                announce_familiar_defeat(entity);
+                announce_familiar_defeat(actor);
             }
         }
         sprite->tpage_abr = BLEND_ADD_QUARTER;
@@ -74,7 +70,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_PLAY_OUT:
-        motion->velocity_z.v += WORLD_UNITS(7) / 4;
+        position->velocity_z.v += WORLD_UNITS(7) / 4;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -83,20 +79,20 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         return;
     case ACTOR_HOP_DEFEAT_FADE_OUT:
     {
-        ActorRecord *entity_view = entity;
+        ActorRecord *entity_view = actor;
         entity_view->creature.state_flags |= ACTOR_NO_STATUS_TINT;
-        motion->velocity_z.v += WORLD_UNITS(2);
+        position->velocity_z.v += WORLD_UNITS(2);
         brightness = body->action_timer;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-        body->action_timer -= 0x18;
-        if (body->action_timer >= 0x18) {
+        body->action_timer -= 24;
+        if (body->action_timer >= 24) {
             return;
         }
-        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        distribute_experience_and_report_gains(entity);
-        detach_record_and_update_slot_state(entity);
+        distribute_experience_and_report_gains(actor);
+        detach_record_and_update_slot_state(actor);
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -104,8 +100,8 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-        unlink_entity_node(entity);
-        NODE_MARK_REMOVE(entity);
+        unlink_entity_node(actor);
+        NODE_MARK_REMOVE(actor);
         return;
     }
     default:

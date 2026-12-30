@@ -5,7 +5,7 @@
 
 /* Advance the menu opening ratio and turn the six rows back toward zero rotation. At count three switch to the row
  * rotation handler. */
-void advance_selection_menu_opening(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge) {
+void update_selection_menu_opening(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge) {
     menu->fade_ticks += 1;
     set_selection_menu_opening_ratio(&menu->gauge, menu->fade_ticks, 3);
 

@@ -19,7 +19,7 @@ starting points for connecting town interactions to the data they inspect.
 | `player/` | Input and interaction: [`update_actor_input_and_interaction`](../../src/town/player/input/update_actor_input_and_interaction.c) combines motion/collision work with action dispatch |
 | `shop/` | Shops, item menus and storage: [`has_room_for_shop_item`](../../src/town/shop/has_room_for_shop_item.c) tells whether one more item can be bought |
 | `menu/` | Catalog UI: [`handle_catalog_grid_input`](../../src/town/menu/input/handle_catalog_grid_input.c) handles selection and exit actions |
-| `minigame/` | Separate game controllers; [`initialize_mole_minigame`](../../src/town/minigame/mole/initialize_mole_minigame.c) initializes state and linked display objects |
+| `minigame/` | Separate game controllers; [`create_mole_minigame`](../../src/town/minigame/mole/initialize_mole_minigame.c) initializes state and linked display objects |
 | `event/` | Action/object helpers, such as [`position_carried_object_and_dispatch`](../../src/town/event/object/position_carried_object_and_dispatch.c) |
 | `system/` | Shared town support; [`refresh_active_slot_snapshots`](../../src/town/system/refresh_familiar_snapshots.c) refills the HP and MP of the familiars that stay in town |
 | `devkit/` | Retained diagnostic paths; [`dev_report_kind_mode_sno`](../../src/town/devkit/dev_report_kind_mode_sno.c) prints the kind, the shop selection and the selected shop row |
@@ -57,7 +57,7 @@ its name.
 | `house_29/` | The house with number 29; its list of persons is empty, so the resident is not known |
 | `houses/` | In several of the small houses and in no other program |
 | `outing/` | Two street scenes with placed persons: Cherrl and Ghosh; Vivian, Ghosh and Mia |
-| `draft/` | Programs of an earlier state; no load record was found for them, and the use of the one that has a record is not known |
+| `draft/` | Programs of an earlier state. `S_flgtst` was made to start [one of them](unused-content.md#draft-scenes-and-test-programs), which cannot work in the released game. One other has a load record, but its use is not known; for the rest no load record was found |
 
 Routines of the resident program, which stays loaded, are not in `scene/`:
 those that a script calls by number stand in `src/town/script/`, those that set

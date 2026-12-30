@@ -20,14 +20,11 @@ enum KewneRingState {
 };
 
 /* Exclusive end_segment for a full ring in emit_concentric_ellipse_quads. */
-enum KewneRingGeometry {
-    KEWNE_RING_SEGMENTS = 0x20, /* Close the ring with a full turn of textured quads */
-};
+#define KEWNE_RING_SEGMENTS 0x20 /* Close the ring with a full turn of textured quads */
 
 /* Prepares an ellipse render region, follows the linked position, emits particles, and fades out the
  * effect. */
-void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *position, SpriteFrameState *sprite) {
     EllipseDrawRegion draw_region;
     GpuContext *initial_page;
     GpuContext *rect_page;
@@ -60,20 +57,20 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         SetDrawArea(page_packet, &g_game_work.draw_buffer->draw.clip);
         AddPrim(packet_list, page_packet);
 
-        draw_y = 0x110;
-        draw_region.area.x = 0x340;
-        draw_region.area.y = 0x100;
-        draw_region.area.w = 0x20;
-        draw_region.area.h = 0x20;
-        center_x = 0x350;
+        draw_y = 272;
+        draw_region.area.x = 832;
+        draw_region.area.y = 256;
+        draw_region.area.w = 32;
+        draw_region.area.h = 32;
+        center_x = 848;
         draw_region.center_x = center_x;
         adjust_y = alternate_page;
         if (adjust_y != 0) {
-            draw_y = 0x30;
+            draw_y = 48;
         }
         draw_region.center_y = draw_y;
 
-        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, center_x, draw_region.center_y,
+        emit_concentric_ellipse_quads(16, 16, 0, 0, center_x, draw_region.center_y,
                       &ring->center_color, &ring->rim_color, packet_list, 0, KEWNE_RING_SEGMENTS);
 
         rect_page = g_game_work.draw_buffer;
@@ -125,7 +122,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
     if (ring->state != KEWNE_RING_FADE) {
         position->x.w.i = ring->source_position->x.w.i;
         position->y.w.i = ring->source_position->y.w.i;
-        position->z.w.i = ring->source_position->z.w.i - 0xC;
+        position->z.w.i = ring->source_position->z.w.i - 12;
         do {
             spawn_randomized_motion_sprite(NODE_HEADER(ring), FACING_DIRECTION(*ring->source_facing),
                 0xFF);
@@ -136,8 +133,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
 }
 
 /* Creates an ellipse effect that follows the parent and fades once the parent's action phase changes. */
-void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase)
-{
+void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase) {
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     SpriteFrameState *display;
@@ -145,8 +141,8 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
     ObjectPosition *parent_position;
     u16 coordinate;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
-    if (effect != 0) {
+    effect = alloc_list_node(NODE_WITH_SPRITE, &parent->next);
+    if (effect != NULL) {
         effect->update_callback = update_ellipse_ring_effect;
         position = effect->position;
 
@@ -181,8 +177,7 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
 
 /* Moves the sprite against its stored direction while it is above the ground, slows it down, and removes it when it
  * stops. */
-void advance_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position)
-{
+void update_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position) {
     s16 height;
     height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2);
     if (position->z.w.i < height) {
@@ -197,14 +192,13 @@ void advance_directional_effect_motion(ReverseDirectionParticleBody *particle, O
 }
 
 /* Creates a sprite near its parent, with a random offset and speed, that moves against the supplied direction. */
-void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 color)
-{
+void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 color) {
     ObjectNodeHeader *object;
     SpriteFrameState *draw;
     ReverseDirectionParticleBody *particle;
-    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (object != 0) {
-        object->update_callback = advance_directional_effect_motion;
+    object = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (object != NULL) {
+        object->update_callback = update_directional_effect_motion;
         register_node(object, project_sprite_chain);
         object->position->x.w.i = parent->position->x.w.i + (rand() & 0x3F) - 0x20;
         object->position->y.w.i = parent->position->y.w.i + (rand() & 0x3F) - 0x20;
@@ -224,16 +218,14 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
  * Adds radius times the trigonometric value shifted right eight bits to the center, returning a
  * signed 16-bit coordinate.
  */
-static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center)
-{
+static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center) {
     return center + ((radius * trig) >> 8);
 }
 
 /* Emit colored quads between two concentric elliptical arcs. */
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
-                   u32 *draw_bucket, s32 start_segment, s32 end_segment)
-{
+                   u32 *draw_bucket, s32 start_segment, s32 end_segment) {
     GameWork *work = &g_game_work;
     s16 limit;
     s16 segment;
@@ -264,7 +256,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         SetPolyGT4(prim);
         prim->u0 = prim->u2 = 1;
         prim->u1 = prim->u3 = 2;
-        prim->v2 = prim->v3 = prim->v0 = prim->v1 = 0xFB;
+        prim->v2 = prim->v3 = prim->v0 = prim->v1 = 251;
         x = project_ring_coordinate(radius_b_x, prev_cosine, center_x);
         prim->x0 = x;
         y = project_ring_coordinate(radius_b_y, prev_sine, center_y);

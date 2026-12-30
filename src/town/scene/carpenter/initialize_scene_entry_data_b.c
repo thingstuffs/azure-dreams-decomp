@@ -5,6 +5,6 @@
 #include "town.h"
 
 /* Makes the object sets of this scene the active ones. */
-void initialize_scene_entry_data_b(void) {
+void install_carpenter_object_sets(void) {
     carpenter_active_sets = carpenter_object_sets;
 }

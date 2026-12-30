@@ -37,12 +37,12 @@ s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollide
                 }
             }
             if (town_player_record.action_callback == update_actor_with_interaction_state) {
-                initialize_target_motion_state(object, collider, position, sprite);
+                init_target_motion_state(object, collider, position, sprite);
                 return 1;
             }
             if (town_player_record.action_callback == update_actor_movement_and_interaction) {
                 if (town_actor_control.collider.selected_face == CONTACT_MIN_Z) {
-                    initialize_target_motion(object, collider, position, sprite);
+                    init_target_motion(object, collider, position, sprite);
                     return 1;
                 }
             }
@@ -52,7 +52,7 @@ s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollide
         ((collider->contact_counts[CONTACT_MAX_Z] != 0) &&
          (collider->slots[CONTACT_MAX_Z] == &town_actor_control.collider.head))) {
         action_callback = town_player_record.action_callback;
-        if ((action_callback == update_movement_and_expire_state) ||
+        if ((action_callback == update_player_jump_wind_up) ||
             (action_callback == update_player_fall_until_landing) ||
             (action_callback == steer_player_jump_to_apex)) {
             handlers = object->state_handlers;
@@ -87,7 +87,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
     actor_callback = actor->state_callback;
     if (actor_callback != update_actor_surface_motion && actor_callback != handle_stopped_actor_collisions && actor_callback != update_actor_with_controlled_motion) {
         bands = actor->animation_tables.bands;
-        if (bands != 0)
+        if (bands != NULL)
             sprite->source = bands->sources[0];
     }
 }
@@ -114,7 +114,7 @@ void handle_stopped_actor_collisions(TownObjectRecord *state_owner, MovingCollid
     current_state = state_owner->state_callback;
     if (current_state != update_actor_surface_motion && current_state != handle_stopped_actor_collisions && current_state != update_actor_with_controlled_motion) {
         bands = state_owner->animation_tables.bands;
-        if (bands != 0) {
+        if (bands != NULL) {
             sprite->source = bands->sources[0];
         }
     }

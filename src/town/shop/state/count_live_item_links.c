@@ -8,8 +8,7 @@
  * Walks town_actor_control.collider through its circular sentinel and counts links of type four whose state
  * differs from -1.
  */
-s32 count_live_item_links(void)
-{
+s32 count_live_item_links(void) {
     SceneCollider *link;
     s32 count = 0;
 

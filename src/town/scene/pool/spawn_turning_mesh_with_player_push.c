@@ -8,10 +8,6 @@
 #include "town/scene.h"
 #include "town/minigame/object.h"
 
-
-
-
-
 /* Creates the proximity-triggered mesh object at its fixed place and marks the caller for removal. */
 #include "town/minigame/object_setup.h"
 
@@ -21,7 +17,7 @@ void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPo
     TurningMeshBody *body;
     ObjectPosition *position;
 
-    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (obj != NULL) {
         register_node(obj, draw_linked_lit_meshes);
         obj->update_callback = update_turning_mesh_and_move_player;
@@ -34,8 +30,8 @@ void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPo
         mesh->rotation[2] = 0;
         mesh->mesh_index = 0x60;
         position = obj->position;
-        position->x.v = WORLD_UNITS(0x540);
-        position->y.v = WORLD_UNITS(0x230);
+        position->x.v = WORLD_UNITS(1344);
+        position->y.v = WORLD_UNITS(560);
         position->z.v = 0;
         body->interaction_script = proximity_triggered_interaction_script_pointer;
         init_scene_node_mode_1(&body->scene, position, proximity_triggered_object_bounds);

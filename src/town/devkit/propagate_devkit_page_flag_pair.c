@@ -4,8 +4,7 @@
 #include "town/data.h"
 
 /* Copy the source flag of the page into its target flag, then set the source flag. */
-void propagate_devkit_page_flag_pair(s32 index)
-{
+void propagate_devkit_page_flag_pair(s32 index) {
     if (test_indexed_flag(devkit_page_source_flags[index]) != 0) {
         set_indexed_flag(devkit_page_target_flags[index]);
     } else {

@@ -14,9 +14,9 @@
 
 void set_menu_part_text_at(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y) {
     void *old_text = part->handler;
-    if (old_text != 0) {
+    if (old_text != NULL) {
         flag_object_for_removal(old_text);
-        part->handler = 0;
+        part->handler = NULL;
     }
     part->position->x = x;
     part->position->y = y;

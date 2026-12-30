@@ -7,7 +7,6 @@
 #include "dungeon/monster/barong.h"
 #include "dungeon/level/movement_limits.h"
 
-
 /* Values of TossedItemMotionBody.phase. */
 enum BarongTossPhase {
     /* The tossed item flies in an arc until it reaches the ground and checks for a landing spot */
@@ -20,8 +19,7 @@ enum BarongTossPhase {
 
 /* Moves an item through terrain checks, settles it using four saved item bytes, or shrinks its falling
  * sprite. */
-void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     DungeonItemEntry item;
     s32 move_frames;
     s32 fall_height;
@@ -60,14 +58,14 @@ settle:
                 move_frames = 8;
                 break;
             case 2:
-                move_frames = 0xC;
+                move_frames = 12;
                 break;
             case 3:
-                move_frames = 0xE;
+                move_frames = 14;
                 break;
             case 4:
             default:
-                move_frames = 0x10;
+                move_frames = 16;
                 break;
             }
             motion->settle_frames = move_frames;
@@ -157,7 +155,7 @@ fall:
         flight_probe_z = position->z.w.i;
         flight_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                           flight_probe_z - HEIGHT_STEP) - 0x10) < flight_height) {
+                           flight_probe_z - HEIGHT_STEP) - 16) < flight_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                 position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;

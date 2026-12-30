@@ -35,7 +35,6 @@ typedef struct SlotViewMarkerBody {
 extern ActionLogEntry map_boundary_lift_timed_sequence[4];
 
 struct LinkedParticleEffectBody;
-void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *body);
-
+void update_linked_particle_effect_state(struct LinkedParticleEffectBody *body);
 
 #endif

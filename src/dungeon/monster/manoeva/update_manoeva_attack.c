@@ -12,14 +12,12 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-
 #include "dungeon/monster/manoeva/action_sprite_effect.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Runs Manoeva's attack and resolves its damage (at once off screen), then spends 1 MP and returns to its behavior. */
-void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     s32 state;
 
@@ -39,9 +37,9 @@ void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         if (sprite_flags & SPRITE_ANIM_DONE) {
-            motion->velocity_x.v =
-                motion->velocity_y.v =
-                motion->velocity_z.v = 0;
+            position->velocity_x.v =
+                position->velocity_y.v =
+                position->velocity_z.v = 0;
             SELECT_VIEW_FRAMES(sprite, manoeva_stopped_action_frames, actor->creature.facing);
             create_action_sprite_effect(NODE_HEADER(body));
             body->action_timer = 0;
@@ -68,8 +66,8 @@ void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.handler = update_manoeva_behavior;
-            g_dungeon_status.active_actor = 0;
+            body->action_callback.handler = update_manoeva_turn;
+            g_dungeon_status.active_actor = NULL;
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             advance_status_timers(actor);
         }

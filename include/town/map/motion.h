@@ -23,21 +23,20 @@ typedef struct FadingEffectMotionObject {
     s32 velocity_z_acceleration;
 } FadingEffectMotionObject;
 
-
 /* init_random_wander_object.c */
-void init_random_wander_object(struct TownObjectRecord *body, ObjectPosition *motion, struct SpriteFrameState *anim);
+void init_random_wander_object(struct TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_effect_motion_and_fade.c */
-void update_effect_motion_and_fade(struct ShortLivedParticleBody *effect, ObjectPosition *motion_data, SpriteFrameState *display_data);
+void update_effect_motion_and_fade(struct ShortLivedParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_effect_motion_size_and_brightness.c */
 void update_effect_motion_size_and_brightness(struct TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_fading_effect_motion.c */
-void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_player_minigame_motion.c */
-void update_player_minigame_motion(struct TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_player_minigame_motion(struct TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 *random_wander_interaction_script_pointer;
 

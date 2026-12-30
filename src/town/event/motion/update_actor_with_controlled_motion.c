@@ -21,8 +21,7 @@ typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, Object
 /* Update a movable town object: while the player in input control presses one of its faces, shift both alike; then
  * let it fall or settle on the surface. */
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
-                   SpriteFrameState *sprite)
-{
+                   SpriteFrameState *sprite) {
     MovingCollider *control = &town_actor_control.collider;
     ObjectNodeHeader *scene_node;
     TownPlayerRecord *player;
@@ -64,7 +63,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         (actor_callback != handle_stopped_actor_collisions) &&
         (actor_callback != update_actor_with_controlled_motion)) {
         bands = actor->animation_tables.bands;
-        if (bands != 0) {
+        if (bands != NULL) {
             sprite->source = bands->sources[0];
         }
     }

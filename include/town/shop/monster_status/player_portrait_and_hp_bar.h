@@ -8,7 +8,6 @@
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 
-
 extern s32 status_display_shared_sprite_commands[];
 extern SpritePartCommand hp_bar_sprite_commands[];
 

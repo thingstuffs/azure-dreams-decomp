@@ -79,7 +79,6 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, struct ObjectPos
 /* World points of the glow grid: rows of sixteen. */
 extern RotatingQuadVertex radial_glow_vertices[];
 
-
 extern u8 dungeon_magic_reflect_gained_tail_message[9];
 /* These line nodes use the second half of their position for the end point. */
 #define RADIAL_LINE_END_X(p) ((p)->velocity_x.w.i)

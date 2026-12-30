@@ -4,14 +4,12 @@
 #include "town/player.h"
 #include "town/person/airborne_heading_tables.h"
 
-
 #include "town/person/object/set_direction_animations.h"
 #include "town/person/object.h"
 #include "town/data.h"
 
 /* Advances a jump through ascent and descent, clamping the landing height. */
-void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity)
-{
+void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity) {
     switch ((s16)actor->sequence_step) {
     case 0:
         set_direction_animations(actor, sprite, person_jump_ascent_entries);

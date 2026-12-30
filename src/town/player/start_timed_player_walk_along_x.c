@@ -17,6 +17,6 @@ void start_timed_player_walk_along_x(TownPlayerRecord *player, ObjectPosition *p
     dispatch_selected_entry_if_nonzero(walk_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &step_player_x_then_start_y_approach;
-    player->timer = 0x10;
+    player->timer = 16;
     player->facing = ANGLE_QUARTER_TURN;
 }

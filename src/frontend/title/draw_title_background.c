@@ -9,14 +9,8 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 
-
-
-
-
-
 /* Draws the picture of the title screen, two by two parts of 256 pixels. */
-s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
-{
+s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     TexturedSpritePacket *sprite;
     DR_MODE *draw_mode;
     ObjectNodeHeader *next_entry;
@@ -39,16 +33,16 @@ s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct 
                 SetShadeTex(sprite, 1);
                 sprite->x = column << 8;
                 sprite->y = base_y - position->y.w.i;
-                sprite->width = 0x100;
-                sprite->height = 0x100;
+                sprite->width = 256;
+                sprite->height = 256;
                 sprite->tex.halves.uv = 0;
                 sprite->tex.halves.attr = GetClut(0, TITLE_BACKGROUND_CLUT_Y);
                 addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], sprite);
 
                 draw_mode = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = draw_mode + 1;
-                texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF, (0x200 + column * 0x80), base_y);
-                SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, 0);
+                texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF, (512 + column * 128), base_y);
+                SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, NULL);
                 column--;
                 addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], draw_mode);
             } while (column >= 0);
@@ -56,7 +50,7 @@ s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct 
         } while (row < TITLE_BACKGROUND_ROWS);
 
         next_entry = NODE_HEADER(menu)->chain_next;
-        if (next_entry == 0) {
+        if (next_entry == NULL) {
             return 0;
         }
         menu = NODE_BODY(next_entry);

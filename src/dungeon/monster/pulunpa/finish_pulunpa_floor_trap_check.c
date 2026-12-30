@@ -7,12 +7,12 @@
 #include "dungeon/level.h"
 
 /* Once the floor trap is resolved, resume alternate Pulunpa behaviour if marked, otherwise the ordinary dispatcher. */
-void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorActionHandler selected_action;
 
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
         if (body->action_data.bytes[3] != 0) {
-            selected_action = update_pulunpa_behavior;
+            selected_action = update_pulunpa_turn;
         } else {
             selected_action = dispatch_monster_actions_without_special;
         }

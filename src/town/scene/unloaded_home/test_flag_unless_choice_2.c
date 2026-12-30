@@ -4,7 +4,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-
 /* Returns whether get_script_flag_mask accepts the flag of entry 2, skipping the test when scene_choice_index is 2. */
 s32 test_flag_unless_choice_2(void) {
     s32 check_passed;

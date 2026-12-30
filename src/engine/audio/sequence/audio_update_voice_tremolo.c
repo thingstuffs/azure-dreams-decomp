@@ -5,8 +5,7 @@
 #include "slus/data.h"
 
 /* Advance volume modulation and apply the updated channel volumes. */
-void audio_update_voice_tremolo(SoundVoiceRecord *voice)
-{
+void audio_update_voice_tremolo(SoundVoiceRecord *voice) {
     s32 scaled_offset;
     s8 phase;
     s32 volume;

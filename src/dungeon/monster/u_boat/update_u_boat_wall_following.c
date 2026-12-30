@@ -18,10 +18,9 @@ enum {
     U_BOAT_FOLLOW_ADVANCE = 2,
     U_BOAT_FOLLOW_TURN_INTO_OPENING = 3
 };
-enum { U_BOAT_HISTORY_COUNT = 6 };
+#define U_BOAT_HISTORY_COUNT 6
 
-static __inline__ void reveal_u_boat_map(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor)
-{
+static __inline__ void reveal_u_boat_map(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.facing &= ~(ANGLE_QUARTER_TURN - 1);
     body->action_phase++;
     sprite->flags |= SPRITE_HIDDEN;
@@ -34,8 +33,7 @@ static __inline__ void reveal_u_boat_map(ActorRecord *body, SpriteFrameState *sp
     play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
 }
 
-static __inline__ void advance_u_boat_facing(ActorRecord *actor)
-{
+static __inline__ void advance_u_boat_facing(ActorRecord *actor) {
     actor->creature.facing += ANGLE_STEP;
     if (actor->creature.facing >= ANGLE_FULL_TURN) {
         actor->creature.facing = 0;
@@ -51,8 +49,7 @@ enum UBoatHistoryIndex {
 
 /* Moves the scouting U-Boat to a wall and then along the walls. The trip ends when a position repeats, after 300
  * ticks or off screen; then the floor map is shown, as use_item_to_reveal_floor_map does. */
-void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     UBoatDarkSpotBody *spot;
     s32 direction = FACING_DIRECTION(actor->creature.facing);
     u16 saved_facing;
@@ -206,7 +203,6 @@ state1_case2:
                     body->action_timer = 3;
                 /* fallthrough */
                 case U_BOAT_FOLLOW_RUN_STEP:
-                {
                     position->x.w.i += actor_direction_step_pairs[direction].x * 16;
                     position->y.w.i += actor_direction_step_pairs[direction].y * 16;
                     if (body->action_timer-- > 0) {
@@ -237,7 +233,6 @@ state1_case2:
                     body->tail.scratch.u_boat.substep = U_BOAT_FOLLOW_BEGIN_STEP;
                     actor->creature.facing = saved_facing;
                     break;
-                }
                 }
                 break;
             case U_BOAT_FOLLOW_TURN_INTO_OPENING:

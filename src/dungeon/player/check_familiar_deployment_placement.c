@@ -6,14 +6,12 @@
 #include "dungeon/level.h"
 #include "dungeon/player.h"
 
-
 #include "dungeon/player/familiar_record_entry.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "shared/monster_ids.h"
-
 
 /* Check a familiar change: return 3 if the one to send out is out of action, 1 if there is no room, 2 if the deployed
  * one is lost; else end carrying and return 0. */
@@ -40,13 +38,13 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         direction = FACING_DIRECTION(actor->actor.creature.facing);
         next_x = sprite->tile_x + dir_step_x[direction];
         next_y = sprite->tile_y + dir_step_y[direction];
-        if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
+        if (((probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y)) == 0) ||
             ((actor->actor.creature.state_flags & ACTOR_CARRYING) &&
              (carried_object = actor->carried_or_pushed_object, (carried_object != NULL)) &&
              ((s8)carried_object->creature.species > MONSTER_PLAYER) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *out_x, saved_y = *out_y,
               set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED),
-              probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y),
+              probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y),
               update_map_cell_flags_with_item_limit(saved_x, saved_y, TILE_BLOCKED),
               (probe_result == 0)))) {
             return 1;

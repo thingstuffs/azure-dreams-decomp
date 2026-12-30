@@ -77,9 +77,7 @@ enum SnowballScoreColumn {
 };
 
 /* The random index into hit_frame_choices or launch.frames picks a hit animation. */
-enum SnowballLaunchCount {
-    SNOWBALL_LAUNCH_CHOICES = 3, /* Animations that a launch draws from */
-};
+#define SNOWBALL_LAUNCH_CHOICES 3 /* Animations that a launch draws from */
 
 /* The round and total score texts start with packed, terminated digit strings. */
 enum SnowballScoreText {
@@ -88,9 +86,7 @@ enum SnowballScoreText {
 };
 
 /* The SnowballTargetBody sprite uses a common starting color for its fades. */
-enum SnowballTargetColor {
-    /* Set the target tint before fading a hit, a rebound or a target left standing */
-    SNOWBALL_TARGET_FADE_COLOR = 0xA0A0A0,
-};
+/* Set the target tint before fading a hit, a rebound or a target left standing */
+#define SNOWBALL_TARGET_FADE_COLOR 0xA0A0A0
 
 #endif

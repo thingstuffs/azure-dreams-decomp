@@ -2,11 +2,9 @@
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene.h"
 
-
 /* Add gravity to Z velocity. Only if whole Z passes the ground or zero, whichever is higher, clamp it there and stop
  * the fall. */
-void apply_gravity_and_clamp_to_nonpositive_z(struct TownPlayerRecord *unused_player, ObjectPosition *motion)
-{
+void apply_gravity_and_clamp_to_nonpositive_z(struct TownPlayerRecord *unused_player, ObjectPosition *motion) {
     s32 upperBound;
 
     upperBound = func_8025E01C(motion);

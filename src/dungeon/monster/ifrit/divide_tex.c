@@ -11,7 +11,7 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 
-enum { IFRIT_STRIP_COUNT = 23 };
+#define IFRIT_STRIP_COUNT 23
 
 /* The width of one of the 23 strips. */
 static __inline__ s16 divide_tex(s16 n) { return n / IFRIT_STRIP_COUNT; }
@@ -20,8 +20,7 @@ static __inline__ s16 divide_tex(s16 n) { return n / IFRIT_STRIP_COUNT; }
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
  * displacement.
  */
-s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
-{
+s32 draw_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     RECT texture = {832, 256, 64, 64};
     SVECTOR corners[4];
     VertexTransformRequest request;
@@ -99,7 +98,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosit
                 prim->color.c.r = prim->color.c.g = prim->color.c.b = n;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, GPU_SEMITRANS_ON);
-                prim->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x100);
+                prim->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 832, 256);
                 u = i * texture.w / IFRIT_STRIP_COUNT;
                 prim->u0 = prim->u1 = u;
                 u += divide_tex(texture.w);
@@ -130,7 +129,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosit
             }
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
         body = NODE_BODY(next_node);

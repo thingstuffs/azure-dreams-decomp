@@ -6,27 +6,27 @@
 #include "dungeon/effect/shade.h"
 
 /* Updates effect motion and fading, marking completion when the timer expires. */
-void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *visual) {
+void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 color;
 
     body->owner->child_updates += 1;
     body->elapsed_ticks += 1;
-    visual->angle_z += 0x480;
+    sprite->angle_z += 0x480;
     position->z.v += WORLD_UNITS(-10);
-    advance_sprite_animation_and_textures(visual);
+    advance_sprite_animation_and_textures(sprite);
 
-    if (body->elapsed_ticks < 0x11) {
-        color = visual->color.c.r;
+    if (body->elapsed_ticks < 17) {
+        color = sprite->color.c.r;
         if (color != 0) {
-            visual->color.c.r = color - 0xC;
+            sprite->color.c.r = color - 0xC;
         }
-        color = visual->color.c.g;
+        color = sprite->color.c.g;
         if (color != 0) {
-            visual->color.c.g = color - 0xC;
+            sprite->color.c.g = color - 0xC;
         }
-        color = visual->color.c.b;
+        color = sprite->color.c.b;
         if (color != 0) {
-            visual->color.c.b = color - 0xC;
+            sprite->color.c.b = color - 0xC;
             return;
         }
         return;

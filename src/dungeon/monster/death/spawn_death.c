@@ -17,14 +17,9 @@
 #include "dungeon/monster/death_frames.h"
 #include "dungeon/actor/state_ids.h"
 
-
-
-
-
 /* Creates a Death actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 spawn_side;
     ObjectNodeHeader *obj;
     ObjectPosition *position;
@@ -36,11 +31,11 @@ ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     s8 saved_tile_x;
     s8 saved_tile_y;
 
-    spawned_actor = 0;
+    spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_death_motion_and_facing;
         spawned_actor->creature.species = MONSTER_DEATH;
@@ -70,10 +65,10 @@ ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                 sprite->frameTable = death_sleep_direction_frames;
             }
         }
-        initialize_actor_sprite_and_animation(((obj)), position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(((obj)), position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = &dispatch_death_actions;
+        actor->action_callback.handler = &update_death_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

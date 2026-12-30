@@ -23,12 +23,10 @@
 
 struct SpriteFrameState;
 
-
 /* Hops Blume to its tile; when the action timer runs out, spends the step's MP, turns an aware enemy toward the player,
  * unless blind or confused, and checks for a floor trap.
  */
-void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
-{
+void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags[4];
     s32 facing_index;
     u32 entity_flags;
@@ -39,10 +37,10 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             break;
         }
         sprite->frameTable = blume_hop_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->creature.state_flags &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
@@ -56,12 +54,12 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 y_origin;
 
             target_x = tile_origin(sprite->tile_x);
-            x_origin = motion->x.w.i - TILE_SIZE / 2;
+            x_origin = position->x.w.i - TILE_SIZE / 2;
             x_velocity = ((target_x - x_origin) << 16) /
                          body->action_count;
-            y_origin = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = x_velocity;
-            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
+            y_origin = position->y.w.i - TILE_SIZE / 2;
+            position->velocity_x.v = x_velocity;
+            position->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
                          body->action_count;
             body->action_work.height = -rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
         }
@@ -70,19 +68,19 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_count < 0) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->height_offset.value = 0;
-            entity->creature.state_flags |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                 /* fallthrough */
     case ACTOR_HOP_LAND:
-        if ((entity->creature.state_flags & ACTOR_GROUNDED) == 0) {
+        if ((actor->creature.state_flags & ACTOR_GROUNDED) == 0) {
             break;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = blume_landing_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_phase = ACTOR_HOP_RECOVER;
         break;
@@ -96,30 +94,30 @@ end_state:
         return;
     }
 
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
-    advance_status_timers(entity);
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+    spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
+    advance_status_timers(actor);
 
     if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
         g_dungeon_status.activity_counts.parts.pending_movement_count -= 1;
     }
 
-    entity_flags = entity->creature.state_flags;
+    entity_flags = actor->creature.state_flags;
     if ((entity_flags & ACTOR_PLAYER_SIDE) != 0) {
-        if ((entity->creature.action_flags & ACTOR_ACTION_PENDING) != 0) {
-            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) != 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else if ((entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) == 0) {
         if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
-            entity->creature.facing = get_rounded_facing_and_rounding_flag(
+            actor->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, facing_flags);
         }
     }
 
-    if (check_actor_floor_trap(sprite, entity) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         body->action_callback.handler = dispatch_monster_actions_with_special;
-        on_actor_status_updated(entity);
+        on_actor_status_updated(actor);
     }
 }

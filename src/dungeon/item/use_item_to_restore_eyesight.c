@@ -22,8 +22,7 @@
 #include "shared/dungeon_floor.h"
 
 /* Uses a blindness curing item. The player's use is deferred (returns 0); a refused item is dropped. */
-s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 action_type)
-{
+s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     void *message_start;
     u8 *text_end;
 
@@ -38,7 +37,7 @@ s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16
         show_item_feeding_or_hit_message(actor, item, action_type);
         if (feed_actor_restore_mp(actor,
                           (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                          0) == 0) {
+                          NULL) == 0) {
             place_actor_item(actor, item);
             return 1;
         }

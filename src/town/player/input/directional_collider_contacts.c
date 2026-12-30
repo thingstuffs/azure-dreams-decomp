@@ -8,8 +8,7 @@
  * for a matching direction. Saves the entry and slot, returning -1 for entry type one, one for
  * another match, or zero when absent.
  */
-s32 select_entry_by_input_direction(MovingCollider *collider)
-{
+s32 select_entry_by_input_direction(MovingCollider *collider) {
     s16 angle;
     s32 direction;
     s32 slot;
@@ -44,8 +43,7 @@ s32 select_entry_by_input_direction(MovingCollider *collider)
 }
 
 /* Check the camera-relative pad direction. Return -1 for a mode 1 contact, 1 for another contact and 0 for none. */
-s32 get_status_active_entry_matching_direction(MovingCollider *entries)
-{
+s32 get_status_active_entry_matching_direction(MovingCollider *entries) {
     s16 angle;
     s32 direction;
     s32 slot;

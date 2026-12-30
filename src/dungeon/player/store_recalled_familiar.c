@@ -54,7 +54,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
     stored_record->property_flags &= ~ACTOR_PARTY_MEMBER;
-    player->familiar_items[owner->creature.action_param] = 0;
+    player->familiar_items[owner->creature.action_param] = NULL;
     owner->creature.target->creature.state_flags |= ACTOR_LEAVE_PENDING;
     familiar = owner->creature.target;
     familiar_sprite = NODE_HEADER(familiar)->sprite;

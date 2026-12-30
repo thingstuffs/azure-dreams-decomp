@@ -21,15 +21,13 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/state_ids.h"
 
-
 /* Low flag bits: 1 makes a party member, 2 or 3 a player-side actor; with no flags set it starts asleep half the
  * time unless it resists sleep. */
 /* Creates Cyclone with frames at cyclone_move_direction_frames, loads a palette row from cyclone_palette_row, and attempts tile
  * placement. */
-ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
-{
+ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *obj;
-    ActorRecord *spawned_actor = 0;
+    ActorRecord *spawned_actor = NULL;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ActorRecord *actor;
@@ -39,15 +37,15 @@ ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
 
-    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != 0) {
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (obj != NULL) {
         SpritePartCommand *cursor;
         s32 part_index;
         RECT palette_row;
         s16 palette_y;
 
         spawned_actor = NODE_BODY(obj);
-        obj->update_callback = update_cyclone_actor;
+        obj->update_callback = update_cyclone_motion_and_facing;
         spawned_actor->creature.species = MONSTER_CYCLONE;
         register_node(obj, project_sprite_chain);
 
@@ -80,10 +78,10 @@ ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
         }
 
-        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = dispatch_cyclone_actions;
+        actor->action_callback.handler = update_cyclone_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
 

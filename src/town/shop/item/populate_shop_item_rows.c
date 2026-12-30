@@ -10,7 +10,6 @@
 #include "town/shop/item.h"
 #include "town/shop/state.h"
 
-
 /* Populate up to five shop item rows with item details and buy or sell prices. */
 void populate_shop_item_rows(ShopWindow *ctx) {
     char price_text[32];
@@ -24,7 +23,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     row = 0;
     item_index = ctx->page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
-        ctx->widgets->rows[SHOP_ROW_ICON][row]->handler = lookup_item_category_mapped_value(ctx->items[item_index].kind, ctx->items[item_index].subtype);
+        ctx->widgets->rows[SHOP_ROW_ICON][row]->handler = get_item_icon(ctx->items[item_index].kind, ctx->items[item_index].subtype);
         widget_data = create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &text_style), text_style);
         ctx->widgets->rows[SHOP_ROW_NAME][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
@@ -40,7 +39,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
             ctx->widgets->rows[SHOP_ROW_PRICE][row]->handler = widget_data;
         }
         ctx->widgets->rows[SHOP_ROW_ITEM_DETAILS][row]->handler =
-            allocate_and_initialize_shop_object(&ctx->items[item_index]);
+            create_shop_item_text(&ctx->items[item_index]);
         row += 1;
         item_index += 1;
     }

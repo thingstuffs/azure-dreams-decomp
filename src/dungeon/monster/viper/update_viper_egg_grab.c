@@ -38,8 +38,7 @@ enum ViperEggGrabPhase {
 
 /* Viper lunges at the tile ahead and back. An item there is taken only if it is an egg. The lunge deals no damage and no
  * poison. */
-void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
-{
+void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_or_distance;
     s32 index;
     DungeonItemEntry *floor_item;
@@ -65,7 +64,7 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
             tile = &tiles[index];
             spawned = create_item_render_object(&NODE_HEADER(entity)->next, floor_item, (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
                                     (tile->y << TILE_SHIFT) | TILE_SIZE / 2, motion->z.w.i);
-            if (spawned != 0) {
+            if (spawned != NULL) {
                 spawned->update_callback = update_viper_swallowed_egg;
                 body = NODE_BODY(spawned);
                 body->state = VIPER_SWALLOW_BEGIN;

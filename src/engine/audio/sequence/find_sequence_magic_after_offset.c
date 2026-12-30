@@ -6,8 +6,7 @@
  * Searches the sequence data from start_index for the four byte header tag, up to the stream limit. Returns the index
  * after it, or -1.
  */
-s32 find_sequence_magic_after_offset(s32 start_index)
-{
+s32 find_sequence_magic_after_offset(s32 start_index) {
     s32 byte_index = start_index;
 
     do {

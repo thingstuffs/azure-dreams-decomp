@@ -13,20 +13,19 @@ struct ObjectNodeHeader;
 
 /* Creates a directional Ghosh particle with forward-biased velocity and wide or narrow random spread
  * selected by mode. */
-void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode)
-{
+void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode) {
     PackedDirectionOffsets direction_table = ghosh_effect_direction_vectors;
     ObjectNodeHeader *effect;
     DampedFadeBody *fade;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
-    if (effect != 0) {
-        effect->update_callback = &advance_damped_effect_and_expire;
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    if (effect != NULL) {
+        effect->update_callback = &update_damped_effect_motion_and_fade;
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
-        effect->position->z.w.i = parent->position->z.w.i - 0x14;
-        effect->position->x.w.i += direction_table.pair[FACING_DIRECTION(angle)].x * 0x10;
-        effect->position->y.w.i += direction_table.pair[FACING_DIRECTION(angle)].y * 0x10;
+        effect->position->z.w.i = parent->position->z.w.i - 20;
+        effect->position->x.w.i += direction_table.pair[FACING_DIRECTION(angle)].x * 16;
+        effect->position->y.w.i += direction_table.pair[FACING_DIRECTION(angle)].y * 16;
         effect->sprite->depth_bias = 6;
         fade = NODE_BODY(effect);
         if (spread_mode == GHOSH_SPREAD_WIDE) {

@@ -29,7 +29,7 @@ typedef struct TitleLensFlareBody {
     /* 0x0E */ s16 angle;
 } TitleLensFlareBody;
 
-/* Settings screen body created by initialize_settings_screen and read by its callbacks. */
+/* Settings screen body created by create_settings_screen and read by its callbacks. */
 typedef struct Menu {
     /* 0x00 */ TransitionSlot fade;
     /* 0x08 */ s16 state;
@@ -39,6 +39,14 @@ typedef struct Menu {
     /* 0x14 */ s16 blend_mode;
     /* 0x16 */ u16 flags;
 } SettingsScreenBody;
+
+/* Bits of SettingsScreenBody.flags. */
+enum SettingsScreenFlags {
+    SETTINGS_SECONDARY_CHOICE = 0x1, /* Brighten the second label when the alternate selector reads a set bit */
+    /* Brighten the enabled choice and clear party protection when the setting is saved */
+    SETTINGS_ALLOW_PARTY_ATTACK = 0x2,
+    SETTINGS_CLOSE_CHILDREN = 0x8000, /* The children of the screen remove themselves */
+};
 
 /* SettingsScreenBody.color_channels follows the byte order of the saved colour. */
 enum SettingsColorChannel {
@@ -116,7 +124,7 @@ void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffe
 void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *template);
 
 /* initialize_settings_screen.c */
-void initialize_settings_screen(void);
+void create_settings_screen(void);
 
 /* update_color_channel_entry.c */
 void update_color_channel_entry(MainTitleValueEntry *entry);
@@ -149,8 +157,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
 void update_title_menu(TitleMenuBody *menu, ObjectPosition *position);
 
 /* update_title_menu_cursor.c */
-void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-
+void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Remove a callback object when its linked owner is marked. */
 struct SettingsOwnerLinkedBody;
@@ -162,15 +169,13 @@ extern s32 volume_slider_levels[3];
 void update_title_menu_highlight(struct MenuLineBody *body);
 
 /* The audio and RGB sliders share an inclusive endpoint one step above the largest byte. */
-enum SettingsSliderLimit {
-    SETTINGS_SLIDER_MAX = 0x100, /* Use the rightmost slider position for full volume or a saturated colour channel */
-};
+#define SETTINGS_SLIDER_MAX 0x100 /* Use the rightmost slider position for full volume or a saturated colour channel */
 
 /* The settings and title renderers share the tiled background layout. */
 enum TitleBackgroundLayout {
     TITLE_BACKGROUND_ROWS = 2, /* Draw two rows of 256-pixel tiles for each layer */
     TITLE_BACKGROUND_OT = 495, /* Queue background sprites and their draw modes in the last scene depth bucket */
-    TITLE_BACKGROUND_CLUT_Y = 0x1F0, /* Select the palette row used by both versions of the background */
+    TITLE_BACKGROUND_CLUT_Y = 496, /* Select the palette row used by both versions of the background */
 };
 
 /* The volume slider index selects a level in volume_slider_levels. */

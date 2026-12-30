@@ -9,7 +9,6 @@
 #include "town/data.h"
 #include "town/scene/object/active_sets.h"
 
-
 /* Update scene flags, initialize the town map and build its spawn and selection lists. Attach the spawn, resource
  * and cache buffers to the scene. */
 void init_object_set_runtime_pointers(void) {

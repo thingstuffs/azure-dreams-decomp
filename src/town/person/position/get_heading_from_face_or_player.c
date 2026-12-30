@@ -11,8 +11,7 @@
 
 /* For the selected collider and matching slot object, return the heading for the selected face. Otherwise calculate
  * the heading toward the player. */
-s16 get_heading_from_face_or_player(TownObjectRecord *object, ObjectPosition *position)
-{
+s16 get_heading_from_face_or_player(TownObjectRecord *object, ObjectPosition *position) {
     MovingCollider *collider = &town_actor_control.collider;
 
     if (&object->collider.head == collider->head.selected &&

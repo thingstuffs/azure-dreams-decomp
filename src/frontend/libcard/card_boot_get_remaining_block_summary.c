@@ -2,9 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
 /* Returns the first or second remaining-block count according to the selected card channel. */
 s32 card_boot_get_remaining_block_summary(void) {
     s32 *free_blocks;

@@ -7,19 +7,13 @@
 #include "shared/direction.h"
 
 /* Input bits used to encode the familiar slot in an action log payload. */
-enum LogInputMask {
-    LOG_INPUT_FAMILIAR_MASK = 1, /* Keep the collar index before shifting it into the log payload */
-};
+#define LOG_INPUT_FAMILIAR_MASK 1 /* Keep the collar index before shifting it into the log payload */
 
 /* Number of action log entries consumed by an item use. */
-enum LogUseItemSize {
-    LOG_USE_ITEM_ENTRIES = 2, /* Advance past the item action and its target item payload */
-};
+#define LOG_USE_ITEM_ENTRIES 2 /* Advance past the item action and its target item payload */
 
 /* First ActionLogHeader.write_index at which recording stops. */
-enum LogRecordingLimit {
-    LOG_RECORDING_LIMIT = 0xF01U, /* Stop accepting actions before the inline entry buffer fills */
-};
+#define LOG_RECORDING_LIMIT 0xF01U /* Stop accepting actions before the inline entry buffer fills */
 
 /* Records an object action in the dungeon buffer, combining compatible entries. */
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte) {

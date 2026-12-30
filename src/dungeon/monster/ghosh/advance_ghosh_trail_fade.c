@@ -3,7 +3,7 @@
 #include "shared/object_flags.h"
 
 /* Lowers the trail by two units and removes it when its color fade ends. */
-void advance_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position) {
+void update_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position) {
     s16 steps_left;
 
     position->z.v += WORLD_UNITS(2);

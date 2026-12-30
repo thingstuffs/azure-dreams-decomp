@@ -16,11 +16,11 @@ typedef struct Ent Ent;
 
 /* Starts Killer's attack when it can act: a normal attack, or Get Serious, which saves Killer's luck and raises it to
  * 255. */
-void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)
         && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH), try_claim_dungeon_action_slot(actor) == 0)) {
-        body->action_callback.handler = 0;
+        body->action_callback.handler = NULL;
         body->action_phase = 0;
         if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
             body->action_id = KILLER_STATE_GET_SERIOUS;
@@ -40,7 +40,7 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
         }
         SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
         if (!(body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN)) {
             actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
         }

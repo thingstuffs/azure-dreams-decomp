@@ -6,7 +6,6 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card/server_imports.h"
 
-
 /* Creates the screen that loads, copies or deletes saves, with its background, options and information, and sets it
  * to build its slot windows next. */
 CardSaveScreenState *card_dev_create_load_and_manage_screen(ObjectNodeHeader *request) {

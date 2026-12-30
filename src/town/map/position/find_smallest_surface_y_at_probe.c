@@ -9,8 +9,7 @@
  * when there is none. */
 s16 find_smallest_surface_y_at_probe(IntVector3 *position,
                                         TownProbeSample *offsets,
-                                        s32 offset_index)
-{
+                                        s32 offset_index) {
     SurfaceQueryScratch query_position;
     TownProbeSample *offset;
     s16 result;

@@ -16,8 +16,7 @@ struct ObjectNodeHeader;
 
 /* Ends Ghosh's scripted scene: starts a fade, puts Ghosh in phase 1 with its frames and the familiars back into the
  * actor ring. */
-void reset_ghosh_and_relink_familiars(void)
-{
+void reset_ghosh_and_relink_familiars(void) {
     s32 i;
     ActorRecord *familiar;
     ActorRecord *actor;
@@ -37,7 +36,7 @@ void reset_ghosh_and_relink_familiars(void)
 
     for (i = 0; i < 2; i++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[i];
-        if (familiar != 0) {
+        if (familiar != NULL) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }

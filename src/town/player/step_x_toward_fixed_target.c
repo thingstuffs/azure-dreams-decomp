@@ -7,22 +7,21 @@
 #include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "shared/sprite_frame_state.h"
 
-
-/* Move the record value toward 0x4C2 by four and invoke completion handlers on arrival. */
+/* Move the record value toward 1218 by four and invoke completion handlers on arrival. */
 void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 raised_value;
     s16 lowered_value;
     u16 current_x;
 
     current_x = position->x.w.i;
-    if (position->x.w.i < 0x4C2
+    if (position->x.w.i < 1218
             ? (raised_value = current_x + 4,
                position->x.w.i = raised_value,
-               raised_value >= 0x4C2)
+               raised_value >= 1218)
             : (lowered_value = current_x - 4,
                position->x.w.i = lowered_value,
-               lowered_value < 0x4C3)) {
-        position->x.w.i = 0x4C2;
+               lowered_value < 1219)) {
+        position->x.w.i = 1218;
         set_resident_bitmap_bit(sn_open_sekkyo_ready);
         stand_player_and_schedule_mode_dispatch(player, (position), sprite);
     }

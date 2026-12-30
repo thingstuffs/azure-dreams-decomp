@@ -41,9 +41,8 @@
 #include "engine/cd_commands.h"
 #include "shared/disc_layout.h"
 
-
 /* Loads Kid's transition effects, fades the view tint and emits seven rotated sprites, then replaces the actor. */
-void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kid_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
@@ -82,7 +81,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         kid_cue_seek_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &kid_cue_seek_done);
         start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
@@ -110,7 +109,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         s16 effect_index;
         s16 ray_index;
 
-        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+        node = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }
@@ -133,7 +132,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         body->action_timer = 0;
         body->action_phase++;
         for (ray_index = 1; ray_index < 8; ray_index++) {
-            create_randomly_rotated_offset_effect(body, position, sprite, ray_index << 0xA);
+            create_randomly_rotated_offset_effect(body, position, sprite, ray_index << 10);
         }
         return;
     }
@@ -141,7 +140,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         node = body->tail.scratch.kid.effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            body->action_timer = 0x10;
+            body->action_timer = 16;
             body->action_phase++;
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -155,10 +154,10 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, replacement_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == 0) {
+        if (create_status_linked_render_effect(position, replacement_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -171,7 +170,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (actor->creature.target == NULL) {
             return;
         }
-        body->action_timer = 0x10;
+        body->action_timer = 16;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
         new_actor = actor->creature.target;

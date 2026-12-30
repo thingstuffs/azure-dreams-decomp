@@ -9,7 +9,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-
 #include "dungeon/data.h"
 
 /* Spawn quad effects at cell centers with randomized motion, then clear the pending count. */
@@ -31,7 +30,7 @@ void spawn_randomized_quad_effects(void) {
 
     for (quad_index = 0; quad_index < particle_quad_count; quad_index++) {
         vertices = particle_quad_vertices;
-        effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
+        effect = alloc_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect->update_callback = update_rotating_effect_fade;
             register_node(effect, build_sorted_effect_quads);
@@ -49,16 +48,16 @@ void spawn_randomized_quad_effects(void) {
             motion->y.w.i = center_y;
             motion->z.w.i = center_z;
 
-            motion->velocity_x.v = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_y.v = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_z.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_x.v = ((rand() & 0xF) - 8) << 16;
+            motion->velocity_y.v = ((rand() & 0xF) - 8) << 16;
+            motion->velocity_z.v = ((rand() & 0xF) - 8) << 16;
 
             angles = effect->sprite;
             angles->angle_x = (rand() & 0x1FF) - 0x100;
             angles->angle_y = (rand() & 0x1FF) - 0x100;
 
             quad_data = NODE_BODY(effect);
-            quad_data->frames_left = 0x20;
+            quad_data->frames_left = 32;
             quad_data->vertices[0].xy = vertices[quad_index].xy;
             quad_data->vertices[0].z = vertices[quad_index].z;
             quad_data->vertices[1].xy = right->xy;

@@ -10,10 +10,8 @@
 #include "shared/pad_state.h"
 #include "frontend/card/save_operation.h"
 
-
 /* Handle menu selection, directional repeat, and closing from controller input and update status. */
-void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
-{
+void card_boot_handle_slot_selection_input(CardSlotMenuState *menu) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 repeat_buttons;
@@ -86,7 +84,7 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
     }
 
     update_status = card_boot_debounce_card_status_events();
-    no_op_card_stub();
+    noop_card_input_hook();
     if (update_status != CARD_STATUS_PENDING) {
         if (update_status != CARD_STATUS_READY) {
             card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));

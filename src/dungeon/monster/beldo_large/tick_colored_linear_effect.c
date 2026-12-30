@@ -4,10 +4,8 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/landing_sparks.h"
 
-
 /* Advance effect motion, copy its color, and flag expiration when its lifetime ends. */
-void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPosition *motion)
-{
+void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPosition *motion) {
     s16 life_left;
 
     motion->x.v += motion->velocity_x.v;

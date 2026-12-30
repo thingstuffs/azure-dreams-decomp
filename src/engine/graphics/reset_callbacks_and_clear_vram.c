@@ -9,8 +9,7 @@
 
 /* Reset callbacks and the card server flag, initialize the double buffers, clear VRAM and reset the GPU scratch
  * ring. */
-void reset_callbacks_and_clear_vram(void)
-{
+void reset_callbacks_and_clear_vram(void) {
     s32 vram_rect[2];
 
     ResetCallback();

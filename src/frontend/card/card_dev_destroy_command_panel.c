@@ -8,12 +8,9 @@
 
 /* If the options object exists, releases the glyph lists of four of its entries and marks it for removal. */
 void card_dev_destroy_command_panel(ObjectNodeHeader *node) {
-    if (node != 0) {
+    if (node != NULL) {
         card_dev_release_command_panel_text(NODE_BODY(node));
-        {
-            u16 *flags = &node->flags;
-            *flags |= NODE_REMOVE;
-        }
+        NODE_SET_REMOVE(NODE_BODY(node));
         card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
     }
 }

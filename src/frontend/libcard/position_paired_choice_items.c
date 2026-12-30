@@ -3,22 +3,17 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 
-
-
-
-
-
 /* Place the left and right choice items and start each one's cursor stream on its payload word. */
 void position_paired_choice_items(CardChoiceOwner *choice) {
     CardChoiceDisplayNode *left_item;
     CardChoiceDisplayNode *right_item;
 
     left_item = choice->pointers[2];
-    left_item->block->fields.x = 0x40;
-    left_item->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor(&choice->choice_cursors[0], &card_choice_cursor_data, &left_item->draw_commands);
+    left_item->block->fields.x = 64;
+    left_item->block->fields.y = 32;
+    init_scaled_entry_cursor(&choice->choice_cursors[0], &card_choice_cursor_data, &left_item->draw_commands);
     right_item = choice->pointers[3];
-    right_item->block->fields.x = 0xC0;
-    right_item->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor(&choice->choice_cursors[1], &card_choice_cursor_data, &right_item->draw_commands);
+    right_item->block->fields.x = 192;
+    right_item->block->fields.y = 32;
+    init_scaled_entry_cursor(&choice->choice_cursors[1], &card_choice_cursor_data, &right_item->draw_commands);
 }

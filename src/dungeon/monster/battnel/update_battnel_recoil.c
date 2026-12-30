@@ -8,7 +8,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
-
 #include "dungeon/data.h"
 #include "dungeon/monster/battnel.h"
 #include "engine/graphics.h"
@@ -17,7 +16,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Apply directional movement, slow it down, and return the actor to its tile center. */
-void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_battnel_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s16 *x_steps;
     s16 *y_step;
@@ -30,15 +29,15 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
         x_steps = dir_step_x;
-        motion->velocity_x.v =
-            x_steps[direction] << 0x12;
-        motion->velocity_y.v =
-            dir_step_y[direction] << 0x12;
+        position->velocity_x.v =
+            x_steps[direction] << 18;
+        position->velocity_y.v =
+            dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, battnel_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, battnel_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -53,16 +52,16 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         body->action_timer = timer;
 
-        motion->velocity_x.v -= motion->velocity_x.v / 4;
-        motion->velocity_y.v -= motion->velocity_y.v / 4;
+        position->velocity_x.v -= position->velocity_x.v / 4;
+        position->velocity_y.v -= position->velocity_y.v / 4;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
         x_steps = dir_step_x;
         y_step = &dir_step_y[direction];
-        motion->velocity_x.v -=
-            x_steps[direction] << 0xF;
-        motion->velocity_y.v -= *y_step << 0xF;
+        position->velocity_x.v -=
+            x_steps[direction] << 15;
+        position->velocity_y.v -= *y_step << 15;
 
         if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
@@ -73,8 +72,8 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         if (actor->creature.hp == 0) {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, battnel_defeat_direction_frames);
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            begin_actor_defeat_with_frames(body, position, sprite, battnel_defeat_direction_frames);
             return;
         }
         body->action_timer = 4;
@@ -83,8 +82,8 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            motion->velocity_x.v = distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 0x10 >> 1;
-            motion->velocity_y.v = distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0x10 >> 1;
+            position->velocity_x.v = distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16 >> 1;
+            position->velocity_y.v = distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16 >> 1;
         }
 
         body->action_timer--;
@@ -92,8 +91,8 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
         SELECT_VIEW_FRAMES(sprite, battnel_direction_frames, actor->creature.facing);
 
@@ -101,7 +100,7 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_battnel_turn_action;
+        body->action_callback.handler = update_battnel_turn;
         return;
 
     default:

@@ -6,10 +6,6 @@
 #include "shared/audio_commands.h"
 #include "town/map/resource.h"
 
-
-
-
-
 /* Set F_sbs32_pad34, prepare Okami's cape event, reserve town stream 14 and return 0. */
 s32 init_okami_cape_and_reserve_sequence_0e(void) {
     set_script_flag_sbs32_pad34();

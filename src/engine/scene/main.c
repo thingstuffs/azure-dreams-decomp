@@ -17,7 +17,7 @@ int main(void) {
 
     ResetCallback();
     game = GAME_STATE;
-    initialize_hardware_and_game_state();
+    init_hardware_and_game_state();
     scene = &runtime_dispatch_state;
     for (;;) {
         reset_callbacks_and_clear_vram();
@@ -27,7 +27,7 @@ int main(void) {
             game->ticks += animation_tick_scale;
             game_work->frame_counter++;
             scene->update();
-            render_cd_wait_animation_on_new_field();
+            draw_cd_wait_animation_on_new_field();
         }
     }
 }

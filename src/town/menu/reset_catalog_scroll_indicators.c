@@ -10,8 +10,8 @@ void reset_catalog_scroll_indicators(CatalogDisplay *controller) {
     controller->scroll_indicator_visible = 1;
     controller->scroll_blink_timer = 0;
     controller->scroll_direction_mask = 0;
-    node_slots[12]->handler = 0;
-    node_slots[13]->handler = 0;
-    node_slots[26]->handler = 0;
-    node_slots[27]->handler = 0;
+    node_slots[12]->handler = NULL;
+    node_slots[13]->handler = NULL;
+    node_slots[26]->handler = NULL;
+    node_slots[27]->handler = NULL;
 }

@@ -7,11 +7,9 @@
 #include "frontend/card/save.h"
 #include "frontend/card/server_aliases.h"
 
-
 /* Remember an occupied slot as the copy source and continue menu input. If empty, show the no-save notice and wait
  * for it to close. */
-void card_dev_select_copy_source(CardSaveOperationBody *menu)
-{
+void card_dev_select_copy_source(CardSaveOperationBody *menu) {
     void (*next_callback)(CardSaveOperationBody *menu);
     ObjectNodeHeader *object_base;
     s32 entry_index;
@@ -26,7 +24,7 @@ void card_dev_select_copy_source(CardSaveOperationBody *menu)
     } else {
         menu->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_no_saved_game_notice(object_base);
-        next_callback = card_dev_poll_save_result_and_resume_menu_input;
+        next_callback = card_dev_poll_status_and_dismiss_dialog;
     }
     (NODE_HEADER(menu))->update_callback = next_callback;
 }

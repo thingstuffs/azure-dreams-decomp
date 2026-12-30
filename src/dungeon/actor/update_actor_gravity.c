@@ -3,19 +3,13 @@
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
 
-
-
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-
-
-
-
 /* Except while actors are choosing, runs the Wall of Ice's actions, moves it (under gravity when enabled), lands it,
  * refreshes its ground height when asked and keeps it asleep. */
-void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_wall_of_ice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *update_obj = actor;
     ActorActionHandler callback;
     s32 x;
@@ -34,32 +28,31 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         return;
     }
 
-
     callback = update_obj->action_callback.handler;
-    if (callback != 0) {
-        callback(update_obj, motion, sprite, update_obj);
+    if (callback != NULL) {
+        callback(update_obj, position, sprite, update_obj);
     }
-    actor_gravity_callbacks[update_obj->action_id](update_obj, motion, sprite, update_obj);
+    actor_gravity_callbacks[update_obj->action_id](update_obj, position, sprite, update_obj);
 
-    x = motion->x.v;
-    dx = motion->velocity_x.v;
-    y = motion->y.v;
-    dy = motion->velocity_y.v;
-    motion->x.v = x + dx;
-    motion->y.v = y + dy;
+    x = position->x.v;
+    dx = position->velocity_x.v;
+    y = position->y.v;
+    dy = position->velocity_y.v;
+    position->x.v = x + dx;
+    position->y.v = y + dy;
 
     if (update_obj->action_state_flags & ACTION_NO_GRAVITY) {
         update_obj->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (update_obj->fall_ticks) * FALL_SPEED_PER_TICK;
+        position->velocity_z.v += (update_obj->fall_ticks) * FALL_SPEED_PER_TICK;
         update_obj->fall_ticks++;
     }
     fall_offset = actor->height_offset.value;
-    fall_speed = motion->velocity_z.v;
+    fall_speed = position->velocity_z.v;
     fall_flags = actor->action_state_flags;
     actor->height_offset.value = fall_offset + fall_speed;
 
-    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             (update_obj->creature.ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         base_height_u = (u16)update_obj->creature.ground_height;
         base_height = update_obj->creature.ground_height;
@@ -72,7 +65,7 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
             } else {
                 actor->height_offset.parts.high = ground_height - base_height_u;
             }
-            motion->velocity_z.v = 0;
+            position->velocity_z.v = 0;
             update_obj->creature.state_flags |= ACTOR_GROUNDED;
             actor->fall_ticks = 0;
         }
@@ -89,8 +82,7 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         update_obj->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-
-    motion->z.w.i = (update_obj->creature.ground_height) + actor->height_offset.parts.high;
+    position->z.w.i = (update_obj->creature.ground_height) + actor->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     update_obj->creature.state_flags |= ACTOR_ASLEEP;
 }

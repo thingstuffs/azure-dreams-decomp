@@ -19,6 +19,5 @@ void start_player_bicycle_ride(void) {
     TownPlayerRecord *target = &town_player_record;
     ObjectNodeHeader *node = NODE_HEADER(target);
 
-
     install_player_bicycle_handlers(target, node->position, node->sprite);
 }

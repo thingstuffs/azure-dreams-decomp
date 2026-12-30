@@ -20,7 +20,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
     u8 state = player->actor.action_phase;
     switch (state) {
     case PLAYER_PICKUP_BEGIN:
-        player->actor.action_timer = 0x10;
+        player->actor.action_timer = 16;
         player->actor.action_phase++;
         break;
     case PLAYER_PICKUP_WAIT:
@@ -33,7 +33,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
                 return;
             }
         }
-        player->carried_or_pushed_object = 0;
+        player->carried_or_pushed_object = NULL;
         player->actor.action_callback.player_handler = handle_player_input;
         break;
     }

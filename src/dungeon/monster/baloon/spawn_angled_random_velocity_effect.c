@@ -20,18 +20,18 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
     SpriteDecayState *decay;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
+    effect = alloc_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         decay = NODE_BODY(effect);
-        effect->update_callback = advance_damped_effect_motion_and_color;
+        effect->update_callback = update_damped_effect_motion_and_color;
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
-        effect->position->z.w.i = parent->position->z.w.i - 0x58;
+        effect->position->z.w.i = parent->position->z.w.i - 88;
         direction = &actor_direction_step_pairs[FACING_DIRECTION(angle)];
         position_x = effect->position;
-        position_x->x.w.i += direction->x * 0x12;
+        position_x->x.w.i += direction->x * 18;
         position_y = effect->position;
-        position_y->y.w.i += direction->y * 0x12;
+        position_y->y.w.i += direction->y * 18;
         effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v =
@@ -44,8 +44,8 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
         velocity_y = effect->position;
         velocity_y->velocity_y.v += direction->y * 0x1C0000;
         decay->angle = angle;
-        decay->life = 0xC;
-        decay->initial_life = 0xC;
+        decay->life = 12;
+        decay->initial_life = 12;
         register_node(effect, queue_projected_points_with_additive_blend);
         decay->initial.word = color;
         decay->display.word = color;

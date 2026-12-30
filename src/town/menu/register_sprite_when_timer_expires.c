@@ -6,9 +6,6 @@
 #include "town/menu/effect.h"
 #include "shared/slus_callbacks.h"
 
-
-
-
 /* Count down; at zero draw the sprite again and hand over to unregister_sprite_when_timer_expires for 10 ticks, so
  * that it blinks. */
 void register_sprite_when_timer_expires(TownObjectRecord *object) {

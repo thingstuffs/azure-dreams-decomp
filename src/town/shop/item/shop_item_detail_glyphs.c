@@ -37,7 +37,7 @@ static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output,
         }
     } else {
         if (category != ITEM_KIND_BALL) {
-            return 0;
+            return NULL;
         }
         format_int_space_padded(item->amount, 2, &text[0xB]);
         convert_string_digits_to_small_glyphs(&text[0xB]);
@@ -46,17 +46,17 @@ static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output,
 }
 
 /* Allocates an item text object and marks it for removal if value formatting fails. */
-void *allocate_and_initialize_shop_object(DungeonItemEntry *item) {
+void *create_shop_item_text(DungeonItemEntry *item) {
     void *allocated_object;
     void *result_object;
 
-    allocated_object = allocate_node_body(0x100);
+    allocated_object = alloc_node_body(0x100);
     result_object = allocated_object;
-    if (allocated_object != 0) {
+    if (allocated_object != NULL) {
         result_object = allocated_object;
-        if (format_item_value_and_flag_marker(allocated_object, item) == 0) {
+        if (format_item_value_and_flag_marker(allocated_object, item) == NULL) {
             flag_object_for_removal(allocated_object);
-            result_object = 0;
+            result_object = NULL;
         }
     }
     return result_object;

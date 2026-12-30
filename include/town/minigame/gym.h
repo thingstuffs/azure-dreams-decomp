@@ -8,7 +8,7 @@ extern s16 gym_lane;
 extern s16 gym_lane_delay;
 extern s16 gym_lane_positions[];
 
-/* Controller body created by initialize_gym_minigame and linked at the
+/* Controller body created by create_gym_minigame and linked at the
  * first word of every score object. Score updates signal flags 1/2 and
  * read the score signed. */
 

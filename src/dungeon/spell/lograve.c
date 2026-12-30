@@ -59,8 +59,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 }
 
 /* Creates a yellow sprite with a random radial angle, copied source motion, and an overridden height. */
-void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
-{
+void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent) {
     s32 random_value;
     ObjectPosition *object_block;
     RandomizedSourceEffectBody *body;
@@ -70,7 +69,7 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
     void *result;
     u16 ground_height;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
         object->update_callback = D_80024048;
@@ -103,7 +102,7 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
 }
 
 /* Rotates a sprite through timed movement, a pause, and accelerating vertical motion before removal. */
-void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 state;
     u16 state_unsigned;
     s32 timer;
@@ -129,13 +128,13 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
 
     switch (state) {
     case ROTATING_LIFT_TRAVEL:
-        x_position = motion->x.v;
-        x_velocity = motion->velocity_x.v;
-        y_velocity = motion->velocity_y.v;
-        z_velocity = motion->velocity_z.v;
-        motion->x.v = x_position + x_velocity;
-        motion->y.v += y_velocity;
-        motion->z.v += z_velocity;
+        x_position = position->x.v;
+        x_velocity = position->velocity_x.v;
+        y_velocity = position->velocity_y.v;
+        z_velocity = position->velocity_z.v;
+        position->x.v = x_position + x_velocity;
+        position->y.v += y_velocity;
+        position->z.v += z_velocity;
         move_timer = body->timer;
         move_duration = body->move_frames;
         if (move_timer < move_duration)
@@ -156,8 +155,8 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
         return;
 
     case ROTATING_LIFT_RISE:
-        motion->z.v -= timer << 16;
-        if (body->timer < 0x18) {
+        position->z.v -= timer << 16;
+        if (body->timer < 24) {
             return;
         }
         body->timer = 0; body->phase++;
@@ -183,19 +182,19 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
     ScaledRotatingEffectBody *body;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         ObjectPosition *transform;
 
         body = NODE_BODY(object);
-        object->update_callback = &advance_scaled_rotating_effect;
+        object->update_callback = &update_scaled_rotating_effect;
         body->parent = parent;
         body->phase = 0;
         body->timer = 0;
         variant_random = rand();
         body->unk_12 = variant_random % 7;
         body->move_frames = parent->travel_frames;
-        body->wait_frames = 0x1C - parent->timer;
+        body->wait_frames = 28 - parent->timer;
         render = object->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->source = &scaled_rotating_effect_commands;
@@ -210,11 +209,11 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         *transform = *parent_position;
         move_frames = body->move_frames;
         velocity_z = ((transform->velocity_z.v * move_frames) -
-                          (parent->timer << 0x13)) / move_frames;
+                          (parent->timer << 19)) / move_frames;
         transform->velocity_z.v = velocity_z;
         return object;
     }
-    return 0;
+    return NULL;
 }
 
 /* spell.phase of the spell that lifts its target and lets it drop. The _ASTRAY ones do the same without a target. */
@@ -238,8 +237,7 @@ enum TargetLiftSpellPhase {
 };
 
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
-void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
-{
+void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor;
     ActorRecord *target;
     enum { DELTA_OFFSET = sizeof(ObjectPosition) / sizeof(s16) };
@@ -267,7 +265,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
     case TARGET_LIFT_AT_CASTER:
         actor_node = NODE_HEADER(actor);
         if (get_sprite_attachment_offset(actor_node->sprite->source, actor_node->sprite,
-            &flight_work.offset, 0) == 0) {
+            &flight_work.offset, 0) == NULL) {
             if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
@@ -287,7 +285,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
-        if (actor->creature.target != 0) {
+        if (actor->creature.target != NULL) {
             destination = NODE_HEADER(actor->creature.target)->position;
             effect->target_position = destination;
             effect->target = actor->creature.target;
@@ -473,7 +471,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         if (effect->child_updates != 0) {
             break;
         }
-        g_dungeon_status.active_actor = 0;
+        g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(effect);
         break;
 

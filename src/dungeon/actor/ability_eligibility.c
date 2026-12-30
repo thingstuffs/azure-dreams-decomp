@@ -22,10 +22,10 @@
 #include "shared/spell_ids.h"
 #include "dungeon/level/generation_cell.h"
 
-enum { ABILITY_SCAN_START_MASK = 3 };
-enum { ABILITY_USE_ROLL_MASK = 3 };
-enum { ABILITY_REPEAT_ROLL_MASK = 0xF };
-enum { TARGET_TIE_ROLL_MASK = 3 };
+#define ABILITY_SCAN_START_MASK 3
+#define ABILITY_USE_ROLL_MASK 3
+#define ABILITY_REPEAT_ROLL_MASK 0xF
+#define TARGET_TIE_ROLL_MASK 3
 
 /* copy_species_name_to_actor copies a fixed block and limits the visible species name separately. */
 enum SpeciesNameLayout {
@@ -192,8 +192,7 @@ s32 get_spell_range(s16 spell_id) {
 }
 
 /* Selects a usable ability or adjacent attack and sets the angle toward the target. */
-s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability)
-{
+s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability) {
     u16 rounding_or_tile_flags;
     s32 slots_checked;
     s16 selected_action;
@@ -326,8 +325,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
  * tile beside it within reach but in another room. If the player and another actor are equally near, the player is
  * picked if the other is out of MP, or else one time in four by a per-turn roll; a player met later in the turn
  * order is not considered on a tie. */
-ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit)
-{
+ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit) {
     ActorRecord *candidate;
     ActorRecord *base;
     ActorRecord *best;
@@ -341,7 +339,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
     s32 best_cmp;
 
     candidate = actor;
-    best = 0;
+    best = NULL;
     player_candidate = best;
     special_score = 0x100;
     base = candidate;
@@ -394,10 +392,10 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
         }
     }
 
-    if (player_candidate == 0) {
+    if (player_candidate == NULL) {
         return best;
     }
-    if (best == 0) {
+    if (best == NULL) {
         best = player_candidate;
     } else {
         special_cmp = special_score;
@@ -416,8 +414,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
 }
 
 /* Finds the first targetable actor in the room of tile (x, y) or within one tile of it, or returns NULL. */
-ActorRecord *find_next_actor_in_room_or_adjacent(s32 x, s32 y, ActorRecord *end, ActorRecord *owner)
-{
+ActorRecord *find_next_actor_in_room_or_adjacent(s32 x, s32 y, ActorRecord *end, ActorRecord *owner) {
     s32 search_room;
     s16 room_index;
     s32 target_x;
@@ -486,8 +483,7 @@ s16 has_familiar_with_combined_action(void) {
 
 /* Picks the actor's ability with the highest effective level, ties by element advantage over element_mask. Returns
  * its action code, 5 to 7, or -1. */
-s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
-{
+s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask) {
     s16 selected_action;
     s16 best_score;
     s16 best_level;
@@ -551,9 +547,7 @@ s16 check_actor_targetable(ActorRecord *actor) {
 }
 
 /* find_familiar_slot_index returns a saved familiar index or a failure marker. */
-enum FamiliarSlotResult {
-    FAMILIAR_SLOT_NOT_FOUND = -1, /* No carried familiar entry points to this actor */
-};
+#define FAMILIAR_SLOT_NOT_FOUND (-1) /* No carried familiar entry points to this actor */
 
 /* Finds the familiar slot referenced by a type-19 inventory record, or returns -1. */
 s32 find_familiar_slot_index(ActorRecord *target) {
@@ -595,7 +589,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
     lookup_code = get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y);
     if (lookup_code != FLOOR_MARKER_NONE) {
         *(s16 *)&temporary_item_record = lookup_code | (ITEM_KIND_ELEVATOR << ITEM_KIND_SHIFT);
-        ((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
+        ((PlayerRecord *)primary_actor_record)->selected_floor_entry = NULL;
         return;
     } else {
         map_index_bits = find_entry_at_tile_coordinates(sprite->tile_x,
@@ -610,7 +604,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
                 ((PlayerRecord *)primary_actor_record)->selected_floor_entry = map_entry;
                 return;
             }
-            ((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
+            ((PlayerRecord *)primary_actor_record)->selected_floor_entry = NULL;
             return;
         }
 
@@ -629,7 +623,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
         owner = primary_actor_record;
         CLEAR_ITEM_ENTRY(&temporary_item_record);
     }
-    ((PlayerRecord *)owner)->selected_floor_entry = 0;
+    ((PlayerRecord *)owner)->selected_floor_entry = NULL;
 }
 
 /* Return the player's selected entry. The temporary record is returned instead if it holds an elevator or a
@@ -697,8 +691,7 @@ s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 directio
 
 /* Returns 1 if the tile at this position is blocked or has no floor for z, else 0; a map cell without a face gives
  * 0. */
-s16 is_position_blocked_or_without_floor(u16 x, u16 y, s16 z)
-{
+s16 is_position_blocked_or_without_floor(u16 x, u16 y, s16 z) {
     s16 flags_or_height;
     u16 grid_x;
     u16 grid_y;
@@ -738,7 +731,7 @@ s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     shifted_sector = direction >> DIRECTION_SHIFT;
     sector_arg = shifted_sector & DIRECTION_MASK;
 
-    if (target != 0) {
+    if (target != NULL) {
         return 0;
     }
     call_x = tile_x;
@@ -781,7 +774,7 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
     u32 tile_center_y;
 
     source_z = z;
-    if (target == 0) {
+    if (target == NULL) {
         cell = x >> TILE_SHIFT;
         probe_x = cell - 1;
         cell_y = y >> TILE_SHIFT;
@@ -803,10 +796,10 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
                     x_distance = 0 - x_distance;
                 }
                 x_offset = 0;
-                if (x_distance >= 0x16) {
+                if (x_distance >= 22) {
                     x_step = TILE_SIZE;
                     if (center_delta > 0) {
-                        x_step = -0x40;
+                        x_step = -64;
                     }
                     x_offset = x_step;
                 }
@@ -815,10 +808,10 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
                 if (center_delta < 0) {
                     y_offset = 0 - y_offset;
                 }
-                if (y_offset >= 0x16) {
+                if (y_offset >= 22) {
                     y_offset = TILE_SIZE;
                     if (center_delta > 0) {
-                        y_offset = -0x40;
+                        y_offset = -64;
                     }
                 } else {
                     y_offset = 0;
@@ -834,9 +827,7 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
 }
 
 /* The signed status timer determines whether a new value cancels an existing effect. */
-enum StatusTimerMask {
-    STATUS_VALUE_SIGN_BIT = 0x80, /* Detect a change of sign that clears the matching status */
-};
+#define STATUS_VALUE_SIGN_BIT 0x80 /* Detect a change of sign that clears the matching status */
 
 /* Renews a status in the four slots, or clears it if the timer is zero or of opposite sign. A status not yet there
  * is added with any value, zero too. Newly added sleep and paralysis end each other. With no free slot, the lowest

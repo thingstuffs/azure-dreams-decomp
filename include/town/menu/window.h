@@ -9,7 +9,6 @@
 #include "engine/node/registration.h"
 #include "engine/node/allocation.h"
 
-
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -34,7 +33,6 @@ typedef struct TownScriptBuffer {
     u8 script_text[1];
 } TownScriptBuffer;
 
-
 /* The corner builder adds the two unsigned offsets before applying width and height. */
 typedef struct TownWindowRectangle {
     u16 x;
@@ -52,7 +50,7 @@ void update_town_spawns_and_camera(void);
 void reset_town_spawn_lists(void);
 void spawn_town_objects_in_view_rectangles(void);
 s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant, u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry);
-void initialize_town_resource_context(TownRectangle **entries);
+void init_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
 void clear_spawn_entry_active_flags(TownSpawnEntry *records);
 void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, SignedPair16 *min_point);
@@ -72,7 +70,7 @@ s32 kewn_namewin_open(void);
 s32 kewn_namewin_close_check(void);
 s32 t_soukowin_open(void);
 s32 t_soukowin_close_check(void);
-void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void init_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -126,6 +124,6 @@ void init_child_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameSta
 void init_okami_asleep_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_ghosh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void create_town_spawn_and_camera_controller(void);
-void initialize_projected_sprite_chain_a(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_animated_town_sprite_b(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

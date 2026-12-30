@@ -4,8 +4,7 @@
 #include "frontend/libcard.h"
 
 /* Updates source and selected slot markers across five card entries, then refreshes the slot details. */
-void card_boot_refresh_copy_slot_markers(CardSlotMenuState *menu)
-{
+void card_boot_refresh_copy_slot_markers(CardSlotMenuState *menu) {
     s32 index;
 
     for (index = 0; index < CARD_SLOT_COUNT; index++) {

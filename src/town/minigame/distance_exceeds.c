@@ -24,7 +24,6 @@ static __inline__ s16 distance_exceeds(s32 limit, s32 distance) {
 
 static s32 state;
 
-
 /* When the player interacts with the object and a script or map change is pending, turns its mesh and moves the
  * player toward a Y limit; next time turns it back. */
 void update_turning_mesh_and_move_player(TurningMeshBody *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
