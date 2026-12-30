@@ -136,7 +136,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_and_execute_actor_step(entity, position, sprite, actor);
+            choose_u_boat_move(entity, position, sprite, actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
@@ -152,7 +152,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             }
             actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-                choose_and_execute_actor_step(entity, position, sprite, actor);
+                choose_u_boat_move(entity, position, sprite, actor);
                 return;
             }
         }
@@ -210,7 +210,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             player_actor = &dungeon_player_actor->actor;
 
             if ((unsigned short)player_actor->action_data.halves.high != 0) {
-                choose_and_execute_actor_step(entity, position, sprite, actor);
+                choose_u_boat_move(entity, position, sprite, actor);
                 return;
             }
             player_actor->action_data.halves.high = 2;
@@ -229,7 +229,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
 
         case TURN_ACTION_MOVE:
         default:
-            choose_and_execute_actor_step(entity, position, sprite, actor);
+            choose_u_boat_move(entity, position, sprite, actor);
             return;
         }
     }

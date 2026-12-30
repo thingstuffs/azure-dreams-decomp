@@ -98,15 +98,13 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         motion->y.v += motion->velocity_y.v;
         if (!(body->creature.state_flags & ACTOR_HOVERING) &&
             !(body->action_state_flags & ACTION_NO_GRAVITY)) {
-            motion->velocity_z.v = motion->velocity_z.v +
-                (body->fall_ticks * FALL_SPEED_PER_TICK);
+            motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
             body->fall_ticks++;
         } else {
             body->fall_ticks = 0;
         }
 
-        body->height_offset.value = body->height_offset.value +
-            motion->velocity_z.v;
+        body->height_offset.value += motion->velocity_z.v;
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             view_direction = VIEW_DIRECTION(actor_base->creature.facing);
@@ -188,8 +186,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 tile_center(sprite->tile_y),
                 actor_base->creature.ground_height - HEIGHT_STEP);
             if (tile_height < TERRAIN_NO_FLOOR) {
-                body->height_offset.parts.high = body->height_offset.parts.high +
-                    (actor_base->creature.ground_height - tile_height);
+                body->height_offset.parts.high += actor_base->creature.ground_height - tile_height;
                 actor_base->creature.ground_height = tile_height;
             }
         }

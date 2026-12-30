@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_display_element_layout_g00630.imports.json",
-      "declaration": "include/town/shop/display_element_layout_g00630.h"
+      "declaration": "include/town/shop/monster_status/player_portrait_and_hp_bar.h"
     }
   },
   "views": {},

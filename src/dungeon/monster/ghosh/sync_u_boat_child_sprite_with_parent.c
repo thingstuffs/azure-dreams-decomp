@@ -10,7 +10,7 @@
 #include "slus.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 #include "shared/actor_status_flags.h"
 
 /* Follow the U-Boat's position, facing, size and palette. Tint the child from the parent's status and remove it on
@@ -23,7 +23,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     ObjectNodeHeader *owner;
     ActorRecord *parent_actor;
     ActorRecord *saved_parent;
-    SpriteFrameState *linked;
+    SpriteFrameState *parent_sprite;
     ObjectPosition *source;
     s32 facing_index;
     s32 direction_index;
@@ -39,7 +39,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     position = position_arg;
     sprite = sprite_arg;
     owner = actor->tail.scratch.ghosh_child.parent;
-    linked = owner->sprite;
+    parent_sprite = owner->sprite;
     source = owner->position;
     parent_actor = NODE_BODY(owner);
     saved_parent = parent_actor;
@@ -53,7 +53,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
         advance_sprite_animation_and_textures(sprite);
     }
 
-    if (linked->frameTable == ghosh_uboat_move_direction_frames) {
+    if (parent_sprite->frameTable == ghosh_uboat_move_direction_frames) {
         advance_sprite_animation_and_textures(sprite);
         advance_sprite_animation_and_textures(sprite);
     }
@@ -78,7 +78,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
         actor->sprite_direction = direction_index;
     }
 
-    sprite->flags = linked->flags;
+    sprite->flags = parent_sprite->flags;
     position->x.w.i = source->x.w.i;
     position->y.w.i = source->y.w.i;
     position->z.w.i = source->z.w.i;
@@ -86,9 +86,9 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     view_direction = VIEW_DIRECTION(actor->creature.facing);
     depth_bias = view_direction_depth_biases[view_direction];
     sprite->depth_bias = depth_bias << 2;
-    sprite->scale_x = linked->scale_x;
-    sprite->scale_y = linked->scale_y;
-    sprite->clut = linked->clut;
+    sprite->scale_x = parent_sprite->scale_x;
+    sprite->scale_y = parent_sprite->scale_y;
+    sprite->clut = parent_sprite->clut;
 
     if (owner->flags & NODE_REMOVE) {
         NODE_MARK_REMOVE(actor);

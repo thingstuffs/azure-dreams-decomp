@@ -1,7 +1,7 @@
-#include "dungeon/system/quad_turn.h"
+#include "town/map/check_scratch_quad_half_turn_gaps.h"
 #include "dungeon/system.h"
 #include "shared/direction.h"
-#include "town/map/forward_surface_query_with_argument_g01117.h"
+#include "town/map/map_surface_queries.h"
 
 /* Turn check for the corners of a quad.
  * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:

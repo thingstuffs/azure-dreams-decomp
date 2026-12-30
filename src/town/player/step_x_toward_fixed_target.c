@@ -4,7 +4,7 @@
 #include "engine/object.h"
 #include "town/player.h"
 
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "shared/sprite_frame_state.h"
 
 

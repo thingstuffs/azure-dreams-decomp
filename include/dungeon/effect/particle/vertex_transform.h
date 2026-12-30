@@ -5,8 +5,8 @@
 
 /* Stack request consumed by the transform. The vertex arrays may alias. */
 typedef struct VertexTransformRequest {
-    void *source;
-    void *destination;
+    SVECTOR *source;
+    SVECTOR *destination;
     SVECTOR rotation;
     SVECTOR translation;
     short count;

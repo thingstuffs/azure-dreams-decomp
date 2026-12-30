@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/data.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 /* Set bit 0 of the target display flags unless the menu is switched off. */
 void set_menu_display_flag_unless_switched_off(void) {

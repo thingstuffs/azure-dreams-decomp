@@ -1,5 +1,5 @@
-#include "town/shop/dispatch_indexed_handler_g01154.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/shop/item_move_menu_selection_and_paging.h"
+#include "town/menu/storage/item_transfer_menu.h"
 #include "town/shop.h"
 
 void dispatch_page_change_handler(struct ObjectNodeHeader *node, s32 handler_index) {

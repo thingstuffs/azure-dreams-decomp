@@ -3,7 +3,7 @@
 #include "town/scene/object.h"
 #include "town/scene/flags.h"
 
-/* This TOWN module's copy of check_flag_test_record (src/town/scene/flags/check_flag_test_record.c). */
+/* This TOWN module's copy of check_flag_test_record (src/town/scene/draft/check_flag_test_record.c). */
 
 #include "town/scene/flags/bitmap_test.h"
 

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_initialize_effect_and_adjust_value_g01140.imports.json",
-      "declaration": "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+      "declaration": "include/town/player/bicycle/riding_controls_and_dismount.h"
     },
     "D_80083780": {
       "symbol": "D_80083780",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_initialize_effect_and_adjust_value_g01140.imports.json",
-      "declaration": "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+      "declaration": "include/town/player/bicycle/riding_controls_and_dismount.h"
     }
   },
   "views": {},

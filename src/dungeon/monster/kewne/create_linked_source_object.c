@@ -16,7 +16,7 @@ void create_linked_source_object(ActorRecord *source_actor) {
 
     controller = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &NODE_HEADER(source_actor)->next);
     if (controller != 0) {
-        controller->update_callback = func_801756D4;
+        controller->update_callback = advance_linked_particle_effect_state;
         body = NODE_BODY(controller);
         body->owner = source_actor;
         controller->position = NODE_HEADER(source_actor)->position;

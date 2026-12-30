@@ -1,5 +1,5 @@
 /* Approach the target height first, then spin toward the target X and Y and start falling. */
-#include "town/player/target_motion_g00547.h"
+#include "town/player/motion/target_height_and_spinning_approach.h"
 #include "town/player.h"
 #include "town/player/object.h"
 #include "town/player/record.h"

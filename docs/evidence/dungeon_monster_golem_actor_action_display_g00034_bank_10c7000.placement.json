@@ -61,7 +61,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-        "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+        "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
       },
       {
         "symbol": "D_80083460",
@@ -70,7 +70,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-        "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+        "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
       },
       {
         "symbol": "D_80175F48",

@@ -1,5 +1,5 @@
 /* Initialize and resolve event selection with a fallback entry. */
-#include "town/scene/event_selection_g00721.h"
+#include "town/scene/player_home/event_selection.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "shared/audio_commands.h"

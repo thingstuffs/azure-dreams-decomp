@@ -21,7 +21,7 @@
 #include "slus.h"
 #include "shared/sprite_source.h"
 #include "town/player/state.h"
-#include "town/person/person_record_history_g00592.h"
+#include "town/person/kewne/player_position_history.h"
 #include "shared/pad_state.h"
 #include "shared/game_state.h"
 
@@ -30,7 +30,7 @@
 
 /* Turn the newly allocated node into a collectible coin. */
 static __inline__ void init_slot_coin(
-    ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position, s16 *digits, const u8 *interaction_script)
+    ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position, s16 *coin_counts, const u8 *interaction_script)
 {
     SlotPayoutBody *payout_state;
     SpriteFrameState *coin_sprite;
@@ -45,18 +45,18 @@ static __inline__ void init_slot_coin(
     coin_sprite->scale_x = coin_sprite->scale_y = ONE;
 
     /* Drop the largest remaining denomination first. */
-    if (digits[SLOTS_HUNDREDS] != 0) {
-        digits[SLOTS_HUNDREDS]--;
+    if (coin_counts[SLOTS_HUNDREDS] != 0) {
+        coin_counts[SLOTS_HUNDREDS]--;
         payout_state->place = SLOTS_HUNDREDS;
-    } else if (digits[SLOTS_TENS] != 0) {
-        digits[SLOTS_TENS]--;
+    } else if (coin_counts[SLOTS_TENS] != 0) {
+        coin_counts[SLOTS_TENS]--;
         payout_state->place = SLOTS_TENS;
         coin_sprite->clut -= SLOTS_COIN_CLUT_STEP;
-    } else if (digits[SLOTS_ONES] != 0) {
+    } else if (coin_counts[SLOTS_ONES] != 0) {
         /* BYTES: A direct += selects the same palette but shifts jump targets. */
         u16 *clut = &coin_sprite->clut;
 
-        digits[SLOTS_ONES]--;
+        coin_counts[SLOTS_ONES]--;
         payout_state->place = SLOTS_ONES;
         *clut += SLOTS_COIN_CLUT_STEP;
     }
@@ -283,7 +283,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
 
     case SLOTS_PAY_OUT:
     {
-        s16 *digits;
+        s16 *coin_counts;
 
         /* Restore the player action on tick nine, independently of the coin interval. */
         machine->ticks++;
@@ -295,8 +295,8 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         }
 
         /* Close only after an interval in which no pickup set the live bit. */
-        digits = slot_payout_digits;
-        if (digits[SLOTS_ONES] + digits[SLOTS_TENS] + digits[SLOTS_HUNDREDS] == 0) {
+        coin_counts = slot_payout_digits;
+        if (coin_counts[SLOTS_ONES] + coin_counts[SLOTS_TENS] + coin_counts[SLOTS_HUNDREDS] == 0) {
             if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
                 machine->bet = SLOTS_NO_BET;
                 set_advance_inner_value_callback(slot_bet_display_object);
@@ -311,7 +311,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         if (jackpot_or_coin == NULL) {
             return;
         }
-        init_slot_coin(jackpot_or_coin, machine, position, digits, interaction_script);
+        init_slot_coin(jackpot_or_coin, machine, position, coin_counts, interaction_script);
         return;
     }
     }

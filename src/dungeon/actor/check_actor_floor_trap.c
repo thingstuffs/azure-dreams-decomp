@@ -22,7 +22,7 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
     DungeonGlobalStatus *dungeon_state;
     DungeonItemEntry *entries;
     s32 trap_index_or_moves;
-    s32 result;
+    s32 no_trap_queued;
     s32 cost;
     s8 queued_moves;
 
@@ -40,7 +40,7 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
     trap_index_or_moves = find_entry_at_tile_coordinates(sprite->tile_x,
                                   sprite->tile_y,
                                   target->creature.ground_height);
-    result = 1;
+    no_trap_queued = 1;
     if (trap_index_or_moves >= 0) {
         entries = floor_objects;
         if (!(entries[trap_index_or_moves].flags & TRAP_HIDDEN)) {
@@ -61,7 +61,7 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
 
         update_actor_status_and_mp(target);
         begin_actor_floor_trap_action(sprite, target);
-        result = 0;
+        no_trap_queued = 0;
     }
-    return result;
+    return no_trap_queued;
 }

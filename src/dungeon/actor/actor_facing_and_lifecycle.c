@@ -32,7 +32,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
 s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     void *active_entity;
-    s32 entity_flags;
+    s32 property_flags;
     s32 direction;
     s32 action_type;
     u16 action_flags;
@@ -119,15 +119,15 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                     u32 party_bit_or_action;
 
                     body->action_callback.handler = 0;
-                    entity_flags = entity->creature.property_flags;
+                    property_flags = entity->creature.property_flags;
                     entity->creature.state_flags &= ~ACTOR_LEAVE_PENDING;
-                    if (entity_flags & ACTOR_STAND_IN) {
-                        entity->creature.property_flags = entity_flags | ACTOR_LEAVE_AFTER_FADE;
+                    if (property_flags & ACTOR_STAND_IN) {
+                        entity->creature.property_flags = property_flags | ACTOR_LEAVE_AFTER_FADE;
                         begin_actor_fade_out(body, position, sprite, entity);
                         return 0;
                     }
-                    entity->creature.property_flags = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
-                    party_bit_or_action = entity_flags & ACTOR_PARTY_MEMBER;
+                    entity->creature.property_flags = property_flags & ~ACTOR_LEAVE_AFTER_FADE;
+                    party_bit_or_action = property_flags & ACTOR_PARTY_MEMBER;
                     if (party_bit_or_action) {
                         party_bit_or_action = ACTOR_STATE_RECALL;
                     } else {

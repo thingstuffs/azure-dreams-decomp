@@ -14,16 +14,16 @@ struct SpriteFrameState;
 
 /* Callback entry in the preserved town transfer image. */
 
-/* initialize_object_state_from_selector.c */
+/* init_object_sprite_collider_without_handlers.c */
 void init_object_sprite_collider_without_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* initialize_optional_object_state.c */
 void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, TownStateHandler *state_handlers);
 
-/* init_trigger_action_object.c */
+/* init_seraphim_sword_pickup_check.c */
 void init_seraphim_sword_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
-/* init_item_flag_check_object.c */
+/* init_hikewne_egg_pickup_check.c */
 void init_hikewne_egg_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* select_object_state_by_mode.c */

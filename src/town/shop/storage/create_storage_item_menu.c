@@ -10,11 +10,11 @@
 #include "slus.h"
 #include "town.h"
 #include "town/person.h"
-#include "town/person/entity_display_owner_g00624.h"
+#include "town/shop/storage_command_display_setup.h"
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 #include "town/shop.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;

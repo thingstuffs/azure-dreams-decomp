@@ -6,7 +6,7 @@
 #include "town/player/record.h"
 #include "shared/object_index_slots.h"
 #include "town/person/cardinal_direction.h"
-#include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person/person_object_lifecycle.h"
 #include "town/person.h"
 #include "shared/town_person_ids.h"
 

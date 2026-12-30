@@ -16,13 +16,13 @@ struct Position;
 /* clear_blocked_motion.c */
 void clear_blocked_motion(ObjectPosition *motion);
 
-/* clear_player_motion_entry.c */
+/* reset_player_motion_and_mode_dispatch.c */
 void reset_player_motion_and_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* copy_motion_parameters_and_reset_flag.c */
 void copy_motion_parameters_and_reset_flag(struct TownPlayerRecord *player, ObjectPosition *position);
 
-/* initialize_object_from_motion_data.c */
+/* start_player_step_out_and_back.c */
 void start_player_step_out_and_back(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* move_entity_in_current_direction.c */
@@ -34,7 +34,7 @@ void move_player_halfway_to_target(struct TownPlayerRecord *player, ObjectPositi
 /* step_perpendicular_to_input.c */
 void step_perpendicular_to_input(ObjectPosition *position_data);
 
-/* move_value_toward.c */
+/* step_y_toward_fixed_target.c */
 s32 step_y_toward_fixed_target(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* start_random_radial_spawns.c */
@@ -61,7 +61,7 @@ void initialize_motion_action(struct TownPlayerRecord *entity, struct ObjectPosi
 extern u8 *motion_interpolation_direction_frames[];
 extern IntVector3 player_halfway_target;
 
-/* noop_at_ffc.c */
+/* no_op_town_player_update.c */
 void no_op_town_player_update(void);
 
 #endif

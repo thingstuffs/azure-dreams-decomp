@@ -148,7 +148,10 @@
       "home": "dungeon/func_80B9993C",
       "foff": "0xBD793C",
       "vma": "0x8015513C",
-      "size": 1064
+      "size": 1064,
+      "bindings": {
+        "0x80174574": "0x801557C4"
+      }
     },
     {
       "row": "dungeon/func_80BB7D64",
@@ -156,7 +159,10 @@
       "home": "dungeon/func_80B99D64",
       "foff": "0xBD7D64",
       "vma": "0x80155564",
-      "size": 608
+      "size": 608,
+      "bindings": {
+        "0x80174574": "0x801557C4"
+      }
     },
     {
       "row": "dungeon/func_80BB7FC4",

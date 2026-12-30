@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_state_callback_g00544.imports.json",
-      "declaration": "include/town/player/state_callback_g00544.h"
+      "declaration": "include/town/player/state/scripted_motion_and_deferred_actions.h"
     }
   },
   "views": {},

@@ -5,7 +5,7 @@
 /* Directional actor effects and their spiraling particle animation. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/directional_actor.h"
+#include "dungeon/spell/lebind/paralysis_and_spiraling_sprites.h"
 #include "shared/object_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_property_flags.h"

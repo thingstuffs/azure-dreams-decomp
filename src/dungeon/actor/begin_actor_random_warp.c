@@ -7,13 +7,13 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-#include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "dungeon/actor/tile_overlap_recovery.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 /* Resets entity state, selects a new position, and increments the dungeon counter. */
 void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity_state) {
     s32 tile_mask;
-    s32 flags;
+    s32 state_flags;
     s32 tile_x;
     s32 tile_y;
     void *tile_x_ptr;
@@ -23,12 +23,12 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused_positio
     entity->action_callback.handler = NULL;
     entity->action_timer = 0x10;
     entity->action_state_flags |= ACTION_NO_GRAVITY;
-    flags = entity_state->creature.state_flags | ACTOR_UNAVAILABLE;
-    entity_state->creature.state_flags = flags;
+    state_flags = entity_state->creature.state_flags | ACTOR_UNAVAILABLE;
+    entity_state->creature.state_flags = state_flags;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (flags & ACTOR_PLAYER_SIDE) {
+    if (state_flags & ACTOR_PLAYER_SIDE) {
         tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

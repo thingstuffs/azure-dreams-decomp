@@ -2,7 +2,7 @@
  * temporary actors exist. */
 #include "shared/vector.h"
 #include "engine/graphics/sprite_animation.h"
-#include "dungeon/effect/transform.h"
+#include "dungeon/spell/deorock/storm_wall_sprites.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/system/random.h"

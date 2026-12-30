@@ -1,4 +1,4 @@
-#include "slus/jtbl_80041344.h"
+#include "engine/graphics/run_image_load_commands.h"
 
 #include "common.h"
 #include "engine/graphics.h"
@@ -16,15 +16,15 @@ static inline void *image_command_data(CdImageStreamCommand *commands, u32 offse
 void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch)
 {
     CdImageStreamCommand *entry = commands;
-    u16 entry_size;
+    u16 next_offset;
     s32 color_index, index_flags_or_relocations, item_count;
     CdImageRelocation *reloc;
-    s32 vram_offset, palette_count;
+    s32 clut_id, palette_count;
     s32 case_or_flags;
     u16 *color;
-    u16 *src; /* the colours of a palette command */
+    u16 *palettes; /* the colours of a palette command */
     s32 src_offset;
-    s32 flags;
+    s32 skip_flags;
     CdImageStreamCommand *command;
 
     for (;;) {
@@ -43,39 +43,39 @@ void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch)
             DrawSync(GPU_SYNC_WAIT);
             break;
         case IMAGE_PALETTES - 1:
-            vram_offset = entry->args.upload.clut_id;
+            clut_id = entry->args.upload.clut_id;
             palette_count = entry->args.upload.palette_count;
             src_offset = command->header.source;
-            flags = (s16)entry->args.upload.flags;
-            src = image_command_data(commands, src_offset);
+            skip_flags = (s16)entry->args.upload.flags;
+            palettes = image_command_data(commands, src_offset);
             goto call_tile;
         case IMAGE_PALETTES_NOT_KEPT - 1:
             case_or_flags = entry->args.upload.flags;
-            vram_offset = entry->args.upload.clut_id;
+            clut_id = entry->args.upload.clut_id;
             palette_count = entry->args.upload.palette_count;
             src_offset = command->header.source;
             case_or_flags |= PALETTES_NOT_KEPT;
-            src = image_command_data(commands, src_offset);
+            palettes = image_command_data(commands, src_offset);
             goto sign_flags;
         case IMAGE_PALETTES_BLEND_ALL - 1:
-            src = image_command_data(commands, command->header.source);
+            palettes = image_command_data(commands, command->header.source);
             item_count = entry->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
-            color = src;
+            color = palettes;
             color++;
             for (index_flags_or_relocations = 1; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
                 *color |= PALETTE_STP_BIT;
                 color++;
             }
             case_or_flags = entry->args.upload.flags;
-            vram_offset = entry->args.upload.clut_id;
+            clut_id = entry->args.upload.clut_id;
             palette_count = entry->args.upload.palette_count;
             /* BUG: 4 is no flag; the other routine sets PALETTES_NOT_KEPT here, so this one remembers the palettes
              * unless the command's own flags say not to. */
             case_or_flags |= 4;
             goto sign_flags;
         case IMAGE_PALETTES_BLEND - 1:
-            src = image_command_data(commands, command->header.source);
-            color = src;
+            palettes = image_command_data(commands, command->header.source);
+            color = palettes;
             item_count = entry->args.upload.palette_count;
             for (index_flags_or_relocations = 0; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
                 color++;
@@ -85,15 +85,15 @@ void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch)
                 }
             }
             case_or_flags = entry->args.upload.flags;
-            vram_offset = entry->args.upload.clut_id;
+            clut_id = entry->args.upload.clut_id;
             palette_count = entry->args.upload.palette_count;
             case_or_flags |= PALETTES_NOT_KEPT;
 sign_flags:
             index_flags_or_relocations = case_or_flags << 16;
             index_flags_or_relocations >>= 16;
-            flags = index_flags_or_relocations;
+            skip_flags = index_flags_or_relocations;
 call_tile:
-            upload_vram_row_and_cache(src, vram_offset, palette_count, flags);
+            upload_vram_row_and_cache(palettes, clut_id, palette_count, skip_flags);
             DrawSync(GPU_SYNC_WAIT);
             break;
         case IMAGE_UNPACK - 1:
@@ -113,9 +113,9 @@ call_tile:
                 reloc->data.address = image_command_data(commands, reloc->data.offset);
             }
         }
-        entry_size = entry->header.next;
-        entry = (CdImageStreamCommand *)((u8 *)entry + entry_size);
-        if (entry_size == IMAGE_COMMAND_END) {
+        next_offset = entry->header.next;
+        entry = (CdImageStreamCommand *)((u8 *)entry + next_offset);
+        if (next_offset == IMAGE_COMMAND_END) {
             image_load_data_base = 0;
             return;
         }

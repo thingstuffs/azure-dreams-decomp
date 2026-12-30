@@ -1,5 +1,5 @@
 #include "script_symbols.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "engine/cd.h"

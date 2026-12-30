@@ -4,7 +4,7 @@
 #include "engine/texture.h"
 #include "engine/util.h"
 #include "town/shop/object.h"
-#include "town/person/four_slot_object_owner_g00628.h"
+#include "town/shop/storage_list_display_setup.h"
 
 /* Initializes object resources and defaults, returning whether the auxiliary allocation succeeds. */
 s32 initialize_storage_menu_resources(StorageMenuObject *menu, s32 entry_count) {

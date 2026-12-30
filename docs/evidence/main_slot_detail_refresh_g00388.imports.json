@@ -8,7 +8,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_slot_detail_refresh_g00388.imports.json",
-      "declaration": "include/frontend/libcard/slot_detail_refresh_g00388.h"
+      "declaration": "include/frontend/libcard/slot_detail_refresh.h"
     }
   },
   "views": {},

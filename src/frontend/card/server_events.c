@@ -6,7 +6,7 @@
 #include "common.h"
 #include "sdk/libapi.h"
 #include "sdk/memory.h"
-#include "modules/main_server_ship.h"
+#include "frontend/libcard/boot_card_server_state.h"
 #include "main.h"
 
 /* Opens and enables memory card events, exiting if any setup step fails. */

@@ -12,37 +12,37 @@
 s32 card_dev_advance_selected_operation(void)
 {
     s32 operation;
-    s32 return_code;
+    s32 status;
     s32 *completion_flag;
 
     operation = card_ui_operation_state;
-    return_code = CARD_STATUS_PENDING;
+    status = CARD_STATUS_PENDING;
     if (operation != CARD_OPERATION_NONE) {
         switch (operation) {
         case CARD_OPERATION_INFO:
             card_dev_drain_hardware_events();
-            if ((_card_clear_80408684(card_selected_channel) != 0) &&
-                ((_card_status_80408644(card_selected_channel != 0) & 4) != 0)) {
+            if ((card_server__card_clear(card_selected_channel) != 0) &&
+                ((card_server__card_status(card_selected_channel != 0) & 4) != 0)) {
                 card_ui_event_mode = operation;
                 card_ui_operation_state++;
                 break;
             }
             card_ui_operation_state = CARD_OPERATION_NONE;
-            return_code = CARD_STATUS_FAILED;
+            status = CARD_STATUS_FAILED;
             break;
         case CARD_OPERATION_LOAD:
             completion_flag = dev_card_channel_completion_flags;
             if (card_selected_channel != 0) {
                 completion_flag++;
             }
-            return_code = CARD_STATUS_UNFORMATTED;
+            status = CARD_STATUS_UNFORMATTED;
             *completion_flag = 0;
             card_ui_operation_state = CARD_OPERATION_NONE;
             break;
         default:
-            return_code = CARD_STATUS_FAILED;
+            status = CARD_STATUS_FAILED;
             break;
         }
     }
-    return return_code;
+    return status;
 }

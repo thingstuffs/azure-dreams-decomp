@@ -33,7 +33,7 @@ ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *posit
 
     s32 held_word;
     ActorRecord *actor_state;
-    ObjectNodeHeader *result;
+    ObjectNodeHeader *held_item_node;
     void *message_start;
     ObjectPosition *item_position;
     HeldItemAttachment *attachment;
@@ -80,18 +80,18 @@ print_message:
         }
     }
 
-    result = create_item_render_object(&NODE_HEADER(player)->next, item, 0, 0, 0);
-    if (result == 0) {
+    held_item_node = create_item_render_object(&NODE_HEADER(player)->next, item, 0, 0, 0);
+    if (held_item_node == 0) {
         return 0;
     }
 
-    result->update_callback = update_held_item_attachment;
-    item_position = result->position;
+    held_item_node->update_callback = update_held_item_attachment;
+    item_position = held_item_node->position;
     item_position->x.w.i = tile_center(sprite->tile_x);
     item_position->y.w.i = tile_center(sprite->tile_y);
     item_position->z.w.i = actor_state->creature.ground_height - 0x30;
 
-    attachment = NODE_BODY(result);
+    attachment = NODE_BODY(held_item_node);
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
     item_word = *(s32 *)item;
     attachment->expiry_mode = HELD_EXPIRE_CARRY;
@@ -117,7 +117,7 @@ print_message:
     play_sound_if_enabled(AUDIO_PICK_UP);
     actor_state->creature.state_flags |= ACTOR_CARRYING;
     clear_item_slot(item);
-    return result;
+    return held_item_node;
 
     return 0;
 }

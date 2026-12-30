@@ -2,7 +2,7 @@
 #include "dungeon/menu_cache_party_menu.h"
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu/state.h"
-#include "dungeon/system/submit_control_and_reset_status.h"
+#include "dungeon/system/menu_and_floor_cd_reads.h"
 #include "engine/cd.h"
 #include "engine/node/allocation.h"
 #include "dungeon/menu_cache_selection.h"

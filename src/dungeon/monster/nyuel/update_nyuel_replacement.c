@@ -111,7 +111,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (node == NULL) {
             return;
         }
-        node->update_callback = &func_8017487C;
+        node->update_callback = &play_replacement_effect_and_restore_tint;
         register_node(node, project_sprite_chain);
         body->action_data.nodes[0] = node;
         node->position->x.v = position->x.v;

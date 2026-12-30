@@ -2,7 +2,7 @@
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 /* Color-cycling radial bands, rotating spark effects, and movement toward reachable tiles. */
-#include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/spell/deaforth.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/travel.h"
@@ -190,7 +190,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     POLY_GT4 *packet;
     RadialBandQuadScratch *scratch;
     s32 texture_u;
-    s16 texture_id;
+    s16 texture_page;
     ScratchPair *screen_xy0;
     ScratchPair *screen_xy1;
     ScratchPair *screen_xy2;
@@ -206,7 +206,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     setlen(packet, GPU_POLY_GT4_LENGTH);
     packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
 
-    texture_id = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, MESH_BAND_PAGE_X, MESH_BAND_PAGE_Y);
+    texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, MESH_BAND_PAGE_X, MESH_BAND_PAGE_Y);
     texture_u = (texture_index << 16) >> 13;
     texture_u += 0x80;
     screen_xy0 = &scratch->screen[0];
@@ -216,7 +216,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     depth_cue = &scratch->depth_cue;
     transform_flags = &scratch->gte_flag;
 
-    packet->tpage = texture_id;
+    packet->tpage = texture_page;
     packet->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
     packet->u0 = texture_u;
     packet->v0 = BAND_V_TOP;

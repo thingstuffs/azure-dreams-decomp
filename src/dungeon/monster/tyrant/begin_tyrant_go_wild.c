@@ -4,7 +4,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/tyrant/actions.h"
-#include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
+#include "dungeon/monster/tyrant/begin_tyrant_go_wild.h"
 #include "dungeon/level/tile.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"

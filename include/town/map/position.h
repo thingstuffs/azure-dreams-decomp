@@ -18,7 +18,7 @@ void apply_building_tile_entry(s16 x, s16 y, u8 entry_index);
 /* copy_building_tiles_at_position.c */
 void copy_building_tiles_at_position(s16 x, s16 y, u16 *src_tiles);
 
-/* init_view_reference_entity.c */
+/* spawn_minigame_player.c */
 void spawn_minigame_player(void);
 
 /* spawn_paired_radial_effects.c */

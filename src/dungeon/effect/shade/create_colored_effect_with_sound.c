@@ -38,7 +38,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         effect_data->lifetime = 0x1E;
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = effect->position;
         position->x.w.i = anchor->position->x.w.i;
         position->y.w.i = anchor->position->y.w.i;
@@ -58,6 +58,6 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
             play_sound_if_enabled(sound);
         }
         dungeon_status = &g_dungeon_status;
-        dungeon_status->activity_counts.parts.pending_action_count = dungeon_status->activity_counts.parts.pending_action_count + 1;
+        dungeon_status->activity_counts.parts.pending_action_count++;
     }
 }

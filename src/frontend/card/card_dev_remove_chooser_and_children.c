@@ -14,8 +14,8 @@ void card_dev_remove_chooser_and_children(ObjectNodeHeader *node) {
     s32 global_flags;
 
     if (node == 0) {
-        printf_8007C040(card_memory_assert_format, card_memory_assert_filename, 0x183);
-        exit_8007BEF0(1);
+        card_server_printf(card_memory_assert_format, card_memory_assert_filename, 0x183);
+        card_server_exit(1);
     }
 
     menu = NODE_BODY(node);

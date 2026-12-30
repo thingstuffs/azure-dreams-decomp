@@ -1,7 +1,7 @@
 /* Copies nonzero cells from a size-prefixed block into the shared map grid. */
 #include "common.h"
 #include "town/map.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "shared/game_work.h"
 
 /* Returns the current value of town_tile_grid. */

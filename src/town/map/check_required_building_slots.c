@@ -1,5 +1,5 @@
 #include "shared/town_building_ids.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "common.h"
 #include "town/map.h"
 #include "modules/town_ovl_3fe0d0_p00.h"

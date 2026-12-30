@@ -1,5 +1,5 @@
 /* State countdown updates. */
-#include "town/shop/state_countdown_updates_g00558.h"
+#include "town/scene/monster_hut/timed_item_slot_targeting.h"
 #include "town/shop.h"
 #include "town/scene/motion.h"
 #include "shared/item_ids.h"

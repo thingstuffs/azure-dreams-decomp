@@ -6,7 +6,7 @@
 #include "shared/slus_callbacks.h"
 
 /* Creates a bouncing pickup from copied source and motion data and initializes its sprite. */
-void create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion)
+void create_bouncing_pickup(BettingCoin *coin, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *allocated;
     BettingCoin *payload;
@@ -17,13 +17,13 @@ void create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_mot
     allocated = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (allocated != 0) {
         payload = NODE_BODY(allocated);
-        *payload = *source_data;
+        *payload = *coin;
         allocated->update_callback = update_bouncing_pickup;
         *allocated->position = *source_motion;
         register_node(allocated, project_sprite_chain);
         part = allocated->sprite;
         part->scale_x = part->scale_y = ONE;
-        part->source = minigame_pickup_sprite_sources[source_data->kind];
+        part->source = minigame_pickup_sprite_sources[coin->kind];
         part->frame_index = 0;
         part->frame_ticks = 0;
         part->color.word = COLOR_NEUTRAL;

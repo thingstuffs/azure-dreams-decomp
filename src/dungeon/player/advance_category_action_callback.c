@@ -9,7 +9,7 @@
 
 /* Runs a banked callback and advances the object state when it completes. */
 void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
-    DungeonItemEntry *callback_data;
+    DungeonItemEntry *pending_item;
     u8 state;
     u32 **callback_table;
     u32 row_index;
@@ -20,9 +20,9 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
 
     state = player->actor.action_phase;
     if (state == PLAYER_ITEM_EFFECT_RUN || state == PLAYER_ITEM_EFFECT_RUN_AND_HOLD) {
-        callback_data = player->pending_item_action;
-        row_index = callback_data->kind - 1;
-        entry_index = callback_data->subtype - 1;
+        pending_item = player->pending_item_action;
+        row_index = pending_item->kind - 1;
+        entry_index = pending_item->subtype - 1;
         callback_table = dungeon_category_action_handlers;
         callback_entry = callback_table[row_index][entry_index];
         bank = callback_entry >> ITEM_HANDLER_BANK_SHIFT;
@@ -31,7 +31,7 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
         if (bank != 0) {
             bank_selector_no_op(--bank);
         }
-        if (callback(ITEM_TARGET_RESUMED(actor), callback_data, ITEM_ACTION_RESUMED, 0) != 0) {
+        if (callback(ITEM_TARGET_RESUMED(actor), pending_item, ITEM_ACTION_RESUMED, 0) != 0) {
             player->pending_item_action = 0;
             player->actor.action_phase += 1;
             return;

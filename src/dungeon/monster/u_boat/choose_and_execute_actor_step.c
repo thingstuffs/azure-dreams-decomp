@@ -22,8 +22,8 @@ static __inline__ void queue_step_with_dive_status(ActorRecord *actor,
 }
 
 /* Once its choice is closed, only a surfaced U-Boat tries an attack from here. */
-void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position,
-                                   SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_u_boat_move(ActorRecord *body, ObjectPosition *position,
+                        SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
     u32 actor_flags;
     /* BYTES: The turn, then the floor height. A second local compiles to other code. */

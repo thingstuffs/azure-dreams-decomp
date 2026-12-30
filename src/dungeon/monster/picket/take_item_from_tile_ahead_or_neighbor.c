@@ -17,7 +17,7 @@
 /* Takes the floor item ahead, or one from the actor ahead; theft protection guards only the player's items. Returns the
  * item taken, or 0.
  */
-s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
+DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 direction = FACING_DIRECTION(actor->creature.facing);
     s16 ground_index;
@@ -30,9 +30,9 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
                                                      sprite->tile_y + dir_step_y[direction],
                                                      actor->creature.ground_height);
     if (ground_index >= 0) {
-        picket_item_result[0] = *(s32 *)&dungeon_ground_items[ground_index];
+        *(s32 *)&picket_item_result = *(s32 *)&dungeon_ground_items[ground_index];
         CLEAR_ITEM_ENTRY(&dungeon_ground_items[ground_index]);
-        return picket_item_result;
+        return &picket_item_result;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (target != NULL) {
@@ -56,9 +56,9 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
                 return 0;
             }
             item = &GAME_STATE->items[count_or_index];
-            picket_item_result[0] = *(s32 *)item;
+            *(s32 *)&picket_item_result = *(s32 *)item;
             clear_item_slot(item);
-            return picket_item_result;
+            return &picket_item_result;
         }
         if (target->creature.carried_item.kind == ITEM_KIND_NONE) {
             return 0;
@@ -66,9 +66,9 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
         if (target->creature.carried_item.flags & ITEM_IN_USE) {
             return 0;
         }
-        picket_item_result[0] = *(s32 *)&target->creature.carried_item;
+        *(s32 *)&picket_item_result = *(s32 *)&target->creature.carried_item;
         CLEAR_ITEM_ENTRY(&target->creature.carried_item);
-        return picket_item_result;
+        return &picket_item_result;
     }
     return 0;
 }

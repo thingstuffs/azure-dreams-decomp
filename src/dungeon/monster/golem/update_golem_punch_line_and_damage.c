@@ -73,7 +73,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
             if (effect->travel_steps < line_geometry.offset.vy) {
                 effect->travel_steps = line_geometry.offset.vy;
             }
-            effect->travel_steps = effect->travel_steps >> 5;
+            effect->travel_steps >>= 5;
             if (effect->travel_steps == 0) {
                 effect->travel_steps = 1;
             }
@@ -104,7 +104,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
                     effect->travel_steps = distance;
                 }
             }
-            effect->travel_steps = effect->travel_steps >> 5;
+            effect->travel_steps >>= 5;
             if (effect->travel_steps == 0) {
                 effect->travel_steps = 1;
             }
@@ -198,7 +198,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
     case GOLEM_LINE_RETURN:
     {
         SpriteFrameState *return_owner_sprite;
-        u16 flags;
+        u16 owner_sprite_flags;
 
         if (effect->phase_ticks < effect->travel_steps) {
             position->velocity_x.v *= 2;
@@ -214,11 +214,11 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
         position->y.v = line_geometry.base.y.v;
         position->z.v = line_geometry.base.z.v;
         return_owner_sprite = effect->owner_sprite;
-        flags = return_owner_sprite->flags;
-        if (!(flags & SPRITE_ANIM_PAUSED)) {
+        owner_sprite_flags = return_owner_sprite->flags;
+        if (!(owner_sprite_flags & SPRITE_ANIM_PAUSED)) {
             break;
         }
-        return_owner_sprite->flags = flags & ~SPRITE_ANIM_PAUSED;
+        return_owner_sprite->flags = owner_sprite_flags & ~SPRITE_ANIM_PAUSED;
         effect->phase++;
         effect->phase_ticks = 0;
     }

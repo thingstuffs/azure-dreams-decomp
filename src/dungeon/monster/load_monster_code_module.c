@@ -1,6 +1,6 @@
 #include "common.h"
 #include "engine/cd.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "sdk/libc.h"
 #include "slus.h"
 #include "dungeon/data.h"

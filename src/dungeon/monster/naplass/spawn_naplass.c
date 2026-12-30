@@ -6,7 +6,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/actor/state_ids.h"
-#include "dungeon/monster/naplass/allocate_actor_effect_object.h"
+#include "dungeon/monster/naplass/spawn_naplass.h"
 #include "shared/monster_ids.h"
 #include "dungeon/monster/naplass.h"
 #include "dungeon/monster/dragon.h"

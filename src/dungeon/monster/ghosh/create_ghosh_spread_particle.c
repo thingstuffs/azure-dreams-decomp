@@ -8,6 +8,7 @@
 
 #include "dungeon/data.h"
 #include "shared/direction.h"
+#include "dungeon/effect/shade.h"
 struct ObjectNodeHeader;
 
 /* Creates a directional Ghosh particle with forward-biased velocity and wide or narrow random spread
@@ -20,7 +21,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != 0) {
-        effect->update_callback = &func_801718E4;
+        effect->update_callback = &advance_damped_effect_and_expire;
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
         effect->position->z.w.i = parent->position->z.w.i - 0x14;

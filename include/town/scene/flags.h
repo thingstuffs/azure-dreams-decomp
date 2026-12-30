@@ -5,11 +5,11 @@
 #include "common.h"
 
 
-/* clear_referenced_object_active_flag.c */
+/* clear_total_progress_state.c */
 void clear_total_progress_state(void);
 
 
-/* set_referenced_object_active_flag.c */
+/* set_total_progress_state.c */
 void set_total_progress_state(void);
 
 

@@ -8,9 +8,9 @@ void build_land_building_from_saved_values(void);
 
 /* The script invokes these services for building, sound and camera changes. */
 void build_hospital_on_hospital_lot(void);
-void play_sound_with_bit_1000(s32 code);
+void stop_sound_by_code(s32 code);
 void start_slow_event08_and_09_sequence_fade(void);
-void play_town_sound_1704(void);
+void stop_town_sound_704(void);
 void start_slow_town_sequence_fade(void);
 void set_camera_chase(void);
 void reset_tcame_chase_fix_services(void);

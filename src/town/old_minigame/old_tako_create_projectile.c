@@ -18,12 +18,12 @@ void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_posit
     TakoProjectileBody *body;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         body = NODE_BODY(object);
         *body = *init_data;
         object->update_callback = old_tako_update_projectile;
-        register_node_8003BC18(object, project_sprite_chain_8003C558);
+        old_minigame_register_node(object, old_minigame_project_sprite_chain);
         position = object->position;
         sprite = object->sprite;
         position->x.v = WORLD_UNITS(0x538);

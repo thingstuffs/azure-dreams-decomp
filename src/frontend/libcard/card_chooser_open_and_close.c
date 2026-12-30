@@ -1,6 +1,6 @@
 
 struct ObjectNodeHeader;
-#include "frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+#include "frontend/libcard/card_chooser_open_and_close.h"
 #include "dungeon/system.h"
 #include "shared/object_flags.h"
 #include "frontend/libcard.h"

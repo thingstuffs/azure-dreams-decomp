@@ -57,7 +57,7 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
             /* BYTES: Write the same packed color to the third vertex after the fourth vertex. Separate members split the word into byte stores. */
             *(s32 *)&packet->red2 = color_23;
             SetPolyG4(packet);
-            packet->code = packet->code | GPU_CODE_SEMI_TRANS;
+            packet->code |= GPU_CODE_SEMI_TRANS;
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_pending_record_values_g00577.imports.json",
-      "declaration": "include/town/player/pending_record_values_g00577.h"
+      "declaration": "include/town/player/sprite_group_attachment_callbacks.h"
     },
     "D_80082E80": {
       "symbol": "D_80082E80",

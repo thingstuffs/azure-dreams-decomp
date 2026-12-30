@@ -1,6 +1,6 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/menu_display.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "town/data.h"
 #include "engine/texture.h"
 #include "dungeon/menu_cache.h"
@@ -18,7 +18,7 @@
 #include "slus.h"
 #include "slus/card_selection_display_data.h"
 #include "slus/item_menu_primary_page_data.h"
-#include "slus/sort_rank_81540.h"
+#include "engine/menu/category_sort.h"
 #include "town/shop/item.h"
 #include "town/shop/position.h"
 #include "engine/graphics.h"
@@ -261,20 +261,20 @@ void populate_item_page_text(MenuPanelState *display)
     index = display->list->page * ITEM_MENU_PAGE_SIZE;
     categories = itemCategoryTable;
     do {
-        s32 mode;
+        s32 glyph_style;
         DungeonItemEntry *entry;
         const char *text;
 
         if (index >= display->visible_count) {
             break;
         }
-        text = get_item_label_and_text_style(display->list->entries[index], &mode);
+        text = get_item_label_and_text_style(display->list->entries[index], &glyph_style);
         entry = display->list->entries[index];
         if ((categories[entry->kind].records.full[entry->subtype].flags & ITEM_ASKS_SECOND_ITEM) && (entry->flags & ITEM_MARKED)) {
-            mode = GLYPH_MARKED_STYLE;
+            glyph_style = GLYPH_MARKED_STYLE;
         }
         index++;
-        display->parts[part]->handler = create_label_glyph_entries(text, mode);
+        display->parts[part]->handler = create_label_glyph_entries(text, glyph_style);
         part++;
     } while (part < ITEM_PART_LABEL_BASE);
 }

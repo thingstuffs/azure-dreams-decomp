@@ -4,7 +4,7 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-#include "town/map/display_fade_g00643.h"
+#include "town/map/fading_text_banner.h"
 #include "shared/entity.h"
 
 /* Create an object at the supplied position and initialize its callback and display data. */

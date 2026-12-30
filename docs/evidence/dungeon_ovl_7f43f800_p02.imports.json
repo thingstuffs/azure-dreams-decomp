@@ -254,7 +254,7 @@
       ],
       "basis": "Mapped physical entry of the registered complete function; clients only store or compare this callback address. Preserve callable identity rather than claiming data storage."
     },
-    "func_80170D2C": {
+    "func_800D68F4": {
       "vma": 2148994348,
       "foff": 13833516,
       "map": "native_bank",

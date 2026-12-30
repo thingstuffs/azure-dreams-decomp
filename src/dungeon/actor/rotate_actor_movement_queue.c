@@ -16,22 +16,22 @@
 void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
     s32 clear_mask;
     s32 set_mask;
-    s32 status_result;
+    s32 no_occupancy;
     u8 next_x;
     u8 next_y;
 
     if (actor->creature.movement_queue_state & PATH_LENGTH_MASK) {
-        status_result = get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY);
-        if (status_result == 0) {
-            s32 flags;
+        no_occupancy = get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY);
+        if (no_occupancy == 0) {
+            s32 state_flags;
             u8 tile_x;
             u8 tile_y;
 
-            flags = actor->creature.state_flags;
+            state_flags = actor->creature.state_flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
@@ -45,16 +45,16 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
         sprite->tile_y = next_y;
         actor->creature.ground_height = actor->creature.action_param;
         actor->creature.facing =  actor->creature.movement_facing;
-        if (status_result == 0) {
-            s32 flags;
+        if (no_occupancy == 0) {
+            s32 state_flags;
             u8 tile_x;
             u8 tile_y;
 
-            flags = actor->creature.state_flags;
+            state_flags = actor->creature.state_flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             set_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 set_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             set_tile_flags_or_count_occupant(tile_x, tile_y, set_mask);

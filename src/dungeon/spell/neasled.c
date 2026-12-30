@@ -3,7 +3,7 @@
 /* Projectile launch and impact sequencing, damped motion, and delayed sprite fading. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/particle/fade_effect_sprite_to_black.h"
+#include "dungeon/spell/neasled.h"
 #include "dungeon/data.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -41,13 +41,14 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
     ObjectPosition endpoint;
     SVECTOR launch;
     VertexTransformRequest request;
-    SVECTOR velocity;
+    SVECTOR particle_offset;
     ObjectNodeHeader *object;
     SpriteFrameState *part_sprite;
     SpriteFadeCountdownBody *particle;
     s32 i;
     s32 distance;
-    s32 covered;
+    s32 distance_covered;
+    s32 step_number;
     s32 travel;
     s32 heading;
 
@@ -117,12 +118,12 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             distance = abs(j);
         }
         effect->steps_left = 0;
-        for (covered = 0; covered < distance << 16; covered += 0xD6666) {
+        for (distance_covered = 0; distance_covered < distance << 16; distance_covered += 0xD6666) {
             effect->steps_left++;
         }
         distance = 0;
-        for (covered = 1; covered <= effect->steps_left; covered++) {
-            distance += covered;
+        for (step_number = 1; step_number <= effect->steps_left; step_number++) {
+            distance += step_number;
         }
         /* BYTES: the product is worked out for each axis; one value for both differs. */
         travel = effect->steps_left * 0x66666;
@@ -144,10 +145,10 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             if (object != 0) {
                 part_sprite = object->sprite;
                 object->update_callback = update_sprite_fade_countdown_effect;
-                velocity.vx = -(rand() & 0x1FF);
-                velocity.vy = velocity.vz = 0;
-                request.source = &velocity;
-                request.destination = &velocity;
+                particle_offset.vx = -(rand() & 0x1FF);
+                particle_offset.vy = particle_offset.vz = 0;
+                request.source = &particle_offset;
+                request.destination = &particle_offset;
                 /* BYTES: 40 for each step, written as 32 and 8; one product differs. */
                 j = 0x300 - (effect->initial_steps - effect->steps_left) * 32 - (effect->initial_steps - effect->steps_left) * 8;
                 particle = NODE_BODY(object);
@@ -168,9 +169,9 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
                 object->position->x.v = motion->x.v + (((rand() & 0x1FF) - 0xFF) << 9);
                 object->position->y.v = motion->y.v + (((rand() & 0x1FF) - 0xFF) << 9);
                 object->position->z.v = motion->z.v + (((rand() & 0x1FF) - 0xFF) << 9);
-                object->position->x.v += (velocity.vx << 12) + (direction_x << 21);
-                object->position->y.v += (velocity.vy << 12) + (direction_y << 21);
-                object->position->z.v += velocity.vz << 12;
+                object->position->x.v += (particle_offset.vx << 12) + (direction_x << 21);
+                object->position->y.v += (particle_offset.vy << 12) + (direction_y << 21);
+                object->position->z.v += particle_offset.vz << 12;
                 object->position->velocity_x.v = motion->velocity_x.v >> 3;
                 object->position->velocity_y.v = motion->velocity_y.v >> 3;
                 object->position->velocity_z.v = motion->velocity_z.v >> 3;

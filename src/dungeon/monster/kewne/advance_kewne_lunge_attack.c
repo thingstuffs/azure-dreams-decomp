@@ -7,7 +7,7 @@
 #include "shared/dir_step.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
@@ -23,18 +23,18 @@ void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     s32 delta_y;
     s32 direction;
     u16 timer;
-    u16 flags;
+    u16 sprite_flags;
 
     switch (body->action_phase) {
     case ACTOR_QUICK_ATTACK_WIND_UP:
-        flags = sprite->flags;
-        if (flags & SPRITE_OFFSCREEN) {
-            sprite->flags = flags | SPRITE_ANIM_DONE;
+        sprite_flags = sprite->flags;
+        if (sprite_flags & SPRITE_OFFSCREEN) {
+            sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        if ((flags & SPRITE_ANIM_DONE) == 0) {
+        if ((sprite_flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
         if (body->height_offset.parts.high != 0) {

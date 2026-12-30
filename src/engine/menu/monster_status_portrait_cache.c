@@ -1,7 +1,7 @@
 /* Initialize and refresh monster status resource cache. */
 #include "shared/actor_status_ids.h"
 #include "sdk/libgpu_types.h"
-#include "town/shop/monster_status_resource_cache_g00636.h"
+#include "engine/menu/monster_status_portrait_cache.h"
 #include "town/shop.h"
 #include "town/shop/state.h"
 #include "slus.h"
@@ -72,14 +72,14 @@ void clear_monster_status_texture(SpritePartCommand *texture) {
 
 /* Invalidates changed cached state and starts the corresponding CD operations. */
 s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
-    s32 state_code;
+    s32 element_priority;
     s16 *cache_row;
     s16 *cached_state;
 
     status->species_code = get_monster_status_species_code(status->actor);
-    state_code = get_actor_element_priority(status->actor);
-    status->palette_index = state_code;
-    if (state_code == 3) {
+    element_priority = get_actor_element_priority(status->actor);
+    status->palette_index = element_priority;
+    if (element_priority == 3) {
         status->palette_index = 0;
     }
     if (release_monster_status_request_handles(status) != 0) {

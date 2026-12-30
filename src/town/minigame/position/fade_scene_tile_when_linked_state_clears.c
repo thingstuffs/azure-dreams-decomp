@@ -9,17 +9,17 @@
 void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile) {
     GymState *controller;
     s32 state;
-    u16 prev_state;
+    u16 state_value;
 
     controller = tile->owner;
-    /* The state is read twice, into state and prev_state, because the simpler form does not match. */
+    /* The state is read twice, into state and state_value, because the simpler form does not match. */
     state = tile->state;
-    prev_state = tile->state;
+    state_value = tile->state;
 
     switch (state) {
     case 0:
         if (controller->state == 0) {
-            tile->state = prev_state + 1;
+            tile->state = state_value + 1;
         }
         break;
 

@@ -92,7 +92,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 body->action_data.halves.high = 0;
                 body->tail.scratch.cyclone.correction_count = 0;
                 body->height_offset.parts.high = height_offset - bob_offset;
-                func_80174520(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 break;
             }
             if (actor->creature.pending_turn_updates == 0) {

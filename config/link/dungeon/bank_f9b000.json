@@ -57,7 +57,8 @@
         "0x801753C4": "0x8015619C",
         "0x801753F4": "0x801561CC",
         "0x801753FC": "0x801561D4",
-        "0x80175404": "0x801561DC"
+        "0x80175404": "0x801561DC",
+        "0x80174574": "0x80155CEC"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80F044E8 onto dungeon/func_80DBA620; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },

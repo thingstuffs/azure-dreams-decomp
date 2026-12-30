@@ -20,8 +20,8 @@ CommandSlot *card_background_build_draw_packets(CommandSlot *slot) {
     slot++;
 
     slot->part.code = GPU_POLY_FT4;
-    slot->part.tpage = GetTPage_80078570(TEXTURE_8BIT, BLEND_RATE_HALF, 0x380, 0x100);
-    slot->part.clut = GetClut_80078640(0, BACKDROP_CLUT_ROW);
+    slot->part.tpage = card_server_GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF, 0x380, 0x100);
+    slot->part.clut = card_server_GetClut(0, BACKDROP_CLUT_ROW);
     slot->part.rect.u0 = 0;
     slot->part.rect.v0 = 0;
     slot->part.rect.width = 0xA0;

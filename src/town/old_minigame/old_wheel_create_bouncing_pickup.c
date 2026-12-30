@@ -16,7 +16,7 @@ void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *
     SpriteFrameState *part;
     const u8 *interaction_script;
 
-    allocated = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    allocated = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     interaction_script = devkit_score_empty_interaction_script;
     object = allocated;
     if (object != 0) {
@@ -24,7 +24,7 @@ void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *
         *payload = *source_data;
         object->update_callback = old_wheel_update_bouncing_pickup;
         *object->position = *source_motion;
-        register_node_8003BC18(object, project_sprite_chain_8003C558);
+        old_minigame_register_node(object, old_minigame_project_sprite_chain);
         part = object->sprite;
         part->scale_x = part->scale_y = ONE;
         part->source = score_object_images[source_data->kind];

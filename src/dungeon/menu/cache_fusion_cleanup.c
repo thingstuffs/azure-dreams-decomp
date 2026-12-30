@@ -2,7 +2,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/menu_cache_fusion.h"
-#include "dungeon/system/submit_control_and_reset_status.h"
+#include "dungeon/system/menu_and_floor_cd_reads.h"
 #include "engine/text.h"
 #include "dungeon/menu_cache_actor_choice.h"
 #include "dungeon/menu_cache_close.h"
@@ -26,7 +26,7 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
     ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
     CachedFusionMenu *menu;
     ActorRecord *preview;
-    u16 flags;
+    u16 node_flags;
     s32 pending;
 
     do {
@@ -67,9 +67,9 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
             break;
         }
         release_fusion_children(menu);
-        flags = node->flags;
+        node_flags = node->flags;
         pending = object_flag_block.flags;
-        node->flags = flags | NODE_REMOVE;
+        node->flags = node_flags | NODE_REMOVE;
         object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
         return 0;
     } while (0);

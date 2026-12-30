@@ -15,7 +15,7 @@ void script_load_indirect(MessageWindow *window) {
 
     cursor = window->cursor;
     dst_index = cursor[0];
-    cursor = cursor + 1;
+    cursor++;
     window->cursor = cursor;
     table_offset = cursor[0];
     address_bytes = cursor + 1;

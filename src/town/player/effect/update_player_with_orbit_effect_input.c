@@ -13,16 +13,15 @@ struct TownPlayerRecord;
 #include "town/event/motion.h"
 #include "town/player.h"
 #include "town/player/position.h"
-#include "town/event/target_record_angles_g00590.h"
-#include "town/player/ground_input_fallback_g00532.h"
+#include "town/player/effect/orbit_and_spinning_meshes.h"
+#include "town/player/input/ground_actions_while_holding_circle.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
-struct TownObj;
 struct SVECTOR;
 
 /* Turn the player as the orbit and mesh grow and adjust the motion steps with directional input. Cross can switch
  * actions once the radius reaches 0x800. */
-void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *game_work;
     Fixed1616 *rotation;
     s16 surface_height;
@@ -35,7 +34,7 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectP
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if (surface_height - position->z.w.i >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(controller, position, sprite);
+            initialize_action_object(player, position, sprite);
             town_saved_motion_pointer = 0;
             return;
         }
@@ -44,7 +43,7 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectP
     }
 
     if ((game_work->controller.pressed & PAD_CROSS) && town_orbit_radius >= 0x800) {
-        initialize_record_with_pointer_and_code(controller, position, sprite);
+        initialize_record_with_pointer_and_code(player, position, sprite);
         town_saved_motion_pointer = 0;
         return;
     }
@@ -82,7 +81,7 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectP
     wave = rcos(rotation->w.i - ANGLE_QUARTER_TURN);
     rotation->v += 0x500000 - (wave << 10);
     orbit_radius = town_orbit_radius;
-    controller->facing = rotation->w.i;
+    player->facing = rotation->w.i;
 
     if (orbit_radius < 0x800) {
         town_orbit_radius = orbit_radius + 0x80;

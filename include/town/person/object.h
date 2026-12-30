@@ -13,7 +13,7 @@ struct TownObjectRecord;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-/* advance_and_clamp_entity_value.c */
+/* fall_person_until_landing.c */
 void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* advance_entity_countdown.c */
@@ -35,7 +35,7 @@ void init_person_target_move(struct TownObjectRecord *object, ObjectPosition *po
 /* set_person_descriptor_tables.c */
 void set_person_descriptor_tables(struct TownObjectRecord *object);
 
-/* assign_object_data_pointers.c */
+/* set_mia_data_tables.c */
 void set_mia_data_tables(struct TownObjectRecord *object);
 
 /* call_object_callback.c */
@@ -44,19 +44,19 @@ void call_object_callback(TownObjectRecord *object, ObjectPosition *position, Sp
 /* The same routine under the name the resident message code compares with. */
 void person_motion_tag(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *motion);
 
-/* check_active_transform_object.c */
+/* is_person_selected_for_player_action.c */
 s32 is_person_selected_for_player_action(TownObjectRecord *other);
 
 /* clear_object_slot_and_mark_removed.c */
 void clear_object_slot_and_mark_removed(TownObjectRecord *object);
 
-/* clear_object_slot_and_run_callbacks.c */
+/* update_then_remove_town_object.c */
 void update_then_remove_town_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* create_person_object.c */
+/* create_kewne_follower.c */
 void create_kewne_follower(void);
 
-/* finalize_transform_object_or_callback.c */
+/* retire_person_or_run_state_callback.c */
 void retire_person_or_run_state_callback(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* forward_object_setup_arguments.c */
@@ -105,10 +105,10 @@ void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition 
 /* initialize_object_handlers.c */
 void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
-/* initialize_object_referenced_data_pointers.c */
+/* use_patty_sprite_animations.c */
 void use_patty_sprite_animations(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-/* initialize_object_resources_g01178.c */
+/* flight_and_camera.c */
 void init_angel_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state);
 void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -116,7 +116,7 @@ void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion,
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion);
 void *create_gray_sprite_following_owner(struct ObjectNodeHeader *owner);
 
-/* initialize_object_sprite.c */
+/* init_chappie_town_item.c */
 void init_chappie_town_item(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* initialize_object_tables.c */
@@ -127,19 +127,19 @@ void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPositi
 
 #include "town/person/state_updates.h"
 
-/* initialize_reaction_object_type.c */
+/* init_reaction_object_with_timer.c */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* initialize_transform_object_values.c */
+/* init_roam_range_and_collider.c */
 void init_roam_range_and_collider(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 /* is_default_object_data.c */
 s32 is_default_object_data(TownObjectRecord *object);
 
-/* process_checked_transform_object.c */
+/* remove_selected_person_on_script.c */
 void remove_selected_person_on_script(TownObjectRecord *object);
 
-/* process_transform_object_on_zero.c */
+/* remove_person_when_script_idle.c */
 void remove_person_when_script_idle(struct TownObjectRecord *object);
 
 /* reset_matching_transform_object.c */
@@ -148,37 +148,37 @@ void reset_matching_transform_object(TownObjectRecord *object);
 /* reset_object_handler_after_update.c */
 void reset_object_handler_after_update(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_object_handler_field_c_value.c */
+/* restart_person_countdown_update.c */
 void restart_person_countdown_update(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_object_handler_field_c_value_ee.c */
+/* start_person_jump_countdown.c */
 void start_person_jump_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_object_handler_field_value.c */
+/* reset_person_heading_half_turn.c */
 void reset_person_heading_half_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_object_handler_field_value_b.c */
+/* reset_person_heading_quarter_turn.c */
 void reset_person_heading_quarter_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_person_descriptor_entries.c */
+/* start_timed_person_animation.c */
 void start_timed_person_animation(struct TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reset_person_object_entries.c */
+/* clear_actor_status_and_restore_stats.c */
 void clear_actor_status_and_restore_stats(ActorRecord *actor);
 
-/* run_object_callback.c */
+/* run_object_state_and_facing_sprite.c */
 void run_object_state_and_facing_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* select_object_setup_path.c */
 s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* set_object_referenced_data_pointers.c */
+/* use_fur_sprite_animations.c */
 void use_fur_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-/* set_transform_object_data.c */
+/* restore_collider_mode_when_not_current.c */
 void restore_collider_mode_when_not_current(TownObjectRecord *object);
 
-/* store_object_slot_and_dispatch.c */
+/* store_person_in_slot_and_reset.c */
 void store_person_in_slot_and_reset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_entity_countdown_completion.c */
@@ -190,7 +190,7 @@ void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPositi
 /* update_person_object.c */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display);
 
-/* update_transform_object_on_request.c */
+/* remove_current_person_on_script.c */
 void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* Shared person animation, positioning, countdown and effect routines and their data. */

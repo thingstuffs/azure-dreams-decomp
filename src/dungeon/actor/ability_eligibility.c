@@ -331,7 +331,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
     ActorRecord *candidate;
     ActorRecord *base;
     ActorRecord *best;
-    ActorRecord *special;
+    ActorRecord *player_candidate;
     s16 special_score;
     s16 best_score;
     SpriteFrameState *candidate_sprite;
@@ -342,7 +342,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
 
     candidate = actor;
     best = 0;
-    special = best;
+    player_candidate = best;
     special_score = 0x100;
     base = candidate;
 
@@ -366,7 +366,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
                     score = get_tile_chebyshev_distance(candidate_sprite, sprite);
                     if (score < best_score) {
                         if (candidate == &dungeon_player_actor->actor) {
-                            special = candidate;
+                            player_candidate = candidate;
                             special_score = score;
                         } else {
                             best = candidate;
@@ -380,7 +380,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
                                               candidate_sprite->tile_y,
                                               candidate->creature.ground_height) != 0) {
                     if (candidate == &dungeon_player_actor->actor) {
-                        special = candidate;
+                        player_candidate = candidate;
                         special_score = 1;
                     } else {
                         best = candidate;
@@ -394,22 +394,22 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
         }
     }
 
-    if (special == 0) {
+    if (player_candidate == 0) {
         return best;
     }
     if (best == 0) {
-        best = special;
+        best = player_candidate;
     } else {
         special_cmp = special_score;
         best_cmp = best_score;
         if (special_cmp == best_cmp) {
             if (best->creature.state_flags & ACTOR_MP_EMPTY) {
-                best = special;
+                best = player_candidate;
             } else if (!((dungeon_player_actor->turn_random + candidate->creature.town_monster_slot) & TARGET_TIE_ROLL_MASK)) {
-                best = special;
+                best = player_candidate;
             }
         } else if (special_cmp < best_cmp) {
-            best = special;
+            best = player_candidate;
         }
     }
     return best;
@@ -488,7 +488,7 @@ s16 has_familiar_with_combined_action(void) {
  * its action code, 5 to 7, or -1. */
 s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
 {
-    s16 result;
+    s16 selected_action;
     s16 best_score;
     s16 best_level;
     s32 count;
@@ -496,7 +496,7 @@ s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
     s16 effective_level;
     s16 score;
 
-    result = -1;
+    selected_action = -1;
     best_score = -4;
     best_level = 0;
     count = 0;
@@ -510,12 +510,12 @@ s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
             score = get_element_advantage(spell_definitions[actor->creature.abilities[index].id].element_flags, element_mask);
             if (best_level < effective_level) {
                 best_level = effective_level;
-                result = index + TURN_ACTION_COMBINED_1;
+                selected_action = index + TURN_ACTION_COMBINED_1;
                 best_score = score;
             } else if (best_level == effective_level) {
                 if (best_score < score) {
                     best_score = score;
-                    result = index + TURN_ACTION_COMBINED_1;
+                    selected_action = index + TURN_ACTION_COMBINED_1;
                 }
             }
             count++;
@@ -524,7 +524,7 @@ s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
         }
         index++;
     } while (count < ACTOR_ABILITY_COUNT);
-    return result;
+    return selected_action;
 }
 
 /* Tells whether the actor may be targeted: it has HP left, is free and occupies its tile, and one on the
@@ -594,7 +594,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
 
     lookup_code = get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y);
     if (lookup_code != FLOOR_MARKER_NONE) {
-        *(s16 *)&temporary_item_record = lookup_code | 0x1400;
+        *(s16 *)&temporary_item_record = lookup_code | (ITEM_KIND_ELEVATOR << ITEM_KIND_SHIFT);
         ((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
         return;
     } else {
@@ -838,10 +838,10 @@ enum StatusTimerMask {
     STATUS_VALUE_SIGN_BIT = 0x80, /* Detect a change of sign that clears the matching status */
 };
 
-/* Renews a status in the four slots, or clears it if the value is zero or of opposite sign. A status not yet there
+/* Renews a status in the four slots, or clears it if the timer is zero or of opposite sign. A status not yet there
  * is added with any value, zero too. Newly added sleep and paralysis end each other. With no free slot, the lowest
  * status id is dropped if the new id is lower still. Returns the slot, or -1 if nothing was stored. */
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
+s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 timer) {
     s16 min_id;
     s32 i;
     s32 status_type;
@@ -849,12 +849,12 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
     min_id = 0x100;
     for (i = ACTOR_LAST_STATUS_SLOT; i >= 0; i--) {
         if (owner->creature.status[i].type == id) {
-            if ((((u8)value ^ (u8)owner->creature.status[i].timer) & STATUS_VALUE_SIGN_BIT) || value == 0) {
+            if ((((u8)timer ^ (u8)owner->creature.status[i].timer) & STATUS_VALUE_SIGN_BIT) || timer == 0) {
                 end_actor_status_effect(owner, owner->creature.status[i].type);
                 owner->creature.status[i].type = STATUS_NONE;
                 owner->creature.status[i].timer = 0;
             } else {
-                owner->creature.status[i].timer = value;
+                owner->creature.status[i].timer = timer;
             }
             apply_actor_status_effect(owner, id);
             return i;
@@ -869,7 +869,7 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
                 end_actor_status_effects(owner, STATUS_SLEEP);
             }
             owner->creature.status[i].type = id;
-            owner->creature.status[i].timer = value;
+            owner->creature.status[i].timer = timer;
             apply_actor_status_effect(owner, id);
             return i;
         }
@@ -879,7 +879,7 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
     }
     if (min_id > id) {
         end_actor_status_effects(owner, min_id);
-        return set_or_clear_actor_status_slot(owner, id, value);
+        return set_or_clear_actor_status_slot(owner, id, timer);
     }
     return -1;
 }

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_slot_resource_updates_g00621.imports.json",
-      "declaration": "include/town/shop/slot_resource_updates_g00621.h"
+      "declaration": "include/town/menu/storage/button_highlights.h"
     }
   },
   "views": {},

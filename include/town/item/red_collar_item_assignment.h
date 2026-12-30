@@ -1,0 +1,12 @@
+#ifndef TOWN_ITEM_RED_COLLAR_ITEM_ASSIGNMENT_H
+#define TOWN_ITEM_RED_COLLAR_ITEM_ASSIGNMENT_H
+/* Item equip selection declarations. */
+
+#include "common.h"
+#include "town/shop/item_lookup.h"
+
+
+s32 equip_entry_and_save_slot(DungeonItemEntry *item);
+s32 set_item_equip_00(s32 item_id, s32 item_kind);
+
+#endif

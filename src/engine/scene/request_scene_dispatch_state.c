@@ -4,7 +4,7 @@
 #include "engine/entity.h"
 #include "engine/resource.h"
 #include "slus.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 
 /* Requests a change to another scene entry, fading out the sound unless the music is held. Ignored while the title is
  * queued. */

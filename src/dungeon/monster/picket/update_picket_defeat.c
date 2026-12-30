@@ -34,7 +34,7 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
 
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;

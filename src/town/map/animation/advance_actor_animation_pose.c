@@ -1,5 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/town_object.h"
@@ -34,7 +34,7 @@ enum PosePropPhase {
 void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose, SpriteFrameState *animation) {
     YorozuPoseSources animations;
     s16 animation_index;
-    s16 elapsed_frames;
+    s16 bob_timer;
 
     animations = yorozu_pose_sprite_sources;
     advance_sprite_animation_and_textures(animation);
@@ -87,8 +87,8 @@ void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose,
         break;
     case POSE_PROP_BOB:
         pose->z.w.i = actor->tail.pose_prop.base_height + (rcos((actor->timer << 0xC) / 22) >> 8);
-        elapsed_frames = actor->timer++;
-        if (elapsed_frames >= 0xDC) {
+        bob_timer = actor->timer++;
+        if (bob_timer >= 0xDC) {
             actor->phase = POSE_PROP_POSES;
         }
         break;

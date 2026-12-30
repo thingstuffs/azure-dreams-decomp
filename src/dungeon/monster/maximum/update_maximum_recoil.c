@@ -61,8 +61,8 @@ void update_maximum_recoil(ActorRecord *body, ObjectPosition *motion,
         body->action_phase++;
         break;
     case ACTOR_RECOIL_DELAY_SLIDE:
-        motion->velocity_x.v = motion->velocity_x.v - (dir_step_x[direction] << 15);
-        motion->velocity_y.v = motion->velocity_y.v - (dir_step_y[direction] << 15);
+        motion->velocity_x.v -= dir_step_x[direction] << 15;
+        motion->velocity_y.v -= dir_step_y[direction] << 15;
         if (body->action_timer != 0) {
             return;
         }

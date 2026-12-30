@@ -11,7 +11,7 @@
 
 #include "slus/display_resource_cache_keys_data.h"
 #include "engine/entity.h"
-#include "town/shop/display_element_layout_g00630.h"
+#include "town/shop/monster_status/player_portrait_and_hp_bar.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 extern char *shop_mode_one_status_labels[2];

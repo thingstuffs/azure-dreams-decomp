@@ -14,12 +14,9 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, S
 /* Slows directional motion, then recenters the entity on its tile. */
 void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-
-void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_hovering_monster_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-
 
 void update_entity_movement_and_ground(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -47,13 +44,10 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copies of choose_hovering_monster_move. */
+/* Linked copy of choose_hovering_monster_move. */
 void func_80171854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Linked copies of resolve_monster_turn_choice. */
-s16 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
-
-/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP in update_sleeping_hovering_monster_with_landing, which Hikewne and
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP in update_hovering_monster_sleep_with_landing, which Hikewne and
  * Beldo share. */
 enum HoveringSleepPhase {
     HOVERING_SLEEP_BEGIN = 0, /* wait for the running animation to loop or end, or for the sprite to go off screen */

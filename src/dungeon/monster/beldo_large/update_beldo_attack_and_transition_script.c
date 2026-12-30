@@ -21,6 +21,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/monster/ghosh.h"
 
 /* ActorRecord.action_phase of the attack of the third form. */
 enum BeldoStrikePhase {
@@ -124,7 +125,7 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
                 for (familiar_index = 0; familiar_index < 2; familiar_index++) {
                     familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
                     if (familiar != 0) {
-                        func_80164BA4(familiar);
+                        clear_actor_action_markers(familiar);
                         familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
                         *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
                     }

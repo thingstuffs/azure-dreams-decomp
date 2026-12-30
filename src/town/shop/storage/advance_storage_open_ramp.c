@@ -1,4 +1,4 @@
-#include "town/person/four_slot_object_owner_g00628.h"
+#include "town/shop/storage_list_display_setup.h"
 #include "shared/object_node.h"
 
 void advance_storage_open_ramp(StorageMenuObject *object)

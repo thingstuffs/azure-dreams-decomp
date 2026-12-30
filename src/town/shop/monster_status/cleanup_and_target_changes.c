@@ -1,5 +1,5 @@
 /* Release handled entries and change the monster status target. */
-#include "town/shop/monster_status_target_updates_g00635.h"
+#include "town/shop/monster_status/cleanup_and_target_changes.h"
 #include "engine/item.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"

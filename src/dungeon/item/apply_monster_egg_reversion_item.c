@@ -42,7 +42,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     void *text_buffer;
     void *text_end;
     s32 entity_index;
-    DungeonItemEntry *linked_entity;
+    DungeonItemEntry *familiar_item;
     s32 tile_mask;
     u8 entity_type;
     s32 species;
@@ -51,7 +51,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     u8 tile_y;
     ObjectPosition *position;
     SpriteFrameState *map_position;
-    s32 *entity_table;
+    s32 *town_monster_entries;
 
     if (entity == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
@@ -104,13 +104,13 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
 
-        linked_entity = detach_record_and_update_slot_state(entity);
-        if (linked_entity != 0) {
-            entity_index = release_familiar_and_clear_item(linked_entity, 0);
+        familiar_item = detach_record_and_update_slot_state(entity);
+        if (familiar_item != 0) {
+            entity_index = release_familiar_and_clear_item(familiar_item, 0);
             if (entity_index < TOWN_MONSTER_COUNT) {
-                entity_table = (s32 *)GAME_STATE->town_monster_entries;
+                town_monster_entries = (s32 *)GAME_STATE->town_monster_entries;
                 GAME_STATE->town_monsters[entity_index].species = TOWN_SLOT_EMPTY_SPECIES;
-                entity_table[entity_index] = 0;
+                town_monster_entries[entity_index] = 0;
             }
         }
 

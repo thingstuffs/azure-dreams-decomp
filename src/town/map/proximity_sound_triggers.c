@@ -1,5 +1,5 @@
 /* Initializes a town object, replaces table callbacks, and dispatches the callback entries. */
-#include "town/map/object_callback_tables_g00653.h"
+#include "town/map/proximity_sound_triggers.h"
 #include "shared/object_node.h"
 #include "town/map.h"
 #include "town/map/trigger_callbacks.h"

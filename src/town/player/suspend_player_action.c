@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/player/initialize_shared_scene_data.h"
+#include "town/player/suspend_player_action.h"
 #include "town/player.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"

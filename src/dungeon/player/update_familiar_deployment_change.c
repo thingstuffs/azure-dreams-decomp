@@ -11,7 +11,7 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/actor/sprite_resource_completion_data.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
@@ -36,8 +36,6 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "engine/cd_commands.h"
-
-struct Entity;
 
 
 

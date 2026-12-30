@@ -49,7 +49,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
     s32 step_x;
     s32 step_y;
     s32 distance_y;
-    s32 pixel_step;
+    s32 launch_advance;
     s32 start_ticks;
     s32 tile_offset;
     s32 mode;
@@ -62,9 +62,9 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
     s32 tile_x;
     s32 tile_y;
     void *commands;
-    u32 tile_x_or_pixel_y;
+    u32 launch_offset;
     s32 tile_step_y;
-    s32 pixel_step_x;
+    s32 launch_offset_x;
     s16 timer;
     s16 ground_height;
     ActorRecord *caster_data;
@@ -77,10 +77,10 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
     ParticleEffect *effect_data;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *list_anchor;
-    s32 pix_x;
+    s32 world_x;
     s32 origin_y;
     u8 origin_x;
-    s32 pix_y;
+    s32 world_y;
     caster_data = owner->effect.caster;
     facing_offset_y_or_count = FACING_DIRECTION(caster_data->creature.facing);
     caster_sprite = NODE_HEADER(caster_data)->sprite;
@@ -159,23 +159,23 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             owner->ticks_left -= 2;
             break;
         }
-        tile_x_or_pixel_y = step_x * offset_x_or_count;
-        pixel_step = facing_offset_y_or_count << 4;
-        pixel_step_x = step_x * pixel_step;
+        launch_offset = step_x * offset_x_or_count;
+        launch_advance = facing_offset_y_or_count << 4;
+        launch_offset_x = step_x * launch_advance;
         tile_step_y = step_y * offset_x_or_count;
         origin_x = caster_sprite->tile_x;
-        pix_x = (origin_x + tile_x_or_pixel_y) << TILE_SHIFT;
-        tile_x_or_pixel_y = step_y * pixel_step;
-        tile_offset = pixel_step_x + TILE_SIZE / 2;
-        pix_x += tile_offset;
-        motion->x.w.i = pix_x;
+        world_x = (origin_x + launch_offset) << TILE_SHIFT;
+        launch_offset = step_y * launch_advance;
+        tile_offset = launch_offset_x + TILE_SIZE / 2;
+        world_x += tile_offset;
+        motion->x.w.i = world_x;
         origin_y = caster_sprite->tile_y;
         motion->velocity_x.w.i = step_x << 4;
         motion->velocity_y.w.i = step_y << 4;
-        pix_y = (origin_y + tile_step_y) << TILE_SHIFT;
-        tile_offset = tile_x_or_pixel_y + TILE_SIZE / 2;
-        pix_y += tile_offset;
-        motion->y.w.i = pix_y;
+        world_y = (origin_y + tile_step_y) << TILE_SHIFT;
+        tile_offset = launch_offset + TILE_SIZE / 2;
+        world_y += tile_offset;
+        motion->y.w.i = world_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->effect.phase++;
         return;
@@ -323,15 +323,15 @@ struct SpriteFrameState;
 
 /* Shows a spell particle after a delay, moves it with a random pull downward if it has vertical speed, and after its
  * lifetime darkens it until it is removed. */
-void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFrameState *sprite)
+void delay_and_fade_particle(ParticleEffect *particle, ObjectPosition *motion, SpriteFrameState *sprite)
 {
 
-    p->owner->particle_flags |= SPELL_PART_ALIVE;
-    switch (p->state) {
+    particle->owner->particle_flags |= SPELL_PART_ALIVE;
+    switch (particle->state) {
     case NEARISE_WAIT_TO_DRAW:
-        if (--p->delay <= 0) {
-            register_node(NODE_HEADER(p), project_sprite_chain);
-            p->state++;
+        if (--particle->delay <= 0) {
+            register_node(NODE_HEADER(particle), project_sprite_chain);
+            particle->state++;
         }
         break;
     case NEARISE_MOVE_AND_FADE:
@@ -346,11 +346,11 @@ void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFr
             motion->z.v += motion->velocity_z.v;
             motion->velocity_z.v += 0x8000 + (rand() & 0xFFF);
         }
-        if (--p->ticks_until_fade <= 0) {
-            if (sprite->color.c.r >= p->fade_step) {
-                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b -= p->fade_step;
+        if (--particle->ticks_until_fade <= 0) {
+            if (sprite->color.c.r >= particle->fade_step) {
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b -= particle->fade_step;
             } else {
-                NODE_HEADER(p)->flags |= NODE_REMOVE; /* header precedes the record */
+                NODE_HEADER(particle)->flags |= NODE_REMOVE; /* header precedes the record */
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }

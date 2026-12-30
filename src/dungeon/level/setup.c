@@ -16,7 +16,7 @@
 #include "shared/actor_status_ids.h"
 /* Dungeon entry state, floor setup, player initialization, and opening camera movement. */
 #include "shared/sprite_frame_state.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "dungeon/menu/state.h"
 #include "engine/graphics.h"
 #include "engine/scene.h"
@@ -28,7 +28,7 @@
 #include "engine/cd_commands.h"
 #include "shared/action_log_codes.h"
 #include "shared/actor_status_flags.h"
-#include "modules/dungeon_dungeon_setup.h"
+#include "dungeon/level/setup.h"
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/level.h"
 #include "shared/entity.h"
@@ -340,16 +340,16 @@ retry_position:
             delta_x = dir_step_x;
             delta_y = dir_step_y;
             for (entry_index = -1; entry_index < 2; entry_index++) {
-                u8 sample_tile_y;
+                u8 spawn_tile_y;
 
                 get_offset_map_cell_value_and_flags(pos_x, pos_y, entry_index, &neighbor_flags);
                 if (neighbor_flags & TILE_BLOCKED) {
                     goto retry_position;
                 }
                 offset_index = entry_index & DIRECTION_MASK;
-                sample_tile_y = pos_y;
+                spawn_tile_y = pos_y;
                 sample_x = tile_center(pos_x) + (delta_x[offset_index] << TILE_SHIFT);
-                sample_y = tile_center(sample_tile_y) + (delta_y[offset_index] << TILE_SHIFT);
+                sample_y = tile_center(spawn_tile_y) + (delta_y[offset_index] << TILE_SHIFT);
                 height = sample_terrain_surface_height(sample_x, sample_y, TERRAIN_FROM_TOP);
                 height_byte_delta = (height & 0xFF) - spawn_height_byte;
                 if (height_byte_delta < 0) {
@@ -494,8 +494,8 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
     u32 tile_id;
     u8 *flag_table;
     u8 *tile_flags;
-    u8 *flags;
-    u8 *extra_flags;
+    u8 *kind_flags;
+    u8 *movement_kind_flags;
     DungeonGenerationCell *tile;
     MapGrid *map;
     GameWork *game_work;
@@ -516,21 +516,21 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                     do {
                         tile = tiles_base + ((tile_y << map->shiftX) + start_x + col);
                         tile_id = tile->kind;
-                        flags = tile_flags + tile_id;
-                        if (*flags & KIND_SHOW_NEIGHBOR_SIDES) {
+                        kind_flags = tile_flags + tile_id;
+                        if (*kind_flags & KIND_SHOW_NEIGHBOR_SIDES) {
                             tile->flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                         }
-                        if (*flags & KIND_CAN_FADE) {
+                        if (*kind_flags & KIND_CAN_FADE) {
                             tile->flags |= TILE_CAN_FADE;
                         }
-                        if (*flags & KIND_FADE_WITH_HEIGHT) {
+                        if (*kind_flags & KIND_FADE_WITH_HEIGHT) {
                             tile->flags |= TILE_FADE_WITH_HEIGHT;
                         }
-                        if (*flags & KIND_HOVER_ONLY) {
+                        if (*kind_flags & KIND_HOVER_ONLY) {
                             tile->flags |= TILE_HOVER_ONLY;
                         }
                         tile_x = col + start_x;
-                        if (*flags & KIND_MARK_ADJACENT_SIDES) {
+                        if (*kind_flags & KIND_MARK_ADJACENT_SIDES) {
                             if (tile_x > 0) {
                                 tile[-1].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
@@ -544,11 +544,11 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                                 tile[1 << map->shiftX].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
                         }
-                        extra_flags = tile_flags + tile_id;
-                        if (*extra_flags & KIND_BLOCKED) {
+                        movement_kind_flags = tile_flags + tile_id;
+                        if (*movement_kind_flags & KIND_BLOCKED) {
                             tile->flags |= TILE_BLOCKED;
                         }
-                        if (*extra_flags & KIND_CHECK_HEIGHT) {
+                        if (*movement_kind_flags & KIND_CHECK_HEIGHT) {
                             tile->flags |= TILE_CHECK_HEIGHT;
                         }
                         col += 1;

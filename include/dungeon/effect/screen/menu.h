@@ -171,7 +171,7 @@ typedef struct OrbitingColorParticleBody {
 void update_familiar_selection_marker(FamiliarMarkerWork *marker, ObjectPosition *position, SpriteFrameState *sprite);
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *actor);
-void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail);
+void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *sprite_source, SpritePartCommand *tail);
 
 extern void *screen_effect_target[];
 s32 draw_linked_five_point_sprites(struct FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

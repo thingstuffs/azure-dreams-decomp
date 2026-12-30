@@ -8,7 +8,7 @@ struct TownPlayerRecord;
 #include "engine/script.h"
 #include "town/player/object.h"
 #include "town/player/action_initializers.h"
-#include "town/map/door.h"
+#include "town/map/door/entry_and_transitions.h"
 #include "shared/direction.h"
 
 

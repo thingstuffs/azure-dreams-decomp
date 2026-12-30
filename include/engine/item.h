@@ -95,7 +95,7 @@ extern ItemRecord *monster_species_table[4];
 /* ItemDataSlotRecord (resident item-data slot, 19-byte stride) is declared in shared/game_state.h. */
 
 /* calc_item_value.c */
-s32 calc_item_value(struct DungeonItemEntry *item, s32 use_value1);
+s32 calc_item_value(struct DungeonItemEntry *item, s32 use_sell_price);
 s32 get_coin_value(struct DungeonItemEntry *item);
 
 /* create_item_label.c */
@@ -106,13 +106,13 @@ int is_lifted_familiar_item(struct DungeonItemEntry *item);
 /* create_item_view_for_entry.c */
 void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype);
 
-/* decode_item_code.c */
+/* decode_glyph_rectangle.c */
 void *decode_glyph_rectangle(void *dest, u8 glyph_code);
 
 /* delete_items_and_reset_state.c */
 void delete_items_and_reset_state(void);
 
-/* entry_del_t_item_w_ptr.c */
+/* delete_negative_town_slot_familiar_items.c */
 void delete_negative_town_slot_familiar_items(void);
 
 /* find_item_data_slot.c */
@@ -121,10 +121,10 @@ int find_item_data_slot(int kind, int subtype);
 /* free_item_data_slot.c */
 void free_item_data_slot(int kind, int subtype);
 
-/* generate_random_value.c */
+/* shuffle_byte_array.c */
 void shuffle_byte_array(u8 *bytes, s32 length);
 
-/* get_item_category_flags.c */
+/* get_dungeon_item_identification_flags.c */
 s32 get_dungeon_item_identification_flags(struct DungeonItemEntry *item);
 
 /* get_item_data_record.c */
@@ -133,7 +133,7 @@ ItemDataSlotRecord *get_item_data_record(int category, int item);
 /* get_or_create_item_data.c */
 void *get_or_create_item_data(s32 category, s32 index);
 
-/* mark_and_release_record_pair.c */
+/* update_node_removal_counter.c */
 struct NodeRemovalCounter;
 void update_node_removal_counter(void *body, struct NodeRemovalCounter *counter);
 
@@ -165,7 +165,7 @@ void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *
 /* shuffle_category_item_data.c */
 void shuffle_category_item_data(s32 category);
 
-/* shuffle_enabled_item_categories.c */
+/* shuffle_item_data_within_categories.c */
 void shuffle_item_data_within_categories(void);
 
 #include "shared/dungeon_item_entries.h"

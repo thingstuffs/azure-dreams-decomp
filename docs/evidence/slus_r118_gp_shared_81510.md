@@ -13,7 +13,7 @@ Recipe: `2.7.2-cdk`; assembler flags ``. This is the current common member recip
 
 The rebase preserves the typed scratchpad accesses landed in a802f9bac for func_800453E0. include/shared/scratchpad.h is an explicit physical-build dependency: the observed PS1 1 KB scratchpad is one union of byte, halfword, and word views. No new body change or alternate pointer arithmetic is introduced by this package.
 
-The module interface is `include/slus/gp_shared_81510.h`. The existing shared declarations and record layouts remain the compilation interface. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
+The module interface is `include/shared/sprite_forward_declarations.h`. The existing shared declarations and record layouts remain the compilation interface. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
 
 Data ownership remains exactly the manifest symbols and carved spans: `D_80081510`. No adjacent symbol or collector remainder is silently included. A full image build, unchanged production ownership prover, and certify_slus_module.py dry-run must independently pass before this module is offered for reviewed certification. The orchestrator supplies review identity and runs real --write under the landing lock after all final inputs. Placement alone does not grant L4/L5.
 

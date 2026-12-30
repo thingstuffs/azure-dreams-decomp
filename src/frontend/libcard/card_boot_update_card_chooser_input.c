@@ -10,7 +10,7 @@
 
 
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard/interfaces.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
@@ -31,16 +31,16 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
     CardChooserPresence *card_presence;
-    s32 buttons;
-    s32 button_flags;
+    s32 held_buttons;
+    s32 pressed_buttons;
     s32 selection_changed;
     s32 selection;
 
-    buttons = g_game_work.controller.held;
+    held_buttons = g_game_work.controller.held;
     selection_changed = 0;
-    if (buttons != 0) {
-        button_flags = g_game_work.controller.pressed;
-        if (button_flags & PAD_CIRCLE) {
+    if (held_buttons != 0) {
+        pressed_buttons = g_game_work.controller.pressed;
+        if (pressed_buttons & PAD_CIRCLE) {
             ObjectNodeHeader *request;
 
             SD_Call(AUDIO_CANCEL);
@@ -56,14 +56,14 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
                     restore_actor_blind_flag();
                 }
             }
-        } else if (button_flags & PAD_CROSS) {
+        } else if (pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_select_channel_mode(menu->selected_channel);
             menu->status_callback_index = 0;
             NODE_HEADER(menu)->update_callback = card_boot_poll_card_chooser_status;
             return;
-        } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
-            if (buttons & PAD_LEFT) {
+        } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if (held_buttons & PAD_LEFT) {
                 selection = menu->selected_channel;
                 if (selection != 0) {
                     selection_changed = 1;

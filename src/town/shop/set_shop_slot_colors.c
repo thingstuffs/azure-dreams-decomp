@@ -3,7 +3,7 @@
 #include "town/shop.h"
 #include "slus/data.h"
 
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 
 /* set_shop_slot_colors tints the three text components of a shop row together. */
 enum ShopRowColor {

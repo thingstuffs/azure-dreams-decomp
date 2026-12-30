@@ -3,7 +3,7 @@
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"

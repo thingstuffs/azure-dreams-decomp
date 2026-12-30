@@ -32,9 +32,9 @@ s32 clear_sbs34_pad15_and_process_entry(struct SceneObjectSet *set, s32 entry_in
 
 void set_camera_chase_fix_to_birth_target(void);
 void reset_camera_chase_fix(void);
-void play_town_sound_1705(void);
-void play_town_sound_1706(void);
-void play_town_sound_1700(void);
+void stop_town_sound_705(void);
+void stop_town_sound_706(void);
+void stop_town_sound_700(void);
 void start_town_movie3(void);
 s32 forward_selected_entry_values(struct SceneObjectSet *row, s32 entry_index);
 void load_scene_sound_sequence(void);

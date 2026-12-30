@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_item_monster_koyaw_g00324.imports.json",
-      "declaration": "include/dungeon/item/monster_koyaw_g00324.h"
+      "declaration": "include/dungeon/actor/apply_actor_status_tint.h"
     }
   },
   "views": {},

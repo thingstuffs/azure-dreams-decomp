@@ -11,14 +11,14 @@
 #include "town/minigame/tako_child_body.h"
 
 /* Runs a Tako target: it comes up from the ground, throws when the game says so, then sinks back and is removed. */
-void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    TakoMinigameState *controller = entity->parent;
+void update_tako_target(TakoChildBody *target, ObjectPosition *motion, SpriteFrameState *sprite) {
+    TakoMinigameState *controller = target->parent;
     s32 game_flags;
     s32 particles_left;
     s32 random_value;
     s32 particle_x;
 
-    if (entity->flags & TAKO_TARGET_DARKEN) {
+    if (target->flags & TAKO_TARGET_DARKEN) {
         if (sprite->color.c.r) {
             sprite->color.word += 0xfffefeff;
         }
@@ -26,12 +26,12 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     game_flags = controller->flags;
     controller->flags = game_flags | TAKO_GAME_TARGET_ALIVE;
-    if (entity->flags & TAKO_TARGET_SHOT_ALIVE) {
+    if (target->flags & TAKO_TARGET_SHOT_ALIVE) {
         controller->flags = game_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
     advance_sprite_animation_and_textures(sprite);
-    if (entity->flags & TAKO_TARGET_THROWING) {
+    if (target->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == tako_minigame_sprites) {
             select_record_entry_and_value(sprite, tako_target_alternate_sprite_frames, 0);
         }
@@ -40,7 +40,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         select_record_entry_and_value(sprite, tako_minigame_sprites, 0);
     }
 
-    switch (entity->state) {
+    switch (target->state) {
 
     case TAKO_TARGET_COME_UP:
         if (motion->z.v > 0) {
@@ -56,34 +56,34 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         }
         motion->z.v = 0;
         motion->velocity_z.v = 0;
-        entity->state = TAKO_TARGET_READY;
+        target->state = TAKO_TARGET_READY;
         break;
 
     case TAKO_TARGET_READY:
         if (controller->flags & TAKO_GAME_THROW) {
             TakoProjectileBody projectile;
             TakoRoundTiming *round = &tako_target_timing_table[controller->timing_pattern][controller->round];
-            TakoThrowTiming *throw_timing = &round->throws[entity->throw_index];
+            TakoThrowTiming *throw_timing = &round->throws[target->throw_index];
 
             projectile.timer = throw_timing->timer;
             projectile.velocity_x = throw_timing->velocity_x;
             projectile.acceleration_x = throw_timing->acceleration_x;
             projectile.phase = TAKO_SHOT_WIND_UP;
             projectile.flags = 0;
-            projectile.target = entity;
+            projectile.target = target;
             create_tako_projectile(&projectile, motion->y.v, 0);
         }
         break;
 
     case TAKO_TARGET_WAIT:
     {
-        s32 timer_left = --entity->timer;
+        s32 timer_left = --target->timer;
         if ((s16)timer_left <= 0) {
-            if (entity->throw_index == TAKO_THROW_RED_TRAIL) {
+            if (target->throw_index == TAKO_THROW_RED_TRAIL) {
                 create_timed_sound(90);
             }
             motion->velocity_z.v = WORLD_UNITS(4);
-            entity->state = TAKO_TARGET_SINK;
+            target->state = TAKO_TARGET_SINK;
         }
     }
         break;
@@ -105,19 +105,19 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
             }
             break;
         }
-        entity->timer = 2;
-        entity->state = TAKO_TARGET_REMOVE;
+        target->timer = 2;
+        target->state = TAKO_TARGET_REMOVE;
         break;
 
     case TAKO_TARGET_REMOVE:
     {
-        s32 timer_left = --entity->timer;
+        s32 timer_left = --target->timer;
         if ((s16)timer_left <= 0) {
-            unlink_scene_list_node(&entity->scene);
-            NODE_MARK_REMOVE(entity);
+            unlink_scene_list_node(&target->scene);
+            NODE_MARK_REMOVE(target);
         }
     }
 
     }
-    entity->flags &= ~TAKO_TARGET_DARKEN;
+    target->flags &= ~TAKO_TARGET_DARKEN;
 }

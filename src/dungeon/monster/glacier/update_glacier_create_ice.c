@@ -12,7 +12,7 @@
 #include "dungeon/level.h"
 #include "engine/node.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/scene.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
@@ -80,7 +80,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
     CollidingSpriteParticleBody *particle_work;
     SpriteFrameState *sprite;
     ObjectPosition *particle_transform;
-    SpriteFrameState *owner;
+    SpriteFrameState *actor_sprite;
     ActorDirectionStep *directions;
 
     switch (actor->action_phase) {
@@ -113,9 +113,10 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->flags |= SPRITE_FLIP_Y;
 
-                owner = NODE_HEADER(actor)->sprite;
+                actor_sprite = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
-                if (get_sprite_attachment_offset(owner->source, owner, &offsets, GLACIER_BREATH_ATTACHMENT)) {
+                if (get_sprite_attachment_offset(actor_sprite->source, actor_sprite, &offsets,
+                                                 GLACIER_BREATH_ATTACHMENT)) {
                     particle_transform->x.w.i = motion->x.w.i;
                     particle_transform->y.w.i = motion->y.w.i;
                     particle_transform->z.w.i = motion->z.w.i;

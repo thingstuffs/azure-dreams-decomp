@@ -12,7 +12,7 @@
 #include "town/person.h"
 #include "town/shop/object.h"
 #include "town/shop/state.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
 void initialize_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;

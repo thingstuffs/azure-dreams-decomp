@@ -1,6 +1,6 @@
 
 #include "common.h"
-#include "town/shop/state/set_lshop_special_flag_g00699.h"
+#include "town/scene/common/shop_transactions.h"
 #include "town/system.h"
 
 /* Purchases include the first entry. */

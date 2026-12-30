@@ -7,7 +7,7 @@
 /* Stops active playback, releases all four channels, and runs audio cleanup. */
 void shut_down_audio(void)
 {
-    s16 channel;
+    s16 bank_slot;
 
     if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
         handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
@@ -15,8 +15,8 @@ void shut_down_audio(void)
 
     key_off_all_voices(0);
 
-    for (channel = 0; channel < 4; channel++) {
-        release_enabled_sound_channel(channel);
+    for (bank_slot = 0; bank_slot < 4; bank_slot++) {
+        release_enabled_sound_channel(bank_slot);
     }
 
     audio_reset_and_release_sequence_banks();

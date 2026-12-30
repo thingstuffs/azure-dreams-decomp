@@ -1,4 +1,4 @@
-#include "town/person/entity_display_owner_g00624.h"
+#include "town/shop/storage_command_display_setup.h"
 #include "town/shop/display_template_data.h"
 
 /* Supply the first menu strip and its terminating command. */

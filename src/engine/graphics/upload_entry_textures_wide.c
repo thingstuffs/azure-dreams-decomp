@@ -1,4 +1,4 @@
-#include "slus/owned_80047338.h"
+#include "engine/graphics/pack_texture_into_vram_wide.h"
 #include "common.h"
 #include "engine/graphics.h"
 #include "shared/sprite_part_command.h"

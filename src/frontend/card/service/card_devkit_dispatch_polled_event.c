@@ -20,22 +20,22 @@ s32 card_devkit_dispatch_polled_event(void)
     CallbackTables callbacks;
     CallbackTables *tables;
     Callback callback;
-    s32 state;
+    s32 mode;
     s32 result;
 
     callbacks.software = card_devkit_software_event_callbacks;
     callbacks.hardware = card_devkit_hardware_event_callbacks;
     result = 0;
-    state = card_ui_event_mode;
+    mode = card_ui_event_mode;
     tables = &callbacks;
-    if (state == CARD_EVENTS_SOFTWARE) {
+    if (mode == CARD_EVENTS_SOFTWARE) {
         result = card_devkit_poll_first_software_event();
         if (result != 0) {
             callback = tables->software.slot[result];
             result = callback();
         }
-    } else if (state == CARD_EVENTS_HARDWARE) {
-        result = card_devkit_poll_hardware_status_8040153C();
+    } else if (mode == CARD_EVENTS_HARDWARE) {
+        result = card_server_card_boot_take_hardware_status();
         if (result != 0) {
             callback = tables->hardware.slot[result];
             result = callback();

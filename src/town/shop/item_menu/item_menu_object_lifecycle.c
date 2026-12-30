@@ -1,5 +1,5 @@
 /* Item menu object lifecycle. */
-#include "town/shop/item_menu_object_lifecycle_g00600.h"
+#include "town/shop/item_menu/item_menu_object_lifecycle.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
 #include "town/shop/state.h"

@@ -24,10 +24,7 @@ void advance_actor_path(struct ActorRecord *body, struct ObjectPosition *positio
                         struct SpriteFrameState *sprite, struct ActorRecord *actor);
 s16 begin_ghosh_front_attack(struct ActorRecord *body, struct ObjectPosition *position,
                              struct SpriteFrameState *sprite, struct ActorRecord *actor);
-void func_8016FA84(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_8017092C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-void func_8016E264(void);
 extern SpritePartCommand ghosh_conditional_item_sprite_source[];
 
 extern struct Vec3s ghosh_camera_rotation_target;

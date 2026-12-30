@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_effect_oriented_mesh_quads_g00367.imports.json",
-      "declaration": "include/dungeon/effect/oriented_mesh_quads_g00367.h"
+      "declaration": "include/dungeon/effect/oriented_mesh_quads.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_effect_oriented_mesh_quads_g00367.imports.json",
-      "declaration": "include/dungeon/effect/oriented_mesh_quads_g00367.h"
+      "declaration": "include/dungeon/effect/oriented_mesh_quads.h"
     }
   },
   "views": {},

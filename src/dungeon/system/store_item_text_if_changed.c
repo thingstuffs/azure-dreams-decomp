@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/system.h"
 #include "dungeon/menu/state.h"
-#include "dungeon/item/itemwin.h"
+#include "dungeon/item_view/name_editor_window.h"
 #include "dungeon/menu.h"
 #include "sdk/libc.h"
 

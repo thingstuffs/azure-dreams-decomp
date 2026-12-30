@@ -5,13 +5,13 @@
 #include "engine/object.h"
 #include "slus/data.h"
 #include "slus/map_state.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "slus.h"
 #include "town/map/variant_data.h"
 #include "town/map.h"
-#include "town/shop/position_object_initialization_g01134.h"
+#include "town/map/loose_item_respawn.h"
 #include "shared/action_log_codes.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* Save the old map, prepare the destination and facing, run the optional callback and request the scene at the
  * adjusted spawn point. */
@@ -19,7 +19,7 @@ void change_map(struct InputRecord *map_request)
 {
     s16 *selector;
     s32 check_result;
-    TownRectangle *entry;
+    TownRectangle *position_entry;
     s16 *sound_selection;
     MapRuntimeState *map_change;
     CdReadCommand *descriptor;
@@ -38,9 +38,9 @@ void change_map(struct InputRecord *map_request)
     town_map_variant = entry_index;
 
     if (*selector == SCENE_TOWN) {
-        entry = &town_building_records[map_request->map_index].position_entry;
+        position_entry = &town_building_records[map_request->map_index].position_entry;
     } else {
-        entry = &town_map_variants[map_request->map_index].position_entry;
+        position_entry = &town_map_variants[map_request->map_index].position_entry;
     }
 
     sound_selection = build_town_sound_selection(map_change_state.scene_selector,
@@ -52,7 +52,7 @@ void change_map(struct InputRecord *map_request)
 
     map_change = &map_change_state;
     callback = map_request->callback;
-    map_change->position = entry;
+    map_change->position = position_entry;
     map_change->callback = callback;
     map_change->x_offset = map_request->x_offset;
     map_change->y_offset = map_request->y_offset;
@@ -72,10 +72,10 @@ void change_map(struct InputRecord *map_request)
     }
 
     request_scene_state_with_parameters(map_request->scene_selector,
-                  entry->x_offset +
-                        (map_request->x_offset + entry->origin_x),
-                  entry->y_offset +
-                        (map_request->y_offset + entry->origin_y),
+                  position_entry->x_offset +
+                        (map_request->x_offset + position_entry->origin_x),
+                  position_entry->y_offset +
+                        (map_request->y_offset + position_entry->origin_y),
                   0, runtime_transition_flags_alias[0] ^ TOWN_ENTRY_PLACE_MAP);
 
     GAME_STATE->log.head.flags &= ~LOG_RESTORE;

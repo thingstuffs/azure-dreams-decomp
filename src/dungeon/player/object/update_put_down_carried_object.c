@@ -26,7 +26,7 @@ enum PlayerPutDownPhase {
  * animation ends. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 tile_flags;
-    s32 event_id;
+    s32 sound_id;
     s32 state;
     s32 held_item_word;
     ActorRecord *target;
@@ -50,11 +50,11 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 actor->creature.state_flags &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
                     sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &tile_flags);
-                event_id = AUDIO_PUT_DOWN;
+                sound_id = AUDIO_PUT_DOWN;
                 if (tile_flags & TILE_HOVER_ONLY) {
-                    event_id = AUDIO_SPLASH;
+                    sound_id = AUDIO_SPLASH;
                 }
-                play_sound_if_enabled(event_id);
+                play_sound_if_enabled(sound_id);
                 held_item_word = (*(s32 *)&held_item_record);
                 CLEAR_ITEM_ENTRY(&held_item_record);
                 *(s32 *)&saved_held_item = held_item_word;

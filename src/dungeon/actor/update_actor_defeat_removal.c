@@ -60,8 +60,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     case ACTOR_FADE_DEFEAT_BEGIN:
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        entity->creature.state_flags = entity->creature.state_flags | ACTOR_NO_STATUS_TINT;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         entity_type = entity->creature.species;
         if ((entity_type == MONSTER_IFRIT) || (sound_id = AUDIO_DEFEAT, (entity_type == MONSTER_MANOEVA))) {
             sound_id = AUDIO_DEFEAT_2;
@@ -130,9 +130,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             - position->y.v) >> 2;
 
         orbit_lift = rsin(body->action_timer * 8) >> 6;
-        entity->creature.ground_height = entity->creature.ground_height +
-            ((view_reference_entity.z.w.i - orbit_lift - entity->creature.ground_height)
-                >> 4);
+        entity->creature.ground_height += (view_reference_entity.z.w.i - orbit_lift - entity->creature.ground_height) >> 4;
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
         sprite->scale_x = scale_x

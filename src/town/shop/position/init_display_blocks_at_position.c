@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/menu_display.h"
 #include "shared/item_menu.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
 /* Initialize the part's position block and display vector from their templates, link them to the part, then set
  * the position. The position block is written as the template's four words. */

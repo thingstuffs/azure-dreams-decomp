@@ -1,6 +1,6 @@
 #include "common.h"
 #include "dungeon/menu.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 
 /* Places the first block of the menu: x -0x22, or -0x8C for the alternate place. */

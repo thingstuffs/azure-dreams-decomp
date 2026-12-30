@@ -18,8 +18,8 @@
 #include "dungeon/level.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
-#include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
+#include "dungeon/item/full_recovery_circle.h"
 #include "dungeon/monster/u_boat.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
@@ -89,7 +89,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         effect_state->source = position;
         effect_sprite = effect->sprite;
         effect_sprite->tpage_abr = BLEND_SUBTRACT;
-        effect_sprite->flags = effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_position = effect->position;
         effect_position->x.w.i = position->x.w.i;
         effect_position->y.w.i = position->y.w.i;

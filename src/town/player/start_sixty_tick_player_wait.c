@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/player/action_reset_data.h"
-#include "town/player/object_initialization_g00546.h"
+#include "town/player/state/four_tick_waits_with_fixed_facing.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 

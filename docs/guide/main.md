@@ -18,7 +18,7 @@ both channels and requests information for the selected one.
 | Location | What to read |
 | --- | --- |
 | `src/frontend/libcard/` and its `message/`, `resource/`, `state/` folders | The card server beside a card-menu cohort, mostly one named file per function: [`card_boot_recheck_selected_channel`](../../src/frontend/libcard/card_boot_recheck_selected_channel.c) drains software events and requests channel information |
-| `include/modules/` | [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares the server cohort of MAIN; its functions are the files under `src/frontend/libcard/` and `src/frontend/card/` that include it, most named `card_boot_*` |
+| `include/modules/` | [`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h) declares the server cohort of MAIN; its functions are the files under `src/frontend/libcard/` and `src/frontend/card/` that include it, most named `card_boot_*` |
 | `src/frontend/card/`, `src/frontend/settings/` | Card menus and settings, also MAIN code; read the [frontend guide](frontend.md) |
 
 To understand the operation state machine, start at
@@ -27,7 +27,7 @@ checks operation state 2, starts the load of the selected channel and either res
 0 with result 5 or advances to state 3. The surrounding prototypes are in
 [`include/main.h`](../../include/main.h); the cohort's callback and storage
 declarations are in
-[`main_server_ship.h`](../../include/modules/main_server_ship.h).
+[`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h).
 
 For save-buffer handling, read
 [`card_boot_store_save_xor_checksum`](../../src/frontend/libcard/card_boot_store_save_xor_checksum.c).
@@ -37,10 +37,10 @@ in the save payload.
 
 ## Data to keep beside the code
 
-[`main_server_ship.h`](../../include/modules/main_server_ship.h) declares
+[`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h) declares
 the channel, directory and operation-state globals. `CallbackSet`,
 `CallbackWork` and `MainCardDirectoryEntry` come from
-[`interfaces.h`](../../include/frontend/libcard/interfaces.h). The comment in `main_server_ship.h` describes these as
+[`interfaces.h`](../../include/frontend/libcard/interfaces.h). The comment in `boot_card_server_state.h` describes these as
 runtime/storage views without an enclosing allocation claim. The save image
 itself is [`CardSaveImage`](../../include/frontend/card/save_image.h). [`main/data.h`](../../include/main/data.h) collects imported
 MAIN data declarations. The shared

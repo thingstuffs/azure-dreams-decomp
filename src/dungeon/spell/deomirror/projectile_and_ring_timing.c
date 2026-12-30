@@ -1,14 +1,14 @@
-#include "modules/dungeon_ovl_18a0800/endpoint_creation.h"
+#include "dungeon/effect/travel/create_fading_trail_segment.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shade.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 #include "shared/direction.h"
 #include "dungeon/effect/travel_callbacks_api.h"
-#include "dungeon/effect/sprite/create_radial_effect_from_source.h"
+#include "dungeon/spell/demirror.h"
 
 /* Staged effect travel and impact with timed fading and owner completion tracking. */
-#include "modules/dungeon_ovl_18ac800.h"
+#include "dungeon/spell/deomirror.h"
 #include "dungeon/effect/travel.h"
 #include "shared/entity_height_offsets.h"
 #include "common.h"
@@ -44,7 +44,7 @@ enum DeomirrorFlags {
 void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
-    ObjectNodeHeader *base;
+    ObjectNodeHeader *owner_base;
     ObjectPosition *owner_position;
     s32 state;
     SVECTOR offset;
@@ -59,8 +59,8 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
 
     owner = self->spell.caster;
     state = self->spell.phase;
-    base = NODE_HEADER(owner);
-    owner_position = base->position;
+    owner_base = NODE_HEADER(owner);
+    owner_position = owner_base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
         radii = &glow_texture_ellipse_parameters.radius_x;
@@ -84,15 +84,15 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         self->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
-        if (get_sprite_attachment_vector(base->sprite->source,
-                          base->sprite, &offset, 0) == 0) {
-            if (!(base->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (get_sprite_attachment_vector(owner_base->sprite->source,
+                          owner_base->sprite, &offset, 0) == 0) {
+            if (!(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
         motion->x.w.i = owner_position->x.w.i;
         motion->y.w.i = owner_position->y.w.i;
-        if (base->sprite->flags & SPRITE_OFFSCREEN) {
+        if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
             u16 height = owner_position->z.w.i - 64;
             motion->z.w.i = height;
             self->height.w.i = height;

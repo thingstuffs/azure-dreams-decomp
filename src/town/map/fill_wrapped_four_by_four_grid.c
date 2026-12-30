@@ -1,4 +1,4 @@
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "common.h"
 #include "shared/game_work.h"
 #include "town/map.h"

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/actor.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "dungeon/actor/position.h"
 
 /* When Golem finishes moving to a tile, spend MP, advance status timers and check for a trap. Unless a trap goes

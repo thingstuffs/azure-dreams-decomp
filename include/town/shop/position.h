@@ -29,10 +29,10 @@ void set_display_entry_text_and_position(ItemMenuPart *part, const char *text, s
 /* set_monster_status_display_position.c */
 void set_monster_status_display_position(ItemMenuPart *display, s16 x, s16 y);
 
-/* update_item_menu_page_bounds.c */
+/* update_item_menu_page_indicators.c */
 void update_item_menu_page_indicators(ItemMenuObject *obj);
 
-/* update_position_displacement_dispatch_active_entity_handler_g01131.c */
+/* item_pickup_and_egg_hatching.c */
 void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void start_entity_bob(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 void bob_item_and_check_player_action(TownObjectRecord *entity, struct SceneCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);

@@ -2,7 +2,7 @@
 #include "shared/menu_display.h"
 #include "engine/texture.h"
 
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "engine/util/field_buffer.h"
 
 /* Allocate the shop display buffers and link its display vector. */

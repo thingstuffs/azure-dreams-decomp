@@ -5,6 +5,7 @@
 #include "dungeon/effect/particle.h"
 #include "shared/dungeon_effect_source.h"
 #include "shared/dungeon_moving_views.h"
+#include "dungeon/effect/motion.h"
 #include "dungeon/effect.h"
 
 /* Creates an effect of the given color at the source, with a lifetime of 80. */

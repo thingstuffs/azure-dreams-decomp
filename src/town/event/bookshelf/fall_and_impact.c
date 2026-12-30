@@ -1,5 +1,5 @@
 /* Accumulates an effect value and creates a pair of objects with offset positions. */
-#include "town/menu/paired_offset_effects_g00579.h"
+#include "town/event/bookshelf/fall_and_impact.h"
 #include "town/person/effects.h"
 #include "town/menu.h"
 #include "town/menu/effect_callbacks_api.h"
@@ -57,7 +57,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     object = create_preset_sprite_object(&position);
     object->position->velocity_x.v = WORLD_UNITS(-1) / 2;
     second_y_data = object->position;
-    second_y_data->velocity_y.v = (second_y_data->velocity_y.v / 3);
+    second_y_data->velocity_y.v /= 3;
     object_body = NODE_BODY(object);
     object_body->work_90 = 0;
     spawn_person_radial_effects(&position);

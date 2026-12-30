@@ -1,7 +1,7 @@
 /* Town sprite animation: advance it unless it is held, or end the hold and select a frame. */
 
 #include "common.h"
-#include "town/system/person_idle_dispatch.h"
+#include "town/system/sprite_animation_hold_and_frame_selection.h"
 #include "engine/graphics.h"
 #include "slus.h"
 #include "town/system.h"

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_player_ground_input_fallback_g00532.imports.json",
-      "declaration": "include/town/player/ground_input_fallback_g00532.h"
+      "declaration": "include/town/player/input/ground_actions_while_holding_circle.h"
     }
   },
   "views": {},

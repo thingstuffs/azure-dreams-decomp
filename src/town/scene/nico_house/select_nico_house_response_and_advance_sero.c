@@ -26,11 +26,11 @@
 u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
                                       s32 person_id)
 {
-    void *event_data;
+    void *default_response;
     ScenePositionEntry *event_table;
 
     event_table = nico_house_event_position_entries;
-    event_data = update_entry_flags_and_get_response(
+    default_response = update_entry_flags_and_get_response(
         event_table,
         scene_event_required_flags,
         set,
@@ -44,7 +44,7 @@ u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
         if (town_scene_root->event_data[town_scene_root->entry_index].progress.state >= 5U) {
             set_script_flag_bit(F_s34_sero_quickstart);
         }
-        return event_data;
+        return default_response;
     }
     if (person_id == TOWN_PERSON_NICOS_DAD) {
         if (get_script_flag_mask(F_sbs34_pad18) == 0) {
@@ -52,5 +52,5 @@ u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
             return nico_house_pad18_first_script;
         }
     }
-    return event_data;
+    return default_response;
 }

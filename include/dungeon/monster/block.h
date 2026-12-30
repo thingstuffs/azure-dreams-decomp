@@ -166,7 +166,7 @@ struct SpriteFrameState;
 
 
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 
 
 
@@ -224,7 +224,7 @@ struct ObjectNodeHeader;
 #include "dungeon/effect.h"
 
 void init_additive_gray_sprite(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-struct ActorRecord *spawn_block_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -243,7 +243,7 @@ void remove_defeated_block(ActorRecord *body,ObjectPosition *position,SpriteFram
 void shrink_hopping_block(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void advance_block_removal(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void resume_actor_after_growth(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-void update_sleeping_grounded_monster_slot_g(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_actor_mp_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_block_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_actor_throw_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);

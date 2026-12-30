@@ -1,4 +1,4 @@
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "dungeon/item.h"
 #include "shared/monster_ids.h"
 #include "engine/texture.h"
@@ -30,7 +30,7 @@ s16 is_monster_bank_cached(s32 entry_id)
  * one, or NULL. */
 MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
     MonsterResourceSlot *slot_result_2;
-    MonsterResourceSlot *result;
+    MonsterResourceSlot *reserved_slot;
     s32 slot_type;
     s32 match_id;
     s32 short_id;
@@ -48,22 +48,22 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     if (short_id == MONSTER_BELDO_LARGE) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
-        result = table + MONSTER_CACHE_BELDO_LARGE;
+        reserved_slot = table + MONSTER_CACHE_BELDO_LARGE;
         table[MONSTER_CACHE_BELDO_LARGE].resource_id = MONSTER_RESOURCE_FREE;
         monster_resource_cache_ids[MONSTER_CACHE_BELDO_LARGE] = 0;
         monster_resource_cache_ids[1] = 0;
         monster_resource_cache_ids[MONSTER_CACHE_FIRST] = 0;
-        return result;
+        return reserved_slot;
     }
     match_id = MONSTER_GHOSH;
     if (short_id == MONSTER_GHOSH) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
-        result = table + MONSTER_CACHE_GHOSH;
+        reserved_slot = table + MONSTER_CACHE_GHOSH;
         table[MONSTER_CACHE_GHOSH].resource_id = MONSTER_RESOURCE_FREE;
         monster_resource_cache_ids[MONSTER_CACHE_GHOSH] = 0;
         monster_resource_cache_ids[MONSTER_CACHE_FIRST] = 0;
-        return result;
+        return reserved_slot;
     }
     if (short_id == MONSTER_KEWNE_FIRST_VISIT)
         slot_id = MONSTER_KEWNE;

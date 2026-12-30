@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DUNGEON_ACTOR_TIMED_VISUAL_SLOT_F_H
 #define INCLUDE_DUNGEON_ACTOR_TIMED_VISUAL_SLOT_F_H
 
-/* Functions defined in src/dungeon/monster/zu/update_zu_bark_slot_copy.c. */
+/* Functions defined in src/dungeon/monster/zu/update_zu_bark_slot_f.c. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

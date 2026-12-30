@@ -6,7 +6,7 @@
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
 #include "dungeon/actor.h"
-#include "dungeon/effect/particle/update_random_particle_field.h"
+#include "dungeon/spell/acid_rain/rainfall_and_rust.h"
 
 /* Animates a falling particle's impact in a new random color each update, keeps the spell marked alive and removes it
  * when done. */

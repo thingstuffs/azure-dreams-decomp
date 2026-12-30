@@ -1,4 +1,4 @@
-#include "slus/owned_80047468.h"
+#include "engine/graphics/pack_texture_into_vram_narrow.h"
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "engine/graphics.h"

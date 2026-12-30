@@ -8,30 +8,31 @@
 s32 step_y_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 current;
-    u16 raw;
-    s32 result;
+    u16 current_y;
+    s32 target_y;
+    s32 facing;
 
     current = position->y.w.i;
-    raw = position->y.w.i;
+    current_y = position->y.w.i;
     if (current < 0x300) {
-        current = raw + 4;
+        current = current_y + 4;
         position->y.w.i = current;
         if (current >= 0x300) {
-            result = 0x300;
-            position->y.w.i = result;
-            result = init_record_target_approach(player, position, sprite);
-            return result;
+            target_y = 0x300;
+            position->y.w.i = target_y;
+            facing = init_record_target_approach(player, position, sprite);
+            return facing;
         }
     } else {
-        current = raw - 4;
+        current = current_y - 4;
         position->y.w.i = current;
         if (current < 0x301) {
-            result = 0x300;
-            position->y.w.i = result;
-            result = init_record_target_approach(player, position, sprite);
-            return result;
+            target_y = 0x300;
+            position->y.w.i = target_y;
+            facing = init_record_target_approach(player, position, sprite);
+            return facing;
         }
     }
-    result = 0x300;
-    return result;
+    target_y = 0x300;
+    return target_y;
 }

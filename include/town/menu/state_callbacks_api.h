@@ -4,7 +4,6 @@
 #include "common.h"
 
 /* Dispatch burst and door callbacks, retiring inactive door parts. */
-struct TownObject;
 struct ObjectPosition;
 struct LitMeshSprite;
 struct RandomizedEffectMotionBody;

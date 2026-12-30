@@ -13,7 +13,7 @@ struct MovingCollider;
 struct MeshQuadRecord;
 struct SpriteFrameState;
 
-/* actor_script_motion_g00549.c */
+/* movable_object_collisions.c */
 void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite);
 void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -26,13 +26,13 @@ void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPo
 /* initialize_actor_action_with_defaults.c */
 void initialize_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, s32 *state_data);
 
-/* initialize_object_resource_table.c */
+/* init_actor_animation_and_mode_state.c */
 void init_actor_animation_and_mode_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* initialize_object_resource_tables.c */
+/* init_object_sprite_collider_and_handlers.c */
 void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* initialize_object_state_and_position.c */
+/* begin_spinning_line_mesh_control.c */
 void begin_spinning_line_mesh_control(struct TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite);
 
 /* item_query_checks_g01145.c */
@@ -53,7 +53,7 @@ void delete_carry_item_and_retry_sound(void);
 struct SceneCollider;
 void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object);
 
-/* mesh_quad_transform_g00591.c */
+/* colored_line_mesh_rendering.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);
 void transform_vector(struct MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed);
 void queue_random_colored_mesh_lines(struct MeshQuadRecord *mesh, Fixed1616 origin[3]);
@@ -64,10 +64,10 @@ void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unus
 /* noop_hook.c */
 void noop_hook(void);
 
-/* resolve_owner_position_and_dispatch.c */
+/* position_carried_object_and_dispatch.c */
 void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *resolved_pos, struct SpriteFrameState *sprite);
 
-/* target_record_angles_g00590.c */
+/* orbit_and_spinning_meshes.c */
 void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position);
 void update_orbit_and_draw_effects(ObjectPosition *origin);
 

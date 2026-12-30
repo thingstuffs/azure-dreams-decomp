@@ -5,7 +5,7 @@
 
 
 /* Removes the first eligible active node other than the owner of list_head, then retries allocation. */
-ObjectNodeHeader *evict_node_and_allocate(s32 flags, ObjectNodeHeader **list_head)
+ObjectNodeHeader *evict_node_and_allocate(s32 allocation_flags, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *node;
 
@@ -19,9 +19,9 @@ ObjectNodeHeader *evict_node_and_allocate(s32 flags, ObjectNodeHeader **list_hea
                     push_node_onto_free_list(node);
                 }
                 if (list_head != 0) {
-                    node = allocate_list_node(flags, list_head);
+                    node = allocate_list_node(allocation_flags, list_head);
                 } else {
-                    node = allocate_flagged_object_node(flags);
+                    node = allocate_flagged_object_node(allocation_flags);
                 }
                 return node;
             }

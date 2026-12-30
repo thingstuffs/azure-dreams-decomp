@@ -3,7 +3,7 @@
 #include "town/event.h"
 #include "town/map.h"
 
-#include "town/map/sound_sequence_replay_g00650.h"
+#include "town/map/replay_map_music.h"
 
 /* Replay the town sequence if there is no active trigger runner or the first range entry fails to trigger. */
 void retry_sound_sequence_when_ready(void) {

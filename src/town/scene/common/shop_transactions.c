@@ -1,6 +1,6 @@
 /* Set lshop special flag. */
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/state/set_lshop_special_flag_g00699.h"
+#include "town/scene/common/shop_transactions.h"
 #include "shared/item_ids.h"
 #include "town/player/script_flags.h"
 #include "town/shop/state.h"

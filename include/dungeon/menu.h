@@ -114,7 +114,7 @@ typedef struct ViewportSpriteQuadScratch {
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
 
-void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 label_and_predicate, s16 mirrored, u16 fade_in_delay);
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored, u16 fade_in_delay);
 void *create_actor_status_panel(ActorRecord *actor);
 
 struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);

@@ -209,7 +209,7 @@ void create_converging_fading_sprite(
 
 /* Creates a Snowman actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_snowman(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 property_flags;
@@ -234,7 +234,7 @@ ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         direction_frames = snowman_direction_frames;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = tile_y;
         actor = spawned_actor;
         sprite->frameTable = direction_frames;
@@ -254,14 +254,14 @@ ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             state_flags |= ACTOR_PLAYER_SIDE;
             spawned_actor->creature.property_flags = property_flags;
             spawned_actor->creature.state_flags = state_flags;
-        } else if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0 &&
+        } else if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0 &&
                    (spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
             set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             sprite->frameTable = snowman_sleep_direction_frames;
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_snowman_behavior;
@@ -277,7 +277,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
     ActorRecord *actor_copy;
     ActorActionHandler callback;
     s16 pending_updates;
-    u16 flags;
+    u16 sprite_flags;
     s16 floor_height;
     s16 ground_height;
     u8 *facing_frames;
@@ -363,8 +363,8 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         try_move_actor_to_valid_position(actor, motion, sprite, actor_copy);
     }
 
-    flags = sprite->flags;
-    if (!(flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         s16 view_index = VIEW_DIRECTION(actor_copy->creature.facing);
         if (actor->sprite_direction != view_index) {
             facing_frames = sprite->frameTable;
@@ -387,10 +387,10 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         apply_actor_status_tint(actor_copy->creature.state_flags, &sprite->color);
-    } else if (flags & SPRITE_ANIM_PAUSED) {
-        sprite->flags = flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+    } else if (sprite_flags & SPRITE_ANIM_PAUSED) {
+        sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     } else {
-        sprite->flags = flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+        sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -571,7 +571,7 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
     s32 next_x;
     s32 next_y;
     s32 step_count;
-    s32 move_flags;
+    s32 tile_mask;
     s16 heading;
     s16 move_result;
     s16 x;
@@ -597,11 +597,11 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
 
     x = sprite->tile_x;
     y = sprite->tile_y;
-    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    update_map_cell_flags_with_item_limit(x, y, move_flags);
+    update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
     heading = get_rounded_facing_and_rounding_flag(
         x,
@@ -613,7 +613,7 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
 
     sprite->tile_x =
         actor->creature.path_x[actor->creature.action_param];
-    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     sprite->tile_y =
         actor->creature.path_y[actor->creature.action_param];
     actor->creature.action_param++;
@@ -622,9 +622,9 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
     next_y = sprite->tile_y;
 
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    set_tile_flags_or_count_occupant(next_x, next_y, move_flags);
+    set_tile_flags_or_count_occupant(next_x, next_y, tile_mask);
 
     actor->creature.facing = heading;
     if (move_result == MOVE_UP) {

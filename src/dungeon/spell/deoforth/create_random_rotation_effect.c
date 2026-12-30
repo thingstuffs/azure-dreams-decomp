@@ -16,7 +16,7 @@
 enum { BURST_PALETTE_COUNT = 4 };
 
 /* Creates an effect with a selected appearance, random rotation, and a directional offset. */
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction)
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle)
 {
     s16 variant;
     s16 offset_angle;
@@ -26,7 +26,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
     VerticalDriftBody *effect_state;
     ObjectPosition *position;
 
-    offset_angle = direction;
+    offset_angle = angle;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_vertical_drift_effect;

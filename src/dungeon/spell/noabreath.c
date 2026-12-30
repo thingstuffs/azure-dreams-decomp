@@ -1,7 +1,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/audio_commands.h"
 /* Targeted attack motion, flickering effect vertices, and jittered triangle trails. */
-#include "modules/dungeon_ovl_1840800.h"
+#include "dungeon/spell/noabreath.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
@@ -182,7 +182,7 @@ enum GroundTrailParticleState {
 };
 
 /* Update a dungeon effect's motion, flickering vertices, and fade state. */
-void update_flickering_effect_vertices(GroundTrailParticle *obj)
+void update_flickering_effect_vertices(GroundTrailParticle *trail_particle)
 {
     s32 height_or_index;
     s32 old_timer;
@@ -195,98 +195,99 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     s32 translation_z;
     VertexTransformRequest transform;
 
-    obj->parent->particle_flags |= SPELL_PART_ALIVE;
-    old_timer = obj->timer--;
+    trail_particle->parent->particle_flags |= SPELL_PART_ALIVE;
+    old_timer = trail_particle->timer--;
     if (old_timer < 0) {
-        obj->state++;
-        switch (obj->state) {
+        trail_particle->state++;
+        switch (trail_particle->state) {
         case GROUND_PART_FLARE:
-            obj->timer = 5;
-            if (obj->hit_state >= GROUND_BLEND_PENDING) {
+            trail_particle->timer = 5;
+            if (trail_particle->hit_state >= GROUND_BLEND_PENDING) {
                 break;
             }
-            obj->state++;
+            trail_particle->state++;
                                     /* fall through */
         case GROUND_PART_FADE:
-            obj->timer = 12;
-            obj->dx.v *= 2;
-            obj->dy.v *= 2;
+            trail_particle->timer = 12;
+            trail_particle->dx.v *= 2;
+            trail_particle->dy.v *= 2;
             break;
         }
     }
 
-    if (obj->state == GROUND_PART_FLARE && obj->timer < 5) {
-        obj->hit_state = GROUND_BLEND_FLARE;
-        obj->color.c.r += (COLOR_CHANNEL_MAX - obj->color.c.r) >> 2;
-        obj->color.c.g += (COLOR_NEUTRAL_LEVEL - obj->color.c.g) >> 2;
-    } else if (obj->state < GROUND_PART_FADE) {
-        height_or_index = (-obj->z.w.i >> 2) + 15;
+    if (trail_particle->state == GROUND_PART_FLARE && trail_particle->timer < 5) {
+        trail_particle->hit_state = GROUND_BLEND_FLARE;
+        trail_particle->color.c.r += (COLOR_CHANNEL_MAX - trail_particle->color.c.r) >> 2;
+        trail_particle->color.c.g += (COLOR_NEUTRAL_LEVEL - trail_particle->color.c.g) >> 2;
+    } else if (trail_particle->state < GROUND_PART_FADE) {
+        height_or_index = (-trail_particle->z.w.i >> 2) + 15;
         if (height_or_index < 16) {
             height_or_index = 16;
         }
-        obj->color.c.r = (((rand() & 15) + 0xBE) << 4) / height_or_index;
-        obj->color.c.g = (((rand() & 15) + 0x91) << 4) / height_or_index;
-        obj->color.c.b = (((rand() & 15) + 10) << 4) / height_or_index;
+        trail_particle->color.c.r = (((rand() & 15) + 0xBE) << 4) / height_or_index;
+        trail_particle->color.c.g = (((rand() & 15) + 0x91) << 4) / height_or_index;
+        trail_particle->color.c.b = (((rand() & 15) + 10) << 4) / height_or_index;
     }
 
-    obj->angle = (obj->angle + ((rand() & 0xFF)
-                  - (obj->z.w.i << 2))) & ANGLE_MASK;
+    trail_particle->angle = (trail_particle->angle + ((rand() & 0xFF)
+                  - (trail_particle->z.w.i << 2))) & ANGLE_MASK;
 
-    if (obj->z.v < (s32)0xFFD00000 || obj->state == GROUND_PART_RETIRE) {
-        NODE_MARK_REMOVE(obj);
+    if (trail_particle->z.v < (s32)0xFFD00000 || trail_particle->state == GROUND_PART_RETIRE) {
+        NODE_MARK_REMOVE(trail_particle);
     }
 
-    if (obj->state == GROUND_PART_DRIFT) {
-        obj->x.v += obj->dx.v;
-        obj->y.v += obj->dy.v;
+    if (trail_particle->state == GROUND_PART_DRIFT) {
+        trail_particle->x.v += trail_particle->dx.v;
+        trail_particle->y.v += trail_particle->dy.v;
     }
 
-    query_height = obj->height;
+    query_height = trail_particle->height;
     query_height -= 0x30;
     query_height = (s16)query_height;
-    height_or_index = sample_terrain_surface_height(obj->x.w.i, obj->y.w.i, query_height);
+    height_or_index = sample_terrain_surface_height(trail_particle->x.w.i, trail_particle->y.w.i, query_height);
     if (height_or_index < TERRAIN_NO_FLOOR) {
-        obj->height = height_or_index;
+        trail_particle->height = height_or_index;
     }
 
-    if (obj->state < GROUND_PART_FADE) {
+    if (trail_particle->state < GROUND_PART_FADE) {
         VertexTransformRequest *request;
 
-        obj->dz += 0x1700;
-        obj->z.v += obj->dz;
+        trail_particle->dz += 0x1700;
+        trail_particle->z.v += trail_particle->dz;
 
-        height_or_index = -obj->z.w.i;
+        height_or_index = -trail_particle->z.w.i;
         size_random = rand();
         vertex_size = (height_or_index >> 1) + ((height_or_index >> 3) * (height_or_index >> 4));
         height_or_index = 3;
         size_random &= 7;
         size_random += 8;
         vertex_extent = vertex_size + size_random;
-        obj->vertices[0].vx = obj->vertices[1].vy = vertex_extent;
+        trail_particle->vertices[0].vx = trail_particle->vertices[1].vy = vertex_extent;
 
         size_random = rand();
         size_jitter = (size_random & 7) + 8;
-        obj->vertices[2].vx = obj->vertices[3].vy = -(vertex_size + size_jitter);
-        obj->vertices[0].vy = obj->vertices[1].vx = obj->vertices[2].vy = obj->vertices[3].vx = 0;
-        obj->orbit_angle += 0x100;
+        trail_particle->vertices[2].vx = trail_particle->vertices[3].vy = -(vertex_size + size_jitter);
+        trail_particle->vertices[0].vy = trail_particle->vertices[1].vx = trail_particle->vertices[2].vy =
+            trail_particle->vertices[3].vx = 0;
+        trail_particle->orbit_angle += 0x100;
 
         do {
-            obj->vertices[height_or_index].vz = rand() & 15;
+            trail_particle->vertices[height_or_index].vz = rand() & 15;
         } while (--height_or_index >= 0);
 
-        transform.source = obj->vertices;
-        transform.destination = obj->vertices;
+        transform.source = trail_particle->vertices;
+        transform.destination = trail_particle->vertices;
         transform.rotation.vx = transform.rotation.vy = 0;
-        transform.rotation.vz = obj->angle;
-        transform.translation.vx = obj->x.w.i
-        + (rcos(obj->orbit_angle
-            + (obj->z.w.i << 4)) >> 8);
-        transform.translation.vy = obj->y.w.i
-        + (rsin(obj->orbit_angle
-            + (obj->z.w.i << 4)) >> 8);
+        transform.rotation.vz = trail_particle->angle;
+        transform.translation.vx = trail_particle->x.w.i
+        + (rcos(trail_particle->orbit_angle
+            + (trail_particle->z.w.i << 4)) >> 8);
+        transform.translation.vy = trail_particle->y.w.i
+        + (rsin(trail_particle->orbit_angle
+            + (trail_particle->z.w.i << 4)) >> 8);
         request = &transform;
-        z_offset = (u16)obj->z.w.i;
-        translation_z = obj->height + (z_offset << 1);
+        z_offset = (u16)trail_particle->z.w.i;
+        translation_z = trail_particle->height + (z_offset << 1);
         transform.translation.vz = translation_z;
         transform.count = 4;
         transform.rotation_mode = VERTEX_ROT_MATRIX;
@@ -294,14 +295,14 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         return;
     }
 
-    obj->color.c.r -= obj->color.c.r >> 2;
-    obj->color.c.g -= obj->color.c.g >> 2;
-    obj->color.c.b -= obj->color.c.b >> 2;
-    if (obj->timer < 10) {
+    trail_particle->color.c.r -= trail_particle->color.c.r >> 2;
+    trail_particle->color.c.g -= trail_particle->color.c.g >> 2;
+    trail_particle->color.c.b -= trail_particle->color.c.b >> 2;
+    if (trail_particle->timer < 10) {
         height_or_index = 3;
         do {
-            obj->vertices[height_or_index].vx += obj->dx.w.i;
-            obj->vertices[height_or_index].vy += obj->dy.w.i;
+            trail_particle->vertices[height_or_index].vx += trail_particle->dx.w.i;
+            trail_particle->vertices[height_or_index].vy += trail_particle->dy.w.i;
         } while (--height_or_index >= 0);
     }
 }
@@ -317,7 +318,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
         s32 projection;
     } screen;
     GroundTrailParticle *list_item;
-    GroundTrailParticle *item_data;
+    GroundTrailParticle *trail_particle;
     GameWork *render_context;
     DR_MODE *draw_mode;
     TrailTriangle *triangle;
@@ -330,7 +331,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
     render_context = &g_game_work;
 
     do {
-        item_data = list_item;
+        trail_particle = list_item;
         point_index = 3;
         do {
             draw_mode = render_context->draw_buffer->packetCursor;
@@ -339,18 +340,18 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
             triangle = render_context->draw_buffer->packetCursor;
             render_context->draw_buffer->packetCursor = triangle + 1;
 
-            triangle->color = item_data->color.word;
+            triangle->color = trail_particle->color.word;
             SetPolyF3(triangle);
             SetSemiTrans(triangle, GPU_SEMITRANS_ON);
 
             blend_mode = BLEND_RATE_ADD_QUARTER;
-            if (item_data->hit_state > GROUND_BLEND_PENDING) {
+            if (trail_particle->hit_state > GROUND_BLEND_PENDING) {
                 blend_mode = BLEND_RATE_ADD;
             }
             SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
 
-            depth_index = RotTransPers(&item_data->vertices[point_index],
+            depth_index = RotTransPers(&trail_particle->vertices[point_index],
                 &screen.xy.word, &screen.projection, &screen.projection) - 8;
 
             triangle->x0 = screen.xy.parts.x + (rand() & 1) + 1;

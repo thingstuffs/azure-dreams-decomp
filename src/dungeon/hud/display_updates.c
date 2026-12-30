@@ -1,8 +1,8 @@
 #include "shared/audio_commands.h"
-#include "dungeon/menu/callback_position_updates_g00373.h"
+#include "dungeon/hud/display_updates.h"
 #include "dungeon/menu.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 enum { HUD_STYLE_COUNT = 3 };
 
@@ -64,17 +64,17 @@ void slide_hud_to_display_position(DungeonMenuSetupBody *menu)
     s32 index;
     s16 target_x;
     UnsignedPair16 *positions;
-    MenuDisplayNode *holder;
+    MenuDisplayNode *base_node;
     MenuDisplayBlock *position;
     UnsignedPair16 *target;
 
     positions = menu_display_target_positions;
     index = menu->display_flags;
-    holder = menu->tables.nodes;
+    base_node = menu->tables.nodes;
     target = &positions[index];
     target_x = target->x;
     target_y = target->y;
-    position = holder->block;
+    position = base_node->block;
     menu->moving = 0;
     delta_x = target_x - position->fields.x;
     if (delta_x != 0) {

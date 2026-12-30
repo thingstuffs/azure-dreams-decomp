@@ -26,14 +26,15 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
 {
     ActorRecord *self;
     ActorRecord *player;
-    SpellDefinition *action_table;
-    SpellDefinition *action_entry;
+    SpellDefinition *spell_table;
+    SpellDefinition *spell_def;
     u16 *action_flags;
     s32 action_word;
     s32 combined;
-    s32 selection_index;
+    s32 action_code;
+    s32 view_direction;
     s32 entry_index;
-    s32 state_flags;
+    s32 property_flags;
 
     combined = 0;
     self = entity;
@@ -72,10 +73,10 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
     }
     if (combined == 0) {
         if (self->creature.state_flags & ACTOR_CONFUSED) {
-            state_flags = self->creature.property_flags;
-            if (!(state_flags & ACTOR_CONFUSION_ROLLED)) {
-                state_flags |= ACTOR_CONFUSION_ROLLED;
-                self->creature.property_flags = state_flags;
+            property_flags = self->creature.property_flags;
+            if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
+                property_flags |= ACTOR_CONFUSION_ROLLED;
+                self->creature.property_flags = property_flags;
                 self->creature.facing += (generate_random_value() & 7) << 9;
             }
         }
@@ -83,18 +84,18 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
         action_flags = &self->creature.action_flags;
         if (!(*action_flags & ACTOR_ACTION_AUTOMATIC)) {
             action_word = *action_flags;
-            selection_index = action_word & 0x3FFF;
-            entry_index = selection_index - 1;
-            action_table = spell_definitions;
+            action_code = action_word & 0x3FFF;
+            entry_index = action_code - 1;
+            spell_table = spell_definitions;
             entry_index = self->creature.abilities[entry_index].id;
-            action_entry = &action_table[entry_index];
-            if (action_entry->aim == SPELL_AIM_TARGET) {
+            spell_def = &spell_table[entry_index];
+            if (spell_def->aim == SPELL_AIM_TARGET) {
                 self->creature.target =
                     scan_actor_along_heading(self,
                                   action_sprite->tile_x,
                                   action_sprite->tile_y,
                                   self->creature.facing,
-                                  action_entry->range);
+                                  spell_def->range);
             }
         }
         entity->action_id = ACTOR_STATE_SPELL;
@@ -107,8 +108,8 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
 
     if (frame_table != 0) {
         action_sprite->frameTable = frame_table;
-        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(action_sprite, frame_table[selection_index & DIRECTION_MASK], 0);
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(action_sprite, frame_table[view_direction & DIRECTION_MASK], 0);
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;

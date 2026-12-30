@@ -4,10 +4,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
-
-struct Dst;
-struct Elem;
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 
 
 /* Moves a sprite out in a spiral that turns faster and faster, and drops a spark once every eight updates. */

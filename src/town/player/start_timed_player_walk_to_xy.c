@@ -2,7 +2,7 @@
 #include "common.h"
 #include "town/player/record.h"
 #include "shared/object_node.h"
-#include "town/player/approach_player_angle_target_g01125.h"
+#include "town/player/door_approach.h"
 #include "shared/town_handler_entries.h"
 #include "town.h"
 #include "town/player.h"

@@ -18,7 +18,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
     {
         u16 ticks_left = --effect->ticks;
         if ((s16)ticks_left <= 0) {
-            motion->x.v = motion->x.v + motion->velocity_x.v;
+            motion->x.v += motion->velocity_x.v;
             motion->velocity_x.v -= WORLD_UNITS(1);
             if (motion->velocity_x.v == 0) {
                 effect->ticks = 4;
@@ -29,8 +29,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
         break;
     case TITLE_ENTRY_CENTERS:
     {
-        motion->x.w.i = motion->x.w.i +
-            ((160 - motion->x.w.i) >> 1);
+        motion->x.w.i += (160 - motion->x.w.i) >> 1;
         effect->ticks--;
         if (effect->ticks <= 0)
             effect->state = TITLE_ENTRY_STANDS;

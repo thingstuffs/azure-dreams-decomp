@@ -8,9 +8,9 @@
 #include "dungeon/menu_cache.h"
 
 /* Test whether a familiar record index is 20, which stands for the familiar the player lifts. */
-int is_lifted_familiar_index(int type)
+int is_lifted_familiar_index(int familiar_index)
 {
-    return type == 0x14;
+    return familiar_index == 0x14;
 }
 
 /* Test whether a familiar item stands for the familiar the player lifts: its record index is 20, one past the last record. */

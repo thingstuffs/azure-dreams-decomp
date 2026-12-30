@@ -23,11 +23,11 @@
  * directional sprite; returns 1, 0 if unsuitable, or -1 if busy.
  */
 s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 transitioned;
+    s16 attack_result;
     ActorRecord *neighbor;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    transitioned = MONSTER_ATTACK_REJECTED;
+    attack_result = MONSTER_ATTACK_REJECTED;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
@@ -43,10 +43,10 @@ s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position
         return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return transitioned;
+        return attack_result;
     }
 
-    transitioned = MONSTER_ATTACK_STARTED;
+    attack_result = MONSTER_ATTACK_STARTED;
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return MONSTER_ATTACK_DEFERRED;
     }
@@ -70,5 +70,5 @@ s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position
     SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
     actor->creature.pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
-    return transitioned;
+    return attack_result;
 }

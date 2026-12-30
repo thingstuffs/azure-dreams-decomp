@@ -1,6 +1,6 @@
 #ifndef TOWN_SYSTEM_CLEAR_OBJECT_STATUS_AND_DISPATCH_TARGET_API_H
 #define TOWN_SYSTEM_CLEAR_OBJECT_STATUS_AND_DISPATCH_TARGET_API_H
 
-#include "town/system/person_idle_dispatch.h"
+#include "town/system/sprite_animation_hold_and_frame_selection.h"
 
 #endif

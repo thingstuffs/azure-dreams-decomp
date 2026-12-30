@@ -10,9 +10,6 @@
 #include "slus.h"
 #include "sdk/rand.h"
 
-struct Dst;
-struct Elem;
-
 
 
 /* Spawn and initialize an effect at a random offset from the source position. */

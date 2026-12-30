@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F271800: r101_rc2_func_80EE04E8, r101_rc2_res_EFF000_F004E8, r101_rc2_res_F00A4C_F03640; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80EDF000",
+      "tu": "src/dungeon/monster/weadog/weadog_bank_header.c",
+      "home": "dungeon/D_80EEB000",
+      "foff": "0xEFF000",
+      "vma": "0x80170800",
+      "size": 8,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80EDF8B8",
       "tu": "src/dungeon/monster/weadog/spell_charge_particles.c",
       "home": "dungeon/func_80EDF8B8",
@@ -63,7 +72,8 @@
         "0x801753C4": "0x80174EC0",
         "0x801753F4": "0x80174EF0",
         "0x801753FC": "0x80174EF8",
-        "0x80175404": "0x80174F00"
+        "0x80175404": "0x80174F00",
+        "0x80174574": "0x80174650"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },

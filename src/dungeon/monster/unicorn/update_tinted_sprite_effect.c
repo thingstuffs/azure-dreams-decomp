@@ -36,7 +36,7 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;
         effect_state->origin_x = position_data->x.v;
         effect_state->origin_y = position_data->y.v;

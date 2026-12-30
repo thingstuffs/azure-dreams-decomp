@@ -20,21 +20,21 @@ struct SpriteFrameState;
 /* advance_actor_movement_to_tile.c */
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor);
 
-/* create_actor_at_tile.c */
+/* create_wall_of_fire_actor.c */
 void *create_wall_of_fire_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height);
 
-/* create_actor_graphics_at_tile.c */
+/* create_wall_of_storm_actor.c */
 void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height);
 
-/* create_actor_sprite_at_tile.c */
+/* create_wall_of_ice_actor.c */
 struct SpritePartCommand;
 extern struct SpritePartCommand wall_of_ice_sprite_source;
 void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height);
 
-/* create_actor_with_tile_flags.c */
-struct ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height);
+/* create_rock_actor.c */
+struct ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-/* create_player_tile_actor_at_coordinates.c */
+/* create_salaman_at_tile.c */
 void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height);
 extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
@@ -64,7 +64,7 @@ typedef struct ActorStatusPanelNode {
     ActorStatusPanel body;
 } ActorStatusPanelNode;
 
-/* update_attached_effect_position.c */
+/* update_familiar_status_panel.c */
 void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state);
 
 /* update_position_history_and_shading.c */

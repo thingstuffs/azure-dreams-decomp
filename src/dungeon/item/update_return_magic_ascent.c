@@ -18,7 +18,7 @@
 #include "sdk/libc.h"
 #include "engine/graphics.h"
 #include "dungeon/data.h"
-#include "dungeon/effect/particle/create_display_spawner_effect.h"
+#include "dungeon/spell/thunder_finger.h"
 
 
 #include "engine/graphics/line_packet.h"

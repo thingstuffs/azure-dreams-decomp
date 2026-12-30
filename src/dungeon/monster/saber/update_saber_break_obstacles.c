@@ -7,7 +7,7 @@
 
 
 #include "dungeon/monster/saber.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
@@ -38,7 +38,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             s32 tile_x;
             s32 y_offset;
 
-            sprite->flags = sprite->flags | SPRITE_ANIM_PAUSED;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             height = motion->z.w.i;
             tile_x = sprite->tile_x;
             offset = &offsets.entries[FACING_DIRECTION(actor->creature.facing)];

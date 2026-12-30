@@ -30,6 +30,6 @@ void move_position_toward_target(TownObjectRecord *object, ObjectPosition *posit
             ((object->target_y << 16) - current_y) / object->timer;
     }
 
-    position_data->z.w.i = position_data->z.w.i - 0x40;
+    position_data->z.w.i -= 0x40;
     position_data->z.w.i = get_clamped_transform_coordinate(position_data);
 }

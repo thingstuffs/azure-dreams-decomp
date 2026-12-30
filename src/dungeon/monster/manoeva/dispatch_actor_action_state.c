@@ -30,23 +30,19 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
             advance_actor_turn_path(saved_actor, position, sprite, saved_actor);
             return 0;
         case 1:
-            saved_actor->creature.movement_queue_state =
-                    saved_actor->creature.movement_queue_state & PATH_LENGTH_MASK;
+            saved_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             if (has_pending_dungeon_activity(saved_actor) != 0) {
-                saved_actor->creature.action_flags =
-                    (saved_actor->creature.action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+                saved_actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return 0;
             }
         /* fallthrough */
         default:
-            saved_actor->creature.movement_queue_state =
-                    saved_actor->creature.movement_queue_state & PATH_LENGTH_MASK;
+            saved_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             if ((g_dungeon_status.flags & TURN_PLAYER_STEP) == 0) {
                 choice_or_may_continue = 1;
                 break;
             }
-            saved_actor->creature.action_flags =
-                (saved_actor->creature.action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+            saved_actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return 0;
         }
     }

@@ -83,7 +83,7 @@ extern SpritePartTexture blume_spell_effect_commands;
 extern u8 blume_strike_direction_frames[];
 extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];
-extern u8 blume_wait_direction_frames[];
+extern u8 blume_reset_direction_frames[];
 
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */

@@ -7,7 +7,6 @@ struct TimedSpellBody;
 struct ObjectPosition;
 struct HomingShrinkParticle;
 struct HomingBrightenParticle;
-struct StructA2;
 void update_noasled_spell(struct TimedSpellBody *, struct ObjectPosition *, SpriteFrameState *);
 void update_shrinking_effect_sprite(struct HomingShrinkParticle *, struct ObjectPosition *, SpriteFrameState *);
 void update_homing_brightening_effect(struct HomingBrightenParticle *, struct ObjectPosition *, SpriteFrameState *);

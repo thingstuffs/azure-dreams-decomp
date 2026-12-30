@@ -10,10 +10,10 @@
 /* Linked sprite quad rendering, nearby target effects, and fading radial grids. */
 #include "shared/actor_status_flags.h"
 #include "shared/object_flags.h"
-#include "dungeon/effect/particle/draw_linked_sprite_effect_quads.h"
+#include "dungeon/spell/earth_shaker.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
@@ -60,9 +60,9 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
     void *emitter_or_grid;
     TargetFragmentEmitterBody *sprite_effect;
     RadialGridEffectBody *grid;
-    SpriteFrameState *model;
+    SpriteFrameState *caster_sprite;
     ActorRecord *actor;
-    ObjectNodeHeader *object_data;
+    ObjectNodeHeader *part_node;
     ActorRecord *caster;
     ObjectNodeHeader *caster_node;
 
@@ -86,16 +86,16 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
         effect->ticks_left = 0xA;
         actor->action_data.halves.high--;
         actor->tail.player.attack_spell_id = effect->effect.spell_id;
-        object_data = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (object_data != 0) {
-            model = caster_node->sprite;
-            if (get_sprite_attachment_offset(model->source, model, &offset, 0) == 0) {
+        part_node = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (part_node != 0) {
+            caster_sprite = caster_node->sprite;
+            if (get_sprite_attachment_offset(caster_sprite->source, caster_sprite, &offset, 0) == 0) {
                 offset.vx = offset.vy = offset.vz = 0;
             }
-            emitter_or_grid = NODE_BODY(object_data);
+            emitter_or_grid = NODE_BODY(part_node);
             sprite_effect = emitter_or_grid;
-            object_data->update_callback = update_player_fragment_emitter;
-            register_node(object_data, draw_linked_sprite_effect_quads);
+            part_node->update_callback = update_player_fragment_emitter;
+            register_node(part_node, draw_linked_sprite_effect_quads);
             sprite_effect->x.v = position->x.v = caster_node->position->x.v + (offset.vx << 0x10);
             sprite_effect->y.v = position->y.v = caster_node->position->y.v + (offset.vy << 0x10);
             sprite_effect->z.v = position->z.v = caster_node->position->z.v + (offset.vz << 0x10);
@@ -123,12 +123,12 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
         if (effect->ticks_left > 0) {
             return;
         }
-        object_data = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (object_data != 0) {
-            emitter_or_grid = NODE_BODY(object_data);
+        part_node = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (part_node != 0) {
+            emitter_or_grid = NODE_BODY(part_node);
             grid = emitter_or_grid;
-            object_data->update_callback = advance_radial_grid_age_and_expire;
-            register_node(object_data, draw_fading_radial_effect_grid);
+            part_node->update_callback = advance_radial_grid_age_and_expire;
+            register_node(part_node, draw_fading_radial_effect_grid);
             direction = FACING_DIRECTION(primary_actor_record->creature.facing);
             offset.vx = direction;
             grid->origin_x = reference_tile_object.tile_x + dir_step_x[direction];

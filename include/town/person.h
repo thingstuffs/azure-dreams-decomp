@@ -11,7 +11,7 @@ struct ObjectNodeHeader;
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person/object.h"
 
 void init_town_projection_and_lighting(void);
@@ -21,9 +21,6 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index);
 void install_person_global_state_handler(TownObjectRecord *object);
 void no_op_transform_callback(TownObjectRecord *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void mascot_anime_chg(s32 value_index);
-
-struct ReactionAccumulators;
-struct ReactionFlagState;
 
 typedef struct EffectScaleState {
     /* PAD: Bytes 0x00-0x07 keep the body layout.
@@ -129,9 +126,9 @@ void update_person_effect_fade(struct PersonOffsetEffectBody *body, ObjectPositi
 
 void clear_mother_event_record_field(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
-/* initialize_reaction_data_timer.c */
+/* start_reaction_ease_toward_anchor.c */
 void start_reaction_ease_toward_anchor(TownObjectRecord *object);
-/* initialize_reaction_data_timer_b.c */
+/* start_reaction_move_toward_target.c */
 void start_reaction_move_toward_target(TownObjectRecord *object);
 void start_reaction_ease_to_target(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct GameWork *unused_game);
 

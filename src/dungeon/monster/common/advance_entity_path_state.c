@@ -17,7 +17,7 @@
  * its ground height. */
 void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
-    s32 flags;
+    s32 actor_flags;
     s32 old_x;
     s32 old_y;
     s32 step_count;
@@ -39,11 +39,11 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
         ground_height = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
         actor->creature.ground_height = ground_height - 0x20; actor->creature.action_param++;
     } else {
-        flags = actor->creature.state_flags;
+        actor_flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (flags & ACTOR_PLAYER_SIDE) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
 

@@ -27,7 +27,7 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     u8 *direction_table;
     ActorRecord *nearby_actor;
     s16 relative_height;
-    u16 flags;
+    u16 turn_flags;
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -38,12 +38,12 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
-    flags = g_dungeon_status.flags;
-    if (flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor)) {
-        if (flags & TURN_PLAYER_STEP) {
+        if (turn_flags & TURN_PLAYER_STEP) {
             return MONSTER_ATTACK_DEFERRED;
         }
     }

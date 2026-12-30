@@ -23,7 +23,6 @@
 
 
 
-#include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/glacier/direction_frames.h"
 
@@ -103,7 +102,7 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
 
         if (entity->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(actor, motion, sprite, entity);
-            func_8017412C(actor, motion, sprite, entity);
+            update_carried_monster(actor, motion, sprite, entity);
             return;
         }
 

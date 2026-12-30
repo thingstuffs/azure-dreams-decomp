@@ -53,7 +53,7 @@ s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, S
     s32 opcode;
     u16 pause_flag;
     u8 command_byte;
-    u8 duration;
+    u8 repeat_limit;
     u8 *stream;
     ActorRecord *call_actor;
     ActorRecord *actor_alias;
@@ -87,10 +87,10 @@ s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, S
         return 0;
     }
 
-    duration = stream[GHOSH_REPEAT_BYTE];
+    repeat_limit = stream[GHOSH_REPEAT_BYTE];
     elapsed_ticks = ghosh_command_ticks + 1;
     ghosh_command_ticks = elapsed_ticks;
-    if (duration < elapsed_ticks) {
+    if (repeat_limit < elapsed_ticks) {
         ghosh_command_stream = stream + GHOSH_COMMAND_BYTES;
         ghosh_command_ticks = 0;
         actor_alias->action_phase = 0;

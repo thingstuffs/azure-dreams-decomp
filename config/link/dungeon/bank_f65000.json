@@ -52,7 +52,8 @@
         "0x801753C4": "0x80162A84",
         "0x801753F4": "0x80162AC4",
         "0x801753FC": "0x80162ACC",
-        "0x80175404": "0x80162AD4"
+        "0x80175404": "0x80162AD4",
+        "0x80174574": "0x80162278"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -206,7 +207,10 @@
       "home": "dungeon/func_80F3610C",
       "foff": "0xF6810C",
       "vma": "0x8016190C",
-      "size": 540
+      "size": 540,
+      "bindings": {
+        "0x80174978": "0x80161770"
+      }
     },
     {
       "row": "dungeon/func_80F48328",

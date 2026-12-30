@@ -1,11 +1,11 @@
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_status_ids.h"
 /* Manoeva's transformation: starting it, following the stand-in and taking the record back when the stand-in is
  * removed. */
-#include "dungeon/monster/manoeva/linked_entity_state_g00259.h"
+#include "dungeon/monster/manoeva/manoeva_transform_and_restore.h"
 #include "dungeon/monster/manoeva.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"

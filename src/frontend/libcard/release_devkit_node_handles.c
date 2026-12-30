@@ -12,8 +12,8 @@ void release_devkit_node_handles(ObjectNodeHeader *node) {
     CardChooserBody *menu;
 
     if (node == 0) {
-        printf_8007C040(card_memory_assert_format, card_memory_assert_filename, 0x183);
-        exit_8007BEF0(1);
+        card_server_printf(card_memory_assert_format, card_memory_assert_filename, 0x183);
+        card_server_exit(1);
     }
     menu = NODE_BODY(node);
     card_dev_mark_node_for_removal(menu->backdrop);

@@ -10,16 +10,16 @@ void init_building_animation_for_map_variant(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;
     TownBuildingRecord *entry_table;
-    u8 *entry_indices;
+    u8 *variant_index;
     s32 entry_kind;
 
     obj = allocate_flagged_object_node(0);
     if (obj != 0) {
         body = NODE_BODY(obj);
         entry_table = town_map_variants;
-        entry_indices = &town_map_variant;
+        variant_index = &town_map_variant;
         body->animation_tick = 0;
-        entry_kind = body->selection_kind = entry_table[entry_indices[body->animation_tick]].tile_entry;
+        entry_kind = body->selection_kind = entry_table[variant_index[body->animation_tick]].tile_entry;
 
         if (entry_kind != 0x21) {
             if (entry_kind >= 0x21) {

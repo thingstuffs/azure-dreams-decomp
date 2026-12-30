@@ -22,13 +22,13 @@
 /* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
 void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 update_threshold;
-    GameWork *town_state;
+    GameWork *game_work;
 
-    town_state = &g_game_work;
+    game_work = &g_game_work;
     resolve_collision_axis_order(motion);
     store_input_angle(player);
     accelerate_toward_input_with_speed_cap(motion);
-    if (town_state->controller.pressed & PAD_CROSS) {
+    if (game_work->controller.pressed & PAD_CROSS) {
         begin_airborne_player_action(player, motion, sprite);
     }
     update_threshold = query_capped_surface_height(motion, &position_query_scratch);

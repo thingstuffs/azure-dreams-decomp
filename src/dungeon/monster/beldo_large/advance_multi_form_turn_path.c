@@ -97,7 +97,6 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     }
     step_count = actor->creature.movement_queue_state;
     if (step_count > 0) {
-        body->action_timer =
-            body->action_timer / step_count;
+        body->action_timer /= step_count;
     }
 }

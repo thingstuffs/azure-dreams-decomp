@@ -6,7 +6,7 @@
 #include "town/player/state.h"
 #include "town/data.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
+#include "town/player/sprite_frames_by_mode_and_view_angle.h"
 
 /* The attack with a leap: follows attack_leap_z_offsets while the timer is at least 15, changes frames at 19, 15 and
  * 12, then starts height interpolation. */

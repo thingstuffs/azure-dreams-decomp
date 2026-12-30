@@ -41,18 +41,18 @@ s32 old_tako_initialize(void)
     old_tako_create_timed_sound(0x5A);
     func_800351A8(0x3B, CATALOG_MARK_AVAILABLE);
 
-    obj = allocate_flagged_object_node_800373DC(NODE_SPRITE);
+    obj = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
     copy_src = old_tako_counter_text_template;
     i = 2;
     if (obj != 0) {
         controller = NODE_BODY(obj);
         obj->update_callback = old_tako_update_controller;
-        controller->timing_pattern = rand_80071494() & TAKO_SCHEDULE_MASK;
+        controller->timing_pattern = old_minigame_rand() & TAKO_SCHEDULE_MASK;
     }
 
     scale = ONE;
     do {
-        obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        obj = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: Nothing here asks whether the counter was allocated. With the node pool exhausted, retail stores
          * through the null counter pointer here; the low 64 KB is mapped on the console, so the store does not
          * fault. */
@@ -62,7 +62,7 @@ s32 old_tako_initialize(void)
             ObjectPosition *position;
 
             obj->update_callback = old_tako_update_target;
-            register_node_8003BC18(obj, project_sprite_chain_8003C558);
+            old_minigame_register_node(obj, old_minigame_project_sprite_chain);
             target_sprite = obj->sprite;
             position = obj->position;
             target = NODE_BODY(obj);
@@ -74,7 +74,7 @@ s32 old_tako_initialize(void)
             target->throw_index = i;
             target_sprite->scale_y = scale;
             target_sprite->scale_x = scale;
-            select_record_entry_and_value_80034A1C(target_sprite, old_tako_idle_sprite_entries, 0);
+            old_minigame_select_record_entry_and_value(target_sprite, old_tako_idle_sprite_entries, 0);
             target_sprite->color.word = COLOR_NEUTRAL;
             target->interaction_script = old_tako_empty_interaction_script;
             func_8023FA58(&target->scene, obj->position, old_tako_target_bounds);
@@ -85,11 +85,11 @@ s32 old_tako_initialize(void)
     i = TAKO_ROW_SCORE;
     y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_retire_label_on_exit;
-            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
             label->x = 0x20;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -121,11 +121,11 @@ s32 old_tako_initialize(void)
     i = TAKO_ROW_SCORE;
     label_y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_update_value_text;
-            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
             label->x = 0x50;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -146,14 +146,14 @@ s32 old_tako_initialize(void)
         label_y -= 0xC;
     }
 
-    obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+    obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (obj != 0) {
         s32 margin_or_height;
         u32 initial_color;
 
         fade = NODE_BODY(obj);
         obj->update_callback = old_tako_fade_tile_on_exit;
-        register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
+        old_minigame_register_node(obj, old_minigame_build_menu_line_tile_packets);
         initial_color = MINIGAME_PANEL_GRAY;
         margin_or_height = 0x1C;
         fade->panel.x = margin_or_height;

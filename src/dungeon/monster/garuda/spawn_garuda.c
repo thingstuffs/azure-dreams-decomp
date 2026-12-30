@@ -39,7 +39,7 @@ ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         sprite = node->sprite;
         sprite->tile_y = tile_y;
         body = actor;
-        sprite->frameTable = garuda_walk_direction_frames;
+        sprite->frameTable = garuda_hover_direction_frames;
         sprite->tile_x = tile_x;
 
         if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {

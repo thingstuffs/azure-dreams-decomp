@@ -11,10 +11,10 @@
  * done, else returns 0 and leaves out_vec. */
 SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
     SVECTOR vector;
-    u16 entry_index;
+    u16 part_index_offset;
     SpritePartCommand *entry;
 
-    entry = find_last_flagged_record_by_id(table, entry_id, &entry_index);
+    entry = find_last_flagged_record_by_id(table, entry_id, &part_index_offset);
     if (entry != NULL) {
         transform_sprite_attachment_point(sprite, entry, &vector);
         out_vec->vx = vector.vx;

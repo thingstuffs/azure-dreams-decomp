@@ -20,9 +20,9 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence)
         s32 x;
         s32 y;
 
-        x = rsin_8006A3A4(sequence->timer_or_angle + angle_offset);
+        x = old_minigame_rsin(sequence->timer_or_angle + angle_offset);
         corner[corner_index_or_shade].vx = (x = (x >> 6) + origin[0]);
-        y = rcos_8006A470(sequence->timer_or_angle + angle_offset);
+        y = old_minigame_rcos(sequence->timer_or_angle + angle_offset);
         corner[corner_index_or_shade].vy = (y = (y >> 6) + origin[2]);
         corner[corner_index_or_shade].vz = origin[4] - 0xA0;
     }

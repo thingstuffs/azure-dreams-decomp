@@ -1,6 +1,6 @@
 /* Process flagged entries and clear scene history. */
 #include "shared/dungeon_item_entries.h"
-#include "town/scene/flagged_entry_actions_g00711.h"
+#include "town/scene/general_store/furniture_purchases_and_removal.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "town/scene/history.h"
@@ -20,23 +20,24 @@ void clear_state_history_and_head_indices(void) {
  * Remove All Furniture. */
 void process_flagged_goods_entries(void) {
     DungeonItemEntry *entry;
-    u8 entry_code;
+    u8 item_kind;
+    u8 furniture_id;
 
     entry = town_event_records;
-    entry_code = entry->kind;
-    if (entry_code == 0) {
+    item_kind = entry->kind;
+    if (item_kind == 0) {
         return;
     }
 
     do {
-        if ((entry_code == ITEM_KIND_FURNITURE) && (entry->flags & SHOP_ENTRY_SELECTED)) {
-            entry_code = entry->subtype;
-            if (entry_code == ITEM_REMOVE_ALL_FURNITURE) {
+        if ((item_kind == ITEM_KIND_FURNITURE) && (entry->flags & SHOP_ENTRY_SELECTED)) {
+            furniture_id = entry->subtype;
+            if (furniture_id == ITEM_REMOVE_ALL_FURNITURE) {
                 clear_state_history_and_head_indices();
             } else {
-                if (entry_code == ITEM_AURA_BIKE) {
+                if (furniture_id == ITEM_AURA_BIKE) {
                     set_script_flag_bit(F_get_bike);
-                } else if (entry_code == ITEM_AURA_BIKE_BOOSTER) {
+                } else if (furniture_id == ITEM_AURA_BIKE_BOOSTER) {
                     set_script_flag_bit(F_get_bike_b);
                 }
                 set_script_flag_bit(entry->subtype + GOODS_SAVE_FLG_00);
@@ -45,6 +46,6 @@ void process_flagged_goods_entries(void) {
             }
         }
         entry++;
-        entry_code = entry->kind;
-    } while (entry_code != 0);
+        item_kind = entry->kind;
+    } while (item_kind != 0);
 }

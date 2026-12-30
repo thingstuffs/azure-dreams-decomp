@@ -1,6 +1,6 @@
 /* The player's bicycle: created when owned, follows the rider's position and facing, and its position is saved on
  * dismount. */
-#include "town/player/scene_object_updates_g00578.h"
+#include "town/player/bicycle/bicycle_object_lifecycle.h"
 #include "town/player/state_fields.h"
 #include "town/player/effect.h"
 #include "shared/entity.h"

@@ -90,7 +90,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-        "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+        "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
       },
       {
         "symbol": "D_80083460",
@@ -99,7 +99,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-        "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+        "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
       },
       {
         "symbol": "D_801748E0",
@@ -194,7 +194,7 @@
         "vma": 2148921432
       },
       {
-        "symbol": "func_80173834",
+        "symbol": "func_80174574",
         "kind": "function",
         "vma": 2148931636
       }

@@ -26,7 +26,7 @@
 
 /* Animates Hikewne falling asleep and waking and takes its sleeping turns, in which it may wake if the player is
  * near, then hands back to its behavior. */
-void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_hovering_monster_sleep_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
     case HOVERING_SLEEP_BEGIN:

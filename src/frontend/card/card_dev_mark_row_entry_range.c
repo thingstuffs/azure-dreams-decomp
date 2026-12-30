@@ -8,9 +8,9 @@ void card_dev_mark_row_entry_range(CardDevRowEntry *entries, s32 first, s32 coun
 {
     s32 i;
 
-    set_style_for_tagged_glyph_entries_80051DE4(entries, CARD_TEXT_NORMAL);
+    card_server_set_style_for_tagged_glyph_entries(entries, CARD_TEXT_NORMAL);
     entries += first;
     for (i = 0; i < count; i++) {
-        set_glyph_style_index_800514A8(&entries[i], CARD_TEXT_SELECTED);
+        card_server_set_glyph_style_index(&entries[i], CARD_TEXT_SELECTED);
     }
 }

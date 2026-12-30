@@ -178,7 +178,7 @@ struct ObjectNodeHeader;
 
 
 
-struct ActorRecord *spawn_volcano(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
+struct ActorRecord *spawn_volcano(s16 spawn_flags,s16 tile_x,s16 tile_y,s16 spawn_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor);
 void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

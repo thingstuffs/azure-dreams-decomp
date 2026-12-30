@@ -10,7 +10,6 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
-#include "dungeon/data.h"
 
 enum { IFRIT_STRIP_COUNT = 23 };
 
@@ -23,7 +22,7 @@ static __inline__ s16 divide_tex(s16 n) { return n / IFRIT_STRIP_COUNT; }
  */
 s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    RECT texture;
+    RECT texture = {832, 256, 64, 64};
     SVECTOR corners[4];
     VertexTransformRequest request;
     s16 strip_heights[24];
@@ -38,7 +37,6 @@ s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosit
     u8 u, h;
     u8 bottom_v;
 
-    texture = ifrit_strip_texture_rect_alias;
     depth = 0;
     for (;;) {
         GameWork *game = &g_game_work;

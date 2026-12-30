@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_radial_motion_effect_g00586.imports.json",
-      "declaration": "include/town/map/radial_motion_effect_g00586.h"
+      "declaration": "include/town/map/effect/radial_fading_particles.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_radial_motion_effect_g00586.imports.json",
-      "declaration": "include/town/map/radial_motion_effect_g00586.h"
+      "declaration": "include/town/map/effect/radial_fading_particles.h"
     }
   },
   "views": {},

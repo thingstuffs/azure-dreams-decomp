@@ -3,7 +3,7 @@
 #include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
 /* Transforms linked batches of textured quads and submits their primitives. */
-#include "dungeon/actor/textured_quad_batches_g00338.h"
+#include "dungeon/menu/textured_quad_batches.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
 #include "slus/display_commands.h"

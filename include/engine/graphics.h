@@ -45,7 +45,7 @@ struct CdCueSequenceFrame;
 /* advance_timed_tagged_stream.c */
 s32 advance_timed_tagged_stream(struct FrameState *stream);
 
-/* apply_block_template_to_nodes.c */
+/* apply_display_block_defaults.c */
 void apply_display_block_defaults(void *table, s32 node_count);
 
 /* The projected corners already occupy the XY slots of a shaded quad.
@@ -80,8 +80,8 @@ typedef struct QuadWithDrawMode {
     DR_MODE mode;
 } QuadWithDrawMode;
 
-/* apply_command_colors.c */
-union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *command_cursor, union CommandSlot *slot, s32 *count);
+/* display_command_packets_and_traversal.c */
+union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *command_cursor, union CommandSlot *slot, s32 *packet_count);
 
 /* begin_sprite_resource_load.c */
 struct SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state);
@@ -110,16 +110,16 @@ union CommandSlot *build_tinted_gradient_rect(union CommandSlot *command, const 
 /* clear_alternate_texture_regions.c */
 void clear_alternate_texture_regions(s16 use_alt_rect);
 
-/* clear_alternate_texture_regions_second.c */
+/* load_town_sprite_bundle_and_clear_alternates.c */
 void load_town_sprite_bundle_and_clear_alternates(void);
 
-/* clear_graphics_record.c */
+/* clear_script_controller_requests.c */
 void clear_script_controller_requests(struct ScriptController *controller);
 
 /* convert_hsv_to_rgb.c */
 SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out);
 
-/* copy_texture_descriptor_with_page_offsets.c */
+/* update_blinking_cursor_with_bright_idle.c */
 void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* copy_processed_vram_tile_backward.c */
@@ -132,7 +132,7 @@ u8 *func_8004068C(u8 *src, u8 *dst);
 /* dispatch_registered_draw_callbacks.c */
 void dispatch_registered_draw_callbacks(void);
 
-/* draw_double_byte_text.c */
+/* clear_and_draw_paired_text_rows.c */
 void clear_and_draw_paired_text_rows(s16 row, struct CdCueSequenceFrame *frame);
 
 /* draw_glyph_row.c */
@@ -170,32 +170,32 @@ void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 bl
 /* find_flagged_record_by_id.c */
 struct SpritePartCommand *find_flagged_record_by_id(struct SpritePartCommand *entry, u32 target_id);
 
-/* get_glyph_vram_rectangle.c */
+/* move_glyph_to_grid_position.c */
 void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spacing, s16 base_x, s16 base_y, s32 unused_mode);
 
 /* get_sprite_attachment_vector.c */
 struct SpritePartCommand *func_8003DF74(struct SpritePartCommand *table, struct SpriteFrameState *entity, SVECTOR *out_vec, s16 entry_id);
 struct SpritePartCommand *get_sprite_attachment_vector(struct SpritePartCommand *table, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id);
 
-/* init_frame_buffers.c */
+/* reset_scene_and_begin_resource_loading.c */
 void reset_scene_and_begin_resource_loading(void);
 
-/* init_frame_buffers_for_scene.c */
+/* reset_scene_and_begin_object_loading.c */
 void reset_scene_and_begin_object_loading(void);
 
-/* init_graphics_state_fields.c */
+/* reset_script_controller_for_mode.c */
 void reset_script_controller_for_mode(struct ScriptController *controller, s32 mode);
 
 /* init_panel_prims.c */
 void init_panel_prims(struct OutlinedGradientCommands *commands);
 
-/* init_sixteen_packed_templates.c */
+/* init_shaded_line_sprite_templates.c */
 void init_shaded_line_sprite_templates(void);
 
 /* load_and_upload_sprite_resource.c */
 void load_and_upload_sprite_resource(s16 entity_type);
 
-/* load_three_slot_sprite_resource.c */
+/* load_and_register_sprite_resource.c */
 void load_and_register_sprite_resource(s16 entity_id);
 
 /* move_vram_rect.c */
@@ -204,7 +204,7 @@ void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y)
 /* multiply_rgb_tint_saturated.c */
 void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint);
 
-/* multiply_rgb_tint_saturated_second.c */
+/* build_elliptical_triangle_fan.c */
 struct EllipseFanCommand;
 /* The fan replaces the projected quad in place. The vertices and colors
  * are copied a word at a time. Only the shaded packet repeats the color. */
@@ -260,13 +260,13 @@ struct SpriteBundle **load_town_sprite_bundle(void);
 struct SpriteBundle **load_alternate_town_sprite_bundle(void);
 
 /* transform_sprite_attachment_point.c */
-void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point, struct SVECTOR *result);
+void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point, struct SVECTOR *attachment_point);
 
-/* scale_four_points_about_center.c */
+/* copy_and_scale_screen_outline_points.c */
 void copy_and_scale_screen_outline_points(void);
 
 /* begin_transition_texture_read.c */
-void begin_transition_texture_read(unsigned char *task_state);
+void begin_transition_texture_read(unsigned char *image_ready);
 
 /* init_orbit_motion_sprite.c */
 struct ObjectNodeHeader;
@@ -279,18 +279,18 @@ void load_scene_texture_and_data(s8 *status);
 /* load_variant_texture_set.c */
 void load_variant_texture_set(void);
 
-/* set_gauge_color_ratio.c */
+/* set_selection_menu_opening_ratio.c */
 void set_selection_menu_opening_ratio(struct MenuDisplayNode *gauge, s32 numerator, s32 denominator);
 
-/* set_color_components_and_scaled_fields_second.c */
+/* advance_selection_menu_opening.c */
 void advance_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* sprite_projection.c */
 void project_sprite_commands(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
-/* update_tagged_record_flag.c */
+/* set_display_chain_semi_transparency.c */
 struct DisplayCommand;
-void set_display_chain_semi_transparency(struct DisplayCommand *record, s32 set_status_bit);
+void set_display_chain_semi_transparency(struct DisplayCommand *record, s32 enable_semi_trans);
 
 /* service_sound_on_vsync_elapsed_change.c */
 s32 service_sound_on_vsync_elapsed_change(s32 mask_mode);
@@ -298,7 +298,7 @@ s32 service_sound_on_vsync_elapsed_change(s32 mask_mode);
 /* upload_dispatch_entry_vram_rows.c */
 void upload_dispatch_entry_vram_rows(u16 entry_index);
 
-/* upload_eligible_entries_by_mode.c */
+/* pack_sprite_textures_for_scene.c */
 void pack_sprite_textures_for_scene(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_entry_textures_narrow.c */
@@ -307,7 +307,7 @@ void upload_entry_textures_narrow(struct SpritePartCommand *entries, struct Spri
 /* upload_entry_textures_wide.c */
 void upload_entry_textures_wide(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
-/* upload_image_blocks.c */
+/* upload_tile_image_blocks.c */
 void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks);
 
 /* upload_three_color_gradient_palette.c */
@@ -323,8 +323,7 @@ void upload_vram_row_and_cache(void *colors, s32 clut_id, s32 block_count, s32 s
 
 /* Data declarations. */
 extern u16 cached_vsync_elapsed;
-extern s16 image_block_upload_x;
-extern s16 image_block_upload_y;
+extern RECT image_block_upload_rect; /* the place of the image block that is sent; only x and y change */
 #include "engine/texture/packing_state.h"
 extern s32 primitive_pair_primary_color;
 extern s32 primitive_pair_secondary_color;

@@ -4,7 +4,7 @@
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-#include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/spell/deaforth.h"
 
 /*
  * Builds a four-color textured quad with CLUT 0x7DCF and texture page (0x300, 0x100), translating

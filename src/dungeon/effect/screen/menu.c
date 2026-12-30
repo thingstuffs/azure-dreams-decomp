@@ -276,7 +276,7 @@ void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *coords, Spri
 }
 
 /* Create an object with default child and tail data when none are supplied. */
-void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail)
+void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *sprite_source, SpritePartCommand *tail)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
@@ -289,8 +289,8 @@ void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags,
         sprite = object->sprite;
         object->update_callback = update_arcing_effect;
 
-        if (child != 0) {
-            sprite->source = child;
+        if (sprite_source != 0) {
+            sprite->source = sprite_source;
         } else {
             sprite->source = arcing_effect_default_commands;
         }
@@ -352,7 +352,7 @@ void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z) {
         sprite = effect->sprite;
         sprite->source = &visual_object_sprite_data;
         sprite->scale_x = sprite->scale_y = ONE / 2;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         flash = NODE_BODY(effect);
         flash->ticks_left = 6;
     }
@@ -365,7 +365,7 @@ void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *body, ObjectPos
     ObjectFlagBlock *state_flags = &object_flag_block;
 
     magnitude = sprite->scale_y;
-    magnitude = magnitude - ((magnitude * body->decay_rate) / 24);
+    magnitude -= (magnitude * body->decay_rate) / 24;
     sprite->scale_x = sprite->scale_y = magnitude;
     level = sprite->color.c.b - (body->decay_rate * 8);
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = level;
@@ -407,7 +407,7 @@ void create_shrinking_trail_segment(ObjectNodeHeader **list_head, s32 start_x, s
         mode = blend_mode;
         if (mode != TRAIL_BLEND_OPAQUE) {
             sprite->tpage_abr = (mode - 1) << TPAGE_BLEND_SHIFT;
-            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
         trail = NODE_BODY(object);
         trail->decay_rate = decay_rate;
@@ -415,7 +415,8 @@ void create_shrinking_trail_segment(ObjectNodeHeader **list_head, s32 start_x, s
 }
 
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
-void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags)
+void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg,
+                                            s16 priority_mode)
 {
     GpuContext **context_slot;
     Position draw_pos;
@@ -447,7 +448,7 @@ void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *s
     }
     context_slot = &g_game_work.draw_buffer;
     draw_pos.y = y;
-    draw_transformed_sprite_parts(&draw_pos, body, ordering_table, draw_flags);
+    draw_transformed_sprite_parts(&draw_pos, body, ordering_table, priority_mode);
 
     if (saved_clear_bg != CLIP_KEEP_BACKGROUND) {
         EllipseFillPacket *clear_packet;
@@ -727,10 +728,8 @@ void update_familiar_selection_marker(FamiliarMarkerWork *marker, ObjectPosition
     target = screen_effect_target[0];
     target_pos = NODE_HEADER(target)->position;
     if (marker->frames_left != 0) {
-        position->x.v = position->x.v + (target_pos->x.v
-            - position->x.v) / marker->frames_left;
-        position->y.v = position->y.v + (target_pos->y.v
-            - position->y.v) / marker->frames_left;
+        position->x.v += (target_pos->x.v - position->x.v) / marker->frames_left;
+        position->y.v += (target_pos->y.v - position->y.v) / marker->frames_left;
         position->z.v += ((target->creature.ground_height - position->z.w.i) << 16) / marker->frames_left;
         marker->frames_left--;
         if (marker->frames_left == 0) {
@@ -1237,13 +1236,13 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
     void (*marker_callback)(PulsingTileSpriteBody *, ObjectPosition *, SpriteFrameState *);
     s32 direction;
     s32 mode;
-    s16 mode_index;
+    s16 action_code;
     s32 forward_steps;
     s32 adjacent_steps;
     u32 tile_y;
     u32 tile_x;
     u8 entry_id;
-    u8 entry_type;
+    u8 spell_aim;
     u16 angle;
     ActorRecord *target;
     ObjectPosition *target_position;
@@ -1267,8 +1266,8 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         height = entity->creature.ground_height;
         tile_x = (u16)position->x.w.i >> TILE_SHIFT;
         tile_y = (u16)position->y.w.i >> TILE_SHIFT;
-        mode_index = mode;
-        if (mode_index == TURN_ACTION_ATTACK) {
+        action_code = mode;
+        if (action_code == TURN_ACTION_ATTACK) {
             forward_steps = 1;
             if ((entity->creature.species == MONSTER_TROLL) && (entity->creature.carried_item.subtype == ITEM_BOW_GUN)) {
                 forward_steps = 0xA;
@@ -1292,7 +1291,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             }
             return;
         }
-        if (mode_index == TURN_ACTION_MOVE) {
+        if (action_code == TURN_ACTION_MOVE) {
             for (adjacent_steps = 1; adjacent_steps > 0; adjacent_steps--) {
                 adjacent_height = height - HEIGHT_STEP;
                 tile_x += dir_step_x[direction];
@@ -1307,16 +1306,16 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             }
             return;
         }
-        if (mode_index == TURN_ACTION_WAIT) {
+        if (action_code == TURN_ACTION_WAIT) {
             create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_YELLOW);
             return;
         }
         if (mode < TURN_ACTION_ABILITY_1 || mode > TURN_ACTION_ABILITY_3) {
             return;
         }
-        entry_id = entity->creature.abilities[mode_index - TURN_ACTION_ABILITY_1].id;
-        entry_type = spell_definitions[entry_id].aim;
-        if (entry_type == SPELL_AIM_LINE) {
+        entry_id = entity->creature.abilities[action_code - TURN_ACTION_ABILITY_1].id;
+        spell_aim = spell_definitions[entry_id].aim;
+        if (spell_aim == SPELL_AIM_LINE) {
             forward_steps = action_forward_tile_ranges[entry_id] & ACTION_FORWARD_RANGE_MASK;
             if (forward_steps > 0) {
                 do {
@@ -1333,7 +1332,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
                     forward_steps -= 1;
                 } while (forward_steps > 0);
             }
-        } else if (entry_type == SPELL_AIM_TARGET) {
+        } else if (spell_aim == SPELL_AIM_TARGET) {
             target = entity->creature.target;
             if (target != NULL) {
                 target_position = NODE_HEADER(target)->position;
@@ -1347,7 +1346,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
 s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     GpuContext *root = g_game_work.draw_buffer;
-    GameWork *root_slot = &g_game_work;
+    GameWork *game_work = &g_game_work;
     void *packet_cursor = root->packetCursor;
     SpriteQuadScratch *scratch;
     s16 particle = 0;
@@ -1356,7 +1355,7 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectP
 
     body->drawn_count = 0;
     scratch = SPRITE_SCRATCH;
-    scratch->ordering_table = &root_slot->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     gte_flag = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
@@ -1434,7 +1433,7 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectP
         AddPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         packet_cursor = mode + 1; body->drawn_count++;
     } while ((particle = particle + 1) < ACTOR_POINTS_DRAW_COUNT);
-    root_slot->draw_buffer->packetCursor = packet_cursor;
+    game_work->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }
 
@@ -1681,7 +1680,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     s16 end_xy[2];
     s16 end_y;
     s16 line_angle;
-    s16 arc_length;
+    s16 point_progress;
     s32 arc_angle;
     s32 base_angle;
     s32 start_angle = -ANGLE_QUARTER_TURN;
@@ -1742,9 +1741,9 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             start_xy[0] = end_xy[0];
             start_xy[1] = end_xy[1];
         }
-        arc_length = ++effect->point_progress[point_index];
+        point_progress = ++effect->point_progress[point_index];
         base_angle += 0x333;
-        if (arc_length >= 0x1F) {
+        if (point_progress >= 0x1F) {
             effect->point_progress[point_index] = 0x1F;
             if (effect->phase == 0) {
                 if (effect->completion_routine() != 0) {
@@ -1867,13 +1866,13 @@ enum OrbitPartPhase {
 void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.w.i = body->center_x + (rcos(body->angle) >> body->shift);
     position->y.w.i = body->center_y + (rsin(body->angle) >> body->shift);
-    body->angle = body->angle + body->angle_step;
+    body->angle += body->angle_step;
     sprite->angle_z = body->angle + ANGLE_QUARTER_TURN;
 
     if (body->phase == ORBIT_PART_FADE_IN) {
-        sprite->color.c.r = sprite->color.c.r + (body->target_color.c.r - sprite->color.c.r) / body->ticks_left;
-        sprite->color.c.g = sprite->color.c.g + (body->target_color.c.g - sprite->color.c.g) / body->ticks_left;
-        sprite->color.c.b = sprite->color.c.b + (body->target_color.c.b - sprite->color.c.b) / body->ticks_left;
+        sprite->color.c.r += (body->target_color.c.r - sprite->color.c.r) / body->ticks_left;
+        sprite->color.c.g += (body->target_color.c.g - sprite->color.c.g) / body->ticks_left;
+        sprite->color.c.b += (body->target_color.c.b - sprite->color.c.b) / body->ticks_left;
         body->ticks_left--;
         if (body->ticks_left <= 0) {
             body->ticks_left = 8;
@@ -1886,9 +1885,9 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosit
             body->phase++;
         }
     } else {
-        sprite->color.c.r = sprite->color.c.r - sprite->color.c.r / body->ticks_left;
-        sprite->color.c.g = sprite->color.c.g - sprite->color.c.g / body->ticks_left;
-        sprite->color.c.b = sprite->color.c.b - sprite->color.c.b / body->ticks_left;
+        sprite->color.c.r -= sprite->color.c.r / body->ticks_left;
+        sprite->color.c.g -= sprite->color.c.g / body->ticks_left;
+        sprite->color.c.b -= sprite->color.c.b / body->ticks_left;
         body->ticks_left--;
         if (body->ticks_left <= 0) {
             NODE_MARK_REMOVE(body);
@@ -2020,7 +2019,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
         particle->origin_z = z;
         transform = object->sprite;
         transform->angle_z = angle + ANGLE_QUARTER_TURN;
-        transform->flags = transform->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        transform->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         particle->angle = angle;
         particle->ticks_left = 4;
         particle->vertical_extent = vertical_extent;

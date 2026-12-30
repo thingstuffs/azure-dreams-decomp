@@ -2,7 +2,7 @@
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/depth_projection_work.h"

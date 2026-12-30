@@ -11,6 +11,6 @@ void wait_menu_confirm_countdown(WindowOverlayBody *overlay) {
     if (overlay->countdown <= 0) {
         overlay->head.child_state[WINDOW_CHOICE_CURSOR] = WINDOW_PART_REMOVE;
         overlay->head.finished[WINDOW_CHOICE_CURSOR] = 0;
-        overlay->handler = &request_message_advance_on_second_flag;
+        overlay->handler = &request_advance_after_choice_cursor_removal;
     }
 }

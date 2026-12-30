@@ -1,4 +1,4 @@
-#include "modules/main_title_callbacks.h"
+#include "frontend/settings/title_and_settings_callbacks.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"

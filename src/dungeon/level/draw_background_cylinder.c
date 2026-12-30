@@ -1,7 +1,7 @@
 /* Draws the cylindrical background: walks its segments both ways round and projects each as strips of textured
  * quads. */
 #include "shared/gpu_packets.h"
-#include "dungeon/actor/depth_strip_projection_g00337.h"
+#include "dungeon/level/draw_background_cylinder.h"
 #include "dungeon/actor.h"
 
 enum { DEPTH_STRIP_QUADS = 2 };

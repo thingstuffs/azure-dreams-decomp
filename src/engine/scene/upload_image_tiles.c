@@ -12,7 +12,7 @@ u16 *get_image_palette_address(SpriteSheetImage *image)
 }
 
 /* Uploads image tiles and palettes, updates the object's texture references, and returns the object. */
-SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 alternate_page, SpriteSheetImage *image)
+SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 default_page_offset, SpriteSheetImage *image)
 {
     u16 page = texture_page;
     u16 *palette;
@@ -24,6 +24,6 @@ SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clu
     set_palette_stp_bits(palette, 0x10, 0);
     upload_vram_row_and_cache(palette, clut_id - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS), 0x10, PALETTES_NOT_KEPT);
     relocate_sprite_metadata_pointers(bundle);
-    offset_sprite_part_chains(&bundle->parts, page, clut_id, alternate_page);
+    offset_sprite_part_chains(&bundle->parts, page, clut_id, default_page_offset);
     return bundle;
 }

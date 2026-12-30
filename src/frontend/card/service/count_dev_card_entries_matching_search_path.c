@@ -17,13 +17,13 @@ s32 count_dev_card_entries_matching_search_path(void) {
     if (card_selected_channel != 0) {
         path_prefix = &dev_card_paths[0] + 1;
     }
-    strcpy_8007BF80(search_path, *path_prefix);
-    strcat_8007BF50(search_path, dev_card_directory_wildcard);
-    if (firstfile2_8007CAB8(search_path, entry) != 0) {
+    card_server_strcpy(search_path, *path_prefix);
+    card_server_strcat(search_path, dev_card_directory_wildcard);
+    if (card_server_firstfile2(search_path, entry) != 0) {
         do {
             entry_count += 1;
             entry++;
-        } while (nextfile_8007CAC8(entry) == entry);
+        } while (card_server_nextfile(entry) == entry);
     }
     return entry_count;
 }

@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_twin_shop_input_g00597.imports.json",
-      "declaration": "include/town/shop/twin_shop_input_g00597.h"
+      "declaration": "include/town/shop/twin_shop_input.h"
     }
   },
   "views": {},

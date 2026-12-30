@@ -1,6 +1,6 @@
 /* Update item menu record g01150. */
 #include "shared/audio_commands.h"
-#include "town/shop/item/update_item_menu_record_g01150.h"
+#include "town/shop/item_menu/inventory_input_and_page_updates.h"
 #include "town/shop/item.h"
 #include "engine/graphics.h"
 #include "shared/pad_state.h"

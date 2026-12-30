@@ -3,7 +3,7 @@
 #include "shared/entity.h"
 #include "shared/tile_object.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/particle/draw_linked_effect_chain.h"
+#include "dungeon/spell/wind_cutter.h"
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 #include "shared/sprite_frame_state.h"
@@ -191,7 +191,7 @@ const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {
 const SpriteDirectionSteps linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
-void fade_moving_effect(LinkedSpriteFadeCountdown *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 brightness;
     s32 x;
@@ -218,8 +218,9 @@ void fade_moving_effect(LinkedSpriteFadeCountdown *effect, ObjectPosition *motio
     }
 }
 
-/* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. */
-void fade_gray_sprite_by_remaining_life(LinkedSpriteFadeCountdown *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
+/* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. What creates this
+ * sprite is not known. */
+void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 brightness;
     s16 remainingTicks;
@@ -351,7 +352,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
     ObjectNodeHeader *node;
     SpriteFrameState *part;
     ObjectPosition *coords;
-    LinkedSpriteFadeCountdown *setup;
+    EntityEffectSequencePrefix *setup;
 
     direction_table = rotating_sprite_direction_steps;
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);

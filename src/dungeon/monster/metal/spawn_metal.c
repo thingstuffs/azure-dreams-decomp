@@ -23,10 +23,10 @@
 #include "dungeon/monster/saber.h"
 
 /*
- * Spawns a Metal at the tile, on the side the two low bits of flags choose; with flags 0 it may start asleep. Returns
- * it, or 0 if no node is free.
+ * Spawns a Metal at the tile, on the side the two low bits of spawn_flags choose; with spawn_flags 0 it may start
+ * asleep. Returns it, or 0 if no node is free.
  */
-ActorRecord *spawn_metal(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_metal(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 property_flags;
@@ -51,7 +51,7 @@ ActorRecord *spawn_metal(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         direction_frames = metal_direction_frames;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = tile_y;
         actor = spawned_actor;
         sprite->frameTable = direction_frames;
@@ -71,14 +71,14 @@ ActorRecord *spawn_metal(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             state_flags |= ACTOR_PLAYER_SIDE;
             spawned_actor->creature.property_flags = property_flags;
             spawned_actor->creature.state_flags = state_flags;
-        } else if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0 &&
+        } else if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0 &&
                    (spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
             set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             sprite->frameTable = metal_sleep_direction_frames;
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_without_special;

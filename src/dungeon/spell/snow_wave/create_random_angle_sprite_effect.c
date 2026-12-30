@@ -18,7 +18,7 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell
 
     object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
-        object->update_callback = D_80024050;
+        object->update_callback = follow_source_then_seek_target;
         effect = NODE_BODY(object);
         effect->phase = 0;
         effect->frames_left = 0;

@@ -3,7 +3,7 @@
 #include "engine/texture.h"
 
 #include "engine/scene/removal_counter.h"
-#include "slus/gp_shared_8152c.h"
+#include "engine/resource/resource_queue_input_buffer.h"
 #include "shared/resource_queue_image_data.h"
 
 /* Allocate a node and return its body, or NULL; no removal counter is set up. */

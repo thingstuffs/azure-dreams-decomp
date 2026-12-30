@@ -32,7 +32,7 @@ SceneChoice square_flag_choices[17] = {
     { apply_entry_selfi_all_talk, select_square_entry_or_fallback, town_map_square_flag_spawn_entries, 3422, 0 },
     { apply_choice_marking_when_selfy_rescued, func_80017B5C, town_map_square_flag_spawn_entries, 3423, 0 },
     { forward_context_request_to_handler_g, func_80017C34, town_map_square_flag_spawn_entries, 3424, 0 },
-    { forward_context_request_to_handler_c_68, select_square_entry_or_alternate, town_map_square_flag_spawn_entries, 3425, 0 },
+    { forward_square_pad48_choice_flag, select_square_entry_or_alternate, town_map_square_flag_spawn_entries, 3425, 0 },
     { func_80017D74, get_shared_entry_buffer, town_map_default_spawn_entries, 3505, 0 },
     { apply_scene_entry_values, func_80017DB4, town_map_square_flag_spawn_entries, 3426, 0 },
     { return_zero_fn, dispatch_through_table_bbc_4, town_map_square_flag_spawn_entries, 0, 0 },

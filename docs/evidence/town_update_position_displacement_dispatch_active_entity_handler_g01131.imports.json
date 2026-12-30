@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_update_position_displacement_dispatch_active_entity_handler_g01131.imports.json",
-      "declaration": "include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+      "declaration": "include/town/scene/monster_hut/item_pickup_and_egg_hatching.h"
     }
   },
   "views": {},

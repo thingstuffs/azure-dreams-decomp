@@ -8,7 +8,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_object_initialization_g00546.imports.json",
-      "declaration": "include/town/player/object_initialization_g00546.h"
+      "declaration": "include/town/player/state/four_tick_waits_with_fixed_facing.h"
     }
   },
   "views": {},

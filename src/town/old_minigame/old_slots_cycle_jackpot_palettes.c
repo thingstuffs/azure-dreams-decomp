@@ -33,15 +33,15 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *anim)
     if ((anim->timer >> 1) & 1) {
         image = town_hud_two_phase_strip_backup_second_half_alias;
         rect.x = 0x40;
-        LoadImage_8006E854(&rect, image);
+        old_minigame_LoadImage(&rect, image);
         rect.x = 0x50;
-        LoadImage_8006E854(&rect, image - 0x20);
+        old_minigame_LoadImage(&rect, image - 0x20);
     } else {
         image = old_slots_two_phase_strip_backup;
         rect.x = 0x40;
-        LoadImage_8006E854(&rect, image);
+        old_minigame_LoadImage(&rect, image);
         rect.x = 0x50;
-        LoadImage_8006E854(&rect, image + 0x20);
+        old_minigame_LoadImage(&rect, image + 0x20);
     }
 
     rect.y = 0x1F8;
@@ -50,23 +50,23 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *anim)
     case SLOT_STRIPS_LAST_FIRST:
         image = town_hud_image_data_third_segment_alias;
         rect.x = 0xC0;
-        LoadImage_8006E854(&rect, image);
+        old_minigame_LoadImage(&rect, image);
         rect.x = 0xD0;
         rect.w = JACKPOT_PAIR_COLORS;
-        LoadImage_8006E854(&rect, image - 0x40);
+        old_minigame_LoadImage(&rect, image - 0x40);
         break;
     case SLOT_STRIPS_FIRST_LAST:
         rect.x = 0xE0;
-        LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
+        old_minigame_LoadImage(&rect, old_slots_three_phase_strip_backup);
         image = old_slots_three_phase_strip_backup;
         rect.x = 0xC0;
         rect.w = JACKPOT_PAIR_COLORS;
-        LoadImage_8006E854(&rect, image + 0x20);
+        old_minigame_LoadImage(&rect, image + 0x20);
         break;
     case SLOT_STRIPS_ORIGINAL:
         rect.x = 0xC0;
         rect.w = JACKPOT_TRIO_COLORS;
-        LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
+        old_minigame_LoadImage(&rect, old_slots_three_phase_strip_backup);
         break;
     default:
         break;

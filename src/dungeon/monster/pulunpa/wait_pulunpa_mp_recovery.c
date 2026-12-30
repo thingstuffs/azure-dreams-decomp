@@ -13,7 +13,7 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
-#include "dungeon/monster/pulunpa_frame_set_3.h"
+#include "dungeon/monster/pulunpa/pulunpa_alternate_frames.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
 
 

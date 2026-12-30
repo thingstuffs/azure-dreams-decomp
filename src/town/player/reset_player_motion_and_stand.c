@@ -1,4 +1,4 @@
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "town/player.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
@@ -8,7 +8,7 @@
 
 
 
-#include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
+#include "town/player/sprite_frames_by_mode_and_view_angle.h"
 
 /* Select the player's frame set at index 5 and clear the slot's motion ID. Stop in standing pose and schedule
  * dispatch by mode. */

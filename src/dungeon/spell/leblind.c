@@ -4,7 +4,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 /* Shaded particles, terrain collisions, chasing-star trails, and owner-following effects. */
-#include "dungeon/effect/sprite/route.h"
+#include "dungeon/spell/leblind.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"

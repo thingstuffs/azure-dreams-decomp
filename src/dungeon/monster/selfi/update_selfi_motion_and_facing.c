@@ -14,7 +14,7 @@
 #include "engine/object.h"
 
 
-#include "engine/texture/select_indirect_table_entry_api.h"
+#include "engine/sprite/set_sprite_group_frame.h"
 #include "slus.h"
 #include "engine/texture.h"
 #include "shared/actor_status_flags.h"

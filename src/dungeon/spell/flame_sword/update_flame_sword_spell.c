@@ -2,7 +2,7 @@
 #include "engine/node/registration.h"
 /* Tinted actor sprite copies and their timed effect completion. */
 #include "shared/entity.h"
-#include "dungeon/effect/decrement_flagged_item_parameters.h"
+#include "dungeon/spell/flame_sword/update_flame_sword_spell.h"
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/system.h"

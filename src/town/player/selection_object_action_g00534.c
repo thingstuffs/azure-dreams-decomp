@@ -4,7 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 /* selection object action. */
-#include "town/player/selection_object_action_g00534.h"
+#include "town/player/item/selected_item_carry.h"
 #include "town/scene/collision.h"
 #include "town/player.h"
 #include "town/menu.h"
@@ -15,11 +15,11 @@
 
 /* Returns whether the scene is a place with map index 6, 8, 9, 12, 42 or 43. */
 s32 is_item_drop_refused_on_map(void) {
-    s32 is_accepted;
+    s32 is_refused;
     s16 scene_selector;
     s16 map_index;
 
-    is_accepted = 0;
+    is_refused = 0;
     scene_selector = map_runtime_state.scene_selector;
     if (scene_selector == SCENE_PLACE) {
         map_index = map_runtime_state.map_index;
@@ -29,10 +29,10 @@ s32 is_item_drop_refused_on_map(void) {
             map_index == 42 ||
             map_index == 12 ||
             map_index == 43) {
-            is_accepted = 1;
+            is_refused = 1;
         }
     }
-    return is_accepted;
+    return is_refused;
 }
 
 void return_town_player_to_standing(void) {
@@ -45,9 +45,9 @@ void return_town_player_to_standing(void) {
 /* In phase 3, show a rejection message, carry the selected item or return to standing if allocation fails.
  * Otherwise run the pending player action. */
 void check_and_carry_selected_item(void) {
-    TownSelectionWork work;
+    TownSelectionWork selection;
     ObjectNodeHeader *player_node;
-    TownPlayerRecord *object;
+    TownPlayerRecord *player;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *created_entry;
@@ -55,22 +55,22 @@ void check_and_carry_selected_item(void) {
     s32 kind_offset;
     s32 egg_or_familiar;
     s32 in_monster_hut;
-    s32 mode;
+    s32 use_alternate;
     s32 capacity_index;
 
     player_node = &scene_object_list_anchor;
-    object = NODE_BODY(player_node);
+    player = NODE_BODY(player_node);
     position = player_node->position;
     sprite = player_node->sprite;
 
     if (item_menu_scene_state.phase == 3) {
         DungeonItemEntry *source = item_menu_scene_state.item;
 
-        work.item.subtype = source->subtype;
+        selection.item.subtype = source->subtype;
         item_kind = source->kind;
-        work.item.kind = item_kind;
-        work.item.amount = source->amount;
-        work.item.flags = source->flags;
+        selection.item.kind = item_kind;
+        selection.item.amount = source->amount;
+        selection.item.flags = source->flags;
         kind_offset = item_kind - ITEM_KIND_EGG;
         egg_or_familiar = (u32)kind_offset < 2;
         in_monster_hut = is_in_monster_hut_map() == 1;
@@ -81,30 +81,30 @@ void check_and_carry_selected_item(void) {
                 write_resource_command(town_drop_place_rejected_message, SCRIPT_OP_WAIT_BUTTON);
             } else if (count_live_item_links() >= 0x12) {
                 write_resource_command(town_drop_item_limit_message, SCRIPT_OP_WAIT_BUTTON);
-            } else if (work.item.kind == ITEM_KIND_FAMILIAR) {
+            } else if (selection.item.kind == ITEM_KIND_FAMILIAR) {
                 write_resource_command(town_drop_monster_rejected_message, SCRIPT_OP_WAIT_BUTTON);
             } else {
                 break;
             }
-            set_deferred_dispatch_handler(object, position, sprite);
+            set_deferred_dispatch_handler(player, position, sprite);
             town_player_action_callback = start_player_standing;
             town_interaction_pending = 0;
             return;
         }
         default: {
-            if (work.item.kind != ITEM_KIND_FAMILIAR) {
-                if (work.item.kind == ITEM_KIND_EGG) {
+            if (selection.item.kind != ITEM_KIND_FAMILIAR) {
+                if (selection.item.kind == ITEM_KIND_EGG) {
                     capacity_index = get_monster_hut_size_index();
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[capacity_index]) == -1) {
                         write_resource_command(town_monster_entries_full_message, SCRIPT_OP_WAIT_BUTTON);
-                        set_deferred_dispatch_handler(object, position, sprite);
+                        set_deferred_dispatch_handler(player, position, sprite);
                         town_player_action_callback = start_player_standing;
                         town_interaction_pending = 0;
                         return;
                     }
                 } else {
                     write_resource_command(town_special_range_item_rejected_message, SCRIPT_OP_WAIT_BUTTON);
-                    set_deferred_dispatch_handler(object, position, sprite);
+                    set_deferred_dispatch_handler(player, position, sprite);
                     town_player_action_callback = start_player_standing;
                     town_interaction_pending = 0;
                     return;
@@ -114,28 +114,28 @@ void check_and_carry_selected_item(void) {
         }
         }
 
-        work.pos[0].v = position->x.v;
-        work.pos[1].v = position->y.v;
-        work.pos[2].v = position->z.v + town_target_height_offset;
-        mode = 0;
+        selection.pos[0].v = position->x.v;
+        selection.pos[1].v = position->y.v;
+        selection.pos[2].v = position->z.v + town_target_height_offset;
+        use_alternate = 0;
         if (egg_or_familiar) {
-            mode = in_monster_hut != 0;
+            use_alternate = in_monster_hut != 0;
         }
-        created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, work.pos, mode);
+        created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, selection.pos, use_alternate);
         if (created_entry != 0) {
             MovingCollider *collider = &town_actor_control.collider;
             TownObjectRecord *created_body;
 
             created_body = NODE_BODY(created_entry);
-            object->carried_object = created_body;
+            player->carried_object = created_body;
             collider->head.selected = &created_body->collider.head;
             collider->selected_face = CONTACT_MIN_Z;
-            begin_town_player_carry(object, position, sprite);
+            begin_town_player_carry(player, position, sprite);
             return;
         }
-        start_player_standing(object, position, sprite);
+        start_player_standing(player, position, sprite);
         return;
     }
 
-    town_player_action_callback(object, position, sprite);
+    town_player_action_callback(player, position, sprite);
 }

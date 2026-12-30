@@ -7,7 +7,7 @@
 
 struct ObjectNodeHeader;
 
-/* refresh_items_and_add_counter.c */
+/* refresh_items_and_bank_dungeon_money.c */
 void refresh_items_and_bank_dungeon_money(void);
 
 /* cd_command_queue.c */

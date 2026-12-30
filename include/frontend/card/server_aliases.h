@@ -1,7 +1,8 @@
 #ifndef FRONTEND_CARD_SERVER_ALIASES_H
 #define FRONTEND_CARD_SERVER_ALIASES_H
 /* Devkit memory-card server declarations include named functions and aliases. Some comments give the server call
- * address or link an alias to its function. Some names carry the address themselves. */
+ * address or link an alias to its function. Some names carry the address themselves. The prefix card_server_ marks
+ * a routine of the server whose plain name belongs to its copy in the main executable. */
 #include "common.h"
 #include "frontend/card/service/selected_channel_data.h"
 struct ObjectNodeHeader;
@@ -14,7 +15,7 @@ void initialize_card_message_object_with_code_0xb(void *object);
 struct CardDevDialogDisplay;
 
 /* Server functions at their true addresses. */
-s32 card_devkit_poll_hardware_status_8040153C(void);                 /* hardware-status poll */
+s32 card_server_card_boot_take_hardware_status(void); /* 0x8040153C, hardware-status poll */
 struct CardSaveOperationBody;
 void card_dev_poll_save_result_and_resume_menu_input(struct CardSaveOperationBody *record_data);
 void func_80405A64(void *record_data);   /* second name of card_dev_poll_save_result_and_resume_menu_input, which the save slot callbacks install. */

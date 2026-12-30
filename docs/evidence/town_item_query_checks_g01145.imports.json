@@ -17,7 +17,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_8006C894": {
       "symbol": "D_8006C894",
@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_8006C8F7": {
       "symbol": "D_8006C8F7",
@@ -35,7 +35,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_8006C982": {
       "symbol": "D_8006C982",
@@ -44,7 +44,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_8006C9E4": {
       "symbol": "D_8006C9E4",
@@ -53,7 +53,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_80081498": {
       "symbol": "D_80081498",
@@ -62,7 +62,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/event/carried_item_responses.h"
     },
     "D_800834B8": {
       "symbol": "D_800834B8",
@@ -101,7 +101,7 @@
   },
   "address_only_anchors": {
     "D_8006BC7A": {
-      "declaration": "include/town/event/item_query_checks_g01145.h",
+      "declaration": "include/town/event/carried_item_responses.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module town_entry_kind_filters_g00589",
       "review_inputs": [

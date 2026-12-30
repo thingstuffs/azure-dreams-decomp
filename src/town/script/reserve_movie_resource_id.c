@@ -1,4 +1,4 @@
-#include "dungeon/level/townload.h"
+#include "town/system/resource/character_load_queue.h"
 #include "common.h"
 #include "town/scene/resource.h"
 #include "engine/scene.h"

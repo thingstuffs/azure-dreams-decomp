@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_radial_offset_effects_g00543.imports.json",
-      "declaration": "include/town/player/radial_offset_effects_g00543.h"
+      "declaration": "include/town/scene/common/effect/random_radial_sprite_effects.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_radial_offset_effects_g00543.imports.json",
-      "declaration": "include/town/player/radial_offset_effects_g00543.h"
+      "declaration": "include/town/scene/common/effect/random_radial_sprite_effects.h"
     }
   },
   "views": {},

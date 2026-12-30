@@ -20,7 +20,7 @@
 
 /* Creates Stealth with frames at stealth_direction_frames. With no flag set, one in four starts semi-transparent with
  * another palette, its node unlinked. */
-ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_stealth(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 visibility_roll;
@@ -45,7 +45,7 @@ ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         sprite->tile_y = tile_y;
         actor = spawned_actor;
         sprite->frameTable = stealth_direction_frames;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_x = tile_x;
         if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
             spawned_actor->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -53,7 +53,7 @@ ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
             if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     spawned_actor->creature.state_flags |= ACTOR_ASLEEP;
@@ -63,7 +63,7 @@ ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
             visibility_roll = generate_random_value() & 3;
         }
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_with_special;

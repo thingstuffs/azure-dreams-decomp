@@ -6,7 +6,7 @@
 #include "town/data.h"
 #include "shared/object_index_slots.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "shared/town_person_ids.h"
 
 /* Starts a jump reaction: clears slot 5's motion ID, keeps the person's motion_param and launches the person upward. */

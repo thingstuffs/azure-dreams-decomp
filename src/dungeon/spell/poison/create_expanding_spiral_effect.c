@@ -1,5 +1,5 @@
 #include "shared/object_node.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_moving_views.h"
@@ -7,7 +7,6 @@
 #include "dungeon/effect/sprite.h"
 #include "sdk/libgte.h"
 #include "slus.h"
-#include "m2c_compat.h"
 
 
 

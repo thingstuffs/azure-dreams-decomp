@@ -8,18 +8,18 @@
  * The status block is declared larger than 8 bytes on purpose; without that the access does not match.
  */
 s32 read_sound_mode_blocking_status(s32 mode) {
-    s32 flags;
+    s32 playback_flags;
 
     switch (mode) {
     case SOUND_KIND_SEQUENCE:
-        flags = sound_playback_state.flags00;
-        if (flags & SOUND_SEQUENCE_PAUSED) {
+        playback_flags = sound_playback_state.flags00;
+        if (playback_flags & SOUND_SEQUENCE_PAUSED) {
             return SOUND_STATUS_PAUSED;
         }
         if (audio_sequence_task_phase == SOUND_FADE_DOWN) {
             return SOUND_STATUS_FADING_OUT;
         }
-        if (flags & SOUND_SEQUENCE_PLAYING) {
+        if (playback_flags & SOUND_SEQUENCE_PLAYING) {
             return SOUND_STATUS_PLAYING;
         }
         return SOUND_STATUS_IDLE;
@@ -27,14 +27,14 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
             return SOUND_STATUS_STARTING;
         }
-        flags = sound_playback_state.flags00;
-        if (flags & SOUND_STREAM_PAUSED) {
+        playback_flags = sound_playback_state.flags00;
+        if (playback_flags & SOUND_STREAM_PAUSED) {
             return SOUND_STATUS_PAUSED;
         }
         if (sound_stream_fade_phase == SOUND_FADE_DOWN) {
             return SOUND_STATUS_FADING_OUT;
         }
-        if (flags & SOUND_STREAM_PLAYING) {
+        if (playback_flags & SOUND_STREAM_PLAYING) {
             return SOUND_STATUS_PLAYING;
         }
         return SOUND_STATUS_IDLE;

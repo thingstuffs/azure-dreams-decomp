@@ -9,12 +9,12 @@
 
 /* Advance effect motion and animation, and flag completion when its lifetime ends. */
 void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *animation) {
-    effect->velocity_x = effect->velocity_x + effect->acceleration_x;
-    effect->velocity_y = effect->velocity_y + effect->acceleration_y;
-    effect->velocity_z = effect->velocity_z + effect->acceleration_z;
-    position->x.v = position->x.v + effect->velocity_x;
-    position->y.v = position->y.v + effect->velocity_y;
-    position->z.v = position->z.v + effect->velocity_z;
+    effect->velocity_x += effect->acceleration_x;
+    effect->velocity_y += effect->acceleration_y;
+    effect->velocity_z += effect->acceleration_z;
+    position->x.v += effect->velocity_x;
+    position->y.v += effect->velocity_y;
+    position->z.v += effect->velocity_z;
     effect->animation_ticks++;
     if (!(effect->animation_ticks & 1)) {
         advance_sprite_animation_and_textures(animation);

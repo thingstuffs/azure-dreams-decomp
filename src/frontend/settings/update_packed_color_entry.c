@@ -21,7 +21,7 @@ void update_packed_color_entry(MainTitleValueEntry *destination) {
         }
         shift = byte_index * 8;
         packed_value = destination->panel.color;
-        packed_value = packed_value + (component << shift);
+        packed_value += component << shift;
         destination->panel.color = packed_value;
     }
     destination->panel.blend_mode = source->blend_mode;

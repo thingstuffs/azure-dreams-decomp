@@ -1,5 +1,5 @@
 /* Double-buffered sound stream selection and loading of sound-set resources from CD. */
-#include "slus/gp_af3_pair.h"
+#include "engine/audio/sound_set_resources.h"
 #include "common.h"
 #include "engine/audio/data.h"
 #include "engine/cd.h"

@@ -8,7 +8,7 @@ typedef struct ParticleOrigin ParticleOrigin;
 #include "engine/node/allocation.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/travel_callbacks_api.h"
-#include "dungeon/effect/sprite/create_radial_effect_from_source.h"
+#include "dungeon/spell/demirror.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 
 
@@ -19,7 +19,7 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
 {
     ObjectNodeHeader *owner;
     s32 step;
-    ObjectPosition *child;
+    ObjectPosition *ring_position;
     ObjectNodeHeader *object;
     RadialColorEffectBody *body;
 
@@ -29,16 +29,16 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
         object->update_callback = expire_particle_ring_after_delay;
         register_node(object, draw_adjacent_row_quads);
 
-        child = object->position;
-        child->x.w.i = origin->x.w.i;
+        ring_position = object->position;
+        ring_position->x.w.i = origin->x.w.i;
         step = 0;
-        child->y.w.i = origin->y.w.i;
-        child->z.w.i = origin->z.w.i;
+        ring_position->y.w.i = origin->y.w.i;
+        ring_position->z.w.i = origin->z.w.i;
         body = NODE_BODY(object);
         body->target = target;
 
         do {
-            create_radial_shaded_line_segment(child, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
+            create_radial_shaded_line_segment(ring_position, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
             step += 1;
         } while (step < PARTICLE_GRID_COLUMNS);
     }

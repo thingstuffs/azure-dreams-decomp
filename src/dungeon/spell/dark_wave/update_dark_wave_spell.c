@@ -23,7 +23,7 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/sprite/directional_entries.h"
-#include "dungeon/effect/sprite/project_and_queue_shaded_quad.h"
+#include "dungeon/spell/dark_wave/projectile_trail_and_bursts.h"
 
 enum ResolvedEffectPhase {
     RESOLVED_EFFECT_INIT = 0,

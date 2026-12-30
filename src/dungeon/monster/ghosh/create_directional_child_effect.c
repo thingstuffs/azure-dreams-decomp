@@ -11,7 +11,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 
 /* Creates a child effect with copied position and sprite data and direction-dependent appearance. */
 void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template) {

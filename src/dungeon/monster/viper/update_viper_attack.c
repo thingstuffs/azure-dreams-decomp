@@ -16,7 +16,7 @@
 #include "dungeon/system.h"
 #include "engine/scene.h"
 #include "dungeon/actor/status.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/node/allocation.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"

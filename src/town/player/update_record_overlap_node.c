@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 #include "town/player.h"
 #include "town/scene.h"
 

@@ -29,7 +29,7 @@ struct SpriteFrameState;
 #include "town/player/item.h"
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
@@ -40,7 +40,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
     s16 ground_height;
     u8 *response_script;
     TownObjectRecord *carried;
-    TownStateHandler target_handler;
+    TownStateHandler carried_state_callback;
 
     resolve_collision_axis_order(position);
     store_input_angle(actor);
@@ -84,9 +84,9 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             store_input_angle(actor);
             init_motion_action_callback(actor, position, sprite);
             carried = actor->carried_object;
-            target_handler = carried->state_callback;
-            if ((target_handler != &update_motion_toward_shared_target) && (target_handler != update_motion_toward_town_target)) {
-                if (target_handler != position_carried_object_and_dispatch) {
+            carried_state_callback = carried->state_callback;
+            if ((carried_state_callback != &update_motion_toward_shared_target) && (carried_state_callback != update_motion_toward_town_target)) {
+                if (carried_state_callback != position_carried_object_and_dispatch) {
                     actor->carried_object = NULL;
                 }
             }

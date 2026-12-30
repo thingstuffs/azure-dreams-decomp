@@ -1,11 +1,11 @@
 /* Shop window layout. */
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "town/shop.h"
 #include "town/shop/item.h"
 #include "town/shop/position.h"
 #include "town/shop_callbacks_api.h"
 #include "slus.h"
-#include "town/shop/shop_record_processing_g00608.h"
+#include "town/shop/shop_header_panel_commands.h"
 
 /* Initialize UI resources and position five rows of display elements. */
 void initialize_shop_window_layout(ShopWindow *ui) {

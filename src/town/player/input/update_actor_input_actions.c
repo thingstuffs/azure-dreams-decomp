@@ -13,7 +13,7 @@ struct TownPlayerRecord;
 #include "town/player/input.h"
 #include "town/player/position.h"
 #include "town.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
@@ -25,7 +25,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
 {
     GameWork *game_work = &g_game_work;
     s16 ground_height;
-    s32 state_flags;
+    s32 pressed_buttons;
     s32 check_result;
 
     resolve_collision_axis_order(position);
@@ -41,12 +41,12 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
         set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
     }
 
-    state_flags = game_work->controller.pressed;
-    if (state_flags & PAD_TRIANGLE) {
+    pressed_buttons = game_work->controller.pressed;
+    if (pressed_buttons & PAD_TRIANGLE) {
         begin_town_player_jump(player, position, sprite);
         return;
     }
-    if (state_flags & PAD_CROSS) {
+    if (pressed_buttons & PAD_CROSS) {
         check_result = select_adjacent_source_entry(player, &town_actor_control.collider);
         if (check_result != ADJACENT_NONE) {
             if (check_result == ADJACENT_OVERHEAD) {

@@ -30,7 +30,7 @@ void initialize_town_camera_states(void);
 /* initialize_secondary_view_state.c */
 void initialize_secondary_view_state(struct MapSecondaryCallbackState *view_state);
 
-/* initialize_randomized_velocity_object.c */
+/* init_shaded_ring_prop_and_map_tiles.c */
 void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
@@ -46,7 +46,7 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
 void retire_record_when_status_clear(TownObjectRecord *object);
 
 
-/* store_state_and_update_grid_center.c */
+/* select_building_and_toggle_scene_flag.c */
 void select_building_and_toggle_scene_flag(s8 building_id);
 
 /* spin_object_until_outside_bounds.c */

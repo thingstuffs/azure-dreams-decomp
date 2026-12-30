@@ -1,7 +1,7 @@
 /* scene slot pair setup. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/scene_slot_pair_setup_g00692.h"
+#include "town/person/init/init_pool_girls.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person/object.h"
 

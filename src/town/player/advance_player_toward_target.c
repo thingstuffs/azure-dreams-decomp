@@ -16,17 +16,17 @@
 
 void advance_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 target_index;
-    s32 *target_bases;
-    s32 *target_base;
+    s32 *target_y_offsets;
+    s32 *target_y_offset;
 
     target_index = town_player_target_adjustment;
-    target_bases = player_target_y_offsets;
-    target_base = target_bases + target_index;
-    motion->velocity_y.v = (player->move_target_y * 0x10000 + *target_base
+    target_y_offsets = player_target_y_offsets;
+    target_y_offset = target_y_offsets + target_index;
+    motion->velocity_y.v = (player->move_target_y * 0x10000 + *target_y_offset
         - motion->y.v) / player->timer;
     player->timer--;
     if ((player->timer * 0x10000) <= 0) {
-        motion->y.v = player->move_target_y * 0x10000 + *target_base;
+        motion->y.v = player->move_target_y * 0x10000 + *target_y_offset;
         clear_object_velocity(motion);
         player->facing = ANGLE_QUARTER_TURN;
         player->timer = 0xA;

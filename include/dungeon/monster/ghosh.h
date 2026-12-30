@@ -134,7 +134,7 @@ void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition 
 void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* install_boss_action_handler.c and its imports. */
+/* install_selfi_action_handler.c and its imports. */
 void install_selfi_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner);
 
 void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -222,10 +222,6 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
 void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade_steps, s16 mode_in);
 s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_move);
 s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
-void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
-void func_801718E4(u8 *effect, s32 *motion);
-void func_80173ED0(void);
-void func_80170CE0(void);
 void tick_scaled_rgb_fade(struct DampedFadeBody *fade, struct ObjectPosition *position);
 
 /* Byte offsets and stride in the Ghosh and Selfi command streams. */

@@ -11,7 +11,7 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
     SpriteFrameState *sprite;
     s32 saved_color;
     ActorRecord *actor;
-    SpriteFrameState **node_slot;
+    SpriteFrameState **sprite_slot;
     s16 x;
 
     coords[1] = 0x100;
@@ -25,11 +25,11 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
         x += (s16)coords[2] / 2;
         coords[4] = x;
         if (x_offset == 0) {
-            node_slot = &NODE_HEADER(left_actor)->sprite;
+            sprite_slot = &NODE_HEADER(left_actor)->sprite;
         } else {
-            node_slot = &NODE_HEADER(right_actor)->sprite;
+            sprite_slot = &NODE_HEADER(right_actor)->sprite;
         }
-        sprite = *node_slot;
+        sprite = *sprite_slot;
         saved_color = sprite->color.word;
         sprite->color.word = COLOR_NEUTRAL;
         actor = right_actor;

@@ -91,6 +91,7 @@ enum CatalogDetailSlot {
 
 void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record);
+struct ObjectNodeHeader *create_catalog_display_node(struct ObjectNodeHeader *owner);
 void handle_catalog_grid_input(CatalogDisplay *display);
 void finish_catalog_grid_transition(CatalogDisplay *controller);
 void close_catalog_and_restore_textures(CatalogDisplay *display);
@@ -132,7 +133,7 @@ extern void (*catalog_callbacks[])(CatalogDisplay *);
 
 extern u8 catalog_page_footer_text[];
 
-/* increase_shared_byte_four_enter_state_eight.c */
+/* scroll_catalog_text_down.c */
 void scroll_catalog_text_down(struct CatalogDisplay *controller);
 
 /* The packed catalog entry index contains the page, column and row of a full grid. */

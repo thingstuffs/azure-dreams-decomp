@@ -31,7 +31,7 @@
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
  * frames and resumes its actions. */
 void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    DungeonGlobalStatus *status;
+    DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
 
     switch (body->action_phase) {
@@ -47,8 +47,8 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
 
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-            status = &g_dungeon_status;
-            if (status->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->creature.hp_delta != 0) {
@@ -57,7 +57,7 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
                 }
             }
             if (actor->creature.mp == 0) {
-                if (status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 begin_actor_out_of_mp(body, position, sprite, actor);

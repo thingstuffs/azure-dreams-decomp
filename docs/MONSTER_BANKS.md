@@ -23,7 +23,7 @@ both versions of any of them.
 | Routine | First version | Monsters | Second version | Monsters |
 |---|---|---:|---|---:|
 | End of a fall | `finish_monster_fall`, tests for `> 0` | 23 | `finish_monster_fall_on_nonzero`, tests for `!= 0` | 21 |
-| Sleep | `update_sleeping_monster`, clears `ACTOR_ASLEEP` at the end | 10 | `update_sleeping_grounded_monster_slot_g` | 9 |
+| Sleep | `update_sleeping_monster`, clears `ACTOR_ASLEEP` at the end | 10 | `update_sleeping_block` | 9 |
 | Out of MP | `wait_for_monster_mp` | 17 | `wait_monster_mp_recovery` | 10 |
 | Walk to a tile | `walk_actor_to_tile_and_reset_height`, also resets the height on fast turns | 14 | `walk_monster_to_tile_and_reset_height` | 13 |
 | Update of each frame | `update_monster_motion_and_facing` | 15 | `update_entity_callbacks_and_floor_motion` | 7 |

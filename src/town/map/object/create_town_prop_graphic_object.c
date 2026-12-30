@@ -1,6 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/entity.h"
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "common.h"

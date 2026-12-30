@@ -1,10 +1,10 @@
 #include "shared/runtime_dispatch.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "common.h"
 #include "frontend/libcard/interfaces.h"
 #include "slus/animation_tick_data.h"
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 #include "engine/audio/sequence.h"
 #include "frontend/libcard.h"
 #include "slus.h"

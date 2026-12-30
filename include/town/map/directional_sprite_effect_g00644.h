@@ -20,10 +20,6 @@ struct SpriteFrameState;
 #include "shared/object_links.h"
 #include "sdk/libgte.h"
 
-struct Dst;
-
-struct Elem;
-
 
 
 

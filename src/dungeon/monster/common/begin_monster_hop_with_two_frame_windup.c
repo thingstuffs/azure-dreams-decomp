@@ -2,7 +2,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state_ids.h"
-#include "dungeon/monster/noise/begin_noise_directional_animation.h"
+#include "dungeon/monster/common/begin_monster_hop_with_two_frame_windup.h"
 #include "shared/sprite_frame_state.h"
 
 /*

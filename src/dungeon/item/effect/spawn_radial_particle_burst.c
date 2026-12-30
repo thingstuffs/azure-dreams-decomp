@@ -16,20 +16,20 @@
 #include "shared/actor_property_flags.h"
 
 /* Spawns a central particle and sixteen particles moving radially from the given position. */
-void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
+void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 unused)
 {
     ObjectNodeHeader *particle;
     ObjectPosition *motion;
     RadialParticleBurstBody *effect_state;
     SpriteFrameState *sprite;
-    SpriteSourceEntry *texture;
+    SpriteSourceEntry *animation;
     s32 spokes_left;
     s32 angle;
 
     particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (particle != NULL) {
         SpriteSourceEntry *frame;
-        void *texture_data;
+        void *sprite_commands;
 
         effect_state = NODE_BODY(particle);
         motion = particle->position;
@@ -42,23 +42,23 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
         effect_state->z = z;
         effect_state->tick_count = 0;
         sprite = particle->sprite;
-        if (flags & ACTOR_ELEMENT_WATER) {
-            texture = rising_sprite_entries;
-            sprite->frame_entry = texture;
-        } else if (flags & ACTOR_ELEMENT_WIND) {
-            texture = moving_sprite_entries;
-            sprite->frame_entry = texture;
+        if (property_flags & ACTOR_ELEMENT_WATER) {
+            animation = rising_sprite_entries;
+            sprite->frame_entry = animation;
+        } else if (property_flags & ACTOR_ELEMENT_WIND) {
+            animation = moving_sprite_entries;
+            sprite->frame_entry = animation;
         } else {
-            texture = effect_sprite_sources;
-            sprite->frame_entry = texture;
+            animation = effect_sprite_sources;
+            sprite->frame_entry = animation;
         }
         frame = sprite->frame_entry;
-        texture_data = frame->source;
+        sprite_commands = frame->source;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
         sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->source = texture_data;
+        sprite->source = sprite_commands;
         register_node(particle, project_sprite_chain);
     }
 
@@ -66,7 +66,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
         particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
             SpriteSourceEntry *frame;
-            void *texture_data;
+            void *sprite_commands;
 
             effect_state = NODE_BODY(particle);
             angle = spokes_left << 8;
@@ -83,23 +83,23 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             motion->velocity_x.v = rsin(angle) << 7;
             effect_state->tick_count = 0;
             sprite = particle->sprite;
-            if (flags & ACTOR_ELEMENT_WATER) {
-                texture = rising_sprite_entries;
-                sprite->frame_entry = texture;
-            } else if (flags & ACTOR_ELEMENT_WIND) {
-                texture = moving_sprite_entries;
-                sprite->frame_entry = texture;
+            if (property_flags & ACTOR_ELEMENT_WATER) {
+                animation = rising_sprite_entries;
+                sprite->frame_entry = animation;
+            } else if (property_flags & ACTOR_ELEMENT_WIND) {
+                animation = moving_sprite_entries;
+                sprite->frame_entry = animation;
             } else {
-                texture = effect_sprite_sources;
-                sprite->frame_entry = texture;
+                animation = effect_sprite_sources;
+                sprite->frame_entry = animation;
             }
             frame = sprite->frame_entry;
-            texture_data = frame->source;
+            sprite_commands = frame->source;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.word = COLOR_NEUTRAL;
             sprite->scale_x = sprite->scale_y = ONE;
-            sprite->source = texture_data;
+            sprite->source = sprite_commands;
             register_node(particle, project_sprite_chain);
         }
     }

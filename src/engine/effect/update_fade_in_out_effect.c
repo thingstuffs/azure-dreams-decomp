@@ -4,7 +4,7 @@
 
 #include "engine/effect.h"
 #include "slus/data.h"
-#include "slus/jtbl_80052144.h"
+#include "engine/effect/cd_cue_effect_triggers.h"
 
 enum {
     CUE_FADE_WAIT = 0,
@@ -64,7 +64,7 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         }
         entry_index = ++body->visual_index;
         if (entry_index != CUE_FADE_VISUAL_COUNT) {
-            entry_index = entry_index % CUE_FADE_VISUAL_COUNT;
+            entry_index %= CUE_FADE_VISUAL_COUNT;
             body->visual_index = entry_index;
             visual->source = fade_effect_visual_table[entry_index];
             body->state = 0;

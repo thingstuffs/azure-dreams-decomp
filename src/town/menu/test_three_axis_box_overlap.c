@@ -2,7 +2,7 @@
 #include "town/scene/collision.h"
 #include "shared/entity.h"
 #include "town/menu.h"
-#include "town/player/fallback_handler_position_g00541.h"
+#include "town/player/sprite_attachment_overlap_box.h"
 
 /* Tests whether the offset box overlaps the active collision box on all three axes. */
 s32 test_three_axis_box_overlap(CollisionBounds *box, ObjectPosition *position) {

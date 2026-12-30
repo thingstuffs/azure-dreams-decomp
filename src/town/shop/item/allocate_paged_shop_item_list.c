@@ -7,7 +7,7 @@
 #include "engine/graphics.h"
 #include "town/shop.h"
 #include "town/menu.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 
 /* Allocate and initialize a paged item-list node, returning null on failure. */
 void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index, s32 last_page, DungeonItemEntry *item_base,

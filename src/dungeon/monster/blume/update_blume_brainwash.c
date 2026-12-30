@@ -13,7 +13,7 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "dungeon/system.h"
 #include "sdk/libc.h"
 #include "dungeon/actor/state.h"

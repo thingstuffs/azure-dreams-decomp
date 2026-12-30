@@ -5,7 +5,7 @@
 #include "shared/audio_commands.h"
 #include "shared/dungeon_height_query.h"
 /* Moving target effects, tint changes, radial sprite emission, and shaded point rendering. */
-#include "modules/dungeon_ovl_18a0800.h"
+#include "dungeon/spell/deamirror.h"
 #include "dungeon/effect/travel.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -411,7 +411,7 @@ void advance_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPositio
 {
     u16 ticks = effect->animation_ticks;
 
-    tint_effect_update_count[0] = tint_effect_update_count[0] + 1;
+    tint_effect_update_count[0]++;
     if (ticks & 1) {
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_ENDED) {
@@ -527,7 +527,7 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 height_limit) {
     s32 angle;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
-    SpriteFrameState *component;
+    SpriteFrameState *sprite;
     RisingFadingEmitterBody *body;
 
     for (effect_index = 0; effect_index < MIRROR_RING_DIRECTIONS; effect_index++) {
@@ -540,14 +540,14 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 height_limit) {
             position->x.w.i = source_pos->x.w.i + (rcos(angle) >> 7);
             position->y.w.i = source_pos->y.w.i + (rsin(angle) >> 7);
             position->z.w.i = source_pos->z.w.i - 0x100;
-            component = effect->sprite;
-            component->scale_x = ONE / 2;
-            component->scale_y = 0x1CCC;
-            component->color.word = 0;
-            select_record_entry_and_value(component, tinted_travel_sprite_data, 0);
+            sprite = effect->sprite;
+            sprite->scale_x = ONE / 2;
+            sprite->scale_y = 0x1CCC;
+            sprite->color.word = 0;
+            select_record_entry_and_value(sprite, tinted_travel_sprite_data, 0);
             body = NODE_BODY(effect);
-            component->angle_x = ANGLE_QUARTER_TURN;
-            component->angle_y = angle - ANGLE_QUARTER_TURN;
+            sprite->angle_x = ANGLE_QUARTER_TURN;
+            sprite->angle_y = angle - ANGLE_QUARTER_TURN;
             body->direction_index = effect_index;
             body->height_limit = height_limit;
             body->initial_delay = effect_index * 2;
@@ -565,9 +565,9 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     s32 angle;
 
     angle = effect->direction_index << MIRROR_RING_HEADING_SHIFT;
-    tint_effect_update_count[0] = tint_effect_update_count[0] + 1;
+    tint_effect_update_count[0]++;
     position_data->x.v += rcos(angle) * 8;
-    position_data->y.v = position_data->y.v + (rsin(effect->direction_index << MIRROR_RING_HEADING_SHIFT) * 8);
+    position_data->y.v += rsin(effect->direction_index << MIRROR_RING_HEADING_SHIFT) * 8;
     brightness = visual_data->color.c.b - 2;
     visual_data->color.c.r = visual_data->color.c.g = visual_data->color.c.b = brightness;
     if (brightness < 0x20) {
@@ -632,17 +632,17 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     u16 x;
     u16 y;
     s16 probe_z;
-    u16 counter;
-    u16 *counter_ptr;
+    u16 tint_updates;
+    u16 *tint_update_counter;
 
-    counter_ptr = tint_effect_update_count;
+    tint_update_counter = tint_effect_update_count;
     x = motion->x.w.i;
-    counter = counter_ptr[0];
+    tint_updates = tint_update_counter[0];
     probe_z = motion->z.w.i;
     y = motion->y.w.i;
-    counter++;
+    tint_updates++;
     probe_z -= 2;
-    counter_ptr[0] = counter;
+    tint_update_counter[0] = tint_updates;
     if (motion->z.w.i <
         sample_terrain_surface_height(x, y, probe_z)) {
         if (effect->spawn_mode == MIRROR_SPARK_JITTER_UP) {

@@ -2,7 +2,7 @@
 #include "frontend/card.h"
 #include "frontend/libcard/state.h"
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "main.h"

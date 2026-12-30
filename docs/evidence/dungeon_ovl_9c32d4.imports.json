@@ -338,7 +338,7 @@
     "checks": 5,
     "source_sha256": "0c6376dffeea2c796943e539dbad71f665384f4d258cdf2471a159ecf809ef73",
     "header_sha256": {
-      "include/modules/dungeon_ovl_9c32d4.h": "cb5f76199c722565e1d4622f83b6a95a1d827678a23b773f3ca93135ea30ee9d"
+      "include/dungeon/monster/kewne/kewne_ellipse_ring.h": "cb5f76199c722565e1d4622f83b6a95a1d827678a23b773f3ca93135ea30ee9d"
     },
     "probe_assembly_sha256": "3e2dbbef23b1767326882fb424ddcb178d4feae9f3a1e374a92abe9166a60924"
   }

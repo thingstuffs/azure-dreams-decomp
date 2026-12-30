@@ -106,7 +106,7 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         if (launch_ticks == 8) {
             motion->velocity_z.v =
                 ((target_motion->z.w.i - carrier->creature.ground_height - entity_height_offsets[target->creature.species] + 0x10) << 16) / launch_ticks;
-            target_actor->height_offset.parts.high = target_actor->height_offset.parts.high + target->creature.ground_height;
+            target_actor->height_offset.parts.high += target->creature.ground_height;
             target->creature.ground_height = 0;
         }
         if (actor->action_timer > 0) {

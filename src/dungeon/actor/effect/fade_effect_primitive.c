@@ -9,7 +9,7 @@
 /* Fades primitive colors or copies source attributes and propagates completion flags. */
 void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 blue;
-    SpriteFrameState *source_primitive;
+    SpriteFrameState *source_sprite;
     ActorRecord *source_actor;
     ObjectNodeHeader *source_node;
 
@@ -28,9 +28,9 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
         source_actor = NODE_BODY(effect->source_node);
         sprite->color.word = source_actor->tail.scratch.salaman.color.word;
         source_node = effect->source_node;
-        source_primitive = source_node->sprite;
-        sprite->scale_x = source_primitive->scale_x;
-        sprite->scale_y = source_primitive->scale_y;
+        source_sprite = source_node->sprite;
+        sprite->scale_x = source_sprite->scale_x;
+        sprite->scale_y = source_sprite->scale_y;
         source_node = effect->source_node;
         if (!(source_node->flags & NODE_REMOVE)) {
             return;

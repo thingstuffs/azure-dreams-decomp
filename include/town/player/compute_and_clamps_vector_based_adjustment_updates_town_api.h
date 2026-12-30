@@ -3,7 +3,6 @@
 
 #include "common.h"
 
-struct TownObj;
 struct SVECTOR;
 
 #endif

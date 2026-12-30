@@ -19,20 +19,20 @@ struct SpriteFrameState;
 void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
     u16 delay;
-    u16 object_flags;
+    u16 sprite_flags;
     s32 alternate_message;
 
     state = body->action_phase;
     switch (state) {
     case CYCLONE_EFFECT_CREATE:
-        object_flags = sprite->flags;
-        if (object_flags & SPRITE_OFFSCREEN) {
-            sprite->flags = object_flags | SPRITE_ANIM_DONE;
+        sprite_flags = sprite->flags;
+        if (sprite_flags & SPRITE_OFFSCREEN) {
+            sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
             body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
-        if ((sprite->frame_index != 1 || !(object_flags & SPRITE_ANIM_STEPPED)) &&
-            !(object_flags & SPRITE_ANIM_DONE)) {
+        if ((sprite->frame_index != 1 || !(sprite_flags & SPRITE_ANIM_STEPPED)) &&
+            !(sprite_flags & SPRITE_ANIM_DONE)) {
             break;
         }
         create_cyclone_travel_effect(body, position, sprite);

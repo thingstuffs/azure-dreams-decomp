@@ -2,7 +2,7 @@
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
 /* Shaded tile rendering. */
-#include "town/map/shaded_tile_rendering_g00594.h"
+#include "town/map/shaded_tile_rendering.h"
 #include "town/map/wide_culling_data.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
@@ -259,6 +259,7 @@ static __inline__ void store_tile_triangle(ShadedTileScratch *scratch, const Lit
     scratch->vtx.word = vertex_value;
     vertex_value = face->vertex_indices[1];
     offset_x = scratch->vtx.parts.x;
+    /* BYTES: Using &vertices[index] for Z compiles to other code. */
     vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
     vertex_xy += offset_x;
     vertex_value = (u16)vertex->z;

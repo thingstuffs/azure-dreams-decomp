@@ -5,7 +5,7 @@
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_packet.h"
-#include "dungeon/effect/sprite/draw.h"
+#include "dungeon/spell/lesleep/bolt_and_particle_rendering.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
 
@@ -211,12 +211,12 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 packet->tex1.halves.attr = part->tpage;
                             }
                             packed_uv = (u16)layout->uv_v_extent;
-                            packed_uv = packed_uv + (u16)layout->uv_u_start;
+                            packed_uv += (u16)layout->uv_u_start;
                             packet->tex2.halves.uv = packed_uv;
                             packed_uv = (u16)layout->uv_v_extent;
                             texture_value = (u16)layout->uv_u_extent;
                             column_or_x = packet->xy0.parts.x;
-                            packed_uv = packed_uv + texture_value;
+                            packed_uv += texture_value;
                             packet->tex3.halves.uv = packed_uv;
                             if (packet->xy3.parts.x < column_or_x) {
                                 packet->tex1.bytes.u--;

@@ -30,7 +30,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
             tile_center(sprite->tile_y),
             actor->creature.ground_height - HEIGHT_STEP);
         if (target_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high = body->height_offset.parts.high + (actor->creature.ground_height - target_height);
+            body->height_offset.parts.high += actor->creature.ground_height - target_height;
             actor->creature.ground_height = target_height;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

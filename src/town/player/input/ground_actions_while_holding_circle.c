@@ -1,14 +1,14 @@
-#include "town/player/ground_input_fallback_g00532.h"
+#include "town/player/input/ground_actions_while_holding_circle.h"
 #include "town/player.h"
 #include "town/player/position.h"
 #include "shared/pad_state.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "town/player/action_initializers.h"
 #include "town/map/surface_queries.h"
 
 /* Player update: moves over the ground, starting a fall off a drop, starts an action on Triangle and records a held
  * direction. */
-void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_actor_ground_and_input(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ground_height;
     GameWork *input_state = &g_game_work;
 
@@ -17,7 +17,7 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            initialize_action_object(controller, position, sprite);
+            initialize_action_object(player, position, sprite);
             return;
         }
     } else {
@@ -26,11 +26,11 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
         }
     }
     if (input_state->controller.pressed & PAD_TRIANGLE) {
-        begin_town_player_jump(controller, position, sprite);
+        begin_town_player_jump(player, position, sprite);
         return;
     }
     if (input_state->controller.held & PAD_DIRECTIONS) {
-        store_input_angle(controller);
+        store_input_angle(player);
     }
 }
 

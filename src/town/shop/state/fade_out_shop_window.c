@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "shared/object_node.h"
 #include "engine/item.h"
 #include "town/shop.h"

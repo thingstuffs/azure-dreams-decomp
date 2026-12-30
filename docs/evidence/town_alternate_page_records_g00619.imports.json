@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_alternate_page_records_g00619.imports.json",
-      "declaration": "include/town/menu/alternate_page_records_g00619.h"
+      "declaration": "include/town/shop/storage/bag_page_slots_and_indicators.h"
     },
     "D_800786E8": {
       "symbol": "D_800786E8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_alternate_page_records_g00619.imports.json",
-      "declaration": "include/town/menu/alternate_page_records_g00619.h"
+      "declaration": "include/town/shop/storage/bag_page_slots_and_indicators.h"
     }
   },
   "views": {},

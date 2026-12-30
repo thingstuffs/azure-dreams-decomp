@@ -8,9 +8,6 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
 #include "dungeon/effect/sprite/flash_entries.h"
 #include "dungeon/effect.h"
 
@@ -51,7 +48,7 @@ ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source,
         }
         sprite = visual;
         visual->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
-        visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &flash_sprite_entries, 0);

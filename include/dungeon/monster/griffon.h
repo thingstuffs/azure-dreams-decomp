@@ -63,7 +63,7 @@ typedef struct PositionedSpriteEffectBody {
 
 
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 #include "dungeon/actor/lifecycle.h"
 #include "engine/scene.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -87,7 +87,7 @@ extern u8 griffon_alt_direction_frames[];
 extern u8 griffon_hurt_direction_frames[];
 extern u8 griffon_reset_direction_frames[];
 extern u8 griffon_move_direction_frames[];
-extern u8 griffon_step_direction_frames[];
+extern u8 griffon_hop_start_direction_frames[];
 extern u8 griffon_hop_direction_frames[];
 extern u8 griffon_landing_direction_frames[];
 extern u8 griffon_attack_wind_up_direction_frames[];

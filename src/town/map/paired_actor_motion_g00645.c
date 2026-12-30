@@ -310,7 +310,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     s32 x_gap;
     s32 x_speed;
     u16 tick;
-    ObjectPosition *second_depth;
+    ObjectPosition *second_vertical_motion;
     ObjectPosition *second_motion;
     ObjectPosition *first_motion;
     ObjectPosition *x_motion;
@@ -355,9 +355,9 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             }
             pair->child_positions[0]->velocity_z.v = (((rand() & 0x1FF) - 0x100) << 8);
             pair->child_positions[1]->velocity_z.v = ((rand() & 0x1FF) << 7);
-            second_depth = pair->child_positions[1];
-            if (pair->child_positions[0]->z.v < second_depth->z.v) {
-                second_depth->velocity_z.v = (0 - second_depth->velocity_z.v);
+            second_vertical_motion = pair->child_positions[1];
+            if (pair->child_positions[0]->z.v < second_vertical_motion->z.v) {
+                second_vertical_motion->velocity_z.v = (0 - second_vertical_motion->velocity_z.v);
             }
         }
         first_motion = pair->child_positions[0];
@@ -409,7 +409,7 @@ s32 event_tori_in(MotionSource *source) {
     SpriteFrameState *render_state;
     ObjectPosition *transform;
     ObjectNodeHeader *object;
-    EventToriChildBody *origin;
+    EventToriChildBody *child_body;
     EventToriInBody *pair_body;
     ObjectPosition **child_slot;
     void (*child_handler)(EventToriChildBody *, ObjectPosition *, SpriteFrameState *);
@@ -451,11 +451,11 @@ s32 event_tori_in(MotionSource *source) {
             child_slot[child_index] = transform;
             render_state = object->sprite;
             source_x_hi = source_data->position.x.w.i;
-            origin = NODE_BODY(object);
-            origin->origin_x = source_x_hi;
+            child_body = NODE_BODY(object);
+            child_body->origin_x = source_x_hi;
             source_y_hi = source_data->position.y.w.i;
-            origin->origin_y = source_y_hi;
-            origin->origin_z = source_data->position.z.w.i;
+            child_body->origin_y = source_y_hi;
+            child_body->origin_z = source_data->position.z.w.i;
             x_offset = x_step + 0x01400000;
             transform->x.v = source_data->position.x.v + x_offset;
             y_offset = child_index << 0x15;

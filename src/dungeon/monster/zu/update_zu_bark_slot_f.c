@@ -5,7 +5,6 @@
 #define zu_object_callback draw_linked_gradient_quads
 #define zu_bark_return_direction_frames zu_slot_f_bark_return_direction_frames
 #define zu_bark_wait_direction_frames zu_slot_f_bark_wait_direction_frames
-#define update_blinking_light_beam func_8016E5E0
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/actor/timed_visual_slot_f.h"
 #include "dungeon/actor.h"
@@ -33,7 +32,7 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
     u16 animation_flags;
     s16 timer;
     ObjectNodeHeader *node;
-    CylindricalEffectWork *spawned_data;
+    CylindricalEffectWork *beam;
     ActorRecord *target;
 
     body->action_work.parts.ticks--;
@@ -63,13 +62,13 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
         node = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (node != NULL) {
             register_node(node, draw_linked_gradient_quads);
-            node->update_callback = func_8016E5E0;
-            spawned_data = NODE_BODY(node);
-            spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
-            spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
-            spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
-            spawned_data->shade = ZU_BEAM_INITIAL_RED;
-            spawned_data->timer = 1;
+            node->update_callback = update_blinking_light_beam;
+            beam = NODE_BODY(node);
+            beam->origin.vx = motion->x.w.i + spawn_offset.vx;
+            beam->origin.vy = motion->y.w.i + spawn_offset.vy;
+            beam->origin.vz = motion->z.w.i + spawn_offset.vz;
+            beam->shade = ZU_BEAM_INITIAL_RED;
+            beam->timer = 1;
         }
         play_sound_if_enabled(AUDIO_ZU_BARK);
 

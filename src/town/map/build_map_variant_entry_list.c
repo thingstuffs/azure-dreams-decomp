@@ -3,7 +3,7 @@
 #include "town/map.h"
 #include "town/data.h"
 #include "town/map/variant_data.h"
-#include "town/map/map_cursor_input_g00641.h"
+#include "town/map/building_cursor_input.h"
 #include "town/map/event_entry_data.h"
 
 enum { MAP_FULL_PREFIX_COUNT = 3 };

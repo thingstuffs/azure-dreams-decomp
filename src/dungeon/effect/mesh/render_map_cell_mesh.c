@@ -239,6 +239,7 @@ void render_map_cell_mesh(void) {
                                 scratch->vtx.word = vertex_value;
                                 vertex_value = face->vertex_indices[0];
                                 vertex_x = scratch->vtx.parts.x;
+                                /* BYTES: Using &vertices[index] for Z compiles to other code. */
                                 vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
                                 vertex_xy += vertex_x;
                                 vertex_value = (u16)vertex->z;
@@ -259,6 +260,7 @@ void render_map_cell_mesh(void) {
                                 scratch->vtx.word = vertices[vertex_value].xy.word;
                                 vertex_value = face->vertex_indices[1];
                                 vertex_x = scratch->vtx.parts.x;
+                                /* BYTES: Using &vertices[index] for Z compiles to other code. */
                                 vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
                                 vertex_xy += vertex_x;
                                 vertex_value = (u16)vertex->z;

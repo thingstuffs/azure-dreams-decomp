@@ -50,10 +50,10 @@ void apply_entity_effects(FamiliarRecord *creature)
         speed_effect_or_stat = get_entity_effect_value(creature, STATUS_SPEED);
         if (speed_effect_or_stat > 0) {
             creature->turn_speed = (u16)creature->turn_speed * 2;
-            creature->speed_scale = creature->speed_scale * 2;
+            creature->speed_scale *= 2;
         } else if (speed_effect_or_stat < 0) {
             creature->turn_speed >>= 1;
-            creature->speed_scale = creature->speed_scale >> 1;
+            creature->speed_scale >>= 1;
         }
     }
 

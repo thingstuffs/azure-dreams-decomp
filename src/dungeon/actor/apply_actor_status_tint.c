@@ -1,4 +1,4 @@
-#include "dungeon/item/monster_koyaw_g00324.h"
+#include "dungeon/actor/apply_actor_status_tint.h"
 #include "dungeon/item.h"
 #include "shared/actor_status_flags.h"
 

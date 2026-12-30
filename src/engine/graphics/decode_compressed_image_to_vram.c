@@ -9,12 +9,12 @@
 /* Decode into the second half of the reservation and expand into the first. */
 void decode_compressed_image_to_vram(void *src, RECT *rect)
 {
-    s32 pixel_count;
+    s32 vram_word_count;
     s32 image_bytes;
 
-    pixel_count = rect->w * rect->h;
-    image_bytes = pixel_count * 2;
-    if (gpu_scratch_buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + pixel_count * 4 + 2) {
+    vram_word_count = rect->w * rect->h;
+    image_bytes = vram_word_count * 2;
+    if (gpu_scratch_buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + vram_word_count * 4 + 2) {
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
         DrawSync(GPU_SYNC_WAIT);
     }

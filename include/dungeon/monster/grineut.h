@@ -10,7 +10,6 @@ struct ActorRecord;
 #include "engine/node/registration.h"
 #include "dungeon/monster/sprite_callbacks.h"
 #include "engine/graphics/select_sprite_entry_api.h"
-#include "dungeon/monster/grineut/path_motion.h"
 struct ObjectPosition;
 #include "common.h"
 #include "dungeon/actor.h"
@@ -55,7 +54,7 @@ struct ObjectNodeHeader;
 extern u8 grineut_direction_frames[];
 extern u8 grineut_sleep_direction_frames[];
 extern ActorActionHandler grineut_callbacks[];
-extern u8 grineut_frame_set_3[];
+extern u8 grineut_alt_direction_frames[];
 extern u8 grineut_hurt_direction_frames[];
 extern u8 grineut_reset_direction_frames[];
 extern u8 grineut_move_direction_frames[];

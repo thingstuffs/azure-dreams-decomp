@@ -17,7 +17,7 @@ char *format_reversed_unsigned_decimal(u32 value, s32 width, char *buf, s32 pad)
         digit_limit = quotient_or_width;
         do {
 top:
-            value = value / 10u;
+            value /= 10u;
             if (value == 0)
                 break;
             char_count++;

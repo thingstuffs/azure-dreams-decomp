@@ -1,6 +1,6 @@
-#include "town/person/four_slot_object_owner_g00628.h"
+#include "town/shop/storage_list_display_setup.h"
 #include "engine/graphics.h"
-#include "town/shop/item/update_item_menu_record_g01150.h"
+#include "town/shop/item_menu/inventory_input_and_page_updates.h"
 #include "engine/effect.h"
 
 void update_storage_cursor_and_fade_indicators(StorageOwner *storage)

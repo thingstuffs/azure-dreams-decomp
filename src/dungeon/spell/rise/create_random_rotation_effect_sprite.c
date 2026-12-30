@@ -17,7 +17,7 @@
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position)
 {
     s32 random_value;
-    s32 rounded_value;
+    s32 random_rotation;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     LinkedCounterSpriteBody *body;
@@ -34,10 +34,10 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
         visual->color.c.r = visual->color.c.g = visual->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(visual, orbit_burst_effect_sprite_entries, 0);
         visual->scale_x = visual->scale_y = ONE;
-        rounded_value = rand();
-        random_value = rounded_value;
+        random_rotation = rand();
+        random_value = random_rotation;
         if (random_value < 0) {
-            rounded_value = random_value + 0xFFF;
+            random_rotation = random_value + 0xFFF;
         }
         visual->angle_z = (random_value % 4096);
         register_node(object, project_sprite_chain);

@@ -1,5 +1,5 @@
 #include "shared/dungeon_item_entries.h"
-#include "dungeon/player/equipment_status_g00319.h"
+#include "dungeon/player/equip_or_remove_weapon_or_shield.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"

@@ -253,9 +253,6 @@ void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *
     }
 }
 
-struct Dst;
-struct Elem;
-
 
 /* Spawn a burst of randomized particles and return the first particle. */
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound) {
@@ -288,8 +285,8 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
                 position->x.w.i = x;
                 position->y.w.i = y;
                 position->z.w.i = z;
-                position->velocity_x.v = (position->velocity_x.v + (((rand() & 0x1F) - 0x10) << 0xE));
-                position->velocity_y.v = (position->velocity_y.v + (((rand() & 0x1F) - 0x10) << 0xE));
+                position->velocity_x.v += ((rand() & 0x1F) - 0x10) << 0xE;
+                position->velocity_y.v += ((rand() & 0x1F) - 0x10) << 0xE;
                 position->velocity_z.v = ((0 - ((rand() & 0xF) + 0x18)) << 0xD);
                 sprite = particle->sprite;
                 select_record_entry_and_value(sprite, &secondary_sprite, 0);
@@ -297,7 +294,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->tpage_abr = blend_mode;
                 sprite->clut = 3;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_state = NODE_BODY(particle);
                 particle_state->remaining_ticks = (rand() & 0xF) | 0x10;
                 particle_state->effect_index = particle_index;
@@ -1289,7 +1286,7 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
     s32 source_coord;
     s32 x_offset_index;
     s32 y_offset_index;
-    s32 adjusted_x;
+    s32 x_offset;
     u16 source_x;
     ActorRecord *actor;
     ObjectPosition *reference_position;
@@ -1315,8 +1312,8 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
             actor = NODE_BODY(object);
             destination = &effect_saved_position;
             x_offset_index = FACING_DIRECTION(actor->creature.facing);
-            adjusted_x = (s16)direction_x_offsets[x_offset_index] / 2;
-            destination->x.w.i = source_x - -adjusted_x;
+            x_offset = (s16)direction_x_offsets[x_offset_index] / 2;
+            destination->x.w.i = source_x - -x_offset;
             y_offset_index = FACING_DIRECTION(actor->creature.facing);
             destination->y.w.i = source_pos->y.w.i + (s16)direction_y_offsets[y_offset_index] / 2;
             destination->z.w.i = source_pos->z.w.i;
@@ -1340,7 +1337,7 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
     coord = tile_center(start_sprite->tile_x);
     mid_coord = tile_center(end_sprite->tile_x);
     mid_coord -= coord;
-    mid_coord = mid_coord >> 1;
+    mid_coord >>= 1;
     coord += mid_coord;
     mid_coord = coord;
     x_distance = view_reference_entity.x.w.i - mid_coord;
@@ -1355,7 +1352,7 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
         mid_coord -= coord;
         sign_bit = (u32)mid_coord >> 31;
         mid_coord += sign_bit;
-        mid_coord = mid_coord >> 1;
+        mid_coord >>= 1;
         coord += mid_coord;
         mid_coord = coord;
         y_distance = view_reference_entity.y.w.i - mid_coord;
@@ -1373,7 +1370,7 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
 /* Eases the camera to its target, the preset pitch and zero yaw, then lets it follow the player and releases one
  * pending action. */
 void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
-    GameView *blend = &g_game_work.view;
+    GameView *view = &g_game_work.view;
     s32 state = camera->phase;
     s16 *pitch_presets;
 
@@ -1381,24 +1378,24 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
     case VIEW_MOVE_IN:
         if (camera->transition_frames_left > 0) {
             s16 half_ticks;
-            s16 *table = camera_pitch_presets;
+            s16 *pitch_table = camera_pitch_presets;
             camera->depth_offset -= camera->depth_offset >> 2;
-            blend->view_offset.parts.vz = camera->target_view_offset_z + camera->depth_offset;
-            blend->camera_rotation.parts.camera_rotation_x +=
-                (table[GAME_STATE->camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) /
+            view->view_offset.parts.vz = camera->target_view_offset_z + camera->depth_offset;
+            view->camera_rotation.parts.camera_rotation_x +=
+                (pitch_table[GAME_STATE->camera_pitch_index] - view->camera_rotation.parts.camera_rotation_x) /
                 camera->transition_frames_left;
-            blend->camera_rotation.parts.viewAngle +=
-                (0 - blend->camera_rotation.parts.viewAngle) / camera->transition_frames_left;
-            blend->camera_position.vx +=
-                (camera->target->x.w.i - blend->camera_position.vx) /
+            view->camera_rotation.parts.viewAngle +=
+                (0 - view->camera_rotation.parts.viewAngle) / camera->transition_frames_left;
+            view->camera_position.vx +=
+                (camera->target->x.w.i - view->camera_position.vx) /
                 camera->transition_frames_left;
-            blend->camera_position.vy +=
-                (camera->target->y.w.i - blend->camera_position.vy) /
+            view->camera_position.vy +=
+                (camera->target->y.w.i - view->camera_position.vy) /
                 camera->transition_frames_left;
             half_ticks = camera->transition_frames_left / 2;
             if (half_ticks != 0) {
-                blend->camera_position.vz +=
-                    (camera->target->z.w.i - blend->camera_position.vz) / half_ticks;
+                view->camera_position.vz +=
+                    (camera->target->z.w.i - view->camera_position.vz) / half_ticks;
             }
             camera->transition_frames_left--;
             if (camera->transition_frames_left > 0) {
@@ -1406,9 +1403,9 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
             }
         }
         pitch_presets = camera_pitch_presets;
-        blend->camera_rotation.parts.camera_rotation_x = pitch_presets[GAME_STATE->camera_pitch_index];
-        blend->camera_rotation.parts.viewAngle = 0;
-        blend->view_offset.parts.vz = camera->target_view_offset_z;
+        view->camera_rotation.parts.camera_rotation_x = pitch_presets[GAME_STATE->camera_pitch_index];
+        view->camera_rotation.parts.viewAngle = 0;
+        view->view_offset.parts.vz = camera->target_view_offset_z;
         camera->phase += 1;
         return;
     case VIEW_START_FOLLOWING:

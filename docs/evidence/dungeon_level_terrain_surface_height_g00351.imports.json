@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_level_terrain_surface_height_g00351.imports.json",
-      "declaration": "include/dungeon/level/terrain_surface_height_g00351.h"
+      "declaration": "include/dungeon/level/sample_terrain_surface_height.h"
     }
   },
   "views": {},

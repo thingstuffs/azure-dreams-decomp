@@ -39,7 +39,7 @@ struct SpriteFrameState;
 
 /* Garuda's walking frames and the text shown when it takes an actor away. */
 
-extern u8 garuda_walk_direction_frames[9];
+extern u8 garuda_hover_direction_frames[9];
 extern u8 garuda_took_text[16];
 
 /* ActorRecord.action_state_flags of this monster. */

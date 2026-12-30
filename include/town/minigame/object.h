@@ -107,19 +107,19 @@ typedef struct BoundedMovementObject {
 /* advance_object_bounded_movement_phases.c */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
 
-/* update_spawn_controller.c */
+/* update_mole_game_controller.c */
 void update_mole_game_controller(MoleGameController *controller);
 
 struct MenuLineBody;
 void raise_object_flag_when_timer_expires(struct MenuLineBody *line);
 
-/* apply_minigame_object_tint.c */
+/* update_slot_pay_line_indicator_sprite.c */
 void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
 
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
 
-/* create_scene_object_with_byte_payload.c */
+/* create_text_sprite_object.c */
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TextGlyphBody *init_data);
 
 /* create_menu_line_object.c */
@@ -128,16 +128,16 @@ void create_menu_line_object(TownCollectionPanelUpdate update, const struct Menu
 /* refresh_mogura_counter_text.c */
 void refresh_mogura_counter_text(TextGlyphBody *counter_text);
 
-/* fade_linked_object_color.c */
+/* fade_keima_panel_when_menu_closes.c */
 void fade_keima_panel_when_menu_closes(struct MenuLineBody *fade);
 
-/* retire_node_when_value_clears.c */
+/* remove_gym_text_when_gym_state_clears.c */
 void remove_gym_text_when_gym_state_clears(TextGlyphBody *sprite_object);
 
 /* update_gym_score_object.c */
 void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion);
 
-/* update_object_movement_proximity_reactions.c */
+/* update_tako_shot.c */
 struct TakoProjectileBody;
 void update_tako_shot(struct TakoProjectileBody *projectile, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 

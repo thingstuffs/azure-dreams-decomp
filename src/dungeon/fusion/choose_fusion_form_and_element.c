@@ -9,21 +9,21 @@ void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s1
     u16 first_mask;
     u16 second_mask;
     u16 resolved_mask;
-    s32 first_flags;
-    s32 second_flags;
+    s32 first_talents;
+    s32 second_talents;
     s32 choose_first;
-    u16 first_traits;
-    u16 second_traits;
+    u16 first_property_flags;
+    u16 second_property_flags;
     u32 second_key;
     u32 first_key;
     ActorRecord *selected;
     void *result;
 
-    first_flags = first->creature.talent_flags;
-    second_flags = second->creature.talent_flags;
-    if (!(first_flags & second_flags & TALENT_KEEPS_APPEARANCE)) {
-        if (!(first_flags & TALENT_KEEPS_APPEARANCE) && !(second_flags & TALENT_YIELDS_APPEARANCE)) {
-            if ((second_flags & TALENT_KEEPS_APPEARANCE) || (first_flags & TALENT_YIELDS_APPEARANCE)) {
+    first_talents = first->creature.talent_flags;
+    second_talents = second->creature.talent_flags;
+    if (!(first_talents & second_talents & TALENT_KEEPS_APPEARANCE)) {
+        if (!(first_talents & TALENT_KEEPS_APPEARANCE) && !(second_talents & TALENT_YIELDS_APPEARANCE)) {
+            if ((second_talents & TALENT_KEEPS_APPEARANCE) || (first_talents & TALENT_YIELDS_APPEARANCE)) {
                 selected = second;
             } else {
                 first_key = first->creature.level;
@@ -45,25 +45,25 @@ void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s1
             selected = first;
         }
         result = selected;
-        first_traits = first->creature.property_flags;
-        second_traits = second->creature.property_flags;
-        first_mask = first_traits & ACTOR_ELEMENT_MASK;
-        second_mask = second_traits & ACTOR_ELEMENT_MASK;
+        first_property_flags = first->creature.property_flags;
+        second_property_flags = second->creature.property_flags;
+        first_mask = first_property_flags & ACTOR_ELEMENT_MASK;
+        second_mask = second_property_flags & ACTOR_ELEMENT_MASK;
         if (first_mask == second_mask) {
             resolved_mask = first_mask;
-        } else if (first_traits & ACTOR_ELEMENT_FIRE) {
+        } else if (first_property_flags & ACTOR_ELEMENT_FIRE) {
             resolved_mask = ACTOR_ELEMENT_FIRE;
-            if (second_traits & ACTOR_ELEMENT_WATER) {
+            if (second_property_flags & ACTOR_ELEMENT_WATER) {
                 resolved_mask = ACTOR_ELEMENT_WATER;
             }
-        } else if (first_traits & ACTOR_ELEMENT_WATER) {
+        } else if (first_property_flags & ACTOR_ELEMENT_WATER) {
             resolved_mask = ACTOR_ELEMENT_WATER;
-            if (second_traits & ACTOR_ELEMENT_WIND) {
+            if (second_property_flags & ACTOR_ELEMENT_WIND) {
                 resolved_mask = ACTOR_ELEMENT_WIND;
             }
-        } else if (first_traits & ACTOR_ELEMENT_WIND) {
+        } else if (first_property_flags & ACTOR_ELEMENT_WIND) {
             resolved_mask = ACTOR_ELEMENT_WIND;
-            if (second_traits & ACTOR_ELEMENT_FIRE) {
+            if (second_property_flags & ACTOR_ELEMENT_FIRE) {
                 resolved_mask = ACTOR_ELEMENT_FIRE;
             }
         } else {

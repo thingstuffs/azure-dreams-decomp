@@ -1,5 +1,5 @@
 #include "shared/object_node.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
@@ -34,7 +34,7 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             register_node(effect, project_sprite_chain);
             render_params = effect->sprite;
             render_params->tpage_abr = BLEND_ADD_QUARTER;
-            render_params->flags = render_params->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            render_params->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = effect->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;

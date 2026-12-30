@@ -157,7 +157,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         s32 pad_0C;
         u8 detail_text[16];
         s32 text_style;
-    } scratch;
+    } equipment_rows;
     s32 row_index;
     DungeonItemEntry *entry;
     DungeonItemEntry *entry_info;
@@ -165,18 +165,18 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     ItemMenuPart **row_display;
 
     row_display = display;
-    bzero(scratch.entries, 0xC);
-    collect_selected_record_values(scratch.entries, actor);
+    bzero(equipment_rows.entries, 0xC);
+    collect_selected_record_values(equipment_rows.entries, actor);
     row_index = 0;
     for (; row_index < STATUS_EQUIPMENT_ROWS; row_index++) {
         row_display = display + row_index;
-        entry = scratch.entries[row_index];
+        entry = equipment_rows.entries[row_index];
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
-        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), GLYPH_BASE_STYLE, 0xA0, 0xD8 + row_index * 0x10);
-        entry_info = scratch.entries[row_index];
+        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &equipment_rows.text_style), equipment_rows.text_style, 0x58, 0xD8 + row_index * 0x10);
+        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(equipment_rows.entries[row_index], equipment_rows.detail_text), GLYPH_BASE_STYLE, 0xA0, 0xD8 + row_index * 0x10);
+        entry_info = equipment_rows.entries[row_index];
         row_display[PLAYER_PANEL_ITEM_ICONS]->handler =
             lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[PLAYER_PANEL_ITEM_ICONS]->position->x = -0x30;

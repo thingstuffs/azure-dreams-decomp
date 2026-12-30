@@ -4,7 +4,7 @@
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/entity_height_offsets.h"
-#include "town/map/position/read_map_cell_at_tile_g01115.h"
+#include "town/map/town_map_image_packing.h"
 #include "town/event/object.h"
 #include "town/event/motion.h"
 #include "town/map.h"

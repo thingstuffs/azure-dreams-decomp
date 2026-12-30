@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 

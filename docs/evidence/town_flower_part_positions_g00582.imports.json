@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flower_part_positions_g00582.imports.json",
-      "declaration": "include/town/menu/flower_part_positions_g00582.h"
+      "declaration": "include/town/event/rose_gift_sprite.h"
     },
     "D_80082660": {
       "symbol": "D_80082660",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flower_part_positions_g00582.imports.json",
-      "declaration": "include/town/menu/flower_part_positions_g00582.h"
+      "declaration": "include/town/event/rose_gift_sprite.h"
     }
   },
   "views": {},

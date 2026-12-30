@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/particle/get_a_random_sign_either.h"
+#include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 
 /* OrbChildEffect.row_count limits how many wave amplitudes increase on each update. */
 enum OrbRampLimit {

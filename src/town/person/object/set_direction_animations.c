@@ -1,8 +1,8 @@
 #include "common.h"
 
-#include "town/system/person_idle_dispatch.h"
+#include "town/system/sprite_animation_hold_and_frame_selection.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person.h"
 #include "town/person/object.h"
 #include "town/system.h"

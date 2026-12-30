@@ -1,5 +1,5 @@
 /* Category sorting of item entries, with discovery-rank comparisons through a shared rank table. */
-#include "slus/sort_rank_81540.h"
+#include "engine/menu/category_sort.h"
 #include "common.h"
 #include "engine/item.h"
 #include "engine/util.h"

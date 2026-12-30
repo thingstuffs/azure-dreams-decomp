@@ -1,4 +1,4 @@
-#include "town/player/approach_player_angle_target_g01125.h"
+#include "town/player/door_approach.h"
 #include "town/player.h"
 
 /* Walks the player to a point beside the target, offset by the facing; then gives 16 ticks for the target itself. */

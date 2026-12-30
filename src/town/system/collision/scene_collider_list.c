@@ -1,5 +1,5 @@
 /* prepend scene list node g01118 */
-#include "town/scene/object/prepend_scene_list_node_g01118.h"
+#include "town/system/collision/insert_and_initialize_colliders.h"
 #include "town/scene/object.h"
 
 /* Insert a nonnull node immediately after the list head. */

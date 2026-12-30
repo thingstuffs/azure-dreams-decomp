@@ -11,7 +11,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 #include "engine/scene.h"
-#include "dungeon/monster/manoeva/knockback_travel_g00260.h"
+#include "dungeon/monster/manoeva/manoeva_split_launch.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/monster/manoeva.h"
 #include "engine/entity.h"

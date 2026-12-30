@@ -1,7 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 /* Creation and placing of a Manoeva actor. */
-#include "dungeon/effect/entity_sprite_initialization_g00339.h"
+#include "dungeon/monster/manoeva/item_disguise_creation_and_placement.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state_ids.h"
@@ -38,9 +38,9 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
     create_tracked_effect(node, TRACKED_SHADOW_STANDARD, &sprite->frameTable, &actor->creature.facing);
 }
 
-/* Creates a Manoeva on a tile with the given sprite parts; the mode sets whether it joins the player's side. Returns
- * its record, or NULL. */
-void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height,
+/* Creates a Manoeva on a tile with the given sprite parts; the spawn flags set whether it joins the player's side.
+ * Returns its record, or NULL. */
+void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
                     SpritePartCommand *sprite_source)
 {
     s16 saved_tile_x;
@@ -48,8 +48,9 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
     s16 saved_height;
     ActorRecord *actor;
     s16 saved_tile_y;
-    s32 kind;
-    s16 kind_test;
+    s32 spawn_side;
+    s16 familiar_side;
+    s16 is_wild;
     s32 property_flags;
     s32 state_flags;
     ObjectPosition *position;
@@ -70,18 +71,18 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
         position = obj->position;
         position->z.w.i = saved_height;
         sprite = obj->sprite;
-        kind_test = MONSTER_SPAWN_FAMILIAR;
+        familiar_side = MONSTER_SPAWN_FAMILIAR;
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
         sprite->tile_x = saved_tile_x;
 
-        kind = mode & MONSTER_SPAWN_SIDE_MASK;
-        if (kind == kind_test) {
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
+        if (spawn_side == familiar_side) {
             property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else {
-            kind_test = kind < MONSTER_SPAWN_HELPER;
-            if (kind_test) {
+            is_wild = spawn_side < MONSTER_SPAWN_HELPER;
+            if (is_wild) {
                 goto post_kind;
             }
             property_flags = spawned_actor->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
@@ -91,7 +92,7 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
         spawned_actor->creature.state_flags = state_flags;
 
 post_kind:
-        place_manoeva_actor(obj, position, sprite, mode);
+        place_manoeva_actor(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_manoeva_item_disguise_and_fade;

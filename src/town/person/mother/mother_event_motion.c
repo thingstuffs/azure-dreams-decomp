@@ -1,5 +1,5 @@
 /* Mother's event movement: roaming inside her area, pausing, and returning to her starting point. */
-#include "town/person/mother_event_motion_g00670.h"
+#include "town/person/mother/mother_event_motion.h"
 #include "town/scene/collision.h"
 #include "engine/window.h"
 #include "town/person/motion.h"
@@ -101,13 +101,13 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
         } else if (direction == ROAM_NEGATIVE_X) {
             s32 origin_edge_or_inside;
             s32 extent;
-            s32 bound_coord;
+            s32 current_coord;
 
             origin_edge_or_inside = entity->origin_x;
             extent = entity->roam_range_x;
-            bound_coord = position->x.w.i;
+            current_coord = position->x.w.i;
             origin_edge_or_inside -= extent;
-            origin_edge_or_inside = origin_edge_or_inside < bound_coord;
+            origin_edge_or_inside = origin_edge_or_inside < current_coord;
             if (origin_edge_or_inside != 0) {
                 entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
@@ -115,13 +115,13 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
         } else {
             s32 origin_edge_or_inside;
             s32 extent;
-            s32 bound_coord;
+            s32 current_coord;
 
             origin_edge_or_inside = entity->origin_y;
             extent = entity->roam_range_y;
-            bound_coord = position->y.w.i;
+            current_coord = position->y.w.i;
             origin_edge_or_inside -= extent;
-            origin_edge_or_inside = origin_edge_or_inside < bound_coord;
+            origin_edge_or_inside = origin_edge_or_inside < current_coord;
             if (origin_edge_or_inside != 0) {
                 entity->heading = ANGLE_HALF_TURN;
                 break;

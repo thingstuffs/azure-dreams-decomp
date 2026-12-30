@@ -4,10 +4,10 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/phase_body.h"
-#include "dungeon/actor/action_control_dispatch_g00352.h"
+#include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 #include "engine/node.h"
 #include "engine/scene.h"
-#include "dungeon/actor/depth_strip_projection_g00337.h"
+#include "dungeon/level/draw_background_cylinder.h"
 
 
 #include "dungeon/data.h"

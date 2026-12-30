@@ -2,7 +2,7 @@
 #include "shared/object_node.h"
 #include "shared/object_index_slots.h"
 #include "town/person/object.h"
-#include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person/person_object_lifecycle.h"
 
 
 

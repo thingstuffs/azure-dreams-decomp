@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/map/resource.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* town_seq_reserve: Set the town's pending sound: its stream index and sequence command. */
 void town_seq_reserve(s16 stream_index, s16 sequence_command) {

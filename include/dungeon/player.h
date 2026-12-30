@@ -34,8 +34,8 @@ enum ItemActionMode {
     ITEM_ACTION_THROW_HIT = 0xD,
     ITEM_ACTION_ON_FAMILIAR = 0x15
 };
-s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *action, s16 dispatch_mode,
-    struct DroppedObjectMotionBody *handler_param);
+s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item, s16 dispatch_mode,
+    struct DroppedObjectMotionBody *thrown);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
 void begin_player_landing(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void set_familiar_formation_offset(s32 entry_index, s8 approach_direction);
@@ -88,7 +88,7 @@ void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused
 void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
+void advance_actor_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
 
 void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 

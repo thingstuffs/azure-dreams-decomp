@@ -2,7 +2,7 @@
   "module": "dungeon_ovl_184c800",
   "review": "pending",
   "reviewer": null,
-  "basis": "Existing retail-derived include/modules/dungeon_native_abi.h; changes from current row views are independently byte-neutral in the exact whole-TU proof.",
+  "basis": "Existing retail-derived include/dungeon/effect/sprite/unaligned_direction_steps.h; changes from current row views are independently byte-neutral in the exact whole-TU proof.",
   "changes": [
     {
       "symbol": "func_8003FD64",

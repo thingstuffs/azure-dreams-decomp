@@ -40,7 +40,7 @@ s32 pop_audio_queue(void)
         for (i = 1; i < audio_command_queue[0]; i++) {
             audio_command_queue[i] = audio_command_queue[i + 1];
         }
-        audio_command_queue[0] = audio_command_queue[0] - 1;
+        audio_command_queue[0]--;
     }
     return entry;
 }

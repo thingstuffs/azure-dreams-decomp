@@ -1,5 +1,5 @@
 /* Save copy completion. */
-#include "frontend/card/save_copy_completion_g00392.h"
+#include "frontend/libcard/card_boot_save_slot_copy.h"
 #include "frontend/card/save_image.h"
 #include "frontend/libcard_callbacks_api.h"
 #include "shared/object_node.h"

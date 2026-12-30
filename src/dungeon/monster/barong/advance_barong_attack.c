@@ -6,7 +6,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"

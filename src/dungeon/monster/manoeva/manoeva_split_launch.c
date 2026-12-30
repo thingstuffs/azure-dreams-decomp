@@ -1,5 +1,5 @@
 /* Manoeva's split: sends a copy to a free tile nearby. */
-#include "dungeon/monster/manoeva/knockback_travel_g00260.h"
+#include "dungeon/monster/manoeva/manoeva_split_launch.h"
 #include "engine/camera.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

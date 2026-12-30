@@ -1,7 +1,7 @@
 #include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "shared/game_state.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "dungeon/player/camera_depth_presets_data.h"
 #include "engine/entity/effect_slots.h"
 #include "dungeon/globals.h"
@@ -37,9 +37,6 @@ struct ObjectPosition;
 #include "engine/camera.h"
 #include "engine/audio/data.h"
 #include "engine/resource.h"
-
-struct Dst;
-struct Elem;
 
 #include "dungeon/data.h"
 #include "engine/texture.h"
@@ -481,13 +478,13 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
             set_actor_turn_scale(speed_or_hp);
 
             if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-                u32 player_total;
+                u32 player_regen_total;
 
                 g_dungeon_status.turn_counter++;
-                player_total = adjust_hp_regen_counter(&player_hp_regen_accumulator, actor->creature.max_hp);
+                player_regen_total = adjust_hp_regen_counter(&player_hp_regen_accumulator, actor->creature.max_hp);
                 speed_or_hp = actor->creature.hp;
-                while (player_total > HP_REGEN_UNIT) {
-                    player_total = adjust_hp_regen_counter(&player_hp_regen_accumulator, -HP_REGEN_UNIT);
+                while (player_regen_total > HP_REGEN_UNIT) {
+                    player_regen_total = adjust_hp_regen_counter(&player_hp_regen_accumulator, -HP_REGEN_UNIT);
                     speed_or_hp++;
                 }
                 actor->creature.hp = cap_turn_hp(actor, speed_or_hp);
@@ -499,11 +496,12 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     ActorRecord *familiar = player->actor.tail.player.familiars[index_or_count];
 
                     if ((familiar != 0) && (familiar->creature.mp != 0)) {
-                        u32 total = adjust_hp_regen_counter(familiar_fraction, familiar->creature.max_hp);
+                        u32 familiar_regen_total = adjust_hp_regen_counter(familiar_fraction,
+                                                                           familiar->creature.max_hp);
                         s32 hp = familiar->creature.hp;
 
-                        while (total > HP_REGEN_UNIT) {
-                            total = adjust_hp_regen_counter(familiar_fraction, -HP_REGEN_UNIT);
+                        while (familiar_regen_total > HP_REGEN_UNIT) {
+                            familiar_regen_total = adjust_hp_regen_counter(familiar_fraction, -HP_REGEN_UNIT);
                             hp++;
                         }
                         familiar->creature.hp = cap_turn_hp(familiar, hp);

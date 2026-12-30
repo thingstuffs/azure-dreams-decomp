@@ -11,7 +11,7 @@ s32 card_dev_start_info_request(s32 channel) {
     card_dev_drain_software_events();
     do {
 
-    } while (_card_info_80408664(channel) == 0);
+    } while (card_server__card_info(channel) == 0);
     card_ui_event_mode = CARD_EVENTS_SOFTWARE;
     card_ui_operation_state = CARD_OPERATION_INFO;
     return 1;

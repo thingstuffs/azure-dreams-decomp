@@ -8,7 +8,7 @@
       "view_bytes": 504,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_forward_surface_query_with_argument_g01117.imports.json",
-      "declaration": "include/town/map/forward_surface_query_with_argument_g01117.h"
+      "declaration": "include/town/map/map_surface_queries.h"
     }
   },
   "views": {},

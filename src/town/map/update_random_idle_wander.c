@@ -34,7 +34,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     s32 roll_or_step_index;
     s32 direction_index;
     s32 candidate_x_offset;
-    s32 delta_y;
+    s32 candidate_y_offset;
     s32 walk_ticks;
 
     anim_script = 0;
@@ -83,9 +83,9 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
                 if (candidate_x_offset >= 2) {
                     continue;
                 }
-                delta_y = actor->tail.wander.tile_offset_y + y_steps[direction_index * 2];
-                delta_y = abs(delta_y);
-                if (delta_y < 2) {
+                candidate_y_offset = actor->tail.wander.tile_offset_y + y_steps[direction_index * 2];
+                candidate_y_offset = abs(candidate_y_offset);
+                if (candidate_y_offset < 2) {
                     break;
                 }
             }

@@ -13,7 +13,7 @@ void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
     s16 state;
     s16 remaining;
     u16 next_state;
-    u16 flags;
+    u16 panel_flags;
     TownCollectionSequence *sequence;
 
     state = panel->state;
@@ -23,10 +23,10 @@ void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
         remaining = --panel->timer;
         if (remaining <= 0) {
             next_state = panel->state;
-            flags = panel->panel.flags;
+            panel_flags = panel->panel.flags;
             next_state++;
-            flags &= ~MENU_LINE_HIDDEN;
-            panel->panel.flags = flags;
+            panel_flags &= ~MENU_LINE_HIDDEN;
+            panel->panel.flags = panel_flags;
             panel->state = next_state;
             return;
         }

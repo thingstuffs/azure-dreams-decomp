@@ -5,7 +5,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 /* Garuda's states while asleep and while out of MP. */
-#include "dungeon/monster/garuda/actor_status_events_g00019.h"
+#include "dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
 #include "dungeon/monster/garuda.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
@@ -14,6 +14,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/awareness.h"
+#include "dungeon/monster/kewne.h"
 
 /* Keeps Garuda asleep on the ground, handling damage, pushes, lifts and turns; once it wakes, it hovers again and
  * returns to its actions. */
@@ -79,7 +80,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
             body->height_offset.parts.high = height_offset - bob_offset;
-            func_80173834(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
         if (actor->creature.pending_turn_updates == 0) {
@@ -203,7 +204,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             entity->action_data.halves.high = 0;
             entity->tail.scratch.garuda.bob_phase = 0;
             entity->height_offset.parts.high = height_offset - bob_offset;
-            func_80173834(entity, position, sprite, actor);
+            update_carried_monster(entity, position, sprite, actor);
             return;
         }
 

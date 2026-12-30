@@ -45,24 +45,12 @@ void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFra
 extern u8 saber_direction_frames[];
 extern u8 saber_sleep_direction_frames[];
 
-
-
-
-
-
-
 void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
-
-
-
-
 void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-
 
 void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -73,7 +61,6 @@ void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *po
 void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
 void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
-
 
 extern u8 saber_hop_start_frames[8];
 
@@ -92,9 +79,6 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-
-/* Linked copy of begin_monster_hop_to_tile_from_ground. */
-void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 struct ObjectPosition;
 /* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */

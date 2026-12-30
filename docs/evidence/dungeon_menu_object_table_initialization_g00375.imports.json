@@ -8,7 +8,7 @@
       "view_bytes": 16,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
-      "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
+      "declaration": "include/dungeon/hud/display_setup.h"
     },
     "D_8002E5E8": {
       "symbol": "D_8002E5E8",
@@ -17,7 +17,7 @@
       "view_bytes": 12,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
-      "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
+      "declaration": "include/dungeon/hud/display_setup.h"
     },
     "D_800814A0": {
       "symbol": "D_800814A0",

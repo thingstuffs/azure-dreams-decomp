@@ -4,7 +4,7 @@
 #include "engine/effect/fade_manager.h"
 #include "engine/node.h"
 #include "slus.h"
-#include "slus/gp_shared_8099c.h"
+#include "engine/object/linked_sprite_display.h"
 
 /* When drawing is allowed and the fade has a source, register the fade node for drawing and advance its sprite
  * animation. Otherwise unlink it. */

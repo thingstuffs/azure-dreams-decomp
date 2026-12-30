@@ -3,7 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 #include "shared/sprite_part_command.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 /* Refreshes a hit point bar command when its value, the player's HP or maximum HP, has changed. */
 /* The command list of the node holds the two sprite part commands of the hit point bar. */

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_shop_window_layout_g00610.imports.json",
-      "declaration": "include/town/shop/shop_window_layout_g00610.h"
+      "declaration": "include/town/shop/shop_window_layout.h"
     },
     "D_800792DC": {
       "symbol": "D_800792DC",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_shop_window_layout_g00610.imports.json",
-      "declaration": "include/town/shop/shop_window_layout_g00610.h"
+      "declaration": "include/town/shop/shop_window_layout.h"
     }
   },
   "views": {},

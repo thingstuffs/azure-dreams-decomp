@@ -5,7 +5,7 @@
 #include "engine/node.h"
 #include "town/player/motion.h"
 
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "shared/sprite_frame_state.h"
 
 /* Registers the player for drawing with overlays if that is not done yet, sets the motion number of the slot to 0 and

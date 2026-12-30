@@ -1,5 +1,5 @@
 #include "town/shop/storage_page.h"
-#include "town/menu/alternate_page_records_g00619.h"
+#include "town/shop/storage/bag_page_slots_and_indicators.h"
 
 void forward_paged_record_data(struct ItemMenuPart **parts, AlternateStorageOwner *menu) {
     ItemMenuInputObject *source = menu->source;

@@ -19,29 +19,29 @@ int advance_index_with_single_wrap(int index, int delta, int limit) {
 /* Moves an index by a step, clamps in the step direction, and returns zero for an empty range. */
 s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count)
 {
-    s32 result;
+    s32 next_index;
     s32 clamped_index;
 
-    result = index;
+    next_index = index;
     if (count != 0) {
-        result += step;
+        next_index += step;
         if (step >= 0) {
-            index = result;
+            index = next_index;
             count -= 1;
             if (index >= count) {
                 index = count;
             }
-            result = index;
+            next_index = index;
         } else {
-            clamped_index = result;
-            if (result < 0) {
+            clamped_index = next_index;
+            if (next_index < 0) {
                 clamped_index = 0;
             }
-            result = clamped_index;
+            next_index = clamped_index;
         }
     } else {
-        result = 0;
+        next_index = 0;
     }
 
-    return result;
+    return next_index;
 }

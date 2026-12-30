@@ -5,7 +5,7 @@
 #include "town/scene/secondary_probe_samples_data.h"
 #include "town/scene/motion/probe_sample_storage.h"
 
-#include "town/player/position_upper_bound_g00540.h"
+#include "town/player/position/jump_ceiling_probes_and_clamp.h"
 
 /* Initialize six global pointers to their corresponding storage blocks. */
 void init_probe_sample_buffers(void) {

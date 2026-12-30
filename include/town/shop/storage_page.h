@@ -15,7 +15,7 @@ typedef struct StoragePage {
     int count;
 } StoragePage;
 
-/* get_zero_based_group_index.c: sets the last page from the count. */
+/* set_group_last_page_index.c: sets the last page from the count. */
 void set_group_last_page_index(StoragePage *group);
 
 /* First and last page bits mark unavailable directions. The shop hides those arrows at grey. Storage hides them

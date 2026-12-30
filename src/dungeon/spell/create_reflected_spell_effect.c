@@ -7,14 +7,13 @@ struct ObjectNodeHeader;
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 
 #include "dungeon/data.h"
 #include "shared/direction.h"
@@ -41,7 +40,7 @@ void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *sour
         position->z.w.i = spawn_pos->z.w.i;
         effect_sprite = object->sprite;
         effect_sprite->source = &pulsing_effect_sprite_source;
-        effect_sprite->flags = effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_sprite->tile_x = position->x.w.i >> TILE_SHIFT;
         effect_sprite->tile_y = position->y.w.i >> TILE_SHIFT;
         object_state = NODE_BODY(object);

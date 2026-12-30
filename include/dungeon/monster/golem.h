@@ -6,10 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 
-/* The move selector returns a status; the parent motion step returns no value. */
-s16 func_801727D8(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
-void func_80174698(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *owner);
-
 typedef struct CopiedRenderObjectBody {
     s16 phase;
     u16 frames;
@@ -53,9 +49,6 @@ struct ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPo
 s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-
-
 void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos);
@@ -76,7 +69,6 @@ void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *positi
 void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
 
 void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 

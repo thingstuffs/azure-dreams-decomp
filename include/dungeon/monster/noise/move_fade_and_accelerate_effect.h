@@ -40,15 +40,12 @@ typedef struct NoiseDriftingPointBody {
 #include "shared/position_views.h"
 struct ObjectNodeHeader;
 
-
 #include "dungeon/monster/noise_frames.h"
 
 void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position);
 void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 color, s32 unused, s16 x_offset,
     s16 y_offset, s16 z_offset);
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
-/* Draw callback copy of queue_projected_points_with_additive_blend. */
-s32 func_80170D2C(u8 *node_data, u16 *position);
 
 struct ActorRecord;
 struct ObjectPosition;

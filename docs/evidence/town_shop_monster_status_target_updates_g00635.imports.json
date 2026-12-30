@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_monster_status_target_updates_g00635.imports.json",
-      "declaration": "include/town/shop/monster_status_target_updates_g00635.h"
+      "declaration": "include/town/shop/monster_status/cleanup_and_target_changes.h"
     }
   },
   "views": {},

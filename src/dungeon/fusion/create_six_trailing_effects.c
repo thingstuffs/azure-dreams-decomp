@@ -52,7 +52,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
             render = object->sprite;
             render->source = &linked_effect_direction_entries[object_index];
             render->scale_x = render->scale_y = ONE;
-            render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             trail->target = &trail->destination;
             trail->timer = 0x20;
             trail->shade_offset = object_index;

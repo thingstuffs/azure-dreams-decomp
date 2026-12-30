@@ -43,7 +43,7 @@ void spawn_ghosh_item_sometimes(void) {
             effect->update_callback = update_object_motion_and_landing;
             register_node(effect, project_sprite_chain);
             sprite = effect->sprite;
-            sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_state->owner = source_state;
             effect_pos = effect->position;
             effect_pos->x.w.i = source_pos->x.w.i;

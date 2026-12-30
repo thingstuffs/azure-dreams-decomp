@@ -2,7 +2,7 @@
 
 #include "engine/graphics.h"
 #include "slus/data.h"
-#include "slus/gp_shared_8099c.h"
+#include "engine/object/linked_sprite_display.h"
 
 /* Recompute row count and height for the current mode, store the given mode, clear the pending script and speaker
  * ID and restore the default cue attenuation. */

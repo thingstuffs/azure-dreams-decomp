@@ -27,11 +27,11 @@ struct ActorRecord;
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
     s32 joins_attack;
-    SpellDefinition *type_data;
+    SpellDefinition *spell_def;
     SpellDefinition *type_table;
-    u16 *slot_flags;
+    u16 *action_flags;
     u16 turn_flags;
-    s32 slot_offset;
+    s32 action_code;
     s32 slot_or_spell;
 
     object = actor;
@@ -67,31 +67,31 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
         }
         if (!joins_attack) {
             if (object->creature.state_flags & ACTOR_CONFUSED) {
-                s32 object_flags;
-                object_flags = object->creature.property_flags;
-                if (!(object_flags & ACTOR_CONFUSION_ROLLED)) {
-                    object_flags |= ACTOR_CONFUSION_ROLLED;
-                    object->creature.property_flags = object_flags;
+                s32 property_flags;
+                property_flags = object->creature.property_flags;
+                if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
+                    property_flags |= ACTOR_CONFUSION_ROLLED;
+                    object->creature.property_flags = property_flags;
                     object->creature.facing += (generate_random_value() & 7) << 9;
                 }
             }
 
-            slot_flags = &object->creature.action_flags;
-            if (!(*slot_flags & ACTOR_ACTION_AUTOMATIC)) {
-                slot_offset = *slot_flags;
-                slot_offset &= 0x3FFF;
-                slot_or_spell = slot_offset;
+            action_flags = &object->creature.action_flags;
+            if (!(*action_flags & ACTOR_ACTION_AUTOMATIC)) {
+                action_code = *action_flags;
+                action_code &= 0x3FFF;
+                slot_or_spell = action_code;
                 slot_or_spell--;
                 type_table = spell_definitions;
                 slot_or_spell = object->creature.abilities[slot_or_spell].id;
-                type_data = type_table + slot_or_spell;
-                if ((type_data->aim == SPELL_AIM_TARGET) && (object->creature.target == 0)) {
+                spell_def = type_table + slot_or_spell;
+                if ((spell_def->aim == SPELL_AIM_TARGET) && (object->creature.target == 0)) {
                     object->creature.target = scan_actor_along_heading(
                         object,
                         sprite->tile_x,
                         sprite->tile_y,
                         object->creature.facing,
-                        type_data->range);
+                        spell_def->range);
 
                 }
             }

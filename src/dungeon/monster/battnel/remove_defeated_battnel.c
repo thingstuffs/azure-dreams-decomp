@@ -19,8 +19,8 @@
 /* Finish Battnel's defeat: after pending actions and its animation grant experience and remove Battnel from the
  * floor. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 status_flags;
-    s32 actor_flags;
+    s32 property_flags;
+    s32 state_flags;
     s32 tile_mask;
     s32 x;
     s32 y;
@@ -30,9 +30,9 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        status_flags = actor->creature.property_flags;
-        if (status_flags & ACTOR_PARTY_MEMBER) {
-            if (!(status_flags & ACTOR_STAND_IN)) {
+        property_flags = actor->creature.property_flags;
+        if (property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(actor);
             }
         }
@@ -49,11 +49,11 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
             distribute_experience_and_report_gains(actor);
             detach_record_and_update_slot_state(actor);
 
-            actor_flags = actor->creature.state_flags;
+            state_flags = actor->creature.state_flags;
             x = sprite->tile_x;
             y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (actor_flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(x, y, tile_mask);

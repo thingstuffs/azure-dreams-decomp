@@ -3,16 +3,16 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 #include "slus/audio_master_level.h"
-#include "slus/jtbl_80057D20.h"
+#include "engine/audio/sequence/channel_and_voice_control.h"
 
 /* Resets the sequence tracks, the sequence channels and their voices, keying the voices off, and sets the master
  * level. */
 void audio_reset_sequence_tracks_and_channels(void) {
-    s32 combined_flags;
+    s32 sequence_voice_mask;
     s32 entry_index;
-    s32 entry_flags;
+    s32 voice_mask;
 
-    combined_flags = 0;
+    sequence_voice_mask = 0;
     audio_master_level = AUDIO_LEVEL_MAX;
     for (entry_index = 0; entry_index < SEQUENCE_TRACK_COUNT; entry_index++) {
         audio_sequence_tracks[entry_index].position = 0;
@@ -56,10 +56,10 @@ void audio_reset_sequence_tracks_and_channels(void) {
             audio_voice_records[entry_index].tremolo_offset = 0;
             audio_voice_records[entry_index].last_pitch_bend = PITCH_BEND_CENTER;
             audio_voice_records[entry_index].pitch_bend = PITCH_BEND_CENTER;
-            entry_flags = audio_voice_masks[entry_index];
+            voice_mask = audio_voice_masks[entry_index];
             sound_reset_indexed_voice_envelope(entry_index);
-            combined_flags |= entry_flags;
-            SpuSetKey(SPU_OFF, entry_flags);
+            sequence_voice_mask |= voice_mask;
+            SpuSetKey(SPU_OFF, voice_mask);
         }
     }
 
@@ -94,5 +94,5 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].mono = 0;
     }
 
-    SpuSetKey(SPU_OFF, combined_flags);
+    SpuSetKey(SPU_OFF, sequence_voice_mask);
 }

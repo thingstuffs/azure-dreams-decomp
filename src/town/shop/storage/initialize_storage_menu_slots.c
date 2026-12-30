@@ -4,7 +4,7 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 #include "town/data.h"
-#include "town/person/four_slot_object_owner_g00628.h"
+#include "town/shop/storage_list_display_setup.h"
 
 /* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
  * the display. */

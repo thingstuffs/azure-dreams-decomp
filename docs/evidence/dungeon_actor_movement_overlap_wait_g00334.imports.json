@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_overlap_wait_g00334.imports.json",
-      "declaration": "include/dungeon/actor/movement_overlap_wait_g00334.h"
+      "declaration": "include/dungeon/actor/tile_overlap_recovery.h"
     }
   },
   "views": {},

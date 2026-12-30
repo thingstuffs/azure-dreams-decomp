@@ -5,7 +5,7 @@
 #include "dungeon/player.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/sys_flags.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"

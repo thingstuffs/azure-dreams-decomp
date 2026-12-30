@@ -9,7 +9,7 @@
 void set_glyph_style_index(SpritePartTexture *glyph, int index)
 {
     short packed = (index & GLYPH_STYLE_INDEX_MASK) + CLUT_ID(0, GLYPH_CLUT_ROW);
-    packed = packed + ((index & GLYPH_STYLE_ALTERNATE) << 3);
+    packed += (index & GLYPH_STYLE_ALTERNATE) << 3;
     glyph->clut = packed;
 }
 

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_player_direction_entry_status_g00538.imports.json",
-      "declaration": "include/town/player/direction_entry_status_g00538.h"
+      "declaration": "include/town/player/input/directional_collider_contacts.h"
     }
   },
   "views": {},

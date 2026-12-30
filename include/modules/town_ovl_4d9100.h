@@ -3,8 +3,8 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-#include "town/scene/hooks/init_sbs09_scene.h"
-#include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
+#include "town/scene/arcade/mole_scene_setup_and_best_score.h"
+#include "town/scene/bowling/init_sbs12_scene.h"
 void init_scene_camera_preset(void);
 void init_scene_shared_buffer(void);
 void init_keima2_scene(void);

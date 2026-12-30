@@ -10,14 +10,14 @@
  * the game is finished. */
 void tick_summed_scene_value_text(TextGlyphBody *text) {
     s32 value_index;
-    s32 value_sum;
+    s32 total;
     TownCollectionSequence *linked_object;
 
-    value_sum = 0;
+    total = 0;
     value_index = SNOWBALL_LAST_ROUND;
     linked_object = text->owner;
     do {
-        value_sum += snowball_round_scores[value_index];
+        total += snowball_round_scores[value_index];
         value_index -= 1;
     } while (value_index >= 0);
     switch (text->state) {
@@ -30,7 +30,7 @@ void tick_summed_scene_value_text(TextGlyphBody *text) {
         text->state++;
         break;
     case 1:
-        format_decimal_field_space_padded(value_sum, strlen(text->text),
+        format_decimal_field_space_padded(total, strlen(text->text),
                       text->text);
         if (linked_object->flags & TOWN_COLLECTION_FINISHED) {
             *(&NODE_HEADER(text)->flags) |= NODE_REMOVE;

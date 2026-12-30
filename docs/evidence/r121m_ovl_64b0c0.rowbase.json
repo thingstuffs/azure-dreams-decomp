@@ -1174,7 +1174,7 @@
   "native_proof_artifacts": "work/module_proofs/town_ovl_64b0c0/module/receipt.json",
   "source_sha256": {
     "src/town/modules/ovl_64b0c0.c": "419f98223b8c2a881449859ea1b9f7708298dea91cf25d9b53ca1c712169e47a",
-    "include/modules/town_ovl_64b0c0.h": "944b543f753fa2904ada04df5e14e1cbca95d44bd1c987e331ee1bf77a229578",
+    "include/town/scene/aunt_house/apply_aunt_house_entry.h": "944b543f753fa2904ada04df5e14e1cbca95d44bd1c987e331ee1bf77a229578",
     "src/town/func_806CB0C0.c": "e742169ed6b1b96a30592f13debb30133929d792eb875ee6db8e1bfb74a558a7"
   },
   "retail_body_sha256": {

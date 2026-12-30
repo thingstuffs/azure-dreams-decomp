@@ -83,14 +83,14 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 act
         for (slot_index = 0; slot_index < ACTOR_ABILITY_COUNT; slot_index++, slot++) {
             if (slot->id != SPELL_NONE) {
                 s32 spell_id = slot->id;
-                s32 flags = target->creature.property_flags;
+                s32 property_flags = target->creature.property_flags;
 
-                if (((spell_definitions[spell_id].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
-                    if (flags & ACTOR_ELEMENT_FIRE) {
+                if (((spell_definitions[spell_id].element_flags & ACTOR_ELEMENT_MASK) & property_flags) == 0) {
+                    if (property_flags & ACTOR_ELEMENT_FIRE) {
                         slot->id = ((spell_id - 1) / 3) * 3 + SPELL_FIRE_POSITION;
-                    } else if (flags & ACTOR_ELEMENT_WATER) {
+                    } else if (property_flags & ACTOR_ELEMENT_WATER) {
                         slot->id = ((spell_id - 1) / 3) * 3 + SPELL_WATER_POSITION;
-                    } else if (flags & ACTOR_ELEMENT_WIND) {
+                    } else if (property_flags & ACTOR_ELEMENT_WIND) {
                         slot->id = ((spell_id - 1) / 3) * 3 + SPELL_WIND_POSITION;
                     }
                 }

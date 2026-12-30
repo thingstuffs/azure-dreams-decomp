@@ -19,7 +19,7 @@ s32 card_dev_read_save_and_rewrite_header(s32 index, CardDevSaveWork *save) {
             result = card_dev_write_file_units_128(slot_path, &card_slot_header_cache[index], 1, CARD_SLOT_HEADER_UNIT,
                                    card_slot_header_cache[index].marker);
         } else {
-            puts_8007BF18(dev_card_invalid_data_message);
+            card_server_puts(dev_card_invalid_data_message);
         }
     }
     return result;

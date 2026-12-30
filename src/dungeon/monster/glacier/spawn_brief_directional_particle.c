@@ -40,18 +40,18 @@ void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origi
         position->x.w.i = origin->x.w.i;
         position->y.w.i = origin->y.w.i;
         position->z.w.i = origin->z.w.i;
-        position->x.w.i = (u16)position->x.w.i + ((rand() & 0x3F) - 0x20);
-        position->y.w.i = (u16)position->y.w.i + ((rand() & 0x3F) - 0x20);
-        position->z.w.i = (u16)position->z.w.i + ((rand() & 0x3F) - 0x40);
+        position->x.w.i += (rand() & 0x3F) - 0x20;
+        position->y.w.i += (rand() & 0x3F) - 0x20;
+        position->z.w.i += (rand() & 0x3F) - 0x40;
 
         motion->velocity_z = -0x60000;
         motion->acceleration_z = 0x20000;
         motion->velocity_x = glacier_direction_offsets[ice->direction].x << 18;
         motion->velocity_y = glacier_direction_offsets[ice->direction].y << 18;
 
-        motion->velocity_x = motion->velocity_x + (((rand() & 0x3FFF) << 6) - 0x80000);
-        motion->velocity_y = motion->velocity_y + (((rand() & 0x3FFF) << 6) - 0x80000);
-        motion->velocity_z = motion->velocity_z + (((rand() & 0x3FFF) << 6) - 0x80000);
+        motion->velocity_x += ((rand() & 0x3FFF) << 6) - 0x80000;
+        motion->velocity_y += ((rand() & 0x3FFF) << 6) - 0x80000;
+        motion->velocity_z += ((rand() & 0x3FFF) << 6) - 0x80000;
 
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;

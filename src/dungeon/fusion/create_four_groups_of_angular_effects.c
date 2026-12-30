@@ -15,7 +15,7 @@
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused)
 {
     GpuRectBuffer rect;
-    u8 angle;
+    u8 direction;
     u16 facing;
     s32 base_angle;
     s32 motion_angle;
@@ -32,12 +32,12 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
 
     rect.words[0] = RECT_WORD(0x380, 0x180);
     rect.words[1] = RECT_WORD(0x40, 0x40);
-    angle = ((view_facing_angle_alias + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
-    facing = angle << DIRECTION_SHIFT;
+    direction = ((view_facing_angle_alias + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
+    facing = direction << DIRECTION_SHIFT;
     sprite = angular_effect_ellipse_source;
     scratch = &rect;
     draw_textured_ellipse(sprite, scratch, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
-    base_angle = angle << DIRECTION_SHIFT;
+    base_angle = direction << DIRECTION_SHIFT;
     group_index = 0;
 next_group:
     sample_index = 0;

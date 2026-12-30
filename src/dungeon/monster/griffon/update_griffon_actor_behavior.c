@@ -38,7 +38,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "shared/spell_ids.h"
 
-ActorRecord *(*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon;
+ActorRecord *(*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_griffon;
 void (*const resource08_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) = update_griffon_motion_and_facing;
 
 /* Creates Griffon at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
@@ -438,7 +438,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     }
     register_node(effect_node, project_sprite_chain);
     tint = COLOR_NEUTRAL;
-    effect_node->update_callback = griffon_object_callback;
+    effect_node->update_callback = advance_sprite_removing_when_flagged;
     effect_node->position->x.w.i =
         position->x.w.i + effect_offset.vx;
     effect_node->position->y.w.i =
@@ -653,14 +653,14 @@ void choose_griffon_move(ActorRecord *body, ObjectPosition *position,
 
 /*
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, and selects a camera-relative eight-way sprite entry
- * from griffon_step_direction_frames.
+ * from griffon_hop_start_direction_frames.
  */
 void begin_griffon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor) {
     u8 *directionTable;
 
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = ACTOR_HOP_TAKE_OFF;
-    directionTable = griffon_step_direction_frames;
+    directionTable = griffon_hop_start_direction_frames;
     SELECT_VIEW_FRAMES(display, directionTable, actor->creature.facing);
 }
 
@@ -803,7 +803,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 next_move_ticks;
     s32 actor_flags;
     u16 facing_flags;
-    DungeonGlobalStatus *global_base;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -874,9 +874,9 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
-    global_base = &g_dungeon_status;
-    if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        global_base->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->creature.state_flags;

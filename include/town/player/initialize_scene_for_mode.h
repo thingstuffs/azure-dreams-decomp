@@ -8,7 +8,7 @@ struct SpriteFrameState;
 #include "slus/town_map_selection_data.h"
 #include "town/shop/item_lookup.h"
 #include "town/scene/list_setup.h"
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 #include "town/person/position.h"
 #include "town/player/coordinates.h"
 
@@ -47,7 +47,7 @@ void center_camera_angle_by_player_y(struct ObjectPosition *position);
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"
-#include "town/player/fallback_handler_position_g00541.h"
+#include "town/player/sprite_attachment_overlap_box.h"
 
 
 
@@ -60,7 +60,7 @@ extern s32 camera_height_mode[];
 
 
 
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 #include "shared/town_handler.h"
 
 #endif

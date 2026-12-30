@@ -24,7 +24,7 @@ typedef struct Ent Ent;
 /* Tries to start Baloon's attack: returns 1 if it starts, 0 if the neighbor cannot be attacked from here and -1 to
  * try later. */
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 result;
+    s32 attack_result;
     s32 action_ready;
     ActorRecord *neighbor;
     s32 turn_flags;
@@ -39,19 +39,19 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                          sprite->tile_y,
                          actor->creature.facing);
-    result = 0;
+    attack_result = 0;
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
 
-    result = MONSTER_ATTACK_DEFERRED;
+    attack_result = MONSTER_ATTACK_DEFERRED;
     turn_flags = g_dungeon_status.flags;
     if (turn_flags & TURN_ACTORS_CHOOSE) {
-        return result;
+        return attack_result;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (turn_flags & TURN_PLAYER_STEP) {
-            return result;
+            return attack_result;
         }
     }
 
@@ -74,9 +74,9 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return MONSTER_ATTACK_DEFERRED;
     }
 
-    result = action_ready;
+    attack_result = action_ready;
     body->action_phase = 0;
-    if (result != MONSTER_ATTACK_REJECTED) {
+    if (attack_result != MONSTER_ATTACK_REJECTED) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_callback.handler = 0;
         actor->creature.accuracy = ACCURACY_NORMAL;
@@ -88,5 +88,5 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         actor->creature.pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     }
-    return result;
+    return attack_result;
 }

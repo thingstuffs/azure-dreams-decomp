@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/scene.h"
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 
 /* Initializes both town_motion_list links to the list sentinel. */
 void init_town_motion_list(void) {

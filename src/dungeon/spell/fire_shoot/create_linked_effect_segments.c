@@ -3,14 +3,13 @@
 #include "shared/object_node.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
-#include "m2c_compat.h"
 #include "sdk/libgte.h"
 
 #include "engine/node/allocation.h"
 #include "dungeon/item/position.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"
-#include "dungeon/effect/shade/update_directional_actor_effect.h"
+#include "dungeon/spell/heat_wave.h"
 
 #include "dungeon/effect/sprite.h"
 

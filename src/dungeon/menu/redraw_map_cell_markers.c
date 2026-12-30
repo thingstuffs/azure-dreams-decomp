@@ -11,18 +11,18 @@ void redraw_map_cell_markers(void) {
     MapGrid *grid;
     s32 x;
     s32 y;
-    s32 count;
+    s32 marker_index;
 
     mapPtr = g_game_work.map.cells;
     grid = &g_game_work.map;
     begin_map_marker_draw();
-    count = 0;
+    marker_index = 0;
     y = 1;
     do {
         for (x = 1; x < DUNGEON_INTERIOR_END; x++) {
             if (mapPtr[x + (y << grid->shiftX)].kind == CELL_KIND_BLOCK) {
-                create_map_marker(x, y, COLOR_NEUTRAL, FLOOR_CELLS_VISIBLE, count);
-                count += 1;
+                create_map_marker(x, y, COLOR_NEUTRAL, FLOOR_CELLS_VISIBLE, marker_index);
+                marker_index += 1;
             }
         }
         y += 1;

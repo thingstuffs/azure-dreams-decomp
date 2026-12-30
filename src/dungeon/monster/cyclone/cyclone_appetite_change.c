@@ -1,6 +1,6 @@
 #include "dungeon/level/tile_flags.h"
 #include "shared/entity.h"
-#include "dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+#include "dungeon/monster/cyclone/cyclone_appetite_change.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect/camera_follow.h"

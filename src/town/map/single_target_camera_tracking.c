@@ -1,5 +1,5 @@
 /* Target interpolation. */
-#include "town/map/target_interpolation_g00573.h"
+#include "town/map/single_target_camera_tracking.h"
 #include "town/map.h"
 
 /* Hold the camera on its target; when the target changes, start a nine step move to it with

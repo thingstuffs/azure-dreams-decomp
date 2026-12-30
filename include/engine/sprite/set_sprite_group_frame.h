@@ -1,0 +1,7 @@
+#ifndef ENGINE_SPRITE_SET_SPRITE_GROUP_FRAME_H
+#define ENGINE_SPRITE_SET_SPRITE_GROUP_FRAME_H
+
+#include "common.h"
+
+
+#endif

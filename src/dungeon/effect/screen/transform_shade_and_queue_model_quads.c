@@ -11,7 +11,7 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
-#include "dungeon/effect/sprite/render_rotated_effect_quads.h"
+#include "dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
 #include "town/player/overlay_height_data.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "engine/graphics/lit_mesh.h"

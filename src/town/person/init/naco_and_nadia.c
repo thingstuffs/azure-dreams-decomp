@@ -1,7 +1,7 @@
 /* actor slot render state. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/actor_slot_render_state_g00679.h"
+#include "town/person/init/naco_and_nadia.h"
 #include "shared/sprite_frame_state.h"
 
 /* Register Naco with the same tables as Nadia. */

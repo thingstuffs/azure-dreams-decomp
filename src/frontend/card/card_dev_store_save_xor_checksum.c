@@ -21,5 +21,5 @@ void card_dev_store_save_xor_checksum(CardDevSaveWork *save) {
         check_sum ^= word;
     } while (words_left >= 0);
     save->checksum = check_sum;
-    printf_8007C040(checksum_trace_format, saved_checksum_label, check_sum);
+    card_server_printf(checksum_trace_format, saved_checksum_label, check_sum);
 }

@@ -4,7 +4,7 @@
 #include "shared/dungeon_effect_views.h"
 #include "engine/node.h"
 #include "town/menu/object.h"
-#include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+#include "town/scene/monster_hut/item_pickup_and_egg_hatching.h"
 
 /* Allocate an expanding menu ring object at the origin; return it, or 0. */
 ObjectNodeHeader *create_fading_ring(ObjectPosition *origin)

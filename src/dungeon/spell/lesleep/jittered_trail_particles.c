@@ -2,7 +2,7 @@
 #include "shared/entity.h"
 /* Jittered shaded particle creation and countdown-based removal. */
 #include "shared/object_node.h"
-#include "dungeon/effect/motion/decrement_effect_counter_by_twelve.h"
+#include "dungeon/spell/lesleep/jittered_trail_particles.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/sprite.h"

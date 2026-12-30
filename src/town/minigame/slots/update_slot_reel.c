@@ -31,7 +31,7 @@ void update_slot_reel(SlotReelBody *reel)
 
     /* fallthrough */
     case SLOT_REEL_SPINS:
-        reel->scroll_y = reel->scroll_y - reel->step;
+        reel->scroll_y -= reel->step;
         if (reel->scroll_y < 0) {
             do {
                 reel->scroll_y += 32;

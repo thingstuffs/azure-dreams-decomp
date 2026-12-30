@@ -2,7 +2,7 @@
 #include "shared/game_state.h"
 #include "shared/entity.h"
 /* Settings-screen object creation and initialization, with a helper for copying two words. */
-#include "modules/main_title_callbacks.h"
+#include "frontend/settings/title_and_settings_callbacks.h"
 #include "shared/object_node.h"
 #include "common.h"
 #include "engine/node.h"

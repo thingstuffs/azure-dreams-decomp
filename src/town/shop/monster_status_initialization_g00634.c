@@ -1,7 +1,7 @@
 /* Initialize monster status state and entry objects. */
 #include "town/shop/monster_status_initialization_g00634.h"
 #include "town/shop.h"
-#include "town/shop/monster_status_opening_g00633.h"
+#include "town/shop/monster_status/monster_status_opening.h"
 
 /* Returns the sprite commands of the monster status display for the index. */
 SpritePartCommand *get_monster_status_type_data(s32 index) {

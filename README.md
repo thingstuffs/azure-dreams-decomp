@@ -17,7 +17,7 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 296, from [STATUS.md](STATUS.md):
+As of landing 297, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,967,567** with C, **42,627,781** in checked classes, including **94,571** in bounded reads with opaque contents, **169,989** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,967,671** with C, **42,627,677** in checked classes, including **94,571** in bounded reads with opaque contents, **169,989** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -102,7 +102,7 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 296, from [its account](docs/landings/accuracy_296.md):
+As of landing 297, from [its account](docs/landings/accuracy_297.md):
 
 | What is open | Count |
 | --- | ---: |

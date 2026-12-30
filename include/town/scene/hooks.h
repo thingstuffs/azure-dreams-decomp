@@ -44,19 +44,19 @@ s32 forward_pair_to_handler(struct SceneObjectSet *set, s32 entry_index);
 /* forward_pair_to_handler_b.c */
 s32 forward_pair_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
 
-/* match_request_input_to_state.c */
+/* check_object_set_in_chosen_building.c */
 s32 check_object_set_in_chosen_building(struct SceneObjectSet *set);
 
-/* forward_request_with_local_words.c */
+/* get_response_from_local_entry_pair.c */
 u8 *get_response_from_local_entry_pair(struct SceneObjectSet *request, s32 unused, s32 selection);
 
-/* forward_request_with_tables_d.c */
-u8 *dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 mode);
+/* dispatch_scene_alt_tables.c */
+u8 *dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 selection);
 
 /* forward_scene_inputs.c */
 s32 forward_scene_inputs(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_selected_entry_to_callback.c */
+/* change_to_selected_home_map.c */
 void change_to_selected_home_map(void);
 
 /* forward_shared_data.c */
@@ -65,7 +65,7 @@ void forward_shared_data(void);
 /* get_shared_entry_buffer_aa.c */
 u8 *get_scene_shared_buffer_aa(void);
 
-/* get_shared_entry_buffer_ab.c */
+/* get_scene_shared_buffer_ab.c */
 u8 *get_scene_shared_buffer_ab(void);
 
 /* get_shared_entry_buffer_l.c */
@@ -74,7 +74,7 @@ u8 *get_shared_entry_buffer_l(void);
 /* get_shared_entry_buffer_y.c */
 u8 *get_shared_entry_buffer_y(void);
 
-/* get_shared_threshold_value.c */
+/* get_scene_shop_price_total.c */
 s32 get_scene_shop_price_total(void);
 
 
@@ -94,7 +94,7 @@ void install_object_set_table(void);
 /* process_goods_and_charge_price.c */
 void process_goods_and_charge_price(void);
 
-/* register_shared_data.c */
+/* open_weapon_shop.c */
 struct ObjectNodeHeader *open_weapon_shop(void);
 
 /* request_entry_rescan.c */
@@ -112,13 +112,13 @@ s32 return_zero_fn(void);
 /* return_zero_fn_p.c */
 s32 return_zero_fn_p(void);
 
-/* send_shared_town_record.c */
+/* open_shared_town_door.c */
 void open_shared_town_door(void);
 
 /* set_global_entry_pair.c */
 void set_global_entry_pair(struct SceneObjectSet *row, s32 entry_index);
 
-/* set_global_entry_value_s.c */
+/* install_scene_capture_object_sets.c */
 void install_scene_capture_object_sets(void);
 
 /* set_script_flag_db3.c */

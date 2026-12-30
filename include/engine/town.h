@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-/* clear_town_item_entries.c */
+/* return_slotted_familiars_to_town.c */
 void return_slotted_familiars_to_town(void);
 
 /* delete_all_town_items.c */
@@ -17,7 +17,7 @@ void init_town_paired_state(void);
 /* init_town_runtime.c */
 void init_town_runtime(void);
 
-/* init_town_runtime_objects.c */
+/* load_initial_town_object_resources.c */
 void load_initial_town_object_resources(void);
 
 /* init_town_runtime_sleep.c */
@@ -32,31 +32,31 @@ void init_town_runtime_with_sound_effect(void);
 /* move_town_vram_strip.c */
 void move_town_vram_strip(void);
 
-/* queue_town_movie_and_load_resources.c */
+/* load_town_start_resources.c */
 void load_town_start_resources(void);
 
-/* queue_town_movie_fifth.c */
+/* queue_init_town_runtime_with_sound_effect.c */
 void queue_init_town_runtime_with_sound_effect(void);
 
-/* queue_town_movie_first.c */
+/* queue_setup_town_scene.c */
 void queue_setup_town_scene(void);
 
-/* queue_town_movie_fourth.c */
+/* queue_init_town_runtime_with_sequence.c */
 void queue_init_town_runtime_with_sequence(void);
 
-/* queue_town_movie_second.c */
+/* queue_init_town_runtime_sleep.c */
 void queue_init_town_runtime_sleep(void);
 
-/* queue_town_movie_sixth.c */
+/* queue_load_town_start_resources.c */
 void queue_load_town_start_resources(void);
 
-/* queue_town_movie_third.c */
+/* queue_init_town_runtime.c */
 void queue_init_town_runtime(void);
 
 /* reset_town_items.c */
 void reset_town_items(void);
 
-/* reverse_town_movie_buffer_bytes.c */
+/* format_fullwidth_decimal.c */
 char *format_fullwidth_decimal(u32 value, char *out);
 
 /* setup_town_scene.c */

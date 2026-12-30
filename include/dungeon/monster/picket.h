@@ -6,12 +6,8 @@ struct ActorRecord;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-
-
 void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-
 
 /* create_picket_held_item_sprite copies the holder's tile and item. update_carried_item_drop_effect animates the
  * drop on screen and tries to place the item on or near that tile. */
@@ -21,8 +17,6 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
 void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *holder_sprite, ActorRecord *actor);
 
-/* Each placement returns the item slot that begin_picket_steal copies. */
-DungeonItemEntry *func_80170908(SpriteFrameState *origin, ActorRecord *actor);
 void update_picket_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -31,15 +25,14 @@ extern u8 dungeon_picket_exclamation_message[];
 extern u8 dungeon_picket_steal_failed_tail_message[];
 extern u8 dungeon_picket_steal_item_lead_message[];
 
-s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor);
+/* The item that Picket took last. */
+extern DungeonItemEntry picket_item_result;
+DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 picket_reset_direction_frames[];
 extern u8 picket_steal_actor_suffix_text[];
-
-/* Viper's defeat installs this callback on the item it was carrying, when it drops it. */
-void func_80173770(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum PicketState {

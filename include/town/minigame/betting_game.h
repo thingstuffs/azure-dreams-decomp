@@ -172,7 +172,7 @@ enum WheelSignPhase {
 };
 void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
 void old_wheel_create_bouncing_pickup(struct BettingCoin *source_data, struct ObjectPosition *source_motion);
-void old_wheel_update_choice_panel(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
+void old_wheel_update_choice_panel(struct BettingPanel *panel, struct ObjectPosition *position, struct LitMeshSprite *display);
 
 /* The older wheel converts between BettingGame.bet and bet_units. */
 enum OldWheelBetUnit {

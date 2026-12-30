@@ -32,7 +32,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "shared/spell_ids.h"
 
-ActorRecord *(*const resource07_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_grineut;
+ActorRecord *(*const resource07_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_grineut;
 void (*const resource07_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_grineut_motion_and_facing;
 
 /* Creates Grineut at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
@@ -287,7 +287,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             update_grineut_parent_motion(body, position, sprite, actor);
-            SELECT_VIEW_FRAMES(sprite, grineut_frame_set_3, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, grineut_alt_direction_frames, actor->creature.facing);
             return;
         }
 
@@ -347,7 +347,8 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
             player = primary_actor_record;
             actor->creature.facing = facing;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, grineut_frame_set_3, dispatch_grineut_actions);
+                begin_actor_spell_action(body, position, sprite, grineut_alt_direction_frames,
+                                         dispatch_grineut_actions);
                 return;
             }
         }
@@ -360,7 +361,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, grineut_frame_set_3, dispatch_grineut_actions);
+            begin_actor_spell_action(body, position, sprite, grineut_alt_direction_frames, dispatch_grineut_actions);
             return;
 
         case TURN_ACTION_MOVE:
@@ -392,7 +393,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
     }
 
     if ((sprite->frameTable != grineut_direction_frames) &&
-        (sprite->frameTable != grineut_frame_set_3)) {
+        (sprite->frameTable != grineut_alt_direction_frames)) {
         SELECT_VIEW_FRAMES(sprite, grineut_direction_frames, actor->creature.facing);
         body->tail.scratch.grineut.animation_timer = 1;
     } else if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -406,7 +407,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->tail.scratch.grineut.animation_timer < 2) {
             sprite->frameTable = grineut_direction_frames;
         } else {
-            sprite->frameTable = grineut_frame_set_3;
+            sprite->frameTable = grineut_alt_direction_frames;
         }
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
@@ -431,7 +432,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
     }
     register_node(effect_node, project_sprite_chain);
     color = COLOR_NEUTRAL;
-    effect_node->update_callback = griffon_object_callback;
+    effect_node->update_callback = advance_sprite_removing_when_flagged;
     effect_node->position->x.w.i =
         position->x.w.i + offset.vx;
     effect_node->position->y.w.i =
@@ -793,7 +794,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 next_move_ticks;
     s32 actor_flags;
     u16 facing_flags;
-    DungeonGlobalStatus *global_base;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -864,9 +865,9 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
-    global_base = &g_dungeon_status;
-    if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        global_base->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->creature.state_flags;
@@ -934,9 +935,9 @@ void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, Spri
         direction_y = dir_step_y[direction];
         motion->velocity_z.v = 0;
         motion->velocity_y.v = direction_y * WORLD_UNITS(6);
-        sprite->frameTable = grineut_frame_set_3;
+        sprite->frameTable = grineut_alt_direction_frames;
         select_sprite_entry(sprite,
-            (*(grineut_frame_set_3 + VIEW_DIRECTION(actor->creature.facing))),
+            (*(grineut_alt_direction_frames + VIEW_DIRECTION(actor->creature.facing))),
             0);
         body->action_timer = 0;
         body->action_phase += 1;
@@ -1249,7 +1250,7 @@ void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *posit
             u8 *facing_frames;
             void *anim_table;
             anim_table = sprite->frameTable;
-            if (anim_table == grineut_frame_set_3) {
+            if (anim_table == grineut_alt_direction_frames) {
                 sprite->frameTable = grineut_reset_direction_frames;
             } else if (anim_table == grineut_reset_direction_frames) {
                 sprite->frameTable = grineut_sleep_direction_frames;

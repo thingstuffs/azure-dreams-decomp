@@ -9,7 +9,7 @@
 #include "dungeon/data.h"
 #include "dungeon/item.h"
 
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/actor_status_flags.h"
 #include "shared/direction.h"
@@ -94,7 +94,7 @@ void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *posi
             appearance_type == uboat_effect_end_frames ||
             appearance_type == uboat_reset_direction_frames ||
             appearance_type == uboat_sleep_direction_frames ||
-            appearance_type == u_boat_frame_set_2 ||
+            appearance_type == u_boat_sprite_copy_end_direction_frames ||
             appearance_type == uboat_timed_motion_frames ||
             appearance_type == uboat_timed_motion_frames_alt ||
             appearance_type == uboat_periscope_frames ||

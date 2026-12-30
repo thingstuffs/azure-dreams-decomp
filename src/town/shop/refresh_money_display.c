@@ -5,7 +5,7 @@
 #include "engine/util.h"
 #include "sdk/libc.h"
 #include "slus.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
 /* Replaces the money widget's amount text with the current town money, ten wide, followed by the gold suffix. */
 void refresh_money_display(FloatingNumberWidgetBody *widget) {

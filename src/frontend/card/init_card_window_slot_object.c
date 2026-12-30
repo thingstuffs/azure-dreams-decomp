@@ -19,25 +19,25 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
     body = &record->body;
 
     if (slot_index >= CARD_SLOT_COUNT) {
-        printf_8007C040(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12B);
-        exit_8007BEF0(1);
+        card_server_printf(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12B);
+        card_server_exit(1);
     }
     if (slot_index < 0) {
-        printf_8007C040(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12C);
-        exit_8007BEF0(1);
+        card_server_printf(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12C);
+        card_server_exit(1);
     }
 
-    if (find_active_list_node_80047FD8(record) == 0) {
-        record = initialize_scene_object_in_buffer_8003C714(0, record, 0xD8);
+    if (card_server_find_active_list_node(record) == 0) {
+        record = card_server_initialize_scene_object_in_buffer(0, record, 0xD8);
         if (record == 0) {
-            printf_8007C040(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12F);
-            exit_8007BEF0(1);
+            card_server_printf(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12F);
+            card_server_exit(1);
         }
         func_80040560(record, card_dev_render_panel_hierarchy);
     } else {
         card_dev_refresh_slot_window(record);
         record->node.flags &= ~NODE_REMOVE;
-        bzero_8007BFE0(body, 0x340);
+        card_server_bzero(body, 0x340);
     }
 
     card_dev_init_slot_window_menu_entries(body, 10);

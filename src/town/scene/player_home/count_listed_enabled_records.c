@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 #include "town/player/state.h"
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 
 /* Returns how many of the listed town selection records have their script flag set. */
 s32 count_listed_enabled_records(void) {

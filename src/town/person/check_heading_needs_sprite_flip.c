@@ -10,7 +10,7 @@ s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {
     s16 step;
     s32 shifted_divisions;
     s32 division_count;
-    s32 distance;
+    s32 sector;
     s16 result;
     s16 full_turn;
 
@@ -24,8 +24,8 @@ s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {
 
     full_turn = 0x1000;
     step = full_turn / division_count;
-    distance = (angle_data->view.camera_rotation.parts.viewAngle + (step / 2) - angle) & ANGLE_MASK;
-    distance /= step;
-    result = (division_count / 2) < distance;
+    sector = (angle_data->view.camera_rotation.parts.viewAngle + (step / 2) - angle) & ANGLE_MASK;
+    sector /= step;
+    result = (division_count / 2) < sector;
     return result;
 }

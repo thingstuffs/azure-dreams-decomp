@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/monster/death/actor_status_flags_g00165.h"
+#include "dungeon/monster/death/death_sleep_and_mp_recovery.h"
 #include "dungeon/monster/death.h"
 #include "dungeon/monster/death_frames.h"
 #include "shared/sprite_frame_state.h"
@@ -235,9 +235,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                               entity_base->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high =
-                body->height_offset.parts.high +
-                (entity_base->creature.ground_height - ground_height);
+            body->height_offset.parts.high += entity_base->creature.ground_height - ground_height;
             entity_base->creature.ground_height = ground_height;
         }
     }

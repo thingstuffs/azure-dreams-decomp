@@ -28,24 +28,24 @@ enum PlayerDeathPhase {
 
 /* After the death animation and a delay, leaves for town (for the title screen on the demo floor). A separate revive
  * phase restores full HP and control. */
-void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void advance_actor_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     GameWork *work;
     s32 state;
 
     work = &g_game_work;
-    state = body->action_phase;
+    state = player->actor.action_phase;
     switch (state) {
     case PLAYER_DEATH_FALL:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             display_message_after_actor_name(entity, dungeon_actor_exhausted_tail_message);
-            body->action_timer = 0x80;
-            body->action_phase++;
+            player->actor.action_timer = 0x80;
+            player->actor.action_phase++;
         }
         break;
 
     case PLAYER_DEATH_LEAVE:
-        body->action_timer--;
-        if (body->action_timer > 0) {
+        player->actor.action_timer--;
+        if (player->actor.action_timer > 0) {
             break;
         }
         if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
@@ -55,11 +55,11 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
                 break;
             }
         } else {
-            snapshot_inventory_and_familiars(body);
+            snapshot_inventory_and_familiars(player);
             snapshot_inventory_familiar_records();
             runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED;
             request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED);
-            body->action_phase++;
+            player->actor.action_phase++;
             break;
         }
         break;
@@ -71,7 +71,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->creature.hp = entity->creature.max_hp;
             entity->creature.facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK);
-            body->action_callback.player_handler = handle_player_input;
+            player->actor.action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         break;

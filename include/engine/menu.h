@@ -158,7 +158,7 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *men
 /* interpolate_selection_menu_entry_shade.c */
 void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu);
 
-/* lookup_menu_value_for_flags.c */
+/* find_panel_style_commands.c */
 struct SpritePartTexture *find_panel_style_commands(s32 flags);
 s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 
@@ -168,7 +168,7 @@ void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
  * lookup_item_category_mapped_value would supply a category icon. */
 extern SpritePartCommand item_effect_descriptor[];
 
-/* reset_menu_slot_leaf_records.c */
+/* reset_menu_row_positions_and_colors.c */
 void reset_menu_row_positions_and_colors(MenuSelectionWidgets *widgets);
 
 /* reset_six_object_leaf_records_second.c */

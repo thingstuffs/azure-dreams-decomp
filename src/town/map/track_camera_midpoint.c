@@ -1,5 +1,5 @@
 /* Midpoint tracking. */
-#include "town/map/midpoint_tracking_g00574.h"
+#include "town/map/track_camera_midpoint.h"
 #include "town/map.h"
 
 /* Restart tracking when the current point changes; otherwise update the midpoint. */

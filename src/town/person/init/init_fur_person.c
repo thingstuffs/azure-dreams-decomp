@@ -1,7 +1,7 @@
 #include "shared/town_person_ids.h"
 #include "common.h"
 #include "town/person/object_slots.h"
-#include "town/person/actor_data_references_g00663.h"
+#include "town/person/animation_list_and_descriptor_switches.h"
 #include "town/person.h"
 #include "town/person/object.h"
 

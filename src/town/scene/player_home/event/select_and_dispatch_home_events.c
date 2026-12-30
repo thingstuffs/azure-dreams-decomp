@@ -1,5 +1,5 @@
 /* Start dispatch event. */
-#include "town/scene/event/start_dispatch_event_g01230.h"
+#include "town/scene/player_home/event/selection_and_dispatch.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
 #include "shared/town_root.h"

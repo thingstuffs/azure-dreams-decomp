@@ -5,7 +5,7 @@
 
 /* Settles flag pair 1, may set a step flag for the selected row, reports the scene number and returns the row's value
  * plus the table base. */
-s32 propagate_flag_pair_and_get_based_entry_offset(void) {
+s32 propagate_flag_pair_and_get_entry_address(void) {
     s32 selectedIndex;
     s32 entry_offset;
 

@@ -8,7 +8,7 @@
 
 /* Returns the special reply for this ID if there is one (get_nico_house_response_for_high_anchor), else applies the
  * entry's flags with the shared conditions and returns the reply of the request table. */
-u8 *get_high_anchor_or_second_nico_house_response(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *get_high_anchor_or_request_table_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     u8 *special_data = get_nico_house_response_for_high_anchor(person_id);
 
     if (special_data == 0) {

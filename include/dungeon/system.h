@@ -2,6 +2,7 @@
 #define DUNGEON_SYSTEM_H
 
 struct SpriteFrameState;
+struct ObjectNodeHeader;
 /* Prototypes of the functions defined in src/dungeon/system/. */
 #include "common.h"
 s32 check_fast_turn_allowed(void);
@@ -16,7 +17,7 @@ typedef struct ExpandingScreenRectangleBody {
     /* 0x0A */ s16 right_x; /* the quad's right edge */
     /* 0x0C */ s16 order_index; /* ordering table index of the quad and its draw mode */
 } ExpandingScreenRectangleBody;
-void * create_expanding_screen_rectangle(void);
+struct ObjectNodeHeader *create_expanding_screen_rectangle(void);
 /* Body of the node create_fullscreen_grayscale_ramp allocates: advance_timed_intensity_ramp moves
  * the gray level to 255 over the remaining ticks and draw_fullscreen_grayscale_quad draws it. */
 typedef struct GrayscaleRampBody {

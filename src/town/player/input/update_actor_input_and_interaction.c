@@ -1,9 +1,9 @@
 #include "shared/town_handler.h"
 #include "town/player/action_initializers.h"
-#include "town/player/direction_entry_status_g00538.h"
+#include "town/player/input/directional_collider_contacts.h"
 struct TownPlayerRecord;
 #include "town/player/init_movement_action.h"
-#include "town/player/initialize_record_and_select_active_data.h"
+#include "town/player/save_player_pose_and_schedule_mode_dispatch.h"
 #include "script_symbols.h"
 #include "town/scene/collision.h"
 #include "shared/position_query.h"
@@ -22,7 +22,7 @@ struct TownPlayerRecord;
 
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 /* The player's running action: falls or follows the ground, handles Triangle, Cross and directions, and walks again
@@ -30,16 +30,17 @@ struct TownPlayerRecord;
 void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     GameWork *input_state = &g_game_work;
-    struct SVECTOR **map_work;
+    struct SVECTOR **slope_vector;
     s16 sampled_height;
-    s16 timer;
+    s16 effect_timer;
+    s16 step_sound_timer;
     s32 buttons;
     s32 action_result;
     s32 speed;
     resolve_collision_axis_order(motion);
     step_perpendicular_to_input(motion);
-    map_work = &position_query_scratch;
-    sampled_height = query_capped_surface_height(motion, map_work);
+    slope_vector = &position_query_scratch;
+    sampled_height = query_capped_surface_height(motion, slope_vector);
     if ((sampled_height - motion->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(action_state, motion, sprite);
@@ -48,12 +49,12 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     }
     else
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            set_height_and_slope_velocity(motion, sampled_height, map_work);
+            set_height_and_slope_velocity(motion, sampled_height, slope_vector);
         }
     action_state->timer--;
     if (action_state->timer <= 0) {
-        timer = scale_random_by_limit(4) + 6;
-        action_state->timer = timer;
+        effect_timer = scale_random_by_limit(4) + 6;
+        action_state->timer = effect_timer;
         spawn_directional_effects(motion, ((u16) scale_random_by_limit(2)) + 2);
     }
     buttons = input_state->controller.pressed;
@@ -97,8 +98,8 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         return;
     }
     if (buttons & PAD_DIRECTIONS) {
-        timer = --action_state->step_sound_timer;
-        play_periodic_sound(timer, 8);
+        step_sound_timer = --action_state->step_sound_timer;
+        play_periodic_sound(step_sound_timer, 8);
         store_input_angle(action_state);
         accelerate_toward_input_angle(motion);
         return;

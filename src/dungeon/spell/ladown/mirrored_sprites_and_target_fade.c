@@ -2,7 +2,7 @@
 /* Timed visual effects, linked sprite copies, and tile fade animation. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/sprite/advance_timed_visual_effect.h"
+#include "dungeon/spell/ladown/mirrored_sprites_and_target_fade.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/screen.h"

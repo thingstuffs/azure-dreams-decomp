@@ -136,7 +136,7 @@ ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 /* Runs actor callbacks and updates facing, animation, bobbing height, movement, and terrain contact. */
 void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    u16 initial_flags = g_dungeon_status.flags;
+    u16 turn_flags = g_dungeon_status.flags;
     s32 bob = 0;
     ActorRecord *actor_state = actor;
     s16 previous_turn_updates;
@@ -151,7 +151,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
     u16 action_state_flags;
     u16 saved_action_state_flags;
 
-    if (initial_flags & TURN_ACTORS_CHOOSE) {
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = actor->action_callback.handler;
         if (early_callback == dispatch_univern_actions) {
             early_callback(actor, motion, sprite, actor);
@@ -330,7 +330,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
     }
 
     if (actor_state->creature.state_flags & ACTOR_REFRESH_GROUND) {
-        actor_state->creature.state_flags = actor_state->creature.state_flags & ~ACTOR_REFRESH_GROUND;
+        actor_state->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
         new_ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             actor_state->creature.ground_height - HEIGHT_STEP));
         if (new_ground_height < TERRAIN_NO_FLOOR) {
@@ -1342,12 +1342,12 @@ void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion,
     /* fallthrough */
     case ACTOR_DEFEAT_ANNOUNCE:
     {
-        s32 entity_status;
+        s32 property_flags;
         u32 entity_flags;
 
-        entity_status = entity->creature.property_flags;
-        if (entity_status & ACTOR_PARTY_MEMBER) {
-            if (!(entity_status & ACTOR_STAND_IN)) {
+        property_flags = entity->creature.property_flags;
+        if (property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
@@ -1410,16 +1410,16 @@ void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion,
 #include "dungeon/monster/univern.h"
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void shrink_hopping_univern(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
+void shrink_hopping_univern(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    update_actor_hop_and_shrink(body, motion, position, actor);
+    update_actor_hop_and_shrink(body, motion, sprite, actor);
 }
 #include "dungeon/monster/univern.h"
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void advance_univern_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
+void advance_univern_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    advance_actor_removal(body, motion, position, actor);
+    advance_actor_removal(body, motion, sprite, actor);
 }
 #include "dungeon/monster/univern.h"
 
@@ -1427,8 +1427,8 @@ void advance_univern_removal(ActorRecord *body, ObjectPosition *motion, SpriteFr
  * Runs update_actor_hop_and_grow and installs dispatch_univern_actions when it
  * returns nonzero.
  */
-void finish_univern_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_actor_hop_and_grow(body, motion, position, actor)) {
+void finish_univern_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_hop_and_grow(body, motion, sprite, actor)) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }
@@ -1743,8 +1743,8 @@ void finish_univern_thrown_travel(ActorRecord *body, ObjectPosition *position, S
  * Runs interpolate_actor_to_terrain_tile and installs dispatch_univern_actions
  * when it returns nonzero.
  */
-void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (interpolate_actor_to_terrain_tile(body, motion, position, actor)) {
+void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (interpolate_actor_to_terrain_tile(body, motion, sprite, actor)) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }
@@ -1754,8 +1754,8 @@ void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, Sp
  * Runs update_actor_random_warp and installs dispatch_univern_actions when it
  * returns nonzero.
  */
-void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_actor_random_warp(body, motion, position, actor)) {
+void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_random_warp(body, motion, sprite, actor)) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }
@@ -1765,8 +1765,8 @@ void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, Sprit
  * Runs update_actor_fade_in and installs dispatch_univern_actions when it returns
  * nonzero.
  */
-void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_actor_fade_in(body, motion, position)) {
+void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_fade_in(body, motion, sprite)) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }
@@ -1776,8 +1776,8 @@ void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFra
  * Runs resolve_actor_floor_trap_once and installs dispatch_univern_actions when it
  * returns positive.
  */
-void update_monster_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, position, actor) > TRAP_RESULT_PENDING) {
+void update_monster_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }
@@ -1789,8 +1789,8 @@ void update_monster_floor_trap(ActorRecord *body, ObjectPosition *motion, Sprite
 
 /* Returns the monster to its normal behavior once it has landed, hovering again if it can.
  */
-void finish_monster_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (check_grounded_and_enable_hover(body, motion, position, actor) > 0) {
+void finish_monster_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (check_grounded_and_enable_hover(body, motion, sprite, actor) > 0) {
         body->action_callback.handler = dispatch_univern_actions;
     }
 }

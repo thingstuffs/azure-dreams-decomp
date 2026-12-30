@@ -1,5 +1,5 @@
 #include "slus.h"
-#include "frontend/libcard/message_dialog_lifecycle_g00381.h"
+#include "frontend/libcard/message_dialog_lifecycle.h"
 #include "shared/object_node.h"
 #include "frontend/libcard.h"
 #include "engine/scene.h"

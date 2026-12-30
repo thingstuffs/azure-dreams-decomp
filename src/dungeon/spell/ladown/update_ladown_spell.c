@@ -11,7 +11,6 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 #include "dungeon/effect/motion.h"
@@ -27,7 +26,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
-#include "dungeon/actor/value_adjustment.h"
+#include "dungeon/spell/ladown/try_halve_actor_attack.h"
 #include "engine/node/registration.h"
 #include "shared/actor_property_flags.h"
 #include "shared/direction.h"
@@ -237,7 +236,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
     {
         s32 rect_width;
         RECT *rect_start;
-        SignedPair16 *capture_center;
+        SignedPair16 *destination;
         s32 center_x;
         s32 rect_height;
         s32 rect_left;
@@ -246,7 +245,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
         hit_tick = ++effect->timer;
         if (hit_tick == 1) {
             rect_start = &texture_rect;
-            capture_center = &draw_origin;
+            destination = &draw_origin;
             rect_left = 0x340;
             texture_rect.x = rect_left;
             texture_rect.y = 0x154;
@@ -256,7 +255,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             texture_rect.h = rect_height;
             draw_origin.x = center_x;
             draw_origin.y = 0x19A;
-            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center,
+            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, destination,
                                                    CLIP_CLEAR_BACKGROUND, hit_tick);
             texture_rect.x = rect_left;
             texture_rect.y = 0x1A8;
@@ -265,7 +264,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             texture_rect.h = rect_height;
             draw_origin.x = center_x;
             draw_origin.y = 0x1EF;
-            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center,
+            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, destination,
                                                    CLIP_CLEAR_BACKGROUND, hit_tick);
         }
         if (effect->timer != 4) {
@@ -330,7 +329,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             register_node(animated_node, project_sprite_chain);
             child_sprite = animated_node->sprite;
             child_sprite->depth_bias = 0;
-            child_sprite->flags = child_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            child_sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             child_sprite->tpage_abr = BLEND_ADD;
             hidden_flags = child_sprite->flags | SPRITE_HIDDEN;
             child_sprite->flags = hidden_flags;

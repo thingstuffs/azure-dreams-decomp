@@ -1,5 +1,5 @@
 /* The sprite display cancel switch and the drawing of linked sprite models with their transforms. */
-#include "slus/gp_shared_8099c.h"
+#include "engine/object/linked_sprite_display.h"
 #include "engine/object.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"

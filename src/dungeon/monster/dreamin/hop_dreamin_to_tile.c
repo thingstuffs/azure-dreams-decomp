@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/dreamin.h"
@@ -47,8 +47,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_data.halves.low;
-        body->height_offset.value =
-            body->height_offset.value - body->action_work.height;
+        body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = tile_origin(sprite->tile_x);
             origin_x = motion->x.w.i - TILE_SIZE / 2;

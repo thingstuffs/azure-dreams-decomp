@@ -93,7 +93,7 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_work.parts.high = 0;
             body->action_count = 0;
             body->height_offset.parts.high = height_offset - bob_offset;
-            func_801736B8(body, motion, sprite, actor);
+            finish_actor_parent_motion(body, motion, sprite, actor);
             return;
         }
 

@@ -1,4 +1,4 @@
-#include "slus/jtbl_80052144.h"
+#include "engine/effect/cd_cue_effect_triggers.h"
 #include "script_symbols.h"
 #include "shared/object_node.h"
 #include "common.h"

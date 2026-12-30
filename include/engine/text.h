@@ -28,7 +28,7 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y);
 /* fill_string_tail_and_detect_zero.c */
 s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count);
 
-/* fill_string_tail_and_detect_zero_second.c */
+/* fill_wide_string_tail.c */
 char *fill_wide_string_tail(char *dst, s32 field_width);
 
 /* format_decimal_field_space_padded.c */
@@ -46,19 +46,19 @@ void get_glyph_vram_rectangle(s32 rect_id, struct RECT *vram_rect);
 /* is_sound_mode_unblocked.c */
 s32 is_sound_mode_unblocked(void);
 
-/* remap_flagged_string_bytes.c */
+/* convert_string_digits_to_small_glyphs.c */
 char *convert_string_digits_to_small_glyphs(char *string);
 
-/* set_glyph_style_index.c */
+/* set_style_for_tagged_glyph_entries.c */
 void set_style_for_tagged_glyph_entries(struct SpritePartTexture *entries, s32 style_index);
 
 /* set_object_and_global_removal_flag.c */
 void set_object_and_global_removal_flag(struct ObjectNodeHeader *node);
 
-/* set_object_and_global_removal_flag_second.c */
+/* report_task_done_and_remove_node.c */
 void report_task_done_and_remove_node(struct ResourceTransitionBody *body);
 
-/* string_has_non_whitespace.c */
+/* has_byte_other_than_space_or_newline.c */
 s32 has_byte_other_than_space_or_newline(u8 *text);
 
 /* write_char_pair.c */

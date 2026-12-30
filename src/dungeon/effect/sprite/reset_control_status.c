@@ -1,4 +1,4 @@
-#include "dungeon/system/submit_control_and_reset_status.h"
+#include "dungeon/system/menu_and_floor_cd_reads.h"
 #include "common.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor/spell_effect_cache_data.h"

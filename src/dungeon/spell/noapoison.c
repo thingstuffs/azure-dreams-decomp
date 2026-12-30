@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
-#include "dungeon/effect/shade/fading_effect_set.h"
+#include "dungeon/spell/noapoison.h"
 #include "dungeon/effect.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
@@ -84,7 +84,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         render_state->scale_x = render_state->scale_y = ONE * 3 / 2;
         render_state->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
-        render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
+        render_state->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;
@@ -149,7 +149,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         grow_point = 0;
         fade_angle_fixed = grow_point;
         effect->radius += 6;
-        effect->angle = (effect->angle + effect->angular_speed);
+        effect->angle += effect->angular_speed;
         while (grow_point < 3) {
             fade_angle = fade_angle_fixed >> 0x10;
             radial_product = (rsin(effect->angle + fade_angle)

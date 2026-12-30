@@ -26,7 +26,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-#include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
@@ -34,6 +33,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/room_flags.h"
 #include "dungeon/monster/dragon/transition_effect.h"
+#include "dungeon/monster/kewne.h"
 
 /* Updates the Golem: moves it, reacts to pushes and hits and takes its turn. While it is charged, it shows its
  * charged frames with an extra additive sprite. */
@@ -103,7 +103,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80174698(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
         if (can_entity_gain_level(actor) != 0) {
@@ -137,7 +137,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                 }
             }
             if (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_UNCHARGED) {
-                if (func_801727D8(body, position, sprite, 0) == 0) {
+                if (resolve_monster_move_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
             }

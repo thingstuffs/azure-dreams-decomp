@@ -1,8 +1,8 @@
 /* Sets up and links the nine display nodes of the dungeon menu. */
 #include "common.h"
 #include "dungeon/menu.h"
-#include "dungeon/menu/callback_position_updates_g00373.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_updates.h"
+#include "dungeon/hud/display_setup.h"
 #include "shared/direction.h"
 
 enum { DUNGEON_MENU_ELEMENT_COUNT = 9 };

@@ -1,0 +1,9 @@
+#ifndef TOWN_SCENE_PLAYER_HOME_MOTION_SHALLOW_LEFT_STEP_OFFSETS_H
+#define TOWN_SCENE_PLAYER_HOME_MOTION_SHALLOW_LEFT_STEP_OFFSETS_H
+
+void apply_global_delta_record_j(void);
+void apply_global_delta_record_k(void);
+void apply_global_delta_record_l(void);
+void apply_global_delta_record_m(void);
+
+#endif

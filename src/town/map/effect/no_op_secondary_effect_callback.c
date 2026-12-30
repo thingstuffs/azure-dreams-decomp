@@ -1,4 +1,4 @@
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "town/map/effect.h"

@@ -13,7 +13,7 @@ void select_camera_target(TownCameraState *camera) {
     ScriptController *controller;
     ObjectNodeHeader *selected;
     ObjectPosition *override_target;
-    u8 state_index;
+    u8 speaker_id;
 
     if (is_runtime_script_or_map_change_pending() != 0) {
         controller = &runtime_script_state;
@@ -25,14 +25,14 @@ void select_camera_target(TownCameraState *camera) {
             camera->target = override_target;
             return;
         }
-        state_index = controller->speaker_id;
-        if (state_index >= 2 && state_index <= 0x54) {
+        speaker_id = controller->speaker_id;
+        if (speaker_id >= 2 && speaker_id <= 0x54) {
             selected = object_index_slots[controller->speaker_id].node;
             if (selected != 0) {
                 camera->target = selected->position;
                 return;
             }
-        } else if (state_index == 0) {
+        } else if (speaker_id == 0) {
             camera->idle_calls++;
             if (camera->idle_calls < 9) {
                 return;

@@ -2,7 +2,7 @@
 #include "town/scene/collision.h"
 struct TownPlayerRecord;
 #include "town/player/init_movement_action.h"
-#include "town/player/initialize_record_and_select_active_data.h"
+#include "town/player/save_player_pose_and_schedule_mode_dispatch.h"
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
@@ -25,7 +25,7 @@ struct TownObjectRecord;
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
@@ -35,7 +35,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     s16 height;
     s32 action_result;
     s32 interaction_result;
-    struct SVECTOR **height_data;
+    struct SVECTOR **slope_vector;
     GameWork *input_state = &g_game_work;
 
     resolve_collision_axis_order(position);
@@ -43,8 +43,8 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     {
         ObjectPosition *position_alias = position;
 
-        height_data = &position_query_scratch;
-        height = query_capped_surface_height(position_alias, height_data);
+        slope_vector = &position_query_scratch;
+        height = query_capped_surface_height(position_alias, slope_vector);
     }
     if ((height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -52,7 +52,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-        set_height_and_slope_velocity((position), height, height_data);
+        set_height_and_slope_velocity((position), height, slope_vector);
     }
     if (input_state->controller.pressed & PAD_TRIANGLE) {
         begin_town_player_jump(actor, (position), sprite);

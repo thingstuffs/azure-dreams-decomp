@@ -55,13 +55,13 @@ void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, 
 struct PositionedGraphicEffectBody;
 void fade_color_toward_half_and_complete(struct PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *sprite);
 
-/* dungeon/actor/movement_overlap_wait_g00334.c */
+/* dungeon/actor/tile_overlap_recovery.c */
 s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
-/* dungeon/actor/apply_clamped_actor_value_delta.c */
+/* dungeon/actor/apply_actor_hp_delta.c */
 void apply_actor_hp_delta(ActorRecord *entity);
 
-/* dungeon/actor/process_selected_actor_record.c */
+/* dungeon/actor/apply_pending_actor_level_up.c */
 s16 apply_pending_actor_level_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 check_scaled_value_threshold(ActorRecord *actor);
 
@@ -82,7 +82,7 @@ s32 cap_hp_delta_at_max_hp(ActorRecord *actor);
 s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target);
 s32 is_actor_poison_proof(struct ActorRecord *entity);
 ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit);
-void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 mode, u16 *action_flags);
+struct ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 mode, u16 *spell_context);
 s16 find_actor_slot_by_initial_ability_group(ActorRecord *record);
 s32 find_ability_slot_by_status_effect(ActorRecord *actor, u8 status_effect_id);
 s32 find_familiar_slot_index(ActorRecord *target);
@@ -100,7 +100,6 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
 s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/dungeon_item_entries.h"
-struct Ctx;
 s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability);
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item);
 s32 has_brainwash_protection(ActorRecord *entity);
@@ -133,7 +132,7 @@ s16 get_clamped_defense_bonus(ActorRecord *entity);
 u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration);
 
 void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source_sprite);
-void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 effect_option);
+void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 is_fusion_result);
 
 extern u8 angular_effect_ellipse_source[9];
 extern u8 angular_effect_sprite_source[9];

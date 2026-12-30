@@ -184,7 +184,7 @@ top:
                     advance_blink_effect_phase();
                     advance_multi_form_ring_phase();
                     beldo_pulse_fade_trigger = final_transform_phase;
-                    func_80170838();
+                    advance_blink_effect_phase_second_copy();
                 }
                 if (entity->action_timer == 0x24) {
                     play_sound_if_enabled(AUDIO_BELDO_TRANSFORM);

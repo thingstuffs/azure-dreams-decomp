@@ -1109,7 +1109,7 @@
   "native_proof_artifacts": "work/module_proofs/town_ovl_6510c0/module/receipt.json",
   "source_sha256": {
     "src/town/modules/ovl_6510c0.c": "c9dc1e22f053447c00fd449e19d8605638c5b3f9a932da1d281b87412d92296f",
-    "include/modules/town_ovl_6510c0.h": "ef721da68c07f6cc3addb8c2465ed6e50a69b5f216477fe1622d038b0489a200",
+    "include/town/scene/house_29/apply_selected_scene_entry.h": "ef721da68c07f6cc3addb8c2465ed6e50a69b5f216477fe1622d038b0489a200",
     "src/town/func_806D10C0.c": "3d9791b928c26c45d3c29f3edf5b641cd9b37ae676df13e6b960c8fca799eeb9"
   },
   "retail_body_sha256": {

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "sdk/libc.h"
 #include "engine/item.h"
 #include "engine/menu.h"

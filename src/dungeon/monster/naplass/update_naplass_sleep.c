@@ -33,7 +33,7 @@ struct SpriteFrameState;
 
 #include "dungeon/actor/state.h"
 
-#include "dungeon/monster/naplass/allocate_actor_effect_object.h"
+#include "dungeon/monster/naplass/spawn_naplass.h"
 #include "dungeon/monster/naplass.h"
 #include "dungeon/monster/action_entries.h"
 #include "shared/audio_commands.h"

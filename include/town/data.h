@@ -25,7 +25,6 @@
 #include "shared/town_object.h"
 #include "shared/town_state.h"
 #include "shared/vector.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_item_entries.h"
 
 struct DisplayPair;

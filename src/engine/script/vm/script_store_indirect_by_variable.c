@@ -19,7 +19,7 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     ScriptController *controller;
     u8 *entry;
     s32 *destination;
-    s32 *value;
+    s32 *source;
 
     cursor = window->cursor;
     source_entry = cursor[0];
@@ -34,7 +34,7 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     addr_byte1 = addr_bytes[1];
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
-    value = &controller->script_data.variables[source_entry];
+    source = &controller->script_data.variables[source_entry];
     window->cursor = cursor + 5;
     dest_offset <<= 2;
     addr_byte1 <<= 8;
@@ -49,5 +49,5 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     } while (0);
     entry = script_address_from_word(dest_lookup);
     destination = script_address_from_word(*entry);
-    *destination = *value;
+    *destination = *source;
 }

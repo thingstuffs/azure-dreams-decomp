@@ -53,7 +53,7 @@ void reset_status_parts(ShopFirstCallbackObject *status)
 }
 
 /* Lay out both icons during the five-step opening sequence. */
-void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
+void layout_cached_opening_icons(ItemMenuPart **parts, s32 opening_step) {
     s32 total_height = 0;
     s32 index;
     s32 spacing;
@@ -62,8 +62,8 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
 
     for (index = 0; index < CACHED_STATUS_ICON_COUNT; index++) {
         entry = parts[index + DUNGEON_STATUS_ICON_BASE];
-        entry_id = select_opening_icon_frame(display_mode, menu_opening_icon_order[index]);
-        if (index == 0 && display_mode == STATUS_LAST_SPACING_STEP) {
+        entry_id = select_opening_icon_frame(opening_step, menu_opening_icon_order[index]);
+        if (index == 0 && opening_step == STATUS_LAST_SPACING_STEP) {
             entry_id--;
         }
         entry->handler = get_opening_icon_handler(entry_id);

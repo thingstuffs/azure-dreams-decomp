@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_washed_dish_effects_g00584.imports.json",
-      "declaration": "include/town/menu/washed_dish_effects_g00584.h"
+      "declaration": "include/town/event/washed_dish_count_and_sprite.h"
     }
   },
   "views": {},

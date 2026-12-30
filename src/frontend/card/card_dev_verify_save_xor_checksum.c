@@ -25,8 +25,8 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save)
         count++;
     } while (count < 0x1782);
 
-    printf_8007C040(checksum_trace_format, computed_checksum_label, checksum);
-    printf_8007C040(checksum_trace_format, saved_checksum_label,
+    card_server_printf(checksum_trace_format, computed_checksum_label, checksum);
+    card_server_printf(checksum_trace_format, saved_checksum_label,
                   save->checksum);
     return save->checksum == checksum;
 }

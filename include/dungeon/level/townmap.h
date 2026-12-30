@@ -3,7 +3,7 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "town/map/body.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"

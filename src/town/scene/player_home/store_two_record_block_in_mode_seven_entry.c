@@ -1,7 +1,7 @@
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene.h"
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 
 /* In selection mode 7, set the choice's two home spawns using the alternate and shared offsets and return 0.
  * Otherwise return 1. */

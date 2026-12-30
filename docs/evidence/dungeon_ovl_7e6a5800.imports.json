@@ -1816,13 +1816,13 @@
       "sources": [
         "src/dungeon/func_8195F0BC.c",
         "src/dungeon/func_819613A8.c",
-        "include/modules/dungeon_ovl_197e800.h"
+        "include/dungeon/spell/mt_burn.h"
       ],
       "basis": "The caller builds quads at rows/columns 0 through 6. The callee reads both row + 1 and column + 1 corners, reaching (7,7). The shared halfword declaration has eight rows and eight columns.",
       "source_sha256": {
         "src/dungeon/func_8195F0BC.c": "836eaca4a9fd06cfbefb2919e224bdbe50d99e1a07f25c95e042279636455054",
         "src/dungeon/func_819613A8.c": "4f986fde4fab52cb12e6ab19a4056b6095fc807c3ab37264f0e7ba1b1888ade9",
-        "include/modules/dungeon_ovl_197e800.h": "a497046a9a1637978b4aa39fb3153494755a508b7ae1e097f1f29a268cfbfdd0"
+        "include/dungeon/spell/mt_burn.h": "a497046a9a1637978b4aa39fb3153494755a508b7ae1e097f1f29a268cfbfdd0"
       }
     },
     "D_800274DC": {
@@ -1843,13 +1843,13 @@
       "sources": [
         "src/dungeon/func_8195E81C.c",
         "src/dungeon/func_819602D8.c",
-        "include/modules/dungeon_ovl_197e800.h"
+        "include/dungeon/spell/mt_burn.h"
       ],
       "basis": "The sampler writes row << 5 plus column * 4 for seven rows/columns, matching the entry clear/render view. No eighth-row allocation ownership is claimed.",
       "source_sha256": {
         "src/dungeon/func_8195E81C.c": "c67c6898b4ff9907576ff284007d31cd69cdf81d1edfcd5ddbbf155ce8224dff",
         "src/dungeon/func_819602D8.c": "ec5beaefd12585de23b8289688915657eea7804475871d82ca516d28a1c5b144",
-        "include/modules/dungeon_ovl_197e800.h": "a497046a9a1637978b4aa39fb3153494755a508b7ae1e097f1f29a268cfbfdd0"
+        "include/dungeon/spell/mt_burn.h": "a497046a9a1637978b4aa39fb3153494755a508b7ae1e097f1f29a268cfbfdd0"
       }
     }
   }

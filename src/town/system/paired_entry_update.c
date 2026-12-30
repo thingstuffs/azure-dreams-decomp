@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 #include "town/shop.h"
 
 /* Keep part 0 at neutral brightness for preset 0 and part 1 otherwise. Dim the other member of the pair. */

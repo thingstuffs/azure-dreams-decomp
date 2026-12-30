@@ -20,7 +20,7 @@
  */
 void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor)
 {
-    GpuRectBuffer effect_init;
+    GpuRectBuffer texture_rect;
     ObjectNodeHeader *object;
     ObjectPosition *position;
     PairedParticleEmitterState *emitter;
@@ -36,9 +36,9 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_col
 
     color = &dungeon_ellipse_parameters.center_color.word;
     *color = center_color;
-    effect_init.words[0] = RECT_WORD(0x340, 0x100);
-    effect_init.words[1] = RECT_WORD(0x20, 0x20);
-    draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
+    texture_rect.words[0] = RECT_WORD(0x340, 0x100);
+    texture_rect.words[1] = RECT_WORD(0x20, 0x20);
+    draw_textured_ellipse(&dungeon_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
     emitter = NODE_BODY(object);
     emitter->ticks_left = 0x40;

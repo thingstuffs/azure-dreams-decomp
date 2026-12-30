@@ -1,7 +1,7 @@
 /* actor slot global state. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/actor_slot_global_state_g00680.h"
+#include "town/person/init/horses.h"
 #include "town/scene/resource_request_data.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"

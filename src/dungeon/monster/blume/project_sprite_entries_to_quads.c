@@ -86,8 +86,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         scratch_page->render_flags = sprite->flags;
         for (;;) {
             if (!(part_cmd->flags & SPRITE_PART_CALLBACK)) {
-                s16 left_x, edge_x_13;
-                s16 top_y, edge_y_23;
+                s16 x_edge, edge_x_13;
+                s16 y_edge, edge_y_23;
 
                 scratch_page->uv_u_start = part_cmd->data.texture.u0;
                 scratch_page->uv_v_start = part_cmd->data.texture.v0;
@@ -95,28 +95,28 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 scratch_page->uv_v_extent = part_cmd->data.texture.height;
 
                 if ((part_cmd->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_X) {
-                    left_x = -(-effect->width / 2) - scratch_page->sprite_offset_x;
-                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
-                    edge_x_13 = left_x - effect->width;
+                    x_edge = -(-effect->width / 2) - scratch_page->sprite_offset_x;
+                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = x_edge;
+                    edge_x_13 = x_edge - effect->width;
                 } else {
                     u32 width;
 
-                    left_x = -effect->width / 2 - scratch_page->sprite_offset_x;
-                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
+                    x_edge = -effect->width / 2 - scratch_page->sprite_offset_x;
+                    scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = x_edge;
                     width = (u16)effect->width;
-                    edge_x_13 = left_x + width;
+                    edge_x_13 = x_edge + width;
                 }
                 scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = edge_x_13;
 
                 if ((part_cmd->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_Y) {
-                    top_y = effect->height - scratch_page->sprite_offset_y;
-                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
-                    edge_y_23 = top_y - effect->height;
+                    y_edge = effect->height - scratch_page->sprite_offset_y;
+                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = y_edge;
+                    edge_y_23 = y_edge - effect->height;
                     scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = edge_y_23;
                 } else {
-                    top_y = -effect->height - scratch_page->sprite_offset_y;
-                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
-                    edge_y_23 = top_y + effect->height;
+                    y_edge = -effect->height - scratch_page->sprite_offset_y;
+                    scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = y_edge;
+                    edge_y_23 = y_edge + effect->height;
                     scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = edge_y_23;
                 }
 

@@ -1,5 +1,5 @@
 /* direction entry status. */
-#include "town/player/direction_entry_status_g00538.h"
+#include "town/player/input/directional_collider_contacts.h"
 #include "town/player.h"
 #include "town/system.h"
 

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/player/position_upper_bound_g00540.h"
+#include "town/player/position/jump_ceiling_probes_and_clamp.h"
 
 /* Returns the maximum evaluated value across count entries, starting at -0x7FFF. */
 s16 find_greatest_surface_z_over_probes(LocalVec *position, TownProbeSample *offsets, s32 count) {

@@ -14,7 +14,7 @@ struct ObjectNodeHeader;
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
-#include "slus/gp_shared_81510.h"
+#include "shared/sprite_forward_declarations.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/player/object.h"
 
@@ -22,7 +22,7 @@ struct ObjectNodeHeader;
 
 #include "shared/sprite_source.h"
 #include "dungeon/actor/position.h"
-#include "dungeon/effect/transform.h"
+#include "dungeon/spell/deorock/storm_wall_sprites.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/effect.h"
@@ -61,7 +61,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
         graphics->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         graphics->scale_x = ONE * 3 / 2;
         graphics->scale_y = ONE * 2;
-        graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        graphics->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         graphics->tpage_abr |= BLEND_ADD;
         graphics->flags |= SPRITE_OWN_CLUT;
         object->update_callback = &dispatch_actor_actions_and_integrate_gravity;

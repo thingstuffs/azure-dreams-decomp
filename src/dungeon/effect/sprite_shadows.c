@@ -1,6 +1,6 @@
 #include "shared/sprite_frame_state.h"
 /* Depth biased sprite rendering. */
-#include "dungeon/level/depth_biased_sprite_rendering_g00350.h"
+#include "dungeon/effect/sprite_shadows.h"
 #include "dungeon/level.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
@@ -49,7 +49,7 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
 {
     SpriteQuadScratch *scratch_view = SPRITE_SCRATCH;
     GameWork *game_work;
-    MATRIX *matrix;
+    MATRIX *projection_matrix;
     SpriteQuadPacket *packet;
     PriorityAndQuad *change;
     SpritePartCommand *part;
@@ -85,8 +85,8 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     projected_depth = RotTransPers(&scratch_view->position, &scratch_view->screen_origin.word,
                                    &scratch_view->depth_cue, &scratch_view->gte_flag);
     scratch_view->sort_depth = projected_depth;
-    matrix = &sprite_projection_matrix;
-    matrix->t[2] = projected_depth * 4;
+    projection_matrix = &sprite_projection_matrix;
+    projection_matrix->t[2] = projected_depth * 4;
     biased_depth = projected_depth - 7;
     ot_index = biased_depth - depth_bias;
     scratch_view->sort_depth = ot_index;
@@ -108,7 +108,7 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         scratch_view->input.vy = clamped_scale / 2;
         RotMatrix(&scratch_view->angles, &scratch_view->matrix_D0);
 
-        CompMatrix(matrix, &scratch_view->matrix_D0, &scratch_view->matrix_50);
+        CompMatrix(projection_matrix, &scratch_view->matrix_D0, &scratch_view->matrix_50);
         ScaleMatrix(&scratch_view->matrix_50, &scratch_view->input);
 
         scratch_view->input.vx = sprite->scale_x;

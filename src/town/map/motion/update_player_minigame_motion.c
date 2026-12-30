@@ -23,7 +23,7 @@
 #include "town/map/object.h"
 struct IntVector3;
 #include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 #include "shared/dir_step.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
@@ -36,7 +36,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     s32 raw_view_angle;
     s32 sprite_angle;
     ObjectPosition ground_probe;
-    struct InputRecord event_params;
+    struct InputRecord exit_map_change;
     s32 previous_lap;
     s16 runner_zone;
     s32 waiting_lap;
@@ -233,9 +233,9 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         break;
     case KEIMA_PLAYER_LEAVES:
-        event_params = race_track_exit_map_change;
+        exit_map_change = race_track_exit_map_change;
         reserve_tw_mon_load(TOWN_LOAD_EXTRA_THEN_BASE);
-        change_map(&event_params);
+        change_map(&exit_map_change);
         actor->state++;
     }
     angle_base = actor->facing - 0x1500;

@@ -11,7 +11,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
@@ -47,8 +47,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_count;
-        body->height_offset.value =
-            body->height_offset.value - body->action_work.height;
+        body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
             axis_pos = motion->x.w.i;

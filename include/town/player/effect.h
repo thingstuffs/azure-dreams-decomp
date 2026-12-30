@@ -20,7 +20,7 @@ void create_colored_scaled_effect(ObjectPosition *position);
 /* fade_and_grow_effect.c */
 void fade_and_grow_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-/* initialize_effect_and_adjust_value_g01140.c */
+/* riding_controls_and_dismount.c */
 void dismount_bicycle_with_jump(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 compute_height_based_offset(ObjectPosition *position);
 extern void update_camera_steered_bicycle(TownPlayerRecord *, ObjectPosition *);

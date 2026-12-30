@@ -5,22 +5,22 @@
 #include "common.h"
 #include "frontend/libcard/card_chooser.h"
 
-/* card_boot_clear_menu_state.c */
+/* card_boot_open_save_or_load_screen.c */
 void card_boot_open_save_or_load_screen(CardChooserBody *menu);
 
 /* card_boot_handle_menu_selection_input.c */
 void card_boot_handle_menu_selection_input(CardChooserBody *menu);
 
-/* card_boot_init_chooser_callback.c */
+/* card_dev_handle_format_answer.c */
 void card_dev_handle_format_answer(CardChooserBody *chooser);
 
-/* card_boot_poll_status_and_select_context.c */
+/* card_boot_format_card_and_show_result.c */
 void card_boot_format_card_and_show_result(CardChooserBody *chooser);
 
-/* card_boot_update_object_state_and_callback.c */
+/* card_boot_poll_card_status_and_dispatch.c */
 void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser);
 
-/* menu.c */
+/* decrement_card_menu_countdown.c */
 void decrement_card_menu_countdown(CardChooserBody *chooser);
 
 /* card_dev_open_format_confirmation_dialog.c */

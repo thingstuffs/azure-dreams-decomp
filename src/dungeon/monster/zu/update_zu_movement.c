@@ -304,9 +304,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             tile_center(sprite_arg->tile_y),
             creature->ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            entity->height_offset.parts.high =
-                entity->height_offset.parts.high +
-                (creature->ground_height - ground_height);
+            entity->height_offset.parts.high += creature->ground_height - ground_height;
             creature->ground_height = ground_height;
         }
     }
@@ -1115,7 +1113,7 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameStat
     s32 state;
     s32 timer_wide;
     u32 entity_flags;
-    u16 action_flags;
+    u16 action_state_flags;
 
     state = body->action_phase;
     direction = FACING_DIRECTION(entity->creature.movement_facing);
@@ -1136,9 +1134,9 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameStat
             dir_step_y[direction] << 18;
         motion->velocity_z.v = WORLD_UNITS(2);
 
-        action_flags = body->action_state_flags;
-        action_flags |= ACTION_NO_GRAVITY;
-        body->action_state_flags = action_flags;
+        action_state_flags = body->action_state_flags;
+        action_state_flags |= ACTION_NO_GRAVITY;
+        body->action_state_flags = action_state_flags;
         entity_flags = entity->creature.state_flags;
         entity_flags &= ~ACTOR_GROUNDED;
         entity_flags &= ~ACTOR_HOVERING;
@@ -1733,7 +1731,7 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
 
 /* Starts Zu's bark at the actor ahead once no activity is pending, and shows its message. */
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 flags;
+    s32 property_flags;
     ActorRecord *actor_alias;
     void *message_start;
     void *text_cursor;
@@ -1746,11 +1744,11 @@ void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFra
         body->action_id = ZU_STATE_BARK;
         body->action_phase = ZU_BARK_BEGIN;
         if (actor->creature.state_flags & ACTOR_CONFUSED) {
-            flags = actor->creature.property_flags;
-            if (!(flags & ACTOR_CONFUSION_ROLLED)) {
-                flags |= ACTOR_CONFUSION_ROLLED;
-                actor->creature.property_flags = flags;
-                actor->creature.facing = (actor->creature.facing + ((generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT));
+            property_flags = actor->creature.property_flags;
+            if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
+                property_flags |= ACTOR_CONFUSION_ROLLED;
+                actor->creature.property_flags = property_flags;
+                actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         }
         target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
@@ -1790,7 +1788,7 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
     u16 animation_flags;
     s16 timer;
     ObjectNodeHeader *beam_or_target_node;
-    CylindricalEffectWork *spawned_data;
+    CylindricalEffectWork *beam;
     ActorRecord *target;
 
     body->action_work.parts.ticks--;
@@ -1821,12 +1819,12 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
         if (beam_or_target_node != NULL) {
             register_node(beam_or_target_node, zu_object_callback);
             beam_or_target_node->update_callback = update_blinking_light_beam;
-            spawned_data = NODE_BODY(beam_or_target_node);
-            spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
-            spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
-            spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
-            spawned_data->shade = ZU_BEAM_INITIAL_RED;
-            spawned_data->timer = 1;
+            beam = NODE_BODY(beam_or_target_node);
+            beam->origin.vx = motion->x.w.i + spawn_offset.vx;
+            beam->origin.vy = motion->y.w.i + spawn_offset.vy;
+            beam->origin.vz = motion->z.w.i + spawn_offset.vz;
+            beam->shade = ZU_BEAM_INITIAL_RED;
+            beam->timer = 1;
         }
         play_sound_if_enabled(AUDIO_ZU_BARK);
 

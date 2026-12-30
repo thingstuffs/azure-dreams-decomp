@@ -1,6 +1,6 @@
 /* Accept the Octopus Dumplings interaction once. On later calls, install_progress_interaction_or_apply installs the
  * follow-up before trying the choice. */
-#include "town/scene/progress_interaction_g00708.h"
+#include "town/scene/general_store/octopus_dumplings_interaction.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

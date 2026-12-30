@@ -1,7 +1,7 @@
 #include "town/player.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "town/player/initialize_shared_scene_data.h"
+#include "town/player/suspend_player_action.h"
 #include "shared/game_work.h"
 #include "town/player/object.h"
 #include "town/player/state.h"

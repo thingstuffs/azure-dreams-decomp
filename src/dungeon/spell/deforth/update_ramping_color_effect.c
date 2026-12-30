@@ -8,12 +8,13 @@
 
 /* Grow the glow for 32 ticks, then shrink it for 32. Fade it in and out while cycling four palettes. */
 void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
-    s16 phase;
+    s16 elapsed_ticks;
+    s16 clut_phase;
     s32 clut;
     s32 scaled_step;
     s16 tick;
     s32 ticks;
-    u32 scaled_value;
+    u32 extent;
     u32 product;
 
     effect->owner->child_updates++;
@@ -22,28 +23,28 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     scaled_step = effect->max_extent << 0xB;
     if (ticks >= 0x20) {
         product = (0x40 - ticks) * scaled_step;
-        scaled_value = product >> 0x10;
+        extent = product >> 0x10;
     } else {
         product = ticks * scaled_step;
-        scaled_value = product >> 0x10;
+        extent = product >> 0x10;
     }
 
-    effect->extent = scaled_value;
-    phase = effect->elapsed_ticks;
-    if (phase >= 0x40) {
+    effect->extent = extent;
+    elapsed_ticks = effect->elapsed_ticks;
+    if (elapsed_ticks >= 0x40) {
         NODE_MARK_REMOVE(effect);
         return;
     }
-    if (phase < 0x10) {
+    if (elapsed_ticks < 0x10) {
         effect->brightness = effect->elapsed_ticks << 3;
-    } else if (phase < 0x30) {
+    } else if (elapsed_ticks < 0x30) {
         effect->brightness = COLOR_NEUTRAL_LEVEL;
     } else {
-        effect->brightness = -0x80 - ((phase - 0x30) * 8);
+        effect->brightness = -0x80 - ((elapsed_ticks - 0x30) * 8);
     }
 
-    phase = effect->elapsed_ticks % RAMP_CLUT_PALETTE_COUNT;
-    switch (phase) {
+    clut_phase = effect->elapsed_ticks % RAMP_CLUT_PALETTE_COUNT;
+    switch (clut_phase) {
     case 0:
         clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         break;

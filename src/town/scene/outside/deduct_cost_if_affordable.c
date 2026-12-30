@@ -2,7 +2,7 @@
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
 #include "town/scene/service.h"
-#include "town/shop/object/lshop_g00008.h"
+#include "town/scene/common/carried_item_list.h"
 #include "shared/town_root.h"
 
 

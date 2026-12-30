@@ -1,4 +1,4 @@
-#include "slus/jtbl_80054F9C.h"
+#include "engine/audio/begin_sound_task_fade_out.h"
 
 #include "common.h"
 

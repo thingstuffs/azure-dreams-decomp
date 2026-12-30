@@ -59,8 +59,6 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct Actor;
-
 s32 clear_anorexia_if_present(ActorRecord *actor);
 void show_anorexia_result_message(s32 inflicted, ActorRecord *actor);
 
@@ -90,9 +88,8 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
 extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);
-
-/* Linked copy of show_entity_message. */
-void func_801763CC(s32, struct ActorRecord *);
+/* 0x801763CC: show_entity_message a second time in the same image; update_cyclone_appetite_change calls both */
+void show_entity_message_second_copy(s32, struct ActorRecord *);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum CycloneState {

@@ -22,7 +22,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     s32 brightness;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        entity_ref->creature.movement_queue_state = entity_ref->creature.movement_queue_state & PATH_LENGTH_MASK;
+        entity_ref->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
     if (entity_ref->action_callback.handler != NULL) {

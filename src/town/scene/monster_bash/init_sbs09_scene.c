@@ -1,7 +1,7 @@
 #include "town/data.h"
 /* Installs shared scene state, updates scene flags, and reads the scene's clamped state value. */
 #include "script_symbols.h"
-#include "town/scene/hooks/init_sbs09_scene.h"
+#include "town/scene/arcade/mole_scene_setup_and_best_score.h"
 #include "town/player/state.h"
 
 

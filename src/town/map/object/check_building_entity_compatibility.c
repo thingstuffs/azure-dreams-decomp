@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/map/object.h"

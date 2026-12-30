@@ -16,7 +16,7 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     s32 action_kind;
     ActorRecord *action_obj;
     s32 familiar_slot;
-    s32 action_arg;
+    s32 logged_item_slot;
     u8 *direction_table = familiar_summon_frames;
     s32 item_slot;
     u16 saved_x;
@@ -41,13 +41,13 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
         action_obj = actor;
         action_kind = LOG_ACTION_FAMILIAR_CALL;
         familiar_slot = actor->creature.action_param;
-        action_arg = item_slot;
+        logged_item_slot = item_slot;
     } else {
         action_kind = LOG_ACTION_FAMILIAR_RETURN;
         action_obj = actor;
         familiar_slot = action_obj->creature.action_param;
-        action_arg = 0;
+        logged_item_slot = 0;
     }
-    append_packed_action_record(action_obj, action_kind, familiar_slot, action_arg);
+    append_packed_action_record(action_obj, action_kind, familiar_slot, logged_item_slot);
 }
 

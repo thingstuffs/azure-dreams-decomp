@@ -37,7 +37,7 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 color, s16 lifet
         effect->sprite->depth_bias = 0;
         sprite = effect->sprite;
         effect_data = NODE_BODY(effect);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->sprite->tpage_abr = BLEND_ADD;
         transform = effect->position;
         transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;

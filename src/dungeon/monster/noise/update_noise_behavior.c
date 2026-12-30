@@ -25,7 +25,6 @@
 #include "dungeon/monster/noise_frames.h"
 
 #include "dungeon/monster/dragon/transition_effect.h"
-#include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
@@ -118,7 +117,7 @@ void update_noise_behavior(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80174598(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

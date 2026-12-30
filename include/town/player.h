@@ -17,7 +17,7 @@ struct TownObjectRecord;
 /* Ask the town sound service to fade out the music sequence. */
 void start_town_sequence_fade(void);
 
-/* get_linked_record_field.c */
+/* get_deepest_floor.c */
 s32 get_deepest_floor(void);
 
 
@@ -36,7 +36,7 @@ void *store_pending_value_and_get_source(void *unused_0, struct ObjectPosition *
 void dispatch_deferred_callback(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused_value);
 void dispatch_state_callback_by_mode(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void forward_player_state_update(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void forward_state_callback_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
+void forward_state_callback_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void no_op_scene_callback_b(void);
 /* The deferred player action: installed by the item and interaction states, run with the player body,
  * its position and sprite (dispatch_state_callback_by_mode, dispatch_deferred_callback). */
@@ -49,12 +49,11 @@ void add_vertical_gravity(struct ObjectPosition *position);
 
 #include "shared/town_object.h"
 #include "shared/position_views.h"
-struct TownObj;
 struct SVECTOR;
 void clamp_x_to_probe_bounds(ObjectPosition *position);
 void copy_z_to_collision_motion(ObjectPosition *position);
 void copy_x_to_collision_motion(ObjectPosition *position);
-void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, struct SVECTOR **vec_ptr);
+void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, struct SVECTOR **slope_vector);
 void clamp_y_to_probe_bounds(ObjectPosition *position);
 struct MovingCollider;
 s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);

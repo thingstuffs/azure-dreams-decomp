@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/person/person_record_history_g00592.h"
+#include "town/person/kewne/player_position_history.h"
 #include "town/person/lookup_motion.h"
 #include "town/person.h"
 #include "town/person/motion.h"

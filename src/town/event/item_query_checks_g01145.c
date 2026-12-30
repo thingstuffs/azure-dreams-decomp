@@ -2,14 +2,14 @@
 #include "town/data.h"
 #include "slus/map_state.h"
 #include "town/player/record.h"
-#include "town/event/item_query_checks_g01145.h"
+#include "town/event/carried_item_responses.h"
 #include "shared/object_node.h"
 #include "town/scene/collision.h"
 #include "shared/game_state.h"
 #include "town/event.h"
 #include "town/person/object.h"
 #include "shared/item_ids.h"
-#include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person/person_object_lifecycle.h"
 #include "engine/node.h"
 
 /* Returns the matching index in the sentinel-terminated table, or -1. */

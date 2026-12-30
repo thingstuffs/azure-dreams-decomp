@@ -5,7 +5,7 @@
 /* Launched tile effects, randomized rotating particles, and actor creation at the destination. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/travel/random_rotation_sprite_effects.h"
+#include "dungeon/spell/derock.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
@@ -27,12 +27,9 @@ void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPositi
 
     linked_state = body->owner;
     linked_state->child_updates++;
-    motion->x.v =
-        motion->x.v + motion->velocity_x.v;
-    motion->y.v =
-        motion->y.v + motion->velocity_y.v;
-    motion->z.v =
-        motion->z.v + motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     sprite->angle_z += 0x300;
     body->ticks++;
     if (body->lifetime < body->ticks) {

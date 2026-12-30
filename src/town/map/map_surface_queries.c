@@ -1,5 +1,5 @@
 #include "engine/graphics/lit_mesh.h"
-#include "town/map/forward_surface_query_with_argument_g01117.h"
+#include "town/map/map_surface_queries.h"
 #include "dungeon/level/movement_limits.h"
 #include "sdk/libc.h"
 

@@ -15,7 +15,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 
-#include "slus/gp_shared_81510.h"
+#include "shared/sprite_forward_declarations.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "engine/node.h"
@@ -29,7 +29,7 @@
 #include "dungeon/data.h"
 
 #include "engine/graphics/run_cd_image_commands_api.h"
-#include "engine/texture/select_indirect_table_entry_api.h"
+#include "engine/sprite/set_sprite_group_frame.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/decrement_monster_entry_count_api.h"
@@ -155,7 +155,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, kid_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == 0) {
+        if (create_status_linked_render_effect(position, replacement_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == 0) {
             return;
         }
         body->action_timer = 0x10;

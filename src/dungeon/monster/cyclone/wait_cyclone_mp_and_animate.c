@@ -82,7 +82,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             actor->action_data.halves.high = 0;
             actor->tail.scratch.cyclone.correction_count = 0;
             actor->height_offset.parts.high = height_offset - bob_offset;
-            func_80174520(actor, position, anim, entity);
+            update_carried_monster(actor, position, anim, entity);
             return;
         }
 

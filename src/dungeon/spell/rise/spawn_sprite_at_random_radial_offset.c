@@ -19,7 +19,7 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
 {
     GameWork *scene_state;
     s32 random_value;
-    s32 adjusted_random;
+    s32 random_angle;
     SpriteFrameState *render_data;
     ObjectPosition *position;
     RadialOffsetSpriteEffectBody *effect_state;
@@ -29,11 +29,11 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect->update_callback = update_sprite_angle_and_rise;
-        adjusted_random = rand();
-        random_value = adjusted_random;
+        random_angle = rand();
+        random_value = random_angle;
         effect_state = NODE_BODY(effect);
         if (random_value < 0) {
-            adjusted_random = random_value + 0xFFF;
+            random_angle = random_value + 0xFFF;
         }
         effect_state->angle = (random_value % 4096);
         render_data = effect->sprite;

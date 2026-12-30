@@ -13,7 +13,7 @@
 
 
 #include "dungeon/effect/depth_projection_work.h"
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 
 /* Show and animate the effect, sorting it by its depth against its reference position and facing; mark it for removal
  * when the animation ends. */
@@ -31,7 +31,7 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPos
     work.position.vx = base_position->x.w.i;
     work.position.vy = base_position->y.w.i;
     work.position.vz = base_position->z.w.i;
-    depth_delta = depth_delta - RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
+    depth_delta -= RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
     depth_bias = view_direction_depth_biases[VIEW_DIRECTION(effect->facing)] * 2;
     depth_delta += depth_bias;
     sprite->flags &= ~SPRITE_HIDDEN;

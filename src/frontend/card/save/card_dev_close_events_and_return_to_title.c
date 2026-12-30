@@ -6,5 +6,5 @@
 void card_dev_close_events_and_return_to_title(void) {
     card_dev_effect_mode = 2;
     card_dev_close_events();
-    request_scene_dispatch_state_8003D548(3);
+    card_server_request_scene_dispatch_state(3);
 }

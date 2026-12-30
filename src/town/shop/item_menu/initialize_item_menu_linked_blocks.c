@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/menu_display.h"
 #include "town/shop/item.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
 /* Attach the default display block and position vector, then start the item menu at (-60, -60) with zero vertical
  * scale. */

@@ -51,7 +51,8 @@ address its `%hi/%lo` pairs resolve to in retail and compares its contents with 
 section is NOLOAD, and the image bytes there come from whatever else covers them. A record in
 `config/overlays/<container>.switch_tables.jsonl` (`azure-clean.switch-table.v1`) gives the owner those bytes:
 the record names the owner row, the table's container offset, address, size and section, and the data
-rows it replaced. Wherever the owner unit is linked in an image that contains the extent, the section is
+rows it replaced. Its digest is that of the bytes on the disc; a record shorter than 16 bytes has `hash_size` 16 and the
+digest of the 16 bytes from its start. Wherever the owner unit is linked in an image that contains the extent, the section is
 loaded there as compiled bytes. If the section is larger than the record, GNU-as end padding is cut first
 (`tools/build/slus_rodata_trim.py`: zero bytes below the alignment, with no relocation or symbol in them).
 The link fails if a record's owner, section or address differs from the derived placement, or if an

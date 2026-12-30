@@ -40,7 +40,7 @@ The input function receives the screen's
 [`SettingsScreenBody`](../../include/frontend/settings.h);
 [`GameWork`](../../include/shared/game_work.h) provides button words.
 For card storage use [`CardSaveImage`](../../include/frontend/card/save_image.h)
-and the views in [`main_server_ship.h`](../../include/modules/main_server_ship.h),
+and the views in [`boot_card_server_state.h`](../../include/frontend/libcard/boot_card_server_state.h),
 not the settings record. Object headers and payloads are explained by
 [`allocate_list_node`](../../src/engine/node/allocate_list_node.c) and
 [`ObjectNodeHeader`](../../include/shared/object_node.h).

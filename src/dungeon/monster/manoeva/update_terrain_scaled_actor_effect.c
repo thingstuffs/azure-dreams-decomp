@@ -58,7 +58,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
         }
 
         source_position = effect->owner_position;
-        height_scale = height_scale - ((sampled_height - source_position->z.w.i) << 6);
+        height_scale -= (sampled_height - source_position->z.w.i) << 6;
         if (height_scale < 0) {
             height_scale = 0;
         }

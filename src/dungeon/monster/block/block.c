@@ -42,7 +42,7 @@
 
 /* The first two words of the bank. The loader takes the routine that makes the monster from the first one
  * (load_monster_code_module). The second is the routine that moves and turns it; no reader of that word is known. */
-ActorRecord *(*const block_spawn_entry)(s16, s16, s16, s16) = spawn_block_slot_g;
+ActorRecord *(*const block_spawn_entry)(s16, s16, s16, s16) = spawn_block;
 void (*const block_update_entry)(ActorRecord *, ObjectPosition *, SpriteFrameState *) = update_block_motion_and_facing;
 
 /* Makes the sprite ready to draw at the given position: additive, neutral gray and full size. The body keeps its
@@ -115,7 +115,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
 
 /* Creates a Block actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_block_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 property_flags;
@@ -1123,7 +1123,7 @@ void resume_actor_after_growth(ActorRecord *body, ObjectPosition *position, Spri
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
  * frames and resumes its actions. */
-void update_sleeping_grounded_monster_slot_g(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_block(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *status;
     s32 actor_flags;
 

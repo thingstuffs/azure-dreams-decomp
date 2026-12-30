@@ -2,7 +2,7 @@
 #include "engine/script/opcodes.h"
 #include "town/scene/image_data.h"
 #include "town/scene/image_links.h"
-#include "modules/town_ovl_6510c0.h"
+#include "town/scene/house_29/apply_selected_scene_entry.h"
 
 /* The data of room 0x1D of area 0xB. Its door leads back to the same room of the area; the other four objects stand in
  * the room. The first object set names the entries, the second the choice. */

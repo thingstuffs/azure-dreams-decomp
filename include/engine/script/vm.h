@@ -28,106 +28,106 @@ static inline void *read_script_address(const u8 *operand) {
                                     ((u32)operand[3] << 24));
 }
 
-/* command.c */
+/* copy_window_rect.c */
 void copy_window_rect(RECT *dest, const MessageWindowImage *image);
 
-/* widen_script_state_pair.c */
+/* copy_window_position_to_script_vars.c */
 void copy_window_position_to_script_vars(void);
 
-/* store_script_state_pair.c */
+/* set_script_window_column_and_row.c */
 void set_script_window_column_and_row(s16 column, s16 row);
 
-/* vm_op_add_values.c */
+/* script_add.c */
 void script_add(struct MessageWindow *window);
 
-/* vm_op_call_absolute.c */
+/* script_call.c */
 void script_call(struct MessageWindow *window);
 
-/* vm_op_call_absolute_function.c */
+/* script_call_native.c */
 void script_call_native(struct MessageWindow *window);
 
-/* vm_op_call_function_table.c */
+/* script_call_service.c */
 void script_call_service(struct MessageWindow *window);
 
-/* vm_op_call_referenced_function_table.c */
+/* script_call_service_from_table.c */
 void script_call_service_from_table(struct MessageWindow *window);
 
-/* vm_op_call_sound_command.c */
+/* script_sound_command.c */
 void script_sound_command(struct MessageWindow *window);
 
-/* vm_op_call_value.c */
+/* script_call_variable.c */
 void script_call_variable(struct MessageWindow *window);
 
-/* vm_op_clear_action.c */
+/* script_yield.c */
 void script_yield(struct MessageWindow *window);
 
-/* vm_op_clear_flag_bit.c */
+/* script_clear_flag.c */
 void script_clear_flag(struct MessageWindow *window);
 
-/* vm_op_clear_image.c */
+/* script_clear_text_window.c */
 void script_clear_text_window(struct MessageWindow *vm_state);
 
-/* vm_op_clear_value.c */
+/* script_clear_variable.c */
 void script_clear_variable(struct MessageWindow *window);
 
-/* vm_op_copy_value_source_first.c */
+/* script_copy_variable_reversed.c */
 void script_copy_variable_reversed(struct MessageWindow *window);
 
-/* vm_op_divide_values.c */
+/* script_divide.c */
 void script_divide(struct MessageWindow *window);
 
-/* vm_op_fill_sixteen_values.c */
+/* script_fill_variables.c */
 void script_fill_variables(struct MessageWindow *window);
 
-/* vm_op_install_terminator_action.c */
+/* script_page_break.c */
 void script_page_break(struct MessageWindow *window);
 
-/* vm_op_jump_absolute.c */
+/* script_jump.c */
 void script_jump(struct MessageWindow *window);
 
-/* vm_op_jump_by_byte_index.c */
+/* script_jump_by_choice.c */
 void script_jump_by_choice(struct MessageWindow *window);
 
-/* vm_op_jump_if_flag_bit_clear.c */
+/* script_jump_if_flag_clear.c */
 void script_jump_if_flag_clear(struct MessageWindow *window);
 
-/* vm_op_jump_if_flag_bit_set.c */
+/* script_jump_if_flag_set.c */
 void script_jump_if_flag_set(struct MessageWindow *window);
 
-/* vm_op_jump_if_negative.c */
+/* script_jump_if_negative.c */
 void script_jump_if_negative(struct MessageWindow *window);
 
-/* vm_op_jump_if_nonnegative.c */
+/* script_jump_if_nonnegative.c */
 void script_jump_if_nonnegative(struct MessageWindow *window);
 
-/* vm_op_jump_if_nonpositive.c */
+/* script_jump_if_nonpositive.c */
 void script_jump_if_nonpositive(struct MessageWindow *window);
 
-/* vm_op_jump_if_nonzero.c */
+/* script_jump_if_nonzero.c */
 void script_jump_if_nonzero(struct MessageWindow *window);
 
-/* vm_op_jump_if_positive.c */
+/* script_jump_if_positive.c */
 void script_jump_if_positive(struct MessageWindow *window);
 
-/* vm_op_jump_if_zero.c */
+/* script_jump_if_zero.c */
 void script_jump_if_zero(struct MessageWindow *window);
 
-/* vm_op_jump_to_value.c */
+/* script_jump_to_variable.c */
 void script_jump_to_variable(struct MessageWindow *window);
 
-/* vm_op_load_immediate_indexed_pointer.c */
+/* script_load_indirect.c */
 void script_load_indirect(struct MessageWindow *window);
 
-/* vm_op_load_table_pointer_value.c */
+/* script_load_system_variable.c */
 void script_load_system_variable(struct MessageWindow *window);
 
-/* vm_op_load_value_indexed_pointer.c */
+/* script_load_indirect_by_variable.c */
 void script_load_indirect_by_variable(struct MessageWindow *window);
 
-/* vm_op_load_value_indexed_word.c */
+/* script_load_table_word_by_variable.c */
 void script_load_table_word_by_variable(struct MessageWindow *window);
 
-/* vm_op_multiply_values.c */
+/* script_multiply.c */
 void script_multiply(struct MessageWindow *window);
 
 /* vm_op_noop.c */
@@ -158,49 +158,49 @@ void noop_scene_resource_setup(void);
 void func_8003C064(void);
 void noop_after_fade_ramp_completion(struct FadeManagerBody *manager, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* vm_op_repeat_while_counter_nonnegative.c */
+/* script_wait_loop_counter.c */
 void script_wait_loop_counter(struct MessageWindow *window);
 
-/* vm_op_retry_while_status_nonzero.c */
+/* script_wait_sound_idle.c */
 void script_wait_sound_idle(struct MessageWindow *window);
 
-/* vm_op_return.c */
+/* script_return.c */
 void script_return(struct MessageWindow *window);
 
-/* vm_op_set_context_byte.c */
+/* script_set_text_speed.c */
 void script_set_text_speed(struct MessageWindow *window);
 
-/* vm_op_set_difference_result.c */
+/* script_compare.c */
 void script_compare(struct MessageWindow *window);
 
-/* vm_op_set_entry_byte.c */
+/* script_set_speaker_resource.c */
 void script_set_speaker_resource(struct MessageWindow *parser);
 
-/* vm_op_set_entry_byte_pair.c */
+/* script_set_speaker_resource_and_fallback.c */
 void script_set_speaker_resource_and_fallback(struct MessageWindow *parser);
 
-/* vm_op_set_flag_bit.c */
+/* script_set_flag.c */
 void script_set_flag(struct MessageWindow *window);
 
-/* vm_op_set_loop_counter.c */
+/* script_set_loop_counter.c */
 void script_set_loop_counter(struct MessageWindow *window);
 
-/* vm_op_set_owner_byte.c */
+/* script_store_block_byte.c */
 void script_store_block_byte(struct MessageWindow *window);
 
-/* vm_op_set_state_two.c */
+/* script_instant_text.c */
 void script_instant_text(struct MessageWindow *window);
 
-/* vm_op_skip_byte.c */
+/* script_skip_byte.c */
 void script_skip_byte(struct MessageWindow *window);
 
-/* vm_op_store_immediate_indexed_word.c */
+/* script_store_table_word.c */
 void script_store_table_word(struct MessageWindow *window);
 
-/* vm_op_store_table_pointer_value.c */
+/* script_store_system_variable.c */
 void script_store_system_variable(struct MessageWindow *window);
 
-/* vm_op_subtract_values.c */
+/* script_subtract.c */
 void script_subtract(struct MessageWindow *window);
 
 /* The jump table read by script_jump_by_choice stores consecutive script addresses. */

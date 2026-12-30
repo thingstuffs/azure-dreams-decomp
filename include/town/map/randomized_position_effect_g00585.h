@@ -12,10 +12,6 @@ struct TimedPrimitiveBody;
 #include "sdk/rand.h"
 
 
-struct Dst;
-
-struct Elem;
-
 
 #include "town/data.h"
 

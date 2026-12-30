@@ -10,10 +10,10 @@
 #include "engine/town.h"
 #include "slus/data.h"
 #include "slus/map_state.h"
-#include "town/shop/position_object_initialization_g01134.h"
+#include "town/map/loose_item_respawn.h"
 #include "town/map.h"
 #include "town/map/resource.h"
-#include "town/shop/state_entry_processing_g00562.h"
+#include "town/system/refresh_familiar_snapshots.h"
 
 #include "town/scene.h"
 #include "town/scene/resource.h"

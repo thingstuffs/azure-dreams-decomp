@@ -126,7 +126,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_198a800.imports.json",
-      "declaration": "include/modules/dungeon_native_abi.h"
+      "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h"
     },
     "D_800814A8": {
       "symbol": "D_800814A8",

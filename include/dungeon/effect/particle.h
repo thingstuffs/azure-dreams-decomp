@@ -321,8 +321,8 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
 void create_layered_sprite_pulse(ObjectPosition *origin);
 void create_random_velocity_child_effect(struct ObjectNodeHeader *parent, s32 color, s16 lifetime, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_short_lived_child_particle(struct ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 motion_z);
-void create_short_lived_colored_particle(struct ObjectNodeHeader *source, s16 duration, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
-void create_ballistic_landing_particle(struct ObjectNodeHeader *source, s16 duration, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
+void create_short_lived_colored_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
+void create_ballistic_landing_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void create_short_lived_red_spark(struct ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 

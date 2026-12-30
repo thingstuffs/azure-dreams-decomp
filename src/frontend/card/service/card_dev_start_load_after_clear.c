@@ -16,7 +16,7 @@ s32 card_dev_start_load_after_clear(void) {
 
     if (card_ui_operation_state == CARD_OPERATION_CLEAR) {
         card_dev_drain_software_events();
-        if (_card_load_80408674(card_selected_channel) == 0) {
+        if (card_server__card_load(card_selected_channel) == 0) {
             card_ui_operation_state = CARD_OPERATION_NONE;
             result = CARD_STATUS_FAILED;
         } else {

@@ -202,7 +202,7 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
                                                   MenuDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position);
-void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode);
+void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 selected_index);
 void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);
 void initialize_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);
 void configure_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);

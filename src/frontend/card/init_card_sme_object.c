@@ -14,18 +14,18 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevSaveDestinationNode *owner)
     ObjectNodeHeader *obj = &card_sme_object.node;
     CardDevMenu4 *heading = NODE_BODY(obj);
 
-    if (find_active_list_node_80047FD8(obj) == 0) {
-        obj = initialize_scene_object_in_buffer_8003C714(0, obj, 0x68);
+    if (card_server_find_active_list_node(obj) == 0) {
+        obj = card_server_initialize_scene_object_in_buffer(0, obj, 0x68);
         if (obj == 0) {
-            printf_8007C040(card_sme_assert_format, card_sme_assert_filename, 0xEE);
-            exit_8007BEF0(1);
+            card_server_printf(card_sme_assert_format, card_sme_assert_filename, 0xEE);
+            card_server_exit(1);
         }
         func_80040560(obj, card_dev_render_panel_hierarchy);
     } else {
 
         card_dev_destroy_command_panel(obj);
         card_sme_object.node.flags &= ~NODE_REMOVE;
-        bzero_8007BFE0(heading, 0x180);
+        card_server_bzero(heading, 0x180);
     }
     card_dev_init_sme_menu_entries(heading, 4);
     obj->sprite = (struct SpriteFrameState *)&heading->frame;

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_state_update_g00548.imports.json",
-      "declaration": "include/town/player/state_update_g00548.h"
+      "declaration": "include/town/minigame/tako_player_controls.h"
     }
   },
   "views": {},

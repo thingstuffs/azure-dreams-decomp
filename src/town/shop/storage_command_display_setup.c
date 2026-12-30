@@ -1,6 +1,6 @@
 /* Set-up of the storage item menu: its owner and first update, its display parts and the layouts of its five
  * commands. */
-#include "town/person/entity_display_owner_g00624.h"
+#include "town/shop/storage_command_display_setup.h"
 #include "town/person.h"
 #include "shared/object_node.h"
 #include "shared/item_menu.h"
@@ -11,13 +11,13 @@ enum { STORAGE_LONG_STRIP_PART = 30 };
 enum { STORAGE_TEXTURE_ARRAY_PART = 31 };
 
 /* Position the storage menu's long strip at (-32, -24) and its texture array at (-112, -24). */
-void initialize_storage_menu_parts(StorageMenuObject *owner) {
-    owner->parts[STORAGE_LONG_STRIP_PART]->handler = &owner->strips->long_list;
-    owner->parts[STORAGE_LONG_STRIP_PART]->position->x = -0x20;
-    owner->parts[STORAGE_LONG_STRIP_PART]->position->y = -0x18;
-    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->handler = owner->strips->part_31;
-    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->position->x = -0x70;
-    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -0x18;
+void initialize_storage_menu_parts(StorageMenuObject *menu) {
+    menu->parts[STORAGE_LONG_STRIP_PART]->handler = &menu->strips->long_list;
+    menu->parts[STORAGE_LONG_STRIP_PART]->position->x = -0x20;
+    menu->parts[STORAGE_LONG_STRIP_PART]->position->y = -0x18;
+    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->handler = menu->strips->part_31;
+    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->x = -0x70;
+    menu->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -0x18;
 }
 
 /* Prepare the storage menu graphics and palette, lay out five commands and position parts 30 and 31. */

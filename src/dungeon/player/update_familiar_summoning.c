@@ -6,7 +6,7 @@
 #include "shared/dungeon_actor_callbacks.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/menu/state.h"

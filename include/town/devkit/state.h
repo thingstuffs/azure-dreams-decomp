@@ -5,7 +5,7 @@
 #include "common.h"
 #include "town/devkit.h"
 
-/* shop_set_entry_step_flag.c */
+/* set_entry_bit_flag.c */
 void set_entry_bit_flag(s32 row_index, s32 entry_index);
 
 extern s32 devkit_flag_test_setup_argument; /* passed on with the result; the routine that takes it does not read it */

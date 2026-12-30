@@ -2,7 +2,7 @@
 #include "shared/dungeon_floor.h"
 #include "dungeon/menu.h"
 #include "dungeon/actor/entity_spawn_load.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 /* Redraws the floor number on the HUD when it has changed. */
 void refresh_hud_floor_number(DungeonMenuSetupBody *menu, MenuDisplayNode *unused_node) {

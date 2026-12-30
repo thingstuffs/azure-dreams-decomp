@@ -15,17 +15,17 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 selected_slot) {
 
     base = &card_dev_info_object;
     panel = NODE_BODY(base);
-    if (find_active_list_node_80047FD8(base) == 0) {
-        base = initialize_scene_object_in_buffer_8003C714(0, base, 0x387);
+    if (card_server_find_active_list_node(base) == 0) {
+        base = card_server_initialize_scene_object_in_buffer(0, base, 0x387);
         if (base == 0) {
-            printf_8007C040(card_info_assert_format, card_info_assert_filename, 0x1A0);
-            exit_8007BEF0(1);
+            card_server_printf(card_info_assert_format, card_info_assert_filename, 0x1A0);
+            card_server_exit(1);
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
         card_dev_refresh_info_object(base);
         card_dev_info_object.flags &= 0x7FFF;
-        bzero_8007BFE0(panel, 0xDFC);
+        card_server_bzero(panel, 0xDFC);
     }
     panel->selected_slot = selected_slot;
     initialize_menu_primitive_entries(panel, 0x15);

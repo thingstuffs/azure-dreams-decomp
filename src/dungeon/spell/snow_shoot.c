@@ -4,7 +4,7 @@
 /* Homing attack movement, linked visual copies, and particle creation. */
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "dungeon/effect/motion/update_nine_effect_launcher.h"
+#include "dungeon/spell/snow_shoot.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
@@ -42,11 +42,11 @@ enum HomingAttackStatus {
 void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
     GpuRectBuffer rect;
     s32 state_or_frames;
-    u8 transition_kind;
+    u8 cast_variant;
     ActorRecord *caster;
     GameWork *game_work;
     PlayerRecord *player;
-    ActorRecord *source_data;
+    ActorRecord *spell_caster;
 
     game_work = &g_game_work;
     state_or_frames = transition->spell.phase;
@@ -57,17 +57,17 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         decode_and_upload_image(tint_transition_image, &rect.rect);
         upload_vram_row_and_cache(tint_transition_vram_row, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         homing_attack_pending = HOMING_ATTACK_PENDING;
-        transition_kind = transition->spell.variant;
+        cast_variant = transition->spell.variant;
         player = (PlayerRecord *)primary_actor_record;
         snow_shoot_value_cleared_at_begin = 0;
-        launcher_spell_variant = transition_kind;
+        launcher_spell_variant = cast_variant;
         /* Reading the caster through its slot keeps the load after launcher_spell_variant. */
         {
             ActorRecord **caster_slot = &transition->spell.caster;
-            source_data = *caster_slot;
+            spell_caster = *caster_slot;
         }
         player->trail_sprite_source = 0;
-        tint_transition_source = source_data;
+        tint_transition_source = spell_caster;
         player->actor.tail.player.attack_spell_id = transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(player);
         primary_actor_record->action_timer = 0x14;
@@ -242,8 +242,8 @@ void move_fade_and_shrink_effect(HomingEffectBody *effect, ObjectPosition *motio
     next_x = motion->x.v + motion->velocity_x.v;
     launcher_part_updates = count_or_scale;
     motion->x.v = next_x;
-    motion->y.v = motion->y.v + motion->velocity_y.v;
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += WORLD_UNITS(3) / 4;
     advance_sprite_animation_and_textures(sprite_data);
     brightness = sprite_data->color.c.r;
@@ -321,7 +321,7 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
     launcher_part_updates = update_count + 1;
     motion->x.v += velocity_x;
     motion->y.v += velocity_y;
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += 0x2000;
     brightness = sprite->color.c.r;
     faded_brightness = brightness - (brightness >> 4);

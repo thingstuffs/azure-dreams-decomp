@@ -1,5 +1,5 @@
 /* Timed target effects, textured quad rendering, scattered fragments, and segment animation. */
-#include "dungeon/effect/sprite/update_directional_actor_effect.h"
+#include "dungeon/spell/aqua_wheel/particle_and_grid_attack.h"
 #include "dungeon/effect/screen.h"
 #include "shared/gpu_packets.h"
 #include "slus.h"
@@ -30,7 +30,7 @@
 #include "shared/audio_commands.h"
 #include "shared/sound_volume.h"
 #include "dungeon/effect/sprite/directional_entries.h"
-#include "dungeon/effect/sprite/render_rotated_grid_surface.h"
+#include "dungeon/spell/aqua_wheel/render_rotated_grid_surface.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/particle.h"
@@ -246,7 +246,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosit
 
 
 /* Moves an animated effect toward the actor's sprite offset and emits randomized fragments until it ends. */
-void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
+void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *emitter)
 {
     SVECTOR attachment_offset;
     s32 last_fragment;
@@ -256,64 +256,64 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     SpriteFrameState *child;
     void *callback;
     SpriteSourceEntry *frame_entry;
-    obj->frame++;
-    obj->spell->particle_flags |= SPELL_PART_ALIVE;
+    emitter->frame++;
+    emitter->spell->particle_flags |= SPELL_PART_ALIVE;
     last_fragment = FRAGMENT_NONE;
 
-    switch (obj->phase) {
+    switch (emitter->phase) {
     case FRAGMENT_SETUP:
-        obj->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
-        obj->clut = GetClut(0x80, DUNGEON_EFFECT_CLUT_Y);
-        obj->tex_height = EFFECT_STRIP_CELL_SPAN;
-        obj->tex_width = EFFECT_STRIP_CELL_SPAN;
-        obj->frame = FRAGMENT_FIRST_FRAME;
-        obj->size = 0x30;
-        obj->phase++;
+        emitter->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+        emitter->clut = GetClut(0x80, DUNGEON_EFFECT_CLUT_Y);
+        emitter->tex_height = EFFECT_STRIP_CELL_SPAN;
+        emitter->tex_width = EFFECT_STRIP_CELL_SPAN;
+        emitter->frame = FRAGMENT_FIRST_FRAME;
+        emitter->size = 0x30;
+        emitter->phase++;
     /* fallthrough */
     case FRAGMENT_APPROACH:
         last_fragment = FRAGMENT_APPROACH_BURST_LAST;
         if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0)) {
-            obj->x.v += (attachment_offset.vx + view_reference_entity.x.w.i - obj->x.w.i) << 14;
-            obj->y.v += (attachment_offset.vy + view_reference_entity.y.w.i - obj->y.w.i) << 14;
-            obj->z.v += (attachment_offset.vz + view_reference_entity.z.w.i - obj->z.w.i) << 14;
-            obj->z.v -= rsin((obj->frame << 11) / FRAGMENT_APPROACH_END) << 9;
+            emitter->x.v += (attachment_offset.vx + view_reference_entity.x.w.i - emitter->x.w.i) << 14;
+            emitter->y.v += (attachment_offset.vy + view_reference_entity.y.w.i - emitter->y.w.i) << 14;
+            emitter->z.v += (attachment_offset.vz + view_reference_entity.z.w.i - emitter->z.w.i) << 14;
+            emitter->z.v -= rsin((emitter->frame << 11) / FRAGMENT_APPROACH_END) << 9;
         }
-        if (obj->frame >= FRAGMENT_APPROACH_END) {
-            obj->timer = 0x10;
-            obj->phase++;
+        if (emitter->frame >= FRAGMENT_APPROACH_END) {
+            emitter->timer = 0x10;
+            emitter->phase++;
         }
         break;
     case FRAGMENT_TRACK_AND_GROW:
         last_fragment = FRAGMENT_GROW_BURST_LAST;
-        if (obj->frame >= FRAGMENT_REDUCE_EMISSION) {
+        if (emitter->frame >= FRAGMENT_REDUCE_EMISSION) {
             last_fragment = FRAGMENT_SPARSE_BURST_LAST;
         }
-        obj->size += 2;
+        emitter->size += 2;
         if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0)) {
-            obj->x.v += (attachment_offset.vx + view_reference_entity.x.w.i - obj->x.w.i) << 15;
-            obj->y.v += (attachment_offset.vy + view_reference_entity.y.w.i - obj->y.w.i) << 15;
-            obj->z.v += (attachment_offset.vz + view_reference_entity.z.w.i - obj->z.w.i) << 15;
+            emitter->x.v += (attachment_offset.vx + view_reference_entity.x.w.i - emitter->x.w.i) << 15;
+            emitter->y.v += (attachment_offset.vy + view_reference_entity.y.w.i - emitter->y.w.i) << 15;
+            emitter->z.v += (attachment_offset.vz + view_reference_entity.z.w.i - emitter->z.w.i) << 15;
         }
-        if (obj->frame >= FRAGMENT_LOOP_END) {
-            obj->frame = FRAGMENT_LOOP_FIRST;
+        if (emitter->frame >= FRAGMENT_LOOP_END) {
+            emitter->frame = FRAGMENT_LOOP_FIRST;
         }
-        obj->timer--;
-        if (obj->timer <= 0 && obj->frame == FRAGMENT_LOOP_LAST) {
-            obj->phase++;
+        emitter->timer--;
+        if (emitter->timer <= 0 && emitter->frame == FRAGMENT_LOOP_LAST) {
+            emitter->phase++;
         }
         break;
     case FRAGMENT_FINAL_BURST:
         last_fragment = FRAGMENT_FINAL_BURST_LAST;
-        if (obj->frame == FRAGMENT_LAST_FRAME) {
-            NODE_MARK_REMOVE(obj);
+        if (emitter->frame == FRAGMENT_LAST_FRAME) {
+            NODE_MARK_REMOVE(emitter);
         }
         break;
     }
 
     fragment_index = last_fragment;
 
-    obj->tex_u = (obj->frame & 3) << 5;
-    obj->tex_v = (obj->frame >> 2) * 32 + 0x80;
+    emitter->tex_u = (emitter->frame & 3) << 5;
+    emitter->tex_v = (emitter->frame >> 2) * 32 + 0x80;
 
     if (fragment_index < 0) {
         return;
@@ -329,11 +329,11 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             register_node(effect, project_sprite_chain);
             child = effect->sprite;
 
-            effect->position->x.v = obj->x.v +
+            effect->position->x.v = emitter->x.v +
                 (((rand() & 0x3FF) - 0x1FF) << 12);
-            effect->position->y.v = obj->y.v +
+            effect->position->y.v = emitter->y.v +
                 (((rand() & 0x3FF) - 0x1FF) << 12);
-            effect->position->z.v = obj->z.v +
+            effect->position->z.v = emitter->z.v +
                 (((rand() & 0x3FF) - 0x1FF) << 11);
 
             child->scale_x = child->scale_y = ONE;
@@ -344,7 +344,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             child->frame_index = 0;
             child->frame_ticks = 0;
             child->color.word = COLOR_NEUTRAL;
-            fragment->spell = obj->spell;
+            fragment->spell = emitter->spell;
             fragment->state = 0;
         }
     } while (--fragment_index >= 0);

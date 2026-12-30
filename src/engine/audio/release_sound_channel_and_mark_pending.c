@@ -5,11 +5,11 @@
 #include "engine/audio/data.h"
 
 /* Stop a playing sequence for bank zero, release the selected bank and mark it for loading. */
-void release_sound_channel_and_mark_pending(s16 channel)
+void release_sound_channel_and_mark_pending(s16 bank_slot)
 {
-    if (channel == AUDIO_BANK_SEQUENCE && (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING)) {
+    if (bank_slot == AUDIO_BANK_SEQUENCE && (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING)) {
         handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
     }
-    release_enabled_sound_channel(channel);
-    sound_playback_state.flags04 |= SOUND_BANK_LOAD_PENDING << channel;
+    release_enabled_sound_channel(bank_slot);
+    sound_playback_state.flags04 |= SOUND_BANK_LOAD_PENDING << bank_slot;
 }

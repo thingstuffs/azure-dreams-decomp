@@ -12,7 +12,7 @@
 void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     u8 brightness;
 
-    motion->velocity_z.v = (motion->velocity_z.v + (body->vertical_acceleration << 0xB));
+    motion->velocity_z.v += body->vertical_acceleration << 0xB;
     body->vertical_acceleration++;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;

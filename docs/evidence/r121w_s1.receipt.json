@@ -4759,7 +4759,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -4788,7 +4788,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -5495,7 +5495,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -5524,7 +5524,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -6231,7 +6231,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -6260,7 +6260,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -6967,7 +6967,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -6996,7 +6996,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -7703,7 +7703,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -7732,7 +7732,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -8439,7 +8439,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -8468,7 +8468,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -9175,7 +9175,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -9204,7 +9204,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -9911,7 +9911,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -9940,7 +9940,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -10647,7 +10647,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -10676,7 +10676,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -11383,7 +11383,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -11412,7 +11412,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -12119,7 +12119,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -12148,7 +12148,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -12855,7 +12855,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -12884,7 +12884,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -13591,7 +13591,7 @@
             },
             "typed_abi": {
               "signature": "void(void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006671C(void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 1,
@@ -13620,7 +13620,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006671C(void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 1,
@@ -24935,7 +24935,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 2,
@@ -24964,7 +24964,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 2,
@@ -25116,7 +25116,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "arity": 2,
@@ -25145,7 +25145,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
                 "arity": 2,
@@ -25781,7 +25781,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -25810,7 +25810,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -26572,7 +26572,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -26601,7 +26601,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -27363,7 +27363,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -27392,7 +27392,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -28154,7 +28154,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -28183,7 +28183,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -28945,7 +28945,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -28974,7 +28974,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -29736,7 +29736,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32,s32,s32,s32)",
-              "source": "include/modules/dungeon_ovl_be1084.h",
+              "source": "include/dungeon/effect/particle/spell_particles.h",
               "definition": "s32 func_80066460(s32, s32, s32, s32)",
               "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
               "arity": 4,
@@ -29765,7 +29765,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32,s32,s32,s32)",
-                "source": "include/modules/dungeon_ovl_be1084.h",
+                "source": "include/dungeon/effect/particle/spell_particles.h",
                 "definition": "s32 func_80066460(s32, s32, s32, s32)",
                 "sha256": "1899880f8ec72c1e87ba03b45aacf452682cb2eb9ad8968001373ecfbbde8cbb",
                 "arity": 4,
@@ -30604,7 +30604,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -30620,7 +30620,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -30631,7 +30631,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -30647,7 +30647,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -30663,7 +30663,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -30679,7 +30679,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -30690,7 +30690,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -30706,7 +30706,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -30745,7 +30745,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -30761,7 +30761,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -30772,7 +30772,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -30788,7 +30788,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -30804,7 +30804,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -30820,7 +30820,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -30831,7 +30831,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -30847,7 +30847,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -30863,7 +30863,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -30879,7 +30879,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -30890,7 +30890,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -30906,7 +30906,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31126,7 +31126,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31142,7 +31142,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31153,7 +31153,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31169,7 +31169,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31185,7 +31185,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31201,7 +31201,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31212,7 +31212,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31228,7 +31228,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31267,7 +31267,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31283,7 +31283,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31294,7 +31294,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31310,7 +31310,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31326,7 +31326,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31342,7 +31342,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31353,7 +31353,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31369,7 +31369,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31385,7 +31385,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31401,7 +31401,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31412,7 +31412,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31428,7 +31428,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31648,7 +31648,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31664,7 +31664,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31675,7 +31675,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31691,7 +31691,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31707,7 +31707,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31723,7 +31723,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31734,7 +31734,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31750,7 +31750,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31789,7 +31789,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31805,7 +31805,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31816,7 +31816,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31832,7 +31832,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31848,7 +31848,7 @@
           "contract": {
             "name": "func_80067E2C",
             "definition": "void func_80067E2C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31864,7 +31864,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_80067E2C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31875,7 +31875,7 @@
             "contract": {
               "name": "func_80067E2C",
               "definition": "void func_80067E2C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31891,7 +31891,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_80067E2C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -31907,7 +31907,7 @@
           "contract": {
             "name": "func_8006658C",
             "definition": "void func_8006658C(void *, void *)",
-            "source": "include/modules/dungeon_ovl_9c32d4.h",
+            "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
             "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
             "row": "dungeon/func_809A32D4",
             "binding": "psyq-sdk-matched-header",
@@ -31923,7 +31923,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,void*)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "definition": "void func_8006658C(void *, void *)",
               "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
             }
@@ -31934,7 +31934,7 @@
             "contract": {
               "name": "func_8006658C",
               "definition": "void func_8006658C(void *, void *)",
-              "source": "include/modules/dungeon_ovl_9c32d4.h",
+              "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
               "header_sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b",
               "row": "dungeon/func_809A32D4",
               "binding": "psyq-sdk-matched-header",
@@ -31950,7 +31950,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,void*)",
-                "source": "include/modules/dungeon_ovl_9c32d4.h",
+                "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
                 "definition": "void func_8006658C(void *, void *)",
                 "sha256": "1341f2f6e0edd899f865161fbf08d2e2ba3436f4e3166a3258d1a6271e27920b"
               }
@@ -34873,7 +34873,7 @@
           "contract": {
             "name": "bzero",
             "definition": "void bzero(void *, s32)",
-            "source": "include/modules/dungeon_dungeon_setup.h",
+            "source": "include/dungeon/level/setup.h",
             "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
             "row": "dungeon/func_802833F4",
             "binding": "psyq-sdk-matched-header",
@@ -34889,7 +34889,7 @@
             },
             "typed_abi": {
               "signature": "void(void*,s32)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "definition": "void bzero(void *, s32)",
               "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
             }
@@ -34900,7 +34900,7 @@
             "contract": {
               "name": "bzero",
               "definition": "void bzero(void *, s32)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
               "row": "dungeon/func_802833F4",
               "binding": "psyq-sdk-matched-header",
@@ -34916,7 +34916,7 @@
               },
               "typed_abi": {
                 "signature": "void(void*,s32)",
-                "source": "include/modules/dungeon_dungeon_setup.h",
+                "source": "include/dungeon/level/setup.h",
                 "definition": "void bzero(void *, s32)",
                 "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
               }
@@ -34990,7 +34990,7 @@
           "contract": {
             "name": "rand",
             "definition": "s32 rand(void)",
-            "source": "include/modules/dungeon_dungeon_setup.h",
+            "source": "include/dungeon/level/setup.h",
             "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
             "row": "dungeon/func_802833F4",
             "binding": "psyq-sdk-matched-header",
@@ -35006,7 +35006,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "definition": "s32 rand(void)",
               "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
             }
@@ -35017,7 +35017,7 @@
             "contract": {
               "name": "rand",
               "definition": "s32 rand(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
               "row": "dungeon/func_802833F4",
               "binding": "psyq-sdk-matched-header",
@@ -35033,7 +35033,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/dungeon_dungeon_setup.h",
+                "source": "include/dungeon/level/setup.h",
                 "definition": "s32 rand(void)",
                 "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
               }
@@ -35049,7 +35049,7 @@
           "contract": {
             "name": "rand",
             "definition": "s32 rand(void)",
-            "source": "include/modules/dungeon_dungeon_setup.h",
+            "source": "include/dungeon/level/setup.h",
             "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
             "row": "dungeon/func_802833F4",
             "binding": "psyq-sdk-matched-header",
@@ -35065,7 +35065,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "definition": "s32 rand(void)",
               "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
             }
@@ -35076,7 +35076,7 @@
             "contract": {
               "name": "rand",
               "definition": "s32 rand(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
               "row": "dungeon/func_802833F4",
               "binding": "psyq-sdk-matched-header",
@@ -35092,7 +35092,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/dungeon_dungeon_setup.h",
+                "source": "include/dungeon/level/setup.h",
                 "definition": "s32 rand(void)",
                 "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
               }
@@ -35108,7 +35108,7 @@
           "contract": {
             "name": "rand",
             "definition": "s32 rand(void)",
-            "source": "include/modules/dungeon_dungeon_setup.h",
+            "source": "include/dungeon/level/setup.h",
             "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
             "row": "dungeon/func_802833F4",
             "binding": "psyq-sdk-matched-header",
@@ -35124,7 +35124,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "definition": "s32 rand(void)",
               "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
             }
@@ -35135,7 +35135,7 @@
             "contract": {
               "name": "rand",
               "definition": "s32 rand(void)",
-              "source": "include/modules/dungeon_dungeon_setup.h",
+              "source": "include/dungeon/level/setup.h",
               "header_sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5",
               "row": "dungeon/func_802833F4",
               "binding": "psyq-sdk-matched-header",
@@ -35151,7 +35151,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/dungeon_dungeon_setup.h",
+                "source": "include/dungeon/level/setup.h",
                 "definition": "s32 rand(void)",
                 "sha256": "32f9321d5653f2c1b037695aafe99e7e91c71d48125f76c8c3e54f572f16dfa5"
               }
@@ -37301,7 +37301,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 rand(void)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 0,
@@ -37330,7 +37330,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 rand(void)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 0,
@@ -37364,7 +37364,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 rand(void)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 0,
@@ -37393,7 +37393,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 rand(void)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 0,
@@ -37427,7 +37427,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 rand(void)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 0,
@@ -37456,7 +37456,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 rand(void)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 0,
@@ -37490,7 +37490,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 rand(void)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 0,
@@ -37519,7 +37519,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 rand(void)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 0,
@@ -37553,7 +37553,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 func_80064584(s32 angle)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 1,
@@ -37582,7 +37582,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 func_80064584(s32 angle)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 1,
@@ -37687,7 +37687,7 @@
             },
             "typed_abi": {
               "signature": "s32(void)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 rand(void)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 0,
@@ -37716,7 +37716,7 @@
               },
               "typed_abi": {
                 "signature": "s32(void)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 rand(void)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 0,
@@ -37750,7 +37750,7 @@
             },
             "typed_abi": {
               "signature": "s32(s32)",
-              "source": "include/modules/town_map_props.h",
+              "source": "include/town/map/yorozu_props.h",
               "definition": "s32 func_80064584(s32 angle)",
               "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
               "arity": 1,
@@ -37779,7 +37779,7 @@
               },
               "typed_abi": {
                 "signature": "s32(s32)",
-                "source": "include/modules/town_map_props.h",
+                "source": "include/town/map/yorozu_props.h",
                 "definition": "s32 func_80064584(s32 angle)",
                 "sha256": "e50a0c374d6cf0046097e5c17ec599e2c447246f1c20806b5b7f872147a13df1",
                 "arity": 1,

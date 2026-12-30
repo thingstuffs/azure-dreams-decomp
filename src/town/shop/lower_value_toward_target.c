@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "town/shop.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
 /* Lowers the display part's x toward the widget's target, or snaps to it and switches callbacks. */
 void lower_value_toward_target(FloatingNumberWidgetBody *widget) {

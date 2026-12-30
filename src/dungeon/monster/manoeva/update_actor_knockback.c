@@ -26,7 +26,7 @@ struct ObjectPosition;
 void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
-    s32 random;
+    s32 split_roll;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
@@ -43,9 +43,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             begin_actor_defeat_with_frames(body, motion, sprite, manoeva_defeat_direction_frames);
             return;
         }
-        random = generate_random_value() & 3;
+        split_roll = generate_random_value() & 3;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            if (random == 0) {
+            if (split_roll == 0) {
                 try_launch_manoeva_split(body, motion, sprite, actor);
             }
             body->tail.scratch.manoeva.timer = -1;
@@ -58,7 +58,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
-        if (random != 0) {
+        if (split_roll != 0) {
             body->tail.scratch.manoeva.timer = -1;
         } else {
             body->tail.scratch.manoeva.timer = 1;

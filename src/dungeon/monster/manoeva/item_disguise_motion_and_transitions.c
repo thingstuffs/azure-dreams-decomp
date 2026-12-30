@@ -2,7 +2,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 /* Updates pending actor actions, motion, and rendering. */
-#include "dungeon/effect/actor_motion_rendering_g00340.h"
+#include "dungeon/monster/manoeva/item_disguise_motion_and_transitions.h"
 #include "dungeon/effect.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/item.h"

@@ -1524,7 +1524,8 @@ def ownership_lines(root, container):
 def switch_record_problems(root):
     """The records of the constants that a routine brings along, <container>.switch_tables.jsonl.
 
-    The digest is the one of the disc's bytes and the last word is not zero (padding is not part of a record), the load
+    The digest is the one of the disc's bytes (of the 16 bytes from the record's start when it is shorter: `hash_size`) and
+    the last word is not zero (padding is not part of a record), the load
     address is as far from the file offset as the owner's (its link list entry, else the address in its true name), the
     data rows named as retired are gone, no two records share a byte, and no ownership line says that the bytes are not C.
     The build reads neither the digest nor the rows.  -> (records, digests asked, owners in a link list, problems)"""
@@ -1550,8 +1551,11 @@ def switch_record_problems(root):
             end = max(end, foff + size)
             if disc is not None:
                 digests += 1
-                if hashlib.sha256(disc[foff:foff + size]).hexdigest() != record.get('sha256'):
-                    problems.append(f'{where}: the digest is not the one of the {size} bytes on the disc')
+                span = max(size, 16)                         # the digest of fewer bytes would give them away
+                if record.get('hash_size', size) != span:
+                    problems.append(f'{where}: a record of {size} bytes needs hash_size {span}')
+                elif hashlib.sha256(disc[foff:foff + span]).hexdigest() != record.get('sha256'):
+                    problems.append(f'{where}: the digest is not the one of the {span} bytes on the disc')
                 if disc[foff + size - 4:foff + size] == bytes(4) and (container, foff) not in ZERO_LAST_WORD:
                     problems.append(f'{where}: the last word is zero, so the record takes in padding')
             entry, address = placed.get(owner), re.search(r'_([0-9A-F]{8})$', rows.get(owner, {}).get('true_name') or '')

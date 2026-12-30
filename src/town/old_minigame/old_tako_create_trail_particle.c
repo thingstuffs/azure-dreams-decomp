@@ -16,17 +16,17 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     ObjectPosition *motion;
     ObjectNodeHeader *slot;
 
-    slot = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    slot = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (slot != 0) {
         slot->update_callback = old_tako_move_particle_until_animation_ends;
-        register_node_8003BC18(slot, project_sprite_chain_8003C558);
+        old_minigame_register_node(slot, old_minigame_project_sprite_chain);
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.v = source_motion->x.v + (-0x70000);
         motion->y.v = source_motion->y.v + (-0x30000);
         motion->z.v = source_motion->z.v;
         motion->velocity_x.v = source_motion->velocity_x.v >> 1;
-        motion->velocity_z.v = ((rand_80071494() & 0x1FF) - 0x100) << 0xA;
+        motion->velocity_z.v = ((old_minigame_rand() & 0x1FF) - 0x100) << 0xA;
         color = 0x00800000;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->tpage_abr = BLEND_ADD_QUARTER;

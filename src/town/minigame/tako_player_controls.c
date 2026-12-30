@@ -1,5 +1,5 @@
 /* The waiting player's input (a step up or down, or a timed action) and the return to standing. */
-#include "town/player/state_update_g00548.h"
+#include "town/minigame/tako_player_controls.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 #include "town/event.h"

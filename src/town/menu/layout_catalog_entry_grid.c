@@ -18,7 +18,7 @@ void layout_catalog_entry_grid(void)
     CatalogPartLayout *initial_pos;
     SpritePartCommand *group_data;
     SpritePartCommand *entry_data;
-    s16 detail_y;
+    s16 digit_y;
     s32 row_offset;
     s32 row;
     s32 column_offset;
@@ -72,14 +72,14 @@ initial_loop:
         (*group_slot)->position->x = column_offset + 0x3E;
         object_index += CATALOG_NUMBER_PARTS;
         object = *group_slot;
-        detail_y = row_offset + 0x30;
+        digit_y = row_offset + 0x30;
         position = object->position;
         group_slot += 1;
-        position->y = detail_y;
+        position->y = digit_y;
         group_data += 1;
         (*group_slot)->position->x = column_offset + 0x44;
         initial_index += 1;
-        (*group_slot)->position->y = detail_y;
+        (*group_slot)->position->y = digit_y;
         group_slot += 1;
     }
 

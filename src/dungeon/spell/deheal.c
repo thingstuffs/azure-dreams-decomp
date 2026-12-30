@@ -3,7 +3,7 @@
 /* Rotating linked particles and their travel toward an actor or terrain endpoint. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/travel/update_rotating_fading_effect.h"
+#include "dungeon/spell/deheal.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/travel.h"
@@ -35,12 +35,12 @@ void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPo
 
 /* Unless a mirror catches it, restores a random amount of the target's HP (an eighth more when HP bit 1 is set), up
    to the maximum, with a popup. */
-void apply_large_random_water_hp_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner) {
+void apply_large_random_water_hp_gain(ActorRecord *target, s32 variant, ActorRecord *owner) {
     s32 hp_gain_or_popup_flags;
     s32 adjusted_amount;
 
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WATER, owner) == 0) {
-        hp_gain_or_popup_flags = get_random_scaled_value(amount_input & 0xFF) + 16;
+        hp_gain_or_popup_flags = get_random_scaled_value(variant & 0xFF) + 16;
         adjusted_amount = hp_gain_or_popup_flags;
         if (target->creature.hp & 2) {
             adjusted_amount = hp_gain_or_popup_flags + ((s16)hp_gain_or_popup_flags >> 3);
@@ -139,8 +139,8 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
 ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index)
 {
     s16 amplitude;
-    s32 angle_x;
-    s32 angle_y;
+    s32 polar_angle;
+    s32 azimuth;
     ObjectNodeHeader *obj;
     RandomizedTargetEffectBody *body;
     SpriteFrameState *sprite;
@@ -148,7 +148,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
 
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != NULL) {
-        s32 trig_x_2;
+        s32 direction_z;
 
         body = NODE_BODY(obj);
         obj->update_callback = update_rotating_fading_effect;
@@ -158,8 +158,8 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
         body->quarter_turn_ticks = owner->travel_ticks;
 
         amplitude = rand() % 48;
-        angle_x = rand() % ANGLE_FULL_TURN;
-        angle_y = rand() % ANGLE_FULL_TURN;
+        polar_angle = rand() % ANGLE_FULL_TURN;
+        azimuth = rand() % ANGLE_FULL_TURN;
 
         body->start_x = start->x.v;
         body->start_y = start->y.v;
@@ -169,8 +169,8 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
             s32 trig_x, trig_y;
             s32 raw_trig_x;
             s32 sample_angle;
-            raw_trig_x = rsin(angle_x);
-            sample_angle = angle_y;
+            raw_trig_x = rsin(polar_angle);
+            sample_angle = azimuth;
             trig_x = raw_trig_x;
             trig_y = rsin(sample_angle);
             trig_x >>= 4;
@@ -183,8 +183,8 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
             s32 trig_x, trig_y;
             s32 raw_trig_x;
             s32 sample_angle;
-            raw_trig_x = rsin(angle_x);
-            sample_angle = angle_y;
+            raw_trig_x = rsin(polar_angle);
+            sample_angle = azimuth;
             trig_x = raw_trig_x;
             trig_y = rcos(sample_angle);
             trig_x >>= 4;
@@ -193,9 +193,9 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
                 (trig_x * trig_y * amplitude);
         }
 
-        trig_x_2 = rcos(angle_x);
+        direction_z = rcos(polar_angle);
         body->target_z = center->z.v +
-            (((trig_x_2 >> 4) * amplitude) << 8);
+            (((direction_z >> 4) * amplitude) << 8);
 
         body->offset_x = body->target_x - start->x.v;
         body->offset_y = body->target_y - start->y.v;

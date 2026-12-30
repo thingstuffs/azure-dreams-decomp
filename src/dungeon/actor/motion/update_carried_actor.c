@@ -29,7 +29,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
     u16 dest_y;
     s32 tile_mask;
     s16 ground_height;
-    s32 flags;
+    s32 state_flags;
     u16 parent_height;
     u16 parent_angle_raw;
     s32 parent_angle;
@@ -39,7 +39,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
     u8 phase;
     u8 tile_x;
     u8 tile_y;
-    SpriteFrameState *parent_data;
+    SpriteFrameState *parent_sprite;
     ObjectPosition *parent_position;
     void *parent_body;
     ActorRecord *carrier;
@@ -51,8 +51,8 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
             return 0;
         }
     } else {
-        parent_data = NODE_HEADER(actor_body->creature.target)->sprite;
-        if (find_flagged_record_by_id(parent_data->source, 0) == 0) {
+        parent_sprite = NODE_HEADER(actor_body->creature.target)->sprite;
+        if (find_flagged_record_by_id(parent_sprite->source, 0) == 0) {
             return 0;
         }
         body->action_phase++;
@@ -68,17 +68,17 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         return 0;
     }
     parent_body = actor_body->creature.target;
-    parent_data = NODE_HEADER(parent_body)->sprite;
+    parent_sprite = NODE_HEADER(parent_body)->sprite;
     parent_position = NODE_HEADER(parent_body)->position;
-    sprite->tile_x = parent_data->tile_x;
-    sprite->tile_y = parent_data->tile_y;
+    sprite->tile_x = parent_sprite->tile_x;
+    sprite->tile_y = parent_sprite->tile_y;
     if (!(actor_body->creature.state_flags & ACTOR_LIFTED)) {
         position->velocity_x.v = position->velocity_y.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         facing = actor_body->creature.target->creature.facing;
         actor_body->creature.movement_facing = facing;
-        sprite->tile_x = parent_data->tile_x + dir_step_x[FACING_DIRECTION(facing)];
-        sprite->tile_y = parent_data->tile_y + dir_step_y[FACING_DIRECTION(actor_body->creature.movement_facing)];
+        sprite->tile_x = parent_sprite->tile_x + dir_step_x[FACING_DIRECTION(facing)];
+        sprite->tile_y = parent_sprite->tile_y + dir_step_y[FACING_DIRECTION(actor_body->creature.movement_facing)];
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor_body->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
@@ -89,12 +89,12 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
             sprite->tile_x = dest_x;
             sprite->tile_y = dest_y;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            flags = actor_body->creature.state_flags | ACTOR_REFRESH_GROUND;
-            actor_body->creature.state_flags = flags;
+            state_flags = actor_body->creature.state_flags | ACTOR_REFRESH_GROUND;
+            actor_body->creature.state_flags = state_flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             set_tile_flags_or_count_occupant(tile_x, tile_y, tile_mask);
@@ -105,7 +105,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         try_move_actor_to_valid_position(body, position, sprite, actor_body);
         return 0;
     }
-    if (get_sprite_attachment_offset(parent_data->source, parent_data, &offset, 0) != 0) {
+    if (get_sprite_attachment_offset(parent_sprite->source, parent_sprite, &offset, 0) != 0) {
         position->x.w.i = *lift_jitter_offsets + (parent_position->x.w.i + offset.vx);
         position->y.w.i = lift_jitter_offsets[1] + (parent_position->y.w.i + offset.vy);
         parent_height = actor_body->creature.target->creature.ground_height;

@@ -66,7 +66,8 @@
         "0x801753DC": "0x8016F3DC",
         "0x80175C48": "0x8016FC48",
         "0x80175C50": "0x8016FC50",
-        "0x80175C58": "0x8016FC58"
+        "0x80175C58": "0x8016FC58",
+        "0x80174910": "0x8016F3DC"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },

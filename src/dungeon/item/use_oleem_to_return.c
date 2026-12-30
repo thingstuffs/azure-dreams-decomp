@@ -7,7 +7,7 @@
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "dungeon/actor/action_control_dispatch_g00352.h"
+#include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"

@@ -11,7 +11,7 @@
 
 /* Move the actor toward the destination tile and finish movement when the timer expires. */
 void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 actor_flags;
+    u16 input_flags;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         g_dungeon_status.movement_frames_left = 0;
@@ -22,9 +22,9 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
         motion->velocity_y.v = ((tile_center(sprite->tile_y) << 0x10)
             - motion->y.v) / g_dungeon_status.movement_frames_left;
     }
-    actor_flags = player->actor.action_work.player.input_flags;
-    if (!(actor_flags & PLAYER_ON_GROUND)) {
-        player->actor.action_work.player.input_flags = actor_flags | PLAYER_LANDING_DUE;
+    input_flags = player->actor.action_work.player.input_flags;
+    if (!(input_flags & PLAYER_ON_GROUND)) {
+        player->actor.action_work.player.input_flags = input_flags | PLAYER_LANDING_DUE;
     }
     g_dungeon_status.movement_frames_left--;
     if (g_dungeon_status.movement_frames_left <= 0) {

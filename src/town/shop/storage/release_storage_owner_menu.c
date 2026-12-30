@@ -8,7 +8,7 @@
 
 
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 
 void release_storage_owner_menu(ObjectNodeHeader *object)
 {

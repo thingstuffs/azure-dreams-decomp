@@ -52,8 +52,8 @@ void old_wheel_update_controller(BettingGame *game) {
         game->bet_units = 0;
         game->bet = 0;
         game->flags = initial_flags & (0xFFFF & ~WHEEL_ROUND_OVER);
-        initialize_town_context_action_802441A4();
-        SD_Call_80058F88(AUDIO_WHEEL_CHOOSE);
+        old_minigame_return_town_player_to_standing();
+        old_minigame_SD_Call(AUDIO_WHEEL_CHOOSE);
         game->state = WHEEL_CHOOSE;
         game->flags &= (0xFFFF & ~WHEEL_BET_COUNTED);
         payout.coin.state = WHEEL_COIN_SHOW_COUNT;
@@ -75,11 +75,11 @@ void old_wheel_update_controller(BettingGame *game) {
         sprite_scale = ONE;
         sprite_entry = betting_game_score_sprite_sources_end;
         do {
-            sign_node = allocate_list_node_800374FC(NODE_WITH_ANIMATION, &old_minigame_node_list);
+            sign_node = old_minigame_allocate_list_node(NODE_WITH_ANIMATION, &old_minigame_node_list);
             if (sign_node != NULL) {
                 sprite_data = sign_node->sprite;
                 sign_node->update_callback = old_wheel_update_hovering_sprite;
-                register_node_8003BC18(sign_node, project_sprite_chain_8003C558);
+                old_minigame_register_node(sign_node, old_minigame_project_sprite_chain);
                 sign_node->position->x.v = (sprite_index << 0x17) + 0x04600000;
                 sign_node->position->y.v = WORLD_UNITS(0x360);
                 sign_node->position->z.v = WORLD_UNITS(-0x200);
@@ -99,16 +99,16 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_CHOOSE:
         if (game->selection != WHEEL_NO_FIELD) {
-            number_widget = create_floating_number_widget_80232868(0, -0x50, 0x40);
+            number_widget = old_minigame_create_floating_number_widget(0, -0x50, 0x40);
             odds = WHEEL_SECTORS_PER_HALF / (game->selection + 1);
             betting_round_handle[0] = number_widget;
             game->odds = odds;
-            if (service_script_controller_80052374(odds) == 0) {
+            if (old_minigame_is_runtime_script_or_map_change_pending(odds) == 0) {
                 town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = town_motion_state.velocity_z.v = 0;
                 player->facing = 0;
-                apply_global_scene_value_802445FC(devkit_standing_direction_frames);
-                player->action_callback = invoke_object_state_callback_802483B8;
-                player->sub_callback = apply_gravity_and_clamp_to_nonpositive_height;
+                old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
+                player->action_callback = old_minigame_invoke_object_state_callback;
+                player->sub_callback = apply_gravity_and_clamp_to_nonpositive_z;
             }
             wheel->phase = WHEEL_SPIN_SPEEDS_UP;
             wheel->phase_value = 0x10;
@@ -146,7 +146,7 @@ void old_wheel_update_controller(BettingGame *game) {
                 wheel->phase = WHEEL_SPIN_PICK_SECTOR;
             }
             game->state = WHEEL_GIVE_BACK;
-            initialize_scene_action_record_80244660(player, &town_motion_state, &devkit_reference_tile_object);
+            old_minigame_start_player_standing(player, &town_motion_state, &devkit_reference_tile_object);
         }
         break;
     case WHEEL_TWIRL:
@@ -179,14 +179,14 @@ void old_wheel_update_controller(BettingGame *game) {
         if ((*position_z >= landing_z) && (rotation == 0)) {
             *position_z = landing_z;
             game->state = WHEEL_READY;
-            initialize_scene_action_record_80244660(player, &town_motion_state, &devkit_reference_tile_object);
-            stop_scene_player_and_defer_action_setup_80244588();
+            old_minigame_start_player_standing(player, &town_motion_state, &devkit_reference_tile_object);
+            old_minigame_stop_scene_player_and_defer_action_setup();
         }
         break;
     }
     case WHEEL_READY:
         if ((input->pressed_buttons & PAD_CIRCLE) && (wheel->phase == WHEEL_SPIN_EVEN)) {
-            apply_global_scene_value_802445FC(devkit_expiring_movement_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_expiring_movement_direction_frames);
             town_motion_state.velocity_y.v = WORLD_UNITS(9) / 2;
             town_motion_state.velocity_z.v = WORLD_UNITS(-12);
             game->frame = 0;
@@ -201,46 +201,46 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         switch (game->frame++) {
         case 0x0:
-            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_target_move_direction_frames);
             break;
         case 0x5:
-            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_action_object_direction_frames);
             break;
         case 0x14:
             town_motion_state.velocity_z.v = WORLD_UNITS(-12);
             town_motion_state.velocity_y.v = WORLD_UNITS(3) / 2;
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         case 0x19:
         case 0x29:
         case 0x35:
-            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_action_object_direction_frames);
             break;
         case 0x15:
         case 0x25:
         case 0x31:
         case 0x3E:
-            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_target_move_direction_frames);
             break;
         case 0x24:
             town_motion_state.velocity_z.v = WORLD_UNITS(-8);
             town_motion_state.velocity_y.v = WORLD_UNITS(2);
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         case 0x30:
             town_motion_state.velocity_z.v = WORLD_UNITS(-4);
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         case 0x3D:
             town_motion_state.velocity_z.v = WORLD_UNITS(-7) / 2;
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         }
         if (wheel->phase == WHEEL_SPIN_PICK_SECTOR) {
             town_motion_state.velocity_z.v = WORLD_UNITS(-5);
             town_motion_state.velocity_y.v = 0;
             town_motion_state.z.v = WORLD_UNITS(-64);
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             game->frame = 0;
             game->state = WHEEL_HOP;
         }
@@ -252,39 +252,39 @@ void old_wheel_update_controller(BettingGame *game) {
         case 0:
         case 11:
         case 19:
-            apply_global_scene_value_802445FC(devkit_target_move_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_target_move_direction_frames);
             break;
         case 5:
-            apply_global_scene_value_802445FC(devkit_action_object_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_action_object_direction_frames);
             break;
         case 10:
             town_motion_state.velocity_z.v = WORLD_UNITS(-4);
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         case 18:
             town_motion_state.velocity_z.v = WORLD_UNITS(-3);
         /* fallthrough */
         case 26:
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             break;
         }
         if (game->frame == 0x1C) {
             wheel->phase = WHEEL_SPIN_SLOWS_DOWN;
             town_motion_state.velocity_z.v = 0;
             town_motion_state.z.v = WORLD_UNITS(-64);
-            apply_global_scene_value_802445FC(devkit_standing_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_standing_direction_frames);
             game->frame = 3;
             game->state = WHEEL_RIDE;
         }
         break;
     case WHEEL_RIDE:
-        town_motion_state.x.v = (rsin_8006A3A4(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
-        town_motion_state.y.v = (rcos_8006A470(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
+        town_motion_state.x.v = (old_minigame_rsin(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
+        town_motion_state.y.v = (old_minigame_rcos(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
         if (--game->frame == 0) {
-            apply_global_scene_value_802445FC(devkit_button_transition_direction_frames);
+            old_minigame_set_player_direction_frames(devkit_button_transition_direction_frames);
         }
         if (wheel->phase == WHEEL_SPIN_STANDS) {
-            initialize_town_context_action_802441A4();
+            old_minigame_return_town_player_to_standing();
             if (game->selection == game->result) {
                 wheel->phase = WHEEL_SPIN_WON_BEGIN;
                 game->timer = 0x1E;
@@ -334,7 +334,7 @@ void old_wheel_update_controller(BettingGame *game) {
             if (coin_count > 0) {
                 do {
                     for (;;) {
-                        payout.coin.kind = rand_80071494() % WHEEL_COIN_KIND_COUNT;
+                        payout.coin.kind = old_minigame_rand() % WHEEL_COIN_KIND_COUNT;
                         if (payout.remaining[payout.coin.kind] > 0) {
                             payout.remaining[payout.coin.kind]--;
                             break;
@@ -345,8 +345,8 @@ void old_wheel_update_controller(BettingGame *game) {
                     payout_or_index++;
                     payout.position.y.v = WORLD_UNITS(0x360);
                     payout.position.z.v = WORLD_UNITS(-128);
-                    payout.position.velocity_x.v = rsin_8006A3A4(coin_angle) * 0x140;
-                    payout.position.velocity_y.v = rcos_8006A470(coin_angle) * 0x140;
+                    payout.position.velocity_x.v = old_minigame_rsin(coin_angle) * 0x140;
+                    payout.position.velocity_y.v = old_minigame_rcos(coin_angle) * 0x140;
                     payout.position.velocity_z.v = WORLD_UNITS(-8);
                     old_wheel_create_bouncing_pickup(&payout.coin, &payout.position);
                 } while (payout_or_index < coin_count);
@@ -357,7 +357,7 @@ void old_wheel_update_controller(BettingGame *game) {
     }
     case WHEEL_PAY_OUT:
         if (--game->timer <= 0) {
-            set_advance_inner_value_callback_80232A08(betting_round_handle[0]);
+            old_minigame_set_advance_inner_value_callback(betting_round_handle[0]);
             game->state = WHEEL_RESET;
             game->flags |= WHEEL_ROUND_OVER;
         }
@@ -369,7 +369,7 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         game->bet_units -= 2;
         if (game->bet_units <= 0) {
-            set_advance_inner_value_callback_80232A08(betting_round_handle[0]);
+            old_minigame_set_advance_inner_value_callback(betting_round_handle[0]);
             game->bet_units = 0;
             game->state = WHEEL_RESET;
             game->flags |= WHEEL_ROUND_OVER | WHEEL_BET_COUNTED;

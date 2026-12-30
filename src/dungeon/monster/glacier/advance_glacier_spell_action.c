@@ -36,10 +36,10 @@
 
 static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite)
 {
-    u8 first_frame = glacier_spell_effect_frames[0];
+    u8 frame_group = glacier_spell_effect_frames[0];
 
     sprite->frameTable = glacier_spell_effect_frames;
-    select_sprite_entry(sprite, first_frame, 0);
+    select_sprite_entry(sprite, frame_group, 0);
     sprite->tpage_abr = BLEND_ADD;
     sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

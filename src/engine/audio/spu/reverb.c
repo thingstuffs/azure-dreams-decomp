@@ -1,7 +1,7 @@
 /* SPU reverb settings and work area reservation. */
 #include "common.h"
 #include "slus.h"
-#include "slus/jtbl_80057A94.h"
+#include "engine/audio/tone_and_reverb.h"
 
 void enable_spu_reverb(void) {
     SpuReserveReverbWorkArea(1);
@@ -37,8 +37,8 @@ int set_reverb_depth(short left_depth, short right_depth) {
     int scaled_right = right_depth;
 
     attributes.mask = SPU_REV_DEPTHL | SPU_REV_DEPTHR;
-    scaled_left = scaled_left << 8;
-    scaled_right = scaled_right << 8;
+    scaled_left <<= 8;
+    scaled_right <<= 8;
     attributes.depth.left = scaled_left;
     attributes.depth.right = scaled_right;
     return SpuSetReverbModeParam(&attributes);

@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern u8 barong_spell_direction_frames[];
-extern u8 barong_frame_set_1[ ];
+extern u8 barong_carried_direction_frames[ ];
 extern u8 barong_sleep_direction_frames[];
 extern u8 barong_hold_direction_frames[ ];
 extern u8 barong_hurt_direction_frames[ ];

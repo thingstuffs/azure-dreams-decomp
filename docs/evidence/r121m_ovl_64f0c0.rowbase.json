@@ -1177,7 +1177,7 @@
   "native_proof_artifacts": "work/module_proofs/town_ovl_64f0c0/module/receipt.json",
   "source_sha256": {
     "src/town/modules/ovl_64f0c0.c": "82c620425ed21e6028c9490d3c3eccdb8c37c7f2c7546a5ff252860c9b9e58e7",
-    "include/modules/town_ovl_64f0c0.h": "d78e33819fd229c70155af98dbd12a11b6b4a6634fa537c9919defc490ac45ce",
+    "include/town/scene/pop_house/pop_house_entries.h": "d78e33819fd229c70155af98dbd12a11b6b4a6634fa537c9919defc490ac45ce",
     "src/town/func_806CF0C0.c": "1c0c7fa740c8a96b25afeb40f59ddcd2b1c6aa911d46b044357d7d084507ab66"
   },
   "retail_body_sha256": {

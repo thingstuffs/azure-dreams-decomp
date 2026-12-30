@@ -25,7 +25,7 @@ enum {
 /* Starts 151 orbiting particles at the center in alternating directions; after waits of 60 and 8 ticks, ends the
  * pending action and removes itself. */
 void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
-    OrbitingEffectParticleBody *entry_data;
+    OrbitingEffectParticleBody *particle;
     s32 spawn_index;
     void *sprite_source;
     SpriteFrameState *sprite;
@@ -39,7 +39,7 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
         for (spawn_index = 0x96; spawn_index >= 0; spawn_index--) {
             entry = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (entry != NULL) {
-                entry_data = NODE_BODY(entry);
+                particle = NODE_BODY(entry);
                 entry->update_callback = update_orbiting_effect_particle;
                 register_node(entry, project_sprite_chain);
                 sprite = entry->sprite;
@@ -49,14 +49,14 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
                 sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->frame_entry = directional_sprite_entries;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite_source = directional_sprite_entries[0].source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0;
                 sprite->source = sprite_source;
-                __builtin_memcpy(&entry_data->origin, &controller->center, sizeof(controller->center));
-                entry_data->turn_direction = (spawn_index & 1) ? 1 : -1;
+                __builtin_memcpy(&particle->origin, &controller->center, sizeof(controller->center));
+                particle->turn_direction = (spawn_index & 1) ? 1 : -1;
                 entry->position->z.w.i = controller->center.z;
             }
         }

@@ -11,7 +11,7 @@ void old_snowball_retire_text_on_completion(TextGlyphBody *text) {
     s16 state;
     s32 remaining;
     u16 next_state;
-    u16 flags;
+    u16 text_flags;
     TownCollectionSequence *sequence;
 
     state = text->state;
@@ -21,10 +21,10 @@ void old_snowball_retire_text_on_completion(TextGlyphBody *text) {
         remaining = --text->timer;
         if (remaining <= 0) {
             next_state = text->state;
-            flags = text->flags;
+            text_flags = text->flags;
             next_state++;
-            flags &= ~TEXT_HIDDEN;
-            text->flags = flags;
+            text_flags &= ~TEXT_HIDDEN;
+            text->flags = text_flags;
             text->state = next_state;
             return;
         }

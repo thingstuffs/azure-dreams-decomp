@@ -10,8 +10,8 @@ void build_screen_outline(
 {
     SVECTOR corners[4];
     SVECTOR transformed_corners[4];
-    s32 screen_origin[2];
-    SVECTOR screen_point;
+    s32 camera_origin[2];
+    SVECTOR view_offset;
     SVECTOR center;
     GameWork *view_geometry;
     s32 corner_index;
@@ -35,8 +35,8 @@ void build_screen_outline(
     corners[0].vy = corners[1].vy = top;
 
     bottom = view->clip_y + view->clip_height;
-    screen_origin[0] = 0;
-    screen_origin[1] = 0;
+    camera_origin[0] = 0;
+    camera_origin[1] = 0;
     corners[2].vy = bottom;
     corners[3].vy = bottom;
 
@@ -46,7 +46,7 @@ void build_screen_outline(
 
     /* BYTES: The zero point is cleared as two whole words; clearing the three members of an SVECTOR changes the code. */
     world_to_local_position(
-        (SVECTOR *)screen_origin,
+        (SVECTOR *)camera_origin,
         &points[5]);
 
     for (corner_index = 3; corner_index >= 0; corner_index--) {
@@ -59,10 +59,10 @@ void build_screen_outline(
 
     if (use_fallback != 0) {
         angle = view_geometry->view.camera_rotation.parts.viewAngle + 0x600;
-        screen_point.vx = view_geometry->view.view_offset.parts.vx;
-        screen_point.vy = view_geometry->view.view_offset.parts.vy;
-        screen_point.vz = view_geometry->view.view_offset.parts.vz;
-        world_to_local_position(&screen_point, &center);
+        view_offset.vx = view_geometry->view.view_offset.parts.vx;
+        view_offset.vy = view_geometry->view.view_offset.parts.vy;
+        view_offset.vz = view_geometry->view.view_offset.parts.vz;
+        world_to_local_position(&view_offset, &center);
 
         for (corner_index = 3; corner_index >= 0; corner_index--) {
             cos_angle = rcos(angle);

@@ -16,10 +16,10 @@ enum { PAD_REPLY_LENGTH = 0x22 };
 extern u8 controller_port_one_reply[];
 extern u8 controller_port_two_reply[];
 
-/* get_pad_buttons.c */
+/* get_held_pad_buttons.c */
 s32 get_held_pad_buttons(void);
 
-/* get_pad_trigger_buttons.c */
+/* get_pressed_pad_buttons.c */
 s32 get_pressed_pad_buttons(void);
 
 #endif

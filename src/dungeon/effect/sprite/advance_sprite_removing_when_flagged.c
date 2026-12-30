@@ -3,6 +3,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
+#include "dungeon/monster/sprite_callbacks.h"
 
 /* Removes the sprite's node once its animation has finished, advancing the animation each update. */
 void advance_sprite_removing_when_flagged(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {

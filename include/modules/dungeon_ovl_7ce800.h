@@ -9,7 +9,7 @@ struct LitMeshSprite;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level/scripted_boundary.h"
 #include "dungeon/actor/active_action_data.h"

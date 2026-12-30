@@ -15,7 +15,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/travel.h"
-#include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/spell/deaforth.h"
 #include "dungeon/level/movement_limits.h"
 
 

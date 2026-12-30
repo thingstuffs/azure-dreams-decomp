@@ -27,7 +27,7 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
     ActorRecord *drop;
     ObjectNodeHeader *spawned_obj;
     SpriteFrameState *spawned_render;
-    ActorRecord *spawned_data;
+    ActorRecord *drop_alias;
     void *render_asset;
     ObjectPosition *spawned_transform;
     s32 scale;
@@ -56,9 +56,9 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
                 register_node(spawned_obj, project_sprite_chain);
                 spawned_render->color.word = COLOR_NEUTRAL;
                 spawned_render->scale_y = scale;
-                spawned_data = NODE_BODY(spawned_obj);
+                drop_alias = NODE_BODY(spawned_obj);
                 spawned_render->scale_x = scale;
-                drop = spawned_data;
+                drop = drop_alias;
                 if (actor_data->creature.carried_item.kind == ITEM_KIND_EGG) {
                     render_asset = item_effect_descriptor;
                     spawned_render->source = render_asset;
@@ -69,10 +69,10 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
                 }
                 drop->tail.scratch.picket_drop.tile_x = sprite->tile_x;
                 drop->tail.scratch.picket_drop.tile_y = sprite->tile_y;
-                spawned_data->creature.carried_item =
+                drop_alias->creature.carried_item =
                     actor_data->creature.carried_item;
                 create_tracked_effect(spawned_obj, TRACKED_SHADOW_STANDARD, 0, 0);
-                spawned_obj->update_callback = &func_80173770;
+                spawned_obj->update_callback = &update_carried_item_drop_effect;
             }
             actor_data->creature.carried_item.subtype = 0;
             actor_data->creature.carried_item.kind = ITEM_KIND_NONE;

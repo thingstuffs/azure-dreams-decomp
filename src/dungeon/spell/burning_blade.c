@@ -2,7 +2,7 @@
 #include "dungeon/effect.h"
 /* Draws two ellipses for Burning Blade, tints the target and sends sprites spiraling out. Waits for the parts to
  * finish fading. */
-#include "dungeon/effect/motion/update_directional_actor_effect.h"
+#include "dungeon/spell/burning_blade.h"
 #include "dungeon/effect/screen/menu.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -38,12 +38,12 @@ enum SpiralDarkeningPhase {
 void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_position) {
     GpuRectBuffer upload_rect;
     s32 stage;
-    ActorRecord *model;
-    SpriteFrameState *model_colors;
+    ActorRecord *target;
+    SpriteFrameState *target_sprite;
     ActorRecord *actor_state;
     u16 facing;
-    ActorRecord *model_owner;
-    ActorRecord *actor_counters;
+    ActorRecord *primary_actor;
+    ActorRecord *player;
     ActorRecord **actor_slot;
 
     stage = effect->spell.phase;
@@ -65,10 +65,10 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        actor_counters = *actor_slot;
+        player = *actor_slot;
         effect->timer = 0x12;
-        actor_counters->action_data.halves.high--;
-        actor_counters->tail.player.attack_spell_id = effect->spell.spell_id;
+        player->action_data.halves.high--;
+        player->tail.player.attack_spell_id = effect->spell.spell_id;
         actor_state = *actor_slot;
         actor_state->tail.player.attack_spell_variant = effect->spell.variant;
         actor_state = *actor_slot;
@@ -84,28 +84,28 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
         if (effect->timer > 0) {
             break;
         }
-        model_owner = primary_actor_record;
+        primary_actor = primary_actor_record;
         effect->timer = 0x20;
         create_spiral_spawner(NODE_HEADER(effect), effect->facing, effect->spell.variant,
-            model_owner->creature.target);
+            primary_actor->creature.target);
         effect->spell.phase++;
         break;
     case SPIRAL_DARKENING_DARKEN_TARGET:
-        model = primary_actor_record->creature.target;
-        if (model != 0) {
-            model_colors = NODE_HEADER(model)->sprite;
-            model->creature.state_flags |= ACTOR_NO_STATUS_TINT;
-            model_colors->color.c.r -= 4;
-            model_colors->color.c.g -= 4;
-            model_colors->color.c.b -= 4;
-            if (model_colors->color.c.r < 0x20) {
-                model_colors->color.c.r = 0x20;
+        target = primary_actor_record->creature.target;
+        if (target != 0) {
+            target_sprite = NODE_HEADER(target)->sprite;
+            target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+            target_sprite->color.c.r -= 4;
+            target_sprite->color.c.g -= 4;
+            target_sprite->color.c.b -= 4;
+            if (target_sprite->color.c.r < 0x20) {
+                target_sprite->color.c.r = 0x20;
             }
-            if (model_colors->color.c.g < 0x20) {
-                model_colors->color.c.g = 0x20;
+            if (target_sprite->color.c.g < 0x20) {
+                target_sprite->color.c.g = 0x20;
             }
-            if (model_colors->color.c.b < 0x20) {
-                model_colors->color.c.b = 0x20;
+            if (target_sprite->color.c.b < 0x20) {
+                target_sprite->color.c.b = 0x20;
             }
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
@@ -114,10 +114,10 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
                 break;
             }
         }
-        model = dungeon_player_actor->actor.creature.target;
-        if (model != 0) {
-            model_colors = NODE_HEADER(model)->sprite;
-            model_colors->color.word = COLOR_NEUTRAL;
+        target = dungeon_player_actor->actor.creature.target;
+        if (target != 0) {
+            target_sprite = NODE_HEADER(target)->sprite;
+            target_sprite->color.word = COLOR_NEUTRAL;
         }
         spiral_effect_stop_flag = 1; effect->spell.phase++;
         break;

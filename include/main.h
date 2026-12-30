@@ -35,7 +35,7 @@ s32 card_boot_get_operation_state(void);
 /* card_advance_selected_operation.c */
 s32 card_advance_selected_operation(void);
 
-/* card_boot_poll_state_two_transition.c */
+/* card_boot_start_load_after_clear.c */
 s32 card_boot_start_load_after_clear(void);
 
 /* card_poll_selected_operation_state.c */
@@ -74,7 +74,7 @@ s32 *card_boot_debounce_card_presence(void);
 /* no_op_card_stub.c */
 void no_op_card_stub(void);
 
-/* card_boot_has_selected_channel.c */
+/* card_boot_get_selected_channel_index.c */
 s32 card_boot_get_selected_channel_index(void);
 
 /* card_boot_read_file_units_128.c */
@@ -101,6 +101,6 @@ void card_boot_refresh_directory_summary(void);
 /* card_boot_get_remaining_block_summary.c */
 s32 card_boot_get_remaining_block_summary(void);
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 
 #endif

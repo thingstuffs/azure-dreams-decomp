@@ -12,7 +12,7 @@
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
@@ -290,7 +290,7 @@ enum LodownCopyStatus {
  */
 void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
-    Rect rect;
+    Rect capture_rect;
     Rect draw_rect;
     SignedPair16 capture_origin;
     ObjectPosition *target_position;
@@ -304,16 +304,16 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     u8 *column_cursor;
     u8 *row_cursor;
 
-    rect = lodown_copy_rect;
+    capture_rect = lodown_copy_rect;
     draw_rect = rising_clear_cell_rect;
     state = effect->state;
     lodown_children_updated = LODOWN_CHILDREN_ACTIVE;
 
     switch (state) {
     case LODOWN_COPY_CAPTURE:
-        capture_origin.x = rect.x + (rect.w >> 1);
-        capture_origin.y = rect.y + 0x48;
-        draw_transformed_sprite_with_clip_rect(effect->target, &rect, &capture_origin, CLIP_CLEAR_BACKGROUND,
+        capture_origin.x = capture_rect.x + (capture_rect.w >> 1);
+        capture_origin.y = capture_rect.y + 0x48;
+        draw_transformed_sprite_with_clip_rect(effect->target, &capture_rect, &capture_origin, CLIP_CLEAR_BACKGROUND,
                                                CLIP_SET_PRIORITY);
 
         target_position = NODE_HEADER(effect->target)->position;

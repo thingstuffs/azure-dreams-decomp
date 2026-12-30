@@ -22,26 +22,26 @@ s32 old_mole_initialize(void)
     MenuLineBody *panel;
     s32 i;
 
-    set_resident_bit_80050BFC(F_sbs09_pad05);
-    load_default_object_palette_8003F8A8(7);
+    old_minigame_set_resident_bit(F_sbs09_pad05);
+    old_minigame_load_default_object_palette(7);
     func_800351A8(0x3E, CATALOG_MARK_AVAILABLE);
 
-    object = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
+    object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
     i = MOLE_COLUMN_REMAINING;
     if (object != 0) {
         anchor = NODE_BODY(object);
         object->update_callback = old_mole_update_controller;
         anchor->spawns_left = MOLE_ROUND_SIZE;
-        anchor->hole_index = rand_80071494() & MOLE_PATH_INDEX_MASK;
+        anchor->hole_index = old_minigame_rand() & MOLE_PATH_INDEX_MASK;
         anchor->flags |= MOLE_GAME_NONE_MISSED;
     }
 
     do {
-        object = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (object != 0) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_retire_label_on_completion;
-            register_node_8003BC18(object, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(object, old_minigame_build_text_glyph_sprites);
             label->y = 0xB4;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -55,11 +55,11 @@ s32 old_mole_initialize(void)
 
     i = MOLE_COLUMN_REMAINING;
     while (i >= MOLE_COLUMN_HITS) {
-        object = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (object != 0) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_update_counter_text;
-            register_node_8003BC18(object, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(object, old_minigame_build_text_glyph_sprites);
             label->y = 0xC4;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -85,11 +85,11 @@ s32 old_mole_initialize(void)
 
     i = MOLE_COLUMN_REMAINING;
     while (i >= MOLE_COLUMN_HITS) {
-        object = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (object != 0) {
             panel = NODE_BODY(object);
             object->update_callback = old_mole_fade_tile_on_completion;
-            register_node_8003BC18(object, build_menu_line_tile_packets_8005888C);
+            old_minigame_register_node(object, old_minigame_build_menu_line_tile_packets);
             panel->panel.y = 0xB0;
             panel->panel.width = 0x50;
             panel->panel.height = 0x20;

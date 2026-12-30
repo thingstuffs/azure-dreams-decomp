@@ -3,12 +3,12 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/rectangle_effect_updated_data.h"
-#include "dungeon/effect/particle/get_a_random_sign_either.h"
+#include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 
 
 
 
-#include "dungeon/effect/sprite/render_rotated_effect_quads.h"
+#include "dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
 
 #include "dungeon/data.h"
 

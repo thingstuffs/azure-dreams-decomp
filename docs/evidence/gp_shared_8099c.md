@@ -45,7 +45,7 @@ The unchanged standalone setter moved from 2.7.2 to 2.8.1 through
 `land_recipe_move.py`, tag `gp_8099c`: rule 2 holds, its object hash is unchanged,
 and the full image passes. The active module uses
 `src/slus/konami_runtime_gp_shared_8099c.c`, shared declarations in
-`include/slus/gp_shared_8099c.h`, and one ordinary zero-initialized signed word.
+`include/engine/object/linked_sprite_display.h`, and one ordinary zero-initialized signed word.
 Duplicate common includes and the setter's unused accessor macros were removed.
 Both function bodies and the renderer's existing pins are unchanged.
 

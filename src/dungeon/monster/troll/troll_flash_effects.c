@@ -273,7 +273,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             y_table_addr += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_entry = (s16 *)y_table_addr; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_offset = y_entry[1];
-            target_y_delta_or_origin = target_y_delta_or_origin - effect_coord;
+            target_y_delta_or_origin -= effect_coord;
             y_offset <<= 4;
             target_y_delta_or_origin -= y_offset;
             /* The drawer doubles the shot vector, so halve the distance toward zero. */
@@ -346,7 +346,7 @@ void create_troll_ranged_target_effect(ActorRecord *body, ObjectPosition *source
     *effect_sprite = *sprite_template;
     effect_sprite->scale_x = effect_sprite->scale_y = ONE;
     effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-    effect_sprite->flags = effect_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+    effect_sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     register_node(effect, project_sprite_chain);
     effect_sprite->frameTable = &troll_ranged_effect_direction_frames;
     select_sprite_entry(effect_sprite,
@@ -407,7 +407,7 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
         register_node(init_obj, draw_linked_segmented_motion_lines);
         effect_sprite = node->sprite;
         effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
-        effect_sprite->flags = effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = node->position;
         effect_pos->x.w.i = position->x.w.i;
         effect_pos->y.w.i = position->y.w.i;
@@ -569,18 +569,18 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_y = tile_y;
-    ActorRecord *result;
+    ActorRecord *spawned_actor;
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ActorRecord *actor;
 
-    result = 0;
+    spawned_actor = 0;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
-        result = NODE_BODY(object);
+        spawned_actor = NODE_BODY(object);
         object->update_callback = update_entity_callbacks_and_floor_motion;
-        result->creature.species = MONSTER_TROLL;
+        spawned_actor->creature.species = MONSTER_TROLL;
         register_node(object, project_sprite_chain);
         position = object->position;
         position->z.w.i = spawn_height;
@@ -588,37 +588,38 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         sprite->frameTable = troll_sword_idle_direction_frames;
-        actor = result;
-        result->creature.carried_item.subtype = ITEM_HAMMER;
-        result->creature.carried_item.kind = ITEM_KIND_SWORD;
-        result->creature.carried_item.flags = ITEM_IN_USE;
+        actor = spawned_actor;
+        spawned_actor->creature.carried_item.subtype = ITEM_HAMMER;
+        spawned_actor->creature.carried_item.kind = ITEM_KIND_SWORD;
+        spawned_actor->creature.carried_item.flags = ITEM_IN_USE;
         if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
-            result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            result->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             if (entity_spawn_variant_code < TROLL_BOW_GUN_MIN_VARIANT) {
-                result->creature.carried_item.subtype = ITEM_HAMMER;
+                spawned_actor->creature.carried_item.subtype = ITEM_HAMMER;
             } else if (entity_spawn_variant_code < TROLL_SWORD_MIN_VARIANT) {
-                result->creature.carried_item.subtype = ITEM_BOW_GUN;
+                spawned_actor->creature.carried_item.subtype = ITEM_BOW_GUN;
             } else {
-                result->creature.carried_item.subtype = ITEM_TROLL_SWORD;
+                spawned_actor->creature.carried_item.subtype = ITEM_TROLL_SWORD;
             }
         } else if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
-            result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
-            result->creature.state_flags |= ACTOR_PLAYER_SIDE;
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
             if (entity_spawn_variant_code < TROLL_BOW_GUN_MIN_VARIANT) {
-                result->creature.carried_item.subtype = ITEM_HAMMER;
+                spawned_actor->creature.carried_item.subtype = ITEM_HAMMER;
             } else if (entity_spawn_variant_code < TROLL_SWORD_MIN_VARIANT) {
-                result->creature.carried_item.subtype = ITEM_BOW_GUN;
+                spawned_actor->creature.carried_item.subtype = ITEM_BOW_GUN;
             } else {
-                result->creature.carried_item.subtype = ITEM_TROLL_SWORD;
+                spawned_actor->creature.carried_item.subtype = ITEM_TROLL_SWORD;
             }
 
-            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(result->creature.property_flags & ACTOR_RESIST_SLEEP)
+            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 &&
+                !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)
                 && (generate_random_value() & 1)) {
-                set_or_clear_actor_status_slot(result, STATUS_SLEEP,
+                set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
                     NEW_MONSTER_SLEEP_TIME());
-                switch (result->creature.carried_item.subtype) {
+                switch (spawned_actor->creature.carried_item.subtype) {
                 case ITEM_TROLL_SWORD:
                     if (sprite->frameTable != troll_sword_sleep_direction_frames) {
                         sprite->frameTable = troll_sword_sleep_direction_frames;
@@ -641,24 +642,24 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_troll_behavior;
-        try_move_actor_to_valid_position(actor, position, sprite, result);
-        switch (result->creature.carried_item.subtype) {
+        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
+        switch (spawned_actor->creature.carried_item.subtype) {
         case ITEM_TROLL_SWORD:
             if (sprite->frameTable != troll_sword_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_sword_idle_direction_frames, result->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_sword_idle_direction_frames, spawned_actor->creature.facing);
             }
             break;
         case ITEM_HAMMER:
             if (sprite->frameTable != troll_hammer_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_hammer_idle_direction_frames, result->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_idle_direction_frames, spawned_actor->creature.facing);
             }
             break;
         case ITEM_BOW_GUN:
             if (sprite->frameTable != troll_bow_gun_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_idle_direction_frames, result->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_idle_direction_frames, spawned_actor->creature.facing);
             }
             break;
         }
     }
-    return result;
+    return spawned_actor;
 }

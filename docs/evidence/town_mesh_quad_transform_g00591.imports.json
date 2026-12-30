@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_mesh_quad_transform_g00591.imports.json",
-      "declaration": "include/town/event/mesh_quad_transform_g00591.h"
+      "declaration": "include/town/player/effect/colored_line_mesh_rendering.h"
     }
   },
   "views": {},

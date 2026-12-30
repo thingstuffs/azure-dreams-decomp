@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-      "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+      "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-      "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+      "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
     },
     "D_8006CD00": {
       "symbol": "D_8006CD00",
@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-      "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+      "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
     },
     "D_800814A8": {
       "symbol": "D_800814A8",
@@ -53,7 +53,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-      "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+      "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
     },
     "D_80083460": {
       "symbol": "D_80083460",
@@ -62,7 +62,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-      "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+      "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
     }
   },
   "views": {},

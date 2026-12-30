@@ -10,9 +10,6 @@
 #include "dungeon/system.h"
 #include "engine/node.h"
 
-struct Dst;
-struct Elem;
-
 
 /* Create an effect at the source position and play its sound. */
 void spawn_cascading_trail_emitter(void) {

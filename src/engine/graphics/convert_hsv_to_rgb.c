@@ -1,4 +1,4 @@
-#include "slus/jtbl_8004CECC.h"
+#include "engine/graphics/convert_hsv_to_rgb.h"
 
 #include "common.h"
 
@@ -35,7 +35,7 @@ SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor 
         channel_max = (0xFF) & (value);
         sat_byte = saturation & 0xFF;
         channel_min = (channel_max * (0xFF00 - (sat_byte << 8)) + 0x7F80) / 0xFF00;
-        hue = hue % 0x600;
+        hue %= 0x600;
         sector = hue >> 8;
         hue_frac = hue & HSV_FRACTION_MASK;
         channel_fall = (channel_max * (0xFF00 - sat_byte * hue_frac) + 0x7F80) / 0xFF00;

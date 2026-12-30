@@ -3,28 +3,28 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 #include "slus/data.h"
-#include "slus/jtbl_80057D20.h"
+#include "engine/audio/sequence/channel_and_voice_control.h"
 
 /* Resets the sequence tracks and channels, every voice and the controls of channel 11, and keys all voices off. */
 void audio_reset_all_voices(void) {
     AudioChannelControl *channel;
     s32 slot;
-    s32 all_flags;
-    s32 slot_flags;
+    s32 all_voice_mask;
+    s32 voice_mask;
 
     audio_reset_sequence_tracks_and_channels();
 
-    all_flags = 0;
+    all_voice_mask = 0;
     for (slot = 0; slot < audio_voice_count; slot++) {
         audio_voice_records[slot].index = slot;
         audio_voice_records[slot].active = 0;
         audio_voice_records[slot].pan = AUDIO_PAN_CENTER;
         audio_voice_records[slot].last_pitch_bend = PITCH_BEND_CENTER;
         audio_voice_records[slot].pitch_bend = PITCH_BEND_CENTER;
-        slot_flags = audio_voice_masks[slot];
+        voice_mask = audio_voice_masks[slot];
         sound_reset_indexed_voice_envelope(slot);
-        all_flags |= slot_flags;
-        SpuSetKey(SPU_OFF, slot_flags);
+        all_voice_mask |= voice_mask;
+        SpuSetKey(SPU_OFF, voice_mask);
     }
 
     channel = &audio_channel_controls[11];
@@ -38,5 +38,5 @@ void audio_reset_all_voices(void) {
     channel->modulation = 0;
     channel->f94 = 0;
     channel->portamento_time = 0;
-    SpuSetKey(SPU_OFF, all_flags);
+    SpuSetKey(SPU_OFF, all_voice_mask);
 }

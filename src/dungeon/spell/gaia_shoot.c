@@ -1,5 +1,5 @@
 #include "engine/graphics.h"
-#include "modules/dungeon_ovl_19cc800.h"
+#include "dungeon/spell/gaia_shoot.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/travel.h"
 #include "dungeon/effect/travel/warp_event.h"
@@ -30,7 +30,7 @@
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 #include "dungeon/player/actor_sprite_sources.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/dir_step.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/memory.h"
@@ -176,7 +176,7 @@ void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPositi
     ObjectPosition *source_position;
     SpriteFrameState *source_sprite;
 
-    warp_effect_counters[0] = warp_effect_counters[0] + 1;
+    warp_effect_counters[0]++;
     mode = body->phase;
     mode_value = body->phase;
 
@@ -285,7 +285,7 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
     ActorRecord *entity;
     SpriteFrameState *source;
 
-    *warp_effect_counters = *warp_effect_counters + 1;
+    (*warp_effect_counters)++;
 
     switch (motion->state) {
     case WARP_TRAIL_AIM:
@@ -652,10 +652,10 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
             motion->velocity_x.v = speed_x;
             motion->velocity_y.v -= motion->velocity_y.v >> (sprite->frame_index + 1);
         }
-        motion->z.v = motion->z.v - motion->velocity_z.v;
-        motion->x.v = motion->x.v + motion->velocity_x.v;
-        motion->y.v = motion->y.v + motion->velocity_y.v;
-        motion->z.v = motion->z.v + motion->velocity_z.v;
+        motion->z.v -= motion->velocity_z.v;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         sprite->angle_x = ANGLE_QUARTER_TURN;
         sprite->angle_z = (calculate_planar_heading(0, 0, motion->velocity_x.v >> 16,
             motion->velocity_y.v >> 16) - ANGLE_QUARTER_TURN);
@@ -942,7 +942,7 @@ void fade_warp_color_by_half(MATRIX *frame, ObjectPosition *unused_position, Spr
     u8 green;
     u8 blue;
 
-    *warp_effect_counters = *warp_effect_counters + 1;
+    (*warp_effect_counters)++;
     red = sprite->color.c.r;
     green = sprite->color.c.g;
     sprite->color.c.r = red - (red >> 1);
@@ -1032,9 +1032,9 @@ void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_pos
 /* Update two animated points, fade their intensity, and flag expiration. */
 void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPosition *points, SpriteFrameState *sprite) {
     s32 phase_angle;
-    s32 phase_step;
-    s32 side_offset_x;
-    s32 side_offset_y;
+    s32 wave_phase;
+    s32 backward_offset_x;
+    s32 backward_offset_y;
     s32 radial_offset_x;
     s32 radial_offset_y;
     s32 start_wave_x;
@@ -1043,13 +1043,13 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     s32 direction_y;
     s32 end_wave_x;
     s32 end_wave_y;
-    s32 side_direction_x;
-    s32 side_direction_y;
+    s32 backward_direction_x;
+    s32 backward_direction_y;
     u8 intensity;
 
-    phase_step = body->wave_phase;
-    phase_angle = (s16)(phase_step << 6);
-    *warp_effect_counters = *warp_effect_counters + 1;
+    wave_phase = body->wave_phase;
+    phase_angle = (s16)(wave_phase << 6);
+    (*warp_effect_counters)++;
     start_wave_x = rsin(phase_angle);
     points->x.v = (body->origin_x << 0x10) +
         ((start_wave_x * rcos(body->angle
@@ -1062,20 +1062,20 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
         ((rcos(phase_angle) * body->wave_radius) << 5);
     end_wave_x = rsin(phase_angle);
     direction_x = rcos(body->angle + ANGLE_QUARTER_TURN);
-    side_direction_x = rcos(body->angle + ANGLE_HALF_TURN);
+    backward_direction_x = rcos(body->angle + ANGLE_HALF_TURN);
     radial_offset_x = end_wave_x * direction_x;
     radial_offset_x *= body->wave_radius;
-    side_offset_x = side_direction_x * body->segment_length;
+    backward_offset_x = backward_direction_x * body->segment_length;
     points->velocity_x.v = (body->origin_x << 0x10) +
-        (radial_offset_x >> 7) + (side_offset_x << 6);
+        (radial_offset_x >> 7) + (backward_offset_x << 6);
     end_wave_y = rsin(phase_angle);
     direction_y = rsin(body->angle + ANGLE_QUARTER_TURN);
-    side_direction_y = rsin(body->angle + ANGLE_HALF_TURN);
+    backward_direction_y = rsin(body->angle + ANGLE_HALF_TURN);
     radial_offset_y = end_wave_y * direction_y;
     radial_offset_y *= body->wave_radius;
-    side_offset_y = side_direction_y * body->segment_length;
+    backward_offset_y = backward_direction_y * body->segment_length;
     points->velocity_y.v = (body->origin_y << 0x10) +
-        (radial_offset_y >> 7) + (side_offset_y << 6);
+        (radial_offset_y >> 7) + (backward_offset_y << 6);
     points->velocity_z.v = (body->origin_z << 0x10) +
         ((rcos(phase_angle) * body->wave_radius) << 5);
     body->segment_length += 2;

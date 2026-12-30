@@ -1,6 +1,6 @@
 #ifndef TOWN_MINIGAME_DISPATCH_H
 #define TOWN_MINIGAME_DISPATCH_H
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 extern u8 minigame_module_read_descriptor[];
 extern u8 race_track_module_read_descriptor[];
 extern u8 casino_module_read_descriptor[];

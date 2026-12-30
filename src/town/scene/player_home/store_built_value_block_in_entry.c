@@ -1,7 +1,7 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/town_event_state.h"
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

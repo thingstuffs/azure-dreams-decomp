@@ -13,7 +13,7 @@ void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPositio
     u16 remaining;
     ObjectPosition *source_position;
 
-    advance_sprite_animation_and_textures_8003EA54(sprite);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
     source_position = follower->source;
     *position = *source_position;
 

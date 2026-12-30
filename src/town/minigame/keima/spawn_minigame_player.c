@@ -9,7 +9,7 @@
 #include "town/person/position.h"
 #include "town/map/object.h"
 #include "town/map/position.h"
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 #include "town/player.h"
 
 
@@ -19,7 +19,7 @@
 #include "town/scene.h"
 #include "engine/scene.h"
 
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 #include "town/player/initialize_scene_for_mode.h"
 
 /* Initializes the town object and sets its position from the current position entry. */

@@ -301,7 +301,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 if (channel->start_at_plain_pitch < MIDI_SWITCH_ON_MIN) {
                     s32 semitone;
                     s16 pitch = voice->vibrato_offset + (channel->vibrato_offset + channel->portamento_offset);
-                    pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->pitch_bend));
+                    pitch += (voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->pitch_bend);
                     semitone = pitch >> 7;
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;

@@ -1,0 +1,22 @@
+#ifndef TOWN_MAP_OBJECT_LIT_MESH_OBJECTS_H
+#define TOWN_MAP_OBJECT_LIT_MESH_OBJECTS_H
+struct LitMeshSprite;
+/* Lit mesh object initialization and collision bounds. */
+
+#include "common.h"
+#include "town/scene/list_setup.h"
+#include "shared/object_flags.h"
+#include "shared/game_work.h"
+#include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
+
+#include "town/menu.h"
+#include "engine/node.h"
+#include "shared/town_object.h"
+extern struct CollisionBounds town_lit_mesh_collision_bounds[];
+
+
+#include "town/map/object.h"
+void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *sprite);
+
+#endif

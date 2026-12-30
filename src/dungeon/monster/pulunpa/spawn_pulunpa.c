@@ -23,11 +23,11 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Spawn: the low two bits of flags can put it on the player side (1 also makes it a party member); with flags all
- * zero it may start asleep. */
+/* Spawn: the low two bits of spawn_flags can put it on the player side (1 also makes it a party member); with all of
+ * them zero it may start asleep. */
 /* Creates Pulunpa and tries to place it. With no spawn flags, a spawn variant code of 10 or more gives it the
  * alternate behavior and frames. */
-ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_pulunpa(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 random;
@@ -44,7 +44,7 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         spawned_actor->creature.species = MONSTER_PULUNPA;
         register_node(object, project_sprite_chain);
         position = object->position;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
         sprite->tile_y = tile_y;
@@ -61,7 +61,7 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
             sprite->frameTable = pulunpa_idle_direction_frames;
-        } else if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
+        } else if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
             if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
@@ -84,7 +84,7 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         }
 
         object->update_callback = update_monster_facing_and_ground;
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->tail.scratch.pulunpa.recalled_slot_plus_one = 0;

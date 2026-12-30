@@ -2,7 +2,7 @@
 #include "shared/vector.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 #include "dungeon/level.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/system.h"

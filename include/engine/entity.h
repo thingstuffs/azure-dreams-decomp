@@ -35,7 +35,7 @@ void build_cubic_cumulative_table(void);
 /* clear_scaled_cell_flags.c */
 void clear_scripted_boundary_cells(void);
 
-/* entry_set_or_clear_actor_status_slot.c */
+/* replay_actor_status_slots.c */
 void replay_actor_status_slots(struct ActorRecord *actor);
 
 /* apply_actor_template_and_direction.c */
@@ -55,28 +55,28 @@ void set_audio_channel_program(unsigned char entry_index, unsigned char program)
 void sort_signed_word_array(int count, int *words);
 int read_audio_channel_control(int unused_0, short entry_index);
 
-/* reset_entry_flags.c */
+/* reset_story_mode_and_item_flags.c */
 void reset_story_mode_and_item_flags(void);
 
-/* reset_state_defaults.c */
+/* reset_money_and_view_defaults.c */
 void reset_money_and_view_defaults(void);
 
-/* reset_tagged_entry_states.c */
+/* convert_first_visit_kewne_to_kewne.c */
 void convert_first_visit_kewne_to_kewne(void);
 
 /* set_troll_spawn_variant_code.c */
 void set_troll_spawn_variant_code(struct ActorRecord *entity);
 
-/* swap_saved_state_block.c */
+/* save_or_restore_game_options.c */
 void save_or_restore_game_options(void);
 
-/* test_item_action_pattern.c */
+/* test_spell_element_pattern.c */
 s32 test_spell_element_pattern(s16 entry_id);
 
 /* set_scaled_cell_flags.c */
 void mark_scripted_boundary_cells(void);
 
-/* update_owner_class_bits.c */
+/* set_monster_sprite_clut_by_class.c */
 void set_monster_sprite_clut_by_class(struct ActorRecord *entity);
 
 #include "shared/entity.h"

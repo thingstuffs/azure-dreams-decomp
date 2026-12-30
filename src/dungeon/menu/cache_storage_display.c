@@ -1,5 +1,5 @@
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
 #include "dungeon/menu_cache_close.h"
@@ -45,24 +45,24 @@ ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries)
 }
 
 /* Copy the display defaults and set the storage panel position. */
-void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *primary,
-                                             ItemMenuDisplayPosition *secondary)
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
+                                             ItemMenuDisplayPosition *position)
 {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 head;
     s32 offset = -60;
 
-    primary->words[0] = display_block_defaults.words[0];
-    primary->words[1] = defaults[1];
-    primary->words[2] = defaults[2];
+    display->words[0] = display_block_defaults.words[0];
+    display->words[1] = defaults[1];
+    display->words[2] = defaults[2];
     head = display_vector_defaults.rotation_xy;
-    primary->words[3] = defaults[3];
-    secondary->words.rotation_xy = head;
-    secondary->words.rotation_z_offset_x = vector->rotation_z_offset_x;
-    secondary->words.offset_yz = vector->offset_yz;
-    links->display = &primary->fields;
-    links->position = secondary;
+    display->words[3] = defaults[3];
+    position->words.rotation_xy = head;
+    position->words.rotation_z_offset_x = vector->rotation_z_offset_x;
+    position->words.offset_yz = vector->offset_yz;
+    links->display = &display->fields;
+    links->position = position;
     links->draw_commands = 0;
     links->display->x = offset;
     links->display->y = offset;

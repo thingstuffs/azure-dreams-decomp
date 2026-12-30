@@ -2,7 +2,7 @@
 #include "town/scene/collision.h"
 struct TownPlayerRecord;
 #include "town/player/init_movement_action.h"
-#include "town/player/initialize_record_and_select_active_data.h"
+#include "town/player/save_player_pose_and_schedule_mode_dispatch.h"
 #include "town/player/object.h"
 #include "town/player/action_initializers.h"
 #include "script_symbols.h"
@@ -27,7 +27,7 @@ struct TownObjectRecord; struct ObjectPosition;
 #include "town/player/position_handlers.h"
 #include "town/player/motion.h"
 #include "town/player/position.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 
 

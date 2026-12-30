@@ -36,7 +36,9 @@
         "0x8017169C": "0x8016B6CC",
         "0x80171DA0": "0x8016BFCC",
         "0x80172428": "0x8016C190",
-        "0x80172628": "0x8016C2B8"
+        "0x80172628": "0x8016C2B8",
+        "0x8017182C": "0x8016B884",
+        "0x80174574": "0x8016DD10"
       }
     },
     {
@@ -221,7 +223,8 @@
         "0x801711A4": "0x8016B1A4",
         "0x80173D10": "0x8016DD10",
         "0x80174184": "0x8016E184",
-        "0x801741CC": "0x8016E1CC"
+        "0x801741CC": "0x8016E1CC",
+        "0x80174574": "0x8016DD10"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -231,7 +234,10 @@
       "home": "dungeon/func_809F66D8",
       "foff": "0xEDE1D0",
       "vma": "0x8016D9D0",
-      "size": 832
+      "size": 832,
+      "bindings": {
+        "0x80174574": "0x8016DD10"
+      }
     },
     {
       "row": "dungeon/func_80EBE510",

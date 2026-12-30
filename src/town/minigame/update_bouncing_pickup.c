@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/game_state.h"
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 #include "town/minigame.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

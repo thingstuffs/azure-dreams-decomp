@@ -50,7 +50,7 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rec
 s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapon);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
-s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 flags, ActorRecord *attacker);
+s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 element_hit_flags, ActorRecord *attacker);
 
 struct RectangleCopy;
 
@@ -72,11 +72,11 @@ struct DungeonItemEntry;
 void *create_item_target_selector(struct DungeonItemEntry *selection_data);
 
 struct ActorRecord *prepare_directional_attack(struct ActorRecord *actor, struct SpriteFrameState *sprite, u32 facing, s32 distance, struct ActorRecord *target);
-void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 direction, s16 distance);
+void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 attack_facing, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
 void draw_textured_ellipse(void *parameters, GpuRectBuffer *rect, u16 fill_rect, u16 draw_mode);
-void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
+void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg, s16 priority_mode);
 
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, struct SpriteSourceEntry *sprite_sources, s16 scale, s32 particle_color, s32 (*completion_routine)(void));
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_step, s32 target_color, s16 shift);

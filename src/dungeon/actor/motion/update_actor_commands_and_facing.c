@@ -181,9 +181,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                     if (!(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
                         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                         if (actor_data->creature.state_flags & ACTOR_CONFUSED) {
-                            actor_data->creature.facing =
-                                actor_data->creature.facing +
-                                (generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT));
+                            actor_data->creature.facing += generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
                         }
                         begin_player_frog_step(player, motion, sprite, actor_data);
                         if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {

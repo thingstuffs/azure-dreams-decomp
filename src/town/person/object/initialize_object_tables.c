@@ -2,7 +2,7 @@
 #include "town/person/state_updates.h"
 #include "shared/object_index_slots.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person/object.h"
 #include "town/data.h"
 

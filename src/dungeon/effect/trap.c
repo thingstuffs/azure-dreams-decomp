@@ -15,12 +15,12 @@
 #include "shared/item_ids.h"
 #include "dungeon/effect/trap.h"
 #include "dungeon/effect/screen/menu.h"
-#include "modules/trap_effects_candidate.h"
+#include "dungeon/effect/bomb_trap_quad_source.h"
 #include "shared/object_node.h"
 #include "common.h"
 #include "dungeon/level/experience_data.h"
 #include "dungeon/entity_spawn_variant_data.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
@@ -46,7 +46,7 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor/status.h"
-#include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "dungeon/actor/tile_overlap_recovery.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/level/generation_cell.h"
 #include "dungeon/level/tile.h"
@@ -67,9 +67,6 @@ enum {
     REVERSAL_VIEW_RESTORE = 2
 };
 enum { PRISON_SIDE_COUNT = 4 };
-
-struct Dst;
-struct Elem;
 
 
 
@@ -174,7 +171,7 @@ void advance_reversal_trap_view(s16 *transition) {
 
     switch (phase) {
     case REVERSAL_VIEW_FLIP:
-        view->view_rotation_offset.vz = view->view_rotation_offset.vz + (ANGLE_HALF_TURN - view->view_rotation_offset.vz) / transition[REVERSAL_TICKS_SLOT];
+        view->view_rotation_offset.vz += (ANGLE_HALF_TURN - view->view_rotation_offset.vz) / transition[REVERSAL_TICKS_SLOT];
         {
             u16 frames_left = transition[REVERSAL_TICKS_SLOT] - 1;
             transition[REVERSAL_TICKS_SLOT] = frames_left;
@@ -200,7 +197,7 @@ void advance_reversal_trap_view(s16 *transition) {
         return;
 
     case REVERSAL_VIEW_RESTORE:
-        view->view_rotation_offset.vz = view->view_rotation_offset.vz + (0 - view->view_rotation_offset.vz) / transition[REVERSAL_TICKS_SLOT];
+        view->view_rotation_offset.vz += (0 - view->view_rotation_offset.vz) / transition[REVERSAL_TICKS_SLOT];
         {
             u16 frames_left = transition[REVERSAL_TICKS_SLOT] - 1;
             transition[REVERSAL_TICKS_SLOT] = frames_left;
@@ -211,7 +208,7 @@ void advance_reversal_trap_view(s16 *transition) {
                 view->view_rotation_offset.vz = 0;
                 display_formatted_context_message(message);
                 NODE_HEADER(transition)->flags |= NODE_REMOVE;
-                object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }
 
@@ -385,8 +382,8 @@ void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect)
     ActorRecord *target;
     s16 entry_index;
 
-    effect->x = effect->x + dir_step_x[effect->direction];
-    effect->y = effect->y + dir_step_y[effect->direction];
+    effect->x += dir_step_x[effect->direction];
+    effect->y += dir_step_y[effect->direction];
     target = find_object_near_tile_height(effect->x, effect->y, effect->z);
     if (target) {
         apply_attack_power_and_element_effects(target, 6, dungeon_player_actor->actor.creature.level, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
@@ -418,10 +415,8 @@ enum BombRayRole {
 
 /* Updates directional motion, emits paired effects, and marks completion when the timer expires. */
 void update_bomb_trap_ray(DirectionalTrapBody *effect, ObjectPosition *position) {
-    position->velocity_x.w.i = (position->velocity_x.w.i + (rcos(effect->direction)
-        >> 6));
-    position->velocity_y.w.i = (position->velocity_y.w.i + (rsin(effect->direction)
-        >> 6));
+    position->velocity_x.w.i += rcos(effect->direction) >> 6;
+    position->velocity_y.w.i += rsin(effect->direction) >> 6;
     if (effect->paired_segment == BOMB_RAY_EMITTER) {
         create_bomb_trap_ray((u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, position->z.w.i,
             effect->direction, 0, BOMB_RAY_NO_BRANCH);
@@ -462,7 +457,7 @@ void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_
         sprite = obj->sprite;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->source = tile_effect_quad_source;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         if (render_mode != 0) {
             sprite->scale_y = ONE;
         }
@@ -520,9 +515,9 @@ void update_bomb_trap_flash(TrapFadeWork *fade, ObjectPosition *unused_position,
             return;
         }
     } else {
-        sprite->color.c.r = sprite->color.c.r - (sprite->color.c.r / fade->frames_left);
-        sprite->color.c.g = sprite->color.c.g - (sprite->color.c.g / fade->frames_left);
-        sprite->color.c.b = sprite->color.c.b - (sprite->color.c.b / fade->frames_left);
+        sprite->color.c.r -= sprite->color.c.r / fade->frames_left;
+        sprite->color.c.g -= sprite->color.c.g / fade->frames_left;
+        sprite->color.c.b -= sprite->color.c.b / fade->frames_left;
         fade->frames_left--;
         if (fade->frames_left <= 0) {
             NODE_MARK_REMOVE(fade);
@@ -644,7 +639,7 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot)
     s32 index;
     s32 position_flags;
     s8 explosion_index;
-    s32 flags;
+    s32 entry_flags;
     DungeonItemEntry *trap_entries;
     DungeonFloorObjectPosition *object_positions;
     DungeonItemEntry *entry;
@@ -659,9 +654,9 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot)
         trap_entries = floor_objects;
         index = slot;
         entry = index + trap_entries;
-        flags = entry->flags;
-        if (flags & TRAP_HIDDEN) {
-            trap_flags = flags & ~TRAP_HIDDEN;
+        entry_flags = entry->flags;
+        if (entry_flags & TRAP_HIDDEN) {
+            trap_flags = entry_flags & ~TRAP_HIDDEN;
             object_positions = dungeon_floor_object_positions;
             entry->flags = trap_flags;
             object_position = &object_positions[index];
@@ -1024,12 +1019,9 @@ void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition
             }
         }
     } else {
-        sprite->color.c.r = sprite->color.c.r -
-                               (sprite->color.c.r / effect->timer);
-        sprite->color.c.g = sprite->color.c.g -
-                               (sprite->color.c.g / effect->timer);
-        sprite->color.c.b = sprite->color.c.b -
-                               (sprite->color.c.b / effect->timer);
+        sprite->color.c.r -= sprite->color.c.r / effect->timer;
+        sprite->color.c.g -= sprite->color.c.g / effect->timer;
+        sprite->color.c.b -= sprite->color.c.b / effect->timer;
         effect->timer--;
         if (effect->timer <= 0) {
             NODE_MARK_REMOVE(effect);
@@ -1065,7 +1057,7 @@ static inline s32 sub_tile_offset(s32 step) {
  * Returns 0 if there is no room for the four walls. */
 s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     ObjectNodeHeader *effect;
-    SpriteFrameState *owner;
+    SpriteFrameState *actor_sprite;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     FourOwnerSpriteEffectsBody *body;
@@ -1085,8 +1077,8 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     }
 
     if (roll < 0x30) {
-        owner = NODE_HEADER(actor)->sprite;
-        if (owner->flags & SPRITE_OFFSCREEN) {
+        actor_sprite = NODE_HEADER(actor)->sprite;
+        if (actor_sprite->flags & SPRITE_OFFSCREEN) {
             paralyze_by_prison_trap(actor, 0x10);
             return TRAP_RESULT_RESTORE_CONTROL;
         }
@@ -1100,8 +1092,8 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
             register_node(effect, draw_linked_sprites_clipped);
 
             position = effect->position;
-            position->x.w.i = tile_origin(owner->tile_x) + sub_tile_offset(dir_step_x[i * 2]);
-            position->y.w.i = tile_origin(owner->tile_y) + sub_tile_offset(dir_step_y[i * 2]);
+            position->x.w.i = tile_origin(actor_sprite->tile_x) + sub_tile_offset(dir_step_x[i * 2]);
+            position->y.w.i = tile_origin(actor_sprite->tile_y) + sub_tile_offset(dir_step_y[i * 2]);
             position->z.w.i = actor->creature.ground_height - 0x200;
 
             sprite = effect->sprite;
@@ -1178,12 +1170,12 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 duration) {
 s32 spring_frog_trap(ActorRecord *actor) {
     s16 slot_or_roll;
     s32 random_value;
-    s32 result;
+    s32 trap_result;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     TrapOwnedTimedEffectBody *effect_body;
 
-    result = TRAP_RESULT_RESTORE_CONTROL;
+    trap_result = TRAP_RESULT_RESTORE_CONTROL;
     if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {
         slot_or_roll = 0;
         for (; slot_or_roll < ACTOR_STATUS_SLOT_COUNT; slot_or_roll++) {
@@ -1210,7 +1202,7 @@ s32 spring_frog_trap(ActorRecord *actor) {
                 apply_frog_status_if_eligible(actor, 0x10);
                 return TRAP_RESULT_KEEP_ACTION;
             }
-            result = TRAP_RESULT_PENDING;
+            trap_result = TRAP_RESULT_PENDING;
             if (has_enough_available_nodes(2) != 0) {
                 effect = allocate_flagged_object_node(NODE_SPRITE);
                 effect->update_callback = apply_frog_status_after_delay;
@@ -1227,14 +1219,14 @@ s32 spring_frog_trap(ActorRecord *actor) {
                 }
                 return TRAP_RESULT_KEEP_ACTION;
             }
-            return result;
+            return trap_result;
         }
         if (actor->creature.species == MONSTER_PLAYER) {
             display_trap_did_not_work_message();
         }
-        return result;
+        return trap_result;
     }
-    return result;
+    return trap_result;
 }
 
 
@@ -1867,7 +1859,6 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
         }
     }
 }
-struct State;
 
 
 

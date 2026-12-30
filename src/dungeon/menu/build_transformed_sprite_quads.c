@@ -1,4 +1,4 @@
-#include "dungeon/effect/sprite/render_rotated_effect_quads.h"
+#include "dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/vector.h"

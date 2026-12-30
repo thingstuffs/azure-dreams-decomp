@@ -3,7 +3,7 @@
 #include "engine/item.h"
 #include "engine/util.h"
 #include "town/shop/storage_menu.h"
-#include "town/menu/alternate_page_records_g00619.h"
+#include "town/shop/storage/bag_page_slots_and_indicators.h"
 #include "shared/item_ids.h"
 
 /* Loads up to ten item displays for the current page, dimming entries of kind ITEM_KIND_FAMILIAR. */

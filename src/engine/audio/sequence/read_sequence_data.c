@@ -48,12 +48,12 @@ unsigned int pack_big_endian_word(int byte_3, int byte_2, int byte_1, int byte_0
     unsigned int packed;
 
     packed = byte_3 & 0xFF;
-    packed = packed << 8;
-    packed = packed + (byte_2 & 0xFF);
-    packed = packed << 8;
-    packed = packed + (byte_1 & 0xFF);
-    packed = packed << 8;
-    packed = packed | (byte_0 & 0xFF);
+    packed <<= 8;
+    packed += byte_2 & 0xFF;
+    packed <<= 8;
+    packed += byte_1 & 0xFF;
+    packed <<= 8;
+    packed |= byte_0 & 0xFF;
     return packed;
 }
 

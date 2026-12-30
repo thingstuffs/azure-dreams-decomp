@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
-#include "dungeon/effect/sprite/advance_fading_effect.h"
+#include "dungeon/spell/neapoison.h"
 #include "dungeon/effect.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
@@ -76,7 +76,7 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
     void *sprite_or_position;
     SpriteFrameState *render;
     ObjectPosition *position;
-    int white;
+    int neutral_level;
     ObjectNodeHeader *obj;
     RisingReplaySpriteBody *body;
 
@@ -88,13 +88,13 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
         sprite_or_position = obj->sprite;
         render = sprite_or_position;
         body->replayed = 0;
-        white = COLOR_NEUTRAL_LEVEL;
-        render->color.c.r = render->color.c.g = render->color.c.b = white;
+        neutral_level = COLOR_NEUTRAL_LEVEL;
+        render->color.c.r = render->color.c.g = render->color.c.b = neutral_level;
         select_record_entry_and_value(render, rising_sprite_entries, 0);
         render->scale_x = render->scale_y = ONE;
         render->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render->tpage_abr |= BLEND_ADD_QUARTER;
-        render->flags = render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
+        render->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
         sprite_or_position = obj->position;
         rand();
@@ -137,7 +137,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
     s32 source_y;
     s32 source_x;
     s32 direction;
-    SpriteFrameState *effect_data;
+    SpriteFrameState *sprite;
     RadiusDirectionalEffectsBody *body;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
@@ -148,18 +148,18 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
     if (radius_arg == 0) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
-            effect_data = effect->sprite;
+            sprite = effect->sprite;
             effect->update_callback = animate_and_spawn_expanding_sprite;
             body = NODE_BODY(effect);
             body->owner = owner;
             body->update_count = 0;
-            effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-            select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-            effect_data->scale_x = ONE;
-            effect_data->scale_y = ONE * 3;
-            effect_data->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
-            effect_data->tpage_abr |= BLEND_ADD;
-            effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            select_record_entry_and_value(sprite, countdown_sprite_entries, 0);
+            sprite->scale_x = ONE;
+            sprite->scale_y = ONE * 3;
+            sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
+            sprite->tpage_abr |= BLEND_ADD;
+            sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
             position = effect->position;
             position->x.w.i = origin->x.w.i;
@@ -183,18 +183,18 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                 }
                 effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (effect != 0) {
-                    effect_data = effect->sprite;
+                    sprite = effect->sprite;
                     effect->update_callback = animate_and_spawn_expanding_sprite;
                     body = NODE_BODY(effect);
                     body->owner = owner;
                     body->update_count = 0;
-                    effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x40;
-                    select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-                    effect_data->scale_x = ONE;
-                    effect_data->scale_y = ONE * 3 / 2;
-                    effect_data->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
-                    effect_data->tpage_abr |= BLEND_ADD;
-                    effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
+                    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
+                    select_record_entry_and_value(sprite, countdown_sprite_entries, 0);
+                    sprite->scale_x = ONE;
+                    sprite->scale_y = ONE * 3 / 2;
+                    sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
+                    sprite->tpage_abr |= BLEND_ADD;
+                    sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                     register_node(effect, project_sprite_chain);
                     position = effect->position;
                     position->x.w.i = target_x;

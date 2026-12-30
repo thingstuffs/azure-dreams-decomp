@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/spell_effect.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/camera_follow.h"
@@ -84,7 +84,7 @@ s16 get_weapon_spell_id(s32 spell_id)
 
 /* Creates an actor's spell effect; for a monster also spends the MP and shows the cast message. Returns the effect,
  * or 0 if it fails. */
-void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 mode, u16 *action_flags) {
+ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 mode, u16 *spell_context) {
     void *message;
     const unsigned char *name_text;
     SpellEffectUpdate update;
@@ -124,7 +124,7 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
         effect->update_callback = update;
         effect_state = NODE_BODY(effect);
         effect_state->caster = actor;
-        effect_state->context = action_flags;
+        effect_state->context = spell_context;
         effect_state->spell_id = effect_id;
         active_spell_parameters[0] = effect_id;
         variant = ability->effective_level;

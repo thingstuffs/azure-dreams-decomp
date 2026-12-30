@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
-#include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/spell/deaforth.h"
 #include "dungeon/effect/mesh.h"
 
 enum { BAND_CHANNEL_MASK = 0xFF };

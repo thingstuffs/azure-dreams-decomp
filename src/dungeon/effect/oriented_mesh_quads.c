@@ -4,7 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 /* Draws linked mesh quads using the selected orientation mode. */
-#include "dungeon/effect/oriented_mesh_quads_g00367.h"
+#include "dungeon/effect/oriented_mesh_quads.h"
 #include "shared/game_work.h"
 #include "dungeon/effect.h"
 #include "engine/graphics/sprite_scratch.h"

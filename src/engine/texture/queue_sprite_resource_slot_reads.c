@@ -2,7 +2,7 @@
 #include "engine/texture.h"
 #include "engine/texture/sprite_resource_base_data.h"
 #include "slus.h"
-#include "slus/gp_shared_8152c.h"
+#include "engine/resource/resource_queue_input_buffer.h"
 
 
 

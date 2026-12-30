@@ -3,7 +3,7 @@
 #include "shared/object_node.h"
 #include "shared/item_menu.h"
 #include "dungeon/menu.h"
-#include "dungeon/menu/selection.h"
+#include "dungeon/item_view/name_text_editor.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"
@@ -193,7 +193,7 @@ struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
 
 /* Sets up a selection widget's display block and vector from the defaults, placed for the text editor and with no
  * height yet, and clears its draw commands. */
-void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *block,
+void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *block,
                    StorageVector *position) {
     MenuDisplayBlock *block_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -209,15 +209,15 @@ void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *own
     position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
     position->words.offset_yz = vector_defaults->offset_yz;
 
-    owner->display = &block->fields;
-    owner->position = position;
-    owner->draw_commands = 0;
+    links->display = &block->fields;
+    links->position = position;
+    links->draw_commands = 0;
 
-    owner->display->x = -96;
-    owner->display->y = -112;
-    owner->display->depth = 0x200;
-    owner->display->scale_y = 0;
-    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
+    links->display->x = -96;
+    links->display->y = -112;
+    links->display->depth = 0x200;
+    links->display->scale_y = 0;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /*

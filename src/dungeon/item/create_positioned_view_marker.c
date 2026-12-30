@@ -34,7 +34,7 @@
 #include "dungeon/item/slot_view_marker.h"
 #include "dungeon/player.h"
 #include "engine/cd.h"
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 #include "dungeon/level.h"
 #include "dungeon/system.h"
 #include "dungeon/player/object.h"
@@ -333,18 +333,18 @@ void start_view_marker_transition(void) {
     } while (index >= 0);
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != 0) {
-        GameState *status;
+        GameState *game;
         MarkerTransitionBody *transition = NODE_BODY(effect);
 
         effect->update_callback = trigger_view_marker_rotation;
         transition->transition_parameter = 0x38;
-        status = GAME_STATE;
-        if (!(status->log.head.flags & LOG_PLAYBACK)) {
-            __builtin_memcpy(status->log.entries, view_marker_transition_log_script, MARKER_SCRIPT_BYTES);
-            status->log.head.cursor = 0;
-            status->log.head.repeat = 0;
-            status->log.head.write_index = MARKER_SCRIPT_END_INDEX;
-            status->log.head.flags |= LOG_PLAYBACK;
+        game = GAME_STATE;
+        if (!(game->log.head.flags & LOG_PLAYBACK)) {
+            __builtin_memcpy(game->log.entries, view_marker_transition_log_script, MARKER_SCRIPT_BYTES);
+            game->log.head.cursor = 0;
+            game->log.head.repeat = 0;
+            game->log.head.write_index = MARKER_SCRIPT_END_INDEX;
+            game->log.head.flags |= LOG_PLAYBACK;
         }
     }
     for (index = 0x1E; index < 0x21; index++) {
@@ -764,7 +764,7 @@ void create_converging_color_particle(ObjectNodeHeader *list_head, ObjectPositio
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = 8;
         effect_state = NODE_BODY(effect);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_state->steps_left = 0x10;
         effect_state->color_actor = actor;
         effect_state->target_position = origin;

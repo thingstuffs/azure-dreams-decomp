@@ -86,9 +86,9 @@ void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, Obj
             ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
-    transform->velocity_x.v = (transform->velocity_x.v - effect->deceleration_x);
-    transform->velocity_y.v = (transform->velocity_y.v - effect->deceleration_y);
-    transform->velocity_z.v = (transform->velocity_z.v - effect->deceleration_z);
+    transform->velocity_x.v -= effect->deceleration_x;
+    transform->velocity_y.v -= effect->deceleration_y;
+    transform->velocity_z.v -= effect->deceleration_z;
     add_motion_deltas_to_position(transform);
     if (randomized_effect_animation_lists[effect->variant] != 0) {
         advance_sprite_animation_and_textures(sprite);

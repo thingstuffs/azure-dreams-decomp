@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     },
     "D_8006CCF8": {
       "symbol": "D_8006CCF8",
@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     },
     "D_8006CD00": {
       "symbol": "D_8006CD00",
@@ -35,7 +35,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     },
     "D_800814A8": {
       "symbol": "D_800814A8",
@@ -62,7 +62,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     },
     "D_80083460": {
       "symbol": "D_80083460",
@@ -71,7 +71,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-      "declaration": "include/dungeon/actor/movement_path_g00371.h"
+      "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
     }
   },
   "views": {},

@@ -25,7 +25,7 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
     s32 entry_index;
     s32 pressed_direction;
     s32 next_ticks;
-    s32 result;
+    s32 card_status;
 
     held_buttons = boot_pad_state;
     if (held_buttons != 0) {
@@ -34,12 +34,12 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
 
         pressed = boot_pressed_buttons;
         if (pressed & PAD_CROSS) {
-            SD_Call_80063FF8(AUDIO_CANCEL);
+            card_server_SD_Call(AUDIO_CANCEL);
             NODE_HEADER(root)->update_callback = refresh_save_slot_selection_and_resume_menu_input;
         }
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
-            SD_Call_80063FF8(AUDIO_ACCEPT);
+            card_server_SD_Call(AUDIO_ACCEPT);
             card_dev_check_copy_destination(root);
         } else {
             direction_buttons = boot_pad_state;
@@ -73,19 +73,19 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
         }
 
         if (direction != 0) {
-            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
-            entry_index = advance_index_with_single_wrap_80058FF0(root->entry_index, direction, CARD_SLOT_COUNT);
+            card_server_SD_Call(AUDIO_CURSOR_MOVE);
+            entry_index = card_server_advance_index_with_single_wrap(root->entry_index, direction, CARD_SLOT_COUNT);
             root->entry_index = entry_index;
             card_devkit_refresh_save_slot_pair_highlights(root);
         }
     }
 
-    result = card_devkit_poll_and_debounce_slot_state();
+    card_status = card_devkit_poll_and_debounce_slot_state();
     card_dev_print_status();
-    if (result == CARD_STATUS_PENDING) {
+    if (card_status == CARD_STATUS_PENDING) {
         return;
     }
-    if (result == CARD_STATUS_READY) {
+    if (card_status == CARD_STATUS_READY) {
         return;
     }
     release_card_screen_parts(NODE_HEADER(root));

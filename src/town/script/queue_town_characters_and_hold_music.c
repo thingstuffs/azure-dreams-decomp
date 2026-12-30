@@ -1,7 +1,7 @@
 #include "slus/map_state.h"
 #include "shared/movie_list.h"
 #include "slus/data.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "shared/game_work.h"
 
 #include "engine/movie.h"

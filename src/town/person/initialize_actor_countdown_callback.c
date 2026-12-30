@@ -4,7 +4,7 @@
 #include "shared/town_object.h"
 
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person.h"
 #include "shared/object_node.h"
 #include "town/system.h"

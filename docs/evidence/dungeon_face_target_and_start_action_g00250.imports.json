@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-      "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+      "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-      "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+      "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-      "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+      "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
     },
     "D_80083460": {
       "symbol": "D_80083460",
@@ -35,7 +35,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-      "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+      "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
     }
   },
   "views": {},

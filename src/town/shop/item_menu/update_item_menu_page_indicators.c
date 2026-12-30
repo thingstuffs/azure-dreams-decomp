@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/item_menu.h"
 #include "town/shop/position.h"
-#include "town/menu/alternate_page_records_g00619.h"
+#include "town/shop/storage/bag_page_slots_and_indicators.h"
 
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the page flags. */
 void update_item_menu_page_indicators(ItemMenuObject *obj)

@@ -1,5 +1,5 @@
 /* Slot detail refresh. */
-#include "frontend/libcard/slot_detail_refresh_g00388.h"
+#include "frontend/libcard/slot_detail_refresh.h"
 #include "engine/audio/sequence.h"
 #include "engine/town.h"
 #include "frontend/libcard.h"
@@ -16,14 +16,14 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
     s32 mode_one;
     s32 free_blocks;
     s32 below_three;
-    s32 selection;
+    s32 mode;
     s32 entry_index;
     s32 node_count;
     SpritePartTexture *first_buffer;
     SpritePartTexture *text_buffer;
 
-    selection = panel->mode;
-    mode_one = selection == CARD_DETAILS_COPY;
+    mode = panel->mode;
+    mode_one = mode == CARD_DETAILS_COPY;
     free_blocks = card_boot_get_remaining_block_summary();
     if (mode_one != 0 && card_boot_count_cached_slots() == 0) {
         decode_fullwidth_text(panel->text_buffers[CARD_TEXT_TITLE], card_empty_slot_guidance_lines[0],

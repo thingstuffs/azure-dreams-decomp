@@ -19,7 +19,7 @@ enum {
 void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectPosition *source;
-    SpriteFrameState *owner;
+    SpriteFrameState *owner_sprite;
     s16 duration;
     s16 mode;
     s32 fade_in_level;
@@ -34,9 +34,9 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
 
     parent = NODE_HEADER(effect->owner);
     source = effect->source_position;
-    owner = parent->sprite;
+    owner_sprite = parent->sprite;
     angle = sprite->angle_z;
-    depth_bias = owner->depth_bias;
+    depth_bias = owner_sprite->depth_bias;
     next_angle = angle + 0x190;
     sprite->angle_z = next_angle;
     sprite->depth_bias = depth_bias;
@@ -67,7 +67,7 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
             effect->phase_duration = 0x14;
             effect->phase_ticks = 0x14;
         }
-        if (owner->frameTable == ghosh_uboat_surface_direction_frames) {
+        if (owner_sprite->frameTable == ghosh_uboat_surface_direction_frames) {
             effect->phase_duration = 0x14;
             effect->phase_ticks = 0x14;
             effect->phase++;

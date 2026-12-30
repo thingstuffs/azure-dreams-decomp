@@ -104,8 +104,8 @@ struct RECT;
 void initialize_storage_rectangle(PanelRectangleCommands *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
-void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *primary,
-                                             ItemMenuDisplayPosition *secondary);
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
+                                             ItemMenuDisplayPosition *position);
 void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count);

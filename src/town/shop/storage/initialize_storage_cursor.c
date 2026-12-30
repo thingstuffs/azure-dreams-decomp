@@ -12,7 +12,7 @@
 #include "town/person.h"
 #include "town/shop/object.h"
 #include "town/shop/state.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 
 void initialize_storage_cursor(StorageOwner *storage) {
     initialize_scaled_entry_cursor(&storage->cursor, &shop_cursor_template, &storage->parts[ITEM_PART_CURSOR]->handler);

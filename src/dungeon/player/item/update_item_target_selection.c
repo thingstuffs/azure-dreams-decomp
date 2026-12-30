@@ -21,20 +21,20 @@ enum ItemTargetPhase {
  * input. */
 void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
-    ObjectNodeHeader *operation;
+    ObjectNodeHeader *target_selector;
 
     switch (player->actor.action_phase) {
     case ITEM_TARGET_OPEN:
-        operation = create_item_target_selector(selected_item_record_alias.subject.item);
-        player->wait_object = operation;
-        if (operation == 0) {
+        target_selector = create_item_target_selector(selected_item_record_alias.subject.item);
+        player->wait_object = target_selector;
+        if (target_selector == 0) {
             break;
         }
         player->actor.action_phase++;
     /* fallthrough */
     case ITEM_TARGET_WAIT:
-        operation = player->wait_object;
-        if (operation->flags & NODE_REMOVE) {
+        target_selector = player->wait_object;
+        if (target_selector->flags & NODE_REMOVE) {
             player->wait_object = 0;
             player->actor.action_phase++;
         }

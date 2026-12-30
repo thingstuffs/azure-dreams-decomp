@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F541800: img_c1d258_8015ea58_rc1_C1DD74_C1EDA4, img_c1d258_8015ea58_rc1_C1F1D8_C204EC, r101_rc1_func_80BFD814, r101_rc1_func_80BFEDA4, r101_rc1_func_80C004EC, r121_followup_C1F4AC (+1 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80BFD000",
+      "tu": "src/dungeon/monster/clown/clown_slot_f_bank_header.c",
+      "home": "dungeon/D_80BF7000",
+      "foff": "0xC1D000",
+      "vma": "0x8015E800",
+      "size": 8,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80BFD000",
       "tu": "src/dungeon/monster/clown/update_clown_actor.c",
       "home": "dungeon/func_80BEB078",

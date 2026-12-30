@@ -25,22 +25,22 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     next_frames = 0;
     actor_position = sequence->actor_node->position;
     launch = scene_snowball_target_launch_animations;
-    advance_sprite_animation_and_textures_8003EA54(sprite);
-    add_motion_deltas_to_position_80245C10(motion);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
+    old_minigame_add_motion_deltas_to_position(motion);
     switch (obj->mode) {
     case SNOWBALL_TARGET_APPEARS:
         sprite->color.word += 0x101010;
         if ((u8)sprite->color.word >= 0xA0) {
             sprite->color.word = COLOR_NEUTRAL;
-            sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             obj->mode++;
         }
         break;
     case SNOWBALL_TARGET_STANDS:
         if (obj->flags & SNOWBALL_TARGET_STRUCK) {
-            next_frames = launch.frames[rand_80071494() % SNOWBALL_LAUNCH_CHOICES];
-            motion->velocity_x.v = (((rand_80071494() & 0x7F) - 0x40) << 0xF);
-            motion->velocity_z.v = -((rand_80071494() & 0xF) + 8) << 16;
+            next_frames = launch.frames[old_minigame_rand() % SNOWBALL_LAUNCH_CHOICES];
+            motion->velocity_x.v = (((old_minigame_rand() & 0x7F) - 0x40) << 0xF);
+            motion->velocity_z.v = -((old_minigame_rand() & 0xF) + 8) << 16;
             if (motion->velocity_x.v > 0) {
                 sprite->flags |= SPRITE_FLIP_X;
             }
@@ -48,7 +48,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
             obj->mode = SNOWBALL_TARGET_HIT;
         }
         if (sequence->state == SNOWBALL_NEXT_ROUND) {
-            if (rand_80071494() & 1) {
+            if (old_minigame_rand() & 1) {
                 next_frames = scene_snowball_target_finish_frames_a;
             } else {
                 next_frames = scene_snowball_target_finish_frames_b;
@@ -74,7 +74,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
                 obj->mode = SNOWBALL_TARGET_HIT_FADES;
                 break;
             }
-            if (rand_80071494() & 1) {
+            if (old_minigame_rand() & 1) {
                 next_frames = scene_snowball_target_rebound_frames_a;
             } else {
                 next_frames = scene_snowball_target_rebound_frames_b;
@@ -143,7 +143,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     }
 
     if (next_frames != 0) {
-        select_record_entry_and_value_80034A1C(sprite, next_frames, 0);
+        old_minigame_select_record_entry_and_value(sprite, next_frames, 0);
         sprite->flags &= ~SPRITE_ANIM_DONE;
     }
 }

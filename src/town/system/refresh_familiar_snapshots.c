@@ -1,6 +1,6 @@
 /* State entry processing. */
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/state_entry_processing_g00562.h"
+#include "town/system/refresh_familiar_snapshots.h"
 #include "engine/town.h"
 #include "town/shop.h"
 #include "engine/object.h"

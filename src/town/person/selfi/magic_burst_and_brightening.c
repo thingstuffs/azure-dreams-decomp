@@ -1,5 +1,5 @@
 /* callback object reset. */
-#include "town/person/callback_object_reset_g00688.h"
+#include "town/person/selfi/magic_burst_and_brightening.h"
 #include "town/person.h"
 #include "town/person/object.h"
 

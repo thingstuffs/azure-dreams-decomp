@@ -9,7 +9,7 @@
 #include "shared/entity.h"
 #include "dungeon/item.h"
 /* Troll path movement, move eligibility checks, and directional animation setup. */
-#include "dungeon/monster/troll/advance_actor_stored_path.h"
+#include "dungeon/monster/troll/troll_moves_and_attack.h"
 #include "shared/tile_object.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"

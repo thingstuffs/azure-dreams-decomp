@@ -6,7 +6,7 @@
 /* Moving attack visuals, linked particle creation, and timed view parameter updates. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/motion/interpolate_view_parameters.h"
+#include "dungeon/spell/leograve.h"
 #include "shared/object_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/sprite_frame_state.h"
@@ -207,12 +207,12 @@ void update_completion_counting_particle(TargetCompletionEffectBody *body, Objec
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 object_count;
-        u16 slot_flags;
+        u16 node_flags;
         s32 global_flags;
 
-        slot_flags = NODE_HEADER(body)->flags;
+        node_flags = NODE_HEADER(body)->flags;
         reloaded_owner = body->owner;
-        NODE_HEADER(body)->flags = slot_flags | NODE_REMOVE;
+        NODE_HEADER(body)->flags = node_flags | NODE_REMOVE;
         global_flags = object_flag_block.flags;
         object_count = reloaded_owner->burst_sprites_completed;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
@@ -222,15 +222,15 @@ void update_completion_counting_particle(TargetCompletionEffectBody *body, Objec
 
 /* Creates a gray animated sprite with copied motion and the owner's link for completion bookkeeping. */
 void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin) {
-    ObjectNodeHeader *owner_node;
+    ObjectNodeHeader *projectile_node;
     TargetedDamageSpell *owner;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     TargetCompletionEffectBody *body;
     ObjectPosition *position;
 
-    owner_node = NODE_HEADER(projectile);
-    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
+    projectile_node = NODE_HEADER(projectile);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &projectile_node->next);
     if (object != NULL) {
         object->update_callback = &update_completion_counting_particle;
         owner = projectile->owner;
@@ -240,7 +240,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         body->owner = owner;
         render_state->color.word = COLOR_NEUTRAL;
         render_state->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
-        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_state, &rotating_particle_sprite_entries, 0);
@@ -445,10 +445,10 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
     }
 }
 
-/* Creates a sprite aimed from the supplied position toward the owner's saved coordinates and adds
-   three trail sprites. */
-void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos) {
-    ObjectNodeHeader *owner_node;
+/* Creates a sprite aimed from the supplied position toward the source's saved coordinates and tries to
+   add three trail sprites. */
+void *create_orbit_projectile(AttachedRandomAngleEffectBody *source, ObjectPosition *start_pos) {
+    ObjectNodeHeader *source_node;
     ObjectNodeHeader *effect;
     OrbitProjectileBody *projectile;
     SpriteFrameState *render;
@@ -459,12 +459,12 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
     s32 slot_index;
     s32 random_angle;
 
-    owner_node = NODE_HEADER(owner);
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
+    source_node = NODE_HEADER(source);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source_node->next);
     if (effect != 0) {
         effect->update_callback = update_orbit_projectile;
         projectile = NODE_BODY(effect);
-        projectile->owner = owner->owner;
+        projectile->owner = source->owner;
         projectile->phase = ORBIT_SHOT_FLY;
 
         render = effect->sprite;
@@ -481,13 +481,13 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
 
         endpoints = effect->position;
         *endpoints = *start_pos;
-        endpoints->velocity_x.v = owner->target_x;
-        endpoints->velocity_y.v = owner->target_y;
-        endpoints->velocity_z.v = owner->target_z;
+        endpoints->velocity_x.v = source->target_x;
+        endpoints->velocity_y.v = source->target_y;
+        endpoints->velocity_z.v = source->target_z;
 
-        dx = owner->target_x - start_pos->x.v;
-        dy = owner->target_y - start_pos->y.v;
-        dz = owner->target_z - start_pos->z.v;
+        dx = source->target_x - start_pos->x.v;
+        dy = source->target_y - start_pos->y.v;
+        dz = source->target_z - start_pos->z.v;
 
         projectile->polar_angle = ratan2(
             SquareRoot12((((dx >> 12) * (dx >> 12)) +

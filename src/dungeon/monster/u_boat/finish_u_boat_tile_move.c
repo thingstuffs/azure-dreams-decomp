@@ -10,7 +10,7 @@
 
 
 #include "dungeon/monster/u_boat.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 
 /* On arrival, pay the normal step cost if surfaced or a base 1/16 MP if submerged. Advance statuses and resume
  * unless a surfaced U-Boat triggers a trap. */

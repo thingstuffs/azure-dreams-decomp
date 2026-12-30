@@ -1,6 +1,6 @@
 /* Textured resource strips. */
 #include "shared/sprite_part_command.h"
-#include "town/map/textured_resource_strips_g00571.h"
+#include "town/person/angel/animated_wave_strips.h"
 #include "shared/object_node.h"
 #include "town/map.h"
 #include "shared/gpu_packets.h"
@@ -36,8 +36,8 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     SpriteQuadScratch *scratch;
     GameWork *game_work;
     GpuContext *draw_buffer;
-    void *packet_cursor;
-    void *next_packet;
+    SpriteQuadPacket *packet_cursor;
+    SpriteQuadPacket *next_packet;
     GpuContext *final_buffer;
     SpritePartCommand *commands;
     u16 offset_x;
@@ -175,7 +175,9 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 
 /* Projects and draws the visible textured strips; returns the next free packet address, or 0 if no strip was
  * visible. */
-void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFrameState *sprite, SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_group) {
+SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFrameState *sprite,
+                                                  SpriteQuadScratch *draw_state, SpriteQuadPacket *prim_buffer,
+                                                  u16 texture_group) {
     u32 *buckets[2];
     u16 base_shade;
     u16 biased_y;
@@ -192,8 +194,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFram
     u16 offset_z;
     s32 right_u;
     u32 bucket_index;
-    void *draw_mode;
-    void *packet_cursor;
+    DR_MODE *draw_mode;
     s32 half_index;
     SpritePartCommand *texture_entry;
     s32 strip_index;
@@ -243,7 +244,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFram
                 SpriteQuadPacket *right_packet;
                 SpriteQuadPacket *quads;
 
-                right_quad = prim_buffer + 0x28;
+                right_quad = prim_buffer + 1;
                 left_quad = prim_buffer;
                 left_quad->xy0.word = draw_state->projected_vertices[0].word;
                 left_quad->xy2.word = draw_state->projected_vertices[2].word;
@@ -269,7 +270,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFram
                     }
                 }
                 half_index = 0;
-                right_packet = prim_buffer + 0x28;
+                right_packet = prim_buffer + 1;
                 quads = prim_buffer;
                 quads->color.c.b = shade;
                 right_packet->color.c.b = shade;
@@ -281,7 +282,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFram
                 do {
                     SpriteQuadPacket *quad = prim_buffer;
 
-                    SetPolyFT4(prim_buffer);
+                    SetPolyFT4((POLY_FT4 *)prim_buffer);
                     quad->color.c.cd |= sprite->color.c.cd & GPU_CODE_SEMI_TRANS;
                     draw_state->uv_u_start = texture_entry->data.texture.u0;
                     draw_state->uv_v_start = texture_entry->data.texture.v0;
@@ -313,24 +314,20 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFram
                     AddPrim(&draw_state->ordering_table[(texture_entry - draw_state->texture_entries) / 12U],
                         prim_buffer);
                     bucket_index = (texture_entry - draw_state->texture_entries) / 12U;
-                    prim_buffer += sizeof(SpriteQuadPacket);
+                    prim_buffer++;
                     texture_entry++;
                     bucket_addr = draw_state->ordering_table;
                     bucket_addr += bucket_index;
                     buckets[half_index] = bucket_addr;
                     half_index++;
                 } while (half_index < 2);
-                packet_cursor = prim_buffer;
-                half_index = 0;
-                while (half_index < 2) {
-                    SetDrawMode(packet_cursor, 1, GPU_DITHER_OFF,
+                draw_mode = (DR_MODE *)prim_buffer;
+                for (half_index = 0; half_index < 2; half_index++) {
+                    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
                                 GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0) & 0xFFFF, 0);
-                    draw_mode = packet_cursor;
-                    packet_cursor += DR_MODE_BYTES;
-                    AddPrim(buckets[half_index], draw_mode);
-                    half_index++;
+                    AddPrim(buckets[half_index], draw_mode++);
                 }
-                prim_buffer = packet_cursor;
+                prim_buffer = (SpriteQuadPacket *)draw_mode;
                 visible_count++;
             }
         }

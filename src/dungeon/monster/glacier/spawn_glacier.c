@@ -26,7 +26,7 @@
  * time unless it resists sleep. */
 /* Creates Glacier with default frames at glacier_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_glacier(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_glacier(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     s32 property_flags;
@@ -51,7 +51,7 @@ ActorRecord *spawn_glacier(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         direction_frames = glacier_direction_frames;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = tile_y;
         actor = spawned_actor;
         sprite->frameTable = direction_frames;
@@ -71,7 +71,7 @@ ActorRecord *spawn_glacier(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             state_flags |= ACTOR_PLAYER_SIDE;
             spawned_actor->creature.property_flags = property_flags;
             spawned_actor->creature.state_flags = state_flags;
-        } else if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
+        } else if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
             if ((spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
@@ -80,7 +80,7 @@ ActorRecord *spawn_glacier(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
 
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_glacier_actor_behavior;

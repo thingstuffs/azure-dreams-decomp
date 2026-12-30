@@ -1,6 +1,6 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/beldo_large_data.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"

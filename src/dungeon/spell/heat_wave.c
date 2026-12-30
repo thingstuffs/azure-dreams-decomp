@@ -2,7 +2,7 @@
 /* Three-way target effects, arcing sprites, orbiting particles, and target tint and damage. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/shade/update_directional_actor_effect.h"
+#include "dungeon/spell/heat_wave.h"
 #include "shared/object_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
@@ -174,7 +174,7 @@ void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context,
         sprite->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         sprite->source = sprite_source;
         sprite->tpage_abr |= BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
+        sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
     }
 }
 
@@ -235,7 +235,8 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
     TexturedOffsetObjectBody *body;
     SpriteFrameState *sprite_state;
     ObjectPosition *position;
-    s32 angle_or_zero;
+    s32 frame_index;
+    s32 angle_z;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
@@ -246,7 +247,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         body->transform = source_object->transform;
 
         offset_length = source_object->radius;
-        angle_or_zero = 0;
+        frame_index = 0;
         body->radius = offset_length;
         offset_angle = source_object->phase;
         body->first_update = 1;
@@ -254,17 +255,17 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
 
         sprite_state = object->sprite;
         sprite_state->color.c.r = sprite_state->color.c.g = sprite_state->color.c.b = 0x40;
-        select_record_entry_and_value(sprite_state, spark_sprite_entries, angle_or_zero);
+        select_record_entry_and_value(sprite_state, spark_sprite_entries, frame_index);
 
         sprite_state->scale_x = sprite_state->scale_y = ONE * 2;
         angle_component = body->angle_x_raw;
         sprite_state->angle_x = angle_component >> 12;
         angle_component = body->angle_y_raw;
         sprite_state->angle_y = angle_component >> 12;
-        angle_or_zero = (u16)body->angle;
+        angle_z = (u16)body->angle;
         sprite_state->tpage_abr |= BLEND_ADD;
         sprite_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite_state->angle_z = angle_or_zero;
+        sprite_state->angle_z = angle_z;
         register_node(object, project_sprite_chain);
 
         position = object->position;

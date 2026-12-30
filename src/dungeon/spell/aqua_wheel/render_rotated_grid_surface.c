@@ -1,4 +1,4 @@
-#include "dungeon/effect/sprite/render_rotated_grid_surface.h"
+#include "dungeon/spell/aqua_wheel/render_rotated_grid_surface.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
 

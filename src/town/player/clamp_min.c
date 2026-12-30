@@ -40,11 +40,11 @@ void apply_velocity_friction(ObjectPosition *motion) {
         direction = ratan2(clamped_x, clamped_y);
         signed_x_step = rsin(direction);
         cosine_angle = direction;
-        signed_x_step = signed_x_step << 5;
+        signed_x_step <<= 5;
         x_step = signed_x_step;
         x_step = abs(x_step);
         signed_y_step = rcos(cosine_angle);
-        signed_y_step = signed_y_step << 5;
+        signed_y_step <<= 5;
         current_x = motion->velocity_x.v;
         y_step = abs(signed_y_step);
         reduced_x = current_x - x_step;

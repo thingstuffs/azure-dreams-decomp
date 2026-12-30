@@ -172,7 +172,7 @@ void run_town_object_script(SceneCollider *collider) {
     /* A town object begins with its collider. A minigame body may hold it further in, with its script 0x48 behind
      * it and zero in the place of spawn_entry. */
     TownObjectRecord *object = (TownObjectRecord *)collider;
-    TownSpawnEntry *item;
+    TownSpawnEntry *spawn_entry;
     u32 tag_mask;
     u32 callback_word;
     s32 bank;
@@ -181,22 +181,22 @@ void run_town_object_script(SceneCollider *collider) {
     u8 *script;
     u16 data_offset;
 
-    item = object->spawn_entry;
-    if ((item != 0) && (tag_mask = item->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
+    spawn_entry = object->spawn_entry;
+    if ((spawn_entry != 0) && (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
         town_resource_context.slot = object->slot;
-        bank = (item->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
+        bank = (spawn_entry->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
-        group = (item->creation_argument.value & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
+        group = (spawn_entry->creation_argument.value & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
         town_resource_context.entry_index = group;
-        resource_id = (item->creation_argument.value & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
+        resource_id = (spawn_entry->creation_argument.value & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
         town_resource_context.resource_id = resource_id;
-        callback_word = item->callback.word;
+        callback_word = spawn_entry->callback.word;
         if ((callback_word & tag_mask) == tag_mask) {
             town_resource_context.extra_group = (callback_word & 0x3F000000) >> 24;
-            town_resource_context.object_set_index = (item->callback.word & 0x007F0000) >> 16;
+            town_resource_context.object_set_index = (spawn_entry->callback.word & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(bank, group, resource_id);
-        data_offset = item->creation_argument.value;
+        data_offset = spawn_entry->creation_argument.value;
         script = LOADED_IMAGE_BASE + data_offset;
     } else {
         script = object->creation_argument.script;

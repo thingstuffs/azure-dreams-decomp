@@ -866,6 +866,15 @@ class SwitchRecords(unittest.TestCase):
         with mock.patch.object(I, 'ZERO_LAST_WORD', {('dungeon', 8)}):
             self.assertEqual(self.check(data=data, sha256=digest)[3], [])
 
+    def test_a_short_record_has_the_digest_of_sixteen_bytes(self):
+        data = bytes(range(64))
+        short, window = (hashlib.sha256(data[8:8 + n]).hexdigest() for n in (8, 16))
+        self.assertEqual(self.check(size=8, hash_size=16, sha256=window)[3], [])
+        self.assertIn('the 16 bytes', self.check(size=8, hash_size=16, sha256=short)[3][0])
+        for changes in (dict(sha256=short), dict(sha256=window), dict(sha256=short, hash_size=8)):
+            self.assertIn('needs hash_size 16', self.check(size=8, **changes)[3][0])
+        self.assertIn('needs hash_size 16', self.check(hash_size=32)[3][0])
+
     def test_a_record_that_is_gone_needs_something_that_holds_its_bytes(self):
         def record(foff, size):
             return json.dumps(dict(owner='dungeon/func_40', foff=hex(foff), size=size)) + '\n'
@@ -896,9 +905,9 @@ class SwitchRecords(unittest.TestCase):
 
     def test_each_fault_is_named(self):
         data = bytes(range(64))
-        second = dict(owner='dungeon/func_40', foff='0x10', vma='0x80100010', size=8, rows=[],
-                      sha256=hashlib.sha256(data[16:24]).hexdigest())
-        for changes, text in ((dict(sha256='0' * 64), 'digest'), (dict(size=12), 'digest'), (dict(vma='0x8010000C'), 'loaded at'),
+        second = dict(owner='dungeon/func_40', foff='0x10', vma='0x80100010', size=8, hash_size=16, rows=[],
+                      sha256=hashlib.sha256(data[16:32]).hexdigest())
+        for changes, text in ((dict(sha256='0' * 64), 'digest'), (dict(size=12), 'hash_size 16'), (dict(vma='0x8010000C'), 'loaded at'),
                               (dict(rows=['dungeon/D_0']), 'retired row'), (dict(more=[second]), 'shares bytes'),
                               (dict(line='0x17\t0x20\town:data\tx\ty'), 'ownership line'),
                               (dict(line='0x0\t0x9\town:untyped\tx\ty'), 'ownership line')):

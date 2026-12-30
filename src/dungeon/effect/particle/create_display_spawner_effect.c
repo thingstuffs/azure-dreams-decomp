@@ -3,7 +3,7 @@
 #include "shared/object_node_flags.h"
 /* Timed display slots, parent-linked sprites, and a palette and particle transition. */
 #include "shared/sprite_frame_state.h"
-#include "dungeon/effect/particle/create_display_spawner_effect.h"
+#include "dungeon/spell/thunder_finger.h"
 #include "shared/game_work.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/particle.h"
@@ -57,7 +57,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 
 /* Draws the player into a free texture slot and leaves it as a green copy that fades; removes the owner when its timer ends. */
 void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
-    s16 center[2];
+    s16 draw_origin[2];
     RectTable rect_table = linked_particle_texture_rects;
     s16 slot;
     ObjectNodeHeader *child;
@@ -76,9 +76,9 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
     if (slot != AFTERIMAGE_SLOT_COUNT) {
         owner->slot_flags[slot] = AFTERIMAGE_SLOT_RESERVED;
-        center[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
-        center[1] = rect_table.rect[slot].y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center,
+        draw_origin[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
+        draw_origin[1] = rect_table.rect[slot].y + 0x30;
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], draw_origin,
                                                CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
         child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -137,7 +137,7 @@ void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *
         sprite = object->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->depth_bias = 0;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         parent_position = NODE_HEADER(parent)->position;
         position = object->position;
         position->x.v = parent_position->x.v;
@@ -210,7 +210,7 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     s16 destination_xy[2];
     u16 actor_facing;
     s32 sound_request;
-    s32 sound_mode;
+    s32 sound_status;
     s32 entry_tint;
     s32 exit_tint;
     s32 target_tint;
@@ -296,9 +296,9 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             body->spell.phase++;
         }
         if (body->countdown == 0x11) {
-            sound_mode = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+            sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
             sound_request = AUDIO_RESUME_CD;
-            if (sound_mode != SOUND_STATUS_PAUSED) {
+            if (sound_status != SOUND_STATUS_PAUSED) {
                 sound_request = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(sound_request);

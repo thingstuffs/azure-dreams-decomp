@@ -7,8 +7,6 @@
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-/* The rectangle of the picture that the spin draws turned about its middle. */
-extern const RECT mandara_clip_rect;
 extern u8 mandara_direction_frames[];
 
 /* Texture size record. No routine uses it. */
@@ -74,7 +72,6 @@ void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
 struct ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
-extern u8 dungeon_mandara_merry_dance_tail_message[];
 extern u8 mandara_attack_direction_frames[];
 extern u8 mandara_defeat_direction_frames[];
 extern u8 mandara_hop_direction_frames[];

@@ -17,7 +17,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/shade.h"
 
-struct Owner_800A48F0;
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 

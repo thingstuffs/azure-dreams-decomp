@@ -2,7 +2,7 @@
 #include "shared/game_state.h"
 #include "shared/game_work.h"
 #include "town/map/variant_data.h"
-#include "town/map/map_cursor_input_g00641.h"
+#include "town/map/building_cursor_input.h"
 #include "town/menu/window.h"
 #include "slus.h"
 

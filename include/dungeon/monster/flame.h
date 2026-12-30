@@ -57,7 +57,7 @@ struct SpriteFrameState;
 struct ObjectPosition;
 #include "shared/sprite_part_command.h"
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"

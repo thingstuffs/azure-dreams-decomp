@@ -7,7 +7,7 @@
 #include "shared/audio_commands.h"
 #include "shared/monster_ids.h"
 /* Rotating sprites, vertical motion, ring rendering, and staged particle bursts and impacts. */
-#include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
+#include "dungeon/spell/dearock.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
@@ -157,10 +157,10 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
     s32 radius;
     s32 segment;
     s32 angle_step;
-    GameWork *ot_ctx;
+    GameWork *game_work;
 
-    ot_ctx = &g_game_work;
-    initial_context = ot_ctx->draw_buffer;
+    game_work = &g_game_work;
+    initial_context = game_work->draw_buffer;
     scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
         ObjectNodeHeader *next_effect;
@@ -181,21 +181,22 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
             s32 end_y_scaled;
             ThreePointLinePacket *polyline;
             s32 start_angle;
-            s32 angle_base;
+            s32 segment_angle;
+            s32 start_step_index;
             s32 mid_angle;
             s32 end_angle;
             s32 fade_frame;
             s32 x_trig;
 
-            render_context = ot_ctx->draw_buffer;
+            render_context = game_work->draw_buffer;
             polyline = render_context->packetCursor;
             render_context->packetCursor = polyline + 1;
             polyline->tag.len = GPU_LINE_F3_LENGTH;
             polyline->code = GPU_LINE_F3;
             polyline->terminator = GPU_LINE_END;
             polyline->code |= GPU_CODE_SEMI_TRANS;
-            angle_base = angle_step << 1;
-            start_angle = segment * angle_base;
+            segment_angle = angle_step << 1;
+            start_angle = segment * segment_angle;
             fade_frame = effect->frame;
             polyline->g = 0;
             polyline->b = 0;
@@ -204,13 +205,13 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 
             x_trig = rsin(start_angle);
 
-            angle_base = segment * 2;
-            mid_angle = (angle_base + 1) * angle_step;
+            start_step_index = segment * 2;
+            mid_angle = (start_step_index + 1) * angle_step;
             scratch->vertices[0].vx = (center->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
             x_trig = rsin(mid_angle);
 
-            end_angle = (angle_base + 2) * angle_step;
+            end_angle = (start_step_index + 2) * angle_step;
             scratch->vertices[1].vx = (center->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
             scratch->vertices[2].vx = (center->x.w.i +
@@ -245,7 +246,7 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 
                 addPrim(scratch->ordering_table + scratch->ot_index, polyline);
 
-                draw_context = ot_ctx->draw_buffer;
+                draw_context = game_work->draw_buffer;
                 draw_mode_packet = draw_context->packetCursor;
                 draw_context->packetCursor = draw_mode_packet + 1;
                 SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF,
@@ -354,7 +355,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
             sprite->scale_x = sprite->scale_y = ONE / 2;
-            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->tpage_abr |= BLEND_ADD_QUARTER;
             register_node(effect, project_sprite_chain);
             position = effect->position;

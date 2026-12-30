@@ -5,5 +5,5 @@
 
 /* Links the six entries of a dialog as card_dialog_template orders them and returns the chain. */
 MenuDisplayNode *bind_dialog_template(CardChoiceDisplayNode **entries) {
-    return build_reverse_indexed_chain_80047358(entries, &card_dialog_template, 6);
+    return card_server_build_reverse_indexed_chain(entries, &card_dialog_template, 6);
 }

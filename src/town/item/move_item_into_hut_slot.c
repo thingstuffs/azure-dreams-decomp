@@ -5,7 +5,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/vector.h"
-#include "town/scene/paired_value_dispatch_g00647.h"
+#include "town/script/sync_resident_flags_with_hut_familiars.h"
 #include "shared/town_object.h"
 #include "engine/node.h"
 #include "town.h"
@@ -43,7 +43,7 @@ void move_item_into_hut_slot(TownObjectRecord *object, struct MovingCollider *co
         node_flags = *flags;
         global_flags = &object_flag_block.flags;
         *flags = node_flags | NODE_REMOVE;
-        *global_flags = *global_flags | OBJECT_REMOVE_PENDING;
+        *global_flags |= OBJECT_REMOVE_PENDING;
         sync_resident_flags_with_hut_familiars();
     }
 }

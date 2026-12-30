@@ -115,7 +115,7 @@ void update_saber_behavior(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_801743E8(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             set_carried_pose(body, sprite, actor, saber_direction_frames);
             return;
         }

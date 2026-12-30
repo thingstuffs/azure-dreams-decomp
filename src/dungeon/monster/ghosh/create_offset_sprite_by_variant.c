@@ -15,8 +15,8 @@
 /* Creates an additive sprite at the offset from origin, 5/4 size, from effect_sprite_sources if variant is 0, else
  * from rising_sprite_entries. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {
-    SpriteFrameState *setup_sub;
-    SpriteFrameState *display_sub;
+    SpriteFrameState *sprite;
+    SpriteFrameState *sprite_alias;
     ObjectNodeHeader *node;
     ObjectPosition *position;
     s32 origin_z;
@@ -28,10 +28,10 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
     if (node != 0) {
         node->update_callback = retire_finished_sprite_effect;
         register_node(node, project_sprite_chain);
-        setup_sub = node->sprite;
-        setup_sub->tpage_abr = BLEND_ADD;
-        setup_sub->depth_bias = 6;
-        setup_sub->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite = node->sprite;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->depth_bias = 6;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = node->position;
         position->x.v = origin->x.v;
         position->y.v = origin->y.v;
@@ -43,13 +43,13 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         z = position->z.w.i;
         position->y.w.i = y + y_offset;
         position->z.w.i = z + z_offset;
-        display_sub = node->sprite;
-        display_sub->scale_x = display_sub->scale_y = ONE * 5 / 4;
-        display_sub->color.c.r = display_sub->color.c.g = display_sub->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite_alias = node->sprite;
+        sprite_alias->scale_x = sprite_alias->scale_y = ONE * 5 / 4;
+        sprite_alias->color.c.r = sprite_alias->color.c.g = sprite_alias->color.c.b = COLOR_NEUTRAL_LEVEL;
         if (variant == GHOSH_IMPACT_DEFAULT) {
-            select_record_entry_and_value(display_sub, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_record_entry_and_value(sprite_alias, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         } else {
-            select_record_entry_and_value(display_sub, rising_sprite_entries, 0);
+            select_record_entry_and_value(sprite_alias, rising_sprite_entries, 0);
         }
     }
 }

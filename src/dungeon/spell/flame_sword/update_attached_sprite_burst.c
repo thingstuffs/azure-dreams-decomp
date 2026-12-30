@@ -1,6 +1,6 @@
 #include "common.h"
 #include "dungeon/effect/attached_sprite_burst.h"
-#include "dungeon/effect/decrement_flagged_item_parameters.h"
+#include "dungeon/spell/flame_sword/update_flame_sword_spell.h"
 #include "engine/node/registration.h"
 #include "sdk/libgte.h"
 #include "sdk/libc.h"

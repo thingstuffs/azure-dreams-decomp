@@ -16,96 +16,98 @@ enum InputOctant {
     INPUT_OCTANT_UP_RIGHT = 7, /* Use the direction for up and right before compensating for the view */
 };
 
-/* The signed result in resolve_player_input_facing holds a heading or an unset marker before masking. */
+/* input_angle in resolve_player_input_facing holds a heading or an unset marker before masking. */
 enum InputFacingResult {
     INPUT_FACING_UNSET = -1, /* Skip stepped turning until the pad supplies a direction */
 };
 
-/* Converts directional input to an angle, optionally stepping from the current angle, and updates flags. */
-u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
+/* Converts directional input to an angle, optionally stepping from the current angle, and updates
+ * input_flags. */
+u16 resolve_player_input_facing(s16 direction_offset, s16 *input_flags, s16 *angle) {
     u32 input = (u16)g_game_work.controller.held;
     s32 directions;
-    s16 result = INPUT_FACING_UNSET;
+    s16 input_angle = INPUT_FACING_UNSET;
 
     directions = input & PAD_DIRECTIONS;
     if (!(input & PAD_TRIANGLE)) {
-        *flags &= ~PAD_DIRECTIONS;
+        *input_flags &= ~PAD_DIRECTIONS;
     }
     switch (input >> 12) {
     case PAD_RIGHT >> 12:
-        if (!((u16)*flags & directions)) {
+        if (!((u16)*input_flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (INPUT_OCTANT_RIGHT - offset) << DIRECTION_SHIFT;
+            input_angle = (INPUT_OCTANT_RIGHT - offset) << DIRECTION_SHIFT;
         }
         break;
     case (PAD_RIGHT | PAD_DOWN) >> 12: {
         s32 offset = direction_offset;
 
-        result = (INPUT_OCTANT_DOWN_RIGHT - offset) << DIRECTION_SHIFT;
-        *flags = (*flags & ~PAD_DIRECTIONS) | directions;
+        input_angle = (INPUT_OCTANT_DOWN_RIGHT - offset) << DIRECTION_SHIFT;
+        *input_flags = (*input_flags & ~PAD_DIRECTIONS) | directions;
         break;
     }
     case PAD_DOWN >> 12:
-        if (!((u16)*flags & directions)) {
+        if (!((u16)*input_flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (INPUT_OCTANT_DOWN - offset) << DIRECTION_SHIFT;
+            input_angle = (INPUT_OCTANT_DOWN - offset) << DIRECTION_SHIFT;
         }
         break;
     case (PAD_DOWN | PAD_LEFT) >> 12: {
         s32 offset = direction_offset;
 
-        result = (INPUT_OCTANT_DOWN_LEFT - offset) << DIRECTION_SHIFT;
-        *flags = (*flags & ~PAD_DIRECTIONS) | directions;
+        input_angle = (INPUT_OCTANT_DOWN_LEFT - offset) << DIRECTION_SHIFT;
+        *input_flags = (*input_flags & ~PAD_DIRECTIONS) | directions;
         break;
     }
     case PAD_LEFT >> 12:
-        if (!((u16)*flags & directions)) {
+        if (!((u16)*input_flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (INPUT_OCTANT_LEFT - offset) << DIRECTION_SHIFT;
+            input_angle = (INPUT_OCTANT_LEFT - offset) << DIRECTION_SHIFT;
         }
         break;
     case (PAD_LEFT | PAD_UP) >> 12: {
         s32 offset = direction_offset;
 
-        result = (INPUT_OCTANT_UP_LEFT - offset) << DIRECTION_SHIFT;
-        *flags = (*flags & ~PAD_DIRECTIONS) | directions;
+        input_angle = (INPUT_OCTANT_UP_LEFT - offset) << DIRECTION_SHIFT;
+        *input_flags = (*input_flags & ~PAD_DIRECTIONS) | directions;
         break;
     }
     case PAD_UP >> 12:
-        if (!((u16)*flags & directions)) {
+        if (!((u16)*input_flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (INPUT_OCTANT_UP - offset) << DIRECTION_SHIFT;
+            input_angle = (INPUT_OCTANT_UP - offset) << DIRECTION_SHIFT;
         }
         break;
     case (PAD_UP | PAD_RIGHT) >> 12: {
         s32 offset = direction_offset;
 
-        result = (INPUT_OCTANT_UP_RIGHT - offset) << DIRECTION_SHIFT;
-        *flags = (*flags & ~PAD_DIRECTIONS) | directions;
+        input_angle = (INPUT_OCTANT_UP_RIGHT - offset) << DIRECTION_SHIFT;
+        *input_flags = (*input_flags & ~PAD_DIRECTIONS) | directions;
         break;
     }
     default:
-        *flags &= ~PAD_DIRECTIONS;
+        *input_flags &= ~PAD_DIRECTIONS;
         break;
     }
-    *flags &= ~PLAYER_TURNING;
-    if (angle != NULL && result != INPUT_FACING_UNSET) {
+    *input_flags &= ~PLAYER_TURNING;
+    if (angle != NULL && input_angle != INPUT_FACING_UNSET) {
         *angle = *angle & ANGLE_HALF_TURN ? *angle | FACING_SIGN_BITS : *angle & (ANGLE_HALF_TURN - 1);
-        result = result & ANGLE_HALF_TURN ? result | FACING_SIGN_BITS : result & (ANGLE_HALF_TURN - 1);
-        if (__builtin_abs(*angle - result) > ANGLE_HALF_TURN) {
-            result = (*angle & ~ANGLE_MASK) | (result & ANGLE_MASK);
+        input_angle = input_angle & ANGLE_HALF_TURN ? input_angle | FACING_SIGN_BITS
+                                                    : input_angle & (ANGLE_HALF_TURN - 1);
+        if (__builtin_abs(*angle - input_angle) > ANGLE_HALF_TURN) {
+            input_angle = (*angle & ~ANGLE_MASK) | (input_angle & ANGLE_MASK);
         }
-        if (*angle < result) {
-            result = *angle + ANGLE_STEP;
-            *flags |= PLAYER_TURNING;
-        } else if (result < *angle) {
-            result = *angle - ANGLE_STEP;
-            *flags |= PLAYER_TURNING;
+        if (*angle < input_angle) {
+            input_angle = *angle + ANGLE_STEP;
+            *input_flags |= PLAYER_TURNING;
+        } else if (input_angle < *angle) {
+            input_angle = *angle - ANGLE_STEP;
+            *input_flags |= PLAYER_TURNING;
         }
     }
-    return result & ANGLE_MASK;
+    return input_angle & ANGLE_MASK;
 }

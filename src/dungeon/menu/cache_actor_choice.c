@@ -417,9 +417,9 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
-void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode)
+void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 selected_index)
 {
-    panel->parts[12]->position->x = 39 - mode * 20;
+    panel->parts[12]->position->x = 39 - selected_index * 20;
 }
 
 void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)

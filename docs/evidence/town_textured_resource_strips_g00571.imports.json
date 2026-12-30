@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_textured_resource_strips_g00571.imports.json",
-      "declaration": "include/town/map/textured_resource_strips_g00571.h"
+      "declaration": "include/town/person/angel/animated_wave_strips.h"
     }
   },
   "views": {},

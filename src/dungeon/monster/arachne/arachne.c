@@ -415,7 +415,7 @@ void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position,
     s32 next_y;
     s32 step_count;
     s32 tile_mask;
-    s16 direction;
+    s16 heading;
     s16 move_result;
     s16 x;
     s32 y;
@@ -439,13 +439,13 @@ void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position,
     }
     update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
-    direction = get_rounded_facing_and_rounding_flag(
+    heading = get_rounded_facing_and_rounding_flag(
         x,
         y,
         actor->creature.path_x[actor->creature.action_param],
         actor->creature.path_y[actor->creature.action_param],
         &body->action_state_flags);
-    move_result = check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
+    move_result = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
 
     sprite->tile_x =
         actor->creature.path_x[actor->creature.action_param];
@@ -462,7 +462,7 @@ void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position,
     }
     set_tile_flags_or_count_occupant(next_x, next_y, tile_mask);
 
-    actor->creature.facing = direction;
+    actor->creature.facing = heading;
     if (move_result == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_arachne_hop_to_tile(body, position, sprite, actor);
@@ -1796,7 +1796,7 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     SVECTOR *start_vertex;
     s32 *depth_cue;
     s32 *transform_flags;
-    u16 flags;
+    u16 render_flags;
     u16 sprite_flags;
     u16 coordinate;
     s32 color_word;
@@ -1854,11 +1854,11 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
                           depth_cue, transform_flags);
     depth_index = depth_index - depth_bias - 6;
     scratch->ot_index = depth_index;
-    flags = scratch->render_flags;
+    render_flags = scratch->render_flags;
 
-    if (flags & SPRITE_SET_SEMI_TRANS) {
+    if (render_flags & SPRITE_SET_SEMI_TRANS) {
         u8 color_code;
-        if (flags & SPRITE_SEMI_TRANS) {
+        if (render_flags & SPRITE_SEMI_TRANS) {
             color_code = sprite->color.c.cd | GPU_CODE_SEMI_TRANS;
         } else {
             color_code = sprite->color.c.cd & ~GPU_CODE_SEMI_TRANS;
@@ -1870,9 +1870,9 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     line_packet->tag.len = GPU_LINE_F2_LENGTH;
     line_packet->color.word = color_word;
     line_packet->color.c.cd = GPU_LINE_F2;
-    flags = scratch->render_flags;
-    if (flags & SPRITE_SET_SEMI_TRANS) {
-        s32 line_code = flags & SPRITE_SEMI_TRANS;
+    render_flags = scratch->render_flags;
+    if (render_flags & SPRITE_SET_SEMI_TRANS) {
+        s32 line_code = render_flags & SPRITE_SEMI_TRANS;
         if (line_code) {
             line_code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
         } else {

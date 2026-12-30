@@ -3,7 +3,7 @@
 #include "frontend/libcard/message.h"
 
 /* Gives each dialog draw node its own copy of the default display block and links all of them to one default vector. */
-void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count)
+void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *dialog, s32 node_count)
 {
     s32 i;
     s32 w0;
@@ -13,18 +13,18 @@ void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 n
 
     for (i = 0; i < node_count; i++) {
         w0 = display_block_defaults.words[0];
-        entity->entries[i] = &entity->nodes[i];
-        entity->blocks[i].words[0] = w0;
+        dialog->entries[i] = &dialog->nodes[i];
+        dialog->blocks[i].words[0] = w0;
         w1 = display_block_defaults.words[1];
-        entity->blocks[i].words[1] = w1;
+        dialog->blocks[i].words[1] = w1;
         w2 = display_block_defaults.words[2];
-        entity->blocks[i].words[2] = w2;
+        dialog->blocks[i].words[2] = w2;
         w3 = display_block_defaults.words[3];
-        entity->nodes[i].block = &entity->blocks[i];
-        entity->nodes[i].vector = &entity->vector;
-        entity->blocks[i].words[3] = w3;
+        dialog->nodes[i].block = &dialog->blocks[i];
+        dialog->nodes[i].vector = &dialog->vector;
+        dialog->blocks[i].words[3] = w3;
     }
-    entity->vector.rotation_xy = display_vector_defaults.rotation_xy;
-    entity->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
-    entity->vector.offset_yz = display_vector_defaults.offset_yz;
+    dialog->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    dialog->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    dialog->vector.offset_yz = display_vector_defaults.offset_yz;
 }

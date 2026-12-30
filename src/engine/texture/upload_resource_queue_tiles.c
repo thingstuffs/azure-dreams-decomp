@@ -1,5 +1,5 @@
 /* Texture resource loading, image-tile uploads and sprite metadata pointer fix-up. */
-#include "slus/gp_shared_8152c.h"
+#include "engine/resource/resource_queue_input_buffer.h"
 #include "engine/cd.h"
 #include "engine/resource.h"
 #include "engine/texture.h"

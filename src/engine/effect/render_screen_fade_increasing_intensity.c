@@ -42,7 +42,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     else {
         scaled_elapsed = elapsed << 8;
         color = scaled_elapsed / duration;
-        color = color + ((color << 8) + (color << 16));
+        color += (color << 8) + (color << 16);
     }
     if (!done) {
         fade->elapsed_frames++;

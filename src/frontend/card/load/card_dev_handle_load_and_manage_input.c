@@ -32,12 +32,12 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
     if (held_buttons != 0) {
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CROSS) {
-            SD_Call_80063FF8(AUDIO_CANCEL);
+            card_server_SD_Call(AUDIO_CANCEL);
             release_card_screen_parts(NODE_HEADER(menu));
             create_card_dev_chooser(menu->request, 0);
             return;
         } else if (pressed_buttons & PAD_CIRCLE) {
-            SD_Call_80063FF8(AUDIO_ACCEPT);
+            card_server_SD_Call(AUDIO_ACCEPT);
             if (menu->slot_mode == CARD_FOCUS_OPTIONS) {
                 card_dev_set_save_menu_slot_mode(menu);
                 needs_refresh = 1;
@@ -75,13 +75,13 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
         }
 
         if (direction != 0) {
-            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
+            card_server_SD_Call(AUDIO_CURSOR_MOVE);
             if (menu->slot_mode == CARD_FOCUS_SLOTS) {
-                menu->entry_index = advance_index_with_single_wrap_80058FF0(menu->entry_index, direction,
-                                                                            CARD_SLOT_COUNT);
+                menu->entry_index = card_server_advance_index_with_single_wrap(menu->entry_index, direction,
+                                                                               CARD_SLOT_COUNT);
             } else {
-                menu->option_index = advance_index_with_single_wrap_80058FF0(menu->option_index, direction,
-                                                                             CARD_OPTION_COUNT);
+                menu->option_index = card_server_advance_index_with_single_wrap(menu->option_index, direction,
+                                                                                CARD_OPTION_COUNT);
             }
             card_devkit_refresh_save_slot_selection(menu);
         }

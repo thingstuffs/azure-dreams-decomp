@@ -19,15 +19,15 @@ u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 
 {
     s32 index;
     TownEventState *event_state;
-    u8 **table;
+    u8 **response_table;
     s16 *entry;
 
     event_state = town_event_state;
     if (event_state->response_latch == 0) {
         event_state->response_latch = 1;
-        table = home_first_event_response_pointers;
+        response_table = home_first_event_response_pointers;
     } else {
-        table = home_repeat_event_response_pointers;
+        response_table = home_repeat_event_response_pointers;
     }
 
     if (person_id == TOWN_PERSON_PLAYER) {
@@ -42,13 +42,13 @@ u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 
             }
             return home_entry_4_default_event_response;
         }
-        return table[same_event_state->selected_entry];
+        return response_table[same_event_state->selected_entry];
     }
 
     for (index = 0; town_response_key_indices[index] != 0; index += 2) {
         entry = &town_response_key_indices[index];
         if (*entry == person_id)
-            return table[entry[1]];
+            return response_table[entry[1]];
     }
     return home_default_event_response;
 }

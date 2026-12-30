@@ -8,7 +8,7 @@
 #include "engine/script.h"
 #include "town/person.h"
 
-#include "town/system/person_idle_dispatch.h"
+#include "town/system/sprite_animation_hold_and_frame_selection.h"
 
 #include "shared/gpu_packets.h"
 #include "town/system.h"
@@ -19,8 +19,8 @@
 void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     Fixed1616 last_position[6];
-    s32 index;
-    u16 flag_value;
+    s32 direction_index;
+    u16 sprite_flags;
 
     if (scene_object_list_anchor.update_callback == 0) {
         unlink_node_if_registered(object);
@@ -45,34 +45,34 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
         return;
     }
 
-    index = quantize_heading_to_sector(object->heading, object->direction_count);
-    if (object->direction_index != index) {
-        clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[index],
+    direction_index = quantize_heading_to_sector(object->heading, object->direction_count);
+    if (object->direction_index != direction_index) {
+        clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[direction_index],
                       sprite->frame_index);
-        object->direction_index = index;
+        object->direction_index = direction_index;
     }
 
     if ((object->flip_inverted & 1) == 0) {
         if (check_heading_needs_sprite_flip(object->heading,
                                object->direction_count) == 0) {
-            flag_value = sprite->flags;
+            sprite_flags = sprite->flags;
                          /* sprite->flags is read separately in each branch, to match the original. */
-            flag_value -= flag_value & SPRITE_FLIP_X;
+            sprite_flags -= sprite_flags & SPRITE_FLIP_X;
         } else {
-            flag_value = sprite->flags | SPRITE_FLIP_X;
+            sprite_flags = sprite->flags | SPRITE_FLIP_X;
         }
     } else {
         if (check_heading_needs_sprite_flip(object->heading,
                                object->direction_count) != 0) {
-            flag_value = sprite->flags;
+            sprite_flags = sprite->flags;
 
-            flag_value &= ~SPRITE_FLIP_X;
+            sprite_flags &= ~SPRITE_FLIP_X;
         } else {
-            flag_value = sprite->flags | SPRITE_FLIP_X;
+            sprite_flags = sprite->flags | SPRITE_FLIP_X;
         }
     }
 
          /* sprite->flags is stored once after the branches, to match the original. */
-    sprite->flags = flag_value;
+    sprite->flags = sprite_flags;
     advance_sprite_unless_held(object, sprite, 0, 0);
 }

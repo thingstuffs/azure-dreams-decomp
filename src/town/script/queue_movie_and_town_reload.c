@@ -3,7 +3,7 @@
 #include "engine/movie.h"
 #include "engine/audio.h"
 #include "slus.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "town/scene.h"
 #include "slus/data.h"
 

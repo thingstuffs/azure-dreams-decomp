@@ -13,6 +13,7 @@ void apply_large_random_wind_hp_gain(ActorRecord *target, int variant, ActorReco
 void try_apply_wind_mirror_status(ActorRecord *target, s32 variant, ActorRecord *source);
 struct TimedParticleEmitter;
 void create_owner_color_sprite(struct ObjectNodeHeader *source, u32 color);
+void create_colored_source_effect(struct ObjectNodeHeader *source, u32 color);
 
 
 struct FadingMotionParticleBody;
@@ -62,7 +63,7 @@ typedef struct AttachedEffectBody {
 } AttachedEffectBody;
 
 struct ResolvedItemProjectile;
-void create_attached_effect(struct ResolvedItemProjectile *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
+void create_attached_effect(struct ResolvedItemProjectile *projectile, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
 
 void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
@@ -155,7 +156,7 @@ typedef struct VerticalDriftBody {
     s16 unk_06;
 } VerticalDriftBody;
 
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction);
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle);
 void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);

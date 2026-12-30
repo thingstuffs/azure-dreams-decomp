@@ -9,7 +9,7 @@ typedef struct TilePos TilePos;
 #include "dungeon/actor/position.h"
 #include "dungeon/monster/nyuel.h"
 
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 
 
 /* Walk Nyuel to its tile, charge a base 3/256 MP and tick statuses. Resume behaviour unless a trap springs. */

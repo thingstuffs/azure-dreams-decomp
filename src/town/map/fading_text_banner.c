@@ -1,7 +1,7 @@
 /* Display fade. */
 #include "shared/object_node.h"
 #include "engine/menu.h"
-#include "town/map/display_fade_g00643.h"
+#include "town/map/fading_text_banner.h"
 #include "shared/object_flags.h"
 #include "town/map.h"
 #include "engine/audio/sequence.h"

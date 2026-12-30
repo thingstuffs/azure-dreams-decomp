@@ -1,5 +1,5 @@
 /* Install callbacks on sprite commands with SPRITE_PART_CALLBACK and clear the first pending command pointer. */
-#include "town/player/pending_record_values_g00577.h"
+#include "town/player/sprite_group_attachment_callbacks.h"
 #include "town/player.h"
 
 /* Looks up a table value using the signed low 16 bits of the index. */

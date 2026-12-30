@@ -14,6 +14,7 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
+#include "dungeon/monster/ghosh.h"
 
 
 /* Start Beldo's scripted playback with the scripts for its direction: turn it to the player, block the menu and take
@@ -52,7 +53,7 @@ void begin_multi_form_directional_script(void)
         if (familiar != 0) {
             ObjectNodeHeader *familiar_node;
 
-            func_80164BA4(familiar);
+            clear_actor_action_markers(familiar);
             unlink_entity_node(dungeon_player_actor->actor.tail.player.familiars[slot]);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[slot]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;

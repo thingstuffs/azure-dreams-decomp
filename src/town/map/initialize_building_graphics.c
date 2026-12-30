@@ -4,7 +4,7 @@
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "town/map.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "slus/data.h"
 #include "town/data.h"
 
@@ -12,8 +12,8 @@
  * load the map resources. */
 void initialize_building_graphics(void)
 {
-    GameWork *base;
-    RuntimeDispatchState *status;
+    GameWork *game_work;
+    RuntimeDispatchState *dispatch_state;
     RECT *image_rect, *first_rect, *palette_rect;
     u32 *image_data;
     MapGrid *map;
@@ -24,8 +24,8 @@ void initialize_building_graphics(void)
     image_rect = &building_upload_rect;
     first_rect = image_rect;
     image_data = building_texture_frame_zero;
-    base = &g_game_work;
-    map = &base->map;
+    game_work = &g_game_work;
+    map = &game_work->map;
     mask = TOWN_GRID_MASK;
     width = TOWN_GRID_SPAN;
     map->shiftX = TOWN_GRID_SHIFT;
@@ -35,14 +35,14 @@ void initialize_building_graphics(void)
     map->shiftY = shift_y;
     map->maskY = mask;
     map->spanY = width;
-    status = &runtime_dispatch_state;
+    dispatch_state = &runtime_dispatch_state;
 
     building_upload_rect.x = 0x328;
     image_rect->y = 0x80;
     image_width = BUILDING_FRAME_WORDS;
     image_rect->w = image_width;
     image_rect->h = BUILDING_STRIP_ROWS;
-    status->entry_flags &= TOWN_ENTRY_CLEAR_PLACE_MAP;
+    dispatch_state->entry_flags &= TOWN_ENTRY_CLEAR_PLACE_MAP;
     StoreImage(first_rect, image_data);
 
     building_upload_rect.x = 0x330;
@@ -60,7 +60,7 @@ void initialize_building_graphics(void)
     DrawSync(GPU_SYNC_WAIT);
 
     cells = town_tile_grid;
-    base->map.cells = cells;
+    game_work->map.cells = cells;
     update_active_building_entries();
     runtime_load_packed_resource_chunks(0, town_map_resource_buffer);
 }

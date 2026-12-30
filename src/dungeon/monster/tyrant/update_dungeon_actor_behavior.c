@@ -1,7 +1,7 @@
 #include "shared/actor_status_ids.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
-#include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
+#include "dungeon/monster/tyrant/begin_tyrant_go_wild.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -121,7 +121,7 @@ void update_tyrant_behavior(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80173900(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

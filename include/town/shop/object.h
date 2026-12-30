@@ -86,7 +86,7 @@ void invoke_object_first_callback(ShopFirstCallbackObject *obj);
 /* link_item_menu_object_entries.c */
 ItemMenuPart *link_item_menu_object_entries(ItemMenuPart **parts);
 
-/* lshop_g00008.c */
+/* carried_item_list.c */
 void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref);
 void release_lshop_entry(s32 slotIndex);
 void compact_lshop_entry_list(void);
@@ -99,7 +99,7 @@ void apply_shop_object_slot_colors(ObjectNodeHeader *node);
 /* set_advance_inner_value_callback.c */
 void set_advance_inner_value_callback(ObjectNodeHeader *object);
 
-/* set_apply_record_values_callback.c */
+/* start_closing_item_move_menu.c */
 void start_closing_item_move_menu(ObjectNodeHeader *object);
 
 /* set_shop_fade_out_callback.c */

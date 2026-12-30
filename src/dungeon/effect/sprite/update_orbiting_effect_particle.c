@@ -48,8 +48,8 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     /* fallthrough */
     case ORBIT_PARTICLE_EXPAND:
         motion->z.v += motion->velocity_z.v;
-        effect->radius.v = effect->radius.v + effect->radius_step;
-        particle_sprite->color.word = particle_sprite->color.word + 0x00040404;
+        effect->radius.v += effect->radius_step;
+        particle_sprite->color.word += 0x00040404;
         ticks_left = effect->ticks;
         angle_step = 0x20 - ticks_left;
         turn = effect->turn_direction;
@@ -62,7 +62,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->phase++;
         break;
     case ORBIT_PARTICLE_CRUISE:
-        effect->angle = effect->angle + (effect->turn_direction * 0x140);
+        effect->angle += effect->turn_direction * 0x140;
         if (effect->ticks > 0) {
             break;
         }
@@ -73,7 +73,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         motion->z.v -= motion->velocity_z.v >> 1;
         effect->radius.v -= effect->radius_step >> 1;
         particle_sprite->color.word += 0x30303;
-        effect->angle = effect->angle + ((((0x1C - effect->ticks) * 8) + 0x140) * effect->turn_direction);
+        effect->angle += (((0x1C - effect->ticks) * 8) + 0x140) * effect->turn_direction;
         if (effect->ticks > 0) {
             break;
         }
@@ -81,7 +81,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->phase++;
         break;
     case ORBIT_PARTICLE_BRIGHTEN:
-        effect->angle = effect->angle + ((((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction);
+        effect->angle += (((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction;
         particle_sprite->color.word += 0x40404;
         if ((u8) particle_sprite->color.word < 0xF1U) {
             break;
@@ -94,7 +94,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v -= (rand() & 0xFFF) << 6;
         effect->radius.v -= 0x8000;
-        effect->angle = effect->angle + ((((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction);
+        effect->angle += (((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction;
         particle_sprite->color.word += 0xFFE7E7E8;
         if ((u8) particle_sprite->color.word >= 0x18U) {
             break;

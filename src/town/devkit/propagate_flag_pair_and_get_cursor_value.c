@@ -4,7 +4,7 @@
 
 /* Settle the flags of pair 1, maybe set a step flag for the selected row, report the shop state and return the value
  * of the row's entry 0. */
-s32 propagate_flag_pair_and_get_cursor_entry_value(void) {
+s32 propagate_flag_pair_and_get_cursor_value(void) {
     s32 entry_value;
     s32 entry_index;
 

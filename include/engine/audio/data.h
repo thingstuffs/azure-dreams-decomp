@@ -2,14 +2,15 @@
 #define ENGINE_AUDIO_DATA_H
 
 #include "common.h"
+#include "engine/scene/command_words.h"
 
 union SequenceData;
 
 typedef struct SoundEffectBankDescriptor {
     s16 bank_slot;
     s16 pad_02;
-    void *body_read;
-    void *header_read;
+    CdReadCommand *body_read;
+    CdReadCommand *header_read;
 } SoundEffectBankDescriptor;
 
 extern SoundEffectBankDescriptor sound_effect_bank_descriptors[];

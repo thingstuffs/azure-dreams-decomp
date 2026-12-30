@@ -9,7 +9,8 @@
 
 /* Copy the selected spawns and report how many entries they take, list ends included, before grouping visible spawn
  * lists by building. Then report the selection buffer position and the CD header count including the terminator. */
-void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
+void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, TownSpawnEntry *ost_w,
+                                                 TownSpawnEntry **osel_w)
 {
     TownSpawnEntry *spawn_cursor;
     TownSpawnEntry *next;

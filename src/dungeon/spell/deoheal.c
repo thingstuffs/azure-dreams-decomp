@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/mesh/follow_brighten.h"
+#include "dungeon/spell/deoheal.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/mesh.h"
@@ -160,7 +160,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
         sprite = node->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->clut = CLUT_ID(DEOHEAL_CLUT_X, EFFECT_PALETTE_ROW_Y);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &shared_sprite_entries, frame % 16);

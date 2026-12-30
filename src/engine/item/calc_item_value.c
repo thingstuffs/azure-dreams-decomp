@@ -10,9 +10,9 @@ int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *
 }
 
 /* Returns the selected item value scaled by its category multiplier and adjusted by its callback. */
-s32 calc_item_value(DungeonItemEntry *item, s32 use_value1) {
+s32 calc_item_value(DungeonItemEntry *item, s32 use_sell_price) {
     s32 multiplier;
-    s32 value;
+    s32 price;
     s32 (*callback)(s32, void *, void *, void *);
     ItemCategory *category;
     ItemRecord *record;
@@ -23,18 +23,18 @@ s32 calc_item_value(DungeonItemEntry *item, s32 use_value1) {
 
     multiplier = item_value_multipliers[category->multiplier_index];
 
-    if (use_value1 == 0) {
-        value = record->base_buy_price * multiplier;
+    if (use_sell_price == 0) {
+        price = record->base_buy_price * multiplier;
     } else {
-        value = record->base_sell_price * multiplier;
+        price = record->base_sell_price * multiplier;
     }
 
     callback = category->adjust_price;
     if (callback != 0) {
-        value = callback(value, item, category, record);
+        price = callback(price, item, category, record);
     }
 
-    return value;
+    return price;
 }
 
 /* Returns the money the player gets for selling the item. */

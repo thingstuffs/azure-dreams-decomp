@@ -30,12 +30,9 @@ void update_radial_burst_particle(RadialParticleBurstBody *body, ObjectPosition 
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_x.v =
-            (motion->velocity_x.v - (motion->velocity_x.v >> 2));
-        motion->velocity_y.v =
-            (motion->velocity_y.v - (motion->velocity_y.v >> 2));
-        motion->velocity_z.v =
-            (motion->velocity_z.v - (motion->velocity_z.v >> 2));
+        motion->velocity_x.v -= motion->velocity_x.v >> 2;
+        motion->velocity_y.v -= motion->velocity_y.v >> 2;
+        motion->velocity_z.v -= motion->velocity_z.v >> 2;
         red = sprite->color.c.r;
         green = sprite->color.c.g;
         sprite->color.c.r =

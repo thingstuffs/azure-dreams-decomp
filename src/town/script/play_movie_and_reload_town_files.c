@@ -5,7 +5,7 @@
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 
 #include "town/scene/resource_request_data.h"
 #include "town/data.h"

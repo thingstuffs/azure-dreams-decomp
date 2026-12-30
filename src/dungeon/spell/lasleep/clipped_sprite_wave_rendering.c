@@ -2,8 +2,8 @@
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
-#include "dungeon/effect/particle/get_a_random_sign_either.h"
-#include "dungeon/effect/sprite/render_rotated_effect_quads.h"
+#include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
+#include "dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect.h"
@@ -294,7 +294,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 }
 
 /* Queues clipping packets around the effect draw and optionally clears the supplied rectangle. */
-void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode)
+void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode)
 {
     SignedPair16 draw_pos;
     s32 draw_y;
@@ -321,7 +321,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip
         draw_y -= OVERLAY_BUFFER_HEIGHT;
     }
     draw_pos.y = draw_y;
-    render_rotated_effect_quads(&draw_pos, draw_data, order_table, draw_mode);
+    render_rotated_effect_quads(&draw_pos, ramp, order_table, draw_mode);
 
     if (clear_rect != 0) {
         SpriteClipFillPacket *fill_packet;

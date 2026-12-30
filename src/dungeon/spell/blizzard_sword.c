@@ -4,7 +4,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 /* Visible shaded quad and point rendering, jittered sprites, and timed emission sequences. */
-#include "dungeon/effect/particle/project_and_queue_visible_shaded_quad.h"
+#include "dungeon/spell/blizzard_sword.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
@@ -23,7 +23,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
@@ -412,9 +412,6 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPositi
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-struct Dst;
-struct Elem;
-
 /* Spawn a sprite at the saved origin plus the given offsets and -7 to +8 units of jitter per axis. It falls two
  * units per tick and fades over 20 ticks. */
 void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
@@ -616,7 +613,7 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                     sprite = effect_obj->sprite;
                     world_pos = &view_reference_entity;
                     sprite->tpage_abr = BLEND_ADD_QUARTER;
-                    sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     position = effect_obj->position;
                     position->x.w.i = effect->attachment.x +
                                           world_pos->x.w.i;
@@ -669,28 +666,28 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
         }
 
         if (effect->countdown == 4) {
-            FadingSequenceChildBody *effect_data;
+            FadingSequenceChildBody *quad;
             effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            effect_data = NODE_BODY(effect_obj);
+            quad = NODE_BODY(effect_obj);
             if (effect_obj != 0) {
                 SpriteFrameState *sprite;
                 light_color_2 = 0x00E0E0E0;
                 dark_color = 0x00804020;
-                effect_data->initial_colors[0].word = light_color_2;
-                effect_data->initial_colors[3].word = effect_data->initial_colors[2].word = dark_color;
-                effect_data->initial_colors[1].word = light_color_2;
-                effect_data->ticks_left = 20;
-                effect_data->duration = 20;
-                effect_data->colors[0].word = effect_data->initial_colors[0].word;
-                effect_data->colors[1].word = effect_data->initial_colors[1].word;
-                effect_data->colors[2].word = effect_data->initial_colors[2].word;
-                effect_data->colors[3].word = effect_data->initial_colors[3].word;
+                quad->initial_colors[0].word = light_color_2;
+                quad->initial_colors[3].word = quad->initial_colors[2].word = dark_color;
+                quad->initial_colors[1].word = light_color_2;
+                quad->ticks_left = 20;
+                quad->duration = 20;
+                quad->colors[0].word = quad->initial_colors[0].word;
+                quad->colors[1].word = quad->initial_colors[1].word;
+                quad->colors[2].word = quad->initial_colors[2].word;
+                quad->colors[3].word = quad->initial_colors[3].word;
                 effect_obj->update_callback = fade_timed_quad_vertices;
                 register_node(effect_obj, draw_linked_records_zero_depth_bias);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = BLEND_ADD;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                SET_BLIZZARD_STRIP(effect_data, effect->points, 0);
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                SET_BLIZZARD_STRIP(quad, effect->points, 0);
                 position = effect_obj->position;
                 position->x.w.i = effect->origin_x;
                 position->y.w.i = effect->origin_y;
@@ -698,33 +695,33 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 sprite = effect_obj->sprite;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                effect_data->sprite_source = visible_quad_payload_template;
-                sprite->source = &effect_data->sprite_source;
+                quad->sprite_source = visible_quad_payload_template;
+                sprite->source = &quad->sprite_source;
             }
         }
         if (effect->countdown == 2) {
-            FadingSequenceChildBody *effect_data;
+            FadingSequenceChildBody *quad;
             effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            effect_data = NODE_BODY(effect_obj);
+            quad = NODE_BODY(effect_obj);
             if (effect_obj != 0) {
                 SpriteFrameState *sprite;
                 light_color = 0x00E0E0E0;
                 dark_color = 0x00804020;
-                effect_data->initial_colors[0].word = 0xE0E0E0;
-                effect_data->initial_colors[3].word = effect_data->initial_colors[2].word = 0x804020;
-                effect_data->initial_colors[1].word = 0xE0E0E0;
-                effect_data->ticks_left = 20;
-                effect_data->duration = 20;
-                effect_data->colors[0].word = effect_data->initial_colors[0].word;
-                effect_data->colors[1].word = effect_data->initial_colors[1].word;
-                effect_data->colors[2].word = effect_data->initial_colors[2].word;
-                effect_data->colors[3].word = effect_data->initial_colors[3].word;
+                quad->initial_colors[0].word = 0xE0E0E0;
+                quad->initial_colors[3].word = quad->initial_colors[2].word = 0x804020;
+                quad->initial_colors[1].word = 0xE0E0E0;
+                quad->ticks_left = 20;
+                quad->duration = 20;
+                quad->colors[0].word = quad->initial_colors[0].word;
+                quad->colors[1].word = quad->initial_colors[1].word;
+                quad->colors[2].word = quad->initial_colors[2].word;
+                quad->colors[3].word = quad->initial_colors[3].word;
                 effect_obj->update_callback = fade_timed_quad_vertices;
                 register_node(effect_obj, draw_linked_records_zero_depth_bias);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = BLEND_ADD;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                SET_BLIZZARD_STRIP(effect_data, effect->points, 2);
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                SET_BLIZZARD_STRIP(quad, effect->points, 2);
                 position = effect_obj->position;
                 position->x.w.i = effect->origin_x;
                 position->y.w.i = effect->origin_y;
@@ -732,8 +729,8 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 sprite = effect_obj->sprite;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                effect_data->sprite_source = visible_quad_payload_template;
-                sprite->source = &effect_data->sprite_source;
+                quad->sprite_source = visible_quad_payload_template;
+                sprite->source = &quad->sprite_source;
             }
         }
         if (effect->countdown == 1) {
@@ -756,7 +753,7 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 register_node(effect_obj, draw_linked_records_zero_depth_bias);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = BLEND_ADD;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 SET_BLIZZARD_STRIP(child_body, effect->points, 4);
                 position = effect_obj->position;
                 position->x.w.i = effect->origin_x;

@@ -1,5 +1,5 @@
 #include "shared/item_ids.h"
-#include "dungeon/monster/troll/advance_actor_timed_tile_motion.h"
+#include "dungeon/monster/troll/update_troll_recoil.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"

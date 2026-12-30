@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_clear_object_link_and_mark_complete_g01169.imports.json",
-      "declaration": "include/town/map/object/clear_object_link_and_mark_complete_g01169.h"
+      "declaration": "include/town/map/object/lit_mesh_objects.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_clear_object_link_and_mark_complete_g01169.imports.json",
-      "declaration": "include/town/map/object/clear_object_link_and_mark_complete_g01169.h"
+      "declaration": "include/town/map/object/lit_mesh_objects.h"
     }
   },
   "views": {},

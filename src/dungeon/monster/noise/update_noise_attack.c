@@ -1,6 +1,6 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "dungeon/monster/noise/advance_action_and_spawn_random_effects.h"
+#include "dungeon/monster/noise/update_noise_attack.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/monster/noise/directional_attack_frames.h"
 #include "dungeon/actor/state_ids.h"

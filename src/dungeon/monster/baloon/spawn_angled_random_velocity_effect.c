@@ -39,14 +39,10 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
         effect->position->velocity_z.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
         velocity_x = effect->position;
-        velocity_x->velocity_x.v =
-        (velocity_x->velocity_x.v +
-            (direction->x * 0x1C0000));
+        velocity_x->velocity_x.v += direction->x * 0x1C0000;
 
         velocity_y = effect->position;
-        velocity_y->velocity_y.v =
-        (velocity_y->velocity_y.v +
-            (direction->y * 0x1C0000));
+        velocity_y->velocity_y.v += direction->y * 0x1C0000;
         decay->angle = angle;
         decay->life = 0xC;
         decay->initial_life = 0xC;

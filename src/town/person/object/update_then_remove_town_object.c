@@ -4,7 +4,7 @@
 #include "town/person/object.h"
 #include "town/scene/object.h"
 
-#include "town/scene/object/unlink_scene_list_node_api.h"
+#include "town/system/collision/unlink_scene_list_node.h"
 #include "town/person/object_setup.h"
 #include "town/scene/list_setup.h"
 

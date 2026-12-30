@@ -13,9 +13,6 @@
 #include "town/minigame/state.h"
 #include "shared/slus_callbacks.h"
 
-struct Dst;
-struct Elem;
-
 
 
 

@@ -14,7 +14,7 @@ void old_mole_update_counter_text(TextGlyphBody *label) {
 
     owner = label->owner;
     if (label->state == 0) {
-        format_decimal_field_space_padded_80058588(*label->number, strlen_80071424(label->text),
+        old_minigame_format_decimal_field_space_padded(*label->number, old_minigame_strlen(label->text),
             label->text);
         if (owner->flags & MOLE_GAME_OVER) {
             u16 *flags = &NODE_HEADER(label)->flags;

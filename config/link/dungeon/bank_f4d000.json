@@ -56,7 +56,8 @@
         "0x801753C4": "0x8014FD38",
         "0x801753F4": "0x8014FD68",
         "0x801753FC": "0x8014FD70",
-        "0x80175404": "0x8014FD78"
+        "0x80175404": "0x8014FD78",
+        "0x80174574": "0x8014FA1C"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },

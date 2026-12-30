@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-      "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
+      "declaration": "include/town/map/door/mesh_parts.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-      "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
+      "declaration": "include/town/map/door/mesh_parts.h"
     }
   },
   "views": {},

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/map.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* Return the index of the matching value or the terminating zero in the entry table. */
 s32 find_sound_entry_or_terminator_index(s32 map_index) {

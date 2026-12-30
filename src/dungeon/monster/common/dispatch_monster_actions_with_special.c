@@ -82,7 +82,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
     if (actor->creature.mp == 0) {
         begin_actor_out_of_mp(body, position, sprite, actor);
         if (sprite->frameTable != blume_sleep_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, blume_wait_direction_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, blume_reset_direction_frames, actor->creature.facing);
         }
         return;
     }
@@ -92,7 +92,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
             hold_sleep(body, actor, ACTOR_REST_WAIT);
             return;
         }
-        if (try_begin_actor_sleep(body, position, sprite, blume_wait_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, blume_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -116,7 +116,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80174890(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

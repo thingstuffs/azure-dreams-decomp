@@ -40,7 +40,7 @@ s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *item,
     s16 remaining;
     u8 level_max_hp;
     u8 *message_start;
-    u16 *kind_flags;
+    u16 *selector_table;
 
     effect_state = HEAL_ITEM_RECOVERY;
     if (actor == &dungeon_player_actor->actor) {
@@ -50,8 +50,8 @@ s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *item,
     }
     if (!ITEM_TARGET_IS_RESUMED(actor)) {
         show_item_feeding_or_hit_message(actor, item, action_type);
-        kind_flags = species_feed_gains;
-        if (feed_actor_restore_mp(actor, (kind_flags[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        selector_table = species_feed_gains;
+        if (feed_actor_restore_mp(actor, (selector_table[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(actor, item);
             return 1;
         }

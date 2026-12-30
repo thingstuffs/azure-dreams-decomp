@@ -9,7 +9,7 @@
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
 
-#include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
+#include "dungeon/spell/dearock.h"
 
 /* The line_index in draw_randomized_shaded_polylines selects a midpoint displacement. */
 enum GolemLineIndex {

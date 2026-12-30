@@ -62,7 +62,7 @@ static __inline__ void carry_out_kraken_action(enum TurnActionCode action,
 
     case TURN_ACTION_MOVE:
     default:
-        func_80171884(body, position, sprite, actor);
+        select_zu_movement(body, position, sprite, actor);
         return;
     }
 }
@@ -115,7 +115,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             body->tail.scratch.kraken.unk_A8 = 0;
-            func_80173D10(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 
@@ -141,7 +141,7 @@ void update_actor_animation_and_dispatch(ActorRecord *body, ObjectPosition *posi
                 return;
             }
         }
-        func_80171884(body, position, sprite, actor);
+        select_zu_movement(body, position, sprite, actor);
         return;
     }
 

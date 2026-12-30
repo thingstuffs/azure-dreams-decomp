@@ -1,5 +1,5 @@
 /* Dispatch state callbacks by mode. */
-#include "town/player/state_callback_g00544.h"
+#include "town/player/state/scripted_motion_and_deferred_actions.h"
 #include "town/player.h"
 #include "engine/script.h"
 
@@ -27,7 +27,7 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *p
     }
 }
 
-/* Forward the value, context, data, and mode to dispatch_state_callback_by_mode. */
-void forward_state_callback_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 mode) {
-    dispatch_state_callback_by_mode(player, position, sprite, mode);
+/* Forward the four arguments to dispatch_state_callback_by_mode. */
+void forward_state_callback_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
+    dispatch_state_callback_by_mode(player, position, sprite, unused);
 }

@@ -1,4 +1,4 @@
-#include "town/shop/object/lshop_g00008.h"
+#include "town/scene/common/carried_item_list.h"
 #include "common.h"
 
 /* This function is a second copy of release_lshop_entry_and_compact. */

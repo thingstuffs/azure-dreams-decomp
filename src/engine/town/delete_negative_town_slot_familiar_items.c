@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/item_pointer_removal_g00615.h"
+#include "town/item/carried_item_removal_by_pointer.h"
 #include "shared/item_ids.h"
 
 #include "engine/item.h"

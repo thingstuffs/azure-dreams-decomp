@@ -18,7 +18,7 @@
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_nyuel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_y = tile_y;
@@ -42,19 +42,19 @@ ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
 
-        if ((flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
+        if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
             spawned_actor->action_callback.handler = update_nyuel_behavior;
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             sprite->frameTable = nyuel_direction_frames;
         } else {
-            if ((flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
+            if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
                 spawned_actor->action_callback.handler = update_nyuel_behavior;
                 spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
                 spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
                 sprite->frameTable = nyuel_direction_frames;
             } else {
-                if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
+                if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
                     if ((spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
@@ -71,7 +71,7 @@ ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
         allocation->update_callback = update_monster_facing_and_contact;
-        initialize_actor_sprite_and_animation(allocation, position, sprite, flags);
+        initialize_actor_sprite_and_animation(allocation, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;

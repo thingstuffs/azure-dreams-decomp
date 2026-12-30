@@ -1,9 +1,9 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person/state.h"
-#include "town/person/actor_output_state_g00671.h"
+#include "town/person/motion/mother_event_hover_and_drift.h"
 #include "town/person/object.h"
 
 

@@ -35,15 +35,15 @@ void animate_item_menu_cursor_transition(ItemMenuTransition *transition) {
     s32 row_delta;
     s32 scaled_progress;
     s32 end_b_duration;
-    ItemMenuPartPosition *cursor_prim;
+    ItemMenuPartPosition *cursor_position;
 
     style_item_menu_entry_records(transition);
     start_row = transition->motion.previous_row;
     row_delta = transition->motion.selected_row - start_row;
     scaled_progress = transition->motion.row_transition_progress * 0x10;
     cursor_offset = row_delta * scaled_progress / transition->motion.row_transition_duration + 0xA;
-    cursor_prim = transition->parts[ITEM_ROW_CURSOR]->position;
-    cursor_prim->y = start_row * 0x10 + cursor_offset;
+    cursor_position = transition->parts[ITEM_ROW_CURSOR]->position;
+    cursor_position->y = start_row * 0x10 + cursor_offset;
     slide_offset = (transition->motion.row_transition_progress * 8) / transition->motion.row_transition_duration;
     transition->parts[ITEM_ROW_PANEL + transition->motion.previous_row]->position->x =
         (0x28 - slide_offset);

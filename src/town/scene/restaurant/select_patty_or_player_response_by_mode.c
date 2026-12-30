@@ -9,7 +9,7 @@
 
 /* Return Patty's or the player's restaurant response for the dispatch mode (NULL for others); talking to Patty sets
  * Ft_paty_love. */
-u8 *select_restaurant_response_for_patty_or_player(s32 unused_a, s32 unused_b, s32 person_id) {
+u8 *select_patty_or_player_response_by_mode(s32 unused_a, s32 unused_b, s32 person_id) {
     u8 *result = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {

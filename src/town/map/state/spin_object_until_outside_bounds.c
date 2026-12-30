@@ -21,6 +21,6 @@ void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *
         return;
     }
 
-    object->work_66 = object->work_66 + object->work_97;
+    object->work_66 += object->work_97;
     object->work_66 %= 0x1000;
 }

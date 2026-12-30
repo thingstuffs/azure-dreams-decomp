@@ -233,11 +233,11 @@ void place_random_floor_elevators(void) {
     DungeonGenerationCell *cells = grid->cells;
     DungeonFloorMarker *markers;
     DungeonFloorMarker *marker;
-    s32 marker_count;
+    s32 marker_index;
     s32 slot_index;
 
     if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_SECOND_TOWER || current_dungeon_floor != DUNGEON_TOP_FLOOR) {
-        for (marker_count = 0; marker_count < 4; marker_count++) {
+        for (marker_index = 0; marker_index < 4; marker_index++) {
 retry:
             while ((s16)select_dungeon_spawn_tile(&x, &y) < 0) {
             }
@@ -258,7 +258,7 @@ retry:
             }
 
             markers = dungeon_floor_marker_entries;
-            marker = &markers[marker_count];
+            marker = &markers[marker_index];
             marker->kind = FLOOR_MARKER_ELEVATOR;
             marker->x = x;
             marker->y = y;
@@ -271,8 +271,8 @@ retry:
             }
         }
 
-        for (marker_count++; marker_count < 4; marker_count++) {
-            markers[marker_count].kind = FLOOR_MARKER_NONE;
+        for (marker_index++; marker_index < 4; marker_index++) {
+            markers[marker_index].kind = FLOOR_MARKER_NONE;
         }
     }
 }
@@ -287,18 +287,18 @@ void initialize_grid_border_cells(void)
     edge_index = 0;
     if ((1 << grid_config->shiftY) > 0) {
         s32 border_type = CELL_KIND_BLOCK;
-        s32 border_attr = CELL_HEIGHT_BORDER;
+        s32 border_height = CELL_HEIGHT_BORDER;
         s32 step = 1;
 
         do {
             cell = &generation_cells[edge_index << grid_config->shiftX];
             cell->kind = border_type;
-            cell->height = border_attr;
+            cell->height = border_height;
             cell->flags |= TILE_BLOCKED | TILE_SHOWS_NEIGHBOR_SIDES;
 
             cell = &generation_cells[((step + edge_index) << grid_config->shiftX) - 1];
             cell->kind = border_type;
-            cell->height = border_attr;
+            cell->height = border_height;
             cell->flags |= TILE_BLOCKED | TILE_SHOWS_NEIGHBOR_SIDES;
         } while (++edge_index < (step << grid_config->shiftY));
     }
@@ -744,7 +744,7 @@ enum ActionLogSize {
 /* Seeds floor generation, loads a fixed or random layout, and places elevators and border tiles. */
 void build_dungeon_floor(void) {
     GameWork *game_work;
-    u16 entry_flags;
+    u16 log_flags;
     ActionLog *log;
     FloorTrackConfiguration *track;
     s32 seed_low;
@@ -753,27 +753,27 @@ void build_dungeon_floor(void) {
     s32 i;
 
     log = &GAME_STATE->log;
-    entry_flags = log->head.flags;
+    log_flags = log->head.flags;
     game_work = &g_game_work;
 
-    if (entry_flags & LOG_RESTORE) {
-        u32 r;
-        u16 fl;
+    if (log_flags & LOG_RESTORE) {
+        u32 seed_increment;
+        u16 updated_log_flags;
 
         restore_dungeon_random_seed(log->head.seed);
-        r = generate_random_value();
+        seed_increment = generate_random_value();
         log->head.repeat = 0;
         log->head.cursor = 0;
         log->head.write_index = 0;
-        log->head.seed += r & 0xFFFF;
+        log->head.seed += seed_increment & 0xFFFF;
         floor_generation_state.seed = log->head.seed;
-        fl = log->head.flags;
+        updated_log_flags = log->head.flags;
         floor_generation_state.floor_number = GAME_STATE->dungeon_floor;
-        fl &= ~(LOG_RESTORE | LOG_PLAYBACK);
-        log->head.flags = fl;
+        updated_log_flags &= ~(LOG_RESTORE | LOG_PLAYBACK);
+        log->head.flags = updated_log_flags;
         bind_view_triplet_source(&view_reference_entity);
         bzero(GAME_STATE->log.entries, ACTION_LOG_ENTRIES_BYTES);
-    } else if (entry_flags & LOG_PLAYBACK) {
+    } else if (log_flags & LOG_PLAYBACK) {
         log->head.repeat = 0;
         log->head.cursor = 0;
         floor_generation_state.seed = log->head.seed;
@@ -1113,19 +1113,19 @@ void mark_carried_kewne_as_first_visit(void)
 }
 
 /* Loads a sound resource into the alternate buffer and optionally starts its sound set. */
-s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 activate) {
+s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 sound_set_index, s16 activate) {
     s32 activate_tail_test;
-    u16 saved_index = 0;
+    u16 saved_buffer_index = 0;
     s16 activate_tail = activate;
     s32 object_offset = object_index << 16;
-    floor_generate_isolated_80286684_Object **objects = sound_stream_resource_entries;
-    floor_generate_isolated_80286684_Object **slot =
+    CdReadCommand **objects = sound_stream_resource_entries;
+    CdReadCommand **slot =
         &objects[object_offset >> 16];
-    floor_generate_isolated_80286684_Object **buffers = sound_stream_buffer_entries;
+    CdReadCommand **buffers = sound_stream_buffer_entries;
     s16 buffer_index;
-    floor_generate_isolated_80286684_Object *requested_object;
-    floor_generate_isolated_80286684_Object *header_object;
-    floor_generate_isolated_80286684_Object *load_object;
+    CdReadCommand *requested_object;
+    CdReadCommand *header_object;
+    CdReadCommand *load_object;
     u32 header;
     u32 activation_or_address_or_header;
     if (*slot == buffers[sound_stream_buffer_index]) {
@@ -1137,7 +1137,7 @@ s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 acti
     }
     activation_or_address_or_header = activate << 16;
     if (activation_or_address_or_header == FLOOR_STREAM_PRELOAD) {
-        saved_index = sound_stream_buffer_index;
+        saved_buffer_index = sound_stream_buffer_index;
     }
 
     buffer_index = sound_stream_buffer_index;
@@ -1145,7 +1145,7 @@ s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 acti
     buffer_index ^= 1;
     sound_stream_buffer_index = buffer_index;
     if (requested_object != buffers[buffer_index]) {
-        if (loaded_sound_set_index != mode) {
+        if (loaded_sound_set_index != sound_set_index) {
             fade_sequence_and_wait_until_idle();
         }
 
@@ -1161,9 +1161,9 @@ s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 acti
         header |= activation_or_address_or_header;
         activation_or_address_or_header = header;
         {
-            floor_generate_isolated_80286684_Object **reload_slot;
+            CdReadCommand **reload_slot;
             s32 shifted_index;
-            floor_generate_isolated_80286684_Object **reload_objects;
+            CdReadCommand **reload_objects;
             s16 cd_command = CdlReadN;
             shifted_index = object_index << 16;
             load_object->sectors_and_destination = activation_or_address_or_header;
@@ -1175,7 +1175,7 @@ s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 acti
         }
     }
 
-    load_sound_set(mode);
+    load_sound_set(sound_set_index);
     activate_tail_test =
         activate_tail << 16;
     if (activate_tail_test != FLOOR_STREAM_PRELOAD) {
@@ -1187,7 +1187,7 @@ s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 acti
         return SOUND_STREAM_PROCESSED;
     }
 
-    sound_stream_buffer_index = saved_index;
+    sound_stream_buffer_index = saved_buffer_index;
     return SOUND_STREAM_PROCESSED;
 }
 
@@ -1322,9 +1322,9 @@ s16 generate_floor_layout(void)
     s32 i;
     s32 k;
     s32 from_room;
-    s32 slot_count_or_links_address;
+    s32 grid_slots;
     s32 slot_count;
-    s32 next;
+    s32 next_room;
     s32 side_base;
     s32 rnd;
     s32 direction;
@@ -1332,7 +1332,9 @@ s16 generate_floor_layout(void)
     MapGrid *grid;
     DungeonRoom *rooms;
     s32 from_dir;
-    s32 start_x_or_count_address;
+    s32 start_x;
+    s16 *link_count;
+    DungeonRoomLink *links;
     s32 start_y;
     s32 padded_width;
     s32 padded_height;
@@ -1357,11 +1359,13 @@ s16 generate_floor_layout(void)
         generation_room_rows = ROOM_GRID_MAX_AXIS;
     }
     for (i = 32; i > 0; i--) {
-        generation_room_link_pairs[i].to_room = 0;
-        generation_room_link_pairs[i].from_room = 0;
+        links = &generation_room_link_pairs[i];
+        links->to_room = 0;
+        links->from_room = 0;
     }
 
-    generation_room_link_count[0] = 0;
+    link_count = generation_room_link_count;
+    *link_count = 0;
     if (((s16) random_dungeon_range_16(0, 512)) < 2) {
         room_count_or_slot = 1;
     } else {
@@ -1393,13 +1397,13 @@ s16 generate_floor_layout(void)
                     if (height < 5) {
                         height = 5;
                     }
-                    start_x_or_count_address = (s16) (rx - 2);
+                    start_x = (s16) (rx - 2);
                     start_y = (s16) (ry - 2);
                     padded_width = (s16) (width + 9);
                     padded_height = (s16) (height + 4);
-                    if (find_first_nonzero_rectangle_field(start_x_or_count_address, start_y, padded_width, padded_height) == GENERATION_FREE) {
+                    if (find_first_nonzero_rectangle_field(start_x, start_y, padded_width, padded_height) == GENERATION_FREE) {
                         dungeon_rooms[k].active = ROOM_ORDINARY;
-                        fill_generation_cell_marks(start_x_or_count_address, start_y, padded_width, padded_height, k + 1);
+                        fill_generation_cell_marks(start_x, start_y, padded_width, padded_height, k + 1);
                         dungeon_rooms[k].x = rx + 1;
                         dungeon_rooms[k].y = ry + 1;
                         dungeon_rooms[k].w = width + 3;
@@ -1447,27 +1451,27 @@ s16 generate_floor_layout(void)
         direction = generate_random_value() & CORRIDOR_DIRECTION_MASK;
         rooms = dungeon_rooms;
         while (1) {
-            slot_count_or_links_address = generation_room_rows * generation_room_columns;
-            if (slot_count_or_links_address <= 0) {
+            grid_slots = generation_room_rows * generation_room_columns;
+            if (grid_slots <= 0) {
                 break;
             }
             i = 0;
             do {
                 if (slot_marks[k] <= ROOM_LINK_EMPTY || rooms[k].active == ROOM_INACTIVE) {
                     k++;
-                    k %= slot_count_or_links_address;
+                    k %= grid_slots;
                     i++;
                 } else {
                     break;
                 }
-            } while (i < slot_count_or_links_address);
+            } while (i < grid_slots);
             if (i >= (generation_room_rows * generation_room_columns)) {
                 break;
             }
             i = ROOM_SIDE_COUNT;
             oy = k / generation_room_columns;
             ox = k % generation_room_columns;
-            next = k;
+            next_room = k;
             side_base = k * ROOM_SIDE_COUNT;
             exits = (u8 *)side_exits;
             sides = exits + side_base;
@@ -1478,28 +1482,27 @@ s16 generate_floor_layout(void)
                 if (*exit_slot != 0) {
                     to_dir = direction;
                     reset_generation_link_scratch();
-                    next = search_outward_for_eligible_tile(&to_dir, ox, oy, slot_marks, exits, 1, from_room);
-                    if (next >= 0) {
+                    next_room = search_outward_for_eligible_tile(&to_dir, ox, oy, slot_marks, exits, 1, from_room);
+                    if (next_room >= 0) {
                         u8 *other_sides;
-                        s32 idx;
-                        if (connect_rooms_with_corridor(from_dir, to_dir, from_room, next, slot_marks) != LAYOUT_ACCEPT) {
+                        s32 link_index;
+                        if (connect_rooms_with_corridor(from_dir, to_dir, from_room, next_room, slot_marks) != LAYOUT_ACCEPT) {
                             return LAYOUT_RETRY;
                         }
-                        other_sides = &exits[next * ROOM_SIDE_COUNT];
+                        other_sides = &exits[next_room * ROOM_SIDE_COUNT];
                         (*exit_slot)--;
                         other_sides[((to_dir + DIRECTION_HALF_TURN) & DIRECTION_MASK) >> 1]--;
-                        start_x_or_count_address = (s32) generation_room_link_count;
-                        idx = ((s16 *) start_x_or_count_address)[0];
+                        link_count = generation_room_link_count;
+                        link_index = *link_count;
                         rooms[k].flags = ROOM_LINKED;
-                        rooms[next].flags = ROOM_LINKED;
+                        rooms[next_room].flags = ROOM_LINKED;
+                        links = generation_room_link_pairs;
+                        /* BYTES: The loop runs once; without it the compiler hands out other registers. */
                         do {
+                            links[link_index].from_room = k;
                         } while (0);
-                        slot_count_or_links_address = (s32)generation_room_link_pairs;
-                        do {
-                            ((DungeonRoomLink *)slot_count_or_links_address)[idx].from_room = k;
-                        } while (0);
-                        ((DungeonRoomLink *)slot_count_or_links_address)[((s16 *) start_x_or_count_address)[0]].to_room = next;
-                        ((s16 *) start_x_or_count_address)[0]++;
+                        links[*link_count].to_room = next_room;
+                        (*link_count)++;
                         break;
                     }
                 }
@@ -1507,17 +1510,17 @@ s16 generate_floor_layout(void)
                 direction = (direction + DIRECTION_QUARTER_TURN) & CORRIDOR_DIRECTION_MASK;
             } while (i > 0);
             if (i <= 0) {
-                slot_count_or_links_address = generation_room_rows * generation_room_columns;
-                room_count_or_slot = (k + 1) % slot_count_or_links_address;
-                for (i = 0; i < slot_count_or_links_address; i++) {
+                grid_slots = generation_room_rows * generation_room_columns;
+                room_count_or_slot = (k + 1) % grid_slots;
+                for (i = 0; i < grid_slots; i++) {
                     if ((rooms[room_count_or_slot].flags != 0) && (slot_marks[room_count_or_slot] > ROOM_LINK_EMPTY)) {
                         break;
                     }
                     room_count_or_slot++;
-                    room_count_or_slot = room_count_or_slot % slot_count_or_links_address;
+                    room_count_or_slot = room_count_or_slot % grid_slots;
                 }
 
-                next = room_count_or_slot;
+                next_room = room_count_or_slot;
             } else {
                 direction = ((u16) to_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
                 slot_marks[k]--;
@@ -1525,7 +1528,7 @@ s16 generate_floor_layout(void)
                     slot_marks[k] = ROOM_LINK_EXHAUSTED;
                 }
             }
-            k = next;
+            k = next_room;
             tries--;
             if (tries < 0) {
                 i = (generation_room_rows * generation_room_columns) - 1;
@@ -1590,17 +1593,17 @@ s16 filter_arg;
     u16 start_x;
     u16 start_y;
     u16 saved_radius;
-    u16 saved_filter;
+    u16 saved_from_room;
     s32 forward_limit;
     s32 search_radius;
     s32 facing_high;
     s32 facing_offset;
-    u16 tile_index_u16;
+    u16 room_slot;
     s32 x;
     s32 y;
     s32 failures;
-    s16 tile_index;
-    s8 tile;
+    s16 room_index;
+    s8 room_mark;
     s32 forward_steps;
     s32 sides_left;
     s32 side;
@@ -1626,19 +1629,19 @@ s16 filter_arg;
     x = origin_x + (u16)dir_step_x[facing_offset >> 1] * radius;
     y = origin_y + (u16)dir_step_y[facing_offset >> 1] * radius;
 
-    saved_filter = filter_arg;
+    saved_from_room = filter_arg;
 
     if (((s16)x >= 0) && ((s16)x < generation_room_columns) && ((s16)y >= 0) &&
         ((s16)y < generation_room_rows) && (generation_blocked_direction_marks[facing_high >> 17] == 0)) {
-        tile_index_u16 = x + (s16)y * generation_room_columns;
-        tile_index = tile_index_u16;
-        tile = tiles[tile_index];
-        if (tile > ROOM_LINK_EMPTY) {
-            if (has_generation_link_within_pair(tile_index, filter_arg) == 0) {
-                return tile_index;
+        room_slot = x + (s16)y * generation_room_columns;
+        room_index = room_slot;
+        room_mark = tiles[room_index];
+        if (room_mark > ROOM_LINK_EMPTY) {
+            if (has_generation_link_within_pair(room_index, filter_arg) == 0) {
+                return room_index;
             }
             failures = 1;
-        } else if (tile < ROOM_LINK_EMPTY) {
+        } else if (room_mark < ROOM_LINK_EMPTY) {
             failures = 1;
         }
     } else {
@@ -1685,17 +1688,17 @@ s16 filter_arg;
                         side_marks = map_base + side * LINK_SEARCH_SIDE_STRIDE;
                         blocked = side_marks + forward_steps;
                         if (*blocked == 0) {
-                            tile_index_u16 = next_x + (s16)next_y * generation_room_columns;
-                            tile_index = tile_index_u16;
+                            room_slot = next_x + (s16)next_y * generation_room_columns;
+                            room_index = room_slot;
                             map_base = tiles;
-                            tile = map_base[tile_index];
-                            if (tile == ROOM_LINK_EMPTY) {
+                            room_mark = map_base[room_index];
+                            if (room_mark == ROOM_LINK_EMPTY) {
                                 continue;
                             }
-                            if (tile > ROOM_LINK_EMPTY) {
-                                if (has_generation_link_within_pair(tile_index, saved_filter) == 0) {
+                            if (room_mark > ROOM_LINK_EMPTY) {
+                                if (has_generation_link_within_pair(room_index, saved_from_room) == 0) {
                                     *facing = turn_dir;
-                                    return tile_index;
+                                    return room_index;
                                 }
                             }
                             *blocked = 1;
@@ -1710,7 +1713,7 @@ s16 filter_arg;
 
     if (failures < 3) {
         return search_outward_for_eligible_tile(facing, (s16)start_x, (s16)start_y, tiles, exits,
-                             (s16)(saved_radius + 1), (s16)saved_filter);
+                             (s16)(saved_radius + 1), (s16)saved_from_room);
     }
     return ROOM_SEARCH_FAILED;
 }
@@ -1822,10 +1825,10 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
             end.x -= dir_step_x[dest_dir];
             end.y -= dir_step_y[dest_dir];
             path_length += carve_corridor_and_count_steps(&start, &end, CORRIDOR_ROLL_BEND, &bend_x, &bend_y);
-            start.x = start.x + dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            start.y = start.y + dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            end.x = end.x + dir_step_x[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            end.y = end.y + dir_step_y[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            start.x += dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            start.y += dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            end.x += dir_step_x[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            end.y += dir_step_y[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
             bend_x -= dir_step_x[travel_dir];
             bend_y -= dir_step_y[travel_dir];
             carve_corridor_and_count_steps(&start, &end, CORRIDOR_REUSE_BEND, &bend_x, &bend_y);
@@ -1837,8 +1840,8 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
         end.y = dungeon_rooms[room_idx].y;
         path_length += carve_corridor_and_count_steps(&start, &end, CORRIDOR_ROLL_BEND, &bend_x, &bend_y);
         side_start = start;
-        side_start.x = side_start.x + dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-        side_start.y = side_start.y + dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+        side_start.x += dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+        side_start.y += dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
         bend_x -= dir_step_x[travel_dir];
         bend_y -= dir_step_y[travel_dir];
         carve_corridor_and_count_steps(&side_start, &end, CORRIDOR_REUSE_BEND, &bend_x, &bend_y);
@@ -1994,10 +1997,10 @@ failed:
                                                   height_step) < 0) {
                 return LAYOUT_RETRY;
             }
-            start.x = start.x + dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            start.y = start.y + dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            end.x = end.x + dir_step_x[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-            end.y = end.y + dir_step_y[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            start.x += dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            start.y += dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            end.x += dir_step_x[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+            end.y += dir_step_y[(dest_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
             bend_x -= dir_step_x[travel_dir];
             bend_y -= dir_step_y[travel_dir];
             if (carve_corridor_toward_destination(&start, &end, CORRIDOR_REUSE_BEND, &bend_x, &bend_y, side_height,
@@ -2015,8 +2018,8 @@ failed:
             return LAYOUT_RETRY;
         }
         side_start = start;
-        side_start.x = side_start.x + dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
-        side_start.y = side_start.y + dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+        side_start.x += dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
+        side_start.y += dir_step_y[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
         bend_x -= dir_step_x[travel_dir];
         bend_y -= dir_step_y[travel_dir];
         if (carve_corridor_toward_destination(&side_start, &end, CORRIDOR_REUSE_BEND, &bend_x, &bend_y, side_height,
@@ -2052,8 +2055,8 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
     s16 dirSlot;
     s16 rangeX;
     s16 rangeY;
-    s16 wx;
-    s16 wy;
+    s16 bend_x;
+    s16 bend_y;
     s32 end_x_distance_or_heading;
     s32 current_x;
     s32 dest_row;
@@ -2077,11 +2080,11 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
     if (rangeX <= 0) {
         rangeX = 1;
     }
-    wx = rangeX;
-    if (wx >= 5) {
-        wx = 4;
+    bend_x = rangeX;
+    if (bend_x >= 5) {
+        bend_x = 4;
     }
-    rangeX -= wx;
+    rangeX -= bend_x;
     if (rangeX <= 0) {
         rangeX = 1;
     }
@@ -2091,27 +2094,27 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
     if (rangeY <= 0) {
         rangeY = 1;
     }
-    wy = rangeY;
-    if (wy >= 5) {
-        wy = 4;
+    bend_y = rangeY;
+    if (bend_y >= 5) {
+        bend_y = 4;
     }
-    rangeY -= wy;
+    rangeY -= bend_y;
     if (rangeY <= 0) {
         rangeY = 1;
     }
 
     if (choose_offsets != CORRIDOR_REUSE_BEND) {
-        s16 rr;
+        s16 random_offset;
 
-        rr = (u16)generate_random_value() % rangeX;
-        *bend_offset_x = rr;
-        wx = cx + rr * dir_step_x[(s16)dir] + dir_step_x[(s16)dir] * wx;
-        rr = (u16)generate_random_value() % rangeY;
-        *bend_offset_y = rr;
-        wy = cy + rr * dir_step_y[(s16)dir] + dir_step_y[(s16)dir] * wy;
+        random_offset = (u16)generate_random_value() % rangeX;
+        *bend_offset_x = random_offset;
+        bend_x = cx + random_offset * dir_step_x[(s16)dir] + dir_step_x[(s16)dir] * bend_x;
+        random_offset = (u16)generate_random_value() % rangeY;
+        *bend_offset_y = random_offset;
+        bend_y = cy + random_offset * dir_step_y[(s16)dir] + dir_step_y[(s16)dir] * bend_y;
     } else {
-        wx = cx + *bend_offset_x * dir_step_x[(s16)dir] + dir_step_x[(s16)dir] * wx;
-        wy = cy + *bend_offset_y * dir_step_y[(s16)dir] + dir_step_y[(s16)dir] * wy;
+        bend_x = cx + *bend_offset_x * dir_step_x[(s16)dir] + dir_step_x[(s16)dir] * bend_x;
+        bend_y = cy + *bend_offset_y * dir_step_y[(s16)dir] + dir_step_y[(s16)dir] * bend_y;
     }
 
     for (;;) {
@@ -2122,7 +2125,7 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
         ix = cx;
         generation_cells[(iy << map->shiftX) + ix].kind = CELL_KIND_CORRIDOR;
         generation_cells[(iy << map->shiftX) + ix].flags = GENERATION_CORRIDOR_TAKEN;
-        if (ix == wx && iy == wy) {
+        if (ix == bend_x && iy == bend_y) {
             break;
         }
         count++;
@@ -2130,13 +2133,13 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
         cy += dir_step_y[(s16)dir];
     }
 
-    if (wx != dstX || wy != dstY) {
+    if (bend_x != dstX || bend_y != dstY) {
         if (dir_step_x[dirSlot] != 0) {
-            wy = dstY;
+            bend_y = dstY;
         } else {
-            wx = dstX;
+            bend_x = dstX;
         }
-        end_x_distance_or_heading = calculate_planar_heading(cx, cy, wx, wy);
+        end_x_distance_or_heading = calculate_planar_heading(cx, cy, bend_x, bend_y);
         for (;;) {
             s32 ix;
             s32 iy;
@@ -2145,7 +2148,7 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
             ix = cx;
             generation_cells[(iy << map->shiftX) + ix].kind = CELL_KIND_CORRIDOR;
             generation_cells[(iy << map->shiftX) + ix].flags = GENERATION_CORRIDOR_TAKEN;
-            if (ix == wx && iy == wy) {
+            if (ix == bend_x && iy == bend_y) {
                 break;
             }
             count++;
@@ -2154,7 +2157,7 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
         }
     }
 
-    if (wx != dstX || wy != dstY) {
+    if (bend_x != dstX || bend_y != dstY) {
         end_x_distance_or_heading = calculate_planar_heading(cx, cy, dstX, dstY);
         for (;;) {
             s32 ix;
@@ -2443,7 +2446,7 @@ enum MonsterDenSize {
  * than the stored number is tried. */
 void place_monster_den_in_room(DungeonRoom *room, s32 unused)
 {
-    DungeonFloorObjectPosition *slot_data;
+    DungeonFloorObjectPosition *trap_position;
     s16 raw_size;
     s16 size;
     s32 room_area;
@@ -2451,7 +2454,7 @@ void place_monster_den_in_room(DungeonRoom *room, s32 unused)
     s32 x_offset;
     s32 slot_index;
     s32 y_offset;
-    DungeonItemEntry *slot_info;
+    DungeonItemEntry *trap_entry;
     if (!((dungeon_floor_flags) & FLOOR_NO_SPAWNS)) {
         random_bonus = generate_random_value() & ROOM_FEATURE_BONUS_MASK;
         room_area = room->h * room->w;
@@ -2462,18 +2465,18 @@ void place_monster_den_in_room(DungeonRoom *room, s32 unused)
         }
         slot_index = 0;
         for (; slot_index < FLOOR_OBJECT_COUNT; slot_index++) {
-            slot_info = &floor_objects[slot_index];
-            slot_data = &dungeon_floor_object_positions[slot_index];
-            if (slot_info->kind == ITEM_KIND_NONE) {
+            trap_entry = &floor_objects[slot_index];
+            trap_position = &dungeon_floor_object_positions[slot_index];
+            if (trap_entry->kind == ITEM_KIND_NONE) {
                 x_offset = random_dungeon_range_16(0, (room->w - 1) & 0xFFFF);
                 y_offset = random_dungeon_range_16(0, (room->h - 1) & 0xFFFF);
-                slot_data->x = room->x + x_offset;
-                slot_data->y = room->y + y_offset;
-                slot_info->subtype = TRAP_ID_MONSTER_DEN;
-                slot_info->kind = ITEM_KIND_TRAP;
-                slot_info->flags = TRAP_HIDDEN | TRAP_STAYS_HIDDEN;
-                slot_info->amount = size;
-                slot_data->sprite_source = 0;
+                trap_position->x = room->x + x_offset;
+                trap_position->y = room->y + y_offset;
+                trap_entry->subtype = TRAP_ID_MONSTER_DEN;
+                trap_entry->kind = ITEM_KIND_TRAP;
+                trap_entry->flags = TRAP_HIDDEN | TRAP_STAYS_HIDDEN;
+                trap_entry->amount = size;
+                trap_position->sprite_source = 0;
                 return;
             }
         }
@@ -2797,33 +2800,33 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 room_index) {
 }
 
 /* Writes corner and edge tile kinds, heights, and flags around a rectangle. */
-void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 tile_value_base) {
+void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 base_height) {
     DungeonGenerationCell *tile;
     DungeonGenerationCell *opposite_tile;
     MapGrid *map;
-    s16 tile_value;
+    s16 border_height;
     s16 x;
     s16 y;
     map = &g_game_work.map;
     tile = &generation_border_cell_base_alias[((top_y - 1) << map->shiftX) + left_x];
     tile->kind = CELL_KIND_ROOM_TOP_LEFT;
-    tile_value = tile_value_base + 0x40;
-    tile->height = tile_value;
+    border_height = base_height + 0x40;
+    tile->height = border_height;
     tile->flags = FLOOR_STEP_TOP;
 
     tile = &generation_border_cell_base_alias[((top_y - 1) << map->shiftX) + right_x] + 1;
     tile->kind = CELL_KIND_ROOM_TOP_RIGHT;
-    tile->height = tile_value;
+    tile->height = border_height;
     tile->flags = FLOOR_STEP_TOP;
 
     tile = &generation_border_cell_base_alias[(bottom_y << map->shiftX) + left_x];
     tile->kind = CELL_KIND_ROOM_BOTTOM_LEFT;
-    tile->height = tile_value;
+    tile->height = border_height;
     tile->flags = FLOOR_STEP_TOP;
 
     tile = &generation_border_cell_base_alias[(bottom_y << map->shiftX) + right_x] + 1;
     tile->kind = CELL_KIND_ROOM_BOTTOM_RIGHT;
-    tile->height = tile_value;
+    tile->height = border_height;
     tile->flags = FLOOR_STEP_TOP;
 
     tile = &generation_border_cell_base_alias[((top_y - 1) << map->shiftX) + left_x] + 1;
@@ -2834,8 +2837,8 @@ void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, 
             x++;
             tile->kind = CELL_KIND_ROOM_EDGE_TOP;
             opposite_tile->kind = CELL_KIND_ROOM_EDGE_BOTTOM;
-            opposite_tile->height = tile_value;
-            tile->height = tile_value;
+            opposite_tile->height = border_height;
+            tile->height = border_height;
             opposite_tile->flags = FLOOR_STEP_TOP;
             tile->flags = FLOOR_STEP_TOP;
             tile++;
@@ -2851,8 +2854,8 @@ void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, 
             y++;
             tile->kind = CELL_KIND_ROOM_EDGE_LEFT;
             opposite_tile->kind = CELL_KIND_ROOM_EDGE_RIGHT;
-            opposite_tile->height = tile_value;
-            tile->height = tile_value;
+            opposite_tile->height = border_height;
+            tile->height = border_height;
             opposite_tile->flags = FLOOR_STEP_TOP;
             tile->flags = FLOOR_STEP_TOP;
             tile += 1 << map->shiftX;

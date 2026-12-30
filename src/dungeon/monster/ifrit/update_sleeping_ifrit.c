@@ -33,12 +33,12 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
     case ACTOR_REST_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *direction_anims;
-            DungeonGlobalStatus *system_base;
+            DungeonGlobalStatus *dungeon_status;
 
             direction_anims = ifrit_sleep_direction_frames;
             SELECT_VIEW_FRAMES(sprite, direction_anims, actor->creature.facing);
-            system_base = &g_dungeon_status;
-            system_base->activity_counts.parts.pending_action_count--;
+            dungeon_status = &g_dungeon_status;
+            dungeon_status->activity_counts.parts.pending_action_count--;
             body->action_phase++;
         }
         return;
@@ -46,10 +46,10 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             s32 actor_flags;
-            DungeonGlobalStatus *system_base;
+            DungeonGlobalStatus *dungeon_status;
 
-            system_base = &g_dungeon_status;
-            if (system_base->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -59,7 +59,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (actor->creature.mp == 0) {
-                if (system_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 begin_actor_out_of_mp(body, position, sprite, actor);
@@ -78,7 +78,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
 
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                func_80173F28(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 return;
             }
 

@@ -22,38 +22,38 @@
 /* Starts Killer's attack or chosen Get Serious on the faced neighbor. Returns 1 if started, 0 without a fit target,
  * -1 if it has to wait. */
 s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    DungeonGlobalStatus *flags_base;
+    DungeonGlobalStatus *dungeon_status;
     u8 *direction_frames;
-    u16 flags;
+    u16 turn_flags;
     ActorRecord *neighbor;
     s16 relative_height;
-    s32 result;
+    s32 attack_result;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    flags_base = &g_dungeon_status;
-    result = MONSTER_ATTACK_REJECTED;
-    if (flags_base->flags & TURN_ACTORS_CHOOSE) {
+    dungeon_status = &g_dungeon_status;
+    attack_result = MONSTER_ATTACK_REJECTED;
+    if (dungeon_status->flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return result;
+        return attack_result;
     }
 
-    flags = flags_base->flags;
-    if (flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = dungeon_status->flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
-    if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & TURN_PLAYER_STEP) != 0) {
+    if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0 && (turn_flags & TURN_PLAYER_STEP) != 0) {
         return MONSTER_ATTACK_DEFERRED;
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
     if (relative_height < -ATTACK_HEIGHT_REACH || relative_height > ATTACK_HEIGHT_REACH) {
-        return result;
+        return attack_result;
     }
-    result = MONSTER_ATTACK_STARTED;
+    attack_result = MONSTER_ATTACK_STARTED;
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return MONSTER_ATTACK_DEFERRED;
     }
@@ -90,5 +90,5 @@ s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     if ((body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) == 0) {
         actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
     }
-    return result;
+    return attack_result;
 }

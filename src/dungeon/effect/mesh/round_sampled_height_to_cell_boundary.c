@@ -3,7 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 
-#include "dungeon/level/terrain_surface_height_g00351.h"
+#include "dungeon/level/sample_terrain_surface_height.h"
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"

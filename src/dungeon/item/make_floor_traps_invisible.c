@@ -75,7 +75,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 
     }
     dungeon_status = &g_dungeon_status;
     pending_count = &dungeon_status->activity_counts.parts.pending_action_count;
-    *pending_count = *pending_count - 1;
+    (*pending_count)--;
     clear_item_slot(item);
     return 1;
 }

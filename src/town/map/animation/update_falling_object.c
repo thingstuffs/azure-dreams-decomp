@@ -36,10 +36,8 @@ void update_falling_object(TownMapFallingObject *object)
         return;
 
     case TOWN_STREAK_FALL:
-        object->tail.vx = (object->tail.vx
-            + ((object->motion.velocity_x.w.i * 3) >> 2));
-        object->tail.vz = (object->tail.vz
-            + ((object->motion.velocity_z.w.i * 3) >> 2));
+        object->tail.vx += (object->motion.velocity_x.w.i * 3) >> 2;
+        object->tail.vz += (object->motion.velocity_z.w.i * 3) >> 2;
         object->motion.z.v += object->motion.velocity_z.v;
         object->motion.x.v += object->motion.velocity_x.v;
         if (object->motion.z.w.i <= 0) {
@@ -68,10 +66,8 @@ void update_falling_object(TownMapFallingObject *object)
         return;
 
     case TOWN_STREAK_LAND:
-        object->tail.vx = (object->tail.vx
-            + ((object->motion.velocity_x.w.i * 3) >> 2));
-        object->tail.vz = (object->tail.vz
-            + ((object->motion.velocity_z.w.i * 3) >> 2));
+        object->tail.vx += (object->motion.velocity_x.w.i * 3) >> 2;
+        object->tail.vz += (object->motion.velocity_z.w.i * 3) >> 2;
         if (object->timer > 0) {
             return;
         }

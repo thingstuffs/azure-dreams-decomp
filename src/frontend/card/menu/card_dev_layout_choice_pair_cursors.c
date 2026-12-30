@@ -14,10 +14,10 @@ void card_dev_layout_choice_pair_cursors(CardDevSlotMenu *panel) {
     entry = &panel->entry_table[2]->display;
     entry->block->fields.x = 0x40;
     entry->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[0], cursor_frames, &entry->draw_commands);
+    card_server_initialize_scaled_entry_cursor(&panel->cursors[0], cursor_frames, &entry->draw_commands);
 
     entry = &panel->entry_table[3]->display;
     entry->block->fields.x = 0xC0;
     entry->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[1], cursor_frames, &entry->draw_commands);
+    card_server_initialize_scaled_entry_cursor(&panel->cursors[1], cursor_frames, &entry->draw_commands);
 }

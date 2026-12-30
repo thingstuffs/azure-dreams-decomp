@@ -37,14 +37,14 @@ void old_tako_update_controller(TakoMinigameState *controller)
 
     switch (controller->state) {
     case TAKO_GAME_BEGIN:
-        load_default_object_palette_8003F8A8(5);
+        old_minigame_load_default_object_palette(5);
         devkit_player_start_position.x.v = WORLD_UNITS(0x560);
         devkit_player_start_position.y.v = WORLD_UNITS(0x3E0);
         devkit_player_start_position.z.v = 0;
         devkit_player_start_position.velocity_z.v = 0;
         devkit_player_start_position.velocity_y.v = 0;
         devkit_player_start_position.velocity_x.v = 0;
-        initialize_global_player_object_8024A884();
+        old_minigame_initialize_global_player_object();
         controller->state = TAKO_GAME_WAIT_TARGETS;
         /* fallthrough */
     case TAKO_GAME_WAIT_TARGETS:
@@ -78,7 +78,7 @@ void old_tako_update_controller(TakoMinigameState *controller)
             do {
                 i = 2;
                 for (; i >= 0; i--) {
-                    controller->targets[i]->body.throw_index = rand_80071494() % TAKO_THROWS_PER_ROUND;
+                    controller->targets[i]->body.throw_index = old_minigame_rand() % TAKO_THROWS_PER_ROUND;
                 }
             } while (controller->targets[0]->body.throw_index == controller->targets[1]->body.throw_index ||
                      controller->targets[1]->body.throw_index == controller->targets[2]->body.throw_index ||
@@ -103,7 +103,7 @@ void old_tako_update_controller(TakoMinigameState *controller)
             target_node->body.state = target_mode;
         }
         func_8024A900();
-        initialize_global_player_object_8024A884();
+        old_minigame_initialize_global_player_object();
         controller->timer = 20;
         controller->state = TAKO_GAME_FADE;
         break;
@@ -119,8 +119,8 @@ void old_tako_update_controller(TakoMinigameState *controller)
             tint->c.r = fade_shade;
 
             for (i = 7; i >= 0; i--) {
-                x = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
-                y = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.y.v;
+                x = (((old_minigame_rand() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
+                y = (((old_minigame_rand() & 0x3F) - 0x20) << 16) + town_motion_state.y.v;
                 old_tako_create_tinted_particle(TAKO_RISING_PARTICLE_COLOR, x, y, 0);
             }
         }
@@ -138,11 +138,11 @@ void old_tako_update_controller(TakoMinigameState *controller)
         func_8024A900();
         if (GAME_STATE->old_tako_best_score < controller->score) {
             GAME_STATE->old_tako_best_score = controller->score;
-            set_resident_bit_80050BFC(F_sbs42_pad12); /* a new best score */
+            old_minigame_set_resident_bit(F_sbs42_pad12); /* a new best score */
         } else {
-            clear_resident_bit_80050BD8(F_sbs42_pad12);
+            old_minigame_clear_resident_bit(F_sbs42_pad12);
         }
-        clear_alternate_texture_regions_8003F75C(2);
+        old_minigame_clear_alternate_texture_regions(2);
         devkit_reference_tile_object.color.word = COLOR_NEUTRAL;
         {
             u16 *node_flags = &NODE_HEADER(controller)->flags;

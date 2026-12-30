@@ -1,5 +1,5 @@
 #include "town/data.h"
-#include "town/scene/attach_scene_event_data_and_run_callback.h"
+#include "town/scene/player_home/init_home_bath_scene.h"
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 #include "town/scene/terminal_choice_hook.h"

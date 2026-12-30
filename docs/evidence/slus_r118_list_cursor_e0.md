@@ -12,7 +12,7 @@ Recipe: `2.7.2-cdk`; assembler flags ``. This is the current common member recip
 
 The old review lists 2.8.1. The current manifest and all physical-owner recipes instead use 2.7.2-cdk. This refresh records that current recipe; the collector remainders now both use the landed 2.7.2-cdk recipes. Incoming func_80041110 and func_800410FC are partition contributions, not whole-collector placement grants.
 
-The module interface is `include/slus/list_cursor_e0.h`. The existing shared declarations and record layouts remain the compilation interface. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
+The module interface is `include/engine/runtime/runtime_callback_entries.h`. The existing shared declarations and record layouts remain the compilation interface. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
 
 Data ownership remains exactly the manifest symbols and carved spans: `D_800814E0`. No adjacent symbol or collector remainder is silently included. A full image build, unchanged production ownership prover, and certify_slus_module.py dry-run must independently pass before this module is offered for reviewed certification. The orchestrator supplies review identity and runs real --write under the landing lock after all final inputs. Placement alone does not grant L4/L5.
 

@@ -1,5 +1,4 @@
 #include "dungeon/monster/kewne.h"
-#include "dungeon/monster/grineut/path_motion.h"
 #include "common.h"
 #include "dungeon/monster/hikewne.h"
 #include "shared/sprite_frame_state.h"
@@ -111,7 +110,7 @@ void update_nyuel_behavior(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_801737C4(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

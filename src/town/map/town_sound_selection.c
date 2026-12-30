@@ -1,6 +1,6 @@
 /* Sound selection. */
 #include "slus/map_state.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 #include "town/map.h"
 #include "town/shop.h"
 #include "engine/audio.h"
@@ -25,7 +25,7 @@ enum TownSoundMusicSource {
 };
 
 /* Builds a four-value town entry result using table data or a fallback lookup. */
-s16 *build_town_sound_selection(s32 unused, s32 index) {
+s16 *build_town_sound_selection(s32 unused, s32 map_index) {
     s32 entry_index;
     s16 sequence_command;
     s16 *output;
@@ -39,12 +39,12 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     output[TOWN_SOUND_SEQUENCE] = TOWN_SOUND_UNSET;
 
     if (map_runtime_state.scene_selector != SCENE_PLACE) {
-        entry_index = index;
+        entry_index = map_index;
     } else {
         MapSoundSetting *entries;
         MapSoundSetting *entry;
 
-        entry_index = find_sound_entry_or_terminator_index(index);
+        entry_index = find_sound_entry_or_terminator_index(map_index);
         entries = map_sound_settings;
 
         entry = &entries[entry_index];

@@ -1,5 +1,5 @@
 /* Shop record processing. */
-#include "town/shop/shop_record_processing_g00608.h"
+#include "town/shop/shop_header_panel_commands.h"
 #include "town/shop.h"
 #include "engine/texture.h"
 #include "slus/display_commands.h"

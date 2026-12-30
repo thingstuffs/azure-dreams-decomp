@@ -3,7 +3,7 @@
 #include "engine/graphics.h"
 #include "engine/town.h"
 #include "town/map/resource.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 
 /* Set sound bank 0xD as pending, then load the town sprite bundle and set up the town objects. */

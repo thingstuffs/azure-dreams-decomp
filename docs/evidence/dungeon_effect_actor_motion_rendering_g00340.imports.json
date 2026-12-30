@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_effect_actor_motion_rendering_g00340.imports.json",
-      "declaration": "include/dungeon/effect/actor_motion_rendering_g00340.h"
+      "declaration": "include/dungeon/monster/manoeva/item_disguise_motion_and_transitions.h"
     }
   },
   "views": {},

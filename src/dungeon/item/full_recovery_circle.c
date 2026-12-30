@@ -4,7 +4,7 @@
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/object_node.h"
-#include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
+#include "dungeon/item/full_recovery_circle.h"
 #include "dungeon/player/state.h"
 #include "shared/object_flags.h"
 #include "dungeon/item.h"
@@ -145,12 +145,9 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
 
     case FAMILIAR_RESTORE_FADE:
         body->particle_height -= body->particle_height / body->ticks_left;
-        sprite->color.c.r = (sprite->color.c.r -
-            (sprite->color.c.r / body->ticks_left));
-        sprite->color.c.g = (sprite->color.c.g -
-            (sprite->color.c.g / body->ticks_left));
-        sprite->color.c.b = (sprite->color.c.b -
-            (sprite->color.c.b / body->ticks_left));
+        sprite->color.c.r -= sprite->color.c.r / body->ticks_left;
+        sprite->color.c.g -= sprite->color.c.g / body->ticks_left;
+        sprite->color.c.b -= sprite->color.c.b / body->ticks_left;
         for (step_index = 0; step_index < 4; step_index++) {
             fade_angle = body->orbit_angle + 0x100;
             body->orbit_angle = fade_angle;

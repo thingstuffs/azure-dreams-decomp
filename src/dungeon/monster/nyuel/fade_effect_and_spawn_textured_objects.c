@@ -18,7 +18,7 @@ enum { STRIP_VERTEX_COUNT = 4 };
 void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *object;
-    FlameStripPiece *effect_data;
+    FlameStripPiece *strip_data;
     SpriteFrameState *render;
     ObjectPosition *object_position;
     SpritePartTexture *texture;
@@ -54,9 +54,9 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
     for (object_index = 0; object_index < NYUEL_CYLINDER_BANDS; object_index++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != 0) {
-            effect_data = NODE_BODY(object);
-            effect_data->remaining_ticks = 1;
-            effect_data->unk_1C = 1;
+            strip_data = NODE_BODY(object);
+            strip_data->remaining_ticks = 1;
+            strip_data->unk_1C = 1;
             object->update_callback = tick_effect_lifetime;
             register_node(object, draw_linked_effect_quads);
 
@@ -73,22 +73,22 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
             render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             do {
-                effect_data->colors[color_index].c.r = sprite->color.c.r;
-                effect_data->colors[color_index].c.g = sprite->color.c.g;
-                effect_data->colors[color_index].c.b = sprite->color.c.b;
+                strip_data->colors[color_index].c.r = sprite->color.c.r;
+                strip_data->colors[color_index].c.g = sprite->color.c.g;
+                strip_data->colors[color_index].c.b = sprite->color.c.b;
                 color_index++;
             } while (color_index < STRIP_VERTEX_COUNT);
 
             if (object_index == RING_STRIP_TOP) {
-                effect_data->colors[0].c.r = effect_data->colors[0].c.g =
-                    effect_data->colors[0].c.b = effect_data->colors[1].c.r =
-                    effect_data->colors[1].c.g = effect_data->colors[1].c.b = 0;
+                strip_data->colors[0].c.r = strip_data->colors[0].c.g =
+                    strip_data->colors[0].c.b = strip_data->colors[1].c.r =
+                    strip_data->colors[1].c.g = strip_data->colors[1].c.b = 0;
             }
 
             render->depth_bias = 0;
-            effect_data->texture_entry = nyuel_fade_object_sprite_source_template;
+            strip_data->texture_entry = nyuel_fade_object_sprite_source_template;
             row = 0;
-            render->source = &effect_data->texture_entry;
+            render->source = &strip_data->texture_entry;
             texture = render->source;
             texture->rect.u0 += body->texture_offset * RING_STRIP_COLUMN_STRIDE;
             texture = render->source;
@@ -96,7 +96,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
 
             do {
                 for (column = 0; column < STRIP_COORD_COUNT; column++) {
-                    effect_data->vertices[row][column] =
+                    strip_data->vertices[row][column] =
                         body->vertices[row][column];
                 }
                 row++;
@@ -104,10 +104,10 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
 
             next_offset = -((object_index + 1) * 0x10);
             current_offset = -(object_index * 0x10);
-            effect_data->vertices[1][STRIP_COORD_Z] = next_offset;
-            effect_data->vertices[0][STRIP_COORD_Z] = next_offset;
-            effect_data->vertices[3][STRIP_COORD_Z] = current_offset;
-            effect_data->vertices[2][STRIP_COORD_Z] = current_offset;
+            strip_data->vertices[1][STRIP_COORD_Z] = next_offset;
+            strip_data->vertices[0][STRIP_COORD_Z] = next_offset;
+            strip_data->vertices[3][STRIP_COORD_Z] = current_offset;
+            strip_data->vertices[2][STRIP_COORD_Z] = current_offset;
         }
     }
 

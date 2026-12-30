@@ -11,7 +11,7 @@ void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *
     TownCollectionLine *line;
     s32 index;
 
-    object = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+    object = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (object != 0) {
         line = NODE_BODY(object);
         line->sequence = owner;
@@ -20,6 +20,6 @@ void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *
             line->colors[index].c = colors[index].c;
         }
         object->update_callback = callback;
-        register_node_8003BC18(object, old_snowball_draw_gradient_lines);
+        old_minigame_register_node(object, old_snowball_draw_gradient_lines);
     }
 }

@@ -7,7 +7,7 @@
 #include "engine/node.h"
 #include "town/minigame.h"
 #include "town/minigame/object.h"
-#include "town/map/display_fade_g00643.h"
+#include "town/map/fading_text_banner.h"
 #include "main/data.h"
 #include "engine/text.h"
 

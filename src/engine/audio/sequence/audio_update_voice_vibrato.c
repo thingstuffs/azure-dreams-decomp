@@ -24,7 +24,7 @@ void audio_update_voice_vibrato(SoundVoiceRecord *voice) {
         } else {
             if (ramp_ticks != 0) {
                                                 /* The sum is written with vibrato_depth first because the original reads it first. */
-                voice->vibrato_depth = voice->vibrato_depth + voice->vibrato_depth_step;
+                voice->vibrato_depth += voice->vibrato_depth_step;
             } else {
                 voice->vibrato_depth = voice->vibrato_depth_step;
             }

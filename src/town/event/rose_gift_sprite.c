@@ -1,6 +1,6 @@
 /* Creates flower gift objects and updates their linked part positions. */
 #include "shared/item_ids.h"
-#include "town/menu/flower_part_positions_g00582.h"
+#include "town/event/rose_gift_sprite.h"
 #include "shared/object_flags.h"
 #include "town/event/state.h"
 #include "engine/menu.h"

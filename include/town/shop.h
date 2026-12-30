@@ -49,7 +49,7 @@ s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count);
 s32 get_storage_capacity_by_home_rank(void);
 void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);
-void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table);
+void refresh_selected_item_name_with_fallback(GridMenuObject *grid);
 void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row);
 void populate_spell_display_row(struct ActorAbility *ability, ItemMenuPart **parts, s32 row_index);
 void fade_shop_change_indicators(struct ShopWindow *window);
@@ -72,9 +72,7 @@ struct FloatingNumberWidgetBody;
 void ease_value_and_remove_node(struct FloatingNumberWidgetBody *widget);
 void initialize_alternate_storage_cursors(AlternateStorageOwner *record);
 
-struct MotionVector;
 struct ObjectPosition;
-struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
 void move_item_to_player_and_try_pickup(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);

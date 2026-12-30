@@ -1,5 +1,5 @@
 /* Cache scaled service result. */
-#include "town/scene/service/cache_scaled_service_result_g00738.h"
+#include "town/scene/hospital/price_and_give_medicinal_herb.h"
 #include "town/scene/service.h"
 #include "shared/item_ids.h"
 #include "town/shop/object.h"

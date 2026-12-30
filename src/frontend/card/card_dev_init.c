@@ -9,16 +9,16 @@
 
 /* Initializes memory card support when card_first_flg is clear and resets card server state. */
 void card_dev_init(void) {
-    printf_8007C040(card_decimal_format, card_first_flg_label, card_first_flg);
+    card_server_printf(card_decimal_format, card_first_flg_label, card_first_flg);
     if (card_first_flg == 0) {
         card_first_flg = 1;
-        InitCARD_804086DC(1);
-        StartCARD_80408730();
-        _bu_init_8007C958();
-        ChangeClearPAD_8007CB08(0);
+        card_server_InitCARD(1);
+        card_server_StartCARD();
+        card_server__bu_init();
+        card_server_ChangeClearPAD(0);
         dev_card_channel_completion_flags[0] = 0;
         dev_card_channel_completion_flags[1] = 0;
-        bzero_8007BFE0(card_slot_header_cache, sizeof(card_slot_header_cache));
+        card_server_bzero(card_slot_header_cache, sizeof(card_slot_header_cache));
     }
     card_dev_open_events();
     card_stable_slot_state[0] = 0;

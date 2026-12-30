@@ -1,7 +1,7 @@
 #include "common.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 
 /* Copy the default display block and position into the shop parts, link them to the owner and set its starting
  * place, depth and drawing order. */

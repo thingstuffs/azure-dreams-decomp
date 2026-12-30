@@ -1,6 +1,6 @@
 #include "town/data.h"
 /* Puts the event cycle back to its start (object sets, index and script flags) and steps its index modulo eight. */
-#include "town/scene/event_cycle_reset_g00753.h"
+#include "town/scene/grandpa_house/event_cycle_and_random_flags.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

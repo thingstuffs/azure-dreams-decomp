@@ -156,7 +156,7 @@
     ],
     [
       "src/town/scene/common/flag_pairs/build_flag_pair_object_set_and_select_lists.c",
-      "build_object_set_and_select_lists_rev_b",
+      "build_flag_pair_object_set_and_select_lists",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, u32)' {aka 'void (*)(void *, void *, unsigned int)'}"
     ],
@@ -320,7 +320,7 @@
     ],
     [
       "src/town/scene/common/flag_pairs/build_flag_pair_object_set_and_select_lists.c",
-      "build_object_set_and_select_lists_rev_b",
+      "build_flag_pair_object_set_and_select_lists",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, u32)' {aka 'void (*)(void *, void *, unsigned int)'}",
       3

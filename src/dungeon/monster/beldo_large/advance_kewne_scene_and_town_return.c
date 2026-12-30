@@ -19,7 +19,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
-#include "engine/texture/select_indirect_table_entry_api.h"
+#include "engine/sprite/set_sprite_group_frame.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
 #include "dungeon/level/generation_cell.h"
@@ -459,7 +459,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
     case KEWNE_CARRY_SWORD_TO_PLAYER:
         carry_sword_to_player(actor, motion);
         if (--actor->action_timer <= 0) {
-            s32 facing;
+            s32 move_angle;
             u32 direction;
 
             next_kewne_action(actor);
@@ -467,13 +467,13 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
             SELECT_VIEW_FRAMES(sprite, beldo_slow_bob_direction_frames, kewne->creature.facing);
 
             /* Offset the direction of travel by one step. Kewne keeps the same facing. */
-            facing = (u16)kewne->creature.facing;
-            angle = facing + ANGLE_STEP; /* BYTES: FACING_DIRECTION of the sum alone compiles to other code. */
-            facing = angle;
+            move_angle = (u16)kewne->creature.facing;
+            angle = move_angle + ANGLE_STEP; /* BYTES: FACING_DIRECTION of the sum alone compiles to other code. */
+            move_angle = angle;
             if ((s16)angle >= ANGLE_FULL_TURN) {
-                facing = angle - ANGLE_FULL_TURN;
+                move_angle = angle - ANGLE_FULL_TURN;
             }
-            direction = FACING_DIRECTION((u16)facing);
+            direction = FACING_DIRECTION((u16)move_angle);
             motion->velocity_x.v = WORLD_UNITS(steps[direction].x);
             motion->velocity_y.v = WORLD_UNITS(steps[direction].y);
         }

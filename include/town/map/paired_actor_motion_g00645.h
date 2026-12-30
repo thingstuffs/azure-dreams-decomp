@@ -67,8 +67,6 @@ struct ObjectPosition;
 #include "slus.h"
 extern u8 *paired_actor_interaction_script_pointer;
 
-struct Dst;
-struct Elem;
 struct ObjectNodeHeader;
 extern s32 tori_downward_sprite_entries[];
 

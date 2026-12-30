@@ -30,7 +30,8 @@ enum BeldoPartOffset {
     BELDO_PART_DIM_FIRST = 2, /* Dim the attached part through the first half of the cycle, then brighten it */
 };
 
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite);
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *output_pos,
+                              SpriteFrameState *sprite);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
 void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -56,10 +57,9 @@ extern struct ActionLogEntry *beldo_entry_log_script_pointers[];
 
 extern ActorActionHandler beldo_callbacks[];
 
-/* Movement choice, active entity removal and effect reset in the encounter images. */
+/* Shared placement of choose_hovering_monster_move and, in the images of the older engine build,
+ * step_beldo_old_toward_target. */
 void func_80171BE0(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
-void func_80173A48(void);
-void func_80173C30(void);
 
 extern u8 beldo_effect_pool_script[];
 

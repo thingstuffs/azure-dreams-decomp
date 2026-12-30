@@ -43,7 +43,7 @@ ActorRecord *create_multi_form_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
             sprite->frameTable = beldo_initial_direction_frames;
             sprite->tile_y = tile_y;
             if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
-                actor->creature.property_flags = actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+                actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
                 actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
                 actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;

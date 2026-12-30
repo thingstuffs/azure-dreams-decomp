@@ -7,7 +7,7 @@
 #include "shared/game_work.h"
 #include "engine/node.h"
 #include "town/map/object.h"
-#include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "town/map/object/lit_mesh_objects.h"
 #include "town/scene.h"
 
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

@@ -12,7 +12,7 @@
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 
-#include "slus/gp_shared_81510.h"
+#include "shared/sprite_forward_declarations.h"
 #include "engine/node.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/linked_object_chain.h"

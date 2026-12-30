@@ -19,7 +19,8 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     s32 product;
     s32 left_volume;
     s32 right_volume;
-    s32 scale;
+    s32 scale; /* the volume before its shift, then the gain of the left side: two variables compile to other code */
+    s32 right_gain;
     s32 pan_sum;
 
     bank = &banks[audio_current_bank_slot];
@@ -62,8 +63,8 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     sequence_slots = audio_sequence_slots;
     gain_entry = &sequence_slots[audio_current_bank_slot];
     product = left_volume * gain_entry->left_gain;
-    scale = gain_entry->right_gain;
-    pan_or_right_product = right_volume * scale;
+    right_gain = gain_entry->right_gain;
+    pan_or_right_product = right_volume * right_gain;
     left_volume = product >> 7;
     right_volume = pan_or_right_product >> 7;
     voice->left_volume = (left_volume * (voice->velocity_flags & VOICE_VELOCITY_MASK)) >> 7;

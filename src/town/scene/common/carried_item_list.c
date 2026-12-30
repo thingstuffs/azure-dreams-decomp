@@ -1,5 +1,5 @@
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/object/lshop_g00008.h"
+#include "town/scene/common/carried_item_list.h"
 #include "town/shop/object.h"
 #include "shared/item_ids.h"
 #include "town/shop.h"

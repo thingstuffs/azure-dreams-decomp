@@ -21,7 +21,7 @@ enum GolemIdlePosePhase {
 void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor)
 {
-    GameWork *scene_data = &g_game_work;
+    GameWork *game_work = &g_game_work;
     u8 state = entity->action_phase;
 
     switch (state) {
@@ -29,13 +29,13 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = golem_sleep_direction_frames;
             select_sprite_entry(sprite,
-                golem_sleep_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
+                golem_sleep_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
             entity->action_phase++;
         }
         break;
     case GOLEM_IDLE_POSE_HOLD:
     {
-        s32 held_buttons = scene_data->controller.held;
+        s32 held_buttons = game_work->controller.held;
 
         /*
          * BUG: Select blocks the Golem idle reservation's release and leaves its normal callback null. The
@@ -46,7 +46,7 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
         if (!(held_buttons & PAD_SELECT) && (held_buttons & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
+                golem_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
             entity->action_callback.handler = update_golem_actor_behavior;
             entity->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

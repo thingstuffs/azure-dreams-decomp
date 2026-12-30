@@ -3,7 +3,7 @@
 #include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "modules/dungeon_ovl_9c32d4.h"
+#include "dungeon/monster/kewne/kewne_ellipse_ring.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/kewne.h"
@@ -42,7 +42,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
     s16 steps_left;
     s16 next_steps;
     s32 draw_y;
-    s32 texture_u;
+    s32 center_x;
     s32 packed_size;
     s32 state;
     u8 decay_level;
@@ -65,15 +65,15 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         draw_region.area.y = 0x100;
         draw_region.area.w = 0x20;
         draw_region.area.h = 0x20;
-        texture_u = 0x350;
-        draw_region.center_x = texture_u;
+        center_x = 0x350;
+        draw_region.center_x = center_x;
         adjust_y = alternate_page;
         if (adjust_y != 0) {
             draw_y = 0x30;
         }
         draw_region.center_y = draw_y;
 
-        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.center_y,
+        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, center_x, draw_region.center_y,
                       &ring->center_color, &ring->rim_color, packet_list, 0, KEWNE_RING_SEGMENTS);
 
         rect_page = g_game_work.draw_buffer;

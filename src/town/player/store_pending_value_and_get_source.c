@@ -2,7 +2,7 @@
 #include "shared/tile_object.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-#include "town/player/pending_record_values_g00577.h"
+#include "town/player/sprite_group_attachment_callbacks.h"
 
 /*
  * Part callback: stores the command in pending_sprite_part_commands and sends the drawer to the

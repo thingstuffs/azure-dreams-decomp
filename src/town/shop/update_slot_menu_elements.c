@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/person/entity_display_owner_g00624.h"
+#include "town/shop/storage_command_display_setup.h"
 #include "engine/util.h"
 #include "town/shop.h"
 #include "shared/item_menu.h"

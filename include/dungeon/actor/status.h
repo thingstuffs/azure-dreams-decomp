@@ -6,7 +6,7 @@
 #include "shared/entity.h"
 
 /* Four status slots shared by actor records and their status-storage views. */
-s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
+s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 timer);
 void advance_status_timers(ActorRecord *actor);
 
 #endif

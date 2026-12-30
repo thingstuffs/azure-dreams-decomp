@@ -1,4 +1,4 @@
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 #include "town/scene.h"
 
 /* Inserts the node immediately after the town_motion_list sentinel and updates both neighboring links. */

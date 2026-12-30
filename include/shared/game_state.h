@@ -130,7 +130,7 @@ typedef struct FloorCarry {
     s32 dungeon_money;                            /* 0xBC4 gold picked up in the tower (player +0xFC); added to town_money on return */
 } FloorCarry;                                     /* 0xBC8 */
 
-/* GameState.item_mark_bits stores a row for each item category through eggs. */
+/* GameState.item_mark_bits holds eight bytes for each item category through eggs. */
 enum ItemMarkLayout {
     ITEM_MARK_GROUP_COUNT = 0x13, /* Scan all categories whose unknown names are saved in the bitmap */
 };
@@ -214,8 +214,8 @@ typedef struct GameState {
     u8 goods_history[16][12];     /* 0x3640 last twelve goods of each group, newest first */
     u8 goods_history_heads[16];   /* 0x3700 per-group counter, wrapped at the group's limit */
     ActionLog log;                /* 0x3710, its entries from 0x3720 */
-    /* 0x5720 one bit per item of each item category group (item flag 0x400) */
-    u8 item_mark_bits[ITEM_MARK_GROUP_COUNT][8];
+    /* 0x5720 one bit per item of each item category group (item flag 0x400), eight bytes for each group */
+    u8 item_mark_bits[ITEM_MARK_GROUP_COUNT * 8];
     u8 unk_57B8[8];
     TextRecord text_records[TEXT_RECORD_COUNT];  /* 0x57C0 */
     s32 text_record_next;         /* 0x5C80 wraps at 64 */

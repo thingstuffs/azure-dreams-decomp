@@ -91,7 +91,7 @@ void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             if (entity_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, entity);
-                func_801737C4(body, position, sprite, entity);
+                update_carried_monster(body, position, sprite, entity);
                 return;
             }
             if (entity->creature.pending_turn_updates == 0) {

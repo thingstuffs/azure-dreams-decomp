@@ -67,7 +67,8 @@
         "0x8009FD7C": "0x8009FD7C",
         "0x80171570": "0x80159B58",
         "0x80172628": "0x8015BA08",
-        "0x80174948": "0x8015C7D0"
+        "0x80174948": "0x8015C7D0",
+        "0x80174574": "0x8015B7C4"
       },
       "evidence": "LL3a attestation sha256:afc9835e8b4b27921e5208c9aea3310a71a50735f480ec8835bba231d033d071; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -250,7 +251,10 @@
       "home": "dungeon/func_80B9993C",
       "foff": "0xBD193C",
       "vma": "0x8015B13C",
-      "size": 1064
+      "size": 1064,
+      "bindings": {
+        "0x80174574": "0x8015B7C4"
+      }
     },
     {
       "row": "dungeon/func_80BB1D64",
@@ -258,7 +262,10 @@
       "home": "dungeon/func_80B99D64",
       "foff": "0xBD1D64",
       "vma": "0x8015B564",
-      "size": 608
+      "size": 608,
+      "bindings": {
+        "0x80174574": "0x8015B7C4"
+      }
     },
     {
       "row": "dungeon/func_80BB1FC4",

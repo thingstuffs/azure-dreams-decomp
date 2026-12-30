@@ -26,7 +26,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "engine/entity.h"
-#include "modules/dungeon_engine_experience_fragment_bc5ec.h"
+#include "dungeon/player/object/can_entity_gain_level.h"
 #include "shared/def_table.h"
 #include "shared/sys_flags.h"
 #include "shared/dungeon_status.h"
@@ -366,7 +366,7 @@ loop_0:
                         spell_id_or_level = ability_base[10];
                         level_bonus = 99;
                         level_bonus -= spell_id_or_level;
-                        level_bonus = level_bonus / bonus_divisor;
+                        level_bonus /= bonus_divisor;
                         new_level = level_bonus + spell_id_or_level;
                         if (new_level >= 100) {
                             new_level = 99;
@@ -945,7 +945,7 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
     u8 *message_start;
     u8 *party_message;
     s32 party_bit;
-    s32 flags14;
+    s32 defeated_property_flags;
     s32 xp_award;
     s32 both_in_party;
     ItemRecord *species_entry;
@@ -963,9 +963,9 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
     if (both_in_party == 0) {
         xp_award = distribute_experience_awards(entity);
     }
-    flags14 = entity->creature.property_flags;
-    if (!(flags14 & ACTOR_STAND_IN)) {
-        if (!(flags14 & ACTOR_PARTY_MEMBER)) {
+    defeated_property_flags = entity->creature.property_flags;
+    if (!(defeated_property_flags & ACTOR_STAND_IN)) {
+        if (!(defeated_property_flags & ACTOR_PARTY_MEMBER)) {
             targetState = entity->creature.target;
             if ((targetState != NULL) && ((s8)targetState->creature.species >= 0)) {
                 message_start = get_unused_text_buffer();
@@ -1039,16 +1039,16 @@ void mark_linked_manoevas_to_leave(ActorRecord *owner_entity) {
 /* Takes an actor out of play: a deployed familiar is saved to its record and leaves its slot; the monster
  * counts are updated. Returns the familiar's inventory entry, else 0. */
 struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor) {
-    s16 update_mode;
+    s16 slot_type;
     DungeonGlobalStatus *counter_base;
     s32 record_index;
-    s32 state_flags;
+    s32 property_flags;
     s32 slot_index;
     PlayerRecord *player;
     DungeonItemEntry *entry;
     FamiliarRecord *saved;
 
-    update_mode = 0;
+    slot_type = 0;
     entry = 0;
     end_actor_status_effects(actor, STATUS_GO_WILD);
     end_actor_status_effects(actor, STATUS_REVERSAL);
@@ -1065,7 +1065,7 @@ struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor)
                 entry = player->familiar_items[slot_index];
                 entry->flags &= ~ITEM_IN_USE;
                 ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
-                update_mode = MONSTER_SLOT_FAMILIAR;
+                slot_type = MONSTER_SLOT_FAMILIAR;
                 record_index = entry->flags & FAMILIAR_RECORD_MASK;
                 familiar_record_slots[record_index] = saved = &familiar_record_storage[record_index];
                 __builtin_memcpy(saved, actor, sizeof(*saved));
@@ -1073,28 +1073,28 @@ struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor)
             }
         }
     }
-    if (update_mode == 0) {
-        state_flags = actor->creature.property_flags;
-        update_mode = MONSTER_SLOT_FAMILIAR;
-        if (!(state_flags & ACTOR_PARTY_MEMBER)) {
-            if (state_flags & ACTOR_BASE_PLAYER_SIDE) {
+    if (slot_type == 0) {
+        property_flags = actor->creature.property_flags;
+        slot_type = MONSTER_SLOT_FAMILIAR;
+        if (!(property_flags & ACTOR_PARTY_MEMBER)) {
+            if (property_flags & ACTOR_BASE_PLAYER_SIDE) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
                     counter_base->monster_count--;
                 }
-                update_mode = MONSTER_SLOT_SUMMONED;
+                slot_type = MONSTER_SLOT_SUMMONED;
             } else {
                 DungeonGlobalStatus *dungeon_status;
                 dungeon_status = &g_dungeon_status;
                 if (dungeon_status->monster_count != 0) {
                     dungeon_status->monster_count--;
                 }
-                update_mode = MONSTER_SLOT_FLOOR;
+                slot_type = MONSTER_SLOT_FLOOR;
             }
         }
     }
     if (!(actor->creature.property_flags & ACTOR_STAND_IN)) {
-        decrement_monster_entry_count(actor->creature.species, update_mode);
+        decrement_monster_entry_count(actor->creature.species, slot_type);
     }
     return entry;
 }

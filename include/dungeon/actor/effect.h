@@ -141,7 +141,7 @@ typedef struct AngularSegmentBody {
 void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite);
 
 void unmark_selected_item(void *selection);
-s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *object_data);
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *item);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 duration);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);

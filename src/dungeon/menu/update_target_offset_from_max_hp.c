@@ -2,7 +2,7 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 #include "shared/menu_display.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 
 /* When max HP changes, halve it, round down and add one. Cap the result at 64 and set x to its negative. */

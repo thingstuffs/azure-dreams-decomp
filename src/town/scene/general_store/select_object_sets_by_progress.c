@@ -1,5 +1,5 @@
 /* Select scene choices and set interaction flags. */
-#include "town/scene/scene_choice_g00709.h"
+#include "town/scene/general_store/prepare_progress_choice_table.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

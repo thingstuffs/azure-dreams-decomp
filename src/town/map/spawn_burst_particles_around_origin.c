@@ -36,7 +36,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     ObjectPosition *position;
     ObjectPosition *velocity;
     void (*update_callback)();
-    SpriteSourceEntry *sprite_type_2;
+    SpriteSourceEntry *gather_frame;
 
     timer = self->timer - 1;
     state = self->state;
@@ -45,7 +45,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     case TOWN_BURST_GATHER:
         spawn_index = 7;
         update_callback = update_effect_motion_size_and_brightness;
-        sprite_type_2 = town_burst_particle_sprite_sources;
+        gather_frame = town_burst_particle_sprite_sources;
         while (spawn_index >= 0) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
@@ -71,8 +71,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle->ticks_left = 6;
-                sprite->frame_entry = sprite_type_2;
-                sprite->source = sprite_type_2->source;
+                sprite->frame_entry = gather_frame;
+                sprite->source = gather_frame->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x101010;
@@ -88,10 +88,10 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     case TOWN_BURST_SCATTER:
     {
         void (*burst_callback)();
-        SpriteSourceEntry *sprite_type;
+        SpriteSourceEntry *scatter_frame;
         spawn_index = 0x64;
         burst_callback = update_effect_motion_size_and_brightness;
-        sprite_type = town_burst_particle_sprite_sources;
+        scatter_frame = town_burst_particle_sprite_sources;
         while (spawn_index >= 0) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             particle = NODE_BODY(object);
@@ -124,8 +124,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle->ticks_left = 0xF;
                 particle->phase = BURST_PARTICLE_SCATTER;
-                sprite->frame_entry = sprite_type;
-                sprite->source = sprite_type->source;
+                sprite->frame_entry = scatter_frame;
+                sprite->source = scatter_frame->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = COLOR_NEUTRAL;

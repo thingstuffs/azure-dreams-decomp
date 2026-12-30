@@ -25,9 +25,9 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     s32 brightness_gap;
     s16 stateId;
     u16 scale_y;
-    s32 byteValue;
-    s32 nextByteValue;
-    u8 tickCountNext;
+    s32 fade_in_brightness;
+    s32 next_brightness;
+    u8 next_tex_v;
     u8 brightness;
 
     sprite_effect_update_count++;
@@ -35,14 +35,14 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     switch (stateId) {
     case RING_EASE_IN:
         scale_y = sprite->scale_y;
-        byteValue = sprite->color.c.r;
+        fade_in_brightness = sprite->color.c.r;
         sprite->scale_y = scale_y + ((ONE - scale_y) / body->stage_ticks);
-        brightness_gap = COLOR_NEUTRAL_LEVEL - byteValue;
+        brightness_gap = COLOR_NEUTRAL_LEVEL - fade_in_brightness;
         radius_scale = body->radius_scale;
-        nextByteValue = byteValue + ((brightness_gap - radius_scale) / body->stage_ticks);
-        sprite->color.c.r = nextByteValue;
-        sprite->color.c.g = nextByteValue;
-        sprite->color.c.b = nextByteValue;
+        next_brightness = fade_in_brightness + ((brightness_gap - radius_scale) / body->stage_ticks);
+        sprite->color.c.r = next_brightness;
+        sprite->color.c.g = next_brightness;
+        sprite->color.c.b = next_brightness;
         position->x.w.i += (body->target_x - position->x.w.i) / body->stage_ticks;
         position->y.w.i += (body->target_y - position->y.w.i) / body->stage_ticks;
         position->z.w.i += (body->target_z - position->z.w.i) / body->stage_ticks;
@@ -89,9 +89,9 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     if (body->radius_scale != 0) {
         return;
     }
-    tickCountNext = ring_sprite_command[9] + 1;
-    ring_sprite_command[9] = tickCountNext;
-    if (tickCountNext >= 0x20) {
+    next_tex_v = ring_sprite_command[9] + 1;
+    ring_sprite_command[9] = next_tex_v;
+    if (next_tex_v >= 0x20) {
         ring_sprite_command[9] = 0;
     }
 }

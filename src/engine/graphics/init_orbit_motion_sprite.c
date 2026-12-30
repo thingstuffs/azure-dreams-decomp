@@ -1,6 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/object_node.h"
-#include "slus/jtbl_800517CC.h"
+#include "engine/effect/sine_motion_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/sprite_source.h"

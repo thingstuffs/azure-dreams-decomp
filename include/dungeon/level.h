@@ -38,7 +38,6 @@ void advance_non_party_turn_fractions(struct ObjectNodeHeader *first_node);
 void advance_party_turn_fractions(struct ObjectNodeHeader *first_node);
 
 
-struct Source;
 s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ignores_luck);
 void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
 s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor);

@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_map_map_cursor_input_g00641.imports.json",
-      "declaration": "include/town/map/map_cursor_input_g00641.h"
+      "declaration": "include/town/map/building_cursor_input.h"
     }
   },
   "views": {},

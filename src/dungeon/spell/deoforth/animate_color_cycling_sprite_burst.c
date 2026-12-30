@@ -22,7 +22,7 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     s32 color_bits;
     s16 color_cycle;
     s16 angle;
-    s16 next_tick;
+    s16 next_color_step;
     s16 phase;
     s32 color_bias;
     s16 half_color;
@@ -37,10 +37,10 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     u16 wait_phase;
 
     effect->owner->child_updates++;
-    next_tick = effect->color_step + 1;
-    color_cycle = next_tick;
+    next_color_step = effect->color_step + 1;
+    color_cycle = next_color_step;
     effect->elapsed_ticks++;
-    effect->color_step = next_tick;
+    effect->color_step = next_color_step;
     color_cycle = (color_cycle % 7) + 1;
     advance_sprite_animation_and_textures(visual);
     color_bits = color_cycle;

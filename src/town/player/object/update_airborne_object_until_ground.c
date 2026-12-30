@@ -7,7 +7,6 @@
 #include "town/player/position.h"
 #include "town/player/object.h"
 #include "town/map/surface_queries.h"
-struct TownObj;
 struct SVECTOR;
 
 /* Steers the airborne player under gravity and returns to standing on reaching the surface or when contact_counts[1]
@@ -15,16 +14,16 @@ struct SVECTOR;
 void update_airborne_object_until_ground(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite)
 {
     s16 threshold;
-    struct SVECTOR **threshold_data;
+    struct SVECTOR **slope_vector;
 
     resolve_collision_axis_order(motion);
     store_input_angle(player);
     accelerate_toward_input_with_speed_cap(motion);
-    threshold_data = &position_query_scratch;
-    threshold = query_capped_surface_height(motion, threshold_data);
+    slope_vector = &position_query_scratch;
+    threshold = query_capped_surface_height(motion, slope_vector);
 
     if (motion->z.w.i >= threshold) {
-        set_height_and_slope_velocity(motion, threshold, threshold_data);
+        set_height_and_slope_velocity(motion, threshold, slope_vector);
         start_player_standing(player, motion, sprite);
         return;
     }

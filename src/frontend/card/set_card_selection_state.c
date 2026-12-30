@@ -9,8 +9,8 @@
 void set_card_selection_state(s32 select_second)
 {
     card_dev_drain_software_events();
-    _card_wait_80408654(0);
-    _card_wait_80408654(1);
+    card_server__card_wait(0);
+    card_server__card_wait(1);
     if (select_second) {
         card_selected_channel = 16;
     } else {

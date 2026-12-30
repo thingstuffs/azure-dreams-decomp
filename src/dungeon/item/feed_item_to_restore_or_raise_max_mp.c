@@ -34,7 +34,7 @@ enum FeedMpResult {
 s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     s16 feed_outcome;
     void *message_start;
-    u16 type_flags;
+    u16 selector_bits;
     u8 level_max_mp;
 
     feed_outcome = FEED_MP_REFILL;
@@ -51,8 +51,8 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
             feed_outcome = FEED_MP_ALREADY_FULL;
         }
 
-        type_flags = species_feed_gains[entity->creature.species];
-        if ((s16)feed_actor_restore_mp(entity, (type_flags >> FEED_FOOD_SHIFT) & FEED_GAIN_MASK, item) == 0) {
+        selector_bits = species_feed_gains[entity->creature.species];
+        if ((s16)feed_actor_restore_mp(entity, (selector_bits >> FEED_FOOD_SHIFT) & FEED_GAIN_MASK, item) == 0) {
             place_actor_item(entity, item);
             return 1;
         }

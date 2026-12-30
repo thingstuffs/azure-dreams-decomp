@@ -29,7 +29,7 @@ void audio_dispatch_stream_request(s32 message)
         u16 attenuation_mode;
         s32 *cue; /* the four words of sound_set_cd_cue_parameters */
         u32 offset_base;
-        u32 flags;
+        u32 playback_flags;
         cue = read_sound_stream_cue_pointer();
         attenuation_mode = cue[CD_CUE_ATTENUATION];
         status = &sound_playback_state;
@@ -46,9 +46,9 @@ void audio_dispatch_stream_request(s32 message)
         status->pending_end_sector += 0x20;
         status->pending_end_sector += offset_base;
         status->paused_sector = 0;
-        flags = status->flags00;
-        if (flags & SOUND_STREAM_PLAYING) {
-            status->flags00 = flags | SOUND_STREAM_PAUSED;
+        playback_flags = status->flags00;
+        if (playback_flags & SOUND_STREAM_PLAYING) {
+            status->flags00 = playback_flags | SOUND_STREAM_PAUSED;
             sound_stream_ramp_mode[0] = SOUND_FADE_DOWN;
             break;
         }

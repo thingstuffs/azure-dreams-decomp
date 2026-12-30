@@ -12,7 +12,7 @@
 
 
 /* Allocates and initializes a node for the supplied data, returning null on failure. */
-static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
+ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
     ObjectNodeHeader *node;
     CatalogDisplay *payload;
 

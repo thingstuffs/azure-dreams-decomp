@@ -260,8 +260,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            entity->height_offset.parts.high =
-                entity->height_offset.parts.high + (actor->creature.ground_height - ground_height);
+            entity->height_offset.parts.high += actor->creature.ground_height - ground_height;
             actor->creature.ground_height = ground_height;
         }
     }
@@ -395,7 +394,7 @@ void dispatch_clown_actions(ActorRecord *body, ObjectPosition *position,
  * the same tile only moves the ground height 32 up and the height offset 32 down. */
 void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 tile_mask;
-    s32 flags;
+    s32 actor_flags;
     s32 old_x;
     s32 old_y;
     s32 step_count;
@@ -417,11 +416,11 @@ void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position,
         ground_height = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
         actor->creature.ground_height = ground_height - 0x20; actor->creature.action_param++;
     } else {
-        flags = actor->creature.state_flags;
+        actor_flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (flags & ACTOR_PLAYER_SIDE) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
 
@@ -1340,7 +1339,7 @@ void wait_to_begin_clown_replacement(ActorRecord *entity_data, ObjectPosition *u
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
 void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    GameWork *colors = &g_game_work;
+    GameWork *game_work = &g_game_work;
     u16 ticks;
 
     if (entity->phase == MONSTER_TINT_PLAY_OVERLAY) {
@@ -1359,9 +1358,9 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
             return;
         }
     } else {
-        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / entity->ticks;
-        colors->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.g) / entity->ticks;
-        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / entity->ticks;
+        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / entity->ticks;
+        game_work->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / entity->ticks;
+        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {

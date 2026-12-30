@@ -17,7 +17,7 @@ void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
     object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     entry_index = 0;
     if (object != NULL) {
-        object->update_callback = D_800251E8;
+        object->update_callback = advance_rotating_spell_vertex_strip;
         strip = NODE_BODY(object);
         motion = NODE_BODY(line);
         strip->spell = motion->spell;
@@ -30,6 +30,6 @@ void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
             strip->height[entry_index] = (rand() % 9) - 4;
             entry_index++;
         } while (entry_index < 0x1E);
-        register_node(object, D_80024D84);
+        register_node(object, draw_shaded_rotating_vertex_strip);
     }
 }

@@ -29,7 +29,7 @@ void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition
     s32 direction_index;
 
     can_put_down = 0;
-    if (held_item_kind_alias == ITEM_KIND_FAMILIAR) {
+    if (held_item_record.kind == ITEM_KIND_FAMILIAR) {
         s32 clearance = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
         clearance <<= 0x10;
         can_put_down = clearance > 0;

@@ -1,4 +1,4 @@
-#include "dungeon/actor/textured_quad_batches_g00338.h"
+#include "dungeon/menu/textured_quad_batches.h"
 
 /* Projects the position to the screen and computes its draw order depth, adding the sprite's frame_index to it. */
 void project_position_to_screen(ObjectPosition *position, SpriteFrameState *sprite, QuadBatchScratch *scratch) {

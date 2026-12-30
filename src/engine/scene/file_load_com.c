@@ -5,7 +5,7 @@
 #include "engine/scene/command_words.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/audio/sound_set_resources.h"
 #include "engine/cd_commands.h"
 
 

@@ -84,7 +84,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, motion, sprite, actor);
                 body->tail.scratch.kid.bob_frame = 0;
-                func_80174218(body, motion, sprite, actor);
+                update_carried_monster(body, motion, sprite, actor);
                 return;
             }
             if (actor->creature.pending_turn_updates == 0) {

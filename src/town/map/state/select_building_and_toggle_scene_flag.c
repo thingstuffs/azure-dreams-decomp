@@ -1,7 +1,7 @@
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "slus.h"
-#include "town/map/map_cursor_input_g00641.h"
+#include "town/map/building_cursor_input.h"
 #include "town/map/state.h"
 
 /* Save the building index and request SCENE_PLACE at the cell center with the low bit of the entry flags toggled. */

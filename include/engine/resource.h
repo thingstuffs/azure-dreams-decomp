@@ -18,11 +18,11 @@ void load_scene_resource_and_clear_views(void);
 /* alloc_gpu_scratch_ring.c */
 void *alloc_gpu_scratch_ring(s32 size);
 
-/* cd_resource_queue.c */
+/* allocate_node_body.c */
 void *allocate_node_body(int value);
 struct SpriteBundle **queue_cd_resource(s32 id);
 
-/* node_lists.c */
+/* active_and_free_lists.c */
 void unflag_all_active_nodes(void);
 
 /* decode_and_upload_image.c */
@@ -31,7 +31,7 @@ s32 decode_and_upload_image(u8 *compressed_image, struct RECT *rect);
 /* decode_or_copy_resource_pixels.c */
 u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start);
 
-/* entry_advance_timed_entity_motion.c */
+/* compose_and_install_camera_transform.c */
 void compose_and_install_camera_transform(void);
 
 /* entry_file_load_com.c */
@@ -40,16 +40,16 @@ void adjust_gpu_scratch_ring_size(int amount);
 void load_scene_texture_resource(void);
 void flag_object_for_removal(void *body);
 
-/* entry_scene_begin_transition_data_read.c */
+/* load_transition_image_and_begin_data_read.c */
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record);
 
-/* entry_sd_call.c */
+/* request_scene_dispatch_state.c */
 void request_scene_dispatch_state(s32 requested_state);
 
-/* entry_set_scene_phase_callback.c */
+/* begin_scene_dispatch_resource_loading.c */
 void begin_scene_dispatch_resource_loading(void);
 
-/* find_sentinel_table_value.c */
+/* find_speaker_resource_entries.c */
 struct SpeakerResourceEntry *find_speaker_resource_entries(s32 lookup_key);
 
 /* resource_directory.c */
@@ -72,7 +72,7 @@ s32 run_dispatch_entry_callbacks(u16 entry_id);
 /* run_frame_callbacks.c */
 void run_frame_callbacks(void);
 
-/* runtime_clear_record_field.c */
+/* clear_fade_has_source.c */
 void clear_fade_has_source(struct FadeManagerBody *fade, struct SpriteFrameState *unused_sprite);
 
 /* commit_map_change_state.c */
@@ -84,7 +84,7 @@ s32 estimate_vector_length(s32 x, s32 y);
 /* find_resource_key_index.c */
 s32 find_resource_key_index(s32 key);
 
-/* get_mode_table_entry.c */
+/* get_default_creature_name.c */
 char *get_default_creature_name(s32 index);
 
 /* Bytes copied from a default name into the name of a stored creature record. */

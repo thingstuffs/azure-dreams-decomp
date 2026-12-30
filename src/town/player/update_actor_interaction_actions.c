@@ -10,7 +10,7 @@
 #include "town/player/position.h"
 #include "town/player/state.h"
 #include "town/shop.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 

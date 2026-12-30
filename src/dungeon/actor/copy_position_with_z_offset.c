@@ -1,4 +1,4 @@
-#include "dungeon/actor/textured_quad_batches_g00338.h"
+#include "dungeon/menu/textured_quad_batches.h"
 
 /* The unprojected mode takes screen coordinates directly from the position. */
 void copy_position_with_z_offset(ObjectPosition *position, SpriteFrameState *sprite, QuadBatchScratch *scratch) {

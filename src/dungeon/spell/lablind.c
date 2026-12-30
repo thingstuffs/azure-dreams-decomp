@@ -2,7 +2,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 /* Expanding moving sprites and staged attachment, particle emission, and cleanup effects. */
-#include "dungeon/effect/particle/interpolate_view_parameters.h"
+#include "dungeon/spell/lablind.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"

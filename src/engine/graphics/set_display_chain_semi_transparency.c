@@ -4,7 +4,7 @@
 
 /* Sets or clears semi-transparency in every display command up to the last one of the list; a shaded quad takes two
  * records. */
-void set_display_chain_semi_transparency(DisplayCommand *record, s32 set_status_bit) {
+void set_display_chain_semi_transparency(DisplayCommand *record, s32 enable_semi_trans) {
     DisplayCommand *next_record = record;
     u8 command_code;
 
@@ -13,7 +13,7 @@ void set_display_chain_semi_transparency(DisplayCommand *record, s32 set_status_
     }
     do {
         record = next_record;
-        if (set_status_bit != 0) {
+        if (enable_semi_trans != 0) {
             command_code = record->code;
             command_code |= GPU_CODE_SEMI_TRANS;
             record->code = command_code;

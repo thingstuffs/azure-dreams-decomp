@@ -1,4 +1,4 @@
-#include "dungeon/effect/shade/update_oscillating_fading_effect.h"
+#include "dungeon/spell/lesleep/update_bobbing_target_bolt_burst.h"
 #include "dungeon/level.h"
 #include "sdk/libgte.h"
 #include "shared/entity_objects.h"

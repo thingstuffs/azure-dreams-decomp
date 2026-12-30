@@ -3,7 +3,7 @@
 #include "town/scene/resource_request_data.h"
 #include "shared/minigame_body.h"
 #include "common.h"
-#include "town/person/actor_slot_global_state_g00680.h"
+#include "town/person/init/horses.h"
 #include "shared/entity_objects.h"
 #include "town/minigame/keima.h"
 #include "engine/graphics.h"

@@ -40,10 +40,10 @@ struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNod
 /* card_boot_link_slot_window_entries.c */
 struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **entries);
 
-/* card_boot_measure_dialog_choice_word_g01029.c */
+/* dialog_choice_highlight.c */
 void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
 
-/* card_boot_prepare_copy_destination_message.c */
+/* card_boot_check_copy_destination.c */
 void card_boot_check_copy_destination(struct CardSlotMenuState *menu);
 
 /* card_boot_release_five_message_entries.c */

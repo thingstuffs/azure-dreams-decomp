@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/player.h"
-#include "town/player/pending_record_values_g00577.h"
+#include "town/player/sprite_group_attachment_callbacks.h"
 
 /* Part callback: clears the stored command and sends the drawer to it; the drawing goes on after that
  * command. */

@@ -87,7 +87,7 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
         if (entity->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(action, saved_position, sprite, entity);
             action->tail.scratch.kid.bob_frame = 0;
-            func_80174218(action, saved_position, sprite, entity);
+            update_carried_monster(action, saved_position, sprite, entity);
             return;
         }
 

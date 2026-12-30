@@ -1,0 +1,54 @@
+#ifndef TOWN_PLAYER_BICYCLE_RIDING_CONTROLS_AND_DISMOUNT_H
+#define TOWN_PLAYER_BICYCLE_RIDING_CONTROLS_AND_DISMOUNT_H
+#include "town/player/effect.h"
+struct SpriteFrameState;
+
+#include "town/player/record.h"
+#include "town/player/coordinates.h"
+
+struct ObjectPosition;
+/* Height offset for getting off the bicycle. */
+
+#include "common.h"
+#include "town/scene/collision.h"
+#include "shared/entity.h"
+#include "town/system/collision/motion_list_colliders.h"
+#include "shared/game_work.h"
+#include "shared/position_query.h"
+#include "shared/entity_objects.h"
+
+#include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
+
+#include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
+
+#include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
+#include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
+#include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
+
+
+
+struct IntVector3;
+
+
+
+
+
+
+
+extern s32 bicycle_dismount_z_offset[];
+
+
+
+
+#include "town/data.h"
+#include "engine/texture.h"
+#include "sdk/abs.h"
+#include "town/map/position.h"
+
+#include "engine/resource.h"
+#include "slus.h"
+
+#include "town/player/action_object.h"
+
+
+#endif

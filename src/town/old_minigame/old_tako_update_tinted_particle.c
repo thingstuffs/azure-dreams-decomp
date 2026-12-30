@@ -23,7 +23,7 @@ void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, Sprit
         brightness = visual->color.c.b - 0x20;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
     }
-    advance_sprite_animation_and_textures_8003EA54(visual);
+    old_minigame_advance_sprite_animation_and_textures(visual);
     if (visual->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(object)->flags;
 

@@ -20,9 +20,9 @@
  * refuses the food). */
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
     void *message;
-    s32 meter;
+    s32 mp_fixed;
     void *base_message;
-    s32 old_meter;
+    s32 old_mp_fixed;
 
     base_message = get_unused_text_buffer();
     message = base_message;
@@ -42,8 +42,8 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         }
     }
 
-    meter = *(u16 *)&actor->creature.mp_fraction;
-    old_meter = meter;
+    mp_fixed = *(u16 *)&actor->creature.mp_fraction;
+    old_mp_fixed = mp_fixed;
     switch (mode) {
     case FEED_GAIN_NONE:
         message = expand_text_control_codes(feed_period,
@@ -53,19 +53,19 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     case FEED_GAIN_SMALL:
         message = append_entity_display_text(actor, message);
         message = expand_text_control_codes(feed_small_mp_gain_text, message);
-        meter += MP_POINTS(3);
+        mp_fixed += MP_POINTS(3);
         break;
     case FEED_GAIN_MEDIUM:
         message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(actor, message));
         if ((item != 0) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
-            meter += MP_POINTS(10);
+            mp_fixed += MP_POINTS(10);
         } else {
-            meter += MP_POINTS(50);
+            mp_fixed += MP_POINTS(50);
         }
         break;
     case FEED_GAIN_LARGE:
         message = expand_text_control_codes(feed_large_mp_gain_text, append_entity_display_text(actor, message));
-        meter += MP_POINTS(100);
+        mp_fixed += MP_POINTS(100);
         break;
     }
 
@@ -76,17 +76,17 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         clear_byte_and_advance(message);
         display_text_with_fullwidth_adjustment(base_message);
     }
-    if (old_meter != meter) {
+    if (old_mp_fixed != mp_fixed) {
         play_sound_if_enabled(AUDIO_FEED_OR_GRAB);
     }
     /*
      * BUG: exactly 0x10000 is not saturated and becomes zero in the u16 MP store. The overflow check should
      * include equality so feeding fills MP instead of emptying it.
      */
-    if (meter > MP_FIXED_LIMIT) {
-        meter = MP_FIXED_MAX;
+    if (mp_fixed > MP_FIXED_LIMIT) {
+        mp_fixed = MP_FIXED_MAX;
     }
-    *(u16 *)&actor->creature.mp_fraction = meter;
+    *(u16 *)&actor->creature.mp_fraction = mp_fixed;
     if (actor->creature.mp != 0) {
         actor->creature.state_flags &= ~ACTOR_MP_EMPTY;
     }

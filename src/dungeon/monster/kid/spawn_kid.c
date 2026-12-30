@@ -3,7 +3,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
-#include "dungeon/monster/kid/create_kid_actor_with_animation.h"
+#include "dungeon/monster/kid/spawn_kid.h"
 #include "shared/monster_ids.h"
 #include "shared/object_node.h"
 #include "dungeon/actor/state_ids.h"
@@ -15,7 +15,7 @@
 
 /* Spawns a hovering Kid on the side its flags give; without flags it may be asleep. Adds its linked sprite, tries to
  * place it and returns it, or NULL if no node is free. */
-ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -41,13 +41,13 @@ ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         sprite->tile_x = tile_x;
         sprite->tile_y = tile_y;
 
-        if ((flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
+        if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-        } else if ((flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
+        } else if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
             if (!(actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     actor->creature.state_flags |= ACTOR_ASLEEP;
@@ -57,7 +57,7 @@ ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
 
-        initialize_actor_sprite_and_animation(node, position, sprite, flags);
+        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
 
         child_index = 0;
         body->action_id = ACTOR_STATE_NONE;

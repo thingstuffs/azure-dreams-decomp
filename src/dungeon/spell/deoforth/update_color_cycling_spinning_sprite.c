@@ -24,7 +24,7 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, Obje
     frame++;
     color_step = frame;
     effect->elapsed_ticks = frame;
-    color_step = color_step % 7;
+    color_step %= 7;
     color_step += 1;
     advance_sprite_animation_and_textures(sprite);
     color_index = (s16) color_step;

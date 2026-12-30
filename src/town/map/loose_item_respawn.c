@@ -1,5 +1,5 @@
 /* Position object initialization g01134. */
-#include "town/shop/position_object_initialization_g01134.h"
+#include "town/map/loose_item_respawn.h"
 #include "sdk/libgpu.h"
 #include "town/scene/collision.h"
 #include "town/shop.h"

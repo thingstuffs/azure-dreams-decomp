@@ -1,4 +1,4 @@
-#include "modules/main_server_ship.h"
+#include "frontend/libcard/boot_card_server_state.h"
 #include "common.h"
 #include "main.h"
 
@@ -6,12 +6,12 @@
 
 /* Return the hardware status. If nonzero, clear it and test the four hardware events before returning. */
 s32 card_boot_take_hardware_status(void) {
-    s32 card_status;
+    s32 hardware_event;
 
-    card_status = 0;
+    hardware_event = 0;
     if (card_hardware_status[0] != 0) {
-        card_status = card_hardware_status[0];
+        hardware_event = card_hardware_status[0];
         card_boot_drain_hardware_events();
     }
-    return card_status;
+    return hardware_event;
 }

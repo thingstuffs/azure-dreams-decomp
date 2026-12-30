@@ -1,4 +1,4 @@
-#include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
+#include "dungeon/spell/deorock/advance_arcing_effect_motion.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/motion.h"

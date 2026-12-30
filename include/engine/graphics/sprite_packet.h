@@ -41,7 +41,9 @@ typedef struct SpriteQuadPacket {
     PacketTexel tex3;
 } SpriteQuadPacket;
 
-/* A priority change and the packet place behind it, for the renderers that queue textured quads. */
+/* A priority change and the next free packet place behind it, seen as a textured quad. This is not one block that is
+ * always queued whole: a renderer may take only the priority change, or fill the place later. The one definition for all
+ * renderers that queue textured quads. */
 typedef struct PriorityAndQuad {
     DR_PRIO priority;
     SpriteQuadPacket quad;

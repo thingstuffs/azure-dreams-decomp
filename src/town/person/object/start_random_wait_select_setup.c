@@ -1,6 +1,6 @@
 #include "common.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "shared/town_object.h"
 #include "engine/window.h"
 #include "shared/entity.h"

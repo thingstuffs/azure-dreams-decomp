@@ -1,4 +1,4 @@
-#include "dungeon/actor/value_adjustment.h"
+#include "dungeon/spell/ladown/try_halve_actor_attack.h"
 #include "frontend/libcard.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"

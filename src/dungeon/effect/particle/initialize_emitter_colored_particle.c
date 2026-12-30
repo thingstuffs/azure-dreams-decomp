@@ -17,10 +17,10 @@ void initialize_emitter_colored_particle(EmitterParticleNode *node, TimedParticl
     s32 color;
 
     node->body.source_emitter = emitter;
-    func_70040A18(&node->header, project_sprite_chain_8004136C);
+    func_70040A18(&node->header, effects_project_sprite_chain);
     sprite = node->header.sprite;
     sprite->tpage_abr = BLEND_ADD;
-    sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     object_position = node->header.position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;

@@ -57,7 +57,7 @@ typedef struct SourceLinkedFadeEffectBody {
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
 void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor);
-void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
+void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
 void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code, u16 callback_mode);

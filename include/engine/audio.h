@@ -30,13 +30,13 @@ void activate_pending_playback(void);
 /* audio_dispatch_stream_request.c */
 void audio_dispatch_stream_request(s32 message);
 
-/* audio_dispatch_stream_request_second.c */
+/* drain_audio_commands_and_service_channels.c */
 void drain_audio_commands_and_service_channels(void);
 
 /* audio_handle_stream_control_event.c */
 void audio_handle_stream_control_event(s32 event);
 
-/* audio_handle_stream_control_event_second.c */
+/* update_cd_stream_ramp_and_completion.c */
 void update_cd_stream_ramp_and_completion(void);
 
 /* audio_load_sound_effect_bank.c */
@@ -48,19 +48,19 @@ void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index);
 /* check_cd_stream_end.c */
 void check_cd_stream_end(void);
 
-/* decode_audio_selector.c */
+/* effect_voice_commands.c */
 void start_or_stop_effect_voices(s32 selector);
 
 /* dispatch_audio_event.c */
 void dispatch_audio_event(s32 event);
 
-/* key_off_active_voices.c */
+/* key_off_all_voices.c */
 void key_off_all_voices(s16 unused);
 
-/* entry_release_enabled_sound_channel.c */
-void release_sound_channel_and_mark_pending(s16 channel);
+/* release_sound_channel_and_mark_pending.c */
+void release_sound_channel_and_mark_pending(s16 bank_slot);
 
-/* entry_test_sound_channel_availability.c */
+/* stop_effect_voices_of_loaded_banks.c */
 void stop_effect_voices_of_loaded_banks(void);
 
 /* Alias at sound_sequence_task +0x0C. The separate symbol and twelve-byte
@@ -87,19 +87,19 @@ void init_audio_staging_buffers(void);
 /* init_audio_subsystem.c */
 void init_audio_subsystem(void);
 
-/* play_sound_unless_mode_two.c */
+/* dispatch_sound_word_unless_disabled.c */
 short dispatch_sound_word_unless_disabled(int sound_command);
 
 /* process_first_pending_sound_channel.c */
 void process_first_pending_sound_channel(void);
 
-/* read_capped_audio_meter.c */
+/* get_capped_dungeon_floor.c */
 s32 get_capped_dungeon_floor(void);
 
 /* release_enabled_sound_channel.c */
-void release_enabled_sound_channel(s16 channel);
+void release_enabled_sound_channel(s16 bank_slot);
 
-/* reset_audio_command_state.c */
+/* reset_cd_stream_positions_and_mix.c */
 void reset_cd_stream_positions_and_mix(void);
 
 /* reset_audio_status.c */
@@ -117,19 +117,19 @@ void service_audio_channels(void);
 /* service_audio_events.c */
 void service_audio_events(void);
 
-/* service_audio_timer.c */
+/* sequence_timer_control.c */
 void enable_audio_timer_updates(void);
 
 /* set_cd_audio_mix_mode.c */
 void set_cd_audio_mix_mode(s32 mix_mode);
 
-/* set_sound_task_priority.c */
+/* begin_sound_task_fade_out.c */
 void begin_sound_task_fade_out(s32 fade_command, SoundTask *task);
 
 /* set_volume_scale_by_selector.c */
 void set_volume_scale_by_selector(s16 scale, s32 sound_kind);
 
-/* sound_assign_sequence_payload_slot.c */
+/* sound_assign_bank_payload.c */
 void sound_assign_bank_payload(s32 selector);
 
 /* sound_begin_cd_playback_setup.c */
@@ -158,7 +158,7 @@ s32 load_sound_set(s16 sound_set_index);
 /* start_pending_selection.c */
 void start_pending_selection(void);
 
-/* stop_audio_playback.c */
+/* shut_down_audio.c */
 void shut_down_audio(void);
 
 /* set_spu_cd_or_ext_volume.c */
@@ -167,7 +167,7 @@ void set_spu_cd_or_ext_volume(s32 external_input, s16 left_volume, s16 right_vol
 /* set_cd_ext_reverb_or_mix.c */
 void set_cd_ext_reverb_or_mix(u8 external_input, u8 use_reverb, u8 enabled);
 
-/* test_sound_channel_availability.c */
+/* is_sound_bank_loaded.c */
 s16 is_sound_bank_loaded(s16 bit_index);
 
 /* update_audio_fade.c */
@@ -176,10 +176,10 @@ s32 update_audio_fade(struct SoundTask *task);
 /* update_audio_ramp.c */
 void update_audio_ramp(struct SoundTask *ramp);
 
-/* update_cd_stream_flags.c */
+/* start_cd_stream_and_mix_when_ready.c */
 void start_cd_stream_and_mix_when_ready(void);
 
-/* wait_until_sound_idle.c */
+/* fade_sequence_and_wait_until_idle.c */
 void fade_sequence_and_wait_until_idle(void);
 
 /* Data declarations. */

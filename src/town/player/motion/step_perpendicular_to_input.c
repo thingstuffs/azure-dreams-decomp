@@ -20,7 +20,7 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
     VECTOR side_result;
     s16 input_angle;
     s32 initial_side;
-    s32 fixed_coord;
+    s32 velocity_y;
 
     input_angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     if (input_angle == -1) {
@@ -33,11 +33,11 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
 
     velocity.vx = position_data->velocity_x.v / 4096;
 
-    fixed_coord = position_data->velocity_y.v;
-    if (fixed_coord < 0) {
-        fixed_coord += 0xFFF;
+    velocity_y = position_data->velocity_y.v;
+    if (velocity_y < 0) {
+        velocity_y += 0xFFF;
     }
-    velocity.vy = fixed_coord >> 12;
+    velocity.vy = velocity_y >> 12;
     velocity.vz = 0;
 
     OuterProduct0(&direction, &velocity, &side_result);
@@ -53,11 +53,11 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
 
     velocity.vx = (position_data->velocity_x.v + step.x) / 4096;
 
-    fixed_coord = position_data->velocity_y.v + step.y;
-    if (fixed_coord < 0) {
-        fixed_coord += 0xFFF;
+    velocity_y = position_data->velocity_y.v + step.y;
+    if (velocity_y < 0) {
+        velocity_y += 0xFFF;
     }
-    velocity.vy = fixed_coord >> 12;
+    velocity.vy = velocity_y >> 12;
     velocity.vz = 0;
 
     OuterProduct0(&direction, &velocity, &side_result);

@@ -27,7 +27,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     register_node(object, project_sprite_chain);
     render_config = object->sprite;
     render_config->tpage_abr = BLEND_ADD;
-    render_config->flags = render_config->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    render_config->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     object_position = object->position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;

@@ -10,7 +10,7 @@
 #include "dungeon/effect/depth_projection_work.h"
 #include "dungeon/monster/noise/attack_particle.h"
 
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 
 /* Moves, damps, expands, and fades the effect sprite, adjusting its draw depth against the stored anchor
  * and facing. */

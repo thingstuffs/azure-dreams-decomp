@@ -31,10 +31,10 @@ void run_active_node_callbacks(void);
 /* update_fade_manager.c */
 void update_fade_manager(struct FadeManagerBody *fade, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* table_set_bit_in_node_global_flags_node_exists.c */
+/* flag_node_for_removal.c */
 void flag_node_for_removal(struct ObjectNodeHeader *node);
 
-/* node_lists.c */
+/* active_and_free_lists.c */
 void unlink_active_node(ObjectNodeHeader *node);
 
 /* unlink_node.c */
@@ -43,7 +43,7 @@ void unlink_node(struct ObjectNodeHeader *node);
 /* unlink_node_if_registered.c */
 void unlink_node_if_registered(void *block_data);
 
-/* update_active_nodes.c */
+/* update_nodes_and_render_frame.c */
 void update_nodes_and_render_frame(void);
 
 /* update_fade_draw_registration.c */

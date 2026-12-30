@@ -29,7 +29,7 @@ void old_slots_initialize(void) {
     void (*child_handler)();
 
     parent = NULL;
-    object = allocate_flagged_object_node_800373DC(NODE_WITH_SPRITE | 0x20);
+    object = old_minigame_allocate_flagged_object_node(NODE_WITH_SPRITE | 0x20);
     interaction_script = devkit_slot_machine_empty_interaction_script;
     if (object != NULL) {
         controller = object;
@@ -45,7 +45,7 @@ void old_slots_initialize(void) {
     child_handler = old_slots_update_reel_scroll;
     i = 2;
     do {
-        object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
+        object = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
         /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
          * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent->reels[i] = (SlotReelNode *)object;
@@ -58,9 +58,9 @@ void old_slots_initialize(void) {
         i--;
     } while (i >= 0);
 
-    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
-        register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
+        old_minigame_register_node(object, old_minigame_draw_linked_lit_meshes);
         position = object->position;
         mesh = (LitMeshSprite *)object->sprite;
         object->update_callback = old_slots_update_start_lever;
@@ -88,10 +88,10 @@ void old_slots_initialize(void) {
     }
 
     for (i = PAY_LINE_SECOND_HIGH; i >= 0; i--) {
-        object = allocate_flagged_object_node_800373DC(NODE_ANIMATION);
+        object = old_minigame_allocate_flagged_object_node(NODE_ANIMATION);
         if (object != NULL) {
             indicator = NODE_BODY(object);
-            register_node_8003BC18(object, old_slots_draw_pay_lines);
+            old_minigame_register_node(object, old_slots_draw_pay_lines);
             indicator->owner = parent;
             object->update_callback = old_slots_update_pay_line;
             indicator->pay_line = i;
@@ -114,10 +114,10 @@ void old_slots_initialize(void) {
     rect.y = 0x1D0;
     rect.w = JACKPOT_PAIR_COLORS;
     rect.h = 1;
-    StoreImage_8006E8B8(&rect, old_slots_two_phase_strip_backup);
+    old_minigame_StoreImage(&rect, old_slots_two_phase_strip_backup);
     rect.x = 0xC0;
     rect.y = 0x1F8;
     rect.w = JACKPOT_TRIO_COLORS;
     rect.h = 1;
-    StoreImage_8006E8B8(&rect, old_slots_three_phase_strip_backup);
+    old_minigame_StoreImage(&rect, old_slots_three_phase_strip_backup);
 }

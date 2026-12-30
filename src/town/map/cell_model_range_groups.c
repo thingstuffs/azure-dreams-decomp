@@ -1,6 +1,6 @@
 /* Finds the range group containing a value and checks values against the current town range table. */
 #include "slus/map_state.h"
-#include "town/map/range_group_checks_g00652.h"
+#include "town/map/cell_model_range_groups.h"
 #include "town/map.h"
 
 /* Returns the first range group containing value as a one-based index, or zero if none. */

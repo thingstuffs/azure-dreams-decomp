@@ -17,21 +17,21 @@ void old_tako_create_brief_particle(ObjectPosition *source_motion) {
     ObjectNodeHeader *slot;
     ScatteredSeedEffectBody *effect;
 
-    slot = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    slot = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (slot != 0) {
         slot->update_callback = old_tako_advance_particle_until_timeout;
-        register_node_8003BC18(slot, project_sprite_chain_8003C558);
+        old_minigame_register_node(slot, old_minigame_project_sprite_chain);
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.w.i =
-            (source_motion->x.w.i + (rand_80071494() % 40)) - 0x14;
+            (source_motion->x.w.i + (old_minigame_rand() % 40)) - 0x14;
         motion->y.w.i =
-            (source_motion->y.w.i + (rand_80071494() % 40)) - 0x14;
+            (source_motion->y.w.i + (old_minigame_rand() % 40)) - 0x14;
         motion->z.w.i =
-            (source_motion->z.w.i + (rand_80071494() % 40)) - 0x14;
+            (source_motion->z.w.i + (old_minigame_rand() % 40)) - 0x14;
         motion->velocity_x.v = source_motion->velocity_x.v;
         motion->velocity_z.v =
-            ((rand_80071494() & 0x1FF) - 0x100) * 0x400;
+            ((old_minigame_rand() & 0x1FF) - 0x100) * 0x400;
         effect = NODE_BODY(slot);
         effect->ticks = 3;
         sprite->scale_x = sprite->scale_y = ONE;

@@ -6,9 +6,6 @@
 #include "dungeon/system.h"
 #include "dungeon/player/action_handlers_data.h"
 
-struct Dst;
-struct Elem;
-
 /* Start the player's frog jump with the view-relative facing animation and jump sound. Clear the grounded flag and
  * set a two-tick delay. */
 void begin_player_frog_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *anim,

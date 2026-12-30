@@ -1,6 +1,6 @@
 #include "common.h"
 
-#include "town/scene/secondary_object_list_g00528.h"
+#include "town/system/collision/motion_list_colliders.h"
 
 /* Return true if the selected collider exists and its mode is 1 or 3. */
 s32 has_attached_state_type_1_or_3(SceneCollider *collider) {

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/town_event_state.h"
 #include "town/scene.h"
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 
 s32 store_choice_three_records_in_mode_eight(SceneObjectSet *set, s32 index)
 {

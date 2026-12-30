@@ -99,14 +99,14 @@
     }
   },
   "runtime_views": {
-    "D_80081485": {
-      "symbol": "D_80081485",
+    "D_80081484": {
+      "symbol": "D_80081484",
       "kind": "runtime_data",
-      "vma": 2148013189,
-      "view_bytes": 1,
+      "vma": 2148013188,
+      "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_engine_entity_panel.imports.json",
-      "declaration": "src/dungeon/menu/panel.c"
+      "declaration": "include/dungeon/player/held_item_kind_data.h"
     },
     "D_80083498": {
       "symbol": "D_80083498",

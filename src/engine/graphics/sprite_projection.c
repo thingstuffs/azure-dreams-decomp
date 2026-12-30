@@ -1,7 +1,7 @@
 /* Sprite-group traversal, projection and visible textured-quad submission. */
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
-#include "slus/gp_shared_81510.h"
+#include "shared/sprite_forward_declarations.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "common.h"

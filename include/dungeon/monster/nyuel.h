@@ -9,19 +9,13 @@
 #include "shared/entity.h"
 #include "dungeon/actor/callback.h"
 /* The spawner stands once in each load slot. */
-ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+ActorRecord *spawn_nyuel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void try_begin_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_monster_move_reaiming_while_pending(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
-
-
-
 void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-
 
 void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void func_80171B58(void *action, s32 context, SpriteFrameState *sprite, void *state);
@@ -38,15 +32,11 @@ void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *posit
 
 extern u8 nyuel_defeat_direction_frames[];
 
-
 extern ActorActionHandler nyuel_callbacks[];
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-
-/* Linked copy of try_begin_monster_front_attack. */
-s16 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 extern SpritePartTexture nyuel_fade_object_sprite_source_template;
 

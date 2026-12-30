@@ -14,14 +14,14 @@
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index)
 {
     CdImageStreamCommand *commands;
-    s32 tile_index;
+    s32 clut_id;
 
     file_load_com(&palette_resource_descriptors[array_index][elem_index]);
     drain_cd_command_queue();
     commands = gpu_scratch_write_pointer;
-    tile_index = (s16)commands[1].args.upload.clut_id; /* the picture comes first, then its palette row */
+    clut_id = (s16)commands[1].args.upload.clut_id; /* the picture comes first, then its palette row */
     DrawSync(GPU_SYNC_WAIT);
-    return copy_processed_vram_tile_backward(tile_index);
+    return copy_processed_vram_tile_backward(clut_id);
 }
 
 /* Load the indexed entry from table zero. */

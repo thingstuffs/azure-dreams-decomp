@@ -14,7 +14,7 @@
 s32 close_card_message_and_return_selection(s32 flag_linked_object) {
     CardDevDialogDisplay *dialog = NODE_BODY(card_message_object);
 
-    if (find_active_list_node_80047FD8(NODE_HEADER(dialog)) != 0) {
+    if (card_server_find_active_list_node(NODE_HEADER(dialog)) != 0) {
         if (flag_linked_object != 0) {
             dialog->owner->flags |= NODE_TASK_DONE;
         }

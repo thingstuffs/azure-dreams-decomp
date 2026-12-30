@@ -1,5 +1,5 @@
 #include "shared/town_person_ids.h"
-#include "town/scene/global_mode_dispatch_g00734.h"
+#include "town/scene/restaurant/dispatch_by_scene_cell_code.h"
 #include "town/scene.h"
 
 /* Returns Patty's restaurant response for the current mode (another one when the scene anchor is high), and 0 for

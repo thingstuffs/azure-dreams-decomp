@@ -12,7 +12,7 @@ void tick_item_menu_selection_delay(ItemMenuTransition *transition) {
     animate_item_menu_cursor_transition(transition);
     counter = transition->motion.row_transition_progress;
     previous_counter = counter;
-    counter = counter + 1;
+    counter++;
     transition->motion.row_transition_progress = counter;
     if (previous_counter >= transition->motion.row_transition_duration) {
         transition->motion.callback = 0;

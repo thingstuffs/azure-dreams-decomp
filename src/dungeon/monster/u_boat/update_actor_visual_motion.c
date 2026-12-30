@@ -34,7 +34,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
     ActorActionHandler early_callback;
     ActorActionHandler callback;
     s16 floor_offset;
-    s32 flags;
+    s32 entity_flags;
     s32 onscreen_actor_flags;
     s32 offscreen_actor_flags;
 
@@ -190,11 +190,11 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
         }
     }
 
-    flags = creature->state_flags;
-    if (flags & ACTOR_REFRESH_GROUND) {
+    entity_flags = creature->state_flags;
+    if (entity_flags & ACTOR_REFRESH_GROUND) {
         s16 tile_height;
 
-        creature->state_flags = flags & ~ACTOR_REFRESH_GROUND;
+        creature->state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
         tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             creature->ground_height - HEIGHT_STEP);
         if (tile_height < TERRAIN_NO_FLOOR) {

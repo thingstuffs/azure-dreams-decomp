@@ -1,5 +1,5 @@
 /* Squared distance. */
-#include "town/player/squared_distance_g00705.h"
+#include "town/scene/common/squared_distance_and_nearest_point.h"
 #include "town/player.h"
 #include "shared/town_root.h"
 

@@ -1,5 +1,5 @@
-#include "dungeon/menu/object_table_initialization_g00375.h"
-#include "dungeon/menu/callback_position_updates_g00373.h"
+#include "dungeon/hud/display_setup.h"
+#include "dungeon/hud/display_updates.h"
 
 /* Rotate the linked menu parts, reversing the second member of the pair. */
 void set_menu_part_rotations(MenuTableSetup *table, s32 rotation) {

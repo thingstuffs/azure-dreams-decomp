@@ -15,7 +15,7 @@
 #include "dungeon/item/return_magic_sprite_data.h"
 #include "dungeon/system.h"
 #include "engine/entity.h"
-#include "dungeon/effect/oriented_mesh_quads_g00367.h"
+#include "dungeon/effect/oriented_mesh_quads.h"
 #include "dungeon/player/object.h"
 
 
@@ -66,8 +66,8 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
     ObjectNodeHeader *object_base;
 
     ObjectPosition *actor_position;
-    u16 final_flags;
-    ActorRecord *effect_object;
+    u16 fade_flags;
+    ActorRecord *effect_source_actor;
 
     switch (effect->phase) {
     case RETURN_SACRIFICE_INIT:
@@ -99,7 +99,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         sprite->source = return_magic_sprite_data;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->ticks_left = 0x10;
         play_sound_if_enabled(AUDIO_SET_MONO);
         effect->phase++;
@@ -136,10 +136,10 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         return;
     case RETURN_SACRIFICE_PLAYER_EFFECT:
         tile_sprite = &reference_tile_object;
-        effect_object = &dungeon_player_actor->actor;
-        return_magic_effect_object = effect_object;
+        effect_source_actor = &dungeon_player_actor->actor;
+        return_magic_effect_object = effect_source_actor;
         if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
-            effect_object->creature.ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == 0) {
+            effect_source_actor->creature.ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == 0) {
             return;
         }
         {
@@ -155,9 +155,9 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         return;
     case RETURN_SACRIFICE_ACTOR_EFFECT:
         tile_sprite = NODE_HEADER(effect->actor)->sprite;
-        effect_object = effect->actor;
-        ground_height = effect_object->creature.ground_height;
-        return_magic_effect_object = effect_object;
+        effect_source_actor = effect->actor;
+        ground_height = effect_source_actor->creature.ground_height;
+        return_magic_effect_object = effect_source_actor;
         if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
             ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &create_and_store_pending_actor_fade) == 0) {
             return;
@@ -182,10 +182,10 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
 
             NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
             /* BYTES: the word is read once, and stored before the mark of the picture; NODE_MARK_REMOVE differs. */
-            final_flags = return_magic_fade_object->flags | NODE_REMOVE;
+            fade_flags = return_magic_fade_object->flags | NODE_REMOVE;
             object_list_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object_flag_block.flags = object_list_flags;
-            return_magic_fade_object->flags = final_flags;
+            return_magic_fade_object->flags = fade_flags;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_list_flags;
         }

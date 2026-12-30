@@ -1,6 +1,6 @@
 #include "frontend/settings/controller_body.h"
 #include "shared/game_state.h"
-#include "modules/main_title_callbacks.h"
+#include "frontend/settings/title_and_settings_callbacks.h"
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -196,10 +196,10 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
     case TITLE_CLOSE:
     {
         /* BYTES: NODE_MARK_REMOVE written through a flags pointer keeps the byte store before the halfword one. */
-        u16 *flags = &NODE_HEADER(menu)->flags;
+        u16 *node_flags = &NODE_HEADER(menu)->flags;
 
         animation_tick_scale = 2;
-        *flags |= NODE_REMOVE;
+        *node_flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
@@ -207,7 +207,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
     case TITLE_START_DEMO:
     {
         u8 next_demo;
-        u16 flags;
+        u16 title_flags;
         animation_tick_scale = 2;
         switch (attract_scene_index[0] & 7) {
         case ATTRACT_MOVIE_ONE_FIRST:
@@ -232,12 +232,12 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             break;
         }
         next_demo = attract_scene_index[0];
-        flags = menu->flags;
+        title_flags = menu->flags;
         menu->state = TITLE_DONE;
         next_demo = (next_demo + 1) & ATTRACT_INDEX_MASK;
-        flags |= TITLE_REMOVE_CHILDREN;
+        title_flags |= TITLE_REMOVE_CHILDREN;
         attract_scene_index[0] = next_demo;
-        menu->flags = flags;
+        menu->flags = title_flags;
         return;
     }
 

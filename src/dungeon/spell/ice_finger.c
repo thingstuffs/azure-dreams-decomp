@@ -4,7 +4,7 @@
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/audio_commands.h"
 /* Terrain-colliding sprites, shaded particles, timed display slots, and staged projectile effects. */
-#include "dungeon/effect/particle/propagate_target_flags_effect.h"
+#include "dungeon/spell/ice_finger.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/object_flags.h"
@@ -12,7 +12,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
@@ -498,7 +498,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
 /* Use the first free rectangle out of eight for a seven-tick blue player afterimage. Count down even if none is free
  * and retire the spawner at expiry. */
 void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
-    s16 center[2];
+    s16 capture_origin[2];
     RectTable slot_rects;
     s16 slot;
     ObjectNodeHeader *child;
@@ -518,9 +518,9 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
 
     if (slot != STAGED_RECT_SLOT_COUNT) {
         owner->occupied_slots[slot] = AFTERIMAGE_SLOT_RESERVED;
-        center[0] = slot_rects.rect[slot].x + (slot_rects.rect[slot].w >> 1);
-        center[1] = slot_rects.rect[slot].y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, &slot_rects.rect[slot], center,
+        capture_origin[0] = slot_rects.rect[slot].x + (slot_rects.rect[slot].w >> 1);
+        capture_origin[1] = slot_rects.rect[slot].y + 0x30;
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &slot_rects.rect[slot], capture_origin,
                                                CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
         child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);

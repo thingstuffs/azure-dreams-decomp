@@ -1,13 +1,13 @@
-#include "town/person/motion/move_flag_object_until_timer_expiry_g01192.h"
+#include "town/person/motion/timed_flag_object_steps.h"
 
 /* Moves the object by fixed steps until its timer expires, then advances the state. */
 void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj *target, struct SpriteFrameState *unused_sprite, s32 duration, s32 step_x, s32 step_y) {
     s32 initial_dx = step_x;
-    s16 phase = object->sequence_step;
+    s16 sequence_step = object->sequence_step;
     s32 initial_dy = step_y;
     u16 timer;
 
-    switch (phase) {
+    switch (sequence_step) {
     case 0:
         object->timer = duration;
         target->step_x = initial_dx;

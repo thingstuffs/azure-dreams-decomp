@@ -6,7 +6,7 @@
 
 #include "town/menu/catalog_grid_data.h"
 
-#include "dungeon/menu/entries.h"
+#include "dungeon/item_view/name_entry_menu.h"
 
 /* The previous-detail transition temporarily clears the catalog handlers.
  * The display argument is passed through both calls while the slots are saved globally. */

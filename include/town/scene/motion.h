@@ -41,13 +41,13 @@ void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 ble
 /* init_aunt_pool_person.c */
 void init_aunt_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-/* check_scene_callback_and_position.c */
+/* is_scene_y_below_limit.c */
 s32 is_scene_y_below_limit(void);
 
 /* min_sampled_position_minus_y_offset.c */
 s16 min_sampled_position_minus_y_offset(ObjectPosition *motion);
 
-/* copy_callback_value_to_destination.c */
+/* copy_spawn_offsets_of_home_rank.c */
 struct TownSpawnEntry;
 void copy_spawn_offsets_of_home_rank(struct TownSpawnEntry *destination, UnsignedPair16 *const *offset_list);
 
@@ -66,13 +66,13 @@ void old_tako_tick_timed_sound(struct TimedSoundObject *object);
 
 #include "town/scene/fixed_position.h"
 
-/* run_scene_callback_with_position_shift.c */
+/* store_shifted_player_position_and_facing.c */
 void store_shifted_player_position_and_facing(void);
 
 /* scale_scene_position.c */
 void scale_scene_position(void);
 
-/* set_active_position_state_record.c */
+/* install_birth_step_and_default_script.c */
 void install_birth_step_and_default_script(void);
 
 /* set_player_position_record.c */
@@ -81,10 +81,10 @@ void set_player_position_record(void);
 /* shift_scene_position.c */
 void shift_scene_position(void);
 
-/* submit_player_position_record.c */
+/* save_position_and_reset_camera_chase.c */
 void save_position_and_reset_camera_chase(void);
 
-/* submit_position_record_copy.c */
+/* reset_camera_chase_with_repeated_x.c */
 void reset_camera_chase_with_repeated_x(void);
 
 /* old_tako_update_tinted_particle.c */

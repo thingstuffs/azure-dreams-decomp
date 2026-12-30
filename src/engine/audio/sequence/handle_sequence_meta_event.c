@@ -48,7 +48,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
             track->tempo = read_big_endian_word(track) & MIDI_TEMPO_MASK;
         } else {
             track->tempo = read_sequence_byte(track) << 0x10;
-            track->tempo = track->tempo | (read_sequence_byte(track) << 8);
+            track->tempo |= read_sequence_byte(track) << 8;
             track->tempo |= read_sequence_byte(track);
         }
         bpm = 60000000U / track->tempo;

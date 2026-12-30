@@ -1,5 +1,5 @@
 /* Load the scene, wait for fade-in, then handle a transition request and switch scenes after the fade slot clears. */
-#include "engine/scene/slot_transition.h"
+#include "engine/scene/timed_scene_transition.h"
 #include "shared/runtime_dispatch.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"

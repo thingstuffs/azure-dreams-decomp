@@ -1,5 +1,5 @@
 #include "shared/pad_state.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "slus/data.h"
 
 #include "engine/audio.h"
@@ -16,7 +16,7 @@ int reset_to_title_on_select_start_hold(void)
 {
     int trigger_flags;
     int held_flags;
-    int flags;
+    int status_flags;
     int cd_volume_scale;
     GameWork *input_state;
     input_state = &g_game_work;
@@ -74,11 +74,11 @@ int reset_to_title_on_select_start_hold(void)
         drain_cd_command_queue();
         request_scene_dispatch_state(SCENE_TITLE);
         cd_volume_scale = (s16)saved_cd_playback_volume_scale;
-        flags = runtime_dispatch_state.status_flags;
+        status_flags = runtime_dispatch_state.status_flags;
         runtime_state_restore_requested = 0;
         scene_music_hold = SCENE_MUSIC_FREE;
         dungeon_music_restart_pending = 0;
-        runtime_dispatch_state.status_flags = flags & ~SCENE_LOADING_STILL;
+        runtime_dispatch_state.status_flags = status_flags & ~SCENE_LOADING_STILL;
         sound_set_cd_playback_volume_scale(cd_volume_scale);
         sound_set_sequence_volume_scale(saved_sequence_volume_scale);
         sound_set_voice_gain_scale(saved_voice_gain_scale);

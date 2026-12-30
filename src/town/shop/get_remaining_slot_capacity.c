@@ -1,4 +1,4 @@
-#include "town/shop/item_menu_object_lifecycle_g00600.h"
+#include "town/shop/item_menu/item_menu_object_lifecycle.h"
 #include "common.h"
 #include "town/shop.h"
 #include "town/shop/item_lookup.h"

@@ -7,7 +7,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Transforms a flipped point using local scale, rotation, and offsets, then adjusts for view angles. */
-void transform_sprite_attachment_point(SpriteFrameState *sprite, SpritePartCommand *point, SVECTOR *result)
+void transform_sprite_attachment_point(SpriteFrameState *sprite, SpritePartCommand *point, SVECTOR *attachment_point)
 {
     GameWork *render_state;
     SpriteQuadScratch *scratch;
@@ -65,19 +65,19 @@ void transform_sprite_attachment_point(SpriteFrameState *sprite, SpritePartComma
         scratch->vertices[0].vz = point->offset_y - scratch->extent_y;
     }
     scratch->vertices[0].vy = 0;
-    RotTransSV(&scratch->vertices[0], result, &scratch->gte_flag);
+    RotTransSV(&scratch->vertices[0], attachment_point, &scratch->gte_flag);
 
-    transformed_x = (u16)result->vx;
+    transformed_x = (u16)attachment_point->vx;
     scratch->position.vx = transformed_x;
     final_angle_x = render_state->view.camera_rotation.parts.camera_rotation_x;
-    transformed_y = (u16)result->vy;
+    transformed_y = (u16)attachment_point->vy;
     scratch->input.vx = -final_angle_x;
     final_angle_z = render_state->view.camera_rotation.parts.viewAngle;
     base_angle = render_state->view.view_rotation_offset.vz;
     scratch->position.vy = transformed_y;
     scratch->input.vz = base_angle - final_angle_z;
-    result->vz += (scratch->position.vy * rcos(scratch->input.vx)) >> 12;
-    result->vx = (scratch->position.vx * rcos(scratch->input.vz)) >> 12;
-    result->vy = (scratch->position.vx * rsin(scratch->input.vz)) >> 12;
+    attachment_point->vz += (scratch->position.vy * rcos(scratch->input.vx)) >> 12;
+    attachment_point->vx = (scratch->position.vx * rcos(scratch->input.vz)) >> 12;
+    attachment_point->vy = (scratch->position.vx * rsin(scratch->input.vz)) >> 12;
     PopMatrix();
 }

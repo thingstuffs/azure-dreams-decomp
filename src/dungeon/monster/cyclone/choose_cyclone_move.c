@@ -37,7 +37,7 @@
  * but check_directional_move_and_terrain decides whether a tile is free.
  */
 void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    DungeonGlobalStatus *state = &g_dungeon_status;
+    DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
     s32 actor_flags;
     s32 base_angle;
     s32 random_turn;
@@ -47,7 +47,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     u16 dungeon_flags;
     ActorRecord *target_record;
     SpriteFrameState *target_sprite;
-    dungeon_flags = state->flags;
+    dungeon_flags = dungeon_status->flags;
     limit_turn = 0;
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS || try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
@@ -55,7 +55,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
             return;
         }
-        if (state->active_actor == actor) {
+        if (dungeon_status->active_actor == actor) {
             actor->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         }
 
@@ -86,7 +86,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 actor->creature.property_flags = property_flags;
 
                 random_turn = generate_random_value();
-                actor->creature.facing = actor->creature.facing + ((random_turn & DIRECTION_MASK) << DIRECTION_SHIFT);
+                actor->creature.facing += (random_turn & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         }
         else {

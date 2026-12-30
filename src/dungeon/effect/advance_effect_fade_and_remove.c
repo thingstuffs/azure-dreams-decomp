@@ -7,9 +7,6 @@
 #include "dungeon/effect/motion/variant_effect_with_random_motion.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
 
 /* Moves, slows, drops and spins an effect piece, dims it if fade_color is set and removes it when its lifetime ends. */
 void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -27,8 +24,7 @@ void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, Object
     velocity_x = motion->velocity_x.v;
     motion->z.v += motion->velocity_z.v;
     motion->velocity_x.v = (velocity_x - (velocity_x >> 4));
-    motion->velocity_y.v = (motion->velocity_y.v - (motion->velocity_y.v
-        >> 4));
+    motion->velocity_y.v -= motion->velocity_y.v >> 4;
     motion->velocity_z.v += WORLD_UNITS(4);
     if (effect->fade_color != 0) {
         brightness = sprite->color.c.r;
@@ -39,10 +35,8 @@ void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, Object
             sprite->color.c.g = brightness;
         }
     }
-    sprite->angle_x = (sprite->angle_x
-        + effect->angle_x_step);
-    sprite->angle_y = (sprite->angle_y
-        + effect->angle_y_step);
+    sprite->angle_x += effect->angle_x_step;
+    sprite->angle_y += effect->angle_y_step;
     effect->lifetime--;
     if (effect->lifetime <= 0) {
         NODE_MARK_REMOVE(effect);

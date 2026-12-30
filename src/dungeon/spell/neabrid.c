@@ -1,5 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
-#include "modules/dungeon_ovl_185e800.h"
+#include "dungeon/spell/neabrid.h"
 #include "shared/sprite_source.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/object_node_flags.h"
@@ -339,7 +339,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle_sprite->scale_x = particle_sprite->scale_y = ONE;
                     particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = fading_sprite_entries;
-                    particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                    particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     particle_source = fading_sprite_entries->source;
                     particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;

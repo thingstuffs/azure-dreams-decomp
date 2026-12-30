@@ -5,7 +5,7 @@
 #include "shared/town_handler_entries.h"
 #include "town/player/object.h"
 #include "town/player.h"
-#include "town/player/approach_player_angle_target_g01125.h"
+#include "town/player/door_approach.h"
 #include "shared/direction.h"
 
 

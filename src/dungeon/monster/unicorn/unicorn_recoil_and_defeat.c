@@ -1,7 +1,7 @@
 #include "shared/actor_status_flags.h"
 /* Unicorn directional movement, tile recentering, and sprite removal. */
 #include "shared/dungeon_status.h"
-#include "dungeon/monster/unicorn/update_directional_motion_and_recenter_actor.h"
+#include "dungeon/monster/unicorn/unicorn_recoil_and_defeat.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/map_cell_flags.h"
@@ -76,20 +76,20 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            s32 tile_x;
+            s32 target_x;
             s32 current_x;
-            s32 tile_y;
+            s32 target_y;
             s32 current_y;
 
-            tile_x = tile_origin(sprite->tile_x);
+            target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v =
-                ((tile_x - current_x) << 15) >> 1;
+                ((target_x - current_x) << 15) >> 1;
 
-            tile_y = tile_origin(sprite->tile_y);
+            target_y = tile_origin(sprite->tile_y);
             current_y = motion->y.w.i - TILE_SIZE / 2;
             motion->velocity_y.v =
-                ((tile_y - current_y) << 15) >> 1;
+                ((target_y - current_y) << 15) >> 1;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

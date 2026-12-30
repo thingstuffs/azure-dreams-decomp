@@ -9,7 +9,7 @@
 /* Updates an effect's color fade and delayed position history. */
 void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s16 trail_length;
+    s16 delay;
     s32 sample_index;
 
     sprite->source = effect->source_sprite->source;
@@ -17,8 +17,8 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
         effect->source_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
     if (effect->fade_in_done == 0) {
-        trail_length = effect->delay;
-        if (sprite->color.c.r < (0x80 >> trail_length)) {
+        delay = effect->delay;
+        if (sprite->color.c.r < (0x80 >> delay)) {
             sprite->color.word += 0x101010;
         } else {
             effect->fade_in_done++;

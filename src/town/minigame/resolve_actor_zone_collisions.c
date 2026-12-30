@@ -246,7 +246,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s
 
         case KEIMA_BEND_BOTTOM_RIGHT: {
             /* L + T + inner <= x + y <= L + T + 2 * width - outer */
-            s32 zone_x, zone_y, zone_width, collision_x;
+            s32 zone_x, zone_y, zone_width, outer_cut_x;
             s32 neg_actor_x, actor_y;
             s32 corner_sum, outer_distance;
             s32 origin_sum, inner_distance;
@@ -255,8 +255,8 @@ s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s
             zone_width = race_track_collision_zones[*zone_id].w;
             zone_x = race_track_collision_zones[*zone_id].x;
             corner_sum = zone_y + zone_width;
-            collision_x = zone_x - KEIMA_OUTER_CUT;
-            corner_sum += collision_x;
+            outer_cut_x = zone_x - KEIMA_OUTER_CUT;
+            corner_sum += outer_cut_x;
             /* This limit uses width twice and never reads height. */
             intercept_or_zone = corner_sum + zone_width;
             neg_actor_x = -runner_motion->x.w.i;

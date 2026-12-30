@@ -24,12 +24,12 @@ void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_
     sprite = NODE_HEADER(head)->sprite;
     cursor = NODE_BODY(actor->creature.next_actor_header);
     while (cursor != head) {
-        SpriteFrameState *tile = NODE_HEADER(cursor)->sprite;
+        SpriteFrameState *candidate_sprite = NODE_HEADER(cursor)->sprite;
         ObjectPosition *height_data = NODE_HEADER(cursor)->position;
         s16 height;
 
-        if ((tile->tile_x == (match_x & 0xFFFF)) &&
-            (tile->tile_y == (match_y & 0xFFFF)) &&
+        if ((candidate_sprite->tile_x == (match_x & 0xFFFF)) &&
+            (candidate_sprite->tile_y == (match_y & 0xFFFF)) &&
             (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
             (cursor->creature.species < MONSTER_WALL_OF_FIRE || cursor->creature.species > MONSTER_ROCK)) {

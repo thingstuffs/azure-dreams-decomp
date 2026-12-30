@@ -1,6 +1,6 @@
 #include "town/player/initialize_scene_for_mode_api.h"
 #include "shared/sprite_frame_state.h"
-#include "town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+#include "town/player/bicycle/riding_controls_and_dismount.h"
 #include "shared/game_work.h"
 #include "town/player/effect.h"
 #include "town/player.h"
@@ -16,7 +16,7 @@
 #include "town/player/record.h"
 #include "town/map.h"
 #include "shared/pad_state.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "town/system.h"
 
 /* Restore the normal town player update, start a jump, shift Z by one unit less bicycle_dismount_z_offset and
@@ -65,7 +65,7 @@ void update_player_on_bicycle(TownPlayerRecord *player, ObjectPosition *motion, 
 void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *transform, SpriteFrameState *sprite) {
     void (*action_callback)();
     s16 *flip_table;
-    ObjectPosition *render_state;
+    ObjectPosition *reference_position;
     GameWork *input_state;
     s32 direction;
     s32 current_angle;
@@ -105,10 +105,10 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
         sprite->flags &= ~SPRITE_FLIP_X;
     }
     step_actor_animation(sprite, 0);
-    render_state = &town_position_reference_state;
+    reference_position = &town_position_reference_state;
 
-    copy_object_position_and_velocity(render_state, transform);
-    render_state->z.v = 0;
+    copy_object_position_and_velocity(reference_position, transform);
+    reference_position->z.v = 0;
 }
 
 /*

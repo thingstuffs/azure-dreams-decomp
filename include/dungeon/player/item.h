@@ -59,7 +59,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
 
 void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void snapshot_inventory_and_familiars(void *player_arg);
+void snapshot_inventory_and_familiars(PlayerRecord *player);
 
 extern char dungeon_ground_item_bag_full_message[];
 extern char dungeon_ground_item_collect_obtained_tail_message[];

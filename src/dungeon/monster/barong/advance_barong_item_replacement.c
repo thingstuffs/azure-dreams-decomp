@@ -160,7 +160,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
     {
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        SELECT_VIEW_FRAMES(sprite, barong_frame_set_1, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, barong_carried_direction_frames, actor->creature.facing);
         spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = update_barong_turn_action;
         g_dungeon_status.active_actor = 0;

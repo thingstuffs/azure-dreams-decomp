@@ -80,7 +80,7 @@ return_linear_end:
         return dst + 1;
     }
     if (header_or_stride != 0) {
-        header_or_stride = header_or_stride >> 1;
+        header_or_stride >>= 1;
         size = src_cursor[0] + (src_cursor[1] << 8);
         src_cursor += 2;
         first_row_end = dst + header_or_stride;

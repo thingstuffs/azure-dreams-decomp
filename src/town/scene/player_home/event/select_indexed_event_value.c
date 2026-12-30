@@ -4,7 +4,7 @@
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
-#include "town/scene/attach_scene_event_data_and_run_callback.h"
+#include "town/scene/player_home/init_home_bath_scene.h"
 #include "town/data.h"
 
 #include "modules/town_ovl_3fe0d0_p00.h"

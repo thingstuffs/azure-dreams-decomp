@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_map_shaded_tile_rendering_g00594.imports.json",
-      "declaration": "include/town/map/shaded_tile_rendering_g00594.h"
+      "declaration": "include/town/map/shaded_tile_rendering.h"
     }
   },
   "views": {},

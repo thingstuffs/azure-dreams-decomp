@@ -1,6 +1,6 @@
 #include "frontend/settings/controller_body.h"
 #include "engine/menu.h"
-#include "modules/main_title_callbacks.h"
+#include "frontend/settings/title_and_settings_callbacks.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "common.h"

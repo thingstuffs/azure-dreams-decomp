@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_initialize_object_resources_g01178.imports.json",
-      "declaration": "include/town/person/object/initialize_object_resources_g01178.h"
+      "declaration": "include/town/person/angel/flight_and_camera.h"
     },
     "D_80083780": {
       "symbol": "D_80083780",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_initialize_object_resources_g01178.imports.json",
-      "declaration": "include/town/person/object/initialize_object_resources_g01178.h"
+      "declaration": "include/town/person/angel/flight_and_camera.h"
     }
   },
   "views": {},

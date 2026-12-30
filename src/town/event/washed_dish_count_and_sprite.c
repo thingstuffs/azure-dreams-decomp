@@ -2,7 +2,7 @@
 #include "shared/object_node.h"
 /* The washed dish object: sets up its sprite and counter, retires it when ruled out and keeps dish_counter within 0
  * to 20. */
-#include "town/menu/washed_dish_effects_g00584.h"
+#include "town/event/washed_dish_count_and_sprite.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "engine/node.h"

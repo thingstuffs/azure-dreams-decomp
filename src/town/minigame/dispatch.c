@@ -4,7 +4,7 @@
 #include "common.h"
 #include "engine/object.h"
 #include "engine/cd_commands.h"
-#include "town/map/door.h"
+#include "town/map/door/entry_and_transitions.h"
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 
 

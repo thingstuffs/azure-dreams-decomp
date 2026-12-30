@@ -1,4 +1,4 @@
-#include "slus/jtbl_80052CE0.h"
+#include "engine/effect/update_shaded_line_effect.h"
 
 #include "common.h"
 #include "shared/entity.h"

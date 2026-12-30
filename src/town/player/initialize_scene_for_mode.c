@@ -1,9 +1,9 @@
 #include "shared/monster_ids.h"
 #include "shared/item_ids.h"
 #include "town/map/variant_data.h"
-#include "town/player/initialize_record_and_select_active_data.h"
+#include "town/player/save_player_pose_and_schedule_mode_dispatch.h"
 #include "town/player/initialize_scene_for_mode_api.h"
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "town/player/effect.h"
 #include "town/player.h"
 /* Initializes the town player scene and updates movement, camera rotation, and facing animations. */
@@ -22,7 +22,7 @@
 #include "town/person/position.h"
 #include "town/map/object.h"
 #include "town/scene/motion.h"
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 #include "town/player/motion.h"
 #include "engine/graphics.h"
 #include "engine/scene.h"
@@ -133,8 +133,6 @@ void initialize_scene_for_mode(void)
 /* Sets up the town player for the scene: swaps the sprite bundle if F_player_mizugi changed, resets the player and
  * runs any pending scene initializer. */
 void sync_player_swimsuit_sprite_and_run_init(void) {
-    s32 disabled_flag;
-    s32 enabled_flag;
     struct SpriteBundle **sprite_bundle;
     ObjectPosition *player_position = &view_reference_entity;
     SpriteFrameState *player_sprite = &reference_tile_object;
@@ -143,17 +141,21 @@ void sync_player_swimsuit_sprite_and_run_init(void) {
 
     if ((s32)NODE_HEADER(player)->update_callback != (s32)no_op_town_player_update) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
+            s32 swimsuit_enabled;
+
             player->sprite_mode = TOWN_SPRITE_NORMAL;
-            disabled_flag = test_resident_bitmap_bit(F_player_mizugi);
-            if (disabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
+            swimsuit_enabled = test_resident_bitmap_bit(F_player_mizugi);
+            if (swimsuit_enabled != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 sprite_bundle = load_town_sprite_bundle();
                 loaded_sprite_bundle_attributes = sprite_bundle;
                 player_sprite->animation_resource = sprite_bundle;
             }
         } else {
+            s32 swimsuit_enabled;
+
             player->sprite_mode = TOWN_SPRITE_SWIMSUIT;
-            enabled_flag = test_resident_bitmap_bit(F_player_mizugi);
-            if (enabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
+            swimsuit_enabled = test_resident_bitmap_bit(F_player_mizugi);
+            if (swimsuit_enabled != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 struct SpriteBundle **alternate_bundle;
                 alternate_bundle = load_alternate_town_sprite_bundle();
                 loaded_sprite_bundle_attributes = alternate_bundle;
@@ -272,10 +274,10 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
 void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     TownStateHandler callback;
-    s32 initial_flags;
-    s32 flags;
+    s32 place_held_buttons;
+    s32 held_buttons;
     s32 movement;
-    s32 index;
+    s32 direction;
 
     clear_blocked_motion(motion);
 
@@ -293,13 +295,13 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
                 center_camera_angle_by_player_y(motion);
             }
         } else if (map_runtime_state.scene_selector == SCENE_PLACE) {
-            initial_flags = work->controller.held;
-            if (initial_flags & PAD_R1) {
+            place_held_buttons = work->controller.held;
+            if (place_held_buttons & PAD_R1) {
                 work->view.camera_rotation.parts.viewAngle -= 0x20;
                 if (work->view.camera_rotation.parts.viewAngle < -0x1E0) {
                     work->view.camera_rotation.parts.viewAngle = -0x1E0;
                 }
-            } else if (initial_flags & PAD_L1) {
+            } else if (place_held_buttons & PAD_L1) {
                 work->view.camera_rotation.parts.viewAngle += 0x20;
                 if (work->view.camera_rotation.parts.viewAngle > 0x1E0) {
                     work->view.camera_rotation.parts.viewAngle = 0x1E0;
@@ -317,11 +319,11 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
                     (work->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
             }
             movement /= WORLD_UNITS(1);
-            flags = work->controller.held;
-            if (flags & PAD_R1) {
+            held_buttons = work->controller.held;
+            if (held_buttons & PAD_R1) {
                 work->view.camera_rotation.parts.viewAngle -= 0x10 + movement;
             }
-            if (flags & PAD_L1) {
+            if (held_buttons & PAD_L1) {
                 work->view.camera_rotation.parts.viewAngle += 0x10 + movement;
             }
         }
@@ -336,17 +338,17 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
     } else {
         player->display_facing = player->facing;
     }
-    index = view_relative_angle_sector(player->display_facing);
-    if (player->facing_sector != index) {
+    direction = view_relative_angle_sector(player->display_facing);
+    if (player->facing_sector != direction) {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite,
-                      player->direction_frames[index],
+                      player->direction_frames[direction],
                       sprite->frame_index, 0);
-        player->facing_sector = index;
+        player->facing_sector = direction;
     }
 
     {
 
-        if (town_scene_effect_flips[index] != 0) {
+        if (town_scene_effect_flips[direction] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;

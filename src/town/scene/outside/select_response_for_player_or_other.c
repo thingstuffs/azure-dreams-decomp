@@ -1,6 +1,5 @@
 #include "shared/town_person_ids.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
 #include "town/scene/event_buffer_data.h"
 #include "town/data.h"

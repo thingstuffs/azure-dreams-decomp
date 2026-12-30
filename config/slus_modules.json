@@ -252,7 +252,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/owned_80035484.h"
+        "include/engine/window/create_window_object.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -391,7 +391,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/owned_80044698.h"
+        "include/engine/audio/fade_sequence_and_wait_until_idle.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -481,7 +481,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/owned_8004713C.h"
+        "include/engine/graphics/upload_tile_image_blocks.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -493,31 +493,14 @@
           "symbol": "D_80080B08",
           "asset": "assets/54240.bin",
           "offset": 200,
-          "size": 2,
+          "size": 8,
           "vram": 2148010760,
           "bytes": {
             "$retail": {
               "file": "SLUS_006.14",
               "offset": 344840,
-              "length": 2,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-            },
-            "format": "hex"
-          },
-          "section": ".sdata"
-        },
-        {
-          "symbol": "D_80080B0A",
-          "asset": "assets/54240.bin",
-          "offset": 202,
-          "size": 2,
-          "vram": 2148010762,
-          "bytes": {
-            "$retail": {
-              "file": "SLUS_006.14",
-              "offset": 344842,
-              "length": 2,
-              "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+              "length": 8,
+              "sha256": "3cede223181c28fdcf0efc409fe312bb47885332c6b1ce6b623d5e5e7fe1dfa6"
             },
             "format": "hex"
           },
@@ -543,7 +526,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/owned_80047338.h"
+        "include/engine/graphics/pack_texture_into_vram_wide.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -639,7 +622,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/owned_80047468.h"
+        "include/engine/graphics/pack_texture_into_vram_narrow.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -852,7 +835,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/engine/scene/slot_transition.h"
+        "include/engine/scene/timed_scene_transition.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -918,7 +901,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/engine/scene/slot_transition.h"
+        "include/engine/scene/timed_scene_transition.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1203,7 +1186,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/gp_shared_81510.h",
+        "include/shared/sprite_forward_declarations.h",
         "include/shared/scratchpad.h"
       ],
       "recipe": {
@@ -1256,7 +1239,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/gp_shared_8099c.h"
+        "include/engine/object/linked_sprite_display.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1346,7 +1329,7 @@
         "include/game.h",
         "include/globals.h",
         "include/include_asm.h",
-        "include/slus/list_cursor_e0.h"
+        "include/engine/runtime/runtime_callback_entries.h"
       ],
       "recipe": {
         "asflags": "",
@@ -1481,7 +1464,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/sort_rank_81540.h",
+        "include/engine/menu/category_sort.h",
         "include/engine/item.h",
         "include/engine/util.h",
         "include/sdk/libc.h",
@@ -1772,7 +1755,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/gp_shared_8152c.h"
+        "include/engine/resource/resource_queue_input_buffer.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1814,7 +1797,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/gp_d92c_owned.h"
+        "include/engine/scene/transition_audio_and_timing.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1922,7 +1905,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/gp_af3_pair.h",
+        "include/engine/audio/sound_set_resources.h",
         "include/engine/audio/data.h",
         "include/engine/cd.h",
         "include/sdk/libgpu.h",
@@ -2228,7 +2211,7 @@
         "include/engine/scene/command_words.h",
         "include/slus/cue_parameters_data.h",
         "include/engine/util.h",
-        "include/modules/control_cd.h",
+        "include/engine/cd/cd_command_queue.h",
         "include/sdk/libcd.h",
         "include/slus.h",
         "include/slus/data.h",
@@ -2443,7 +2426,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80054F9C.h"
+        "include/engine/audio/begin_sound_task_fade_out.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2485,7 +2468,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80041344.h"
+        "include/engine/graphics/run_image_load_commands.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2527,7 +2510,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80057A94.h"
+        "include/engine/audio/tone_and_reverb.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2569,7 +2552,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80052CE0.h"
+        "include/engine/effect/update_shaded_line_effect.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2611,7 +2594,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_800517CC.h",
+        "include/engine/effect/sine_motion_effect.h",
         "include/shared/sprite_frame_state.h",
         "include/shared/object_flags.h",
         "include/shared/object_node.h",
@@ -2619,7 +2602,7 @@
         "include/slus.h",
         "include/sdk/libgte.h",
         "include/sdk/rand.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2661,7 +2644,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_8004CECC.h"
+        "include/engine/graphics/convert_hsv_to_rgb.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2703,7 +2686,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80042BDC.h"
+        "include/engine/message/end_actor_status_effect.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2805,7 +2788,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2847,7 +2830,7 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80057D20.h",
+        "include/engine/audio/sequence/channel_and_voice_control.h",
         "include/slus.h",
         "include/engine/entity.h"
       ],
@@ -3644,7 +3627,7 @@
       "headers": [
         "include/common.h",
         "include/slus.h",
-        "include/slus/jtbl_80057A94.h"
+        "include/engine/audio/tone_and_reverb.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -3787,7 +3770,7 @@
         "include/engine/effect.h",
         "include/engine/graphics.h",
         "include/slus/data.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -3817,7 +3800,7 @@
         "include/shared/sprite_frame_state.h",
         "include/engine/effect.h",
         "include/slus/data.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -3845,7 +3828,7 @@
         "include/shared/object_flags.h",
         "include/engine/effect.h",
         "include/slus/data.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -3877,7 +3860,7 @@
         "include/sdk/libgte.h",
         "include/slus.h",
         "include/slus/data.h",
-        "include/slus/jtbl_80052144.h"
+        "include/engine/effect/cd_cue_effect_triggers.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",

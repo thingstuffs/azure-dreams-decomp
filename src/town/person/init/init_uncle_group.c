@@ -1,7 +1,7 @@
 /* Initializers for eight people who share one set of tables. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/initialize_scene_slot_b_g01187.h"
+#include "town/person/init/init_uncle_group.h"
 #include "shared/sprite_frame_state.h"
 
 /* Registers Uncle with the shared uncle_group tables. */

@@ -12,13 +12,13 @@ struct TownObjectRecord;
 #include "shared/entity.h"
 
 
-/* advance_mother_event_bounded_motion.c */
+/* advance_bounded_roaming_motion.c */
 void advance_bounded_roaming_motion(struct TownObjectRecord *entity, ObjectPosition *motion_state, struct SpriteFrameState *sprite);
 
-/* advance_motion_and_clamp_limit.c */
+/* update_bouncing_fall.c */
 void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* advance_motion_and_switch_handler.c */
+/* rise_person_until_jump_apex.c */
 void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* advance_reaction_motion_to_limit.c */
@@ -27,7 +27,7 @@ void advance_reaction_motion_to_limit(struct TownObjectRecord *object, struct Ob
 /* advance_vertical_motion_and_bounce.c */
 void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* expire_motion_timer.c */
+/* start_jump_after_delay.c */
 void start_jump_after_delay(struct TownObjectRecord *object, ObjectPosition *motion);
 
 /* get_facing_sector.c */
@@ -44,7 +44,7 @@ void move_coordinates_halfway_toward_target(struct TownObjectRecord *object, Obj
 /* move_mother_event_output_to_target.c */
 void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* move_motion_value_halfway_toward.c */
+/* move_person_z_halfway_to_offset_from_player.c */
 void move_person_z_halfway_to_offset_from_player(TownObjectRecord *actor, ObjectPosition *motion);
 
 void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords);
@@ -52,7 +52,7 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords);
 /* move_person_toward_sample.c */
 void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *position);
 
-/* set_initial_jump_velocity.c */
+/* update_person_jump_at_speed_10.c */
 void update_person_jump_at_speed_10(TownObjectRecord *jump_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_jump_motion.c */

@@ -91,7 +91,7 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
     ActorRecord *actor = 0;
     ObjectNodeHeader *node;
     CachedFamiliarPromptFlow *flow;
-    u16 flags;
+    u16 node_flags;
     s32 pending;
 
     /* BYTES: the block encloses the item search; begun after it, the found-item path is placed after the failure exit (the goto form matches too). */
@@ -124,9 +124,9 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
         return node;
     } while (0);
     release_familiar_prompt_flow_children(flow);
-    flags = node->flags;
+    node_flags = node->flags;
     pending = object_flag_block.flags;
-    node->flags = flags | NODE_REMOVE;
+    node->flags = node_flags | NODE_REMOVE;
     object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     return 0;
 }

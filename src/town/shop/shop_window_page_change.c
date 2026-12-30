@@ -1,6 +1,6 @@
 /* Shop subrecord values. */
-#include "town/shop/shop_subrecord_values_g00611.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_page_change.h"
+#include "town/shop/shop_window_layout.h"
 #include "town/shop.h"
 #include "town/shop/item.h"
 

@@ -58,7 +58,8 @@
         "0x80175290": "0x80169290",
         "0x80175298": "0x80169298",
         "0x801752A0": "0x801692A0",
-        "0x81087200": "0x80169174"
+        "0x81087200": "0x80169174",
+        "0x80174574": "0x80168250"
       },
       "evidence": "r124w_carve1 run 2: complete registered-home section equality"
     },
@@ -293,7 +294,8 @@
         "0x80170F6C": "0x80164F6C",
         "0x8017382C": "0x8016782C",
         "0x8014D810": "0x8014D810",
-        "0x80174668": "0x80174668"
+        "0x80174668": "0x80174668",
+        "0x80174574": "0x80168250"
       },
       "evidence": "LL3a attestation sha256:d8bd77a1c91eaf46a68e45a40c8e61be351d523f41c4860553575019319674cd; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-      "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+      "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
     },
     "D_800814A0": {
       "symbol": "D_800814A0",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-      "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+      "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-      "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+      "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
     }
   },
   "views": {},

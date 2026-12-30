@@ -5,7 +5,7 @@
 #include "shared/town_handler.h"
 #include "town.h"
 #include "town/player.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 
 
 /* Shows the landing frames and installs handle_interactions_until_idle_timeout with a count of 6. */

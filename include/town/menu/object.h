@@ -34,7 +34,7 @@ typedef struct DoorDisplayBody {
     TownSpawnEntry *spawn_entry; /* shared with the owner */
 } DoorDisplayBody;
 
-/* allocate_and_initialize_display_object_g01137.c */
+/* mesh_parts.c */
 struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize);
 s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 count);
@@ -48,7 +48,7 @@ struct DoorTransitionEffect;
 /* create_shaded_primitive_object.c */
 ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin);
 
-/* create_positioned_sprite_object_g01142.c */
+/* bouncing_emote_sprites.c */
 ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries);
 void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
@@ -70,13 +70,13 @@ void retire_object_on_check_or_timeout(struct TownObjectRecord *object, ObjectPo
 /* initialize_effect_object.c */
 void initialize_effect_object(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-/* initialize_object_items_in_reverse.c */
+/* initialize_door_transition_parts.c */
 s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count);
 
 /* initialize_timed_scale_object.c */
 void initialize_timed_scale_object(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* render_shaded_object_primitive.c */
+/* update_door_projection_sprite.c */
 void update_door_projection_sprite(struct DoorProjectionChild *object, ObjectPosition *coords, struct SpriteFrameState *sprite);
 
 /* fukidasi_set.c */

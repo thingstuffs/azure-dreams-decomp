@@ -27,7 +27,7 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/entity.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/object_flags.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/slus_callbacks.h"
@@ -281,7 +281,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
 
 /* Queue drawing with an optional cleared rectangle, then restore the drawing area. */
 void draw_wave_sprite_in_draw_area(ParticleState *wave, void *source_body, GpuRectBuffer *draw_area, SignedPair16 *draw_pos,
-                   u32 clear_area, s32 draw_option)
+                   u32 clear_area, s32 set_priority_pair)
 {
     s32 signed_option;
     GpuContext *tail_state;
@@ -293,7 +293,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *source_body, GpuRe
     u32 *ordering_table;
     s16 is_lower_buffer;
     s32 y;
-    s32 saved_option = draw_option;
+    s32 saved_priority_pair = set_priority_pair;
 
     draw_buffer = g_game_work.draw_buffer;
     draw_buffer_slot = &g_game_work.draw_buffer;
@@ -313,7 +313,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *source_body, GpuRe
     }
     pos.y = y;
 
-    signed_option = (s16)saved_option;
+    signed_option = (s16)saved_priority_pair;
     draw_wave_distorted_sprite(&pos, wave, source_body, ordering_table, signed_option);
 
     if (clear_enabled != 0) {
@@ -523,7 +523,7 @@ enum WavePartPhase {
 /* Grows and fades the impact, advances its wave, draws it and removes it at its last frame. */
 void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    GpuRectBuffer source;
+    GpuRectBuffer draw_area;
     SignedPair16 draw_pos;
     s32 frame;
     s32 peak_frame;
@@ -538,7 +538,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     s32 scale_x;
     s32 scale_y;
 
-    source = wave_texture_rect;
+    draw_area = wave_texture_rect;
     frame = effect->frame;
     peak_frame = effect->peak_frame;
     wave_effect_update_flag = WAVE_PARTS_ACTIVE;
@@ -589,9 +589,9 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
         return;
     }
 
-    draw_pos.x = source.rect.x + (source.rect.w >> 1);
-    draw_pos.y = source.rect.y + 0x3C;
-    draw_wave_sprite_in_draw_area(effect, effect->flash_state, &source, &draw_pos, 1, 1);
+    draw_pos.x = draw_area.rect.x + (draw_area.rect.w >> 1);
+    draw_pos.y = draw_area.rect.y + 0x3C;
+    draw_wave_sprite_in_draw_area(effect, effect->flash_state, &draw_area, &draw_pos, 1, 1);
 
     effect->frame++;
     if (effect->frame == effect->unk_02) {
@@ -635,7 +635,7 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     s32 level_index;
     u8 level;
     u8 intensity;
-    s16 frame_or_phase;
+    s16 frame;
     u16 effect_flags;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
@@ -661,12 +661,12 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
         }
     }
 
-    frame_or_phase = wave->unk_02;
-    if (frame_or_phase < 0x15) {
-        intensity = (frame_or_phase * 6) - 0x79;
+    frame = wave->unk_02;
+    if (frame < 0x15) {
+        intensity = (frame * 6) - 0x79;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-    } else if (frame_or_phase >= 0x50) {
-        intensity = ((0x64 - frame_or_phase) * 6) - 0x80;
+    } else if (frame >= 0x50) {
+        intensity = ((0x64 - frame) * 6) - 0x80;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     }
 
@@ -1005,7 +1005,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
     case WAVE_PROJECTILE_ARRIVE:
     {
         s16 ticks;
-        SpriteFrameState *flash_sprite;
+        SpriteFrameState *wave_sprite;
         s32 render_flags;
 
         ticks = ++self->timer;
@@ -1024,21 +1024,21 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             particle_state->phase_step = 0;
             spawned_node->update_callback = animate_target_wave_distortion;
             register_node(spawned_node, project_sprite_chain);
-            flash_sprite = spawned_node->sprite;
-            render_flags = flash_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            flash_sprite->flags = render_flags;
-            flash_sprite->tpage_abr = BLEND_ADD;
-            flash_sprite->flags = render_flags | SPRITE_HIDDEN;
+            wave_sprite = spawned_node->sprite;
+            render_flags = wave_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            wave_sprite->flags = render_flags;
+            wave_sprite->tpage_abr = BLEND_ADD;
+            wave_sprite->flags = render_flags | SPRITE_HIDDEN;
             target_pos = NODE_HEADER(parent->creature.target)->position;
             spawned_position = spawned_node->position;
             spawned_position->x.v = target_pos->x.v;
             spawned_position->y.v = target_pos->y.v;
             spawned_position->z.v = target_pos->z.v;
-            flash_sprite = spawned_node->sprite;
-            flash_sprite->scale_x = flash_sprite->scale_y = ONE;
-            flash_sprite->color.c.r = flash_sprite->color.c.g = flash_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            wave_sprite = spawned_node->sprite;
+            wave_sprite->scale_x = wave_sprite->scale_y = ONE;
+            wave_sprite->color.c.r = wave_sprite->color.c.g = wave_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             particle_state->anim = wave_target_hit_sprite_source;
-            flash_sprite->source = &particle_state->anim;
+            wave_sprite->source = &particle_state->anim;
         }
         if (self->timer != 4) {
             return;

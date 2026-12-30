@@ -35,7 +35,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         register_node(object, project_sprite_chain);
         sprite->frameTable = beldo_glow_direction_frames;
         select_sprite_entry(sprite, *(beldo_glow_direction_frames + VIEW_DIRECTION(owner_data->creature.facing)), 0);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_HIDDEN;
         position = object->position;
@@ -44,9 +44,9 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
         if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&attachment->previous_offset_x, offset_id) != 0) {
-            position->x.w.i = position->x.w.i + attachment->previous_offset_x;
-            position->y.w.i = position->y.w.i + attachment->previous_offset_y;
-            position->z.w.i = position->z.w.i + attachment->previous_offset_z;
+            position->x.w.i += attachment->previous_offset_x;
+            position->y.w.i += attachment->previous_offset_y;
+            position->z.w.i += attachment->previous_offset_z;
         }
         sprite->scale_x = sprite_template->scale_x;
         scale_y = sprite_template->scale_y;

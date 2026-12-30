@@ -17,7 +17,7 @@
 /* The player's landing from a fall: a drop of more than 64 units makes the player let go of anything carried and
  * recover longer. */
 void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 state_or_ticks;
+    u16 recovery_ticks;
     u16 sprite_flags;
     s32 held_item_word;
     s32 entity_flags;
@@ -42,8 +42,8 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
                 *(s32 *)&saved_held_item = held_item_word;
                 entity->creature.state_flags = entity_flags & ~ACTOR_CARRYING;
             }
-            state_or_ticks = 0xC;
-            player->actor.action_timer = state_or_ticks;
+            recovery_ticks = 0xC;
+            player->actor.action_timer = recovery_ticks;
         } else {
             player->actor.action_timer = 1;
         }

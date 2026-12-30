@@ -19,7 +19,7 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
     SVECTOR offsets;
     SpriteFrameState *source_sprite;
     s32 frames;
-    s32 offset_mode;
+    s32 offset_id;
     struct SpritePartCommand *source_commands;
     s32 phase;
     u16 old_ticks;
@@ -34,10 +34,10 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
     *position = *body->source_state;
 
     source_sprite = body->render_data;
-    offset_mode = GOLEM_EFFECT_ATTACHMENT;
+    offset_id = GOLEM_EFFECT_ATTACHMENT;
     source_commands = source_sprite->source;
     if (get_sprite_attachment_offset(source_commands, source_sprite,
-                      &offsets, offset_mode) != 0) {
+                      &offsets, offset_id) != 0) {
         position->x.w.i += offsets.vx;
         position->y.w.i += offsets.vy;
         position->z.w.i += offsets.vz;

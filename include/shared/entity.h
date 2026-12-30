@@ -16,7 +16,7 @@
 #define PLAYER_AIRBORNE 0x800 /* was above the ground in the last frame */
 
 /* ActorRecord.action_state_flags. The bits from 0x1000 up differ from species to species; its header names them. Bit 0x1 also has other
- * uses: hop frames shown (movement_path_g00371.c), attack running (Manoeva). */
+ * uses: hop frames shown (turns_movement_and_floor_contact.c), attack running (Manoeva). */
 #define ACTION_ABILITY_ALLOWED 0x1 /* this turn's roll lets the actor use an ability */
 #define ACTION_FACING_ROUNDED_UP 0x2 /* the target's direction is a little below the facing chosen: detours turn to the lower side first */
 #define ACTION_NO_LANDING 0x4 /* the actor passes through the ground */

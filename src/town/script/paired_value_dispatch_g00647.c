@@ -1,5 +1,5 @@
 /* Paired value dispatch. */
-#include "town/scene/paired_value_dispatch_g00647.h"
+#include "town/script/sync_resident_flags_with_hut_familiars.h"
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 #include "engine/object.h"

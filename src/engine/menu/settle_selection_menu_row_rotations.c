@@ -12,7 +12,7 @@ void settle_selection_menu_row_rotations(MenuSelectionBody *menu, struct ObjectP
         MenuDisplayNode *elem = menu->widgets->rows[elem_index];
         s16 *rotation = &elem->vector->position.rotation_y;
         if (*rotation > 0) {
-            *rotation = *rotation - 0x100;
+            *rotation -= 0x100;
         } else {
             *rotation = 0;
         }

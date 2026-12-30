@@ -10,7 +10,7 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/particle.h"
 #include "engine/graphics.h"
-#include "dungeon/effect/particle/entry_play_sound_if_enabled.h"
+#include "dungeon/spell/breath/update_breath_spell.h"
 
 
 #include "dungeon/effect/sprite/directional_entries.h"
@@ -49,7 +49,7 @@ enum ParticleChainSpellPhase {
  * particle activity to stop after the end time. */
 void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
-    SpriteDirectionSteps points;
+    SpriteDirectionSteps direction_steps;
     s32 state;
     u16 angle;
     ObjectPosition *spawn_position;
@@ -63,7 +63,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     s16 new_counter;
 
     parent = effect->spell.caster;
-    points = attached_particle_direction_steps;
+    direction_steps = attached_particle_direction_steps;
     state = effect->spell.phase;
     parent_node = NODE_HEADER(parent);
     parent_position = parent_node->position;
@@ -118,8 +118,8 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
 
                 body = NODE_BODY(node);
 
-                body->velocity_x = WORLD_UNITS(points.entries[effect->direction].x);
-                body->velocity_y = WORLD_UNITS(points.entries[effect->direction].y);
+                body->velocity_x = WORLD_UNITS(direction_steps.entries[effect->direction].x);
+                body->velocity_y = WORLD_UNITS(direction_steps.entries[effect->direction].y);
                 body->caster = parent;
                 body->target = parent->creature.target;
                 body->chain_index =

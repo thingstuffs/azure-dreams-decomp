@@ -16,7 +16,7 @@ enum { CURSOR_STATE_COUNT = 6 };
 
 /* Turn the mesh by one interaction and back by the next. Before the first turn, choose the picture by storage and
  * money; during it, add 4 to the player's Y per tick while it is less than the mesh's Y plus 128. */
-void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
+void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
     InteractionCursorRects entries;
     s32 x_range_check;
     s32 entry_index;
@@ -58,9 +58,9 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
             view_reference_entity.y.v += WORLD_UNITS(4);
         }
         {
-            s32 rotation_z = (u16)cursor_data->rotation[2];
+            s32 rotation_z = (u16)mesh_sprite->rotation[2];
             rotation_z -= 0x20;
-            cursor_data->rotation[2] = rotation_z;
+            mesh_sprite->rotation[2] = rotation_z;
         }
         if (self->countdown > 0) {
             return;
@@ -80,7 +80,7 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
         return;
 
     case TURNING_MESH_TURN_POSITIVE:
-        cursor_data->rotation[2] += 0x20;
+        mesh_sprite->rotation[2] += 0x20;
         if (self->countdown > 0) {
             return;
         }

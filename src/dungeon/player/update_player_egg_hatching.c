@@ -10,7 +10,7 @@
 #include "dungeon/level/experience_data.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "dungeon/system/random.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
@@ -23,7 +23,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/menu.h"
 #include "dungeon/player/item.h"
-#include "dungeon/player/special_table_index_g00320.h"
+#include "dungeon/player/item_slot_lookup_and_numbering.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/state.h"
 #include "dungeon/item/message.h"
@@ -198,7 +198,7 @@ void update_player_egg_hatching(
         if (use_item != 0) {
             append_packed_action_record(actor, LOG_ACTION_HATCH_TURN, 0, 0);
             play_sound_if_enabled(AUDIO_HATCH_TURN);
-            sprite->flags = sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
+            sprite->flags &= ~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED);
             player->actor.action_phase = PLAYER_HATCH_SPEND_TURN;
             wear = (generate_random_value() & 3) + 1;
             player->action_item->amount -= wear;

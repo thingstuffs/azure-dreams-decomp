@@ -22,7 +22,6 @@
 #include "dungeon/system.h"
 #include "slus.h"
 #include "dungeon/item.h"
-struct Entity;
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

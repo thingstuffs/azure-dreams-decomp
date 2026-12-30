@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shaded_quad_projection_g00568.imports.json",
-      "declaration": "include/town/menu/shaded_quad_projection_g00568.h"
+      "declaration": "include/town/scene/monster_hut/fading_hatch_ring.h"
     }
   },
   "views": {},

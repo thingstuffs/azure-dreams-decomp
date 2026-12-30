@@ -22,5 +22,5 @@ void card_dev_start_loaded_game_scene(CardSaveOperationBody *menu) {
     if (CARD_DEV_SAVE_WORK->dungeon_save_marker != 0) {
         scene_id = 5;
     }
-    request_scene_dispatch_state_8003D548(scene_id);
+    card_server_request_scene_dispatch_state(scene_id);
 }

@@ -1,4 +1,4 @@
-#include "modules/dungeon_ovl_18fa800.h"
+#include "dungeon/spell/labind.h"
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "common.h"

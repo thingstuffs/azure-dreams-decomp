@@ -6,7 +6,7 @@
 #include "shared/audio_commands.h"
 /* Actor-targeted effect movement, rotating particles, and target lift and spin animation. */
 #include "shared/object_node.h"
-#include "dungeon/effect/motion/create_randomized_source_effect.h"
+#include "dungeon/spell/lograve.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/motion.h"
@@ -55,7 +55,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
     position->x.w.i += ((rsin(motion->heading) >> 4) * motion->radial_step) >> 8;
     y_step_scaled = (rcos(motion->heading) >> 4) * motion->radial_step;
     position->z.w.i -= 4;
-    position->y.w.i = position->y.w.i + (y_step_scaled >> 8);
+    position->y.w.i += y_step_scaled >> 8;
 }
 
 /* Creates a yellow sprite with a random radial angle, copied source motion, and an overridden height. */
@@ -199,7 +199,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         render = object->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->source = &scaled_rotating_effect_commands;
-        render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= BLEND_ADD_QUARTER;
         render->angle_z = rand() % ANGLE_FULL_TURN;
         size_fixed = parent->timer << 8;

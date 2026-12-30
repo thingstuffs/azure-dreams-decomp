@@ -16,7 +16,7 @@
 
 /* Turn the newly allocated node into a collectible coin. */
 static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *machine,
-                                     ObjectPosition *position, s16 *digits,
+                                     ObjectPosition *position, s16 *coin_counts,
                                      const u8 *interaction_script)
 {
     SlotPayoutBody *payout_body;
@@ -25,21 +25,21 @@ static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *m
     coin->update_callback = old_slots_update_payout_object;
     launch_slot_coin(coin, position);
     payout_body = NODE_BODY(coin);
-    register_node_8003BC18(coin, project_sprite_chain_8003C558);
+    old_minigame_register_node(coin, old_minigame_project_sprite_chain);
 
     coin_sprite = coin->sprite;
     coin_sprite->scale_x = coin_sprite->scale_y = ONE;
 
     /* Drop the largest remaining denomination first. */
-    if (digits[SLOTS_HUNDREDS] != 0) {
-        digits[SLOTS_HUNDREDS]--;
+    if (coin_counts[SLOTS_HUNDREDS] != 0) {
+        coin_counts[SLOTS_HUNDREDS]--;
         payout_body->place = SLOTS_HUNDREDS;
-    } else if (digits[SLOTS_TENS] != 0) {
-        digits[SLOTS_TENS]--;
+    } else if (coin_counts[SLOTS_TENS] != 0) {
+        coin_counts[SLOTS_TENS]--;
         payout_body->place = SLOTS_TENS;
         coin_sprite->clut -= SLOTS_COIN_CLUT_STEP;
-    } else if (digits[SLOTS_ONES] != 0) {
-        digits[SLOTS_ONES]--;
+    } else if (coin_counts[SLOTS_ONES] != 0) {
+        coin_counts[SLOTS_ONES]--;
         payout_body->place = SLOTS_ONES;
         coin_sprite->clut += SLOTS_COIN_CLUT_STEP;
     }
@@ -71,7 +71,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
     case SLOTS_RESET:
         machine->win_flags = 0;
         machine->bet = SLOTS_NO_BET;
-        initialize_town_context_action_802441A4();
+        old_minigame_return_town_player_to_standing();
         machine->state = SLOTS_WAIT_FOR_PLAYER;
     /* fallthrough */
     case SLOTS_WAIT_FOR_PLAYER:
@@ -79,12 +79,12 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         if (scene_value_total < SLOTS_CREDIT) {
             return;
         }
-        if (test_three_axis_box_overlap_80252550(&devkit_slot_machine_trigger_bounds, position) == 0) {
+        if (old_minigame_test_three_axis_box_overlap(&devkit_slot_machine_trigger_bounds, position) == 0) {
             return;
         }
-        slot_machine_bet_effect[0] = create_floating_number_widget_80232868(0, -80, 64);
+        slot_machine_bet_effect[0] = old_minigame_create_floating_number_widget(0, -80, 64);
         devkit_player_record.facing = 0;
-        stop_scene_player_and_defer_action_setup_80244588();
+        old_minigame_stop_scene_player_and_defer_action_setup();
         scene_value_total -= SLOTS_CREDIT;
         {
             /* BYTES: Direct stores set the same fields but move the initial debit. */
@@ -147,7 +147,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
             return;
         }
         scene_value_total += machine->bet * SLOTS_CREDIT;
-        set_advance_inner_value_callback_80232A08(slot_machine_bet_effect[0]);
+        old_minigame_set_advance_inner_value_callback(slot_machine_bet_effect[0]);
         machine->state = SLOTS_RESET;
         return;
 
@@ -236,7 +236,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         /* Failure to allocate the jackpot animation leaves the prize intact. */
         if ((machine->win_flags & SLOTS_JACKPOT) != 0) {
             jackpot_or_coin =
-                allocate_flagged_object_node_800373DC(NODE_ANIMATION);
+                old_minigame_allocate_flagged_object_node(NODE_ANIMATION);
             if (jackpot_or_coin != NULL) {
                 jackpot_or_coin->update_callback = old_slots_cycle_jackpot_palettes;
             }
@@ -263,25 +263,25 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
 
     case SLOTS_PAY_OUT:
     {
-        s16 *digits;
+        s16 *coin_counts;
 
         /* Restore the player action on tick nine, independently of the coin interval. */
         machine->ticks++;
         if (machine->ticks == SLOTS_RESUME_TICK) {
-            initialize_town_context_action_802441A4();
+            old_minigame_return_town_player_to_standing();
         }
         if ((machine->ticks & (SLOTS_COIN_INTERVAL - 1)) != 0) {
             return;
         }
 
         /* Close only after an interval in which no pickup set the live bit. */
-        digits = slot_machine_payout_digits;
-        if (digits[SLOTS_ONES] + digits[SLOTS_TENS] + digits[SLOTS_HUNDREDS] == 0) {
+        coin_counts = slot_machine_payout_digits;
+        if (coin_counts[SLOTS_ONES] + coin_counts[SLOTS_TENS] + coin_counts[SLOTS_HUNDREDS] == 0) {
             if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
                 ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
 
                 machine->bet = SLOTS_NO_BET;
-                set_advance_inner_value_callback_80232A08(bet_effect);
+                old_minigame_set_advance_inner_value_callback(bet_effect);
                 begin_slot_close(machine);
             }
             /* Every live pickup sets this bit again on its next update. */
@@ -290,11 +290,11 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
 
         jackpot_or_coin =
-            allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+            old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         if (jackpot_or_coin == NULL) {
             return;
         }
-        init_slot_coin(jackpot_or_coin, machine, position, digits, interaction_script);
+        init_slot_coin(jackpot_or_coin, machine, position, coin_counts, interaction_script);
         return;
     }
     }

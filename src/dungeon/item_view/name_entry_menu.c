@@ -6,7 +6,7 @@
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 #include "dungeon/menu.h"
-#include "dungeon/menu/entries.h"
+#include "dungeon/item_view/name_entry_menu.h"
 #include "dungeon/menu/state.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
@@ -221,7 +221,7 @@ void *get_name_entry_preset_name(s32 row_id, s32 entry_index)
 
 /* Builds the page of eight names at a scroll position: on the first page five preset names
  * come first, then matching records. */
-char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 list_type) {
+char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 target_subtype) {
     char *buffer;
     s32 entry;
     s32 slot;
@@ -236,21 +236,22 @@ char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 l
         if (position == 0) {
             for (slot = 0; slot < FAMILIAR_PRESET_COUNT; slot++) {
                 strncpy(buffer + slot * NAME_PAGE_ROW_BYTES,
-                        get_name_entry_preset_name(list_type, slot + position * NAME_PAGE_ROWS), NAME_PAGE_ROW_BYTES);
+                        get_name_entry_preset_name(target_subtype, slot + position * NAME_PAGE_ROWS),
+                        NAME_PAGE_ROW_BYTES);
             }
-            entry = find_menu_entry_pair_occurrence(target_type, list_type, 0);
+            entry = find_menu_entry_pair_occurrence(target_type, target_subtype, 0);
             for (; slot < entry_count; slot++) {
                 strncpy(buffer + slot * NAME_PAGE_ROW_BYTES, GAME_STATE->text_records[entry].text,
                         TEXT_RECORD_COPY_BYTES);
-                entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
+                entry = find_menu_entry_by_pair_from_index(target_type, target_subtype, entry + 1);
             }
         } else {
-            entry = find_menu_entry_pair_occurrence(target_type, list_type,
+            entry = find_menu_entry_pair_occurrence(target_type, target_subtype,
                                                     position * NAME_PAGE_ROWS - FAMILIAR_PRESET_COUNT);
             for (slot = 0; slot < entry_count; slot++) {
                 strncpy(buffer + slot * NAME_PAGE_ROW_BYTES, GAME_STATE->text_records[entry].text,
                         TEXT_RECORD_COPY_BYTES);
-                entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
+                entry = find_menu_entry_by_pair_from_index(target_type, target_subtype, entry + 1);
             }
         }
     }
@@ -565,7 +566,7 @@ void position_scaled_entries(ItemMenuPart **parts, s32 scale_numerator, s32 scal
 }
 
 /* Loads row text resources as their objects enter the display range and retires them when they leave. */
-void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
+void refresh_menu_entry_resources(ItemMenuPart **parts, char *page_text)
 {
     char name[0x20];
     s32 name_offset;
@@ -583,7 +584,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
 
         if (row_y >= 0x79) {
             if (entry->handler == 0) {
-                strncat(name, resource_names + name_offset, NAME_PAGE_ROW_BYTES);
+                strncat(name, page_text + name_offset, NAME_PAGE_ROW_BYTES);
                 (*entry_slot)->handler = func_8004DC14(name, 1);
             }
         } else if (entry->handler != 0) {

@@ -1,7 +1,7 @@
 /* Actor slot render state. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/actor_slot_render_state_g00667.h"
+#include "town/person/init/init_hunters_53_55_bet_and_nicos_dad.h"
 #include "shared/sprite_frame_state.h"
 
 /* Register Hunter 53 with the tables shared by Hunter 55, Bet and Nico's dad. */

@@ -51,10 +51,10 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
     }
     addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], center_line);
 
-    blue = blue / 3;
-    blue = blue * 2;
-    red_green = red_green / 3;
-    red_green = red_green * 2;
+    blue /= 3;
+    blue *= 2;
+    red_green /= 3;
+    red_green *= 2;
 
     upper_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = upper_line + 1;

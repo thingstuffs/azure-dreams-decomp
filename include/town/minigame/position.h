@@ -29,7 +29,7 @@ void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile);
 /* show_delayed_scene_tile_until_complete.c */
 void show_delayed_scene_tile_until_complete(MenuLineBody *tile);
 
-/* update_effect_position_spin_phases.c */
+/* update_casino_wheel.c */
 void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshSprite *sprite);
 
 extern RECT spin_phase_icon_upload_rect[];

@@ -14,7 +14,7 @@ void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPositio
 
     frame_bits = anim->step + 1;
     anim->step = frame_bits;
-    frame_bits = frame_bits << 16;
+    frame_bits <<= 16;
     tick = frame_bits >> 16;
     if (tick >= 8) {
         NODE_MARK_REMOVE(anim);

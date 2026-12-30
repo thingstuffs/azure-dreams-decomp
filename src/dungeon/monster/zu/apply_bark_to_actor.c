@@ -17,7 +17,7 @@
 u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration)
 {
     s16 effect_result;
-    s32 status_mask;
+    s32 bark_proof_mask;
     s32 slot;
     ActorRecord *message_target;
     const u8 *message;
@@ -30,10 +30,10 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration)
     slot = 1;
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
 
-        status_mask = TALENT_BARK_PROOF;
+        bark_proof_mask = TALENT_BARK_PROOF;
         do {
             linked_object = dungeon_player_actor->actor.tail.player.familiars[slot];
-            if ((linked_object != 0) && (linked_object->creature.talent_flags & status_mask)) {
+            if ((linked_object != 0) && (linked_object->creature.talent_flags & bark_proof_mask)) {
                 message_target = actor;
                 message = status_flag_blocked_action_message;
                 display_message_after_actor_name(message_target, message);

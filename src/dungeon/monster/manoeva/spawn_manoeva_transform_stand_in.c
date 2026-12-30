@@ -1,4 +1,4 @@
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
@@ -11,7 +11,7 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/manoeva.h"
 #include "engine/entity.h"
-#include "dungeon/menu/select.h"
+#include "dungeon/menu/familiar_formation_menu.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 

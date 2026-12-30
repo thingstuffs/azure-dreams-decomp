@@ -14,7 +14,7 @@ s32 set_sbs35_flags_by_recent_buildings(void)
     s32 match_count;
     s32 entry_index;
     s32 entry_code;
-    s32 selected_id;
+    s32 script_flag;
 
     match_count = 2;
     clear_script_flag_bit(F_sbs35_pad04);
@@ -31,35 +31,35 @@ s32 set_sbs35_flags_by_recent_buildings(void)
         entry_code = town_scene_root->town_state->recent_building_ids[0][entry_index];
         switch (entry_code) {
         case TOWN_BUILDING_FOUNTAIN:
-            selected_id = F_sbs35_pad04;
+            script_flag = F_sbs35_pad04;
             break;
         case TOWN_BUILDING_CASINO:
-            selected_id = F_sbs35_pad05;
+            script_flag = F_sbs35_pad05;
             break;
         case TOWN_BUILDING_GYM:
-            selected_id = F_sbs35_pad06;
+            script_flag = F_sbs35_pad06;
             break;
         case TOWN_BUILDING_ARCADE:
-            selected_id = F_sbs35_pad07;
+            script_flag = F_sbs35_pad07;
             break;
         case TOWN_BUILDING_CIRCUIT:
-            selected_id = F_sbs35_pad08;
+            script_flag = F_sbs35_pad08;
             break;
         case TOWN_BUILDING_THEATER:
-            selected_id = F_sbs35_pad09;
+            script_flag = F_sbs35_pad09;
             break;
         case TOWN_BUILDING_BOWLING_ALLEY:
-            selected_id = F_sbs35_pad10;
+            script_flag = F_sbs35_pad10;
             break;
         default:
             match_count -= 1;
-            selected_id = F_sbs35_pad11;
+            script_flag = F_sbs35_pad11;
             if (match_count != 0) {
                 continue;
             }
             break;
         }
-        set_script_flag_bit(selected_id);
+        set_script_flag_bit(script_flag);
     } while (--entry_index >= 0);
 
     return match_count;

@@ -13,7 +13,7 @@ CardSaveScreenState *card_dev_create_load_and_manage_screen(ObjectNodeHeader *re
     CardSaveOperationBody *body;
     CardSaveScreenState *save_screen;
 
-    save_screen = initialize_scene_object_in_buffer_8003C714(0, card_save_screen_storage, 0x1C);
+    save_screen = card_server_initialize_scene_object_in_buffer(0, card_save_screen_storage, 0x1C);
     body = &save_screen->body;
     card_dev_run_init_hook(body, request);
     card_dev_erase_temp_slot_file();

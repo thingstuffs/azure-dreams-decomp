@@ -24,9 +24,9 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-/* Creates a rock on a tile, on the player's side if variant is 1. It starts as a Wall of Ice; the caller makes it a
+/* Creates a rock on a tile, on the player's side if player_side is 1. It starts as a Wall of Ice; the caller makes it a
  * rock. Returns its actor record, or NULL. */
-ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectPosition *position;
     ActorRecord *entity = NULL;
@@ -43,7 +43,7 @@ ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_he
     if (object != NULL) {
         entity = NODE_BODY(object);
         entity->creature.species = MONSTER_WALL_OF_ICE;
-        if (variant == 1) {
+        if (player_side == 1) {
             entity->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             entity->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }

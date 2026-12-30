@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_8006CCE8": {
       "symbol": "D_8006CCE8",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_80080B04": {
       "symbol": "D_80080B04",
@@ -26,7 +26,7 @@
       "view_bytes": 10,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_80081508": {
       "symbol": "D_80081508",
@@ -35,7 +35,7 @@
       "view_bytes": 12,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -44,7 +44,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_8008333C": {
       "symbol": "D_8008333C",
@@ -53,7 +53,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     }
   },
   "views": {},

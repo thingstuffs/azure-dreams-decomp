@@ -7,7 +7,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_action_flags.h"
@@ -27,9 +27,9 @@ void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
             if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 target = actor->creature.target;
                 if (clear_anorexia_if_present(target)) {
-                    func_801763CC(1, actor->creature.target);
+                    show_entity_message_second_copy(1, actor->creature.target);
                 } else {
-                    func_801763CC(0, actor->creature.target);
+                    show_entity_message_second_copy(0, actor->creature.target);
                 }
             } else {
                 target = actor->creature.target;
@@ -70,9 +70,9 @@ void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
             if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 target = actor->creature.target;
                 if (clear_anorexia_if_present(target)) {
-                    func_801763CC(1, actor->creature.target);
+                    show_entity_message_second_copy(1, actor->creature.target);
                 } else {
-                    func_801763CC(0, actor->creature.target);
+                    show_entity_message_second_copy(0, actor->creature.target);
                 }
             } else {
                 target = actor->creature.target;

@@ -21,19 +21,19 @@
 s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 status_flags;
     DungeonGlobalStatus *status;
-    s32 transitioned;
+    s32 attack_result;
     ActorRecord *target;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     status = &g_dungeon_status;
-    transitioned = MONSTER_ATTACK_REJECTED;
+    attack_result = MONSTER_ATTACK_REJECTED;
     if (status->flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
                            sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
-        return transitioned;
+        return attack_result;
     }
     status_flags = status->flags;
 
@@ -44,10 +44,10 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return transitioned;
+        return attack_result;
     }
 
-    transitioned = MONSTER_ATTACK_STARTED;
+    attack_result = MONSTER_ATTACK_STARTED;
     if (try_claim_dungeon_action_slot(actor) != 0) {
         return MONSTER_ATTACK_DEFERRED;
     }
@@ -71,9 +71,9 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
     actor->creature.pending_turn_updates--;
     if (body->action_id != ACTOR_STATE_ATTACK) {
-        return transitioned;
+        return attack_result;
     }
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
-    return transitioned;
+    return attack_result;
 
 }

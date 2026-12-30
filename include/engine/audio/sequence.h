@@ -309,7 +309,7 @@ extern SequenceData *audio_sequence_data_base;
 void activate_sequence_slot(s16 slot_index);
 
 /* audio_apply_channel_control.c */
-void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 value);
+void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 control_value);
 
 /* audio_configure_explicit_voice.c */
 s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume, u16 right_volume);
@@ -348,17 +348,17 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update);
 /* audio_update_voice_tremolo.c */
 void audio_update_voice_tremolo(SoundVoiceRecord *voice);
 
-/* close_timer_update_event.c */
+/* close_timer_2_update_event.c */
 void close_timer_2_update_event(void);
 
 /* compare_byte_span.c */
 s32 compare_byte_span(u8 *p1, u8 *p2, s32 n);
 
-/* decode_note_text.c */
+/* decode_fullwidth_text.c */
 struct SpritePartTexture;
 union CommandSlot *decode_fullwidth_text(struct SpritePartTexture *entries, const char *text, s32 initial_style);
 
-/* entry_compare_byte_span.c */
+/* find_sequence_magic_after_offset.c */
 s32 find_sequence_magic_after_offset(s32 start_index);
 
 /* find_sequence_tag.c */
@@ -370,7 +370,7 @@ s32 get_sequence_play_state(void);
 /* init_sequence_playback.c */
 s32 init_sequence_playback(void);
 
-/* open_timer_update_event.c */
+/* open_timer_2_update_event.c */
 void open_timer_2_update_event(void);
 
 /* playback_set_next.c */
@@ -383,22 +383,22 @@ u32 read_big_endian_word(SequenceTrack *stream);
 
 int read_sequence_halfword(SequenceTrack *track);
 
-/* reinit_audio_voices.c */
+/* key_off_voices_and_reset_reverb.c */
 void key_off_voices_and_reset_reverb(void);
 
-/* scale_value_with_remainder_second.c */
+/* initialize_audio_sequence_tracks.c */
 s32 initialize_audio_sequence_tracks(void);
 
 /* find_sequence_entry_marker.c */
 s32 find_sequence_entry_marker(s32 offset);
 
-/* set_playback_note.c */
+/* set_sequence_volume_and_target.c */
 void set_sequence_volume_and_target(s32 level);
 
 /* set_sequence_slot_gains.c */
 void set_sequence_slot_gains(s16 index, s32 left_gain, s32 right_gain);
 
-/* skip_vlq_payload_until_f.c */
+/* skip_sequence_vlq_payload.c */
 void skip_sequence_vlq_payload(SequenceTrack *stream);
 
 /* sound_activate_loaded_sequence_slot.c */
@@ -407,7 +407,7 @@ void sound_activate_loaded_sequence_slot(s16 slot_index, u8 start_playing, s16 s
 /* sound_apply_changed_voice_volume_offsets.c */
 void sound_apply_changed_voice_volume_offsets(void);
 
-/* sound_assign_sequence_payload_slot.c */
+/* assign_sound_payload_and_release_channel.c */
 void assign_sound_payload_and_release_channel(u16 event);
 
 /* sound_free_sequence_slot.c */
@@ -416,7 +416,7 @@ void sound_free_sequence_slot(s32 slot_id);
 /* sound_reset_indexed_voice_envelope.c */
 void sound_reset_indexed_voice_envelope(s32 voice_index);
 
-/* sound_reset_indexed_voice_envelope_second.c */
+/* start_sound_effect_program_voices.c */
 void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb);
 
 /* sound_reset_sequence_slot_to_idle.c */
@@ -431,7 +431,7 @@ void sound_step_bipolar_oscillation(AudioChannelControl *channel);
 /* sound_step_clamped_signed_ramp.c */
 void sound_step_clamped_signed_ramp(AudioChannelControl *channel);
 
-/* sound_tick_guarded_periodic_update.c */
+/* tick_sequences_and_service_voices.c */
 long long tick_sequences_and_service_voices(void);
 
 /* sound_update_voice_modulation_slots.c */
@@ -440,10 +440,10 @@ void sound_update_voice_modulation_slots(void);
 /* start_channel_note.c */
 void start_channel_note(u8 channel_id, s16 note, u8 velocity);
 
-/* start_sequence_in_free_slot.c */
+/* start_tone_in_free_voice.c */
 s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine_note, s16 left_gain, s16 right_gain);
 
-/* stop_timer_updates.c */
+/* stop_timer_2_updates.c */
 void stop_timer_2_updates(void);
 
 /* suspend_sequence_slot.c */

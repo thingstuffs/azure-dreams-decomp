@@ -8,8 +8,8 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/system/menu_and_floor_cd_reads.c",
       "headers": [
-        "include/dungeon/system/submit_control_and_reset_status.h",
-        "include/modules/control_cd.h"
+        "include/dungeon/system/menu_and_floor_cd_reads.h",
+        "include/engine/cd/cd_command_queue.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -108,7 +108,7 @@
       "source": "src/town/minigame/dispatch.c",
       "headers": [
         "include/town/minigame/dispatch.h",
-        "include/modules/control_cd.h"
+        "include/engine/cd/cd_command_queue.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -741,7 +741,7 @@
       "source": "src/dungeon/spell/brid.c",
       "region": "native_1858800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_1858800.h",
+        "include/dungeon/spell/brid.h",
         "include/shared/dungeon_projectile_views.h"
       ],
       "recipe": {
@@ -1014,7 +1014,7 @@
       "source": "src/dungeon/spell/noabreath.c",
       "region": "native_1840800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_1840800.h",
+        "include/dungeon/spell/noabreath.h",
         "include/shared/dungeon_trail_views.h"
       ],
       "recipe": {
@@ -1249,7 +1249,7 @@
       "source": "src/dungeon/spell/neabrid.c",
       "region": "native_185e800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_185e800.h",
+        "include/dungeon/spell/neabrid.h",
         "include/shared/dungeon_delay_views.h"
       ],
       "recipe": {
@@ -1456,7 +1456,7 @@
       "source": "src/dungeon/spell/deomirror/projectile_and_ring_timing.c",
       "region": "native_18ac800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_18ac800.h",
+        "include/dungeon/spell/deomirror.h",
         "include/shared/dungeon_moving_views.h"
       ],
       "recipe": {
@@ -1795,8 +1795,8 @@
       "region": "module_18fa800_80024000",
       "source": "src/dungeon/spell/labind/update_labind_spell.c",
       "headers": [
-        "include/modules/dungeon_ovl_18fa800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/labind.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -1992,8 +1992,8 @@
       "region": "module_19ba800_80024000",
       "source": "src/dungeon/spell/thunder_blade/update_thunder_blade_spell.c",
       "headers": [
-        "include/modules/dungeon_ovl_19ba800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/thunder_blade.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -2243,8 +2243,8 @@
       "region": "module_199c800_80024000",
       "source": "src/dungeon/spell/aqua_blade.c",
       "headers": [
-        "include/modules/dungeon_ovl_199c800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/aqua_blade.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -2593,8 +2593,8 @@
       "region": "module_18f4800_80024000",
       "source": "src/dungeon/spell/loblind.c",
       "headers": [
-        "include/modules/dungeon_ovl_18f4800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/loblind.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -2798,8 +2798,8 @@
       "source": "src/dungeon/spell/aqua_wheel/particle_and_grid_attack.c",
       "region": "native_19a8800_80024000",
       "headers": [
-        "include/dungeon/effect/sprite/update_directional_actor_effect.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/aqua_wheel/particle_and_grid_attack.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -3066,8 +3066,8 @@
       },
       "region": "native_189a800_80024000",
       "headers": [
-        "include/modules/dungeon_native_abi.h",
-        "include/modules/dungeon_ovl_189a800.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h",
+        "include/dungeon/spell/deowall.h",
         "include/dungeon/effect/mesh.h",
         "include/dungeon/data.h"
       ],
@@ -3377,7 +3377,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_189a800.imports.json",
-          "declaration": "include/modules/dungeon_native_abi.h"
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h"
         },
         {
           "symbol": "D_80083160",
@@ -3601,8 +3601,8 @@
       "source": "src/dungeon/spell/deawall.c",
       "region": "native_188e800_80024000",
       "headers": [
-        "include/modules/dungeon_native_abi.h",
-        "include/dungeon/effect/particle/view_parameter_transition.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h",
+        "include/dungeon/spell/deawall.h",
         "include/dungeon/data.h"
       ],
       "recipe": {
@@ -3805,7 +3805,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_188e800.imports.json",
-          "declaration": "include/modules/dungeon_native_abi.h"
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h"
         },
         {
           "symbol": "D_80083160",
@@ -4005,8 +4005,8 @@
       "source": "src/dungeon/spell/ice_finger.c",
       "region": "native_198a800_80024000",
       "headers": [
-        "include/modules/dungeon_native_abi.h",
-        "include/dungeon/effect/particle/propagate_target_flags_effect.h"
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h",
+        "include/dungeon/spell/ice_finger.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -4364,7 +4364,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_198a800.imports.json",
-          "declaration": "include/modules/dungeon_native_abi.h"
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h"
         },
         {
           "symbol": "D_800814A8",
@@ -4555,8 +4555,8 @@
       "source": "src/dungeon/spell/noarise.c",
       "region": "native_1876800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/advance_motion_and_fade_sprite.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/noarise.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -4806,8 +4806,8 @@
       "region": "native_1894800_80024000",
       "headers": [
         "include/dungeon/data.h",
-        "include/dungeon/effect/particle/project_textured_quad_or_callback.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/dewall.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -5324,8 +5324,8 @@
       "source": "src/dungeon/spell/demirror.c",
       "region": "native_18a6800_80024000",
       "headers": [
-        "include/dungeon/effect/sprite/create_radial_effect_from_source.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/demirror.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -5891,8 +5891,8 @@
       "source": "src/dungeon/spell/earth_shaker.c",
       "region": "native_19d2800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/draw_linked_sprite_effect_quads.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/earth_shaker.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -6202,8 +6202,8 @@
       "region": "jtbl_1972800",
       "source": "src/dungeon/spell/burning_blade.c",
       "headers": [
-        "include/dungeon/effect/motion/update_directional_actor_effect.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/burning_blade.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -6635,8 +6635,8 @@
       "membership_evidence": "docs/evidence/dungeon_ovl_1990800.membership.json",
       "source": "src/dungeon/spell/blizzard_sword.c",
       "headers": [
-        "include/dungeon/effect/particle/project_and_queue_visible_shaded_quad.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/blizzard_sword.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -6908,8 +6908,8 @@
       "source": "src/dungeon/spell/flay_finger.c",
       "region": "native_1960800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/advance_object_spawning_displays_high.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/flay_finger.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -7343,8 +7343,8 @@
       "source": "src/dungeon/spell/neabreath.c",
       "region": "native_183a800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/render_textured_effect_parts.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/neabreath.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -7735,8 +7735,8 @@
       "source": "src/dungeon/effect/travel/tint_and_advance_effect.c",
       "region": "native_18a0800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_18a0800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/deamirror.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -8181,8 +8181,8 @@
       "region": "module_19c6800_80024000",
       "source": "src/dungeon/spell/thunder_wave.c",
       "headers": [
-        "include/modules/dungeon_ovl_19c6800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/thunder_wave.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "members": [
         {
@@ -8444,8 +8444,8 @@
       "region": "module_19cc800_80024000",
       "source": "src/dungeon/spell/gaia_shoot.c",
       "headers": [
-        "include/modules/dungeon_ovl_19cc800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/gaia_shoot.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "members": [
         {
@@ -9184,8 +9184,8 @@
       "source": "src/dungeon/spell/lodown.c",
       "region": "native_192a800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_192a800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/lodown.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -9476,7 +9476,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_192a800.imports.json"
         },
@@ -9644,8 +9644,8 @@
       "source": "src/dungeon/effect/mesh/wave.c",
       "region": "native_1918800_80024000",
       "headers": [
-        "include/modules/dungeon_ovl_1918800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/losleep.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -9964,7 +9964,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_1918800.imports.json"
         },
@@ -10181,8 +10181,8 @@
       "source": "src/dungeon/spell/dark_shoot.c",
       "region": "native_19de800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/impact.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/dark_shoot.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -10570,7 +10570,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_19de800.imports.json"
         },
@@ -10815,7 +10815,7 @@
       "region": "native_7ce800_800f6000",
       "headers": [
         "include/modules/dungeon_ovl_7ce800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -11193,7 +11193,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_7ce800.imports.json"
         },
@@ -12035,7 +12035,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_fa7000.imports.json"
         },
@@ -12688,8 +12688,8 @@
       "source": "src/dungeon/spell/ledown.c",
       "region": "native_1924800_80024000",
       "headers": [
-        "include/dungeon/effect/mesh/build_textured_sprite_strips.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/ledown.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -13099,7 +13099,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_1924800.imports.json",
-          "declaration": "include/dungeon/effect/mesh/build_textured_sprite_strips.h"
+          "declaration": "include/dungeon/spell/ledown.h"
         },
         {
           "symbol": "func_8003DF74",
@@ -13310,8 +13310,8 @@
       "source": "src/dungeon/effect/particle/create_display_spawner_effect.c",
       "region": "native_19b4800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/create_display_spawner_effect.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/thunder_finger.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -13550,7 +13550,7 @@
           "vma": 2148013216,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_native_abi.h",
+          "declaration": "include/dungeon/effect/sprite/unaligned_direction_steps.h",
           "kind": "runtime_data",
           "evidence": "docs/evidence/dungeon_ovl_19b4800.imports.json"
         },
@@ -13669,8 +13669,8 @@
       "source": "src/dungeon/spell/neasled.c",
       "region": "native_184c800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/fade_effect_sprite_to_black.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/neasled.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -13921,8 +13921,8 @@
       "source": "src/dungeon/spell/noabrid.c",
       "region": "native_1864800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/update_staged_color_flash_effect.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/noabrid.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -14165,8 +14165,8 @@
         "dungeon/func_81960CD4": "update_rotating_fading_tile_quad"
       },
       "headers": [
-        "include/modules/dungeon_ovl_197e800.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/mt_burn.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -14903,8 +14903,8 @@
       "source": "src/dungeon/spell/deaforth.c",
       "region": "native_18d6800_80024000",
       "headers": [
-        "include/dungeon/effect/travel/cycle_seven_color_fade.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/deaforth.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -15249,7 +15249,7 @@
       "source": "src/dungeon/spell/leblind.c",
       "region": "native_18ee800_80024000",
       "headers": [
-        "include/dungeon/effect/sprite/route.h"
+        "include/dungeon/spell/leblind.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -15650,8 +15650,8 @@
       "source": "src/dungeon/spell/lablind.c",
       "region": "native_18e8800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/interpolate_view_parameters.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/lablind.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -15923,8 +15923,8 @@
       "source": "src/dungeon/spell/dearock.c",
       "region": "native_18b2800_80024000",
       "headers": [
-        "include/dungeon/effect/particle/create_randomly_rotated_sprite_object.h",
-        "include/modules/dungeon_native_abi.h"
+        "include/dungeon/spell/dearock.h",
+        "include/dungeon/effect/sprite/unaligned_direction_steps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -17230,7 +17230,7 @@
       "source": "src/dungeon/player/object/can_entity_gain_level.c",
       "headers": [
         "include/dungeon/player/object.h",
-        "include/modules/dungeon_engine_experience_fragment_bc5ec.h",
+        "include/dungeon/player/object/can_entity_gain_level.h",
         "include/common.h",
         "include/m2c_compat.h",
         "include/shared/def_table.h",
@@ -17809,9 +17809,9 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/effect/screen/change.c",
       "headers": [
-        "include/dungeon/effect/screen/change.h",
-        "include/modules/dungeon_engine_transition_effects_abi_views.h",
-        "include/modules/dungeon_engine_transition_effects_fragment_b7c20.h",
+        "include/dungeon/effect/screen/fullscreen_fade.h",
+        "include/dungeon/item/effect/spawn_radial_particle_burst.h",
+        "include/dungeon/effect/screen/tile_height_upload_rect.h",
         "include/common.h",
         "include/m2c_compat.h",
         "include/shared/dir_step.h",
@@ -18192,7 +18192,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json",
-          "declaration": "include/modules/dungeon_engine_transition_effects_fragment_b7c20.h"
+          "declaration": "include/dungeon/effect/screen/tile_height_upload_rect.h"
         },
         {
           "symbol": "func_8003AD08",
@@ -18428,7 +18428,6 @@
       "source": "src/dungeon/actor/effect/effect.c",
       "headers": [
         "include/dungeon/actor/effect/effect.h",
-        "include/modules/dungeon_engine_entity_effects_fragment_c2fbc.h",
         "include/modules/dungeon_engine_entity_effects_abi_views.h",
         "include/modules/dungeon_engine_entity_effects_storage.h",
         "include/common.h",
@@ -19106,7 +19105,7 @@
         "include/dungeon/level/tile.h",
         "include/modules/dungeon_engine_tile_map_fragment_b48c8.h",
         "include/modules/dungeon_engine_tile_map_abi_views.h",
-        "include/modules/dungeon_engine_tile_map_fragment_b4f0c.h",
+        "include/dungeon/level/check_diagonal_side_height.h",
         "include/modules/dungeon_engine_tile_map_fragment_b5d50.h",
         "include/common.h",
         "include/m2c_compat.h",
@@ -19801,13 +19800,13 @@
           "evidence": "docs/evidence/dungeon_engine_entity_panel.imports.json"
         },
         {
-          "symbol": "D_80081485",
+          "symbol": "D_80081484",
           "kind": "runtime_data",
-          "vma": 2148013189,
-          "view_bytes": 1,
+          "vma": 2148013188,
+          "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_engine_entity_panel.imports.json",
-          "declaration": "src/dungeon/menu/panel.c"
+          "declaration": "include/dungeon/player/held_item_kind_data.h"
         },
         {
           "symbol": "D_800814A0",
@@ -20485,7 +20484,7 @@
         "include/dungeon/effect/trap.h",
         "include/common.h",
         "include/m2c_compat.h",
-        "include/modules/trap_effects_candidate.h",
+        "include/dungeon/effect/bomb_trap_quad_source.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_item_entries.h",
@@ -23229,7 +23228,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/door/entry_and_transitions.c",
       "headers": [
-        "include/town/map/door.h"
+        "include/town/map/door/entry_and_transitions.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -23445,7 +23444,7 @@
           "vma": 2147563284,
           "view_bytes": 2,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/map/door/entry_and_transitions.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -23454,7 +23453,7 @@
           "vma": 2147929432,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/map/door/entry_and_transitions.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -23472,7 +23471,7 @@
           "vma": 2148013208,
           "view_bytes": 12,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/map/door/entry_and_transitions.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -23481,7 +23480,7 @@
           "vma": 2148013216,
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/map/door/entry_and_transitions.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -23490,7 +23489,7 @@
           "vma": 2148019808,
           "view_bytes": 18,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/map/door/entry_and_transitions.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -26180,7 +26179,7 @@
       "source": "src/dungeon/level/townload.c",
       "region": "img_d54c_8008ad4c",
       "headers": [
-        "include/dungeon/level/townload.h"
+        "include/town/system/resource/character_load_queue.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -26945,7 +26944,7 @@
       "source": "src/dungeon/level/setup.c",
       "region": "xfer_dungeon_2A3000",
       "headers": [
-        "include/modules/dungeon_dungeon_setup.h"
+        "include/dungeon/level/setup.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -27073,7 +27072,7 @@
           "vma": 2147560800,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_dungeon_setup.h",
+          "declaration": "include/dungeon/level/setup.h",
           "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
         },
         {
@@ -27294,7 +27293,7 @@
           "vma": 2148019819,
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_dungeon_setup.h",
+          "declaration": "include/dungeon/level/setup.h",
           "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
         },
         {
@@ -27773,7 +27772,7 @@
           "vma": 2148442112,
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_dungeon_setup.h",
+          "declaration": "include/dungeon/level/setup.h",
           "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
         },
         {
@@ -27782,7 +27781,7 @@
           "vma": 2148835328,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "declaration": "include/modules/dungeon_dungeon_setup.h",
+          "declaration": "include/dungeon/level/setup.h",
           "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
         },
         {
@@ -28059,7 +28058,7 @@
       "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
       "region": "img_16ae8_80094248",
       "headers": [
-        "include/dungeon/actor/object/initialize_action_object_type_three.h"
+        "include/town/player/begin_town_player_actions.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -28469,7 +28468,7 @@
       "source": "src/dungeon/system/quad_turn.c",
       "region": "img_f6a8_8008ce08",
       "headers": [
-        "include/dungeon/system/quad_turn.h"
+        "include/town/map/check_scratch_quad_half_turn_gaps.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -28520,7 +28519,7 @@
       "source": "src/dungeon/item_view/name_text_editor.c",
       "region": "xfer_dungeon_1830000",
       "headers": [
-        "include/dungeon/menu/selection.h"
+        "include/dungeon/item_view/name_text_editor.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -28907,7 +28906,7 @@
       "source": "src/dungeon/item_view/name_entry_menu.c",
       "region": "xfer_dungeon_1830000",
       "headers": [
-        "include/dungeon/menu/entries.h"
+        "include/dungeon/item_view/name_entry_menu.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -29773,7 +29772,7 @@
       "source": "src/dungeon/item_view/name_editor_window.c",
       "region": "xfer_dungeon_1830000",
       "headers": [
-        "include/dungeon/item/itemwin.h"
+        "include/dungeon/item_view/name_editor_window.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -30238,7 +30237,7 @@
       "source": "src/dungeon/monster/kewne/update_ellipse_ring_effect.c",
       "region": "img_9c3110_80174910",
       "headers": [
-        "include/modules/dungeon_ovl_9c32d4.h"
+        "include/dungeon/monster/kewne/kewne_ellipse_ring.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -30443,7 +30442,7 @@
       "source": "src/dungeon/spell/snow_shoot.c",
       "region": "native_19a2800_80024000",
       "headers": [
-        "include/dungeon/effect/motion/update_nine_effect_launcher.h"
+        "include/dungeon/spell/snow_shoot.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -31110,7 +31109,7 @@
       "source": "src/dungeon/spell/lagrave.c",
       "region": "native_1930800_80024000",
       "headers": [
-        "include/dungeon/effect/mesh/create_shrinking_arc_effect.h"
+        "include/dungeon/spell/lagrave.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -31437,7 +31436,7 @@
       "source": "src/dungeon/spell/deoheal.c",
       "region": "native_18d0800_80024000",
       "headers": [
-        "include/dungeon/effect/mesh/follow_brighten.h"
+        "include/dungeon/spell/deoheal.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -31799,7 +31798,7 @@
       "source": "src/dungeon/spell/noapoison.c",
       "region": "native_1888800_80024000",
       "headers": [
-        "include/dungeon/effect/shade/fading_effect_set.h"
+        "include/dungeon/spell/noapoison.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -32144,7 +32143,7 @@
       "source": "src/dungeon/spell/neapoison.c",
       "region": "native_1882800_80024000",
       "headers": [
-        "include/dungeon/effect/sprite/advance_fading_effect.h"
+        "include/dungeon/spell/neapoison.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -32466,7 +32465,7 @@
       "source": "src/dungeon/spell/deheal.c",
       "region": "native_18ca800_80024000",
       "headers": [
-        "include/dungeon/effect/travel/update_rotating_fading_effect.h"
+        "include/dungeon/spell/deheal.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -32730,7 +32729,7 @@
       "source": "src/dungeon/spell/derock.c",
       "region": "native_18b8800_80024000",
       "headers": [
-        "include/dungeon/effect/travel/random_rotation_sprite_effects.h"
+        "include/dungeon/spell/derock.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -34871,7 +34870,7 @@
       "source": "src/dungeon/monster/kewne_uncached/kewne_tutorial_actor.c",
       "region": "w4d1_12c5000_bank",
       "headers": [
-        "include/dungeon/monster/kewne_uncached/create_entity_at_tile_center.h"
+        "include/dungeon/monster/kewne_uncached/kewne_tutorial_actor.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -36526,7 +36525,7 @@
       "source": "src/dungeon/monster/death/build_projected_tile_packets.c",
       "region": "w4d1_be1000_bank",
       "headers": [
-        "include/modules/dungeon_ovl_be1084.h"
+        "include/dungeon/effect/particle/spell_particles.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38272,7 +38271,7 @@
       "region": "native_ovl_18be820_map",
       "source": "src/dungeon/spell/deorock/advance_arcing_effect_motion.c",
       "headers": [
-        "include/dungeon/effect/motion/advance_arc_motion_and_rotation.h"
+        "include/dungeon/spell/deorock/advance_arcing_effect_motion.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38333,7 +38332,7 @@
       "region": "native_ovl_7e705800_map",
       "source": "src/dungeon/spell/ladown/spawn_jittered_child_effect.c",
       "headers": [
-        "include/dungeon/effect/motion/spawn_jittered_child_effect.h"
+        "include/dungeon/spell/ladown/spawn_jittered_child_effect.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38405,7 +38404,7 @@
       "region": "row_194286c_8002406c",
       "source": "src/dungeon/spell/dark_wave/rand_below_clamped_limit.c",
       "headers": [
-        "include/dungeon/system/project_and_queue_visible_shaded_quad.h"
+        "include/dungeon/spell/dark_wave/rand_below_clamped_limit.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38457,7 +38456,7 @@
       "region": "img_1913098_80024898",
       "source": "src/dungeon/spell/lesleep/jittered_trail_particles.c",
       "headers": [
-        "include/dungeon/effect/motion/decrement_effect_counter_by_twelve.h"
+        "include/dungeon/spell/lesleep/jittered_trail_particles.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38553,7 +38552,7 @@
       "region": "row_1966800_80024000",
       "source": "src/dungeon/spell/flame_sword/update_flame_sword_spell.c",
       "headers": [
-        "include/dungeon/effect/decrement_flagged_item_parameters.h",
+        "include/dungeon/spell/flame_sword/update_flame_sword_spell.h",
         "include/dungeon/effect/attached_sprite_burst.h"
       ],
       "recipe": {
@@ -38705,7 +38704,7 @@
       "region": "native_ovl_7e765800_map",
       "source": "src/dungeon/spell/deorock/storm_wall_sprites.c",
       "headers": [
-        "include/dungeon/effect/transform.h"
+        "include/dungeon/spell/deorock/storm_wall_sprites.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -38839,7 +38838,7 @@
       "region": "img_19a9000_80024800_tail_19a9558",
       "source": "src/dungeon/spell/aqua_wheel/render_rotated_grid_surface.c",
       "headers": [
-        "include/dungeon/effect/sprite/render_rotated_grid_surface.h"
+        "include/dungeon/spell/aqua_wheel/render_rotated_grid_surface.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -39088,7 +39087,7 @@
       "region": "native_switch_193c800_map",
       "source": "src/dungeon/spell/lograve.c",
       "headers": [
-        "include/dungeon/effect/motion/create_randomized_source_effect.h"
+        "include/dungeon/spell/lograve.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -39349,7 +39348,7 @@
       "region": "native_1954800_80024000",
       "source": "src/dungeon/spell/acid_rain/rainfall_and_rust.c",
       "headers": [
-        "include/dungeon/effect/particle/update_random_particle_field.h"
+        "include/dungeon/spell/acid_rain/rainfall_and_rust.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -39578,7 +39577,7 @@
       "region": "native_ovl_7e6b7800_map",
       "source": "src/dungeon/spell/heat_wave.c",
       "headers": [
-        "include/dungeon/effect/shade/update_directional_actor_effect.h"
+        "include/dungeon/spell/heat_wave.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -39926,7 +39925,7 @@
       "region": "img_1942998_80024198",
       "source": "src/dungeon/spell/dark_wave/projectile_trail_and_bursts.c",
       "headers": [
-        "include/dungeon/effect/sprite/project_and_queue_shaded_quad.h"
+        "include/dungeon/spell/dark_wave/projectile_trail_and_bursts.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -40240,7 +40239,7 @@
       "region": "native_ovl_19c088c_map",
       "source": "src/dungeon/spell/wind_cutter.c",
       "headers": [
-        "include/dungeon/effect/particle/draw_linked_effect_chain.h"
+        "include/dungeon/spell/wind_cutter.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -40709,7 +40708,7 @@
       "region": "native_ovl_1936800_map",
       "source": "src/dungeon/effect/motion/interpolate_view_parameters.c",
       "headers": [
-        "include/dungeon/effect/motion/interpolate_view_parameters.h"
+        "include/dungeon/spell/leograve.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -41181,7 +41180,7 @@
       "region": "native_ovl_7e717800_map",
       "source": "src/dungeon/spell/lasleep/orb_trail_and_scatter.c",
       "headers": [
-        "include/dungeon/effect/particle/get_a_random_sign_either.h"
+        "include/dungeon/spell/lasleep/orb_trail_and_scatter.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -41295,7 +41294,7 @@
       "region": "native_ovl_190081c_map",
       "source": "src/dungeon/spell/lebind/paralysis_and_spiraling_sprites.c",
       "headers": [
-        "include/dungeon/effect/directional_actor.h"
+        "include/dungeon/spell/lebind/paralysis_and_spiraling_sprites.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -41556,7 +41555,7 @@
       "region": "row_1906800_80024000",
       "source": "src/dungeon/spell/lobind/update_lobind_spell.c",
       "headers": [
-        "include/modules/dungeon_ovl_190681c.h"
+        "include/dungeon/spell/lobind.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -41755,7 +41754,7 @@
       "region": "img_1913098_80024898",
       "source": "src/dungeon/spell/lesleep/bolt_and_particle_rendering.c",
       "headers": [
-        "include/dungeon/effect/sprite/draw.h"
+        "include/dungeon/spell/lesleep/bolt_and_particle_rendering.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -41912,7 +41911,7 @@
       "region": "img_1913098_80024898",
       "source": "src/dungeon/spell/lesleep/update_bobbing_target_bolt_burst.c",
       "headers": [
-        "include/dungeon/effect/shade/update_oscillating_fading_effect.h"
+        "include/dungeon/spell/lesleep/update_bobbing_target_bolt_burst.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -42016,7 +42015,7 @@
       "region": "native_ovl_18c4828_map",
       "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
       "headers": [
-        "include/dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+        "include/dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -42244,7 +42243,7 @@
       "region": "native_ovl_7e717800_map",
       "source": "src/dungeon/spell/lasleep/clipped_sprite_wave_rendering.c",
       "headers": [
-        "include/dungeon/effect/sprite/render_rotated_effect_quads.h"
+        "include/dungeon/spell/lasleep/clipped_sprite_wave_rendering.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -42384,7 +42383,7 @@
       "region": "row_191e800_80024000",
       "source": "src/dungeon/spell/ladown/try_halve_actor_attack.c",
       "headers": [
-        "include/dungeon/actor/value_adjustment.h"
+        "include/dungeon/spell/ladown/try_halve_actor_attack.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -42503,7 +42502,7 @@
       "region": "jtbl_191EDEC",
       "source": "src/dungeon/spell/ladown/mirrored_sprites_and_target_fade.c",
       "headers": [
-        "include/dungeon/effect/sprite/advance_timed_visual_effect.h"
+        "include/dungeon/spell/ladown/mirrored_sprites_and_target_fade.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -42685,7 +42684,7 @@
       "name": "ovl_a130dc.c",
       "source": "src/dungeon/monster/kid/spawn_kid.c",
       "headers": [
-        "include/dungeon/monster/kid/create_kid_actor_with_animation.h"
+        "include/dungeon/monster/kid/spawn_kid.h"
       ],
       "region": "native_resource_04_slot_0",
       "recipe": {
@@ -45252,15 +45251,10 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_800D79B0",
-          "kind": "data",
+          "symbol": "func_800D79B0",
+          "kind": "function",
           "vma": 2148366768,
-          "foff": 991824,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_resource07_slot0.imports.json"
+          "basis": "respelled callback address: advance_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
         },
         {
           "symbol": "D_800DEA68",
@@ -46346,15 +46340,10 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_800D79B0",
-          "kind": "data",
+          "symbol": "func_800D79B0",
+          "kind": "function",
           "vma": 2148366768,
-          "foff": 991824,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_resource08_slot0.imports.json"
+          "basis": "respelled callback address: advance_sprite_removing_when_flagged, the C function linked at this address (config/names.tsv); formerly the address-only view D_800D79B0"
         },
         {
           "symbol": "D_800DCEEC",
@@ -52899,7 +52888,7 @@
       "source": "src/dungeon/monster/tyrant/update_tyrant_attack.c",
       "region": "native_slot_1079000_80170800",
       "headers": [
-        "include/dungeon/monster/tyrant/advance_tyrant_attack_animation.h"
+        "include/dungeon/monster/tyrant/update_tyrant_attack.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -53033,7 +53022,7 @@
       "source": "src/dungeon/monster/tyrant/begin_tyrant_go_wild.c",
       "region": "native_slot_1079000_80170800",
       "headers": [
-        "include/dungeon/monster/tyrant/begin_tyrant_defeat.h"
+        "include/dungeon/monster/tyrant/begin_tyrant_go_wild.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -53166,7 +53155,7 @@
       "source": "src/dungeon/monster/noise/update_effect_visuals_and_lifetime.c",
       "region": "native_slot_d31000_80170800",
       "headers": [
-        "include/modules/dungeon_ovl_7f43f800_p01.h"
+        "include/dungeon/effect/sprite/directional_depth_bias.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -53379,9 +53368,10 @@
           "vma": 2148996960
         },
         {
-          "symbol": "func_80170D2C",
+          "symbol": "func_800D68F4",
           "kind": "function",
-          "vma": 2148994348
+          "vma": 2148994348,
+          "basis": "second copy of this routine in the same image: the call carries the routine's own name, the address is that of the copy (config/link/copy_links.json)"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f43f800_p02.membership.json",
@@ -53804,7 +53794,7 @@
       "source": "src/dungeon/monster/troll/troll_moves_and_attack.c",
       "region": "native_slot_d07000_80170800",
       "headers": [
-        "include/dungeon/monster/troll/advance_actor_stored_path.h"
+        "include/dungeon/monster/troll/troll_moves_and_attack.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -54278,7 +54268,7 @@
       "source": "src/dungeon/monster/troll/update_troll_recoil.c",
       "region": "native_slot_d07000_80170800",
       "headers": [
-        "include/dungeon/monster/troll/advance_actor_timed_tile_motion.h"
+        "include/dungeon/monster/troll/update_troll_recoil.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -54410,7 +54400,7 @@
       "source": "src/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.c",
       "region": "native_slot_d07000_80170800",
       "headers": [
-        "include/dungeon/monster/troll/update_actor_activity_state.h"
+        "include/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -54895,7 +54885,7 @@
       "source": "src/dungeon/monster/unicorn/unicorn_recoil_and_defeat.c",
       "region": "native_slot_c5f000_80170800",
       "headers": [
-        "include/dungeon/monster/unicorn/update_directional_motion_and_recenter_actor.h"
+        "include/dungeon/monster/unicorn/unicorn_recoil_and_defeat.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -55166,7 +55156,7 @@
       "source": "src/dungeon/monster/naplass/spawn_naplass.c",
       "region": "native_slot_f7d000_80170800",
       "headers": [
-        "include/dungeon/monster/naplass/allocate_actor_effect_object.h"
+        "include/dungeon/monster/naplass/spawn_naplass.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -55466,7 +55456,7 @@
         ]
       },
       "headers": [
-        "include/modules/town_ovl_64b0c0.h"
+        "include/town/scene/aunt_house/apply_aunt_house_entry.h"
       ],
       "imports": [
         {
@@ -55537,7 +55527,7 @@
         ]
       },
       "headers": [
-        "include/modules/town_ovl_64f0c0.h"
+        "include/town/scene/pop_house/pop_house_entries.h"
       ],
       "imports": [
         {
@@ -55608,8 +55598,8 @@
         ]
       },
       "headers": [
-        "include/modules/town_ovl_64f118.h",
-        "include/modules/town_ovl_64f0c0.h"
+        "include/town/scene/pop_house/select_pop_house_response_by_floor_cycle.h",
+        "include/town/scene/pop_house/pop_house_entries.h"
       ],
       "imports": [
         {
@@ -55686,7 +55676,7 @@
         ]
       },
       "headers": [
-        "include/modules/town_ovl_6510c0.h"
+        "include/town/scene/house_29/apply_selected_scene_entry.h"
       ],
       "imports": [
         {
@@ -55757,7 +55747,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/hooks/init_sbs09_scene.h"
+        "include/town/scene/arcade/mole_scene_setup_and_best_score.h"
       ],
       "imports": [
         {
@@ -55845,7 +55835,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
+        "include/town/scene/bowling/init_sbs12_scene.h"
       ],
       "imports": [
         {
@@ -56008,7 +55998,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/start_gym_minigame.h"
+        "include/town/scene/common/start_gym_minigame.h"
       ],
       "imports": [
         {
@@ -56088,7 +56078,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/call_helper_with_fixed_id.h"
+        "include/town/scene/temple/install_sets_and_set_camera_two.h"
       ],
       "imports": [
         {
@@ -56162,7 +56152,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/get_scene_command_cost.h"
+        "include/town/scene/stable/get_scene_command_cost.h"
       ],
       "imports": [
         {
@@ -56225,7 +56215,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/run_threshold_handler_at_thirty.h"
+        "include/town/scene/jacof_house/apply_flagged_choice_after_floor_30_step.h"
       ],
       "imports": [
         {
@@ -56289,7 +56279,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/start_casino_scene.h"
+        "include/town/scene/casino/start_casino_scene.h"
       ],
       "imports": [
         {
@@ -56435,7 +56425,7 @@
         ]
       },
       "headers": [
-        "include/town/scene/attach_scene_event_data_and_run_callback.h",
+        "include/town/scene/player_home/init_home_bath_scene.h",
         "include/town/scene.h",
         "include/town/scene/object.h"
       ],
@@ -56630,7 +56620,7 @@
         ]
       },
       "headers": [
-        "include/modules/town_ovl_8d2114.h"
+        "include/town/scene/draft/get_scene_event_data.h"
       ],
       "imports": [
         {
@@ -56683,7 +56673,7 @@
       "source": "src/town/scene/outside/blend_position_trace_positive.c",
       "region": "r121_town_2d3f0c",
       "headers": [
-        "include/town/scene/blend_position_trace_positive.h"
+        "include/town/scene/outside/blend_position_trace_positive.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -56753,7 +56743,7 @@
       "source": "src/town/scene/common/invoke_callback_with_zero.c",
       "region": "r121_town_2da5e4",
       "headers": [
-        "include/town/scene/invoke_callback_with_zero.h"
+        "include/town/scene/common/invoke_callback_with_zero.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -56801,7 +56791,7 @@
       "source": "src/dungeon/monster/common/begin_monster_hop_with_two_frame_windup.c",
       "region": "native_slot_d31000_80170800",
       "headers": [
-        "include/dungeon/monster/noise/begin_noise_directional_animation.h"
+        "include/dungeon/monster/common/begin_monster_hop_with_two_frame_windup.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -57016,7 +57006,7 @@
       "source": "src/dungeon/monster/noise/update_noise_attack.c",
       "region": "native_slot_d31000_80170800",
       "headers": [
-        "include/dungeon/monster/noise/advance_action_and_spawn_random_effects.h"
+        "include/dungeon/monster/noise/update_noise_attack.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -57606,7 +57596,7 @@
       "source": "src/dungeon/menu/familiar_formation_menu.c",
       "region": "xfer_dungeon_1829800",
       "headers": [
-        "include/dungeon/menu/select.h"
+        "include/dungeon/menu/familiar_formation_menu.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -57877,7 +57867,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_1829800.imports.json",
-          "declaration": "include/dungeon/menu/select.h"
+          "declaration": "include/dungeon/menu/familiar_formation_menu.h"
         },
         {
           "symbol": "D_800DCEAC",
@@ -61885,7 +61875,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/scene/monster_hut/timed_item_slot_targeting.c",
       "headers": [
-        "include/town/shop/state_countdown_updates_g00558.h",
+        "include/town/scene/monster_hut/timed_item_slot_targeting.h",
         "include/common.h"
       ],
       "recipe": {
@@ -61977,7 +61967,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/item/red_collar_item_assignment.c",
       "headers": [
-        "include/town/shop/item_equip_selection_g00560.h",
+        "include/town/item/red_collar_item_assignment.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62041,7 +62031,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/system/refresh_familiar_snapshots.c",
       "headers": [
-        "include/town/shop/state_entry_processing_g00562.h",
+        "include/town/system/refresh_familiar_snapshots.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62161,7 +62151,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/twin_shop_input.c",
       "headers": [
-        "include/town/shop/twin_shop_input_g00597.h",
+        "include/town/shop/twin_shop_input.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62212,7 +62202,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_twin_shop_input_g00597.imports.json",
-          "declaration": "include/town/shop/twin_shop_input_g00597.h"
+          "declaration": "include/town/shop/twin_shop_input.h"
         },
         {
           "symbol": "func_80049490",
@@ -62287,7 +62277,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/shop_grid_selection_and_paging.c",
       "headers": [
-        "include/town/shop/paged_selection_refresh_g00598.h",
+        "include/town/shop/shop_grid_selection_and_paging.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62340,7 +62330,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/shop_menu_lifecycle_and_script_state.c",
       "headers": [
-        "include/town/shop/shop_state_initialization_g00599.h",
+        "include/town/shop/shop_menu_lifecycle_and_script_state.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62390,7 +62380,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_shop_state_initialization_g00599.imports.json",
-          "declaration": "include/town/shop/shop_state_initialization_g00599.h"
+          "declaration": "include/town/shop/shop_menu_lifecycle_and_script_state.h"
         },
         {
           "symbol": "D_80082A38",
@@ -62464,7 +62454,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/item_menu/item_menu_object_lifecycle.c",
       "headers": [
-        "include/town/shop/item_menu_object_lifecycle_g00600.h",
+        "include/town/shop/item_menu/item_menu_object_lifecycle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62498,7 +62488,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_item_menu_object_lifecycle_g00600.imports.json",
-          "declaration": "include/town/shop/item_menu_object_lifecycle_g00600.h"
+          "declaration": "include/town/shop/item_menu/item_menu_object_lifecycle.h"
         },
         {
           "symbol": "func_8003FC64",
@@ -62641,7 +62631,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/item_menu/item_menu_display_lifecycle.c",
       "headers": [
-        "include/town/shop/item_menu_display_lifecycle_g00607.h",
+        "include/town/shop/item_menu/item_menu_display_lifecycle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62675,7 +62665,7 @@
           "view_bytes": 12,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_item_menu_display_lifecycle_g00607.imports.json",
-          "declaration": "include/town/shop/item_menu_display_lifecycle_g00607.h"
+          "declaration": "include/town/shop/item_menu/item_menu_display_lifecycle.h"
         },
         {
           "symbol": "bzero",
@@ -62735,7 +62725,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/shop_header_panel_commands.c",
       "headers": [
-        "include/town/shop/shop_record_processing_g00608.h",
+        "include/town/shop/shop_header_panel_commands.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62802,7 +62792,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/shop_window_layout.c",
       "headers": [
-        "include/town/shop/shop_window_layout_g00610.h",
+        "include/town/shop/shop_window_layout.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62844,7 +62834,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_shop_window_layout_g00610.imports.json",
-          "declaration": "include/town/shop/shop_window_layout_g00610.h"
+          "declaration": "include/town/shop/shop_window_layout.h"
         },
         {
           "symbol": "D_800792DC",
@@ -62853,7 +62843,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_shop_window_layout_g00610.imports.json",
-          "declaration": "include/town/shop/shop_window_layout_g00610.h"
+          "declaration": "include/town/shop/shop_window_layout.h"
         },
         {
           "symbol": "D_800D15F4",
@@ -62926,7 +62916,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/item/carried_item_removal_by_pointer.c",
       "headers": [
-        "include/town/shop/item_pointer_removal_g00615.h",
+        "include/town/item/carried_item_removal_by_pointer.h",
         "include/common.h"
       ],
       "recipe": {
@@ -62985,7 +62975,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/system/collision/motion_list_colliders.c",
       "headers": [
-        "include/town/scene/secondary_object_list_g00528.h",
+        "include/town/system/collision/motion_list_colliders.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63055,7 +63045,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/system/collision/collider_overlap_and_facing.c",
       "headers": [
-        "include/town/scene/active_object_overlap_g00529.h",
+        "include/town/system/collision/collider_overlap_tests.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63116,7 +63106,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_hunters_52_54_56.c",
       "headers": [
-        "include/town/scene/scene_slot_initialization_g00668.h",
+        "include/town/person/init/init_hunters_52_54_56.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63215,7 +63205,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_km_brothers.c",
       "headers": [
-        "include/town/scene/scene_slot_context_initialization_g00669.h",
+        "include/town/person/init/init_km_brothers.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63397,7 +63387,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/textured_resource_strips_g00571.c",
       "headers": [
-        "include/town/map/textured_resource_strips_g00571.h",
+        "include/town/person/angel/animated_wave_strips.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63452,7 +63442,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_textured_resource_strips_g00571.imports.json",
-          "declaration": "include/town/map/textured_resource_strips_g00571.h"
+          "declaration": "include/town/person/angel/animated_wave_strips.h"
         },
         {
           "symbol": "D_800D0C40",
@@ -63551,7 +63541,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/single_target_camera_tracking.c",
       "headers": [
-        "include/town/map/target_interpolation_g00573.h",
+        "include/town/map/single_target_camera_tracking.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63604,7 +63594,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/track_camera_midpoint.c",
       "headers": [
-        "include/town/map/midpoint_tracking_g00574.h",
+        "include/town/map/track_camera_midpoint.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63754,7 +63744,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/script/paired_value_dispatch_g00647.c",
       "headers": [
-        "include/town/scene/paired_value_dispatch_g00647.h",
+        "include/town/script/sync_resident_flags_with_hut_familiars.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63852,7 +63842,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/radial_motion_effect_g00586.c",
       "headers": [
-        "include/town/map/radial_motion_effect_g00586.h",
+        "include/town/map/effect/radial_fading_particles.h",
         "include/common.h"
       ],
       "recipe": {
@@ -63886,7 +63876,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_radial_motion_effect_g00586.imports.json",
-          "declaration": "include/town/map/radial_motion_effect_g00586.h"
+          "declaration": "include/town/map/effect/radial_fading_particles.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -63895,7 +63885,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_radial_motion_effect_g00586.imports.json",
-          "declaration": "include/town/map/radial_motion_effect_g00586.h"
+          "declaration": "include/town/map/effect/radial_fading_particles.h"
         },
         {
           "symbol": "D_800F15AC",
@@ -63978,7 +63968,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/camera_tile_transparency.c",
       "headers": [
-        "include/town/map/flagged_tile_scan_g00593.h",
+        "include/town/map/camera_tile_transparency.h",
         "include/common.h"
       ],
       "recipe": {
@@ -64036,7 +64026,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -64045,7 +64035,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_80080B04",
@@ -64054,7 +64044,7 @@
           "view_bytes": 10,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_80081508",
@@ -64063,7 +64053,7 @@
           "view_bytes": 12,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_80083160",
@@ -64072,7 +64062,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_8008333C",
@@ -64081,7 +64071,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flagged_tile_scan_g00593.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "func_800448BC",
@@ -64116,7 +64106,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/shaded_tile_rendering.c",
       "headers": [
-        "include/town/map/shaded_tile_rendering_g00594.h",
+        "include/town/map/shaded_tile_rendering.h",
         "include/common.h"
       ],
       "recipe": {
@@ -64167,7 +64157,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_shaded_tile_rendering_g00594.imports.json",
-          "declaration": "include/town/map/shaded_tile_rendering_g00594.h"
+          "declaration": "include/town/map/shaded_tile_rendering.h"
         },
         {
           "symbol": "D_800D1548",
@@ -64248,7 +64238,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/building_grid.c",
       "headers": [
-        "include/town/map/building_grid_g00638.h",
+        "include/town/map/building_grid.h",
         "include/common.h"
       ],
       "recipe": {
@@ -64320,7 +64310,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/building_cursor_input.c",
       "headers": [
-        "include/town/map/map_cursor_input_g00641.h",
+        "include/town/map/building_cursor_input.h",
         "include/common.h"
       ],
       "recipe": {
@@ -64363,7 +64353,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_map_cursor_input_g00641.imports.json",
-          "declaration": "include/town/map/map_cursor_input_g00641.h"
+          "declaration": "include/town/map/building_cursor_input.h"
         },
         {
           "symbol": "D_800D185C",
@@ -64422,7 +64412,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/fading_text_banner.c",
       "headers": [
-        "include/town/map/display_fade_g00643.h",
+        "include/town/map/fading_text_banner.h",
         "include/common.h"
       ],
       "recipe": {
@@ -64469,7 +64459,7 @@
           "view_bytes": 8,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_display_fade_g00643.imports.json",
-          "declaration": "include/town/map/display_fade_g00643.h"
+          "declaration": "include/town/map/fading_text_banner.h"
         },
         {
           "symbol": "D_800814A0",
@@ -64478,7 +64468,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_display_fade_g00643.imports.json",
-          "declaration": "include/town/map/display_fade_g00643.h"
+          "declaration": "include/town/map/fading_text_banner.h"
         },
         {
           "symbol": "D_80111FB0",
@@ -64961,7 +64951,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/town_sound_selection.c",
       "headers": [
-        "include/town/map/sound_selection_g00648.h",
+        "include/town/map/town_sound_selection.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65020,7 +65010,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_sound_selection_g00648.imports.json",
-          "declaration": "include/town/map/sound_selection_g00648.h"
+          "declaration": "include/town/map/town_sound_selection.h"
         },
         {
           "symbol": "D_800D4094",
@@ -65157,7 +65147,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/audio/load_and_play_sequence.c",
       "headers": [
-        "include/town/map/sound_sequence_load_g00649.h",
+        "include/town/audio/load_and_play_sequence.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65221,7 +65211,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/replay_map_music.c",
       "headers": [
-        "include/town/map/sound_sequence_replay_g00650.h",
+        "include/town/map/replay_map_music.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65329,7 +65319,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/kewne/player_position_history.c",
       "headers": [
-        "include/town/person/person_record_history_g00592.h",
+        "include/town/person/kewne/player_position_history.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65426,7 +65416,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/reversed_collider_setup_and_bounds.c",
       "headers": [
-        "include/town/person/transform_state_g00657.h",
+        "include/town/person/reversed_collider_setup_and_bounds.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65524,7 +65514,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/person_object_lifecycle.c",
       "headers": [
-        "include/town/person/person_object_lifecycle_g00659.h",
+        "include/town/person/person_object_lifecycle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65693,7 +65683,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/animation_list_and_descriptor_switches.c",
       "headers": [
-        "include/town/person/actor_data_references_g00663.h",
+        "include/town/person/animation_list_and_descriptor_switches.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65878,7 +65868,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_hunters_53_55_bet_and_nicos_dad.c",
       "headers": [
-        "include/town/person/actor_slot_render_state_g00667.h",
+        "include/town/person/init/init_hunters_53_55_bet_and_nicos_dad.h",
         "include/common.h"
       ],
       "recipe": {
@@ -65985,7 +65975,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/actor/apply_actor_status_tint.c",
       "headers": [
-        "include/dungeon/item/monster_koyaw_g00324.h",
+        "include/dungeon/actor/apply_actor_status_tint.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66019,7 +66009,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_item_monster_koyaw_g00324.imports.json",
-          "declaration": "include/dungeon/item/monster_koyaw_g00324.h"
+          "declaration": "include/dungeon/actor/apply_actor_status_tint.h"
         },
         {
           "symbol": "D_800DD83C",
@@ -66097,7 +66087,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/actor/tile_overlap_recovery.c",
       "headers": [
-        "include/dungeon/actor/movement_overlap_wait_g00334.h",
+        "include/dungeon/actor/tile_overlap_recovery.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66140,7 +66130,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_overlap_wait_g00334.imports.json",
-          "declaration": "include/dungeon/actor/movement_overlap_wait_g00334.h"
+          "declaration": "include/dungeon/actor/tile_overlap_recovery.h"
         },
         {
           "symbol": "func_8009A21C",
@@ -66200,7 +66190,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/level/draw_background_cylinder.c",
       "headers": [
-        "include/dungeon/actor/depth_strip_projection_g00337.h",
+        "include/dungeon/level/draw_background_cylinder.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66234,7 +66224,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_depth_strip_projection_g00337.imports.json",
-          "declaration": "include/dungeon/actor/depth_strip_projection_g00337.h"
+          "declaration": "include/dungeon/level/draw_background_cylinder.h"
         },
         {
           "symbol": "rsin",
@@ -66289,7 +66279,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/player/equip_or_remove_weapon_or_shield.c",
       "headers": [
-        "include/dungeon/player/equipment_status_g00319.h",
+        "include/dungeon/player/equip_or_remove_weapon_or_shield.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66568,7 +66558,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/menu/textured_quad_batches.c",
       "headers": [
-        "include/dungeon/actor/textured_quad_batches_g00338.h",
+        "include/dungeon/menu/textured_quad_batches.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66602,7 +66592,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_textured_quad_batches_g00338.imports.json",
-          "declaration": "include/dungeon/actor/textured_quad_batches_g00338.h"
+          "declaration": "include/dungeon/menu/textured_quad_batches.h"
         },
         {
           "symbol": "D_800DEFF0",
@@ -66705,7 +66695,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/manoeva/item_disguise_creation_and_placement.c",
       "headers": [
-        "include/dungeon/effect/entity_sprite_initialization_g00339.h",
+        "include/dungeon/monster/manoeva/item_disguise_creation_and_placement.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66739,7 +66729,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_effect_entity_sprite_initialization_g00339.imports.json",
-          "declaration": "include/dungeon/effect/entity_sprite_initialization_g00339.h"
+          "declaration": "include/dungeon/monster/manoeva/item_disguise_creation_and_placement.h"
         },
         {
           "symbol": "func_8003FD64",
@@ -66824,7 +66814,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/manoeva/item_disguise_motion_and_transitions.c",
       "headers": [
-        "include/dungeon/effect/actor_motion_rendering_g00340.h",
+        "include/dungeon/monster/manoeva/item_disguise_motion_and_transitions.h",
         "include/common.h"
       ],
       "recipe": {
@@ -66858,7 +66848,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_effect_actor_motion_rendering_g00340.imports.json",
-          "declaration": "include/dungeon/effect/actor_motion_rendering_g00340.h"
+          "declaration": "include/dungeon/monster/manoeva/item_disguise_motion_and_transitions.h"
         },
         {
           "symbol": "D_800DCE68",
@@ -66934,7 +66924,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/effect/radial_ground_bursts.c",
       "headers": [
-        "include/dungeon/effect/radial_burst_g00343.h",
+        "include/dungeon/effect/radial_ground_bursts.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67046,7 +67036,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/effect/sprite_shadows.c",
       "headers": [
-        "include/dungeon/level/depth_biased_sprite_rendering_g00350.h",
+        "include/dungeon/effect/sprite_shadows.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67080,7 +67070,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_level_depth_biased_sprite_rendering_g00350.imports.json",
-          "declaration": "include/dungeon/level/depth_biased_sprite_rendering_g00350.h"
+          "declaration": "include/dungeon/effect/sprite_shadows.h"
         },
         {
           "symbol": "D_80083160",
@@ -67089,7 +67079,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_level_depth_biased_sprite_rendering_g00350.imports.json",
-          "declaration": "include/dungeon/level/depth_biased_sprite_rendering_g00350.h"
+          "declaration": "include/dungeon/effect/sprite_shadows.h"
         },
         {
           "symbol": "func_80045310",
@@ -67184,7 +67174,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/level/terrain_surface_height_g00351.c",
       "headers": [
-        "include/dungeon/level/terrain_surface_height_g00351.h",
+        "include/dungeon/level/sample_terrain_surface_height.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67218,7 +67208,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_level_terrain_surface_height_g00351.imports.json",
-          "declaration": "include/dungeon/level/terrain_surface_height_g00351.h"
+          "declaration": "include/dungeon/level/sample_terrain_surface_height.h"
         },
         {
           "symbol": "ratan2",
@@ -67253,7 +67243,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.c",
       "headers": [
-        "include/dungeon/actor/action_target_selection_g00359.h",
+        "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67303,7 +67293,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-          "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+          "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -67312,7 +67302,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-          "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+          "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
         },
         {
           "symbol": "D_8006CD00",
@@ -67321,7 +67311,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-          "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+          "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
         },
         {
           "symbol": "D_800814A8",
@@ -67348,7 +67338,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-          "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+          "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
         },
         {
           "symbol": "D_80083460",
@@ -67357,7 +67347,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_target_selection_g00359.imports.json",
-          "declaration": "include/dungeon/actor/action_target_selection_g00359.h"
+          "declaration": "include/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
         },
         {
           "symbol": "D_800DCEAC",
@@ -67486,7 +67476,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/effect/oriented_mesh_quads.c",
       "headers": [
-        "include/dungeon/effect/oriented_mesh_quads_g00367.h",
+        "include/dungeon/effect/oriented_mesh_quads.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67528,7 +67518,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_effect_oriented_mesh_quads_g00367.imports.json",
-          "declaration": "include/dungeon/effect/oriented_mesh_quads_g00367.h"
+          "declaration": "include/dungeon/effect/oriented_mesh_quads.h"
         },
         {
           "symbol": "D_80083160",
@@ -67537,7 +67527,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_effect_oriented_mesh_quads_g00367.imports.json",
-          "declaration": "include/dungeon/effect/oriented_mesh_quads_g00367.h"
+          "declaration": "include/dungeon/effect/oriented_mesh_quads.h"
         },
         {
           "symbol": "CompMatrix",
@@ -67622,7 +67612,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/baloon/teleport_ring_and_rising_points.c",
       "headers": [
-        "include/dungeon/effect/expiring_sprite_effect_g00370.h",
+        "include/dungeon/monster/baloon/teleport_ring_and_rising_points.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67706,7 +67696,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/frog/turns_movement_and_floor_contact.c",
       "headers": [
-        "include/dungeon/actor/movement_path_g00371.h",
+        "include/dungeon/monster/frog/turns_movement_and_floor_contact.h",
         "include/common.h"
       ],
       "recipe": {
@@ -67764,7 +67754,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -67773,7 +67763,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_8006CCF8",
@@ -67782,7 +67772,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_8006CD00",
@@ -67791,7 +67781,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_800814A8",
@@ -67818,7 +67808,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_80083460",
@@ -67827,7 +67817,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_movement_path_g00371.imports.json",
-          "declaration": "include/dungeon/actor/movement_path_g00371.h"
+          "declaration": "include/dungeon/monster/frog/turns_movement_and_floor_contact.h"
         },
         {
           "symbol": "D_800E260C",
@@ -68019,7 +68009,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/hud/display_setup.c",
       "headers": [
-        "include/dungeon/menu/object_table_initialization_g00375.h",
+        "include/dungeon/hud/display_setup.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68061,7 +68051,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
-          "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
+          "declaration": "include/dungeon/hud/display_setup.h"
         },
         {
           "symbol": "D_8002E5E8",
@@ -68070,7 +68060,7 @@
           "view_bytes": 12,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
-          "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
+          "declaration": "include/dungeon/hud/display_setup.h"
         },
         {
           "symbol": "D_800814A0",
@@ -68176,7 +68166,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/shop_window_page_change.c",
       "headers": [
-        "include/town/shop/shop_subrecord_values_g00611.h",
+        "include/town/shop/shop_window_page_change.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68235,7 +68225,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/menu/common/money_panel.c",
       "headers": [
-        "include/town/shop/floating_number_widget_g00612.h",
+        "include/town/menu/common/money_panel.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68293,7 +68283,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
-          "declaration": "include/town/shop/floating_number_widget_g00612.h"
+          "declaration": "include/town/menu/common/money_panel.h"
         },
         {
           "symbol": "D_80078D6C",
@@ -68302,7 +68292,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
-          "declaration": "include/town/shop/floating_number_widget_g00612.h"
+          "declaration": "include/town/menu/common/money_panel.h"
         },
         {
           "symbol": "D_800814A0",
@@ -68311,7 +68301,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
-          "declaration": "include/town/shop/floating_number_widget_g00612.h"
+          "declaration": "include/town/menu/common/money_panel.h"
         },
         {
           "symbol": "D_800D1560",
@@ -68405,7 +68395,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/storage_command_display_setup.c",
       "headers": [
-        "include/town/person/entity_display_owner_g00624.h",
+        "include/town/shop/storage_command_display_setup.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68526,7 +68516,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/storage_list_display_setup.c",
       "headers": [
-        "include/town/person/four_slot_object_owner_g00628.h",
+        "include/town/shop/storage_list_display_setup.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68568,7 +68558,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_person_four_slot_object_owner_g00628.imports.json",
-          "declaration": "include/town/person/four_slot_object_owner_g00628.h"
+          "declaration": "include/town/shop/storage_list_display_setup.h"
         },
         {
           "symbol": "func_800B4C38",
@@ -68649,7 +68639,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/player/item_slot_lookup_and_numbering.c",
       "headers": [
-        "include/dungeon/player/special_table_index_g00320.h",
+        "include/dungeon/player/item_slot_lookup_and_numbering.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68683,7 +68673,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_player_special_table_index_g00320.imports.json",
-          "declaration": "include/dungeon/player/special_table_index_g00320.h"
+          "declaration": "include/dungeon/player/item_slot_lookup_and_numbering.h"
         },
         {
           "symbol": "D_80081484",
@@ -68692,7 +68682,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_player_special_table_index_g00320.imports.json",
-          "declaration": "include/dungeon/player/special_table_index_g00320.h"
+          "declaration": "include/dungeon/player/item_slot_lookup_and_numbering.h"
         }
       ],
       "review": {
@@ -68722,7 +68712,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/level/floor_trap_placement_and_effects.c",
       "headers": [
-        "include/dungeon/level/target_action_dispatch_g00342.h",
+        "include/dungeon/level/floor_trap_placement_and_effects.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68772,7 +68762,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_level_target_action_dispatch_g00342.imports.json",
-          "declaration": "include/dungeon/level/target_action_dispatch_g00342.h"
+          "declaration": "include/dungeon/level/floor_trap_placement_and_effects.h"
         },
         {
           "symbol": "D_800DF258",
@@ -68905,7 +68895,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/level/request_summit_movie_or_load_floor_module.c",
       "headers": [
-        "include/dungeon/actor/action_control_dispatch_g00352.h",
+        "include/dungeon/level/request_summit_movie_or_load_floor_module.h",
         "include/common.h"
       ],
       "recipe": {
@@ -68948,7 +68938,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_actor_action_control_dispatch_g00352.imports.json",
-          "declaration": "include/dungeon/actor/action_control_dispatch_g00352.h"
+          "declaration": "include/dungeon/level/request_summit_movie_or_load_floor_module.h"
         },
         {
           "symbol": "D_800DCF4E",
@@ -69022,7 +69012,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/hud/display_updates.c",
       "headers": [
-        "include/dungeon/menu/callback_position_updates_g00373.h",
+        "include/dungeon/hud/display_updates.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69139,7 +69129,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/monster/monster_resource_slots.c",
       "headers": [
-        "include/dungeon/item/monster_resource_slots_g00325.h",
+        "include/dungeon/monster/monster_resource_slots.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69251,7 +69241,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/input/ground_actions_while_holding_circle.c",
       "headers": [
-        "include/town/player/ground_input_fallback_g00532.h",
+        "include/town/player/input/ground_actions_while_holding_circle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69293,7 +69283,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_player_ground_input_fallback_g00532.imports.json",
-          "declaration": "include/town/player/ground_input_fallback_g00532.h"
+          "declaration": "include/town/player/input/ground_actions_while_holding_circle.h"
         },
         {
           "symbol": "D_800CFCB4",
@@ -69548,7 +69538,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/selection_object_action_g00534.c",
       "headers": [
-        "include/town/player/selection_object_action_g00534.h",
+        "include/town/player/item/selected_item_carry.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69762,7 +69752,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/input/directional_collider_contacts.c",
       "headers": [
-        "include/town/player/direction_entry_status_g00538.h",
+        "include/town/player/input/directional_collider_contacts.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69796,7 +69786,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_player_direction_entry_status_g00538.imports.json",
-          "declaration": "include/town/player/direction_entry_status_g00538.h"
+          "declaration": "include/town/player/input/directional_collider_contacts.h"
         },
         {
           "symbol": "D_800D0464",
@@ -69847,7 +69837,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/motion/mother_event_hover_and_drift.c",
       "headers": [
-        "include/town/person/actor_output_state_g00671.h",
+        "include/town/person/motion/mother_event_hover_and_drift.h",
         "include/common.h"
       ],
       "recipe": {
@@ -69983,7 +69973,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/naco_and_nadia.c",
       "headers": [
-        "include/town/person/actor_slot_render_state_g00679.h",
+        "include/town/person/init/naco_and_nadia.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70074,7 +70064,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/horses.c",
       "headers": [
-        "include/town/person/actor_slot_global_state_g00680.h",
+        "include/town/person/init/horses.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70124,7 +70114,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_person_actor_slot_global_state_g00680.imports.json",
-          "declaration": "include/town/person/actor_slot_global_state_g00680.h"
+          "declaration": "include/town/person/init/horses.h"
         },
         {
           "symbol": "D_800D6674",
@@ -70191,7 +70181,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/selfi/magic_burst_and_brightening.c",
       "headers": [
-        "include/town/person/callback_object_reset_g00688.h",
+        "include/town/person/selfi/magic_burst_and_brightening.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70225,7 +70215,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_person_callback_object_reset_g00688.imports.json",
-          "declaration": "include/town/person/callback_object_reset_g00688.h"
+          "declaration": "include/town/person/selfi/magic_burst_and_brightening.h"
         },
         {
           "symbol": "D_800D6CA8",
@@ -70278,7 +70268,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_pool_girls.c",
       "headers": [
-        "include/town/person/scene_slot_pair_setup_g00692.h",
+        "include/town/person/init/init_pool_girls.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70460,7 +70450,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/position/jump_ceiling_probes_and_clamp.c",
       "headers": [
-        "include/town/player/position_upper_bound_g00540.h",
+        "include/town/player/position/jump_ceiling_probes_and_clamp.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70556,7 +70546,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/sprite_attachment_overlap_box.c",
       "headers": [
-        "include/town/player/fallback_handler_position_g00541.h",
+        "include/town/player/sprite_attachment_overlap_box.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70695,7 +70685,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/mother/mother_event_motion.c",
       "headers": [
-        "include/town/person/mother_event_motion_g00670.h",
+        "include/town/person/mother/mother_event_motion.h",
         "include/common.h"
       ],
       "recipe": {
@@ -70851,7 +70841,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/object/carried_and_placed_variant_sprites.c",
       "headers": [
-        "include/town/person/variant_render_object_g00684.h",
+        "include/town/person/object/carried_and_placed_variant_sprites.h",
         "include/common.h"
       ],
       "recipe": {
@@ -71368,7 +71358,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/rose_gift_sprite.c",
       "headers": [
-        "include/town/menu/flower_part_positions_g00582.h",
+        "include/town/event/rose_gift_sprite.h",
         "include/common.h"
       ],
       "recipe": {
@@ -71402,7 +71392,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flower_part_positions_g00582.imports.json",
-          "declaration": "include/town/menu/flower_part_positions_g00582.h"
+          "declaration": "include/town/event/rose_gift_sprite.h"
         },
         {
           "symbol": "D_80082660",
@@ -71411,7 +71401,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_flower_part_positions_g00582.imports.json",
-          "declaration": "include/town/menu/flower_part_positions_g00582.h"
+          "declaration": "include/town/event/rose_gift_sprite.h"
         },
         {
           "symbol": "func_80033CD8",
@@ -71617,7 +71607,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/washed_dish_count_and_sprite.c",
       "headers": [
-        "include/town/menu/washed_dish_effects_g00584.h",
+        "include/town/event/washed_dish_count_and_sprite.h",
         "include/common.h"
       ],
       "recipe": {
@@ -71667,7 +71657,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_washed_dish_effects_g00584.imports.json",
-          "declaration": "include/town/menu/washed_dish_effects_g00584.h"
+          "declaration": "include/town/event/washed_dish_count_and_sprite.h"
         },
         {
           "symbol": "D_800D0E40",
@@ -71741,7 +71731,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/storage/bag_page_slots_and_indicators.c",
       "headers": [
-        "include/town/menu/alternate_page_records_g00619.h",
+        "include/town/shop/storage/bag_page_slots_and_indicators.h",
         "include/common.h"
       ],
       "recipe": {
@@ -71775,7 +71765,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_alternate_page_records_g00619.imports.json",
-          "declaration": "include/town/menu/alternate_page_records_g00619.h"
+          "declaration": "include/town/shop/storage/bag_page_slots_and_indicators.h"
         },
         {
           "symbol": "D_800786E8",
@@ -71784,7 +71774,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_alternate_page_records_g00619.imports.json",
-          "declaration": "include/town/menu/alternate_page_records_g00619.h"
+          "declaration": "include/town/shop/storage/bag_page_slots_and_indicators.h"
         },
         {
           "symbol": "func_800B2DA0",
@@ -71829,7 +71819,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/motion/movable_object_collisions.c",
       "headers": [
-        "include/town/event/actor_script_motion_g00549.h",
+        "include/town/event/motion/movable_object_collisions.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72006,7 +71996,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/effect/orbit_and_spinning_meshes.c",
       "headers": [
-        "include/town/event/target_record_angles_g00590.h",
+        "include/town/player/effect/orbit_and_spinning_meshes.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72168,7 +72158,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/effect/colored_line_mesh_rendering.c",
       "headers": [
-        "include/town/event/mesh_quad_transform_g00591.h",
+        "include/town/player/effect/colored_line_mesh_rendering.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72210,7 +72200,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_mesh_quad_transform_g00591.imports.json",
-          "declaration": "include/town/event/mesh_quad_transform_g00591.h"
+          "declaration": "include/town/player/effect/colored_line_mesh_rendering.h"
         },
         {
           "symbol": "D_800D11C0",
@@ -72328,7 +72318,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/cell_model_range_groups.c",
       "headers": [
-        "include/town/map/range_group_checks_g00652.h",
+        "include/town/map/cell_model_range_groups.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72432,7 +72422,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/proximity_sound_triggers.c",
       "headers": [
-        "include/town/map/object_callback_tables_g00653.h",
+        "include/town/map/proximity_sound_triggers.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72504,7 +72494,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/camera_lock_and_restore.c",
       "headers": [
-        "include/town/map/camera_lock_return_g00575.h",
+        "include/town/map/camera_lock_and_restore.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72582,7 +72572,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/menu/storage/button_highlights.c",
       "headers": [
-        "include/town/shop/slot_resource_updates_g00621.h",
+        "include/town/menu/storage/button_highlights.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72624,7 +72614,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_slot_resource_updates_g00621.imports.json",
-          "declaration": "include/town/shop/slot_resource_updates_g00621.h"
+          "declaration": "include/town/menu/storage/button_highlights.h"
         }
       ],
       "review": {
@@ -72654,7 +72644,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/menu/storage/command_menu_cleanup.c",
       "headers": [
-        "include/town/shop/object_component_refresh_g00626.h",
+        "include/town/menu/storage/command_menu_cleanup.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72688,7 +72678,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_object_component_refresh_g00626.imports.json",
-          "declaration": "include/town/shop/object_component_refresh_g00626.h"
+          "declaration": "include/town/menu/storage/command_menu_cleanup.h"
         },
         {
           "symbol": "func_8004B248",
@@ -72728,7 +72718,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/monster_status/player_portrait_and_hp_bar.c",
       "headers": [
-        "include/town/shop/display_element_layout_g00630.h",
+        "include/town/shop/monster_status/player_portrait_and_hp_bar.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72762,7 +72752,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_display_element_layout_g00630.imports.json",
-          "declaration": "include/town/shop/display_element_layout_g00630.h"
+          "declaration": "include/town/shop/monster_status/player_portrait_and_hp_bar.h"
         },
         {
           "symbol": "D_800D1794",
@@ -72800,7 +72790,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/monster_status/monster_status_opening.c",
       "headers": [
-        "include/town/shop/monster_status_opening_g00633.h",
+        "include/town/shop/monster_status/monster_status_opening.h",
         "include/common.h"
       ],
       "recipe": {
@@ -72982,7 +72972,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/monster_status/cleanup_and_target_changes.c",
       "headers": [
-        "include/town/shop/monster_status_target_updates_g00635.h",
+        "include/town/shop/monster_status/cleanup_and_target_changes.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73024,7 +73014,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_monster_status_target_updates_g00635.imports.json",
-          "declaration": "include/town/shop/monster_status_target_updates_g00635.h"
+          "declaration": "include/town/shop/monster_status/cleanup_and_target_changes.h"
         },
         {
           "symbol": "func_8004B1A4",
@@ -73084,7 +73074,7 @@
       "region": "xfer_town_B000",
       "source": "src/engine/menu/monster_status_portrait_cache.c",
       "headers": [
-        "include/town/shop/monster_status_resource_cache_g00636.h",
+        "include/engine/menu/monster_status_portrait_cache.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73142,7 +73132,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shop_monster_status_resource_cache_g00636.imports.json",
-          "declaration": "include/town/shop/monster_status_resource_cache_g00636.h"
+          "declaration": "include/engine/menu/monster_status_portrait_cache.h"
         },
         {
           "symbol": "DrawSync",
@@ -73227,7 +73217,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/monster_status/monster_status_display_chains.c",
       "headers": [
-        "include/town/shop/monster_status_display_chains_g00632.h",
+        "include/town/shop/monster_status/monster_status_display_chains.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73317,7 +73307,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/scene/common/effect/random_radial_sprite_effects.c",
       "headers": [
-        "include/town/player/radial_offset_effects_g00543.h",
+        "include/town/scene/common/effect/random_radial_sprite_effects.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73351,7 +73341,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_radial_offset_effects_g00543.imports.json",
-          "declaration": "include/town/player/radial_offset_effects_g00543.h"
+          "declaration": "include/town/scene/common/effect/random_radial_sprite_effects.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -73360,7 +73350,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_radial_offset_effects_g00543.imports.json",
-          "declaration": "include/town/player/radial_offset_effects_g00543.h"
+          "declaration": "include/town/scene/common/effect/random_radial_sprite_effects.h"
         },
         {
           "symbol": "D_800D1464",
@@ -73443,7 +73433,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/state/scripted_motion_and_deferred_actions.c",
       "headers": [
-        "include/town/player/state_callback_g00544.h",
+        "include/town/player/state/scripted_motion_and_deferred_actions.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73477,7 +73467,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_state_callback_g00544.imports.json",
-          "declaration": "include/town/player/state_callback_g00544.h"
+          "declaration": "include/town/player/state/scripted_motion_and_deferred_actions.h"
         },
         {
           "symbol": "D_800D0508",
@@ -73528,7 +73518,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/state/four_tick_waits_with_fixed_facing.c",
       "headers": [
-        "include/town/player/object_initialization_g00546.h",
+        "include/town/player/state/four_tick_waits_with_fixed_facing.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73562,7 +73552,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_object_initialization_g00546.imports.json",
-          "declaration": "include/town/player/object_initialization_g00546.h"
+          "declaration": "include/town/player/state/four_tick_waits_with_fixed_facing.h"
         },
         {
           "symbol": "D_800D01E0",
@@ -73615,7 +73605,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/motion/target_height_and_spinning_approach.c",
       "headers": [
-        "include/town/player/target_motion_g00547.h",
+        "include/town/player/motion/target_height_and_spinning_approach.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73688,7 +73678,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/minigame/tako_player_controls.c",
       "headers": [
-        "include/town/player/state_update_g00548.h",
+        "include/town/minigame/tako_player_controls.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73730,7 +73720,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_state_update_g00548.imports.json",
-          "declaration": "include/town/player/state_update_g00548.h"
+          "declaration": "include/town/minigame/tako_player_controls.h"
         },
         {
           "symbol": "D_800D0078",
@@ -73807,7 +73797,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/scene/monster_hut/fading_hatch_ring.c",
       "headers": [
-        "include/town/menu/shaded_quad_projection_g00568.h",
+        "include/town/scene/monster_hut/fading_hatch_ring.h",
         "include/common.h"
       ],
       "recipe": {
@@ -73841,7 +73831,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_shaded_quad_projection_g00568.imports.json",
-          "declaration": "include/town/menu/shaded_quad_projection_g00568.h"
+          "declaration": "include/town/scene/monster_hut/fading_hatch_ring.h"
         },
         {
           "symbol": "rsin",
@@ -73921,7 +73911,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/bicycle/start_player_bicycle_ride.c",
       "headers": [
-        "include/town/player/effect_handlers_g00576.h",
+        "include/town/player/bicycle/start_player_bicycle_ride.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74021,7 +74011,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/sprite_group_attachment_callbacks.c",
       "headers": [
-        "include/town/player/pending_record_values_g00577.h",
+        "include/town/player/sprite_group_attachment_callbacks.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74071,7 +74061,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_pending_record_values_g00577.imports.json",
-          "declaration": "include/town/player/pending_record_values_g00577.h"
+          "declaration": "include/town/player/sprite_group_attachment_callbacks.h"
         },
         {
           "symbol": "D_80082E80",
@@ -74118,7 +74108,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/bicycle/bicycle_object_lifecycle.c",
       "headers": [
-        "include/town/player/scene_object_updates_g00578.h",
+        "include/town/player/bicycle/bicycle_object_lifecycle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74417,7 +74407,7 @@
       "region": "link_image_3ef000",
       "source": "src/town/scene/general_store/octopus_dumplings_interaction.c",
       "headers": [
-        "include/town/scene/progress_interaction_g00708.h",
+        "include/town/scene/general_store/octopus_dumplings_interaction.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74536,7 +74526,7 @@
       "region": "link_image_3ef000",
       "source": "src/town/scene/general_store/select_object_sets_by_progress.c",
       "headers": [
-        "include/town/scene/scene_choice_g00709.h",
+        "include/town/scene/general_store/prepare_progress_choice_table.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74795,7 +74785,7 @@
       "region": "link_image_3ef000",
       "source": "src/town/scene/general_store/flagged_entry_actions_g00711.c",
       "headers": [
-        "include/town/scene/flagged_entry_actions_g00711.h",
+        "include/town/scene/general_store/furniture_purchases_and_removal.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74882,7 +74872,7 @@
       "region": "link_image_3ef000",
       "source": "src/town/scene/general_store/buy_and_sell_selected_items.c",
       "headers": [
-        "include/town/scene/value_handler_modes_g00712.h",
+        "include/town/scene/general_store/purchase_and_sale_entries.h",
         "include/common.h"
       ],
       "recipe": {
@@ -74942,7 +74932,7 @@
       "region": "w4t2_bank_3fe0d0",
       "source": "src/town/scene/opening/context_callback_g00713.c",
       "headers": [
-        "include/town/scene/context_callback_g00713.h",
+        "include/town/scene/opening/birth_event_start_and_resume.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75033,7 +75023,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/start_home_event_or_select_entry.c",
       "headers": [
-        "include/town/scene/event_selection_g00721.h",
+        "include/town/scene/player_home/event_selection.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75188,7 +75178,7 @@
       "region": "r121o_40050C",
       "source": "src/town/scene/common/buy_and_sell_selected_items.c",
       "headers": [
-        "include/town/scene/flagged_entry_followup_g00725.h",
+        "include/town/scene/common/buy_and_sell_selected_items.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75247,7 +75237,7 @@
       "region": "link_ll34_51e000_80016000",
       "source": "src/town/scene/pool/pool_event_flag_reset_and_selection.c",
       "headers": [
-        "include/town/scene/event_state_dispatch_g00731.h",
+        "include/town/scene/pool/event_rules_and_flags.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75343,7 +75333,7 @@
       "region": "link_ll34_552000_80016000",
       "source": "src/town/scene/restaurant/patty_responses_and_event_dispatch.c",
       "headers": [
-        "include/town/scene/global_mode_dispatch_g00734.h",
+        "include/town/scene/restaurant/dispatch_by_scene_cell_code.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75441,7 +75431,7 @@
       "region": "link_ll34_594800_80016000",
       "source": "src/town/scene/hospital/random_response_groups.c",
       "headers": [
-        "include/town/scene/interface_setup_g00740.h",
+        "include/town/scene/hospital/random_response_groups.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75539,7 +75529,7 @@
       "region": "link_ll34_657800_80016000",
       "source": "src/town/scene/grandpa_house/event_cycle_and_random_flags.c",
       "headers": [
-        "include/town/scene/event_cycle_reset_g00753.h",
+        "include/town/scene/grandpa_house/event_cycle_and_random_flags.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75643,7 +75633,7 @@
       "region": "link_bank_1025000",
       "source": "src/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.c",
       "headers": [
-        "include/dungeon/monster/garuda/actor_status_events_g00019.h",
+        "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75695,7 +75685,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-          "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+          "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
         },
         {
           "symbol": "D_80083460",
@@ -75704,7 +75694,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-          "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+          "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
         },
         {
           "symbol": "D_801748E0",
@@ -75794,9 +75784,10 @@
           "basis": "respelled callback address: dispatch_garuda_actions, the C function linked at this address (config/names.tsv); formerly the address-only view D_80171058"
         },
         {
-          "symbol": "func_80173834",
+          "symbol": "func_80174574",
           "kind": "function",
-          "vma": 2149005364
+          "vma": 2149005364,
+          "basis": "second copy of this routine in the same image: the call carries the routine's own name, the address is that of the copy (config/link/copy_links.json)"
         }
       ],
       "review": {
@@ -75826,7 +75817,7 @@
       "region": "link_bank_10a3000",
       "source": "src/dungeon/monster/golem/golem_front_attack.c",
       "headers": [
-        "include/dungeon/monster/golem/actor_action_display_g00034.h",
+        "include/dungeon/monster/golem/golem_front_attack.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75860,7 +75851,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-          "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+          "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
         },
         {
           "symbol": "D_80083460",
@@ -75869,7 +75860,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-          "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+          "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
         },
         {
           "symbol": "D_80175F48",
@@ -75942,7 +75933,7 @@
       "region": "w4d1_be1000_bank",
       "source": "src/dungeon/monster/death/death_sleep_and_mp_recovery.c",
       "headers": [
-        "include/dungeon/monster/death/actor_status_flags_g00165.h",
+        "include/dungeon/monster/death/death_sleep_and_mp_recovery.h",
         "include/common.h"
       ],
       "recipe": {
@@ -75994,7 +75985,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-          "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+          "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
         },
         {
           "symbol": "D_80083460",
@@ -76003,7 +75994,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-          "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+          "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
         },
         {
           "symbol": "D_80174684",
@@ -76093,9 +76084,10 @@
           "basis": "respelled callback address: dispatch_death_actions, the C function linked at this address (config/names.tsv); formerly the address-only view D_801719DC"
         },
         {
-          "symbol": "func_801743F0",
+          "symbol": "func_80174574",
           "kind": "function",
-          "vma": 2149008368
+          "vma": 2149008368,
+          "basis": "second copy of this routine in the same image: the call carries the routine's own name, the address is that of the copy (config/link/copy_links.json)"
         }
       ],
       "review": {
@@ -76125,7 +76117,7 @@
       "region": "link_bank_e56c58",
       "source": "src/dungeon/monster/manoeva/manoeva_transform_and_restore.c",
       "headers": [
-        "include/dungeon/monster/manoeva/linked_entity_state_g00259.h",
+        "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76167,7 +76159,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
         },
         {
           "symbol": "D_80083460",
@@ -76176,7 +76168,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
         },
         {
           "symbol": "D_800E3D7C",
@@ -76270,7 +76262,7 @@
       "region": "link_bank_e56c58",
       "source": "src/dungeon/monster/manoeva/manoeva_split_launch.c",
       "headers": [
-        "include/dungeon/monster/manoeva/knockback_travel_g00260.h",
+        "include/dungeon/monster/manoeva/manoeva_split_launch.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76304,7 +76296,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -76313,7 +76305,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
         },
         {
           "symbol": "D_80083160",
@@ -76322,7 +76314,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
         },
         {
           "symbol": "D_80083460",
@@ -76331,7 +76323,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-          "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+          "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
         },
         {
           "symbol": "D_800E3D7C",
@@ -76426,7 +76418,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/bookshelf/fall_and_impact.c",
       "headers": [
-        "include/town/menu/paired_offset_effects_g00579.h",
+        "include/town/event/bookshelf/fall_and_impact.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76503,7 +76495,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/card_boot_directory_and_format.c",
       "headers": [
-        "include/frontend/card/card_directory_operations_g00377.h",
+        "include/frontend/libcard/card_boot_directory_and_format.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76674,7 +76666,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/save_file_load_and_write.c",
       "headers": [
-        "include/frontend/card/save_file_updates_g00378.h",
+        "include/frontend/libcard/save_file_load_and_write.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76716,7 +76708,7 @@
           "view_bytes": 640,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_save_file_updates_g00378.imports.json",
-          "declaration": "include/modules/main_server_ship.h"
+          "declaration": "include/frontend/libcard/boot_card_server_state.h"
         },
         {
           "symbol": "func_80021B18",
@@ -76781,7 +76773,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/message/dialog_frame_setup.c",
       "headers": [
-        "include/frontend/libcard/dialog_packet_setup_g00380.h",
+        "include/frontend/libcard/message/dialog_frame_setup.h",
         "include/common.h"
       ],
       "recipe": {
@@ -76848,7 +76840,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/message_dialog_lifecycle.c",
       "headers": [
-        "include/frontend/libcard/message_dialog_lifecycle_g00381.h",
+        "include/frontend/libcard/message_dialog_lifecycle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77017,7 +77009,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/message/slot_window_layout.c",
       "headers": [
-        "include/frontend/libcard/occupied_slot_window_g00386.h",
+        "include/frontend/libcard/message/slot_window_layout.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77075,7 +77067,7 @@
           "view_bytes": 16,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
-          "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
+          "declaration": "include/frontend/libcard/message/slot_window_layout.h"
         },
         {
           "symbol": "D_80083E98",
@@ -77084,7 +77076,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
-          "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
+          "declaration": "include/frontend/libcard/message/slot_window_layout.h"
         },
         {
           "symbol": "func_80023B18",
@@ -77144,7 +77136,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/slot_detail_refresh.c",
       "headers": [
-        "include/frontend/libcard/slot_detail_refresh_g00388.h",
+        "include/frontend/libcard/slot_detail_refresh.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77226,7 +77218,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_slot_detail_refresh_g00388.imports.json",
-          "declaration": "include/frontend/libcard/slot_detail_refresh_g00388.h"
+          "declaration": "include/frontend/libcard/slot_detail_refresh.h"
         },
         {
           "symbol": "func_80022138",
@@ -77291,7 +77283,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/card_boot_save_slot_copy.c",
       "headers": [
-        "include/frontend/card/save_copy_completion_g00392.h",
+        "include/frontend/libcard/card_boot_save_slot_copy.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77579,7 +77571,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/event/select_and_dispatch_home_events.c",
       "headers": [
-        "include/town/scene/event/start_dispatch_event_g01230.h",
+        "include/town/scene/player_home/event/selection_and_dispatch.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77708,7 +77700,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/motion/steep_right_step_offsets.c",
       "headers": [
-        "include/town/scene/apply_global_pointer_deltas_a_g01232.h",
+        "include/town/scene/player_home/motion/steep_right_step_offsets.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77814,7 +77806,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/motion/steep_left_step_variants.c",
       "headers": [
-        "include/town/scene/apply_global_delta_record_b_g01233.h",
+        "include/town/scene/player_home/motion/steep_left_step_offsets.h",
         "include/common.h"
       ],
       "recipe": {
@@ -77920,7 +77912,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/motion/shallow_right_step_variants.c",
       "headers": [
-        "include/town/scene/apply_global_delta_record_f_g01234.h",
+        "include/town/scene/player_home/motion/shallow_right_step_offsets.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78026,7 +78018,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/motion/shallow_left_step_offsets.c",
       "headers": [
-        "include/town/scene/apply_global_delta_record_j_g01235.h",
+        "include/town/scene/player_home/motion/shallow_left_step_offsets.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78132,7 +78124,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/angel/flight_and_camera.c",
       "headers": [
-        "include/town/person/object/initialize_object_resources_g01178.h",
+        "include/town/person/angel/flight_and_camera.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78198,7 +78190,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_initialize_object_resources_g01178.imports.json",
-          "declaration": "include/town/person/object/initialize_object_resources_g01178.h"
+          "declaration": "include/town/person/angel/flight_and_camera.h"
         },
         {
           "symbol": "D_80083780",
@@ -78207,7 +78199,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_initialize_object_resources_g01178.imports.json",
-          "declaration": "include/town/person/object/initialize_object_resources_g01178.h"
+          "declaration": "include/town/person/angel/flight_and_camera.h"
         },
         {
           "symbol": "D_800D50DC",
@@ -78357,7 +78349,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_uncle_group.c",
       "headers": [
-        "include/town/person/initialize_scene_slot_b_g01187.h",
+        "include/town/person/init/init_uncle_group.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78496,7 +78488,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/motion/move_flag_object_until_timer_expiry_g01192.c",
       "headers": [
-        "include/town/person/motion/move_flag_object_until_timer_expiry_g01192.h",
+        "include/town/person/motion/timed_flag_object_steps.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78597,7 +78589,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/person/init/init_shin_group.c",
       "headers": [
-        "include/town/person/configure_actor_slot_e_g01193.h",
+        "include/town/person/init/init_shin_group.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78720,7 +78712,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/object/lit_mesh_objects.c",
       "headers": [
-        "include/town/map/object/clear_object_link_and_mark_complete_g01169.h",
+        "include/town/map/object/lit_mesh_objects.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78802,7 +78794,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_clear_object_link_and_mark_complete_g01169.imports.json",
-          "declaration": "include/town/map/object/clear_object_link_and_mark_complete_g01169.h"
+          "declaration": "include/town/map/object/lit_mesh_objects.h"
         },
         {
           "symbol": "D_80083160",
@@ -78811,7 +78803,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_clear_object_link_and_mark_complete_g01169.imports.json",
-          "declaration": "include/town/map/object/clear_object_link_and_mark_complete_g01169.h"
+          "declaration": "include/town/map/object/lit_mesh_objects.h"
         },
         {
           "symbol": "D_800D1BDC",
@@ -78879,7 +78871,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/door_approach.c",
       "headers": [
-        "include/town/player/approach_player_angle_target_g01125.h",
+        "include/town/player/door_approach.h",
         "include/common.h"
       ],
       "recipe": {
@@ -78959,7 +78951,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/bicycle/riding_controls_and_dismount.c",
       "headers": [
-        "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h",
+        "include/town/player/bicycle/riding_controls_and_dismount.h",
         "include/common.h"
       ],
       "recipe": {
@@ -79041,7 +79033,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_initialize_effect_and_adjust_value_g01140.imports.json",
-          "declaration": "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+          "declaration": "include/town/player/bicycle/riding_controls_and_dismount.h"
         },
         {
           "symbol": "D_80083780",
@@ -79050,7 +79042,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_initialize_effect_and_adjust_value_g01140.imports.json",
-          "declaration": "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+          "declaration": "include/town/player/bicycle/riding_controls_and_dismount.h"
         },
         {
           "symbol": "D_800CFCB4",
@@ -79296,7 +79288,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/door/mesh_parts.c",
       "headers": [
-        "include/town/menu/object/allocate_and_initialize_display_object_g01137.h",
+        "include/town/map/door/mesh_parts.h",
         "include/common.h"
       ],
       "recipe": {
@@ -79362,7 +79354,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-          "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
+          "declaration": "include/town/map/door/mesh_parts.h"
         },
         {
           "symbol": "D_80083160",
@@ -79371,7 +79363,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-          "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
+          "declaration": "include/town/map/door/mesh_parts.h"
         },
         {
           "symbol": "func_8003FD64",
@@ -79426,7 +79418,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/item/full_recovery_circle.c",
       "headers": [
-        "include/dungeon/item/begin_familiar_restoration_effects_g01015.h",
+        "include/dungeon/item/full_recovery_circle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -79476,7 +79468,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
+          "declaration": "include/dungeon/item/full_recovery_circle.h"
         },
         {
           "symbol": "D_80082E80",
@@ -79485,7 +79477,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
+          "declaration": "include/dungeon/item/full_recovery_circle.h"
         },
         {
           "symbol": "D_80083460",
@@ -79494,7 +79486,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
+          "declaration": "include/dungeon/item/full_recovery_circle.h"
         },
         {
           "symbol": "D_80083498",
@@ -79503,7 +79495,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
+          "declaration": "include/dungeon/item/full_recovery_circle.h"
         },
         {
           "symbol": "D_80083780",
@@ -79512,7 +79504,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
+          "declaration": "include/dungeon/item/full_recovery_circle.h"
         },
         {
           "symbol": "D_800DDE84",
@@ -79662,7 +79654,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/card_chooser_open_and_close.c",
       "headers": [
-        "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h",
+        "include/frontend/libcard/card_chooser_open_and_close.h",
         "include/common.h"
       ],
       "recipe": {
@@ -79720,7 +79712,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-          "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+          "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
         },
         {
           "symbol": "D_800814A0",
@@ -79729,7 +79721,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-          "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+          "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
         },
         {
           "symbol": "D_80083160",
@@ -79738,7 +79730,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/main_card_boot_stop_timer_and_init_server_g01041.imports.json",
-          "declaration": "include/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+          "declaration": "include/frontend/libcard/card_chooser_open_and_close.h"
         },
         {
           "symbol": "func_80020EA0",
@@ -79813,7 +79805,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/state/spawn_and_flag_object_parts_g01128.c",
       "headers": [
-        "include/town/event/state/spawn_and_flag_object_parts_g01128.h",
+        "include/town/event/state/object_breakage_and_debris.h",
         "include/common.h"
       ],
       "recipe": {
@@ -79895,7 +79887,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_spawn_and_flag_object_parts_g01128.imports.json",
-          "declaration": "include/town/event/state/spawn_and_flag_object_parts_g01128.h"
+          "declaration": "include/town/event/state/object_breakage_and_debris.h"
         },
         {
           "symbol": "D_800D06C8",
@@ -80033,7 +80025,7 @@
       "region": "link_ll34_3e5000_80016000",
       "source": "src/town/scene/player_home/build_spawn_lists_by_selection_and_rank.c",
       "headers": [
-        "include/town/scene/build_selected_entry_output_g01237.h",
+        "include/town/scene/player_home/spawn_lists_and_rank_offsets.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80247,7 +80239,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/map_surface_queries.c",
       "headers": [
-        "include/town/map/forward_surface_query_with_argument_g01117.h",
+        "include/town/map/map_surface_queries.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80369,7 +80361,7 @@
           "view_bytes": 504,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_forward_surface_query_with_argument_g01117.imports.json",
-          "declaration": "include/town/map/forward_surface_query_with_argument_g01117.h"
+          "declaration": "include/town/map/map_surface_queries.h"
         },
         {
           "symbol": "D_800CFCAC",
@@ -80428,7 +80420,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/scene/monster_hut/item_pickup_and_egg_hatching.c",
       "headers": [
-        "include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h",
+        "include/town/scene/monster_hut/item_pickup_and_egg_hatching.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80527,7 +80519,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_update_position_displacement_dispatch_active_entity_handler_g01131.imports.json",
-          "declaration": "include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+          "declaration": "include/town/scene/monster_hut/item_pickup_and_egg_hatching.h"
         },
         {
           "symbol": "func_80093328",
@@ -80697,7 +80689,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/bookshelf/bouncing_emote_sprites.c",
       "headers": [
-        "include/town/menu/object/create_positioned_sprite_object_g01142.h",
+        "include/town/event/bookshelf/bouncing_emote_sprites.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80755,7 +80747,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_create_positioned_sprite_object_g01142.imports.json",
-          "declaration": "include/town/menu/object/create_positioned_sprite_object_g01142.h"
+          "declaration": "include/town/event/bookshelf/bouncing_emote_sprites.h"
         },
         {
           "symbol": "D_800D0DF0",
@@ -80836,7 +80828,7 @@
       "region": "sweep_2AB9C0",
       "source": "src/town/scene/common/carried_item_list.c",
       "headers": [
-        "include/town/shop/object/lshop_g00008.h",
+        "include/town/scene/common/carried_item_list.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80943,7 +80935,7 @@
       "region": "r101_rc2_res_EFF000_F004E8",
       "source": "src/dungeon/monster/weadog/spell_charge_particles.c",
       "headers": [
-        "include/dungeon/monster/weadog/steer_effect_toward_target_g00278.h",
+        "include/dungeon/monster/weadog/spell_charge_particles.h",
         "include/common.h"
       ],
       "recipe": {
@@ -80985,7 +80977,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_steer_effect_toward_target_g00278.imports.json",
-          "declaration": "include/dungeon/monster/weadog/steer_effect_toward_target_g00278.h"
+          "declaration": "include/dungeon/monster/weadog/spell_charge_particles.h"
         },
         {
           "symbol": "func_8003DE58",
@@ -81041,7 +81033,7 @@
       "region": "sweep_2AB9C0",
       "source": "src/town/scene/common/shop_transactions.c",
       "headers": [
-        "include/town/shop/state/set_lshop_special_flag_g00699.h",
+        "include/town/scene/common/shop_transactions.h",
         "include/common.h"
       ],
       "recipe": {
@@ -81115,7 +81107,7 @@
       "region": "sweep_2AB9C0",
       "source": "src/town/scene/common/script_position_and_step_setters.c",
       "headers": [
-        "include/town/scene/set_scaled_record_coordinates_g00704.h",
+        "include/town/scene/common/scene_position_and_destination_setters.h",
         "include/common.h"
       ],
       "recipe": {
@@ -81217,7 +81209,7 @@
       "region": "sweep_2AB9C0",
       "source": "src/town/scene/common/squared_distance_and_nearest_point.c",
       "headers": [
-        "include/town/player/squared_distance_g00705.h",
+        "include/town/scene/common/squared_distance_and_nearest_point.h",
         "include/common.h"
       ],
       "recipe": {
@@ -81295,7 +81287,7 @@
       "region": "link_ll34_581000_80016000",
       "source": "src/town/scene/common/price_and_give_medicinal_herb.c",
       "headers": [
-        "include/town/scene/service/cache_scaled_service_result_g00738.h",
+        "include/town/scene/hospital/price_and_give_medicinal_herb.h",
         "include/common.h"
       ],
       "recipe": {
@@ -81371,7 +81363,7 @@
       "region": "link_bank_e2d000",
       "source": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "headers": [
-        "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h",
+        "include/dungeon/monster/cyclone/cyclone_appetite_change.h",
         "include/common.h"
       ],
       "recipe": {
@@ -81429,7 +81421,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-          "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+          "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -81438,7 +81430,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-          "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+          "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
         },
         {
           "symbol": "D_80083160",
@@ -81447,7 +81439,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-          "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+          "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
         },
         {
           "symbol": "D_80083460",
@@ -81456,7 +81448,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-          "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
+          "declaration": "include/dungeon/monster/cyclone/cyclone_appetite_change.h"
         },
         {
           "symbol": "D_801764A0",
@@ -82013,7 +82005,7 @@
       "region": "xfer_main_25CA6C",
       "source": "src/frontend/libcard/message/dialog_choice_highlight.c",
       "headers": [
-        "include/frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.h",
+        "include/frontend/libcard/message/dialog_choice_highlight.h",
         "include/common.h"
       ],
       "recipe": {
@@ -82113,7 +82105,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/position/read_map_cell_at_tile_g01115.c",
       "headers": [
-        "include/town/map/position/read_map_cell_at_tile_g01115.h",
+        "include/town/map/town_map_image_packing.h",
         "include/common.h"
       ],
       "recipe": {
@@ -82213,7 +82205,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_read_map_cell_at_tile_g01115.imports.json",
-          "declaration": "include/town/map/position/read_map_cell_at_tile_g01115.h"
+          "declaration": "include/town/map/town_map_image_packing.h"
         },
         {
           "symbol": "D_800CFCA8",
@@ -82280,7 +82272,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/player/sprite_frames_by_mode_and_view_angle.c",
       "headers": [
-        "include/town/player/call_the_handler_selects_nonzero_entry_g01123.h",
+        "include/town/player/sprite_frames_by_mode_and_view_angle.h",
         "include/common.h"
       ],
       "recipe": {
@@ -82376,7 +82368,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/map/loose_item_respawn.c",
       "headers": [
-        "include/town/shop/position_object_initialization_g01134.h",
+        "include/town/map/loose_item_respawn.h",
         "include/common.h"
       ],
       "recipe": {
@@ -82587,7 +82579,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/event/item_query_checks_g01145.c",
       "headers": [
-        "include/town/event/item_query_checks_g01145.h",
+        "include/town/event/carried_item_responses.h",
         "include/common.h"
       ],
       "recipe": {
@@ -82734,7 +82726,7 @@
           "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_8006C894",
@@ -82743,7 +82735,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_8006C8F7",
@@ -82752,7 +82744,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_8006C982",
@@ -82761,7 +82753,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_8006C9E4",
@@ -82770,7 +82762,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_80081498",
@@ -82779,7 +82771,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/event/carried_item_responses.h"
         },
         {
           "symbol": "D_800834B8",
@@ -82915,7 +82907,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/item_menu/inventory_input_and_page_updates.c",
       "headers": [
-        "include/town/shop/item/update_item_menu_record_g01150.h",
+        "include/town/shop/item_menu/inventory_input_and_page_updates.h",
         "include/common.h"
       ],
       "recipe": {
@@ -83095,7 +83087,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/shop/item_move_menu_selection_and_paging.c",
       "headers": [
-        "include/town/shop/dispatch_indexed_handler_g01154.h",
+        "include/town/shop/item_move_menu_selection_and_paging.h",
         "include/common.h"
       ],
       "recipe": {
@@ -83190,7 +83182,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/menu/storage/item_transfer_menu.c",
       "headers": [
-        "include/town/shop/resource_entry_initialization_g01156.h",
+        "include/town/menu/storage/item_transfer_menu.h",
         "include/common.h"
       ],
       "recipe": {
@@ -83473,7 +83465,7 @@
       "region": "xfer_dungeon_A3000",
       "source": "src/dungeon/spell/casting_and_effect_loading.c",
       "headers": [
-        "include/dungeon/actor/spell_resource_ids_g01008.h",
+        "include/dungeon/spell/casting_and_effect_loading.h",
         "include/common.h"
       ],
       "recipe": {
@@ -83532,7 +83524,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_spell_resource_ids_g01008.imports.json",
-          "declaration": "include/dungeon/actor/spell_resource_ids_g01008.h"
+          "declaration": "include/dungeon/spell/casting_and_effect_loading.h"
         },
         {
           "symbol": "D_8006DE24",
@@ -83541,7 +83533,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_spell_resource_ids_g01008.imports.json",
-          "declaration": "include/dungeon/actor/spell_resource_ids_g01008.h"
+          "declaration": "include/dungeon/spell/casting_and_effect_loading.h"
         },
         {
           "symbol": "D_800814A0",
@@ -83550,7 +83542,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_spell_resource_ids_g01008.imports.json",
-          "declaration": "include/dungeon/actor/spell_resource_ids_g01008.h"
+          "declaration": "include/dungeon/spell/casting_and_effect_loading.h"
         },
         {
           "symbol": "D_80082E80",
@@ -83559,7 +83551,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_spell_resource_ids_g01008.imports.json",
-          "declaration": "include/dungeon/actor/spell_resource_ids_g01008.h"
+          "declaration": "include/dungeon/spell/casting_and_effect_loading.h"
         },
         {
           "symbol": "D_80083498",
@@ -83568,7 +83560,7 @@
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_spell_resource_ids_g01008.imports.json",
-          "declaration": "include/dungeon/actor/spell_resource_ids_g01008.h"
+          "declaration": "include/dungeon/spell/casting_and_effect_loading.h"
         },
         {
           "symbol": "D_80089080",
@@ -83809,7 +83801,7 @@
       "region": "xfer_town_B000",
       "source": "src/town/system/collision/scene_collider_list.c",
       "headers": [
-        "include/town/scene/object/prepend_scene_list_node_g01118.h",
+        "include/town/system/collision/insert_and_initialize_colliders.h",
         "include/common.h"
       ],
       "recipe": {
@@ -84540,7 +84532,7 @@
           "view_bytes": 10,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
-          "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+          "declaration": "include/town/map/camera_tile_transparency.h"
         },
         {
           "symbol": "D_80081508",

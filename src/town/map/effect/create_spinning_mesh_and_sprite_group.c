@@ -15,7 +15,7 @@
 #include "shared/object_node.h"
 #include "town/map/state.h"
 #include "town/map/state_callbacks_api.h"
-#include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "town/map/object/lit_mesh_objects.h"
 
 void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {

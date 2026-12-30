@@ -17,7 +17,7 @@
 /* Effect quad projection, child particle updates, and a moving status-effect sequence. */
 
 struct ObjectPosition;
-#include "dungeon/effect/particle/project_textured_quad_or_callback.h"
+#include "dungeon/spell/dewall.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
@@ -31,7 +31,7 @@ struct ObjectPosition;
 #include "shared/object_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "dungeon/effect/screen.h"
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
@@ -298,7 +298,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     s32 tpage;
     s32 sprite_clut;
     s32 blend_override;
-    s32 material_flags;
+    s32 render_flags;
     u8 primitive_code;
     u8 sprite_code;
 
@@ -426,9 +426,9 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
 
                         primitive_code = texture->code;
                         sprite->color.c.cd = primitive_code;
-                        material_flags = scratch->render_flags;
-                        if (material_flags & SPRITE_SET_SEMI_TRANS) {
-                            if (material_flags & SPRITE_SEMI_TRANS) {
+                        render_flags = scratch->render_flags;
+                        if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                            if (render_flags & SPRITE_SEMI_TRANS) {
                                 sprite_code = primitive_code | GPU_CODE_SEMI_TRANS;
                                 sprite->color.c.cd = sprite_code;
                             } else {

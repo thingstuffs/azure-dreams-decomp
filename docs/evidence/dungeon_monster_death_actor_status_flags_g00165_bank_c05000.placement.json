@@ -90,7 +90,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-        "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+        "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
       },
       {
         "symbol": "D_80083460",
@@ -99,7 +99,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-        "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+        "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
       },
       {
         "symbol": "D_80174684",
@@ -194,7 +194,7 @@
         "vma": 2148850140
       },
       {
-        "symbol": "func_801743F0",
+        "symbol": "func_80174574",
         "kind": "function",
         "vma": 2148860912
       }

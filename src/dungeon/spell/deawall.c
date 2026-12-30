@@ -14,8 +14,8 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 /* Status application, shaded particles, terrain-seeking motion, and rotating target effects. */
-#include "dungeon/effect/particle/view_parameter_transition.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/spell/deawall.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -660,9 +660,9 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
         effect_data->timer = next_frame;
         if (next_frame >= 31) {
-            s32 effect_active = attached_particles_alive;
+            s32 particles_alive = attached_particles_alive;
             effect_data->timer = old_frame;
-            if (effect_active == ATTACHED_PARTICLES_QUIET) {
+            if (particles_alive == ATTACHED_PARTICLES_QUIET) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(effect_data);
             } else {

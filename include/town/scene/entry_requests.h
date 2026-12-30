@@ -10,7 +10,7 @@ struct SceneObjectSet;
 
 s32 process_current_cell_and_clear(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
-s32 apply_flagged_choice_and_reserve_unless_pad20(struct SceneObjectSet *set, s32 entry_index);
+s32 apply_flagged_choice_reserve_unless_pad20(struct SceneObjectSet *set, s32 entry_index);
 s32 select_based_parameters(struct SceneObjectSet *set, s32 entry_index);
 u8 *select_hospital_response_by_naoruru_flag(struct SceneObjectSet *set, s32 unused, s32 person_id);
 u8 *set_entry_flag_and_get_response(struct SceneObjectSet *set, s32 entry_index);
@@ -63,7 +63,7 @@ extern u8 grandpa_house_kind_46_override_response[];
 extern ScenePositionEntry scene_operation_5be_entries[];
 void request_home_bath_rescan(void);
 
-/* enable_position_offset.c */
+/* request_vivian_outing_rescan.c */
 void request_vivian_outing_rescan(void);
 
 #endif

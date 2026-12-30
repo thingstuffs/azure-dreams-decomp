@@ -10,7 +10,7 @@
 #include "engine/scene/command_words.h"
 #include "slus/cue_parameters_data.h"
 #include "engine/util.h"
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 #include "sdk/libcd.h"
 #include "slus.h"
 #include "slus/data.h"
@@ -664,7 +664,7 @@ enum CdPhaseOffset {
 /* Reads and validates the CD location, returning its sector position or zero. */
 s32 query_validated_cd_sector_with_retry(void)
 {
-    u32 saved_loc;
+    u32 saved_command_result;
     u8 cd_loc[CD_LOCATION_BYTES];
     u8 sync_result[CD_RESULT_BYTES]; /* CdSync copies eight result bytes. */
     s32 retries_left;
@@ -672,7 +672,7 @@ s32 query_validated_cd_sector_with_retry(void)
     u8 index_is_zero;
     u8 *recovery_state;
 
-    saved_loc = cd_command_result.first_word;
+    saved_command_result = cd_command_result.first_word;
     cd_command_result.first_word = 0;
 
     if (CdSync(CD_SYNC_POLL, sync_result) != CdlComplete) {
@@ -713,7 +713,7 @@ L8003F3A4:
             cd_set_mode_with_retry();
             goto L8003F3A4;
         }
-        cd_command_result.first_word = saved_loc;
+        cd_command_result.first_word = saved_command_result;
         retries_left = 0x10;
     }
 

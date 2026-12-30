@@ -1,7 +1,7 @@
 /* Draw a fading ring around the selected bobbing item using sixteen shaded quads between two radii with a common
  * centre. */
 #include "shared/sprite_frame_state.h"
-#include "town/menu/shaded_quad_projection_g00568.h"
+#include "town/scene/monster_hut/fading_hatch_ring.h"
 #include "shared/game_work.h"
 #include "town/menu.h"
 #include "town/menu/line_effects.h"

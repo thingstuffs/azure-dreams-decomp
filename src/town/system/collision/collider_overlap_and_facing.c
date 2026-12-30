@@ -1,5 +1,5 @@
 /* Active object overlap. */
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 #include "town/scene.h"
 #include "shared/direction.h"
 

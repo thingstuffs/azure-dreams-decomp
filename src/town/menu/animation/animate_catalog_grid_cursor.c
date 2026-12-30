@@ -13,7 +13,7 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
     s32 slot_index;
     s32 column_offset;
     s32 previous_row;
-    ItemMenuPartPosition *source_sprite;
+    ItemMenuPartPosition *cursor_position;
     ItemMenuPartPosition *hidden_sprite;
 
     switch (display->transition_frame) {
@@ -44,7 +44,7 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
     }
     display->parts[CATALOG_CURSOR_PART]->vector->position.offset_x = display->parts[CATALOG_CURSOR_PART]->position->x;
     display->parts[CATALOG_CURSOR_PART]->vector->position.offset_y = display->parts[CATALOG_CURSOR_PART]->position->y;
-    source_sprite = display->parts[CATALOG_CURSOR_PART]->position;
-    source_sprite->scale_x = source_sprite->scale_y = ONE / 2;
+    cursor_position = display->parts[CATALOG_CURSOR_PART]->position;
+    cursor_position->scale_x = cursor_position->scale_y = ONE / 2;
 
 }

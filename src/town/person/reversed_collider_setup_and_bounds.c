@@ -1,7 +1,7 @@
 /* Set the object's height for the map and face its collider opposite its heading. Choose between two collision
  * bounds by angle. */
 #include "slus/map_state.h"
-#include "town/person/transform_state_g00657.h"
+#include "town/person/reversed_collider_setup_and_bounds.h"
 #include "town/person.h"
 #include "town/scene.h"
 #include "shared/direction.h"

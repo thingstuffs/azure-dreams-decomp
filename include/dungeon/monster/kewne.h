@@ -8,7 +8,6 @@
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu_types.h"
 
-
 void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
@@ -82,7 +81,6 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 
 void try_begin_kewne_idle_turn(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-
 extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_ellipse_attack_strike_direction_frames[8];
@@ -97,7 +95,6 @@ extern u8 kewne_trail_attack_strike_direction_frames[];
 extern u8 kewne_hurt_direction_frames[];
 extern u8 kewne_spell_direction_frames[];
 
-
 extern u8 kewne_combined_spell_id;
 extern u8 kewne_spell_duration_table[];
 void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -106,24 +103,6 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-
-/* Linked copies of update_carried_monster. */
-void func_8017531C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_8017430C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80173AC0(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174890(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174520(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_8017412C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80173F28(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174218(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80173D10(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174250(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_801737B8(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174598(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_801737C4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80174060(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_801743E8(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_80173900(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* create_ellipse_ring_effect at 0x8017586C. */
 void create_parent_attached_effect(struct ObjectNodeHeader *, s16 *, u8 *);
@@ -153,10 +132,6 @@ enum KewneEllipseAttackPhase {
     KEWNE_ELLIPSE_ATTACK_GLIDE_BACK = 4, /* slow down on the way back */
     KEWNE_ELLIPSE_ATTACK_FINISH = 5, /* wait for tick 7 (off screen go on at once), then stop at the tile centre, spend MP, give control back */
 };
-
-struct LinkedParticleEffectBody;
-/* Linked copy of advance_linked_particle_effect_state. */
-void func_801756D4(struct LinkedParticleEffectBody *);
 
 /* What try_kewne_attack returns. */
 enum KewneAttackMode {

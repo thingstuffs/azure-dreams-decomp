@@ -41,7 +41,7 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
         scale = (orbit_index << 6) + 0x1000;
         sprite->scale_x = sprite->scale_y = scale;
         sprite->tpage_abr |= BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(effect, project_sprite_chain);
         position = effect->position;
         position->x.w.i = orbit->center_x + ((rsin(orbit->orbit_angle) * 2) >> 8);

@@ -13,7 +13,7 @@
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector) {
     ObjectPosition *position;
     SpriteFrameState *saved_sprite;
-    s16 result;
+    s16 item_result;
     u8 item_type;
     ActorRecord *actor = &player->actor;
     DungeonItemEntry *equipment_item;
@@ -21,7 +21,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
 
     position = NODE_HEADER(player)->position;
     saved_sprite = NODE_HEADER(player)->sprite;
-    result = 1;
+    item_result = 1;
     selected_item_record_alias.subject.item = select_item_record_pointer(item_selector);
     if (secondary_selector != 0) {
         selected_item_record_alias.secondary_item = select_item_record_pointer(secondary_selector);
@@ -59,7 +59,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
     case ITEM_KIND_GOODS:
     case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:
-        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, 0);
+        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, 0);
         break;
     case ITEM_KIND_EGG:
         player->action_item = selected_item_record_alias.subject.item;
@@ -71,5 +71,5 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
     default:
         break;
     }
-    return result;
+    return item_result;
 }

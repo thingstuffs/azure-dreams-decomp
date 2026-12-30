@@ -9,7 +9,7 @@
 void ease_panel_toward_target(AnimatedMenuPanelBody *panel) {
     s32 delta_x, delta_y;
     delta_x = panel->target_x - panel->elements[0].block.fields.x;
-    panel->elements[0].block.fields.x = panel->elements[0].block.fields.x + (delta_x >> 1);
+    panel->elements[0].block.fields.x += delta_x >> 1;
     delta_y = panel->target_y - panel->elements[0].block.fields.y;
-    panel->elements[0].block.fields.y = panel->elements[0].block.fields.y + (delta_y >> 1);
+    panel->elements[0].block.fields.y += delta_y >> 1;
 }

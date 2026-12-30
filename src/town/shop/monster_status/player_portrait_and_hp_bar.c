@@ -1,4 +1,4 @@
-#include "town/shop/display_element_layout_g00630.h"
+#include "town/shop/monster_status/player_portrait_and_hp_bar.h"
 #include "town/shop.h"
 #include "town/shop/object.h"
 

@@ -1,4 +1,4 @@
-#include "dungeon/player/special_table_index_g00320.h"
+#include "dungeon/player/item_slot_lookup_and_numbering.h"
 #include "shared/game_state.h"
 #include "dungeon/player.h"
 

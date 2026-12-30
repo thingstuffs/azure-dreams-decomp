@@ -4,7 +4,7 @@
 #include "shared/game_state.h"
 #include "dungeon/monster/baloon_frames.h"
 #include "common.h"
-#include "dungeon/actor/action_control_dispatch_g00352.h"
+#include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 #include "dungeon/monster/baloon.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"

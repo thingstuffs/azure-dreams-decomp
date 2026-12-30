@@ -1,4 +1,4 @@
-#include "modules/dungeon_ovl_19ba800.h"
+#include "dungeon/spell/thunder_blade.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/effect/jittering.h"
@@ -133,11 +133,11 @@ void update_thunder_blade_spell(TargetTintWork *body)
     }
     if (body->spell.phase >= TARGET_TINT_DELAY) {
         DungeonParameters *parameters = &target_tint_ellipse_parameters;
-        GpuRectBuffer draw_params;
+        GpuRectBuffer ellipse_rect;
 
-        draw_params.words[0] = RECT_WORD(0x360, 0x100);
-        draw_params.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(parameters, &draw_params, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
+        ellipse_rect.words[0] = RECT_WORD(0x360, 0x100);
+        ellipse_rect.words[1] = RECT_WORD(0x20, 0x20);
+        draw_textured_ellipse(parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         parameters->tex_u += 0x10;
     }
     target_tint_part_updates = 0;
@@ -176,7 +176,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     SpritePartCommand *table_end;
     SpritePartCommand *trail_commands;
     s32 arc_height;
-    s32 flags_value;
+    s32 global_flags;
     target_tint_part_updates++;
 
     switch (self->state) {
@@ -215,9 +215,9 @@ finish:
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i,
                       coords->z.w.i);
         NODE_HEADER(self)->flags |= NODE_REMOVE;
-        flags_value = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         self->state++;
-        object_flag_block.flags = flags_value;
+        object_flag_block.flags = global_flags;
         return;
 
     case DELAYED_ARC_FLY_TO_ANCHOR:

@@ -4,7 +4,7 @@
 /* Death effect projection, motion, fading, and object creation. */
 #include "shared/object_node.h"
 #include "dungeon/monster/death.h"
-#include "modules/dungeon_ovl_be1084.h"
+#include "dungeon/effect/particle/spell_particles.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 
@@ -133,7 +133,7 @@ void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPositio
 
 /* Creates a fading point effect at an offset from a spot 100 units above its parent, flying in toward that spot. */
 void create_parent_return_effect(
-    ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 duration,
+    ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 fade_level,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
     ObjectNodeHeader *effect;
@@ -155,16 +155,16 @@ void create_parent_return_effect(
         effect_data->target_y = parent_obj->position->y.w.i;
         effect_data->target_z = parent_obj->position->z.w.i;
 
-        effect_data->velocity_x = -(offset_x << 16) / (duration / 8) / 2;
-        effect_data->velocity_y = -(offset_y << 16) / (duration / 8) / 2;
-        effect_data->velocity_z = -(offset_z << 16) / (duration / 8) / 2;
+        effect_data->velocity_x = -(offset_x << 16) / (fade_level / 8) / 2;
+        effect_data->velocity_y = -(offset_y << 16) / (fade_level / 8) / 2;
+        effect_data->velocity_z = -(offset_z << 16) / (fade_level / 8) / 2;
 
-        effect_data->acceleration_x = -(offset_x << 16) / (duration / 8) / 4;
-        effect_data->acceleration_y = -(offset_y << 16) / (duration / 8) / 4;
-        effect_data->acceleration_z = -(offset_z << 16) / (duration / 8) / 4;
+        effect_data->acceleration_x = -(offset_x << 16) / (fade_level / 8) / 4;
+        effect_data->acceleration_y = -(offset_y << 16) / (fade_level / 8) / 4;
+        effect_data->acceleration_z = -(offset_z << 16) / (fade_level / 8) / 4;
 
         effect_data->unk_14 = effect_param;
-        effect_data->fade_level = duration;
+        effect_data->fade_level = fade_level;
         register_node(effect, build_projected_tile_packets);
         effect_data->base_color = color;
         effect_data->output_color = color;

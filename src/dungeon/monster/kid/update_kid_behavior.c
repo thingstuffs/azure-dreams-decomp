@@ -119,7 +119,7 @@ void update_kid_behavior(ActorRecord *body, ObjectPosition *position,
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             body->tail.scratch.kid.bob_frame = 0;
-            func_80174218(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

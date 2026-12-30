@@ -20,7 +20,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     s32 depth_cue;
     s32 transform_flags;
     TEX_RECT *textured;
-    TEX_RECT *solid;
+    TEX_RECT *gradient;
     WindowModel *model;
     POLY_FT4 *tex_quad;
     POLY_G4 *gradient_quad;
@@ -34,7 +34,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
     model = desc->render.model;
     textured = &desc->textured;
-    solid = &desc->gradient;
+    gradient = &desc->gradient;
     displays = &g_game_work.draw_buffer;
 
     vertices[0].vx = vertices[2].vx = textured->origin.x;
@@ -81,10 +81,10 @@ void draw_window_rects(DRAW_DESC *desc) {
         AddPrim(&g_game_work.draw_buffer->orderTag[model->ordering_depth], tex_quad);
     }
 
-    vertices[0].vx = vertices[2].vx = solid->origin.x;
-    vertices[1].vx = vertices[3].vx = solid->origin.x + solid->size.width;
-    vertices[0].vy = vertices[1].vy = solid->origin.y;
-    vertices[2].vy = vertices[3].vy = solid->origin.y + solid->size.height;
+    vertices[0].vx = vertices[2].vx = gradient->origin.x;
+    vertices[1].vx = vertices[3].vx = gradient->origin.x + gradient->size.width;
+    vertices[0].vy = vertices[1].vy = gradient->origin.y;
+    vertices[2].vy = vertices[3].vy = gradient->origin.y + gradient->size.height;
     vertices[0].vz = vertices[1].vz = vertices[2].vz = vertices[3].vz = 0;
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],

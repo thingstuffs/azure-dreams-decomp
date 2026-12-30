@@ -1,6 +1,6 @@
 #include "frontend/libcard/message_dialog.h"
 #include "frontend/libcard/display_node.h"
-#include "frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.h"
+#include "frontend/libcard/message/dialog_choice_highlight.h"
 #include "frontend/libcard/message.h"
 #include "shared/sprite_part_command.h"
 

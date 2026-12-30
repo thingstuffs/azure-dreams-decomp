@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_map_sound_selection_g00648.imports.json",
-      "declaration": "include/town/map/sound_selection_g00648.h"
+      "declaration": "include/town/map/town_sound_selection.h"
     }
   },
   "views": {},

@@ -6835,7 +6835,7 @@
      "vma": 2148972384
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148969772
     }
@@ -6966,7 +6966,7 @@
      "vma": 2148947808
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148945196
     }
@@ -7097,7 +7097,7 @@
      "vma": 2148923232
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148920620
     }
@@ -7228,7 +7228,7 @@
      "vma": 2148898656
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148896044
     }
@@ -7359,7 +7359,7 @@
      "vma": 2148874080
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148871468
     }
@@ -7490,7 +7490,7 @@
      "vma": 2148849504
     },
     {
-     "symbol": "func_80170D2C",
+     "symbol": "func_800D68F4",
      "kind": "function",
      "vma": 2148846892
     }
@@ -13082,7 +13082,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13091,7 +13091,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -13186,7 +13186,7 @@
      "vma": 2148970584
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148980788
     }
@@ -13246,7 +13246,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13255,7 +13255,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -13350,7 +13350,7 @@
      "vma": 2148946008
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148956212
     }
@@ -13410,7 +13410,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13419,7 +13419,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -13514,7 +13514,7 @@
      "vma": 2148921432
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148931636
     }
@@ -13574,7 +13574,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13583,7 +13583,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -13678,7 +13678,7 @@
      "vma": 2148896856
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148907060
     }
@@ -13738,7 +13738,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13747,7 +13747,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -13842,7 +13842,7 @@
      "vma": 2148872280
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148882484
     }
@@ -13902,7 +13902,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -13911,7 +13911,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_garuda_actor_status_events_g00019.imports.json",
-     "declaration": "include/dungeon/monster/garuda/actor_status_events_g00019.h"
+     "declaration": "include/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_801748E0",
@@ -14006,7 +14006,7 @@
      "vma": 2148847704
     },
     {
-     "symbol": "func_80173834",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148857908
     }
@@ -14048,7 +14048,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14057,7 +14057,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14143,7 +14143,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14152,7 +14152,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14238,7 +14238,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14247,7 +14247,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14333,7 +14333,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14342,7 +14342,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14428,7 +14428,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14437,7 +14437,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14523,7 +14523,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80083460",
@@ -14532,7 +14532,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_golem_actor_action_display_g00034.imports.json",
-     "declaration": "include/dungeon/monster/golem/actor_action_display_g00034.h"
+     "declaration": "include/dungeon/monster/golem/golem_front_attack.h"
     },
     {
      "symbol": "D_80175F48",
@@ -14636,7 +14636,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -14645,7 +14645,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -14740,7 +14740,7 @@
      "vma": 2148973020
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148983792
     }
@@ -14800,7 +14800,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -14809,7 +14809,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -14904,7 +14904,7 @@
      "vma": 2148948444
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148959216
     }
@@ -14964,7 +14964,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -14973,7 +14973,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -15068,7 +15068,7 @@
      "vma": 2148923868
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148934640
     }
@@ -15128,7 +15128,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -15137,7 +15137,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -15232,7 +15232,7 @@
      "vma": 2148899292
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148910064
     }
@@ -15292,7 +15292,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -15301,7 +15301,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -15396,7 +15396,7 @@
      "vma": 2148874716
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148885488
     }
@@ -15456,7 +15456,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80083460",
@@ -15465,7 +15465,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_death_actor_status_flags_g00165.imports.json",
-     "declaration": "include/dungeon/monster/death/actor_status_flags_g00165.h"
+     "declaration": "include/dungeon/monster/death/death_sleep_and_mp_recovery.h"
     },
     {
      "symbol": "D_80174684",
@@ -15560,7 +15560,7 @@
      "vma": 2148850140
     },
     {
-     "symbol": "func_801743F0",
+     "symbol": "func_80174574",
      "kind": "function",
      "vma": 2148860912
     }
@@ -15606,7 +15606,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -15615,7 +15615,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -15726,7 +15726,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -15735,7 +15735,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -15846,7 +15846,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -15855,7 +15855,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -15966,7 +15966,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -15975,7 +15975,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16086,7 +16086,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -16095,7 +16095,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16206,7 +16206,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_80083460",
@@ -16215,7 +16215,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_linked_entity_state_g00259.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/linked_entity_state_g00259.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_transform_and_restore.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16322,7 +16322,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -16331,7 +16331,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -16340,7 +16340,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -16349,7 +16349,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16456,7 +16456,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -16465,7 +16465,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -16474,7 +16474,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -16483,7 +16483,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16590,7 +16590,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -16599,7 +16599,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -16608,7 +16608,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -16617,7 +16617,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16724,7 +16724,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -16733,7 +16733,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -16742,7 +16742,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -16751,7 +16751,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16858,7 +16858,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -16867,7 +16867,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -16876,7 +16876,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -16885,7 +16885,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",
@@ -16992,7 +16992,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_8006CCE8",
@@ -17001,7 +17001,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083160",
@@ -17010,7 +17010,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_80083460",
@@ -17019,7 +17019,7 @@
      "view_bytes": 4,
      "owner": "resident_runtime:slus",
      "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-     "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+     "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
     },
     {
      "symbol": "D_800E3D7C",

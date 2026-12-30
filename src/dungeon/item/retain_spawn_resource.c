@@ -1,4 +1,4 @@
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"

@@ -21,7 +21,7 @@ s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, Sprit
     body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
-        actor->creature.facing = actor->creature.facing + (generate_random_value() & ANGLE_OCTANT_MASK);
+        actor->creature.facing += generate_random_value() & ANGLE_OCTANT_MASK;
     }
     body->action_id = PLAYER_STATE_FROG_ATTACK;
     body->action_phase = 0;

@@ -67,7 +67,7 @@ void update_encounter_retreat_fade(void) {
         actor->action_timer--;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
         if (actor->action_timer <= 0) {
-            func_80170CE0();
+            release_scripted_actor();
         }
     }
 

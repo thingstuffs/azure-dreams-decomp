@@ -10,7 +10,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
@@ -30,7 +30,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 actor_flags;
     s32 tile_delta;
     s32 axis_pos;
-    DungeonGlobalStatus *action_counter;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -98,9 +98,9 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
-        action_counter = &g_dungeon_status;
-        if (action_counter->activity_counts.parts.pending_movement_count != 0) {
-            action_counter->activity_counts.parts.pending_movement_count--;
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+            dungeon_status->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->creature.state_flags;

@@ -12,7 +12,7 @@ struct SpriteFrameState;
 /* create_brief_randomized_particle.c */
 void create_brief_randomized_particle(ObjectPosition *origin);
 
-/* create_paired_vector_color_effect.c */
+/* create_translucent_gradient_line.c */
 union SpriteColor;
 void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
                                        const union SpriteColor *colors, struct TownCollectionSequence *sequence);
@@ -26,7 +26,7 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 /* retire_transient_line_effect.c */
 void retire_transient_line_effect(struct TownCollectionLine *line);
 
-/* copy_scene_effect_until_timer_expires.c */
+/* follow_source_position_until_timer_expires.c */
 void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];

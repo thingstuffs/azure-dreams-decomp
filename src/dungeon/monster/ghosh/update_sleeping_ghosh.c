@@ -34,7 +34,7 @@
 /* Run Ghosh's sleep: get a 1 in 8 chance to wake on turns taken near the player, then return to its turn routine. */
 void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    SpriteFrameState *reference_pos;
+    SpriteFrameState *reference_sprite;
     DungeonGlobalStatus *activity_status;
     DungeonGlobalStatus *dungeon_status;
     ActorRecord *action_actor;
@@ -102,10 +102,10 @@ void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteF
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
             if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
-                reference_pos = &reference_tile_object;
+                reference_sprite = &reference_tile_object;
                 room_id = sprite->room_index;
-                if (((room_id == reference_pos->room_index && room_id >= 0) ||
-                     get_tile_chebyshev_distance(reference_pos, sprite) < WAKE_RANGE_TILES) &&
+                if (((room_id == reference_sprite->room_index && room_id >= 0) ||
+                     get_tile_chebyshev_distance(reference_sprite, sprite) < WAKE_RANGE_TILES) &&
                     (generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                     end_actor_status_effects(entity, STATUS_SLEEP);
                 }

@@ -77,7 +77,7 @@
      "row": "sdk/VSync"
     },
     {
-     "source": "include/slus/owned_80044698.h",
+     "source": "include/engine/audio/fade_sequence_and_wait_until_idle.h",
      "name": "VSync",
      "definition": "s32 VSync(s32 mode)",
      "signature": "s32(s32)",
@@ -1721,7 +1721,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/slus/jtbl_800517CC.h",
+     "source": "include/engine/effect/sine_motion_effect.h",
      "name": "rsin",
      "definition": "s32 rsin(s32)",
      "signature": "s32(s32)",
@@ -1741,7 +1741,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8()",
      "signature": "UNRESOLVED: old-style unspecified parameters",
@@ -1751,7 +1751,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8(s32)",
      "signature": "s32(s32)",
@@ -1951,7 +1951,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8(s32)",
      "signature": "s32(s32)",
@@ -1971,7 +1971,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_ovl_18a0800.h",
+     "source": "include/dungeon/spell/deamirror.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8(s32)",
      "signature": "s32(s32)",
@@ -1981,7 +1981,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_ovl_18ac800.h",
+     "source": "include/dungeon/spell/deomirror.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8(u32)",
      "signature": "s32(u32)",
@@ -2161,7 +2161,7 @@
      "row": "sdk/rsin"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_800644B8",
      "definition": "s32 func_800644B8(s32)",
      "signature": "s32(s32)",
@@ -2247,7 +2247,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/slus/jtbl_800517CC.h",
+     "source": "include/engine/effect/sine_motion_effect.h",
      "name": "rcos",
      "definition": "s32 rcos(s32)",
      "signature": "s32(s32)",
@@ -2257,7 +2257,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/town_map_props.h",
+     "source": "include/town/map/yorozu_props.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584(s32 angle)",
      "signature": "s32(s32)",
@@ -2267,7 +2267,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584()",
      "signature": "UNRESOLVED: old-style unspecified parameters",
@@ -2277,7 +2277,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584(s32)",
      "signature": "s32(s32)",
@@ -2407,7 +2407,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584(s32)",
      "signature": "s32(s32)",
@@ -2427,7 +2427,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/dungeon_ovl_18a0800.h",
+     "source": "include/dungeon/spell/deamirror.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584(s32)",
      "signature": "s32(s32)",
@@ -2547,7 +2547,7 @@
      "row": "sdk/rcos"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064584",
      "definition": "s32 func_80064584(s32)",
      "signature": "s32(s32)",
@@ -2594,7 +2594,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064624",
      "definition": "void func_80064624(s32, s32)",
      "signature": "void(s32,s32)",
@@ -2842,7 +2842,7 @@
      "row": "sdk/CompMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064840",
      "definition": "void func_80064840(void *, void *, void *)",
      "signature": "void(void*,void*,void*)",
@@ -3029,7 +3029,7 @@
      "row": "sdk/PushMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_800649A0",
      "definition": "void func_800649A0()",
      "signature": "UNRESOLVED: old-style unspecified parameters",
@@ -3234,7 +3234,7 @@
      "row": "sdk/PopMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064A40",
      "definition": "void func_80064A40(void)",
      "signature": "void(void)",
@@ -3387,7 +3387,7 @@
      "row": "sdk/ReadRotMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064AE0",
      "definition": "void func_80064AE0(void *)",
      "signature": "void(void*)",
@@ -3642,7 +3642,7 @@
      "row": "sdk/ScaleMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064BC0",
      "definition": "void func_80064BC0(void *, void *)",
      "signature": "void(void*,void*)",
@@ -3839,7 +3839,7 @@
      "row": "sdk/SetRotMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064CF0",
      "definition": "void func_80064CF0(void *)",
      "signature": "void(void*)",
@@ -3884,7 +3884,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064D20",
      "definition": "void func_80064D20(void *)",
      "signature": "void(void*)",
@@ -3928,7 +3928,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064D50",
      "definition": "void func_80064D50(void *)",
      "signature": "void(void*)",
@@ -4112,7 +4112,7 @@
      "row": "sdk/SetTransMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80064D80",
      "definition": "void func_80064D80(void *)",
      "signature": "void(void*)",
@@ -4417,7 +4417,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064EC0",
      "definition": "void func_80064EC0(s32, s32, s32)",
      "signature": "void(s32,s32,s32)",
@@ -4458,7 +4458,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064EE0",
      "definition": "void func_80064EE0(s32, s32, s32)",
      "signature": "void(s32,s32,s32)",
@@ -4499,7 +4499,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064F00",
      "definition": "void func_80064F00(s32, s32)",
      "signature": "void(s32,s32)",
@@ -4543,7 +4543,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "func_80064F20",
      "definition": "void func_80064F20(s32)",
      "signature": "void(s32)",
@@ -5092,7 +5092,7 @@
      "row": "sdk/RotTransPers"
     },
     {
-     "source": "include/modules/dungeon_ovl_be1084.h",
+     "source": "include/dungeon/effect/particle/spell_particles.h",
      "name": "func_80065420",
      "definition": "s32 func_80065420(void *, void *, void *, void *)",
      "signature": "s32(void*,void*,void*,void*)",
@@ -5192,7 +5192,7 @@
      "row": "sdk/RotTransPers"
     },
     {
-     "source": "include/modules/dungeon_ovl_7f43f800_p01.h",
+     "source": "include/dungeon/effect/sprite/directional_depth_bias.h",
      "name": "func_80065420",
      "definition": "s32 func_80065420()",
      "signature": "UNRESOLVED: old-style unspecified parameters",
@@ -5242,7 +5242,7 @@
      "row": "sdk/RotTransPers"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80065420",
      "definition": "s32 func_80065420(void *, s16 *, void *, void *)",
      "signature": "s32(void*,s16*,void*,void*)",
@@ -5252,7 +5252,7 @@
      "row": "sdk/RotTransPers"
     },
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_80065420",
      "definition": "s32 func_80065420(SVECTOR *, s16 *, s32 *, s32 *)",
      "signature": "s32(SVECTOR*,s16*,s32*,s32*)",
@@ -5312,7 +5312,7 @@
      "row": "sdk/RotTransPers"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_80065420",
      "definition": "s32 func_80065420(void *, void *, void *, void *)",
      "signature": "s32(void*,void*,void*,void*)",
@@ -5484,7 +5484,7 @@
      "row": "sdk/RotTransPers4"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_800654B0",
      "definition": "s32 func_800654B0(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *)",
      "signature": "s32(void*,void*,void*,void*,void*,void*,void*,void*,void*,void*)",
@@ -5675,7 +5675,7 @@
      "row": "sdk/RotAverage4"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80065590",
      "definition": "s32 func_80065590(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *)",
      "signature": "s32(void*,void*,void*,void*,void*,void*,void*,void*,void*,void*)",
@@ -5980,7 +5980,7 @@
      "row": "sdk/RotMatrix"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80065820",
      "definition": "void func_80065820(void *, void *)",
      "signature": "void(void*,void*)",
@@ -6130,7 +6130,7 @@
      "row": "sdk/ratan2"
     },
     {
-     "source": "include/modules/dungeon_ovl_18ac800.h",
+     "source": "include/dungeon/spell/deomirror.h",
      "name": "func_80065F90",
      "definition": "void func_80065F90(s16, s16)",
      "signature": "void(s16,s16)",
@@ -6337,7 +6337,7 @@
      "row": "sdk/GetTPage"
     },
     {
-     "source": "include/modules/dungeon_ovl_be1084.h",
+     "source": "include/dungeon/effect/particle/spell_particles.h",
      "name": "func_80066460",
      "definition": "s32 func_80066460(s32, s32, s32, s32)",
      "signature": "s32(s32,s32,s32,s32)",
@@ -6497,7 +6497,7 @@
      "row": "sdk/GetTPage"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80066460",
      "definition": "u16 func_80066460(s32, s32, s32, s32)",
      "signature": "u16(s32,s32,s32,s32)",
@@ -6507,7 +6507,7 @@
      "row": "sdk/GetTPage"
     },
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_80066460",
      "definition": "u16 func_80066460(s32, s32, s32, s32)",
      "signature": "u16(s32,s32,s32,s32)",
@@ -6577,7 +6577,7 @@
      "row": "sdk/GetTPage"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_80066460",
      "definition": "s16 func_80066460(s32, s32, s32, s32)",
      "signature": "s16(s32,s32,s32,s32)",
@@ -6667,7 +6667,7 @@
      "row": "sdk/GetTPage"
     },
     {
-     "source": "include/modules/dungeon_ovl_19c6800.h",
+     "source": "include/dungeon/spell/thunder_wave.h",
      "name": "func_80066460",
      "definition": "u16 func_80066460(s32, s32, s32, s32)",
      "signature": "u16(s32,s32,s32,s32)",
@@ -6717,7 +6717,7 @@
    "status": "HOLD_CANONICAL_DISAGREEMENT",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_8006649C",
      "definition": "u16 func_8006649C(s32, s32)",
      "signature": "u16(s32,s32)",
@@ -6737,7 +6737,7 @@
      "row": "sdk/GetClut"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_8006649C",
      "definition": "s16 func_8006649C(s32, s32)",
      "signature": "s16(s32,s32)",
@@ -6777,7 +6777,7 @@
      "row": "sdk/GetClut"
     },
     {
-     "source": "include/modules/dungeon_ovl_19c6800.h",
+     "source": "include/dungeon/spell/thunder_wave.h",
      "name": "func_8006649C",
      "definition": "u16 func_8006649C(s32, s32)",
      "signature": "u16(s32,s32)",
@@ -6887,7 +6887,7 @@
    "status": "BOUND_CANONICAL",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_8006658C",
      "definition": "void func_8006658C(void *, void *)",
      "signature": "void(void*,void*)",
@@ -6937,7 +6937,7 @@
      "row": "sdk/AddPrim"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_8006658C",
      "definition": "void func_8006658C(void *, void *)",
      "signature": "void(void*,void*)",
@@ -7045,7 +7045,7 @@
      "row": "sdk/SetSemiTrans"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80066640",
      "definition": "void func_80066640(void *, s32)",
      "signature": "void(void*,s32)",
@@ -7055,7 +7055,7 @@
      "row": "sdk/SetSemiTrans"
     },
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_80066640",
      "definition": "void func_80066640(POLY_FT4 *, s32)",
      "signature": "void(POLY_FT4*,s32)",
@@ -7075,7 +7075,7 @@
      "row": "sdk/SetSemiTrans"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_80066640",
      "definition": "void func_80066640(void *, s32)",
      "signature": "void(void*,s32)",
@@ -7166,7 +7166,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80066690",
      "definition": "void func_80066690(void *)",
      "signature": "void(void*)",
@@ -7272,7 +7272,7 @@
    "status": "BOUND_CANONICAL",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_800666F4",
      "definition": "void func_800666F4(POLY_FT4 *)",
      "signature": "void(POLY_FT4*)",
@@ -7292,7 +7292,7 @@
      "row": "sdk/SetPolyFT4"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_800666F4",
      "definition": "void func_800666F4(void *)",
      "signature": "void(void*)",
@@ -7322,7 +7322,7 @@
      "row": "sdk/SetPolyFT4"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_800666F4",
      "definition": "void func_800666F4(void *)",
      "signature": "void(void*)",
@@ -7457,7 +7457,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_8006671C",
      "definition": "void func_8006671C(void *)",
      "signature": "void(void*)",
@@ -8029,7 +8029,7 @@
      "row": "sdk/DrawSync"
     },
     {
-     "source": "include/slus/jtbl_80041344.h",
+     "source": "include/engine/graphics/run_image_load_commands.h",
      "name": "DrawSync",
      "definition": "void DrawSync(s32 mode)",
      "signature": "void(s32)",
@@ -8039,7 +8039,7 @@
      "row": "sdk/DrawSync"
     },
     {
-     "source": "include/slus/gp_af3_pair.h",
+     "source": "include/engine/audio/sound_set_resources.h",
      "name": "DrawSync",
      "definition": "void DrawSync(s32 a0)",
      "signature": "void(s32)",
@@ -8191,7 +8191,7 @@
    "status": "HOLD_CANONICAL_DISAGREEMENT",
    "declarations": [
     {
-     "source": "include/slus/jtbl_80041344.h",
+     "source": "include/engine/graphics/run_image_load_commands.h",
      "name": "LoadImage",
      "definition": "void LoadImage(void *rect, void *data)",
      "signature": "void(void*,void*)",
@@ -8201,7 +8201,7 @@
      "row": "sdk/LoadImage"
     },
     {
-     "source": "include/slus/owned_8004713C.h",
+     "source": "include/engine/graphics/upload_tile_image_blocks.h",
      "name": "LoadImage",
      "definition": "int LoadImage(RECT *rect, void *p)",
      "signature": "s32(RECT*,void*)",
@@ -8211,7 +8211,7 @@
      "row": "sdk/LoadImage"
     },
     {
-     "source": "include/modules/dungeon_engine_transition_effects_fragment_b7c20.h",
+     "source": "include/dungeon/effect/screen/tile_height_upload_rect.h",
      "name": "func_800672D8",
      "definition": "void func_800672D8(void *transfer_value, u8 *pixels)",
      "signature": "void(void*,u8*)",
@@ -8335,7 +8335,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/slus/jtbl_80052CE0.h",
+     "source": "include/engine/effect/update_shaded_line_effect.h",
      "name": "MoveImage",
      "definition": "void MoveImage(S_52CE0_Rect *rect, s32 x, s32 y)",
      "signature": "void(S_52CE0_Rect*,s32,s32)",
@@ -8608,7 +8608,7 @@
    "status": "BOUND_CANONICAL",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_80067E2C",
      "definition": "void func_80067E2C(void *, void *)",
      "signature": "void(void*,void*)",
@@ -8638,7 +8638,7 @@
      "row": "sdk/SetDrawArea"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80067E2C",
      "definition": "void func_80067E2C(void *, void *, ...)",
      "signature": "void(void*,void*,...)",
@@ -8772,7 +8772,7 @@
      "row": "sdk/SetDrawMode"
     },
     {
-     "source": "include/modules/dungeon_ovl_be1084.h",
+     "source": "include/dungeon/effect/particle/spell_particles.h",
      "name": "func_80067F20",
      "definition": "void func_80067F20(void *, s32, s32, u16, s32)",
      "signature": "void(void*,s32,s32,u16,s32)",
@@ -8932,7 +8932,7 @@
      "row": "sdk/SetDrawMode"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80067F20",
      "definition": "void func_80067F20(void *, s32, s32, s32, s32)",
      "signature": "void(void*,s32,s32,s32,s32)",
@@ -9582,7 +9582,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "_card_wait",
      "definition": "void _card_wait(s32 channel)",
      "signature": "void(s32)",
@@ -9775,7 +9775,7 @@
    "status": "NO_USABLE_MATCHED_HEADER",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "exit",
      "definition": "void exit(s32 status) __attribute__((noreturn))",
      "signature": "UNRESOLVED: complex SDK parameter",
@@ -9838,7 +9838,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "strcat",
      "definition": "void strcat(void *dest, void *source)",
      "signature": "void(void*,void*)",
@@ -9948,7 +9948,7 @@
    "status": "HOLD_NO_TYPED_PSYQ_PROTOTYPE",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "strcpy",
      "definition": "void strcpy(void *dest, s32 source)",
      "signature": "void(void*,s32)",
@@ -10159,7 +10159,7 @@
    "status": "HOLD_CANONICAL_DISAGREEMENT",
    "declarations": [
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "bzero",
      "definition": "void bzero(void *, s32)",
      "signature": "void(void*,s32)",
@@ -10223,7 +10223,7 @@
    "status": "HOLD_NO_TYPED_PSYQ_PROTOTYPE",
    "declarations": [
     {
-     "source": "include/modules/town_map_props.h",
+     "source": "include/town/map/yorozu_props.h",
      "name": "memcpy",
      "definition": "void *memcpy(void *dst, const void *src, u32 n)",
      "signature": "void*(void*,const void*,u32)",
@@ -10303,7 +10303,7 @@
      "row": "sdk/memcpy"
     },
     {
-     "source": "include/slus/jtbl_80041344.h",
+     "source": "include/engine/graphics/run_image_load_commands.h",
      "name": "memcpy",
      "definition": "void *memcpy(void *dst, void *src, s32 size)",
      "signature": "void*(void*,void*,s32)",
@@ -10395,7 +10395,7 @@
    "status": "BOUND_CANONICAL",
    "declarations": [
     {
-     "source": "include/modules/dungeon_ovl_9c32d4.h",
+     "source": "include/dungeon/monster/kewne/kewne_ellipse_ring.h",
      "name": "func_80069EF8",
      "definition": "u32 func_80069EF8(void)",
      "signature": "u32(void)",
@@ -10515,7 +10515,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_1840800.h",
+     "source": "include/dungeon/spell/noabreath.h",
      "name": "func_80069EF8",
      "definition": "s32 func_80069EF8(void)",
      "signature": "s32(void)",
@@ -10535,7 +10535,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_1858800.h",
+     "source": "include/dungeon/spell/brid.h",
      "name": "func_80069EF8",
      "definition": "s32 func_80069EF8(void)",
      "signature": "s32(void)",
@@ -10545,7 +10545,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_185e800.h",
+     "source": "include/dungeon/spell/neabrid.h",
      "name": "func_80069EF8",
      "definition": "s32 func_80069EF8(void)",
      "signature": "s32(void)",
@@ -10625,7 +10625,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_190681c.h",
+     "source": "include/dungeon/spell/lobind.h",
      "name": "func_80069EF8",
      "definition": "s32 func_80069EF8()",
      "signature": "UNRESOLVED: old-style unspecified parameters",
@@ -10715,7 +10715,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_197e800.h",
+     "source": "include/dungeon/spell/mt_burn.h",
      "name": "func_80069EF8",
      "definition": "s32 func_80069EF8(void)",
      "signature": "s32(void)",
@@ -10745,7 +10745,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/town_map_props.h",
+     "source": "include/town/map/yorozu_props.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -10755,7 +10755,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_dungeon_setup.h",
+     "source": "include/dungeon/level/setup.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -10825,7 +10825,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_be1084.h",
+     "source": "include/dungeon/effect/particle/spell_particles.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -10995,7 +10995,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_18a0800.h",
+     "source": "include/dungeon/spell/deamirror.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -11085,7 +11085,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_1918800.h",
+     "source": "include/dungeon/spell/losleep.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -11185,7 +11185,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/modules/dungeon_ovl_19cc800.h",
+     "source": "include/dungeon/spell/gaia_shoot.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -11195,7 +11195,7 @@
      "row": "sdk/rand"
     },
     {
-     "source": "include/slus/jtbl_800517CC.h",
+     "source": "include/engine/effect/sine_motion_effect.h",
      "name": "rand",
      "definition": "s32 rand(void)",
      "signature": "s32(void)",
@@ -11270,7 +11270,7 @@
    "status": "HOLD_CANONICAL_DISAGREEMENT",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "printf",
      "definition": "void printf(void *format, ...)",
      "signature": "void(void*,...)",
@@ -11534,7 +11534,7 @@
      "row": "sdk/TestEvent"
     },
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "func_8006A024",
      "definition": "s32 func_8006A024(s32 event)",
      "signature": "s32(s32)",
@@ -11687,7 +11687,7 @@
      "row": "sdk/EnterCriticalSection"
     },
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "func_8006A084",
      "definition": "s32 func_8006A084(void)",
      "signature": "s32(void)",
@@ -11738,7 +11738,7 @@
      "row": "sdk/ExitCriticalSection"
     },
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "func_8006A094",
      "definition": "s32 func_8006A094(void)",
      "signature": "s32(void)",
@@ -11863,7 +11863,7 @@
    "status": "BOUND",
    "declarations": [
     {
-     "source": "include/modules/main_server_ship.h",
+     "source": "include/frontend/libcard/boot_card_server_state.h",
      "name": "close",
      "definition": "void close(s32 file)",
      "signature": "void(s32)",

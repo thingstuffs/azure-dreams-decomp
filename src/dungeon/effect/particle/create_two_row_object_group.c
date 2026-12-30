@@ -391,10 +391,8 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     effect->ticks_left = ticks_left;
     switch (phase) {
     case SCATTER_STRETCH:
-        visual->scale_x = (visual->scale_x
-            - ((rand() & 0xFF) + 0x300));
-        visual->scale_y = (visual->scale_y
-            + ((rand() & 0xFF) + 0x200));
+        visual->scale_x -= (rand() & 0xFF) + 0x300;
+        visual->scale_y += (rand() & 0xFF) + 0x200;
         if ((s16) effect->ticks_left > 0) {
             break;
         }
@@ -403,8 +401,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
 
     case SCATTER_ACCELERATE_UP:
         visual->color.word += 0xFFF3F3F4;
-        motion->velocity_z.v = (motion->velocity_z.v - ((rand() & 0xFF)
-            << 0xA));
+        motion->velocity_z.v -= (rand() & 0xFF) << 0xA;
         if (motion->z.w.i < effect->spawner_z) {
             end_delay = 4;
             effect->ticks_left = end_delay;
@@ -646,7 +643,6 @@ void transform_rotated_vertices(void *request) {
     s32 index;
     s32 last_column_index;
     s32 diagonal_value;
-    s32 offset_or_address = 0;
     SVECTOR *source_vertices;
     SVECTOR *destination;
     void *output_coordinates;
@@ -683,17 +679,13 @@ void transform_rotated_vertices(void *request) {
     if (transform->count > 0) {
         output_coordinates = &scratch.output_x;
         do {
-            offset_or_address = index * sizeof(SVECTOR);
             source_vertices = transform->source;
             RotTrans(&source_vertices[index], output_coordinates, &column_or_flags);
             destination = transform->destination;
             destination[index].vx = scratch.output_x;
             destination = transform->destination;
             destination[index].vy = scratch.output_y;
-            /* The Z store reuses the byte offset computed before RotTrans. */
-            offset_or_address = (s32)transform->destination + offset_or_address;
-            /* BYTES: Storing Z through the destination vector computes the vertex address again. */
-            *(u16 *) (offset_or_address + 4) = scratch.output_z;
+            transform->destination[index].vz = scratch.output_z;
             index++;
             if (index >= transform->count) {
                 break;

@@ -18,11 +18,11 @@ void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_in
     SpriteFrameState *render_data;
     MapMarkerRevealBody *reveal;
     SpriteQuadScratch *scratchpad;
-    MapGrid *view_config;
+    MapGrid *grid;
     GameView *camera_config;
 
     alloc_flags = NODE_SPRITE;
-    view_config = &g_game_work.map;
+    grid = &g_game_work.map;
     camera_config = &g_game_work.view;
     scratchpad = SPRITE_SCRATCH;
     if (marker_index != 0) {
@@ -45,8 +45,8 @@ void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_in
         SetRotMatrix(&SPRITE_SCRATCH->matrix_D0);
         SetTransMatrix(&SPRITE_SCRATCH->matrix_D0);
         scratchpad->vertices[0].vz = 0;
-        scratchpad->vertices[0].vx = x - ((1 << view_config->shiftX) / 2);
-        scratchpad->vertices[0].vy = y - ((1 << view_config->shiftY) / 2);
+        scratchpad->vertices[0].vx = x - ((1 << grid->shiftX) / 2);
+        scratchpad->vertices[0].vy = y - ((1 << grid->shiftY) / 2);
         RotTransPers(&SPRITE_SCRATCH->vertices[0], &scratchpad->projected_vertices[0].word,
                       &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
         position->x.w.i = scratchpad->projected_vertices[0].point.x;

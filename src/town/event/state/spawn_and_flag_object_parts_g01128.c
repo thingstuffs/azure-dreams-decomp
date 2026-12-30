@@ -1,7 +1,7 @@
 #include "shared/entity.h"
 #include "sdk/libc.h"
 #include "shared/object_node.h"
-#include "town/event/state/spawn_and_flag_object_parts_g01128.h"
+#include "town/event/state/object_breakage_and_debris.h"
 #include "shared/object_flags.h"
 #include "town/person/position.h"
 #include "town/player.h"

@@ -14,15 +14,15 @@ void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPositi
 {
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *written_entry;
-    u32 flags;
+    u32 creation_argument;
     s32 x_offset;
     s32 y_offset;
 
     object_index_slots[object->slot].motion_id = 0;
     spawn_entry = object->spawn_entry;
-    if (spawn_entry != NULL && SPAWN_WORD_IS_KEY(flags = spawn_entry->creation_argument.value)) {
-        u32 table_select = (flags >> 23) & 1;
-        u32 record_index = (flags >> 24) & 0x3F;
+    if (spawn_entry != NULL && SPAWN_WORD_IS_KEY(creation_argument = spawn_entry->creation_argument.value)) {
+        u32 table_select = (creation_argument >> 23) & 1;
+        u32 record_index = (creation_argument >> 24) & 0x3F;
 
         TownRectangle *rectangle;
 

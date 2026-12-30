@@ -47,8 +47,8 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         step_index = FACING_DIRECTION(actor->creature.facing);
-        sprite->tile_x = sprite->tile_x + dir_step_x[step_index];
-        sprite->tile_y = sprite->tile_y + dir_step_y[step_index];
+        sprite->tile_x += dir_step_x[step_index];
+        sprite->tile_y += dir_step_y[step_index];
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         move_state = &g_dungeon_status;
@@ -68,13 +68,13 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
                     select_record_entry_and_value(sprite, *anim_entry, 0);
                 }
             } else if ((globals->controller.held & PAD_CIRCLE) && check_fast_turn_allowed()) {
-                SpriteSourceEntry **alternate_anim;
+                SpriteSourceEntry **fast_turn_frames;
 
                 move_state->flags |= TURN_FAST;
-                alternate_anim = player_frog_direction_frames;
-                sprite->frameTable = alternate_anim;
+                fast_turn_frames = player_frog_direction_frames;
+                sprite->frameTable = fast_turn_frames;
                 direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-                select_record_entry_and_value(sprite, alternate_anim[direction & DIRECTION_MASK], 0);
+                select_record_entry_and_value(sprite, fast_turn_frames[direction & DIRECTION_MASK], 0);
             } else {
                 move_result = STEP_FROG_HOP;
                 player->actor.action_phase = PLAYER_HOP_HIGH_BEGIN;

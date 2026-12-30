@@ -47,7 +47,7 @@ void update_radial_effect(RadialEffectState *effect) {
         s32 spawn_index = 7;
         void (*update)(RadialEffectBody *, ObjectPosition *, SpriteFrameState *) = update_spiral_effect;
         DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
-        SpriteSourceEntry *object_template = &secondary_sprite;
+        SpriteSourceEntry *particle_frame = &secondary_sprite;
 
         while (spawn_index >= 0) {
             ObjectNodeHeader *object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
@@ -65,9 +65,9 @@ void update_radial_effect(RadialEffectState *effect) {
                 object->position->velocity_z.v = WORLD_UNITS(-4);
                 sprite->scale_x = sprite->scale_y = ONE * 3 / 8;
                 sprite->tpage_abr = BLEND_ADD;
-                sprite->frame_entry = object_template;
-                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                sprite->source = object_template->source;
+                sprite->frame_entry = particle_frame;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                sprite->source = particle_frame->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = effect->color;

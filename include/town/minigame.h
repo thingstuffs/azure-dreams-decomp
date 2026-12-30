@@ -79,7 +79,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs);
 /* Object-pool callbacks: motion is the separate node +8 position record. */
 void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion);
 
 void update_snowball_minigame(TownCollectionSequence *scene);
@@ -107,7 +107,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
 s32 initialize_casino_minigame(void);
 /* Update callbacks that it installs. */
 void update_wheel_betting_round(BettingGame *game);
-void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMeshSprite *display);
+void update_wheel_bet_field(BettingPanel *panel, ObjectPosition *position, LitMeshSprite *display);
 /* Casino banner glyph buffer, wheel and panel collision bounds, and mesh IDs for the betting panels. */
 #include "town/data.h"
 extern SpritePartTexture casino_banner_glyph_buffer[];

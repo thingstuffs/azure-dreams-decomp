@@ -11,7 +11,7 @@
 CardDevSaveDestinationNode *card_dev_create_save_destination_screen(ObjectNodeHeader *request, s32 mode) {
     CardDevSaveDestinationNode *object;
 
-    object = allocate_card_object_8003C480(0);
+    object = card_server_allocate_flagged_object_node(0);
     if (object != NULL) {
         object->body.mode = mode;
         card_dev_forward_save_screen_request(&object->body, request);

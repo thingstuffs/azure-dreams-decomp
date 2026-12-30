@@ -2,7 +2,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "common.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "dungeon/item/actor_target.h"
 #include "engine/audio/sequence.h"
 #include "dungeon/item.h"
@@ -153,8 +153,7 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
         if (global_state->frame_counter & 1) {
             brightness = effect->brightness >> 1;
         } else {
-            effect->brightness =
-                effect->brightness + (192 - effect->brightness) / effect->timer;
+            effect->brightness += (192 - effect->brightness) / effect->timer;
             brightness = (u8)effect->brightness;
         }
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
@@ -205,7 +204,6 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 }
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 
 #include "engine/node/registration.h"
 #include "dungeon/effect/screen.h"
@@ -364,18 +362,18 @@ void create_pending_action_delay(void) {
 /* Applies damage capped to leave one HP and displays the hit effect when applicable. */
 void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
     s32 current_hp;
-    s32 rounded_hp;
+    s32 poison_damage_base;
     s32 damage;
     u8 max_hp;
 
     if ((entity->creature.state_flags & ACTOR_POISONED) && ((entity->creature.hp + entity->creature.hp_delta) >= 2)) {
         max_hp = entity->creature.max_hp;
-        rounded_hp = max_hp + 0xF;
+        poison_damage_base = max_hp + 0xF;
         entity->creature.movement_facing = entity->creature.facing + ANGLE_HALF_TURN;
-        if (rounded_hp < 0) {
-            rounded_hp = max_hp + 0x1E;
+        if (poison_damage_base < 0) {
+            poison_damage_base = max_hp + 0x1E;
         }
-        damage = rounded_hp >> 4;
+        damage = poison_damage_base >> 4;
         current_hp = entity->creature.hp + entity->creature.hp_delta;
         if ((current_hp - damage) <= 0) {
             damage = current_hp - 1;
@@ -467,7 +465,7 @@ void configure_shared_fade_primitive(void) {
 
 /* Create the expanding screen rectangle, drawn by draw_expanding_screen_rectangle, with six frames to run. Return it,
  * or 0 if no node. */
-void * create_expanding_screen_rectangle(void) {
+ObjectNodeHeader *create_expanding_screen_rectangle(void) {
     ObjectNodeHeader *object;
     ExpandingScreenRectangleBody *rectangle;
 
@@ -850,7 +848,7 @@ void restore_marked_item_flags(void)
         group = &item_category_groups[group_index];
         for (item_index = 0; item_index < group->count; item_index++) {
             group->records.full[item_index].flags &= clear_mask;
-            if ((GAME_STATE->item_mark_bits[0][group_index * 8 + item_index / 8] >> (item_index & 7)) & 1) {
+            if ((GAME_STATE->item_mark_bits[group_index * 8 + item_index / 8] >> (item_index & 7)) & 1) {
                 group->records.full[item_index].flags |= ITEM_NAME_UNKNOWN;
             }
         }

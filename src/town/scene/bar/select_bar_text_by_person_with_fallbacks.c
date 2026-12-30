@@ -13,22 +13,22 @@
 /* Select event data, using fallback data when an event handler returns null. */
 u8 *select_bar_text_by_person_with_fallbacks(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
-    u8 *result_addr;
+    u8 *response;
     SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
-        result_addr = get_bar_message_if_sbs32_pad06(barten_entry, index);
-        scene_event_results[0] = result_addr;
-        if (result_addr == 0) {
+        response = get_bar_message_if_sbs32_pad06(barten_entry, index);
+        scene_event_results[0] = response;
+        if (response == 0) {
             return bar_address_input_fallback_message;
         }
-        return result_addr;
+        return response;
     case TOWN_PERSON_OKAMI:
-        result_addr = select_response_and_set_sbs32_flags();
-        scene_event_results[0] = result_addr;
-        if (result_addr != 0) {
-            return result_addr;
+        response = select_response_and_set_sbs32_flags();
+        scene_event_results[0] = response;
+        if (response != 0) {
+            return response;
         }
         return bar_pair_fallback_message;
     case TOWN_PERSON_HUNTER_52:

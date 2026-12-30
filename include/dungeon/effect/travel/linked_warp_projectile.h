@@ -18,8 +18,8 @@ typedef struct LinkedWarpProjectileBody {
     s16 animation_end;
     s16 animation_start;
     u8 pad_3A[0x2];
-    /* UNION: warp.c:update_warp_projectile_and_water_hits writes the halves of current_tile, compares both tiles as
-     * one word and then copies the halves of current_tile to previous_tile. */
+    /* UNION: gaia_shoot.c:update_warp_projectile_and_water_hits writes the halves of current_tile, compares both tiles
+     * as one word and then copies the halves of current_tile to previous_tile. */
     union {
         s32 packed;
         struct { s16 x; s16 y; } tile;

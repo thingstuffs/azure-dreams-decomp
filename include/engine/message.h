@@ -23,7 +23,7 @@ void advance_message_on_input_flag(MessageWindow *window);
 /* advance_message_on_ready_flag.c */
 void advance_message_on_ready_flag(MessageWindow *window);
 
-/* advance_message_when_voice_idle.c */
+/* resume_message_after_stream_start.c */
 void resume_message_after_stream_start(MessageWindow *window);
 
 /* choose_message_wait_handler.c */
@@ -39,16 +39,16 @@ void decrement_countdown_and_switch_b(MessageWindow *window);
 struct ActorRecord;
 void end_actor_status_effect(struct ActorRecord *actor, s16 status_id);
 
-/* entry_ms_mot_accpt_ow.c */
+/* accept_message_motion_request.c */
 s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, s32 packed_index);
 
-/* entry_sd_call.c */
+/* fade_or_stop_cd_by_message_mode.c */
 s32 fade_or_stop_cd_by_message_mode(s32 mode);
 
 /* finish_message_when_idle.c */
 void finish_message_when_idle(MessageWindow *window);
 
-/* init_message_countdown.c */
+/* start_message_countdown.c */
 void start_message_countdown(MessageWindow *window);
 
 /* init_message_window.c */
@@ -60,7 +60,7 @@ void mes_skip_disable_set(s8 skip_disabled);
 /* ms_mot_accpt_ow.c */
 void *ms_mot_accpt_ow(u8 object_index);
 
-/* play_message_advance_sound.c */
+/* fade_cd_and_resume_message.c */
 void fade_cd_and_resume_message(MessageWindow *window);
 
 /* process_message_control_bytes.c */
@@ -75,7 +75,7 @@ void run_message_opcode_handler(MessageWindow *window);
 /* run_message_table_handler.c */
 void run_message_table_handler(MessageWindow *window);
 
-/* run_indexed_handler_and_set_next.c */
+/* run_script_callback_and_resume_message.c */
 void run_script_callback_and_resume_message(MessageWindow *window);
 
 /* scroll_message_rows.c */
@@ -84,7 +84,7 @@ void scroll_message_rows(MessageWindow *window);
 /* select_message_wait_handler.c */
 MessageWindowHandler select_message_wait_handler(MessageWindow *window);
 
-/* sync_message_window_data.c */
+/* sync_and_run_message_window.c */
 void sync_and_run_message_window(MessageWindow *window);
 
 /* sync_message_window_state.c */
@@ -93,7 +93,7 @@ void sync_message_window_state(MessageWindowLinks *links);
 /* update_message_window.c */
 void update_message_window(MessageWindow *window);
 
-/* update_text_row_scale.c */
+/* set_message_row_count_and_height.c */
 void set_message_row_count_and_height(ScriptController *controller, u8 unused_scale);
 
 /* wait_message_countdown.c */
@@ -108,10 +108,10 @@ void wait_message_motion_accept(MessageWindow *window);
 /* wait_message_resident_bit.c */
 void wait_message_resident_bit(MessageWindow *window);
 
-/* wait_message_voice_busy.c */
+/* wait_message_voice_start.c */
 void wait_message_voice_start(MessageWindow *window);
 
-/* wait_message_voice_idle.c */
+/* fade_message_stream_once_started.c */
 void fade_message_stream_once_started(MessageWindow *window);
 
 /* Data declarations. */

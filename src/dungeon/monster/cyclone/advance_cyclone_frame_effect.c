@@ -16,7 +16,7 @@ void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectP
 
     step_bits = anim_state->step + 1;
     anim_state->step = step_bits;
-    step_bits = step_bits << 16;
+    step_bits <<= 16;
     tick = step_bits >> 16;
     if (tick >= 8) {
         NODE_MARK_REMOVE(anim_state);

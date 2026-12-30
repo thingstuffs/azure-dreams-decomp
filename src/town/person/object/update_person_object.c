@@ -7,7 +7,7 @@
 #include "shared/town_object.h"
 #include "town/player/state_fields.h"
 #include "slus.h"
-#include "town/scene/object/unlink_scene_list_node_api.h"
+#include "town/system/collision/unlink_scene_list_node.h"
 #include "town/person.h"
 #include "town/scene/object.h"
 #include "town/person/object.h"

@@ -1,6 +1,6 @@
 #include "sdk/libc.h"
 #include "town/shop.h"
-#include "town/shop/slot_resource_updates_g00621.h"
+#include "town/menu/storage/button_highlights.h"
 
 /* Color the selected storage menu part using the template color at entry_index minus two. */
 void set_storage_choice_color(StorageMenuObject *menu, s32 entry_index) {

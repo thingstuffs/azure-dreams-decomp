@@ -1,5 +1,5 @@
 #include "town/scene/entry_requests.h"
-#include "town/shop/object/lshop_g00008.h"
+#include "town/scene/common/carried_item_list.h"
 #include "town/scene.h"
 
 /* The placed slot helper consumes only a0; the other registers are unused. */

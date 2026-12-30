@@ -611,13 +611,13 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
         return get_species_command_hint(actor, SPECIES_COMMAND_SECONDARY);
     }
     {
-        const char *label;
+        const char *hint;
         if (action != TURN_ACTION_WAIT) {
-            label = cached_actor_command_unavailable_hint;
+            hint = cached_actor_command_unavailable_hint;
         } else {
-            label = cached_actor_stay_hint;
+            hint = cached_actor_stay_hint;
         }
-        return label;
+        return hint;
     }
 }
 

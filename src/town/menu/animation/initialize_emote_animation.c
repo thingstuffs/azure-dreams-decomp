@@ -2,8 +2,6 @@
 #include "slus.h"
 #include "town/menu/object_setup.h"
 #include "town/event/object_setup.h"
-struct Dst;
-struct Elem;
 #include "shared/sprite_source.h"
 #include "town/event/state.h"
 #include "town/data.h"

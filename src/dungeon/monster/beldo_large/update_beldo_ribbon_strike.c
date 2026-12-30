@@ -28,7 +28,7 @@ enum BeldoRibbonAttackPhase {
 /* Runs Beldo's ribbon strike: charges, sends the ribbon at the player and sets off their damage reaction, then pauses
  * and returns to turn control. */
 void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 anim_mode;
+    s32 form;
     ActorRecord *primary_actor;
     s16 old_timer;
     switch (body->action_phase) {
@@ -73,8 +73,8 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
         }
         transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        anim_mode = body->tail.scratch.beldo_large.pose;
-        switch (anim_mode) {
+        form = body->tail.scratch.beldo_large.pose;
+        switch (form) {
         case BELDO_FORM_FIRST:
             if (sprite->frameTable != beldo_initial_form_direction_frames) {
                 SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);

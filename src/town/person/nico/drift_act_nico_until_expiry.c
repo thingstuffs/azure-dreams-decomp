@@ -6,7 +6,7 @@
 #include "town/person/state.h"
 #include "town/scene/object.h"
 
-#include "town/scene/object/unlink_scene_list_node_api.h"
+#include "town/system/collision/unlink_scene_list_node.h"
 #include "town/scene/list_setup.h"
 
 /* Moves Nico away until the countdown ends, then sets F_act_niko and removes the person. */

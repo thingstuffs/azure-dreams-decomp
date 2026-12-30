@@ -81,7 +81,7 @@ enum OrbitParticleLight {
     ORBIT_PARTICLE_FLICKER = 1, /* The smaller particle flashes at random with full additive blending */
 };
 
-/* create_linked_actor_fade_effect.c */
+/* create_return_magic_ascent_effect.c */
 struct ObjectNodeHeader *create_return_magic_ascent_effect(struct ObjectNodeHeader *source);
 
 /* create_orbiting_teleport_effect.c */
@@ -94,7 +94,7 @@ void *create_return_magic_effect(struct ActorRecord *actor);
 void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor);
 
 /* spawn_radial_particle_burst.c */
-void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused);
+void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 unused);
 
 /* tick_paired_particle_emitter.c */
 void tick_paired_particle_emitter(PairedParticleEmitterState *emitter);

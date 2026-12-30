@@ -9,7 +9,7 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa.h"
-#include "dungeon/monster/pulunpa_frame_set_3.h"
+#include "dungeon/monster/pulunpa/pulunpa_alternate_frames.h"
 #include "shared/actor_status_flags.h"
 
 /* Follow the carrier. Switch from sleep to movement frames only when awake with MP. After placement, resume the

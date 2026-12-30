@@ -35,7 +35,7 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
 {
     void *message;
     void *cursor;
-    void *object;
+    void *target;
 
     switch (body->action_phase) {
     case DREAMIN_HYPNOSIS_BEGIN:
@@ -45,9 +45,9 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         cursor = expand_text_control_codes(dungeon_dreamin_used_hypnosis_tail_message, cursor);
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(message);
-        object = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+        target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
                                actor->creature.facing, 0x10);
-        actor->creature.target = object;
+        actor->creature.target = target;
         SELECT_VIEW_FRAMES(sprite, dreamin_hypnosis_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);
         body->action_phase++;
@@ -66,9 +66,9 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }
-        object = actor->creature.target;
-        if (object != 0) {
-            try_apply_sleep_effect(object, SLEEP_CHANCE_SPELL, 0x10);
+        target = actor->creature.target;
+        if (target != 0) {
+            try_apply_sleep_effect(target, SLEEP_CHANCE_SPELL, 0x10);
         }
         break;
     }

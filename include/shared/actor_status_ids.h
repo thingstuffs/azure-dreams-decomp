@@ -8,8 +8,8 @@
  * 0xE: use_item_to_revive_selected_actor asks for it; with no slot of this number get_entity_effect_value answers
  * whether the HP are below 1, so a defeated familiar passes. No call in the source sets it by number, and no spell in
  * spell_definitions gives it.
- * 0x18: the shrinking effect of impact.c sets it for 20 updates when it ends and takes the actor's HP to 0. While it
- * lasts, process_selected_actor_record.c does not count a familiar of level 20 or more as eligible. */
+ * 0x18: the shrinking effect of dark_shoot.c sets it for 20 updates when it ends and takes the actor's HP to 0. While
+ * it lasts, apply_pending_actor_level_up.c does not count a familiar of level 20 or more as eligible. */
 enum ActorStatusId {
     /* Behavioral slots: player-side conversion and tile occupancy suppression.
      * Anorexia is named explicitly by the feeding refusal text. */

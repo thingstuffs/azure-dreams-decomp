@@ -1,5 +1,5 @@
 #include "town/person.h"
-#include "town/person/mother_event_motion_g00670.h"
+#include "town/person/mother/mother_event_motion.h"
 #include "town/person/object_setup.h"
 #include "town/person/action_heading_tables.h"
 

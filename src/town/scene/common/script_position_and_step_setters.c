@@ -1,4 +1,4 @@
-#include "town/scene/set_scaled_record_coordinates_g00704.h"
+#include "town/scene/common/scene_position_and_destination_setters.h"
 #include "town/scene.h"
 #include "shared/town_root.h"
 
@@ -59,7 +59,7 @@ void set_scene_xy_from_building_origin(s32 unused, s32 x, s32 y)
 void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     TownResourceContext *ctx;
     TownBuildingRecord **banks;
-    TownBuildingRecord *tile;
+    TownBuildingRecord *building;
     ScriptVariableBlock *x_dest;
     ScriptVariableBlock *y_dest;
     s32 tile_center_y;
@@ -67,15 +67,15 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
 
     ctx = town_scene_root;
     banks = ctx->banks;
-    tile = &banks[0][ctx->entry_index];
+    building = &banks[0][ctx->entry_index];
     x_dest = ctx->position;
     x_offset = (x_offset << 6) / 10;
-    tile_center_x = (s16)tile->position_entry.origin_x + 0x20;
+    tile_center_x = (s16)building->position_entry.origin_x + 0x20;
     x_dest->variables[TOWN_VAR_X] = x_offset + tile_center_x;
 
     y_dest = ctx->position;
     y_offset = (y_offset << 6) / 10;
-    tile_center_y = (s16)tile->position_entry.origin_y + 0x20;
+    tile_center_y = (s16)building->position_entry.origin_y + 0x20;
     y_dest->variables[TOWN_VAR_Y] = y_offset + tile_center_y;
 }
 

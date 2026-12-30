@@ -8,7 +8,7 @@ struct TownPlayerRecord;
 
 struct SpriteFrameState;
 
-/* check_object_type_and_data_tag.c */
+/* is_music_box_item.c */
 s32 is_music_box_item(struct DungeonItemEntry *item);
 
 /* dispatch_object_event_or_retire.c */
@@ -20,16 +20,16 @@ void initialize_moving_object(TownObjectRecord *state_owner, TownObjectRecord *o
 /* initialize_object_action_with_default_data.c */
 void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* initialize_object_and_maybe_play_sound.c */
+/* init_carried_object_and_play_music_box.c */
 struct MovingCollider;
 struct SpriteFrameState;
 void init_carried_object_and_play_music_box(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
-/* initialize_timed_object_action.c */
+/* init_semitransparent_actor_action.c */
 #include "shared/sprite_frame_state.h"
 void init_semitransparent_actor_action(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* select_object_value_by_height_band.c */
+/* set_actor_motion_and_height_sprite.c */
 void set_actor_motion_and_height_sprite(TownObjectRecord *object, struct SceneCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void update_player_slide_until_timer_or_input(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);

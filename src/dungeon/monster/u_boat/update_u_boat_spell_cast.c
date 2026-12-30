@@ -21,7 +21,7 @@
 
 
 #include "dungeon/monster/u_boat.h"
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"

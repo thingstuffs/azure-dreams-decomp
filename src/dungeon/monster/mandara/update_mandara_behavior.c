@@ -147,11 +147,9 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 motion->velocity_y.v =
                     dir_step_y[entity->creature.movement_facing >> DIRECTION_SHIFT] << 16;
                 dodge_scale = rsin(self_object->action_data.halves.high << 8);
-                motion->velocity_x.v = motion->velocity_x.v +
-                    (motion->velocity_x.v * dodge_scale >> 9);
+                motion->velocity_x.v += motion->velocity_x.v * dodge_scale >> 9;
                 dodge_scale = rsin(self_object->action_data.halves.high << 8);
-                motion->velocity_y.v = motion->velocity_y.v +
-                    (motion->velocity_y.v * dodge_scale >> 9);
+                motion->velocity_y.v += motion->velocity_y.v * dodge_scale >> 9;
 
                 particle_node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle_node != 0) {
@@ -224,7 +222,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 apply_healing_or_begin_recoil(self_object, motion, sprite, mandara_hurt_direction_frames) == 0) {
                 if (entity->creature.state_flags & ACTOR_LIFTED) {
                     begin_carried_actor_state(self_object, motion, sprite, entity);
-                    func_80174250(self_object, motion, sprite, entity);
+                    update_carried_monster(self_object, motion, sprite, entity);
                     return;
                 }
                 if (can_entity_gain_level(entity) != 0) {

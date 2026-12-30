@@ -1,7 +1,7 @@
 #include "engine/graphics/sprite_animation.h"
 #include "engine/node/registration.h"
 /* Spawns scattered particles and randomized radial bursts. */
-#include "dungeon/effect/radial_burst_g00343.h"
+#include "dungeon/effect/radial_ground_bursts.h"
 #include "dungeon/effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -12,7 +12,7 @@
 /* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
 void spawn_ground_burst_for_tile(ObjectPosition *origin)
 {
-    ObjectPosition effect;
+    ObjectPosition source_motion;
     u16 flags;
     s32 tile_x;
     s32 tile_y;
@@ -34,19 +34,19 @@ void spawn_ground_burst_for_tile(ObjectPosition *origin)
     angle_step = ANGLE_FULL_TURN / effect_count;
     angle = rand();
     origin_z = origin->z.w.i;
-    effect.velocity_z.w.i = -4;
-    effect.z.w.i = origin_z;
+    source_motion.velocity_z.w.i = -4;
+    source_motion.z.w.i = origin_z;
     for (emitted = 0; emitted < effect_count; emitted++) {
         s16 effect_angle;
 
-        effect.x.w.i = origin->x.w.i +
+        source_motion.x.w.i = origin->x.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.y.w.i = origin->y.w.i +
+        source_motion.y.w.i = origin->y.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.velocity_x.v = rcos(angle) << 5;
-        effect.velocity_y.v = rsin(angle) << 5;
+        source_motion.velocity_x.v = rcos(angle) << 5;
+        source_motion.velocity_y.v = rsin(angle) << 5;
         effect_angle = angle;
-        spawn_opposite_offset_effect(&effect, effect_angle);
+        spawn_opposite_offset_effect(&source_motion, effect_angle);
         angle += angle_step;
     }
 }

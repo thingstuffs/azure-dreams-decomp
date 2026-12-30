@@ -2,7 +2,7 @@
 #include "dungeon/level/room_flags.h"
 #include "shared/sprite_frame_state.h"
 /* Checks adjacent tiles, advances routes, and selects eligible targets. */
-#include "dungeon/actor/action_target_selection_g00359.h"
+#include "dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
 #include "dungeon/actor.h"
 #include "shared/tile_object.h"
 #include "dungeon/item.h"
@@ -157,7 +157,7 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
  * 1 when the attack starts. */
 s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr)
 {
-    s32 action_mode;
+    s32 attack_distance;
     ActorRecord *target_actor;
     ActorRecord *object;
     ActorRecord *actor;
@@ -203,11 +203,11 @@ check_flag_8:
     object->action_callback.handler = 0;
     object->action_id = ACTOR_STATE_ATTACK;
     actor->creature.accuracy = ACCURACY_FULL;
-    action_mode = ATTACK_OWN_TILE;
+    attack_distance = ATTACK_OWN_TILE;
     actor->creature.attack_bonus = 0;
     actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-    prepare_directional_attack(actor, actor_sprite, actor->creature.facing, action_mode, 0);
+    prepare_directional_attack(actor, actor_sprite, actor->creature.facing, attack_distance, 0);
     actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
     actor->creature.pending_turn_updates--;

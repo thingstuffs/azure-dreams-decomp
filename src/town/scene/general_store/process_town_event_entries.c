@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/town_event_buffer.h"
-#include "town/scene/value_handler_modes_g00712.h"
+#include "town/scene/general_store/purchase_and_sale_entries.h"
 #include "town/scene.h"
 
 

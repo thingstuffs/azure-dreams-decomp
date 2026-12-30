@@ -4,7 +4,7 @@
 #include "shared/vector.h"
 #include "town/player/motion.h"
 #include "town/player/object.h"
-#include "town/player/state_update_g00548.h"
+#include "town/minigame/tako_player_controls.h"
 
 
 

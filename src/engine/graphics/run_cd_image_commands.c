@@ -15,7 +15,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
 {
     CdImageStreamCommand *cmd;
     u8 *base;
-    u32 *buffer;
+    u32 *scratch;
     CdImageRelocation *reloc;
     u16 *color;
     CdImageStreamCommand *command;
@@ -23,7 +23,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     s32 color_idx;
 
     s32 flags_or_color_count;
-    u8 *src_addr;
+    u8 *palette_colors;
     s32 clut_id;
     s32 palette_count;
     u32 *buffer_base;
@@ -43,7 +43,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     DrawSync(GPU_SYNC_WAIT);
     buffer_base = gpu_scratch_buffer_base;
     gpu_scratch_write_pointer = buffer_base;
-    buffer = buffer_base;
+    scratch = buffer_base;
 
     while (1) {
         command = cmd;
@@ -52,8 +52,8 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
             return;
 
         case IMAGE_PACKED:
-            decompress_lz(base + command->header.source, buffer);
-            LoadImage(&cmd->args.area, buffer);
+            decompress_lz(base + command->header.source, scratch);
+            LoadImage(&cmd->args.area, scratch);
             DrawSync(GPU_SYNC_WAIT);
             break;
 
@@ -73,12 +73,12 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
             palette_count = cmd->args.upload.palette_count;
             flags_or_color_count |= PALETTES_NOT_KEPT;
             offset_or_base = command->header.source;
-            src_addr = base + offset_or_base;
+            palette_colors = base + offset_or_base;
             goto convert_flags;
 
         case IMAGE_PALETTES_BLEND_ALL:
             palettes = base + command->header.source;
-            src_addr = palettes;
+            palette_colors = palettes;
             flags_or_color_count = cmd->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
             color = palettes;
             color++;
@@ -89,7 +89,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
 
         case IMAGE_PALETTES_BLEND:
             palettes = base + command->header.source;
-            src_addr = palettes;
+            palette_colors = palettes;
             flags_or_color_count = cmd->args.upload.palette_count;
             color = palettes;
             for (index_flags_or_relocations = 0; index_flags_or_relocations < flags_or_color_count; index_flags_or_relocations++) {
@@ -107,7 +107,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     convert_flags:
             index_flags_or_relocations = flags_or_color_count << 16;
 
-            upload_vram_row_and_cache(src_addr, clut_id, palette_count, index_flags_or_relocations >> 16);
+            upload_vram_row_and_cache(palette_colors, clut_id, palette_count, index_flags_or_relocations >> 16);
             DrawSync(GPU_SYNC_WAIT);
             break;
 

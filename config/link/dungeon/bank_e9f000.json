@@ -151,7 +151,8 @@
         "0x80175564": "0x80157564",
         "0x80175594": "0x80157594",
         "0x8017559C": "0x8015759C",
-        "0x801755A4": "0x801575A4"
+        "0x801755A4": "0x801575A4",
+        "0x80174574": "0x8015630C"
       },
       "evidence": "LL3a attestation sha256:fdfe066dc256060303d270fdefabe5c8cb95ef434aff74902bf13c24182fa176; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },

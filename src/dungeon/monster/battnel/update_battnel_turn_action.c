@@ -119,7 +119,7 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80173AC0(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

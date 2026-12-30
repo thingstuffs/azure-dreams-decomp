@@ -42,7 +42,7 @@ class Scratch:
         git(self.root, 'commit', '-qm', 'change')
 
     def preflight(self, **kw):
-        args = types.SimpleNamespace(root=str(self.root), base=self.base, accept_rises=None, allow_ledger=[],
+        args = types.SimpleNamespace(root=str(self.root), base=self.base, accept_rises=None, header_moves=None, allow_ledger=[],
                                      build='auto', extra_gates=None, receipt=None, keep_going=False, only=None,
                                      skip=None, regenerate=False)
         vars(args).update(kw)
@@ -481,6 +481,53 @@ class DebtScanRiseTests(unittest.TestCase):
         rises = self.rows(s, ('include/b.h', 'debt-scan:volatile', 0, 2))
         with self.assertRaisesRegex(P.StepFailure, 'include/b.h volatile 0 -> 1$'):
             s.preflight(accept_rises=rises).step_debt_scan()
+
+
+class EditedHeaderTests(unittest.TestCase):
+    """--header-moves: a header that moved and was edited is counted against its old file, not against nothing."""
+    OLD = 'extern volatile int x;\nvoid other(int) __asm__("f");\n'
+
+    def scratch(self, new, table='include/a/x.h\tinclude/b/y.h\n'):
+        s = Scratch()
+        s.commit({'tools/build/land_make.py': (ROOT/'tools/build/land_make.py').read_text(), 'include/a/x.h': self.OLD})
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        git(s.root, 'rm', '-q', 'include/a/x.h')
+        s.commit({'include/b/y.h': new})
+        path = s.root.parent/(s.root.name + '_moves.tsv')
+        path.write_text('old_path\tnew_path\n' + table)
+        self.addCleanup(path.unlink)
+        return s, str(path)
+
+    def test_a_moved_and_edited_header_keeps_its_counts(self):
+        s, moves = self.scratch('extern int added;\n' + self.OLD)
+        with self.assertRaisesRegex(P.StepFailure, 'include/b/y.h asm 0 -> 1'):
+            s.preflight(header_moves=None).step_debt_scan()
+        self.assertIn('growth in 1 changed C files', s.preflight(header_moves=moves).step_debt_scan())
+
+    def test_what_the_edit_adds_fails(self):
+        s, moves = self.scratch(self.OLD + 'void more(int) __asm__("g");\n')
+        with self.assertRaisesRegex(P.StepFailure, 'include/b/y.h asm 1 -> 2'):
+            s.preflight(header_moves=moves).step_debt_scan()
+
+    def test_a_rise_elsewhere_is_not_paid_by_the_old_path(self):
+        s, moves = self.scratch(self.OLD)
+        s.commit({'include/c.h': 'extern volatile int z;\n'})
+        rises = s.root.parent/(s.root.name + '_rises.tsv')
+        rises.write_text('file\tfunction\tclass\tbefore\tafter\treason\ninclude/c.h\t<file>\tdebt-scan:volatile\t0\t1\twhy\n')
+        self.addCleanup(rises.unlink)
+        with self.assertRaisesRegex(P.StepFailure, r'include/c.h volatile 0 -> 1 .total over the changed files 1 -> 2'):
+            s.preflight(header_moves=moves, accept_rises=str(rises)).step_debt_scan()
+
+    def test_a_row_that_the_change_does_not_hold_fails(self):
+        for table in ('include/a/z.h\tinclude/b/y.h\n', 'include/a/x.h\tinclude/b/z.h\n', 'include/a/x.h\ttools/build/land_make.py\n', 'include/a/x.h\n',
+                      'include/a/x.h\tinclude/b/y.h\ninclude/a/x.h\t\n'):
+            s, moves = self.scratch(self.OLD, table)
+            with self.assertRaisesRegex(P.StepFailure, '--header-moves'):
+                s.preflight(header_moves=moves).step_debt_scan()
+
+    def test_a_header_that_went(self):
+        s, moves = self.scratch('extern int added;\n', 'include/a/x.h\t\n')
+        self.assertIn('no asm', s.preflight(header_moves=moves).step_debt_scan())
 
 
 class ExactMoveTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 /* Radial motion effect. */
 #include "engine/graphics/sprite_animation.h"
-#include "town/map/radial_motion_effect_g00586.h"
+#include "town/map/effect/radial_fading_particles.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/map.h"
@@ -42,7 +42,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer = launch_speed;
@@ -56,7 +56,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
 /* Spawns objects at randomized positions around a center with evenly spaced angles. */
 void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32 count) {
 
-    ObjectPosition record;
+    ObjectPosition source_motion;
     s32 angle;
     s32 angle_step;
     s32 velocity_y;
@@ -70,26 +70,26 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
         angle_step = ANGLE_FULL_TURN / count;
         angle = rand();
         initial_z = center->z.w.i;
-        record.velocity_z.w.i = -4;
-        record.z.w.i = initial_z;
+        source_motion.velocity_z.w.i = -4;
+        source_motion.z.w.i = initial_z;
         for (spawn_index = 0; spawn_index < count; spawn_index++) {
             ObjectPosition *record_ptr;
 
-            record.x.w.i = (center->x.w.i +
+            source_motion.x.w.i = (center->x.w.i +
                         scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
-            record.y.w.i = (center->y.w.i +
+            source_motion.y.w.i = (center->y.w.i +
                         scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
             spawn_height = ((u16)center->z.w.i +
                  scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
-            record.z.w.i = spawn_height;
-            record.velocity_x.v = rcos(angle) << 5;
+            source_motion.z.w.i = spawn_height;
+            source_motion.velocity_x.v = rcos(angle) << 5;
             velocity_y = rsin(angle);
-            record_ptr = &record;
+            record_ptr = &source_motion;
             velocity_y <<= 5;
-            record.velocity_y.v = velocity_y;
+            source_motion.velocity_y.v = velocity_y;
             object = create_reverse_motion_effect(record_ptr, (s16)angle);
             if (object != 0) {
                 launch_speed = rsin(angle) << 5;

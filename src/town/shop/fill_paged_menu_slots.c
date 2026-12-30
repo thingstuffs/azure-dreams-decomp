@@ -1,7 +1,7 @@
 #include "town/shop.h"
 
 /* Fill the alternate storage display's ten icon parts. */
-#include "town/menu/alternate_page_records_g00619.h"
+#include "town/shop/storage/bag_page_slots_and_indicators.h"
 
 void fill_paged_menu_slots(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source = menu->source;

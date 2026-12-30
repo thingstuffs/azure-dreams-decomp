@@ -7,7 +7,7 @@
 
 /* Stores a text record in the circular table unless it matches an existing entry. */
 void store_unique_text_record(char *text, s32 type, s32 item_index) {
-    GameState *data_base;
+    GameState *game_state;
     s32 cursor;
     s32 write_slot, *next_slot;
 
@@ -28,14 +28,14 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
     next_slot = &GAME_STATE->text_record_next;
     write_slot = *next_slot;
     *next_slot = write_slot + 1;
-    data_base = GAME_STATE;
-    if (data_base->text_record_next == TEXT_RECORD_COUNT) {
-        data_base->text_record_next = 0;
+    game_state = GAME_STATE;
+    if (game_state->text_record_next == TEXT_RECORD_COUNT) {
+        game_state->text_record_next = 0;
     }
 
     strncpy(GAME_STATE->text_records[write_slot].text, text, TEXT_RECORD_COPY_BYTES);
     if (type == ITEM_KIND_FAMILIAR) {
-        data_base->text_records[write_slot].subtype = item_index;
+        game_state->text_records[write_slot].subtype = item_index;
     }
-    data_base->text_records[write_slot].type = type;
+    game_state->text_records[write_slot].type = type;
 }

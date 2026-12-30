@@ -26,21 +26,21 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     ObjectNodeHeader *active_object;
     ActorRecord *ghosh_body;
     ObjectNodeHeader *familiar_node;
-    GameState *sys_work;
+    GameState *game;
 
     familiar_index = 0;
-    sys_work = GAME_STATE;
+    game = GAME_STATE;
     body = ghosh_actor_node + 1;
     script_actor = body;
     script_actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_ACTIVE;
-    sys_work->log.head.cursor = 0;
-    sys_work->log.head.repeat = 0;
-    sys_work->log.head.write_index = 0;
+    game->log.head.cursor = 0;
+    game->log.head.repeat = 0;
+    game->log.head.write_index = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     active_object = ghosh_actor_node;
-    sys_work->log.head.flags = (sys_work->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
+    game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     lookup_key = actor_direction_dispatch_key;
-    sys_work->log.data = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
+    game->log.data = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
     ghosh_sprite = active_object->sprite;
     spell_effect_selector_cache = SPELL_CACHE_INVALID;
     ghosh_body = NODE_BODY(active_object);

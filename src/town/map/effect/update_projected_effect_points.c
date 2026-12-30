@@ -50,6 +50,6 @@ void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, Object
         depth_cue, projection_flags)) / 2) - 8;
     ring->vertices[2].vx += x_offset;
     ring->vertices[2].vy += y_offset;
-    ring->vertices[2].vz = (ring->vertices[2].vz + sprite->offset_x);
+    ring->vertices[2].vz += sprite->offset_x;
     RotTransPers(end_point, &ring->outer.word, depth_cue, projection_flags);
 }

@@ -5,7 +5,7 @@
 #include "engine/node.h"
 #include "town/menu/state.h"
 #include "shared/entity.h"
-#include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "town/map/object/lit_mesh_objects.h"
 #include "town/menu/position_callbacks_api.h"
 
 /* Sets up a door part: draws it as the lit mesh for its part index and places it at the origin, moved by 40 in X and

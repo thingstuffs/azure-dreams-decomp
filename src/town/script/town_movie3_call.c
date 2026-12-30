@@ -1,5 +1,5 @@
 #include "common.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 #include "engine/movie.h"
 #include "ovmovie.h"
 #include "engine/scene.h"

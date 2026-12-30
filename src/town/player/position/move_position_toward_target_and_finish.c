@@ -1,4 +1,4 @@
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "common.h"
 #include "town/player/object.h"
 #include "town/player/position.h"

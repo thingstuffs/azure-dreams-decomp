@@ -47,16 +47,16 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         controller->flags = controller_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
-    advance_sprite_animation_and_textures_8003EA54(sprite);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
 
     if (target->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == old_tako_idle_sprite_entries) {
-            select_record_entry_and_value_80034A1C(sprite, old_tako_target_throw_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_tako_target_throw_frames, 0);
         }
     }
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value_80034A1C(sprite, old_tako_idle_sprite_entries, 0);
+        old_minigame_select_record_entry_and_value(sprite, old_tako_idle_sprite_entries, 0);
     }
 
     target_mode = target->state;
@@ -69,11 +69,11 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
             rise_y_offset = 0x80000;
             while (i >= 0) {
                 i--;
-                x = rand_80071494() & 0xFF;
+                x = old_minigame_rand() & 0xFF;
                 x -= 0x80;
                 x <<= 14;
                 x += position->x.v;
-                random = rand_80071494();
+                random = old_minigame_rand();
                 particle_y = position->y.v;
                 particle_y += rise_y_offset;
                 old_tako_create_tinted_particle(COLOR_NEUTRAL, x, particle_y,
@@ -127,11 +127,11 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
                     s32 pos_x;
                     u32 particle_z;
 
-                    x = rand_80071494() & 0xFF;
+                    x = old_minigame_rand() & 0xFF;
                     x -= 0x80;
                     x <<= 14;
                     x += sink_base_x;
-                    random = rand_80071494();
+                    random = old_minigame_rand();
                     colour = COLOR_NEUTRAL;
                     pos_x = x;
                     particle_z = (random & 0xF) << 16;
@@ -150,7 +150,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         if (target->timer > 0) {
             break;
         }
-        unlink_scene_list_node_8023FB18(&target->scene);
+        old_minigame_unlink_scene_list_node(&target->scene);
         {
             u16 *flags = &NODE_HEADER(target)->flags;
             *flags |= NODE_REMOVE;

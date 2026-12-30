@@ -32,7 +32,9 @@ typedef struct OvWork {
 } OvWork;
 
 /* The uncached flag handlers read the status byte through the pointer at
- * 0xA0700F40 and the stage counter through the pointer at 0xA0700F5C. */
+ * 0xA0700F40 and the stage counter through the pointer at 0xA0700F5C. In the flag page image other routines take the
+ * word at 0xA0700F40 as the load address (devkit_flag_page_work): one word with two uses. The entry routine of the image
+ * stores the first word of its packet there. */
 typedef struct DevkitPageState {
     u8 flag_bits[0xE];
     u8 status;
@@ -40,7 +42,7 @@ typedef struct DevkitPageState {
 
 /* The selection image copies thirteen words. Its first word points at
  * the bitmap and status block, whereas the adjustment routines use
- * an integer base in the first word of their own OvWork. */
+ * an integer base in the first word of their own OvWork. In the flag page image it is the same word for both. */
 typedef struct DevkitSelectionWork {
     void *state;
     s32 unk_04;
@@ -97,7 +99,7 @@ s32 advance_devkit_entry_step_152(s32 index);
 /* advance_devkit_entry_step_278.c */
 s32 advance_devkit_entry_step_278(s32 index);
 
-/* handle_devkit_page_2_clear.c */
+/* set_stage_bit_five_and_dispatch_page_two.c */
 s32 set_stage_bit_five_and_dispatch_page_two(s32 fallback_result);
 
 /* propagate_devkit_page_flag_pair.c */
@@ -110,25 +112,25 @@ s32 read_flag_row_report_2(void);
 /* set_stage_flag_four_if_ready.c */
 s32 set_stage_flag_four_if_ready(s32 entry_index);
 
-/* call_helper_fixed_id.c */
+/* call_helper_with_fixed_id_1.c */
 s32 call_helper_with_fixed_id_1(void);
 
-/* call_helper_fixed_id_b.c */
+/* call_helper_with_fixed_id_2.c */
 s32 call_helper_with_fixed_id_2(void);
 
-/* call_helper_fixed_id_c.c */
+/* call_helper_with_fixed_id_3.c */
 s32 call_helper_with_fixed_id_3(void);
 
-/* call_helper_fixed_id_d.c */
+/* call_helper_with_fixed_id_4.c */
 s32 call_helper_with_fixed_id_4(void);
 
-/* call_helper_fixed_id_e.c */
+/* call_helper_with_fixed_id_5.c */
 s32 call_helper_with_fixed_id_5(void);
 
-/* call_helper_fixed_id_f.c */
+/* call_helper_with_fixed_id_6.c */
 s32 call_helper_with_fixed_id_6(void);
 
-/* check_devkit_secondary_condition.c */
+/* test_page_flag_with_targets_clear.c */
 s32 test_page_flag_with_targets_clear(s32 value_index);
 
 /* clear_stored_id_bits.c */
@@ -142,23 +144,23 @@ void copy_overlay_work_record_trace(struct OvWork *source);
 void copy_scene_buffer_data(OvWork *source);
 
 
-/* copy_trace_overlay_work_record.c */
+/* copy_and_trace_overlay_work_record.c */
 void copy_and_trace_overlay_work_record(struct OvWork *source);
 
-/* dev_copy_overlay_work_and_trace.c */
+/* dev_copy_overlay_work_and_trace_47.c */
 void dev_copy_overlay_work_and_trace_47(OvWork *source);
 
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
 
-/* get_selected_flag_state.c */
+/* get_devkit_guard_flag_pair_state.c */
 s32 get_devkit_guard_flag_pair_state(s32 unused_selection);
 
 /* update_combined_flag.c */
 void update_combined_flag(void);
 
-/* print_scene_sequence_number_sno.c */
+/* print_selection_trace.c */
 void print_selection_trace(s32 kind);
 
 /* dev_report_kind_mode_sno.c */
@@ -171,10 +173,10 @@ s32 dispatch_by_leading_id_flags(void);
 /* dispatch_devkit_callback_by_run_length.c */
 s32 dispatch_devkit_callback_by_run_length(void);
 
-/* dispatch_first_rejected_entry.c */
+/* dispatch_first_clear_flag_row.c */
 s32 dispatch_first_clear_flag_row(void);
 
-/* entry_pass_indexed_table.c */
+/* set_stage_flag_one_if_ready.c */
 s32 set_stage_flag_one_if_ready(s32 fallback_result);
 
 
@@ -188,20 +190,20 @@ s32 finish_stage_for_index(s32 index);
 void clear_six_flag_pairs(void);
 
 
-/* grid_resolve_indexed_records.c */
+/* bind_scene_rows_by_index_and_remap_ids.c */
 void bind_scene_rows_by_index_and_remap_ids(s32 list_index, s32 unused_setup_argument);
 
 /* set_flag_152_if_entry_bit_0.c */
 void set_flag_152_if_entry_bit_0(s32 row, s32 column);
 
 
-/* run_indexed_operation_and_get_value.c */
-s32 propagate_shop_flag_pair_and_get_dispatch_value(s32 table_index);
+/* propagate_flag_pair_and_get_dispatch_value.c */
+s32 propagate_flag_pair_and_get_dispatch_value(s32 table_index);
 
-/* run_indexed_operation_plus_base.c */
-s32 propagate_shop_flag_pair_and_get_based_offset(s32 table_index);
+/* propagate_flag_pair_and_get_overlay_address.c */
+s32 propagate_flag_pair_and_get_overlay_address(s32 table_index);
 
-/* handle_devkit_page_value.c */
+/* set_stage_bit_four_and_dispatch_page_two.c */
 s32 set_stage_bit_four_and_dispatch_page_two(s32 fallback_result);
 
 /* invoke_runtime_callback.c */
@@ -234,23 +236,23 @@ void start_card_dev_slot_screen_mode_zero(struct ObjectNodeHeader *request);
 /* clear_table_flag_pair.c */
 void clear_table_flag_pair(void);
 
-/* read_selected_table_value.c */
-s32 propagate_flag_pair_and_get_cursor_entry_value(void);
+/* propagate_flag_pair_and_get_cursor_value.c */
+s32 propagate_flag_pair_and_get_cursor_value(void);
 
-/* redraw_busy_entry_list.c */
+/* mark_devkit_list_busy_and_remap_callbacks.c */
 void mark_devkit_list_busy_and_remap_callbacks(s32 unused_cursor_index, s32 unused_row_value);
 
 
-/* dispatch_scene_stage_at_count_two.c */
+/* dispatch_page_one_from_stage_two.c */
 s32 dispatch_page_one_from_stage_two(s32 fallback_result);
 
-/* refresh_status_when_gate_and_counter_pass.c */
+/* dispatch_scene_stage_if_counter_positive.c */
 s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result);
 
-/* dispatch_scene_stage_at_count_three.c */
+/* dispatch_page_one_from_stage_three.c */
 s32 dispatch_page_one_from_stage_three(s32 fallback_result);
 
-/* mark_card_dev_object_handles_dirty.c */
+/* card_dev_remove_chooser_and_children.c */
 void card_dev_remove_chooser_and_children(struct ObjectNodeHeader *node);
 
 /* set_flag_107_if_entry_bit_0.c */
@@ -259,10 +261,10 @@ void set_flag_107_if_entry_bit_0(s32 group, s32 slot);
 /* advance_devkit_entry_step_107.c */
 s32 advance_devkit_entry_step_107(s32 index);
 
-/* setup_data_and_resolve_record_indices.c */
+/* bind_setup_scene_rows_and_remap_ids.c */
 void bind_setup_scene_rows_and_remap_ids(s32 unused_cursor_index, s32 unused_record_value);
 
-/* reset_cursor_and_redraw_list.c */
+/* reset_devkit_cursor_and_prepare_list.c */
 s32 reset_devkit_cursor_and_prepare_list(void);
 
 /* rounded_bit_index.c */
@@ -270,7 +272,7 @@ void clear_six_devkit_bitmap_bits(void);
 
 
 
-/* scale_stored_value_and_base.c */
+/* scale_index_and_add_offset.c */
 void scale_index_and_add_offset(void);
 
 
@@ -286,7 +288,7 @@ void set_overlay_kind_from_callback(void);
 s32 set_slot_bit_when_allowed(s32 slot);
 
 
-/* shop_advance_entry_step.c */
+/* advance_selected_flag_row.c */
 s32 advance_selected_flag_row(s32 index);
 
 /* propagate_indexed_flag_pair.c */
@@ -298,10 +300,10 @@ s32 advance_clear_flag_row(void);
 /* get_first_script_for_mode.c */
 s32 get_first_script_for_mode(void);
 
-/* shop_get_entry_value_or_fallback.c */
+/* read_flag_row_fallback.c */
 s32 read_flag_row_fallback(void);
 
-/* shop_get_global_value.c */
+/* read_stored_runtime_word.c */
 s32 read_stored_runtime_word(void);
 
 /* get_second_script_for_mode.c */
@@ -310,17 +312,17 @@ s32 get_second_script_for_mode(void);
 /* get_third_script_for_mode.c */
 s32 get_third_script_for_mode(void);
 
-/* shop_process_entry_pairs.c */
+/* clear_three_flag_pairs.c */
 void clear_three_flag_pairs(void);
 
-/* shop_read_selected_row_value.c */
+/* get_shop_row_entry_three_value_and_report.c */
 s32 get_shop_row_entry_three_value_and_report(void);
 
-/* shop_run_open_sequence.c */
+/* select_flag_row_and_load_scene_data.c */
 s32 select_flag_row_and_load_scene_data(void);
 
 /* test_flag_list_terminator.c */
-s32 test_flag_list_terminator(s32 list_index);
+s32 test_flag_list_terminator(s32 row_index);
 
 /* store_callback_result_for_key.c */
 void store_callback_result_for_key(void);
@@ -334,16 +336,19 @@ void trace_work_record_kinds(struct OvWork *source);
 /* set_flag_278_if_entry_bit_0.c */
 void set_flag_278_if_entry_bit_0(s32 row, s32 column);
 
-/* update_flag_page_2_value.c */
+/* dispatch_page_two_if_test_passes.c */
 s32 dispatch_page_two_if_test_passes(s32 fallback_result);
 
-/* update_indexed_flag_and_selection.c */
+/* update_flagged_selection_index.c */
 s32 update_flagged_selection_index(s32 initial_index);
 
-/* update_input_flag_and_selection.c */
+/* update_selection_mask_and_status.c */
 s32 update_selection_mask_and_status(s32 index);
 
 extern DevkitPageState *devkit_state_block_pointer;
+/* The work copy of the flag page image, at 0xA0700F40. Its first word is also devkit_state_block_pointer: the setters of
+ * the script variables add it as the load address, the flag routines follow it as a pointer to flag bytes. */
+extern OvWork devkit_flag_page_work;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
 extern s32 devkit_scene_resource_entry[];

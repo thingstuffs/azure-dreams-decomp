@@ -8,7 +8,7 @@
 
 
 
-#include "town/scene/apply_global_pointer_deltas_a_g01232.h"
+#include "town/scene/player_home/motion/steep_right_step_offsets.h"
 #include "modules/town_ovl_4d9100.h"
 
 

@@ -4,7 +4,7 @@
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
-#include "dungeon/item/itemwin.h"
+#include "dungeon/item_view/name_editor_window.h"
 #include "dungeon/menu/state.h"
 #include "shared/item_ids.h"
 #include "shared/item_menu.h"
@@ -232,7 +232,7 @@ struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
 
 /* Sets up the item window's draw block and position from the defaults, with its place, depth, zero vertical scale
  * and drawing order. */
-void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *patch,
+void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *patch,
                                        ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;
@@ -248,15 +248,15 @@ void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLi
     position->words.rotation_z_offset_x = state_defaults->rotation_z_offset_x;
     position->words.offset_yz = state_defaults->offset_yz;
 
-    owner->display = &patch->fields;
-    owner->position = position;
-    owner->draw_commands = 0;
+    links->display = &patch->fields;
+    links->position = position;
+    links->draw_commands = 0;
 
-    owner->display->x = 0x2C;
-    owner->display->y = -8;
-    owner->display->depth = 0x200;
-    owner->display->scale_y = 0;
-    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
+    links->display->x = 0x2C;
+    links->display->y = -8;
+    links->display->depth = 0x200;
+    links->display->scale_y = 0;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Gives the name editor's parts their graphics and positions, among them the cursor marks, the command labels and

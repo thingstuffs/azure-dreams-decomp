@@ -298,7 +298,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json",
-      "declaration": "include/modules/dungeon_engine_transition_effects_fragment_b7c20.h"
+      "declaration": "include/dungeon/effect/screen/tile_height_upload_rect.h"
     }
   },
   "functions": {

@@ -1,4 +1,4 @@
-#include "town/map/flagged_tile_scan_g00593.h"
+#include "town/map/camera_tile_transparency.h"
 #include "slus/tile_key_pair_count_data.h"
 #include "town/map.h"
 #include "dungeon/level/movement_limits.h"
@@ -40,7 +40,7 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
     s16 fwd_blocked;
     s16 rev_blocked;
     u16 *cell;
-    u32 flags;
+    u32 tile_entry;
     s32 step;
     s32 one;
 
@@ -70,10 +70,10 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
         }
         if (fwd_blocked == 0) {
             cell = &cells[fwd_x + (fwd_y << grid->shiftX)];
-            flags = *cell;
-            if (flags & TOWN_CELL_CAN_FADE) {
-                *cell = flags | TOWN_CELL_SEE_THROUGH;
-                append_valid_key_pair((u16)fwd_x, (u16)fwd_y, flags);
+            tile_entry = *cell;
+            if (tile_entry & TOWN_CELL_CAN_FADE) {
+                *cell = tile_entry | TOWN_CELL_SEE_THROUGH;
+                append_valid_key_pair((u16)fwd_x, (u16)fwd_y, tile_entry);
                 fwd_count++;
                 /* BYTES: The Y steps follow the X steps; the element (dir_step_x + 8)[forward_dir] scales the index again in the loop. */
                 fwd_y += *(u16 *)(forward_offset + (u8 *)(dir_step_x + DIRECTION_COUNT));
@@ -90,10 +90,10 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
         }
         if (rev_blocked == 0) {
             cell = &cells[rev_x + (rev_y << grid->shiftX)];
-            flags = *cell;
-            if (flags & TOWN_CELL_CAN_FADE) {
-                *cell = flags | TOWN_CELL_SEE_THROUGH;
-                append_valid_key_pair((u16)rev_x, (u16)rev_y, flags);
+            tile_entry = *cell;
+            if (tile_entry & TOWN_CELL_CAN_FADE) {
+                *cell = tile_entry | TOWN_CELL_SEE_THROUGH;
+                append_valid_key_pair((u16)rev_x, (u16)rev_y, tile_entry);
                 rev_count++;
                 reverse = reverse_dir;
                 rev_x += step_x[reverse];

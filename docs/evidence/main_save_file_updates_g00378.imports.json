@@ -8,7 +8,7 @@
       "view_bytes": 640,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_save_file_updates_g00378.imports.json",
-      "declaration": "include/modules/main_server_ship.h"
+      "declaration": "include/frontend/libcard/boot_card_server_state.h"
     }
   },
   "views": {},

@@ -15,8 +15,8 @@ void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection) {
 
     panel = NODE_BODY(node);
     if (node == 0) {
-        printf_8007C040(card_slot_assert_format, card_slot_filename, 0x153);
-        exit_8007BEF0(1);
+        card_server_printf(card_slot_assert_format, card_slot_filename, 0x153);
+        card_server_exit(1);
     }
     panel->selection = selection;
     card_dev_refresh_slot_pair_display(panel);

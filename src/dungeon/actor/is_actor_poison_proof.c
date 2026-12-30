@@ -8,15 +8,15 @@
 /* Returns 1 when the creature, or for a party member either familiar, is proof against poison. */
 s32 is_actor_poison_proof(ActorRecord *entity) {
     s32 slot_index;
-    u32 state_mask;
+    u32 talent_mask;
     ActorRecord *candidate;
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         slot_index = 1;
-        state_mask = TALENT_POISON_PROOF;
+        talent_mask = TALENT_POISON_PROOF;
         while (slot_index >= 0) {
             candidate = dungeon_player_actor->actor.tail.player.familiars[slot_index];
-            if (candidate != 0 && (candidate->creature.talent_flags & state_mask)) {
+            if (candidate != 0 && (candidate->creature.talent_flags & talent_mask)) {
                 return 1;
             }
             slot_index--;

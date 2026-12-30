@@ -1,6 +1,6 @@
 #include "frontend/card/save_image.h"
 /* Save file updates. */
-#include "frontend/card/save_file_updates_g00378.h"
+#include "frontend/libcard/save_file_load_and_write.h"
 #include "frontend/card.h"
 
 enum { CARD_SLOT_PATH_BYTES = 32 };
@@ -56,13 +56,13 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
     CardSaveSlot *entry_table;
     CardSaveSlot *entry;
     s32 saved_load_marker;
-    s32 result;
+    s32 success;
 
     card_boot_build_slot_path(slot_path, entry_index);
-    result = card_boot_read_file_units_128(slot_path, save, CARD_SAVE_FILE_UNITS, 0);
-    if (result != 0) {
-        result = card_boot_verify_save_xor_checksum(save);
-        if (result != 0) {
+    success = card_boot_read_file_units_128(slot_path, save, CARD_SAVE_FILE_UNITS, 0);
+    if (success != 0) {
+        success = card_boot_verify_save_xor_checksum(save);
+        if (success != 0) {
             if (update_entry != 0) {
                 saved_load_marker = save->data.fields.load_marker;
                 save->data.fields.load_marker = 0;
@@ -73,12 +73,12 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 entry->saved_mode.parts.dungeon_save_marker = 0;
                 entry->checksum = save->checksum;
                 card_boot_write_file_units_128(slot_path, entry, 1, CARD_SLOT_HEADER_UNIT, entry->marker);
-                result = card_boot_write_file_units_128(slot_path, save, 1, 0, entry->marker);
+                success = card_boot_write_file_units_128(slot_path, save, 1, 0, entry->marker);
                 save->data.fields.load_marker = saved_load_marker;
             } else {
                 save->data.fields.load_marker = 0;
             }
         }
     }
-    return result;
+    return success;
 }

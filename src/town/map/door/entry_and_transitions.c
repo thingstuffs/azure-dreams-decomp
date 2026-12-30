@@ -2,7 +2,7 @@
 #include "script_symbols.h"
 #include "town/player/record.h"
 #include "shared/object_flags.h"
-#include "town/map/door.h"
+#include "town/map/door/entry_and_transitions.h"
 #include "town/scene/collision.h"
 #include "town/menu/animation.h"
 #include "town.h"
@@ -187,14 +187,14 @@ void door_open_demo_set(struct InputRecord *map_change) {
 
 /* door_atari_on_off: Set the entry phase of the door with this ID; a nonzero phase reverses the door status that lets
  * the player enter. */
-void door_atari_on_off(struct InputRecord *map_change, s16 collision_enabled) {
+void door_atari_on_off(struct InputRecord *map_change, s16 entry_phase) {
     void *door_object;
     TownObjectRecord *door;
 
     door_object = find_door_keyed_node(map_change);
     if (door_object != NULL) {
         door = NODE_BODY(door_object);
-        door->phase = collision_enabled;
+        door->phase = entry_phase;
     }
 }
 

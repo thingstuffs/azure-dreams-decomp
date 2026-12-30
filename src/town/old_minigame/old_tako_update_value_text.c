@@ -13,7 +13,7 @@ void old_tako_update_value_text(TextGlyphBody *text_display) {
 
     controller = text_display->owner;
     if (text_display->state == 0) {
-        format_decimal_field_space_padded_80058588(*text_display->number, strlen_80071424(text_display->text),
+        old_minigame_format_decimal_field_space_padded(*text_display->number, old_minigame_strlen(text_display->text),
             text_display->text);
         if (controller->flags & TAKO_GAME_OVER) {
             flags = &NODE_HEADER(text_display)->flags;

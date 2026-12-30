@@ -1,6 +1,6 @@
 #include "town/data.h"
 #include "script_symbols.h"
-#include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
+#include "town/scene/bowling/init_sbs12_scene.h"
 #include "town/player/state.h"
 
 /* Sets up the sbs12 scene: object sets, a snowball best score of at least 30, the counter reset and F_sbs12_pad11 to

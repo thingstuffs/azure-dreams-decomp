@@ -15,7 +15,7 @@
 
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
-void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 position_index) {
+void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 attachment_id) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     SVECTOR position_offset;
@@ -27,7 +27,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     OffsetMotionObjectBody *motion;
     void *body_storage;
 
-    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, position_index) != 0) {
+    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, attachment_id) != 0) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
         object = allocate_list_node(NODE_ANIMATION | NODE_EVICTABLE, allocation_head);

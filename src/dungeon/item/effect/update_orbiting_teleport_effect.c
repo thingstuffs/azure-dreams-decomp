@@ -38,12 +38,12 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     s32 orbit_lift;
     u16 grow_scale;
     u16 grown_scale;
-    u16 grow_offset_x;
+    u16 grow_scale_z;
     u16 shrink_scale;
     u16 shrunk_scale;
     u16 owner_entry_scale;
     u16 next_owner_scale;
-    u16 shrink_offset_x;
+    u16 shrink_scale_z;
     u16 owner_scale;
     u16 owner_restore_scale;
     ActorRecord *owner;
@@ -59,10 +59,10 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         if (grow_ticks != 0) {
             grow_scale = sprite->scale_y;
             grown_scale = grow_scale + ((ONE - grow_scale) / grow_ticks);
-            grow_offset_x = sprite->offset_x;
+            grow_scale_z = sprite->offset_x;
             sprite->scale_x = sprite->scale_y = grown_scale;
-            sprite->offset_x = grow_offset_x + ((0x1000
-                - grow_offset_x) / anim->phase_ticks);
+            sprite->offset_x = grow_scale_z + ((0x1000
+                - grow_scale_z) / anim->phase_ticks);
             entry_owner_sprite = anim->owner_sprite;
             owner_entry_scale = entry_owner_sprite->scale_y;
             next_owner_scale = owner_entry_scale + ((0x400 - owner_entry_scale) / anim->phase_ticks);
@@ -139,9 +139,9 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             shrink_scale = sprite->scale_y;
             shrunk_scale = shrink_scale - (shrink_scale / shrink_ticks);
             sprite->scale_x = sprite->scale_y = shrunk_scale;
-            shrink_offset_x = sprite->offset_x;
-            sprite->offset_x = shrink_offset_x + ((0x2000
-                - shrink_offset_x) / anim->phase_ticks);
+            shrink_scale_z = sprite->offset_x;
+            sprite->offset_x = shrink_scale_z + ((0x2000
+                - shrink_scale_z) / anim->phase_ticks);
             restoring_sprite = anim->owner_sprite;
             owner_scale = restoring_sprite->scale_y;
             owner_restore_scale = owner_scale + ((ONE - owner_scale) / anim->phase_ticks);

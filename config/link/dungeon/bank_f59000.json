@@ -47,7 +47,8 @@
         "0x80171810": "0x8016B63C",
         "0x80171DA0": "0x8016BDFC",
         "0x80171F64": "0x8016BFC0",
-        "0x80172628": "0x8016C1F8"
+        "0x80172628": "0x8016C1F8",
+        "0x80174574": "0x8016E278"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
@@ -244,7 +245,8 @@
       "size": 540,
       "bindings": {
         "0x800B2C68": "0x800B2C68",
-        "0x800D491C": "0x800D491C"
+        "0x800D491C": "0x800D491C",
+        "0x80174978": "0x8016D770"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },

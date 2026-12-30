@@ -1,6 +1,6 @@
 /* Counts down a radial segment and removes it at expiry. With 15 ticks left, segment zero tries to spawn 81 offset
  * points that rise and fade under damp_rise_and_fade_point. */
-#include "dungeon/effect/expiring_sprite_effect_g00370.h"
+#include "dungeon/monster/baloon/teleport_ring_and_rising_points.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

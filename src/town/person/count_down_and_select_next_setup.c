@@ -6,7 +6,7 @@
 #include "town/person/object.h"
 #include "engine/window.h"
 #include "town/person.h"
-#include "town/person/mother_event_motion_g00670.h"
+#include "town/person/mother/mother_event_motion.h"
 #include "town/scene/motion.h"
 
 /* Pause the countdown for a pending script, a map change or side contact with the player. At expiry, randomly

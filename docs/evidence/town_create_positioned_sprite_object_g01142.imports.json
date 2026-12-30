@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_create_positioned_sprite_object_g01142.imports.json",
-      "declaration": "include/town/menu/object/create_positioned_sprite_object_g01142.h"
+      "declaration": "include/town/event/bookshelf/bouncing_emote_sprites.h"
     }
   },
   "views": {},

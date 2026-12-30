@@ -15,13 +15,13 @@ static inline struct ViewSlot *view_slot_of_work(void *work)
     return (struct ViewSlot *)((void **)work - 1);
 }
 
-/* advance_three_component_interpolation.c */
+/* initialize_three_component_interpolation.c */
 void initialize_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values);
 
-/* copy_camera_rotation.c */
+/* move_camera_to_reference_entity.c */
 void move_camera_to_reference_entity(void);
 
-/* lookup_byte_by_key.c */
+/* map_fullwidth_character_to_glyph_byte.c */
 u8 map_fullwidth_character_to_glyph_byte(s32 char_code);
 
 /* move_view_record.c */
@@ -45,10 +45,10 @@ void set_camera_targets(s16 *target_position, struct Vec3s *target_rotation, u16
 /* set_camera_targets_packed.c */
 void set_camera_targets_packed(struct FixedPosition3D *position, struct Vec3s *target_rotation, u32 duration);
 
-/* state_defaults.c */
+/* reset_camera_to_default_view.c */
 void reset_camera_to_default_view(void);
 
-/* update_reset_button_hold.c */
+/* reset_to_title_on_select_start_hold.c */
 int reset_to_title_on_select_start_hold(void);
 
 /* Data declarations. */

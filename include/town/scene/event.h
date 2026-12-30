@@ -55,7 +55,7 @@ void bind_shop_object_set_and_clear_pad07(void);
 
 s32 check_event_value_in_list(s32 target_value);
 s32 forward_context_request_to_handler(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_c_68(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_square_pad48_choice_flag(struct SceneObjectSet *set, s32 entry_index);
 u8 *select_response_setting_nico_and_ghosh(struct SceneObjectSet *set, s32 unused, s32 person_id);
 u8 *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id);
 void set_ending_event_state(void);

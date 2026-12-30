@@ -1296,7 +1296,7 @@
       "vma": 2147560800,
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
+      "declaration": "include/dungeon/level/setup.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
     "D_80013714": {
@@ -1341,7 +1341,7 @@
       "vma": 2148019819,
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
+      "declaration": "include/dungeon/level/setup.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
     "D_80082E80": {
@@ -1413,7 +1413,7 @@
       "vma": 2148442112,
       "view_bytes": 16,
       "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
+      "declaration": "include/dungeon/level/setup.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
     "D_8014A000": {
@@ -1422,7 +1422,7 @@
       "vma": 2148835328,
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
-      "declaration": "include/modules/dungeon_dungeon_setup.h",
+      "declaration": "include/dungeon/level/setup.h",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
     "D_801C9E40": {

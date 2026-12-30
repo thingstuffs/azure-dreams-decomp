@@ -38,21 +38,21 @@ s32 old_snowball_initialize(void) {
     TownCollectionActor *actor;
 
     root = 0;
-    SD_Call_80058F88(AUDIO_FAMILIAR_MAGIC);
+    old_minigame_SD_Call(AUDIO_FAMILIAR_MAGIC);
     func_800351A8(0x3C, CATALOG_MARK_AVAILABLE);
     func_800351A8(0x3D, CATALOG_MARK_AVAILABLE);
-    node = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+    node = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (node != 0) {
         root = NODE_BODY(node);
         node->update_callback = old_snowball_update_controller;
     }
-    node = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
+    node = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
     /* BUG: Nothing here asks whether the root part was allocated. With the node pool exhausted, retail stores
      * through the null root part pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->actor_node = node;
     if (node != 0) {
         node->update_callback = old_snowball_update_actor;
-        register_node_8003BC18(node, project_sprite_chain_8003C558);
+        old_minigame_register_node(node, old_minigame_project_sprite_chain);
         render_state = node->sprite;
         node->position->x.v = WORLD_UNITS(0x3A0);
         node->position->y.v = WORLD_UNITS(0x1E0);
@@ -60,7 +60,7 @@ s32 old_snowball_initialize(void) {
         actor = NODE_BODY(node);
         actor->sequence = root;
         render_state->scale_x = render_state->scale_y = ONE;
-        select_record_entry_and_value_80034A1C(render_state, collection_actor_jump_frames, 0);
+        old_minigame_select_record_entry_and_value(render_state, collection_actor_jump_frames, 0);
         render_state->color.word = COLOR_NEUTRAL;
         func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }

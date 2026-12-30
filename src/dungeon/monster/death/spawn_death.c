@@ -23,7 +23,7 @@
 
 /* Creates a Death actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_death(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     ObjectNodeHeader *obj;
@@ -49,7 +49,7 @@ ActorRecord *spawn_death(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         position = obj->position;
         position->z.w.i = spawn_height;
         sprite = obj->sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
         sprite->frameTable = death_direction_frames;
@@ -63,14 +63,14 @@ ActorRecord *spawn_death(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
                               NEW_MONSTER_SLEEP_TIME());
                 sprite->frameTable = death_sleep_direction_frames;
             }
         }
-        initialize_actor_sprite_and_animation(((obj)), position, sprite, flags);
+        initialize_actor_sprite_and_animation(((obj)), position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = &dispatch_death_actions;

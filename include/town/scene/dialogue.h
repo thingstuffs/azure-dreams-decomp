@@ -9,7 +9,6 @@ struct ObjectPosition;
 struct SceneObjectSet;
 struct DungeonItemEntry;
 
-/* old_snowball_show_tile_until_complete.c */
 struct MenuLineBody;
 
 struct TextGlyphBody;
@@ -17,19 +16,18 @@ struct TextGlyphBody;
 /* append_string.c */
 u8 *append_string(u8 *dst, u8 *src);
 
-/* old_slots_draw_pay_lines.c */
 struct PairedIndicators;
 
 /* copy_string.c */
 u8 *copy_string(u8 *destination, const char *source);
 
-/* start_event_message.c */
+/* reserve_event_sequence_and_advance.c */
 s32 reserve_event_sequence_and_advance(void);
 
-/* install_scene_handler_and_close_dialogue.c */
+/* install_bar_script_and_reserve_sequence.c */
 s32 install_bar_script_and_reserve_sequence(void);
 
-/* install_scene_handler_and_close_dialogue_second.c */
+/* select_response_if_entry_flag_set.c */
 u8 *select_response_if_entry_flag_set(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 /* prepare_shared_text_buffer.c */
@@ -38,10 +36,10 @@ void *prepare_shared_text_buffer(const char *source);
 /* reserve_town_seq_when_sbs32_pad08_clear.c */
 s32 reserve_town_seq_when_sbs32_pad08_clear(void);
 
-/* select_dialogue_with_override.c */
+/* select_dialogue_with_flag_override.c */
 u8 *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 
-/* select_text_by_current_message.c */
+/* select_monster_hut_capacity_text.c */
 u8 *select_monster_hut_capacity_text(void);
 
 /* select_next_dialogue_line.c */
@@ -50,7 +48,7 @@ u8 *select_next_dialogue_line(void);
 /* select_message_text_marking_pad08.c */
 u8 *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id);
 
-/* process_entry_or_start_message.c */
+/* apply_flagged_choice_or_reserve_sequence.c */
 s32 apply_flagged_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
 
 

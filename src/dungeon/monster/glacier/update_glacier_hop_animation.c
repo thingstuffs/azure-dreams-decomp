@@ -12,7 +12,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/monster/glacier/direction_frames.h"
@@ -33,7 +33,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
     s32 height_offset;
     s32 frame_count;
     s32 actor_flags;
-    DungeonGlobalStatus *global_base;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -108,9 +108,9 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
-    global_base = &g_dungeon_status;
-    if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        global_base->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->creature.state_flags;

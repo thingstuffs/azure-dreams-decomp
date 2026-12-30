@@ -1,5 +1,5 @@
 /* Set up static and spinning lit meshes and retire objects rejected by the spawn or window checks. */
-#include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "town/map/object/lit_mesh_objects.h"
 #include "slus.h"
 #include "shared/object_flags.h"
 #include "town/map/object.h"

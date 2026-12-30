@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_person_actor_slot_global_state_g00680.imports.json",
-      "declaration": "include/town/person/actor_slot_global_state_g00680.h"
+      "declaration": "include/town/person/init/horses.h"
     }
   },
   "views": {},

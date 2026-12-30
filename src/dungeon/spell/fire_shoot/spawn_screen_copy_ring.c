@@ -3,7 +3,6 @@
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "dungeon/effect/sprite.h"
 #include "engine/node.h"
 #include "sdk/libgte.h"

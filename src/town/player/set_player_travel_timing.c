@@ -8,7 +8,7 @@
 #include "slus.h"
 #include "town/data.h"
 
-#include "town/player/initialize_record_with_handler_table_api.h"
+#include "town/player/stand_player_and_schedule_mode_dispatch.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/record.h"
 /* Set travel timing from distance and speed, or snap motion to the destination. */

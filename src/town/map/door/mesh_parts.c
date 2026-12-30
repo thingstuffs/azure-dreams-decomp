@@ -1,6 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "slus.h"
-#include "town/menu/object/allocate_and_initialize_display_object_g01137.h"
+#include "town/map/door/mesh_parts.h"
 #include "shared/object_flags.h"
 #include "town/menu/object.h"
 

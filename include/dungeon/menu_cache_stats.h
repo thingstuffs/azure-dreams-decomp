@@ -52,7 +52,7 @@ ItemMenuPart *join_status_display_entries(ItemMenuPart **entries, struct ShopFir
 void build_status_display(struct ShopFirstCallbackObject *status);
 void reset_status_parts(struct ShopFirstCallbackObject *status);
 void advance_status_opening(struct ShopFirstCallbackObject *status);
-void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode);
+void layout_cached_opening_icons(ItemMenuPart **parts, s32 opening_step);
 void release_status_entries(ItemMenuPart **entries);
 void initialize_status_state(struct ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index);
 void change_status_display_target(ObjectNodeHeader *entry, ActorRecord *actor, s16 slot_index);

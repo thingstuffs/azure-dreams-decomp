@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/effect/travel/cycle_seven_color_fade.h"
+#include "dungeon/spell/deaforth.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu.h"

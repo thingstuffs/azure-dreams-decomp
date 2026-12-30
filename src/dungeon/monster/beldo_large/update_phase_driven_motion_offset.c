@@ -8,15 +8,15 @@
  * it half as far. */
 void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner;
-    void *command_table;
+    void *frame_table;
     s32 phase;
     s32 fast_count;
     s16 fast_wide_count;
     s32 slow_count;
     s16 signed_count;
 
-    command_table = sprite->frameTable;
-    if (command_table == &beldo_slow_bob_direction_frames) {
+    frame_table = sprite->frameTable;
+    if (frame_table == &beldo_slow_bob_direction_frames) {
         if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;
@@ -32,7 +32,7 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
             phase = signed_count * 0xAA;
             actor->action_work.height += rsin(phase) << 6;
         }
-    } else if (command_table == &beldo_fast_bob_direction_frames) {
+    } else if (frame_table == &beldo_fast_bob_direction_frames) {
         if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;

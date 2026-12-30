@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/player/state_callback_g00544.h"
+#include "town/player/state/scripted_motion_and_deferred_actions.h"
 #include "town/player/item.h"
 #include "town/player.h"
 

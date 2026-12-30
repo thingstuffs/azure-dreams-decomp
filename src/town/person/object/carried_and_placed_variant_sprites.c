@@ -1,5 +1,5 @@
 /* variant render object. */
-#include "town/person/variant_render_object_g00684.h"
+#include "town/person/object/carried_and_placed_variant_sprites.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/person/position.h"

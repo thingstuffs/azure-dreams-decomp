@@ -1,6 +1,6 @@
 /* Item equip selection. */
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/item_equip_selection_g00560.h"
+#include "town/item/red_collar_item_assignment.h"
 #include "town/shop/item_lookup.h"
 #include "shared/game_state.h"
 #include "town/shop.h"

@@ -1,6 +1,6 @@
 /* Handles a town object's reactions to player contact, including contact while airborne. Updates collisions and
  * switches moving objects to falling or stopped states. */
-#include "town/event/actor_script_motion_g00549.h"
+#include "town/event/motion/movable_object_collisions.h"
 #include "town/player/record.h"
 #include "shared/entity_height_offsets.h"
 #include "town/scene/flags.h"
@@ -12,7 +12,7 @@
 #include "town/event/motion.h"
 #include "town/player/state.h"
 #include "town/player/position_handlers.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "town/player/interaction_updates.h"
 #include "town/player.h"
 #include "town/player/input.h"

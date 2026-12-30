@@ -39,7 +39,7 @@ s32 is_scene_event_flag_set(void);
 s32 get_sbs22_pad04_flag(void);
 s32 has_fur_love_flag(void);
 s32 store_scene_price_total(void);
-s32 compute_scene_cost_total(void);
+s32 compute_scene_shop_price_total(void);
 struct ObjectNodeHeader *open_meal_menu_shop(void);
 struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void);
 SceneObjectSet *bind_scene_pointer(void);

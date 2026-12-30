@@ -10,6 +10,8 @@ struct SceneEntry;
 
 /* The images linked at 0 and in uncached memory. */
 typedef struct DevkitServiceTable {
+    /* PAD: No image on the disc calls a slot at 0x00-0x4F, 0x58-0x5B, 0x68-0x6B.
+     * The host program that fills the table is not on the disc. */
     u8 pad_00[0x50];
     s32 (*lookup)(void *key); /* +0x50: the value for a four-byte key; callers pass a copy of a stored key word */
     s32 (*request)(s32 code); /* +0x54: request 2 answers yes or no; with no callback value found, update_flagged_selection_index asks it and, unless its flag holds the saved selection, asks again; a yes then goes on to the next one */
@@ -24,6 +26,8 @@ typedef struct DevkitServiceTable {
 
 /* The images linked at 0x80700000. */
 typedef struct DevkitCachedServiceTable {
+    /* PAD: No image on the disc calls a slot at 0x00-0x4F, 0x58-0x5B, 0x6C-0x73.
+     * The host program that fills the table is not on the disc. */
     u8 pad_00[0x50];
     s32 (*lookup)(void *key); /* +0x50 */
     s32 (*request)(s32 code); /* +0x54 */

@@ -1,7 +1,7 @@
 #include "shared/menu_display.h"
 #include "town/shop/storage_menu.h"
 
-#include "town/person/entity_display_owner_g00624.h"
+#include "town/shop/storage_command_display_setup.h"
 
 /* The renderer uses the links as the parent display node and walks each following part as a separate child node. */
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector) {

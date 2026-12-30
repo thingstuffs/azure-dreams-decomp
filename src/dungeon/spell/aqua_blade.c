@@ -3,7 +3,7 @@
 #include "dungeon/effect/screen.h"
 #include "shared/audio_commands.h"
 /* Actor-relative motion effects, trailing particles, and rising and landing sprite sequences. */
-#include "modules/dungeon_ovl_199c800.h"
+#include "dungeon/spell/aqua_blade.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/entity.h"
@@ -369,7 +369,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
                 particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 2;
                 particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
                 particle_sprite->frame_entry = particle_frame;
-                particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_source = particle_frame->source;
                 particle_sprite->frame_index = 0;
                 particle_sprite->frame_ticks = 0;
@@ -418,13 +418,13 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     RisingLandingEffectBody *particle_work;
     s16 ground_height;
     s32 particle_index;
-    void *particle_frames;
+    void *particle_source;
     s32 rise_random;
     s32 rise_velocity;
     s32 fall_random;
     s32 fall_velocity;
     u16 sprite_flags;
-    void *sprite_frames;
+    void *sprite_source;
     void *landing_source;
     void *spell;
     SpriteFrameState *particle_sprite;
@@ -451,13 +451,13 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         }
         if (motion->velocity_z.v > 0) {
             sprite->frame_entry = landing_sprite_entries;
-            sprite_frames = landing_sprite_entries->source;
+            sprite_source = landing_sprite_entries->source;
             sprite_flags = sprite->flags;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->scale_x = sprite->scale_y = ONE / 4;
             sprite->tpage_abr = 0;
-            sprite->source = sprite_frames;
+            sprite->source = sprite_source;
             sprite->flags = sprite_flags | SPRITE_FLIP_Y;
             effect->timer = (rand() & 3) + 4;
             effect->state++;
@@ -515,12 +515,12 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 4;
                     particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = homing_particle_sprite_entries;
-                    particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                    particle_frames = homing_particle_sprite_entries[0].source;
+                    particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    particle_source = homing_particle_sprite_entries[0].source;
                     particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;
                     particle_sprite->color.word = 0x00C06060;
-                    particle_sprite->source = particle_frames;
+                    particle_sprite->source = particle_source;
                     spell = effect->owner;
                     particle_work->owner = spell;
                     particle_work->state = 0;

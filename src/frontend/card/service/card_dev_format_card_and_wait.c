@@ -11,33 +11,33 @@
  * CARD_STATUS_FAILED. */
 s32 card_dev_format_card_and_wait(s32 card_index) {
     const char **card_path;
-    s32 count;
-    s32 result;
+    s32 wait_frames;
+    s32 status;
 
-    count = 0;
-    _card_wait_80408654(0);
-    _card_wait_80408654(1);
+    wait_frames = 0;
+    card_server__card_wait(0);
+    card_server__card_wait(1);
     card_dev_drain_hardware_events();
     card_path = dev_card_paths;
     if (card_index != 0) {
         card_path++;
     }
-    format_8007CAA8(*card_path);
+    card_server_format(*card_path);
     while (1) {
-        result = card_devkit_poll_hardware_status_8040153C();
-        if (result != 0) {
+        status = card_server_card_boot_take_hardware_status();
+        if (status != 0) {
             break;
         }
-        count++;
-        VSync_800702F0(VSYNC_WAIT_NEXT);
+        wait_frames++;
+        card_server_VSync(VSYNC_WAIT_NEXT);
     }
-    printf_8007C040(card_decimal_format, card_counter_label, count);
-    if (result != CARD_EVENT_DONE) {
-        if (result == CARD_EVENT_TIMEOUT) {
-            result = CARD_STATUS_NO_CARD;
+    card_server_printf(card_decimal_format, card_counter_label, wait_frames);
+    if (status != CARD_EVENT_DONE) {
+        if (status == CARD_EVENT_TIMEOUT) {
+            status = CARD_STATUS_NO_CARD;
         } else {
-            result = CARD_STATUS_FAILED;
+            status = CARD_STATUS_FAILED;
         }
     }
-    return result;
+    return status;
 }

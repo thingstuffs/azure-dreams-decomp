@@ -12,9 +12,9 @@
 
 #include "slus/data.h"
 
-static __inline__ s16 scene_below(s32 scene, s32 bound)
+static __inline__ s16 scene_below(s32 tile_entry, s32 bound)
 {
-    return scene < bound;
+    return tile_entry < bound;
 }
 
 /* The special map palette is saved as a single strip in building_upload_rect. */

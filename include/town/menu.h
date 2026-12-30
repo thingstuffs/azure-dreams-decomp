@@ -72,7 +72,7 @@ void run_record_handler_if_active(TownObjectRecord *object, ObjectPosition *posi
 void update_catalog_scroll_availability(struct CatalogDisplay *display);
 void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void set_familiar_sprite_by_subtype_and_flags(struct TownObjectRecord *owner, struct SpriteFrameState *sprite, s32 mode, s32 flags);
+void set_familiar_sprite_by_subtype_and_flags(struct TownObjectRecord *owner, struct SpriteFrameState *sprite, s32 subtype, s32 flags);
 
 void spawn_randomized_motion_burst(ObjectPosition *origin);
 

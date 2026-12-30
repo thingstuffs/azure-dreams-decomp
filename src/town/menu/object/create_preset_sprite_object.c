@@ -1,6 +1,6 @@
 #include "common.h"
 
-#include "town/menu/object/create_positioned_sprite_object_g01142.h"
+#include "town/event/bookshelf/bouncing_emote_sprites.h"
 #include "town/menu/object.h"
 #include "town/data.h"
 

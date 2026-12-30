@@ -2,7 +2,7 @@
 #include "slus/runtime_directory.h"
 #include "common.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
-#include "dungeon/system/submit_control_and_reset_status.h"
+#include "dungeon/system/menu_and_floor_cd_reads.h"
 #include "engine/audio.h"
 #include "engine/effect.h"
 #include "engine/resource.h"
@@ -110,23 +110,23 @@ s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
 s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
     FadeManagerBody *fade_manager = &fade_manager_state;
     SpeakerResourceEntry *entries;
-    struct CdReadCommand *entry_data;
-    s32 result;
+    struct CdReadCommand *read_command;
+    s32 directory_index;
 
     if (entry_index >= 0) {
         entries = find_speaker_resource_entries(entry_group);
         if (entries != 0) {
-            entry_data = entries[entry_index].read_command;
-            if (entry_data != 0) {
+            read_command = entries[entry_index].read_command;
+            if (read_command != 0) {
                 fade_manager->source = entries[entry_index].source;
-                result = find_or_load_runtime_resource_key(entry_data);
-                move_directory_entry_to_front(result);
+                directory_index = find_or_load_runtime_resource_key(read_command);
+                move_directory_entry_to_front(directory_index);
 
                 LoadImage(resource_directory_upload_rectangles, runtime_resource_directory.entries[0].images);
                 LoadImage(&resource_directory_upload_rectangles[1],
                           runtime_resource_directory.entries[0].images + 0x2000 / sizeof(u32));
 
-                return result;
+                return directory_index;
             }
         }
     }

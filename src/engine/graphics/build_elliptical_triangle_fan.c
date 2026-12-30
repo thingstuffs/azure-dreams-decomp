@@ -71,10 +71,10 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
         } else {
             center_y = primitives->quad.y0;
         }
-        segment_count = segment_count / 4;
+        segment_count /= 4;
     } else {
-        radius_y = radius_y >> 1;
-        radius_x = radius_x >> 1;
+        radius_y >>= 1;
+        radius_x >>= 1;
         center_x = primitives->quad.x0 + radius_x;
         center_y = primitives->quad.y0 + radius_y;
     }

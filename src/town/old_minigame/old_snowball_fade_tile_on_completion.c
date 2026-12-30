@@ -14,7 +14,7 @@ void old_snowball_fade_tile_on_completion(MenuLineBody *panel) {
     s16 timer;
     TownCollectionSequence *sequence;
     s16 next_state;
-    u16 flags;
+    u16 panel_flags;
 
     state = panel->state;
     sequence = panel->owner;
@@ -23,10 +23,10 @@ void old_snowball_fade_tile_on_completion(MenuLineBody *panel) {
         timer = --panel->timer;
         if (timer <= 0) {
             next_state = panel->state;
-            flags = panel->panel.flags;
+            panel_flags = panel->panel.flags;
             next_state++;
-            flags &= ~MENU_LINE_HIDDEN;
-            panel->panel.flags = flags;
+            panel_flags &= ~MENU_LINE_HIDDEN;
+            panel->panel.flags = panel_flags;
             panel->state = next_state;
             return;
         }

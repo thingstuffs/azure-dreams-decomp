@@ -17,7 +17,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
     DungeonItemEntry *entries[STATUS_EQUIPMENT_CAPACITY];
     s32 index;
     s32 slot_count = 0;
-    s32 used;
+    s32 spell_rows;
     s32 has_room;
 
     for (index = 0; index < ACTOR_ABILITY_COUNT; index++) {
@@ -30,7 +30,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
     collect_selected_record_values(entries, actor);
     index = 0;
     has_room = slot_count < STATUS_DETAIL_ROWS;
-    used = slot_count;
+    spell_rows = slot_count;
     if (has_room) {
         do {
             if (entries[index] != 0) {
@@ -38,7 +38,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
                 slot_count++;
             }
             index++;
-        } while (index + used < STATUS_DETAIL_ROWS);
+        } while (index + spell_rows < STATUS_DETAIL_ROWS);
     }
     if (slot_count < STATUS_DETAIL_ROWS && actor->creature.carried_item.kind != ITEM_KIND_NONE) {
         populate_display_row(&actor->creature.carried_item, output, slot_count);

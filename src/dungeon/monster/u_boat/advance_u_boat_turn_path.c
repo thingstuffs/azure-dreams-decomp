@@ -48,14 +48,14 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_status == 0) {
             s32 tile_x;
             s32 tile_y;
-            s32 flags;
+            s32 actor_flags;
             s32 tile_mask;
 
             tile_x = old_x;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            flags = actor->creature.state_flags;
+            actor_flags = actor->creature.state_flags;
             tile_y = old_y;
-            if (flags & ACTOR_PLAYER_SIDE) {
+            if (actor_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

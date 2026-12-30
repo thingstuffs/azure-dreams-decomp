@@ -4,7 +4,7 @@
 
 /* Steps toward the target angle along the shorter 12-bit arc. */
 s32 step_angle_toward(s32 angle_or_delta, s32 target_angle, s32 step) {
-    s32 wrapped_angle;
+    s32 unwrapped_start_angle;
     s32 start_angle;
 
     angle_or_delta &= ANGLE_MASK;
@@ -14,8 +14,8 @@ s32 step_angle_toward(s32 angle_or_delta, s32 target_angle, s32 step) {
     }
 
     start_angle = angle_or_delta;
-    wrapped_angle = start_angle + ANGLE_FULL_TURN;
-    angle_or_delta = wrapped_angle - target_angle;
+    unwrapped_start_angle = start_angle + ANGLE_FULL_TURN;
+    angle_or_delta = unwrapped_start_angle - target_angle;
     angle_or_delta &= ANGLE_MASK;
     if (angle_or_delta < ANGLE_HALF_TURN) {
         angle_or_delta -= step;

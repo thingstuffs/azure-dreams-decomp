@@ -1,7 +1,7 @@
 #include "common.h"
 #include "engine/graphics.h"
 #include "town/shop.h"
-#include "town/shop/item/update_item_menu_record_g01150.h"
+#include "town/shop/item_menu/inventory_input_and_page_updates.h"
 #include "engine/effect.h"
 
 

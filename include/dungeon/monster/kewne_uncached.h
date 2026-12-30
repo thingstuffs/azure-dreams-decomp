@@ -36,13 +36,12 @@ enum KewneTalkState {
 };
 
 struct ObjectNodeHeader;
-void func_801753DC(struct ObjectNodeHeader *source, s16 *source_facing);
 
 void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void dispatch_kewne_uncached_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 kewne_uncached_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_uncached_ellipse_attack_strike_direction_frames[8];

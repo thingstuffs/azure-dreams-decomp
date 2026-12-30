@@ -21,7 +21,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
 {
     s32 free_slot;
     s32 free_entry;
-    s32 index;
+    s32 item_index;
     void *message_start;
     s32 ground_index;
     DungeonItemPosition *entry;
@@ -33,9 +33,9 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         item_record == ((PlayerRecord *)primary_actor_record)->selected_floor_entry) {
         free_slot = find_last_zero_entry_run_start();
         free_entry = find_free_item_slot_and_end_list();
-        index = (s16)free_slot;
+        item_index = (s16)free_slot;
 
-        if (index < 0 || (s16)free_entry < 0) {
+        if (item_index < 0 || (s16)free_entry < 0) {
             message_start = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(tail_text,
                 append_item_name_with_affixes(item_record,
@@ -53,7 +53,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         play_sound_if_enabled(AUDIO_LANDING);
 
         if (item_record == &held_item_record) {
-            slot = &GAME_STATE->items[index];
+            slot = &GAME_STATE->items[item_index];
             *(u32 *)slot = *(u32 *)&held_item_record;
             CLEAR_ITEM_ENTRY(&held_item_record);
             ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object = 0;
@@ -67,7 +67,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
                 entry = positions + ground_index;
                 update_map_cell_flags_with_item_limit(entry->x, entry->y, TILE_HAS_ITEM);
             }
-            *(u32 *)&GAME_STATE->items[index] = *(u32 *)&temporary_item_record;
+            *(u32 *)&GAME_STATE->items[item_index] = *(u32 *)&temporary_item_record;
             CLEAR_ITEM_ENTRY(((PlayerRecord *)primary_actor_record)->selected_floor_entry);
         }
         slot = &GAME_STATE->items[(s16)free_slot];

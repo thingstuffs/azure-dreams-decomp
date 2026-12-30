@@ -1,5 +1,5 @@
 /* Steers and fades Weadog's effect and initializes randomly offset colored objects. */
-#include "dungeon/monster/weadog/steer_effect_toward_target_g00278.h"
+#include "dungeon/monster/weadog/spell_charge_particles.h"
 #include "shared/object_flags.h"
 #include "engine/scene.h"
 #include "dungeon/monster/weadog.h"
@@ -151,7 +151,7 @@ void create_random_color_offset_effect(
     s32 color_mid;
     SpriteFrameState *source_data;
     ObjectNodeHeader *effect;
-    SteeringEffectWork *effect_data;
+    SteeringEffectWork *point;
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
@@ -171,36 +171,36 @@ void create_random_color_offset_effect(
             effect->position->z.w.i += source_offset.vz;
         }
 
-        effect_data = NODE_BODY(effect);
-        effect_data->target_x.w.i = parent->position->x.w.i;
-        effect_data->target_y.w.i = parent->position->y.w.i;
-        effect_data->target_z.w.i = parent->position->z.w.i;
+        point = NODE_BODY(effect);
+        point->target_x.w.i = parent->position->x.w.i;
+        point->target_y.w.i = parent->position->y.w.i;
+        point->target_z.w.i = parent->position->z.w.i;
 
         source_data = parent->sprite;
         if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != 0) {
-            effect_data->target_x.w.i += source_offset.vx;
-            effect_data->target_y.w.i += source_offset.vy;
-            effect_data->target_z.w.i += source_offset.vz;
+            point->target_x.w.i += source_offset.vx;
+            point->target_y.w.i += source_offset.vy;
+            point->target_z.w.i += source_offset.vz;
         }
 
-        effect_data->origin_x = parent->position->x.w.i;
-        effect_data->origin_y = parent->position->y.w.i;
-        effect_data->origin_z = parent->position->z.w.i;
+        point->origin_x = parent->position->x.w.i;
+        point->origin_y = parent->position->y.w.i;
+        point->origin_z = parent->position->z.w.i;
 
         for (step = 0; step < 10; step++) {
-            steer_effect_toward_target(effect_data, effect->position, effect->sprite);
+            steer_effect_toward_target(point, effect->position, effect->sprite);
         }
 
-        effect_data->param_14 = initial_14;
-        effect_data->timer = timer;
+        point->param_14 = initial_14;
+        point->timer = timer;
         register_node(effect, queue_projected_points_with_additive_blend);
 
         color_high = rand();
         color_mid = rand();
-        effect_data->color =
+        point->color =
             ((color_high & 0xFF) << 16) |
             ((color_mid & 0xFF) << 8) |
             (rand() & 0xFF);
-        effect_data->draw_color = effect_data->color;
+        point->draw_color = point->color;
     }
 }

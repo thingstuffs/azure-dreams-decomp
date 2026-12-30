@@ -27,7 +27,7 @@ void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position
     /* fallthrough */
     case 1:
         counter = ++body->action_timer;
-        sprite->scale_x = sprite->scale_x + rsin((counter << 16) >> 11);
+        sprite->scale_x += rsin((counter << 16) >> 11);
         sprite->scale_y -= rsin(body->action_timer << 5);
         body->tail.scratch.salaman.grow_ticks--;
         if ((s16)body->tail.scratch.salaman.grow_ticks <= 0) {

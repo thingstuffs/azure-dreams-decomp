@@ -17,7 +17,7 @@ void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, Objec
     GameWork *game_work = &g_game_work;
 
     if (task->phase == MONSTER_TINT_PLAY_OVERLAY) {
-        kid_effect_sprite_source = sprite->source;
+        replacement_effect_sprite_source = sprite->source;
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(task));

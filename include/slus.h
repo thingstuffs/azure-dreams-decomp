@@ -65,7 +65,7 @@ void *get_opening_icon_handler(int index);
 s32 get_opening_icon_height(s32 index);
 s32 count_nonzero_word_prefix(void **entries, s32 limit);
 void append_linked_chain(struct ItemMenuPart *tail, struct ItemMenuPart *node);
-int is_lifted_familiar_index(int type);
+int is_lifted_familiar_index(int familiar_index);
 s32 get_actor_element_priority(struct ActorRecord *actor);
 void submit_item_description(struct DungeonItemEntry *item);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);
@@ -128,7 +128,7 @@ int func_800542A4(void);
 int select_audio_mode_attenuation(int mode);
 void func_800555FC(void);
 void func_80055604(void);
-void stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
+void stop_matching_effect_voices(s32 packed_key, s32 note_pitch);
 #include "engine/audio/commands.h"
 void initialize_audio_ramp_defaults(SoundTask *task);
 void func_80055CEC(void);
@@ -200,16 +200,16 @@ void initialize_runtime_resource_directory(void);
 /* initialize_script_controller.c */
 void initialize_script_controller(struct ScriptController *controller);
 
-/* script_interpreter.c */
+/* interpret_script_opcodes.c */
 s32 interpret_script_opcodes(struct MessageWindow *window, struct ScriptController *controller);
 
-/* is_message_byte_in_lookup_set.c */
+/* can_continue_instant_text_at_byte.c */
 s32 can_continue_instant_text_at_byte(s8 value);
 
 /* cd_command_queue.c */
 void reset_cd_command_retry_state(void);
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 s32 func_8003E4FC(s32 event_code, void *event_data, s32 payload);
 
 void service_cd_command_queue(void);
@@ -263,14 +263,14 @@ void destroy_selection_menu_and_release_owner(struct ObjectNodeHeader *object);
  * while it fades out, and SOUND_STATUS_STARTING for a stream that is not yet heard. */
 s32 read_sound_mode_blocking_status(s32 mode);
 
-/* drain_ready_sound_voice_flags.c */
+/* finished_voice_cleanup.c */
 void key_off_finished_sound_voices(void);
 
 s16 claim_free_sequence_slot(union SequenceData *header, s32 bank_slot);
 
 /* Data declarations. */
 #include "engine/scene/cd_state.h"
-#include "slus/sort_rank_81540.h"
+#include "engine/menu/category_sort.h"
 
 int main(void);
 

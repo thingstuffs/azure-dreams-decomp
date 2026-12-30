@@ -14,8 +14,8 @@
 /* Marks the given node for removal and sets OBJECT_REMOVE_PENDING; asserts that the node is not null. */
 void card_dev_mark_required_node_for_removal(ObjectNodeHeader *slot) {
     if (slot == 0) {
-        printf_8007C040(card_slot_assert_format, card_slot_filename, 0x14B);
-        exit_8007BEF0(1);
+        card_server_printf(card_slot_assert_format, card_slot_filename, 0x14B);
+        card_server_exit(1);
     }
     slot->flags |= NODE_REMOVE;
     card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;

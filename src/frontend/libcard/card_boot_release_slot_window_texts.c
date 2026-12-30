@@ -5,11 +5,11 @@
 
 /* Pass the texts of entries 1 to 3 to the empty release hook and clear the draw commands of entries 1 to 4. */
 void card_boot_release_slot_window_texts(CardSlotWindow *window) {
-    s32 slotIndex;
+    s32 entry_index;
 
-    for (slotIndex = 0; slotIndex < 3; slotIndex++) {
-        noop_release_notification(window->pointers[slotIndex + BOOT_SLOT_TITLE]->draw_commands);
-        window->pointers[slotIndex + BOOT_SLOT_TITLE]->draw_commands = 0;
+    for (entry_index = 0; entry_index < 3; entry_index++) {
+        noop_release_notification(window->pointers[entry_index + BOOT_SLOT_TITLE]->draw_commands);
+        window->pointers[entry_index + BOOT_SLOT_TITLE]->draw_commands = 0;
     }
     window->pointers[BOOT_SLOT_TOWER_COUNT]->draw_commands = 0;
 }

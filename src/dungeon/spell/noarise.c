@@ -9,9 +9,9 @@
 #include "shared/audio_commands.h"
 /* Staged target effects, moving sprite fades, linked quad rendering, and five-point animation. */
 #include "shared/object_flags.h"
-#include "dungeon/effect/particle/advance_motion_and_fade_sprite.h"
+#include "dungeon/spell/noarise.h"
 #include "shared/entity.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
@@ -85,7 +85,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
 
     if (state != FADING_SPRITE_SPELL_WAIT_RELEASE && state != FADING_SPRITE_SPELL_WAIT_PARTS) {
         s32 start_timer;
-        u16 flags;
+        u16 sprite_flags;
 
         for (index = 7; index >= 0; index--) {
             ObjectNodeHeader *particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
@@ -107,11 +107,11 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
                     motion_arg->z.v -
                     (((rand() & 0x1FF) - 255) << 14) +
                     0xFFE00000;
-                flags = sprite->flags;
+                sprite_flags = sprite->flags;
                 sprite->scale_y = ONE / 2;
                 sprite->scale_x = ONE / 2;
-                flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                sprite->flags = flags;
+                sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                sprite->flags = sprite_flags;
                 if (index & 1) {
                     sprite->tpage_abr = BLEND_ADD;
                     sprite->color.word = 0x00404040;
@@ -439,7 +439,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
     s32 jitter_coord;
     s16 clut;
     ObjectNodeHeader *entity_base;
-    s32 update_value;
+    s32 z_step;
 
     effect->owner->flags |= SPELL_PART_ALIVE;
     switch (effect->state4A) {
@@ -488,12 +488,12 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
             effect->points[point_index].z = effect->points[0].z + effect->z_step * point_index;
         }
         jitter_coord = effect->timer48;
-        update_value = (u16)effect->z_step;
+        z_step = (u16)effect->z_step;
         jitter_coord++;
         effect->timer48 = jitter_coord;
         jitter_coord <<= 1;
-        update_value -= jitter_coord;
-        effect->z_step = update_value;
+        z_step -= jitter_coord;
+        effect->z_step = z_step;
         effect->tex_u = ((effect->timer48 & NOARISE_COLUMN_MASK) << 5) + EFFECT_STRIP_U_ORIGIN;
         effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
         if ((s16)effect->timer48 >= 8) {

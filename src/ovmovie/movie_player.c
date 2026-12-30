@@ -5,7 +5,7 @@
 #include "engine/cd.h"
 #include "engine/cd_commands.h"
 #include "engine/scene.h"
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 #include "sdk/libetc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libpress.h"
@@ -16,7 +16,7 @@
 #include "shared/runtime_dispatch.h"
 #include "slus.h"
 #include "slus/data.h"
-#include "slus/gp_d92c_owned.h"
+#include "engine/scene/transition_audio_and_timing.h"
 
 /* movie_volume controls both channels during playback and fade-out. */
 enum MovieVolume {
@@ -262,7 +262,7 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
     s32 fade_started = 0;
     s16 fade_step = 1;
     s32 frames = 0;
-    s32 previous_buttons;
+    s32 current_buttons;
     GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
     movie_stop_frame = last_frame - 8;
@@ -289,7 +289,7 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
             PutDispEnv(&(*draw_buffer)->disp);
             PutDrawEnv(&(*draw_buffer)->draw);
         }
-        previous_buttons = 0;
+        current_buttons = 0;
         while (1) {
             DecDCTin(active_movie->decoder.vlc_buffers[active_movie->decoder.vlc_index], (movie_rgb24_mode & MOVIE_RGB24) | MOVIE_SET_STP);
             DecDCTout(active_movie->decoder.slice_pixels, active_movie->decoder.slice.w * active_movie->decoder.slice.h / 2);
@@ -318,11 +318,11 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
             ++frames;
             if (active_movie->last_frame_reached == 1) break;
             if (!fade_started) {
-                s32 old_buttons = previous_buttons;
+                s32 old_buttons = current_buttons;
                 s32 skip = 0;
 
-                previous_buttons = read_combined_controller_buttons(1);
-                skip = movie_skip_requested(previous_buttons, old_buttons);
+                current_buttons = read_combined_controller_buttons(1);
+                skip = movie_skip_requested(current_buttons, old_buttons);
                 if (skip) {
                     fade_started = 1;
                     fade_step = (movie_volume + 9) / 10;

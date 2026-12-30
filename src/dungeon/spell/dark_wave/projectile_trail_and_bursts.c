@@ -5,7 +5,7 @@
 /* Shaded effect quad rendering and randomized radial effect creation. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/sprite/project_and_queue_shaded_quad.h"
+#include "dungeon/spell/dark_wave/projectile_trail_and_bursts.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -34,7 +34,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
     s32 ot_index;
     u16 render_flags;
     u8 prim_code;
-    GameWork *render_state_ptr = &g_game_work;
+    GameWork *game_work = &g_game_work;
     MATRIX current_matrix;
 
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -115,8 +115,8 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
-            mode = render_state_ptr->draw_buffer->packetCursor;
-            render_state_ptr->draw_buffer->packetCursor = mode + 1;
+            mode = game_work->draw_buffer->packetCursor;
+            game_work->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
@@ -292,7 +292,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
         render_state = effect->sprite;
         render_state->tpage_abr = BLEND_SUBTRACT;
         render_state->depth_bias = 0xA;
-        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_position = effect->position;
         effect_position->x.w.i = position->x.w.i;
         effect_position->y.w.i = position->y.w.i;

@@ -1,5 +1,5 @@
 /* Terrain surface height. */
-#include "dungeon/level/terrain_surface_height_g00351.h"
+#include "dungeon/level/sample_terrain_surface_height.h"
 #include "dungeon/level.h"
 #include "engine/graphics/lit_mesh.h"
 #include "sdk/libgte.h"
@@ -7,7 +7,7 @@
 
 /* Finds the highest floor at (x, y) that does not lie above min_height, or returns 0x400. Z grows downward. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
-    TerrainQueryScratch *work = (TerrainQueryScratch *)0x1F800000;
+    TerrainQueryScratch *terrain_scratch = (TerrainQueryScratch *)0x1F800000;
     MapGrid *tables;
     DungeonGenerationCell *cells;
     MapVertex *vertices;
@@ -16,33 +16,33 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     s32 cell_y;
     LitMeshFace *primitive;
 
-    work->query.query_x = x & (TILE_SIZE - 1);
+    terrain_scratch->query.query_x = x & (TILE_SIZE - 1);
     cell_x = x >> TILE_SHIFT;
-    work->query.query_y = y & (TILE_SIZE - 1);
-    work->query.limit = min_height;
-    work->query.cell_index = cell_x;
+    terrain_scratch->query.query_y = y & (TILE_SIZE - 1);
+    terrain_scratch->query.limit = min_height;
+    terrain_scratch->query.cell_index = cell_x;
     tables = &g_game_work.map;
     vertices = tables->vertices;
     cells = tables->cells;
     normals = tables->surface_planes;
     if (cell_x < 0) {
-        work->query.cell_index = 0;
+        terrain_scratch->query.cell_index = 0;
     } else if (cell_x >= GENERATION_GRID_SIDE) {
-        work->query.cell_index = 0x3F;
+        terrain_scratch->query.cell_index = 0x3F;
     }
     cell_y = y >> TILE_SHIFT;
-    work->query.best_height = cell_y;
+    terrain_scratch->query.best_height = cell_y;
     if (cell_y < 0) {
-        work->query.best_height = 0;
+        terrain_scratch->query.best_height = 0;
     } else if (cell_y >= GENERATION_GRID_SIDE) {
-        work->query.best_height = 0x3F;
+        terrain_scratch->query.best_height = 0x3F;
     }
-    work->query.cell_index += work->query.best_height << tables->shiftX;
-    work->query.best_height = TERRAIN_NO_SURFACE;
+    terrain_scratch->query.cell_index += terrain_scratch->query.best_height << tables->shiftX;
+    terrain_scratch->query.best_height = TERRAIN_NO_SURFACE;
 
-    if (cells[work->query.cell_index].kind != CELL_KIND_EMPTY) {
-        work->query.face_offset = -cells[work->query.cell_index].height;
-        primitive = tables->cell_faces[cells[*&work->query.cell_index].kind];
+    if (cells[terrain_scratch->query.cell_index].kind != CELL_KIND_EMPTY) {
+        terrain_scratch->query.face_offset = -cells[terrain_scratch->query.cell_index].height;
+        primitive = tables->cell_faces[cells[*&terrain_scratch->query.cell_index].kind];
         while (normals[primitive->normal_uv2.halves.normal_index].vz < -TERRAIN_FLOOR_NORMAL_Z_LIMIT) {
             u8 group_counts;
 
@@ -54,38 +54,38 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 u16 p3_y;
 
                 vertex_index = primitive->vertex_indices[0];
-                local_x = work->query.query_x;
-                local_y = work->query.query_y;
-                work->p0.word = vertices[vertex_index].xy.word;
-                work->p0.half.x -= local_x;
-                work->p0.half.y -= local_y;
-                work->p1.word = vertices[primitive->vertex_indices[1]].xy.word;
-                work->p1.half.x -= local_x;
-                work->p1.half.y -= local_y;
-                work->p2.word = vertices[primitive->vertex_indices[3]].xy.word;
-                work->p2.half.x -= local_x;
-                work->p2.half.y -= local_y;
-                work->p3.word = vertices[primitive->vertex_indices[2]].xy.word;
-                p3_x = work->p3.half.x - local_x;
-                p3_y = work->p3.half.y - local_y;
-                work->p3.half.x = p3_x;
-                work->p3.half.y = p3_y;
-                if (is_point_in_quad(work) != 0) {
-                    s32 height = (normals[primitive->normal_uv2.halves.normal_index].vx * (vertices[primitive->vertex_indices[0]].xy.parts.x - (s16)work->query.query_x) +
-                                  normals[primitive->normal_uv2.halves.normal_index].vy * (vertices[primitive->vertex_indices[0]].xy.parts.y - work->query.query_y) +
+                local_x = terrain_scratch->query.query_x;
+                local_y = terrain_scratch->query.query_y;
+                terrain_scratch->p0.word = vertices[vertex_index].xy.word;
+                terrain_scratch->p0.half.x -= local_x;
+                terrain_scratch->p0.half.y -= local_y;
+                terrain_scratch->p1.word = vertices[primitive->vertex_indices[1]].xy.word;
+                terrain_scratch->p1.half.x -= local_x;
+                terrain_scratch->p1.half.y -= local_y;
+                terrain_scratch->p2.word = vertices[primitive->vertex_indices[3]].xy.word;
+                terrain_scratch->p2.half.x -= local_x;
+                terrain_scratch->p2.half.y -= local_y;
+                terrain_scratch->p3.word = vertices[primitive->vertex_indices[2]].xy.word;
+                p3_x = terrain_scratch->p3.half.x - local_x;
+                p3_y = terrain_scratch->p3.half.y - local_y;
+                terrain_scratch->p3.half.x = p3_x;
+                terrain_scratch->p3.half.y = p3_y;
+                if (is_point_in_quad(terrain_scratch) != 0) {
+                    s32 height = (normals[primitive->normal_uv2.halves.normal_index].vx * (vertices[primitive->vertex_indices[0]].xy.parts.x - (s16)terrain_scratch->query.query_x) +
+                                  normals[primitive->normal_uv2.halves.normal_index].vy * (vertices[primitive->vertex_indices[0]].xy.parts.y - terrain_scratch->query.query_y) +
                                   normals[primitive->normal_uv2.halves.normal_index].vz * vertices[primitive->vertex_indices[0]].z) / normals[primitive->normal_uv2.halves.normal_index].vz;
                     s16 raw_offset;
                     s32 height_limit;
                     s32 cell_height;
 
-                    work->query.candidate_height = height;
-                    raw_offset = work->query.face_offset;
-                    height_limit = work->query.limit;
+                    terrain_scratch->query.candidate_height = height;
+                    raw_offset = terrain_scratch->query.face_offset;
+                    height_limit = terrain_scratch->query.limit;
                     cell_height = height + raw_offset;
-                    work->query.candidate_height = cell_height;
+                    terrain_scratch->query.candidate_height = cell_height;
                     if (cell_height >= height_limit) {
-                        if (cell_height < work->query.best_height) {
-                            work->query.best_height = cell_height;
+                        if (cell_height < terrain_scratch->query.best_height) {
+                            terrain_scratch->query.best_height = cell_height;
                         }
                     }
                 }
@@ -104,7 +104,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
         }
     }
 
-    return work->query.best_height;
+    return terrain_scratch->query.best_height;
 }
 
 /* True if the query point is inside the quad: seen from it, no step from one corner to the next turns more than half

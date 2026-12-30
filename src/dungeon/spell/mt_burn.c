@@ -1,13 +1,13 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
-#include "modules/dungeon_ovl_197e800.h"
+#include "dungeon/spell/mt_burn.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/level.h"
 #include "dungeon/level/generation_cell.h"
 #include "engine/graphics/lit_mesh.h"
 #include "dungeon/effect/screen/menu.h"
 #include "shared/scratchpad.h"
-#include "dungeon/level/terrain_surface_height_g00351.h"
+#include "dungeon/level/sample_terrain_surface_height.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/actor_property_flags.h"
@@ -345,7 +345,7 @@ struct ObjectNodeHeader *create_settling_tile_object(s16 world_x, s16 world_y, s
     ObjectPosition *position;
     s32 cell_x;
     s32 cell_y;
-    u16 cell;
+    u16 cell_kind;
 
     map = &g_game_work.map;
     obj = allocate_flagged_object_node(NODE_SPRITE);
@@ -354,9 +354,9 @@ struct ObjectNodeHeader *create_settling_tile_object(s16 world_x, s16 world_y, s
         cell_x = world_x / TILE_SIZE;
         cell_y = world_y / TILE_SIZE;
         cells = map->cells;
-        cell = cells[cell_x + (cell_y << map->shiftX)].kind;
-        mesh->mesh_index = cell;
-        if (cell == CELL_KIND_EMPTY) {
+        cell_kind = cells[cell_x + (cell_y << map->shiftX)].kind;
+        mesh->mesh_index = cell_kind;
+        if (cell_kind == CELL_KIND_EMPTY) {
             s32 global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             obj->flags |=
                 NODE_REMOVE;
@@ -707,7 +707,7 @@ void advance_ballistic_fading_effect(BallisticTileFragmentBody *body, ObjectPosi
     sprite->angle_y += sprite->offset_y;
 
     brightness = sprite->color.c.r;
-    brightness = brightness - brightness / body->ticks_left;
+    brightness -= brightness / body->ticks_left;
     sprite->color.c.b = sprite->color.c.g = sprite->color.c.r = brightness;
 
     body->ticks_left--;
@@ -726,8 +726,8 @@ void draw_depth_biased_textured_quad(BallisticTileFragmentBody *unused, ObjectPo
     s32 corner1_visible;
     s32 corner2_visible;
     s32 corner3_visible;
-    s32 first_two_visible;
-    s32 first_three_visible;
+    s32 either_first_corner_visible;
+    s32 any_first_three_visible;
     u32 depth;
     TerrainQuadPacket *packet;
     SpritePartTexture *texture;
@@ -777,17 +777,17 @@ void draw_depth_biased_textured_quad(BallisticTileFragmentBody *unused, ObjectPo
             corner1_visible = (u16)(packet->xy1.parts.y + 0x20) < 0x121;
         }
         corner2_visible = 0;
-        first_two_visible = corner0_visible | corner1_visible;
+        either_first_corner_visible = corner0_visible | corner1_visible;
         if ((u16)(packet->xy2.parts.x + 0x20) < 0x181) {
             corner2_visible = (u16)(packet->xy2.parts.y + 0x20) < 0x121;
         }
         corner3_visible = 0;
-        first_three_visible = first_two_visible | corner2_visible;
+        any_first_three_visible = either_first_corner_visible | corner2_visible;
         if ((u16)(packet->xy3.parts.x + 0x20) < 0x181) {
             corner3_visible = (u16)(packet->xy3.parts.y + 0x20) < 0x121;
         }
 
-        if ((first_three_visible | corner3_visible) != 0) {
+        if ((any_first_three_visible | corner3_visible) != 0) {
             packet->uv0.bytes.u = packet->uv2.bytes.u = texture->rect.u0;
             packet->uv1.bytes.u = packet->uv3.bytes.u = texture->rect.u0 + texture->rect.width;
             packet->uv0.bytes.v = packet->uv1.bytes.v = texture->rect.v0;
@@ -920,7 +920,7 @@ void restore_saved_map_tile_region(void)
     s32 columns_copied;
     u16 *source_row;
     u16 *source_tile;
-    u16 tile_value;
+    u16 saved_height;
     u8 center_row;
     u8 center_column;
 
@@ -942,10 +942,10 @@ void restore_saved_map_tile_region(void)
         row_index = row;
         source_tile = source_row;
         do {
-            tile_value = *source_tile++;
+            saved_height = *source_tile++;
             columns_copied++;
             cells = map->cells;
-            cells[column + (row_index << map->shiftX)].height = tile_value;
+            cells[column + (row_index << map->shiftX)].height = saved_height;
             column++;
             if (columns_copied >= MT_BURN_GRID_SIDE) {
                 break;
@@ -970,8 +970,8 @@ LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_he
     MapGrid *map_data;
     s16 cell_index;
     s32 height;
-    u16 cell_x;
-    u16 cell_y;
+    u16 local_x;
+    u16 local_y;
 
     scratch = (TerrainQueryScratch *)0x1F800000;
     scratch->query.best_height = TERRAIN_NO_SURFACE;
@@ -995,24 +995,24 @@ LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_he
         if (planes[best_polygon->normal_uv2.halves.normal_index].vz < -TERRAIN_FLOOR_NORMAL_Z_LIMIT) {
             do {
                 if ((polygon->uv3_flags.parts.flags & LIT_FACE_BLEND) == 0) {
-                    cell_x = scratch->query.query_x;
-                    cell_y = scratch->query.query_y;
+                    local_x = scratch->query.query_x;
+                    local_y = scratch->query.query_y;
 
                     scratch->p0.word = vertices[polygon->vertex_indices[0]].xy.word;
-                    scratch->p0.half.x -= cell_x;
-                    scratch->p0.half.y -= cell_y;
+                    scratch->p0.half.x -= local_x;
+                    scratch->p0.half.y -= local_y;
 
                     scratch->p1.word = vertices[polygon->vertex_indices[1]].xy.word;
-                    scratch->p1.half.x -= cell_x;
-                    scratch->p1.half.y -= cell_y;
+                    scratch->p1.half.x -= local_x;
+                    scratch->p1.half.y -= local_y;
 
                     scratch->p2.word = vertices[polygon->vertex_indices[3]].xy.word;
-                    scratch->p2.half.x -= cell_x;
-                    scratch->p2.half.y -= cell_y;
+                    scratch->p2.half.x -= local_x;
+                    scratch->p2.half.y -= local_y;
 
                     scratch->p3.word = vertices[polygon->vertex_indices[2]].xy.word;
-                    scratch->p3.half.x -= cell_x;
-                    scratch->p3.half.y -= cell_y;
+                    scratch->p3.half.x -= local_x;
+                    scratch->p3.half.y -= local_y;
 
                     if (is_point_in_quad(scratch) != 0) {
                         height = (planes[polygon->normal_uv2.halves.normal_index].vx *
@@ -1054,7 +1054,7 @@ void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face)
 {
     u8 *start_packet;
     u8 *end_packet;
-    s16 buffer_shift;
+    s16 is_lower_buffer;
     u32 *ordering_table;
     s32 y_offset;
     s32 base_offset;
@@ -1064,7 +1064,7 @@ void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face)
 
     draw_context = g_game_work.draw_buffer;
     draw_buffer_slot = &g_game_work.draw_buffer;
-    buffer_shift = draw_context != upper_draw_context;
+    is_lower_buffer = draw_context != upper_draw_context;
     ordering_table = &draw_context->orderTag[GPU_ORDER_BEFORE_SCENE];
     start_packet = draw_context->packetCursor; draw_context->packetCursor += DR_AREA_BYTES;
     SetDrawArea(start_packet, &g_game_work.draw_buffer->draw.clip);
@@ -1075,7 +1075,7 @@ void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face)
     if (face != NULL) {
         s32 needs_shift;
 
-        needs_shift = buffer_shift;
+        needs_shift = is_lower_buffer;
         y_offset = 0;
         if (needs_shift != 0) {
             y_offset = -OVERLAY_BUFFER_HEIGHT;
@@ -1086,7 +1086,7 @@ void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face)
     {
         s32 needs_shift;
 
-        needs_shift = buffer_shift;
+        needs_shift = is_lower_buffer;
         base_offset = 0;
         if (needs_shift != 0) {
             base_offset = -OVERLAY_BUFFER_HEIGHT;

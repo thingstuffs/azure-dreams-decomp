@@ -11,7 +11,7 @@
 
 
 /* Spawn an effect at an offset from the source with randomized horizontal velocity. */
-void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
+void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
     SpriteFrameState *sprite;
     ColoredLinearParticleBody *effect_state;
@@ -32,14 +32,14 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_z.v = velocity_z;
-        effect_state->unk_14 = duration;
+        effect_state->unk_14 = effect_param;
         effect_state->ticks_remaining = 8;
         effect_state->total_ticks = 8;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 8;
         sprite->color.word = launch_color;
-        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect_state->launch_color.word = launch_color;
         effect_state->current_color.word = launch_color;
         effect_state->display_color = launch_color;

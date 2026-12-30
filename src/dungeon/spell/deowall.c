@@ -1,4 +1,4 @@
-#include "modules/dungeon_ovl_189a800.h"
+#include "dungeon/spell/deowall.h"
 #include "engine/graphics/sprite_packet.h"
 #include "dungeon/data.h"
 #include "shared/dungeon_effect_views.h"
@@ -14,7 +14,7 @@
 #include "shared/object_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/status.h"
@@ -239,7 +239,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             FlatLinePacket *line;
             DR_MODE *mode_packet;
             GpuContext *render_state;
-            GpuContext *tpage_state;
+            GpuContext *draw_context;
 
             render_state = game_work->draw_buffer;
             line = render_state->packetCursor;
@@ -274,9 +274,9 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             line->color.c.cd = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
 
-            tpage_state = game_work->draw_buffer;
-            mode_packet = tpage_state->packetCursor;
-            tpage_state->packetCursor = mode_packet + 1;
+            draw_context = game_work->draw_buffer;
+            mode_packet = draw_context->packetCursor;
+            draw_context->packetCursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

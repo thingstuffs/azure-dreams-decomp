@@ -7,7 +7,7 @@
 TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index)
 {
     u32 group_bits;
-    u32 callback_id;
+    u32 set_number_and_tag;
 
     do {
         copy_forward_word_span(dst, src, TOWN_SPAWN_WORDS);
@@ -15,8 +15,8 @@ TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEnt
             dst->creation_argument.value = (control_bits & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
         }
         group_bits = SPAWN_KEY_ENTRY((control_bits >> SPAWN_ENTRY_SOURCE_SHIFT) & SPAWN_ENTRY_INDEX_MASK);
-        callback_id = SPAWN_KEY_NUMBER(set_index & SPAWN_SET_NUMBER_MASK);
-        dst->callback.word = group_bits | callback_id | (u16)dst->callback.word;
+        set_number_and_tag = SPAWN_KEY_NUMBER(set_index & SPAWN_SET_NUMBER_MASK);
+        dst->callback.word = group_bits | set_number_and_tag | (u16)dst->callback.word;
         dst++;
         src++;
     } while (src[-1].flags != TOWN_SPAWN_LIST_END);

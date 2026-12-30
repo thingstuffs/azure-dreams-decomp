@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F2B9800: r101_rc6_func_80E918F4, r101_rc6_func_80E93490, r101_rc6_func_80E94C28, rc6_res_EB12F4_EB18F4, rc6_res_EB1E84_EB3490, rc6_res_EB3C20_EB4C28 (+2 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80E910B8",
+      "tu": "src/dungeon/monster/picket/overlay_constant_word_slot_f.c",
+      "home": "dungeon/D_80E910B8",
+      "foff": "0xEB10B8",
+      "vma": "0x8016A8B8",
+      "size": 4
+    },
+    {
       "row": "dungeon/func_80E91000",
       "tu": "src/dungeon/monster/picket/take_item_from_tile_ahead_or_neighbor.c",
       "home": "dungeon/func_80E91000",
@@ -62,7 +70,8 @@
         "0x80174F08": "0x8016EF08",
         "0x80174F38": "0x8016EF38",
         "0x80174F40": "0x8016EF40",
-        "0x80174F48": "0x8016EF48"
+        "0x80174F48": "0x8016EF48",
+        "0x80174574": "0x8016E060"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -254,7 +263,8 @@
       "vma": "0x8016D880",
       "size": 1188,
       "bindings": {
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80174574": "0x8016E060"
       }
     },
     {

@@ -14,7 +14,7 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
@@ -45,7 +45,7 @@ enum NoiseAnchor {
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target);
-#include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "dungeon/effect/sprite/directional_depth_bias.h"
 #include "dungeon/monster/noise_frames.h"
 extern u8 noise_flute_effect_frames[];
 void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

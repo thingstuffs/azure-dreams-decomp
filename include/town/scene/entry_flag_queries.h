@@ -7,9 +7,6 @@
 
 struct SceneObjectSet;
 
-struct ScriptContext;
-struct ScriptEntry8;
-
 /* find_eligible_entry skips the choice when its predicate returns nonzero. */
 s32 is_hospital_built(struct SceneObjectSet *unused_0, s32 unused_1);
 s32 get_deepest_floor_for_choice(struct SceneObjectSet *unused_0, s32 unused_1);

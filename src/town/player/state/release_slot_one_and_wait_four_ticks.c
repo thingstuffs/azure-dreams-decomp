@@ -1,7 +1,7 @@
 #include "town/player/indexed_action_entries.h"
 #include "town/player/position_handlers.h"
 #include "common.h"
-#include "town/player/object_initialization_g00546.h"
+#include "town/player/state/four_tick_waits_with_fixed_facing.h"
 #include "shared/object_index_slots.h"
 #include "shared/town_handler.h"
 #include "town/player/object.h"

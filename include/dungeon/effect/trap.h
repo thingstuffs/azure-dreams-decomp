@@ -3,7 +3,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_source.h"
-#include "modules/trap_effects_candidate.h"
+#include "dungeon/effect/bomb_trap_quad_source.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_item_entries.h"

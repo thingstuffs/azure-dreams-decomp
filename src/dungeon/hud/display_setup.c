@@ -1,4 +1,4 @@
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 #include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"

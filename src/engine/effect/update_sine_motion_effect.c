@@ -1,5 +1,5 @@
 #include "shared/sprite_frame_state.h"
-#include "slus/jtbl_800517CC.h"
+#include "engine/effect/sine_motion_effect.h"
 #include "shared/object_flags.h"
 
 #include "common.h"
@@ -9,7 +9,7 @@
 #include "slus.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-#include "slus/jtbl_80052144.h"
+#include "engine/effect/cd_cue_effect_triggers.h"
 
 /* SineMotionBody.state. */
 enum SineMotionPhase {

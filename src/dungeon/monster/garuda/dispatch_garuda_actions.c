@@ -25,13 +25,14 @@
 #include "dungeon/monster/garuda/direction_frames.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
-#include "dungeon/monster/garuda/actor_status_events_g00019.h"
+#include "dungeon/monster/garuda/garuda_sleep_and_mp_recovery.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/monster_ids.h"
 #include "dungeon/monster/turn_handler.h"
+#include "dungeon/monster/kewne.h"
 
 static __inline__ void abduct_or_move(ActorRecord *body, ObjectPosition *position,
                                       SpriteFrameState *sprite, ActorRecord *actor) {
@@ -121,8 +122,8 @@ void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position,
         }
 
         mark_idle(body);
-        if (sprite->frameTable != garuda_walk_direction_frames) {
-            start_hover_frames(sprite, actor, garuda_walk_direction_frames);
+        if (sprite->frameTable != garuda_hover_direction_frames) {
+            start_hover_frames(sprite, actor, garuda_hover_direction_frames);
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
         }
@@ -139,7 +140,7 @@ void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position,
             body->height_offset.parts.high -= body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
-            func_80173834(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

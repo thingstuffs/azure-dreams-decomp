@@ -11,7 +11,7 @@ s32 old_gym_initialize(void) {
     ObjectNodeHeader *object;
 
     func_8003B0B8(gym_test_string_format, gym_test_format_argument);
-    object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
+    object = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
     if (object == 0) {
         return 0;
     }

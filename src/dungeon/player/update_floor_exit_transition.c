@@ -7,7 +7,6 @@
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/player/item.h"

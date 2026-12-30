@@ -29,12 +29,12 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
 {
     GameWork *game_work;
     short stopped;
-    short result;
+    short camera_input_allowed;
     s32 changed;
     u16 preset_index;
     u16 log_flags;
     stopped = 0;
-    result = 0;
+    camera_input_allowed = 0;
     changed = 0;
     game_work = &g_game_work;
     if (dungeon_floor_flags & FLOOR_CAMERA_LOCKED) {
@@ -47,7 +47,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
         }
         else
             if (has_pending_dungeon_activity(0) == 0) {
-                result = 1;
+                camera_input_allowed = 1;
             }
             else {
                 stopped = 1;
@@ -103,5 +103,5 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 }
         }
     }
-    return result;
+    return camera_input_allowed;
 }

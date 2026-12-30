@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_player_special_table_index_g00320.imports.json",
-      "declaration": "include/dungeon/player/special_table_index_g00320.h"
+      "declaration": "include/dungeon/player/item_slot_lookup_and_numbering.h"
     },
     "D_80081484": {
       "symbol": "D_80081484",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_player_special_table_index_g00320.imports.json",
-      "declaration": "include/dungeon/player/special_table_index_g00320.h"
+      "declaration": "include/dungeon/player/item_slot_lookup_and_numbering.h"
     }
   },
   "views": {},

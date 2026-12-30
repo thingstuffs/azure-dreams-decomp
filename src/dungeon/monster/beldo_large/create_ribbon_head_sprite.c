@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
-#include "m2c_compat.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "slus.h"
@@ -28,7 +27,7 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         render_state = object->sprite;
         render_state->tpage_abr = BLEND_ADD;
         render_state->depth_bias = 0;
-        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = object->position;
         position->x.v = origin->x.v + (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 0x11);
         position->y.v = origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 0x11);

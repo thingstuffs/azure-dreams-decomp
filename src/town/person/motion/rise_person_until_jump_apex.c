@@ -4,7 +4,7 @@
 #include "town/person/motion.h"
 #include "town/player.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "town/person/object.h"
 
 /* Advances Z under gravity and, once the Z velocity is no longer negative, switches animation and handler. */

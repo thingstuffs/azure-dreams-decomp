@@ -3,7 +3,7 @@
 #include "shared/entity.h"
 #include "shared/actor_status_ids.h"
 /* Advances Death's action state and directional animation while processing status flags. */
-#include "dungeon/monster/death/actor_status_flags_g00165.h"
+#include "dungeon/monster/death/death_sleep_and_mp_recovery.h"
 #include "dungeon/monster/death.h"
 #include "shared/dungeon_status.h"
 #include "shared/sprite_frame_state.h"
@@ -14,6 +14,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/awareness.h"
+#include "dungeon/monster/kewne.h"
 
 /* Show Death asleep and update its status and MP on its turns. When sleep ends, select the wake animation, restore
  * hovering and return to action selection. */
@@ -82,7 +83,7 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
                 body->tail.scratch.death.acceleration = 0;
                 body->height_offset.parts.high = height_offset - action_height;
                 body->tail.scratch.death.saved_motion = saved_action_height;
-                func_801743F0(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 return;
             }
 
@@ -214,19 +215,19 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
         if (entity_flags & ACTOR_LIFTED) {
             u16 height_offset;
             u16 action_height;
-            u32 packed_delta;
+            u32 saved_action_height;
 
             begin_carried_actor_state(actor, position, animation, entity);
             height_offset = actor->height_offset.parts.high;
             action_height = actor->action_data.halves.high;
-            packed_delta = actor->action_data.height;
+            saved_action_height = actor->action_data.height;
             actor->action_data.halves.high = 0;
             actor->tail.scratch.death.unk_B8 = 0;
             actor->tail.scratch.death.velocity = 0;
             actor->tail.scratch.death.acceleration = 0;
             actor->height_offset.parts.high = height_offset - action_height;
-            actor->tail.scratch.death.saved_motion = packed_delta;
-            func_801743F0(actor, position, animation, entity);
+            actor->tail.scratch.death.saved_motion = saved_action_height;
+            update_carried_monster(actor, position, animation, entity);
             return;
         }
 

@@ -26,7 +26,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     s32 top_z;
     ObjectNodeHeader *object;
     RibbonSegmentBody *part;
-    SpriteFrameState *effect;
+    SpriteFrameState *segment_sprite;
     ObjectPosition *position;
     SpritePartTexture *texture;
     s32 phase;
@@ -95,20 +95,20 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             object->update_callback = expire_ribbon_segment;
             register_node(object, D_8016E450);
 
-            effect = object->sprite;
-            sprite_flags = effect->flags;
-            effect->tpage_abr = BLEND_ADD;
+            segment_sprite = object->sprite;
+            sprite_flags = segment_sprite->flags;
+            segment_sprite->tpage_abr = BLEND_ADD;
             sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->flags = sprite_flags;
+            segment_sprite->flags = sprite_flags;
 
             position = object->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             color_index = 0;
             position->z.v = origin->z.v;
-            effect = object->sprite;
-            effect->scale_x = effect->scale_y = ONE;
-            effect->color.c.r = effect->color.c.g = effect->color.c.b = COLOR_NEUTRAL_LEVEL;
+            segment_sprite = object->sprite;
+            segment_sprite->scale_x = segment_sprite->scale_y = ONE;
+            segment_sprite->color.c.r = segment_sprite->color.c.g = segment_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             do {
                 part->colors[color_index].c.r = sprite->color.c.r;
@@ -122,13 +122,13 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
                     part->colors[1].c.r = part->colors[1].c.g = part->colors[1].c.b = 0;
             }
 
-            effect->depth_bias = 0;
+            segment_sprite->depth_bias = 0;
             memcpy(&part->texture, ribbon_texture_command, sizeof(part->texture));
 
             texture = &part->texture;
-            effect->source = texture;
+            segment_sprite->source = texture;
             texture->rect.u0 += animation->texture_column * 4;
-            texture = effect->source;
+            texture = segment_sprite->source;
             frame_count = animation->frame_count;
             texture->rect.v0 += (frame_count & 3) << 3;
 

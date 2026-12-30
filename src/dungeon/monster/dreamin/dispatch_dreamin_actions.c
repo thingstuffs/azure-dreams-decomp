@@ -1,5 +1,4 @@
 #include "dungeon/monster/kewne.h"
-#include "dungeon/monster/grineut/path_motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"

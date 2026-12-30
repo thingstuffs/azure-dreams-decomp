@@ -341,6 +341,24 @@ class Preflight:
             self._renamed = em.map_back(moves)
         return self._renamed
 
+    def edited_headers(self):
+        """{new path: BASE path} of the headers that this change moves AND edits, from --header-moves (old_path, new_path; no
+        new path: the header went). They are no exact moves, so nothing skips them: a step that counts compares the header
+        with its old file. A row that this change does not hold fails."""
+        if not self.args.header_moves:
+            return {}
+        lines = Path(self.args.header_moves).read_text().splitlines()
+        rows = [tuple(line.split('\t')) for line in lines[1:]]
+        gone = {p for s, p in self.changed() if s == 'D'}
+        came = {p for s, p in self.changed() if s == 'A'}
+        bad = [r for r in rows if len(r) != 2 or r[0] not in gone or (r[1] and r[1] not in came)
+               or not all(p.startswith('include/') and p.endswith('.h') for p in r if p)]
+        moved = {r[1]: r[0] for r in rows if len(r) == 2 and r[1]}
+        if lines[:1] != ['old_path\tnew_path'] or bad or len({r[0] for r in rows}) != len(rows) or len(moved) != sum(1 for r in rows if r[-1]):
+            raise StepFailure('--header-moves: %d row(s) are no header that this change moves, first %s'
+                              % (len(bad), ' -> '.join(bad[0]) if bad else '(the first line, or a path that stands twice)'))
+        return moved
+
     def changed(self):
         """(status, path) of every file changed between BASE and HEAD (no renames)."""
         if self._changed is None:
@@ -607,9 +625,11 @@ class Preflight:
         # tools/build/land_make.py's own counter (asm, volatile, NON_MATCHING, pragma, goto, M2C_) and privacy scrub,
         # against BASE instead of the landing's HEAD.
         files = [p for s, p in self.changed() if p.endswith(('.c', '.h')) and p.startswith(('src/', 'include/'))]
-        # an exactly moved file is compared with its source at BASE (the same blob); any other added file with an
-        # empty one
-        renames = self.renamed()
+        # an exactly moved file is compared with its source at BASE (the same blob), a header that moved and was edited with
+        # its old file; any other added file with an empty one
+        edited = self.edited_headers()
+        files = [p for p in files if p not in set(edited.values())]      # its old counts stand beside the new ones, once
+        renames = {**self.renamed(), **edited}
         script = (
             'import json,subprocess,sys\nsys.path.insert(0,"tools/build")\nimport land_make as L\n'
             'base=sys.argv[1];files,renames=json.load(sys.stdin);grown=[];tb={};ta={}\n'
@@ -909,6 +929,7 @@ def main(argv=None):
     p.add_argument('--root', default='.')
     p.add_argument('--base', help='commit the changes are measured against (required unless --list)')
     p.add_argument('--accept-rises', help='TSV of debt rises accepted for this tree (file, function, class, before, after, reason)')
+    p.add_argument('--header-moves', help='TSV old_path, new_path of the headers that this change moves and edits')
     p.add_argument('--allow-ledger', action='append', default=[], help='prefix of a new ledger file the batch may add')
     p.add_argument('--build', choices=('auto', 'require', 'skip'), default='auto')
     p.add_argument('--extra-gates', help='JSON list of {"name","argv"[,"timeout"]} run after the cheap gates')

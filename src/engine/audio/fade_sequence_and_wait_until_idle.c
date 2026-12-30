@@ -1,5 +1,5 @@
 #include "shared/sound_volume.h"
-#include "slus/owned_80044698.h"
+#include "engine/audio/fade_sequence_and_wait_until_idle.h"
 
 #include "engine/audio.h"
 #include "engine/graphics.h"

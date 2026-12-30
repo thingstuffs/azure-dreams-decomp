@@ -1,6 +1,6 @@
 /* Switch the person's animation lists and check whether both the first list and the descriptor use the followed
  * sprite's headings. */
-#include "town/person/actor_data_references_g00663.h"
+#include "town/person/animation_list_and_descriptor_switches.h"
 #include "town/person.h"
 
 void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

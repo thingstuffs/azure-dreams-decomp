@@ -11,7 +11,7 @@
 
 /* Chooses the weapon shop's reply: the level ten fallback once the entry's repeat flag is set. From deepest floor 10
  * on it sets the current entry's script flag first. */
-u8 *select_weapon_shop_response_after_floor_10_step(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *select_weapon_shop_floor_10_response(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *result;
 
     if (get_deepest_floor() >= 0xA) {

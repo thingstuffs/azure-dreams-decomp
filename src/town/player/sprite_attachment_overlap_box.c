@@ -1,5 +1,5 @@
 /* fallback handler position. */
-#include "town/player/fallback_handler_position_g00541.h"
+#include "town/player/sprite_attachment_overlap_box.h"
 #include "town/player.h"
 #include "engine/graphics.h"
 #include "shared/sprite_part_command.h"

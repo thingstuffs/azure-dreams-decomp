@@ -73,7 +73,7 @@ typedef struct SceneObjectSet {
 } SceneObjectSet;
 
 /* The object set in the images that hold the earlier version of the set routines
- * (build_object_set_and_select_lists_rev_b, copy_flag_pair_and_get_record_result, and run_callbacks_until_zero or,
+ * (build_flag_pair_object_set_and_select_lists, copy_flag_pair_and_get_record_result, and run_callbacks_until_zero or,
  * in one image, find_first_zero_choice_predicate): the layout of SceneObjectSet, but its flag rows are pairs of a
  * source and a target, with no third flag. */
 struct FlagPairObjectSet;
@@ -112,7 +112,7 @@ void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, Sp
 /* Collider list operations, object-set builders and resource lookups. */
 
 void build_object_set_and_select_lists(struct SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
-void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
+void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 PackedResourceEntry *find_resource_by_packed_key(PackedResourceEntry *entries, s32 key);
 PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, SceneObjectSet *set);
 PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *set);

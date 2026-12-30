@@ -1,5 +1,5 @@
 /* Draw lines from the origin to an orbiting point and to the two meshes offset along X. */
-#include "town/event/target_record_angles_g00590.h"
+#include "town/player/effect/orbit_and_spinning_meshes.h"
 #include "town/event.h"
 
 /* Draw a line to the target, then queue the half-scale mesh rotated about Y and the full-scale mesh rotated about X

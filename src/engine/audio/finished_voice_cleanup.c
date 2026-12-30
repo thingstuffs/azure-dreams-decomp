@@ -14,9 +14,9 @@ void set_sound_flag_update_suppression(short value) {
 void key_off_finished_sound_voices(void)
 {
     s32 entry_index;
-    s32 flags;
+    s32 finished_voice_mask;
 
-    flags = 0;
+    finished_voice_mask = 0;
     if (audio_voice_drain_suppressed[0] == 0) {
         for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
             if (audio_voice_records[entry_index].active != 0) {
@@ -26,7 +26,7 @@ void key_off_finished_sound_voices(void)
 
                     counter = audio_voice_records[entry_index].active;
                     if (counter >= 2) {
-                        flags |= audio_voice_masks[entry_index];
+                        finished_voice_mask |= audio_voice_masks[entry_index];
                         do {
                             SpuSetKey(SPU_OFF, audio_voice_masks[entry_index]);
                             key_status = SpuGetKeyStatus(audio_voice_masks[entry_index]);
@@ -40,8 +40,8 @@ void key_off_finished_sound_voices(void)
         }
     }
 
-    if (flags != 0) {
-        SpuSetKey(SPU_OFF, flags);
+    if (finished_voice_mask != 0) {
+        SpuSetKey(SPU_OFF, finished_voice_mask);
     }
 }
 

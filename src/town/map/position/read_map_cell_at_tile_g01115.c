@@ -1,6 +1,6 @@
 /* Read town cells, pack their range groups two per byte and upload the packed map. */
 #include "slus/map_state.h"
-#include "town/map/position/read_map_cell_at_tile_g01115.h"
+#include "town/map/town_map_image_packing.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "town/map/position.h"

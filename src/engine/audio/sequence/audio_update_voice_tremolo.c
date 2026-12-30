@@ -20,14 +20,14 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
             }
             else {
                 if (voice->tremolo_ramp_ticks != 0) {
-                    voice->tremolo_depth = voice->tremolo_depth + voice->tremolo_depth_step;
+                    voice->tremolo_depth += voice->tremolo_depth_step;
                 }
                 else {
                     voice->tremolo_depth = voice->tremolo_depth_step;
                 }
                 voice->tremolo_ramp_ticks++;
             }
-            voice->tremolo_phase = voice->tremolo_phase + voice->tremolo_rate;
+            voice->tremolo_phase += voice->tremolo_rate;
             voice->tremolo_restart = 0;
             phase = voice->tremolo_phase;
             if (phase < 0) {

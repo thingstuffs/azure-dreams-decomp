@@ -16,7 +16,7 @@ enum {
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
 void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 color_step;
-    s32 random_value;
+    s32 color_index;
     s16 color_bits;
     s32 color_quarter_bias;
     s32 color_half;
@@ -41,7 +41,7 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
     effect->orbit_angle += 0x140;
     if (effect->phase != CYCLING_SPRITE_FLY) {
         color_step = effect->color_step;
-        color_step = color_step % 7;
+        color_step %= 7;
         color_step += 1;
         color_shifted = color_step << 0x10;
         color_bits = color_shifted >> 0x10;
@@ -82,10 +82,10 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         if (effect->elapsed_ticks < 0x10) {
             return;
         }
-        random_value = rand();
+        color_index = rand();
         height_offsets = entity_height_offsets;
         triple_height = height_offsets[effect->target->creature.species] * 3;
-        create_channel_tinted_effect(effect, motion, random_value, 0 - (triple_height / 4));
+        create_channel_tinted_effect(effect, motion, color_index, 0 - (triple_height / 4));
         create_offset_color_effect(effect, motion, height_offsets[effect->target->creature.species]);
         effect->elapsed_ticks = 0;
         effect->phase++;

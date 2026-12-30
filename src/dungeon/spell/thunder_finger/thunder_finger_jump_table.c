@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/effect/particle/create_display_spawner_effect.h"
+#include "dungeon/spell/thunder_finger.h"
 
 
 /* Jump table of the switch in update_thunder_finger_spell. */

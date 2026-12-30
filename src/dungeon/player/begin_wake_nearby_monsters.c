@@ -18,7 +18,7 @@ void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_positi
     body->action_work.player.input_flags = flags & ~PLAYER_WAKE_DUE;
     clear_player_linked_action_flags();
 
-    g_dungeon_status.movement_frames_left = g_dungeon_status.movement_frames_left * 2;
+    g_dungeon_status.movement_frames_left *= 2;
     table = &player_wake_monsters_start_direction_frames[0];
     sprite->frameTable = table;
 

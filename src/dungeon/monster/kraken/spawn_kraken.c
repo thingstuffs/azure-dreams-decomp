@@ -50,7 +50,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     s32 i;
 
     struct SpriteBundle **animation_resource;
-    u16 flags;
+    u16 action_state_flags;
     u16 child_flags;
     u16 elem_flags;
 
@@ -101,10 +101,10 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         actor->action_callback.handler = update_actor_animation_and_dispatch;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
-        flags = actor->action_state_flags;
+        action_state_flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
         actor->action_count = 1;
-        actor->action_state_flags = flags | 0x4000; /* set and cleared, nothing reads it */
+        actor->action_state_flags = action_state_flags | 0x4000; /* set and cleared, nothing reads it */
 
         child_index = 0;
         do {

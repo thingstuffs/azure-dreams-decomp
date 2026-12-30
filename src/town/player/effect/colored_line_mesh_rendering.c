@@ -1,7 +1,7 @@
 #include "engine/graphics/sprite_scratch.h"
 /* Transforms and projects groups of four mesh vertices and queues translucent lines with random colours masked
  * separately at each vertex. */
-#include "town/event/mesh_quad_transform_g00591.h"
+#include "town/player/effect/colored_line_mesh_rendering.h"
 #include "shared/gpu_packets.h"
 #include "town/event.h"
 #include "town/menu.h"

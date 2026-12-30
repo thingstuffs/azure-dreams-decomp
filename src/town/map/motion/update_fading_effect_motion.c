@@ -10,10 +10,10 @@
 void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u8 shade;
 
-    motion->velocity_z.v = motion->velocity_z.v + effect->velocity_z_acceleration;
-    motion->x.v = motion->x.v + motion->velocity_x.v;
-    motion->y.v = motion->y.v + motion->velocity_y.v;
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->velocity_z.v += effect->velocity_z_acceleration;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     advance_sprite_animation_and_textures(sprite);
     shade = sprite->color.c.r;
     if (shade != 0) {

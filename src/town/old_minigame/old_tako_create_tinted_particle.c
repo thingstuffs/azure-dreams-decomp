@@ -17,10 +17,10 @@ void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
     ObjectNodeHeader *object;
     void *source;
 
-    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+    object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         object->update_callback = old_tako_update_tinted_particle;
-        register_node_8003BC18(object, project_sprite_chain_8003C558);
+        old_minigame_register_node(object, old_minigame_project_sprite_chain);
         render_data = object->sprite;
         object->position->x.v = x;
         object->position->y.v = y;
@@ -33,11 +33,11 @@ void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
         render_data->color.word = color;
         render_data->source = source;
         if (color == COLOR_NEUTRAL) {
-            render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         } else if (color == TAKO_RISING_PARTICLE_COLOR) {
             render_data->tpage_abr = BLEND_ADD_QUARTER;
             object->position->velocity_z.v = WORLD_UNITS(-16);
-            render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
     }
 }

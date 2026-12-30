@@ -37,7 +37,7 @@ ActorRecord *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_volcano;
 
 /* Creates a Volcano actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_volcano(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     SpriteFrameState *sprite;
     ActorRecord *actor_alias;
     ActorRecord *actor = 0;
@@ -52,7 +52,7 @@ ActorRecord *spawn_volcano(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) 
         actor->creature.species = MONSTER_VOLCANO;
         register_node(object, project_sprite_chain);
         position = object->position;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
         sprite->tile_x = saved_tile_x;
@@ -68,7 +68,7 @@ ActorRecord *spawn_volcano(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) 
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
             sprite->frameTable = volcano_direction_frames;
-        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
             if (!(actor->creature.property_flags & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
                 set_or_clear_actor_status_slot(actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                 sprite->frameTable = volcano_sleep_direction_frames;
@@ -79,7 +79,7 @@ ActorRecord *spawn_volcano(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) 
             sprite->frameTable = volcano_direction_frames;
         }
         object->update_callback = update_volcano_motion_and_facing;
-        initialize_actor_sprite_and_animation(object, position, sprite, flags);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor_alias->action_id = ACTOR_STATE_NONE;
         actor_alias->route_room = ROUTE_ROOM_NONE;
         try_move_actor_to_valid_position(actor_alias, position, sprite, actor);
@@ -626,7 +626,7 @@ s16 try_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     u8 *direction_table;
     ActorRecord *nearby_actor;
     s16 relative_height;
-    u16 flags;
+    u16 turn_flags;
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -637,12 +637,12 @@ s16 try_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
-    flags = g_dungeon_status.flags;
-    if (flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor)) {
-        if (flags & TURN_PLAYER_STEP) {
+        if (turn_flags & TURN_PLAYER_STEP) {
             return MONSTER_ATTACK_DEFERRED;
         }
     }
@@ -698,8 +698,8 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     ObjectNodeHeader *node;
     s16 next_x;   /* never assigned: read only in the arm below that never runs */
     s16 next_y;
-    u16 result = VOLCANO_ROCK_REJECTED;
-    u16 flags;
+    u16 rejection_code = VOLCANO_ROCK_REJECTED;
+    u16 turn_flags;
     s32 direction;
     u16 base_x;
     u16 base_y;
@@ -713,13 +713,13 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     s32 follow_frames;
 
     close_path_choice(actor);
-    flags = g_dungeon_status.flags;
-    if (flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         return VOLCANO_ROCK_DEFERRED;
     }
 
     if (!action_pending(actor)) {
-        if (flags & TURN_PLAYER_STEP) {
+        if (turn_flags & TURN_PLAYER_STEP) {
             return VOLCANO_ROCK_DEFERRED;
         }
     }
@@ -741,7 +741,7 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     direction = FACING_DIRECTION(actor->creature.facing);
     if (is_next_tile_blocked_or_without_floor(tile_origin(x), tile_origin(y), actor->creature.ground_height, direction << DIRECTION_SHIFT) != 0) {
 return_tail:
-        return result;
+        return rejection_code;
     }
 
     x_steps = dir_step_x;
@@ -755,26 +755,24 @@ return_tail:
     }
 
     if (increment_bounded_counter() == 0) {
-        return result;
+        return rejection_code;
     }
 
     height = sample_terrain_surface_height(tile_center(x + *x_delta), tile_center(y + *y_delta),
                            actor->creature.ground_height - HEIGHT_STEP);
     if (height > TERRAIN_NO_FLOOR) {
-        return result;
+        return rejection_code;
     }
     if ((s16)(height - actor->creature.ground_height) < -0x3f) {
-        return result;
+        return rejection_code;
     }
     body->action_phase = VOLCANO_SUMMON_BEGIN;
     body->action_callback.handler = 0;
     body->action_id = VOLCANO_STATE_CREATE_ROCK;
     SELECT_VIEW_FRAMES(sprite, volcano_create_rock_direction_frames, actor->creature.facing);
     advance_status_timers(actor);
-    /* result is never reassigned, so this branch leaves no code, but it decides where next_x and next_y are
-     * kept, so it is needed. */
     /* BYTES: this branch leaves no code but is needed to match; its body is a guess. */
-    if (result != 0) {
+    if (rejection_code != 0) {
         x_delta += next_x;
         find_eligible_entry_at_coordinates(actor, x + *x_delta, next_y);
     }
@@ -1430,7 +1428,7 @@ void update_volcano_rock_summon(ActorRecord *body, ObjectPosition *position, Spr
         u32 player_side;
         s32 global_flags;
         s16 spawn_height;
-        u16 creature_height;
+        u16 ground_height;
         s32 world_x;
         s16 *x_offset;
         s16 *y_offset;
@@ -1446,7 +1444,7 @@ void update_volcano_rock_summon(ActorRecord *body, ObjectPosition *position, Spr
 
         global_flags = object_flag_block.flags;
         direction_bits = actor->creature.facing >> 8;
-        creature_height = actor->creature.ground_height;
+        ground_height = actor->creature.ground_height;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
 
         offset_index = (direction_bits >> 1) & DIRECTION_MASK;
@@ -1455,7 +1453,7 @@ void update_volcano_rock_summon(ActorRecord *body, ObjectPosition *position, Spr
         world_x = tile_origin(sprite->tile_x + *x_offset);
         y_offset = &dir_step_y[offset_index];
         spawn_height = sample_terrain_surface_height(world_x, tile_origin(sprite->tile_y + *y_offset),
-            creature_height - HEIGHT_STEP);
+            ground_height - HEIGHT_STEP);
 
         if (actor->creature.ground_height < spawn_height) {
             spawn_height = actor->creature.ground_height;

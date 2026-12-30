@@ -9,7 +9,7 @@
 
 
 /* Prefer the high-anchor reply. Otherwise look up the speaker and use Nico's override if his repeat flag is set. */
-u8 *select_nico_house_response_with_nico_override(struct SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_house_response_with_nico_override(struct SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *result;
     ScenePositionEntry *entry_table;

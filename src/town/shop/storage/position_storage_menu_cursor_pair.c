@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/menu.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 
 /* Place the two parts of the storage menu's cursor at the selected slot. */
 void position_storage_menu_cursor_pair(StorageMenuObject *object) {

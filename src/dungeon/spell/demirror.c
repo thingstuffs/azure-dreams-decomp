@@ -10,9 +10,9 @@
 /* Targeted moving effects, radial color animation, shaded lines, and fragment creation. */
 #include "shared/object_flags.h"
 #include "shared/actor_status_flags.h"
-#include "dungeon/effect/sprite/create_radial_effect_from_source.h"
+#include "dungeon/spell/demirror.h"
 #include "shared/entity.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -324,7 +324,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
     SpriteColor *secondary_rgb_2;
     s32 neutral_level;
     s32 effect_count;
-    u32 flags;
+    u32 target_flags;
     u32 clear_effect_mask;
     ActorRecord *fade_object;
 
@@ -419,11 +419,11 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
             target_sprite->color.c.b = neutral_level;
             fade_object = effect->target;
             effect_count = radial_ring_active_effect_count[0];
-            flags = fade_object->creature.state_flags;
+            target_flags = fade_object->creature.state_flags;
             effect_count--;
             radial_ring_active_effect_count[0] = effect_count;
-            flags &= clear_effect_mask;
-            fade_object->creature.state_flags = flags;
+            target_flags &= clear_effect_mask;
+            fade_object->creature.state_flags = target_flags;
             NODE_MARK_REMOVE(effect);
         }
         break;
@@ -704,7 +704,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
     struct DR_MODE *draw_mode;
     s32 point_index;
     s32 color_word;
-    GpuContext **render_state = &g_game_work.draw_buffer;
+    GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     scratch->packet_cursor = render_data->packetCursor;
     scratch->ordering_table = &render_data->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
@@ -787,7 +787,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
         }
         break;
     }
-    (*render_state)->packetCursor = scratch->packet_cursor;
+    (*draw_buffer_slot)->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -873,9 +873,6 @@ void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition 
     }
 }
 
-struct Dst;
-struct Elem;
-
 /* Create a falling, fading sprite effect at the given position with a small random initial vertical speed. */
 void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     ObjectPosition *transform;
@@ -899,7 +896,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         select_record_entry_and_value(sprite, &falling_fading_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body = NODE_BODY(effect);
         body->ticks_left = 0x10;
     }
@@ -960,9 +957,9 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     RotTransSV(&scratch->vertices[3], &scratch->rotated[3].vector, &scratch->gte_flag);
     PopMatrix();
 
-    motion_data->x.v = motion_data->x.v + motion_data->velocity_x.v;
-    motion_data->y.v = motion_data->y.v + motion_data->velocity_y.v;
-    motion_data->z.v = motion_data->z.v + motion_data->velocity_z.v;
+    motion_data->x.v += motion_data->velocity_x.v;
+    motion_data->y.v += motion_data->velocity_y.v;
+    motion_data->z.v += motion_data->velocity_z.v;
 
     effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion_data->x.w.i;
     effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion_data->x.w.i;
@@ -1043,7 +1040,7 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red2 = second_color;
             SetPolyG4(packet);
-            packet->code = packet->code | GPU_CODE_SEMI_TRANS;
+            packet->code |= GPU_CODE_SEMI_TRANS;
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;

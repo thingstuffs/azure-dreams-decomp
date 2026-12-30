@@ -1,5 +1,5 @@
 #include "shared/dungeon_item_entries.h"
-#include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+#include "town/scene/monster_hut/item_pickup_and_egg_hatching.h"
 #include "town/player/record.h"
 #include "town/scene/collision.h"
 #include "town/shop/position.h"

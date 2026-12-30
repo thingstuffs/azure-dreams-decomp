@@ -20,8 +20,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /*
- * Spawns a Saber at the tile, on the side the two low bits of flags choose; with flags 0 it may start asleep. Returns
- * it, or 0 if no node is free.
+ * Spawns a Saber at the tile, on the side the two low bits of spawn_flags choose; with spawn_flags 0 it may start
+ * asleep. Returns it, or 0 if no node is free.
  */
 ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {

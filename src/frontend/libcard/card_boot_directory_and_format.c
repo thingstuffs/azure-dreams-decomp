@@ -1,5 +1,5 @@
 /* Card directory operations. */
-#include "frontend/card/card_directory_operations_g00377.h"
+#include "frontend/libcard/card_boot_directory_and_format.h"
 #include "frontend/card.h"
 #include "main/data.h"
 

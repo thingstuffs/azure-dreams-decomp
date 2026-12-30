@@ -6,17 +6,17 @@
 
 /* Unlinks a node from the active list, clears NODE_ACTIVE and resets its links. */
 void unlink_active_node(ObjectNodeHeader *node) {
-    ObjectNodeHeader **prev = node->pprev;
+    ObjectNodeHeader **prev_link = node->pprev;
     ObjectNodeHeader *next;
 
     node->flags &= ~NODE_ACTIVE;
 
-    if (prev != 0) {
+    if (prev_link != 0) {
         next = node->next;
         if (next != 0) {
-            next->pprev = prev;
+            next->pprev = prev_link;
         }
-        *prev = next;
+        *prev_link = next;
     } else {
         next = node->next;
         active_node_list_head = next;

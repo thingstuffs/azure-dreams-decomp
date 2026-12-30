@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "town/map/door.h"
+#include "town/map/door/entry_and_transitions.h"
 #include "town/map/state.h"
 
 /* Marks every active node that runs the given update routine for removal, and the list status with it. */

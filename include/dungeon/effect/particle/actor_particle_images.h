@@ -3,7 +3,7 @@
 #include "shared/sprite_part_command.h"
 
 #include "dungeon/effect/spell_effect.h"
-#include "modules/dungeon_ovl_18f4800.h"
+#include "dungeon/spell/loblind.h"
 
 /* The particle spell keeps a private copy of the image and the tile one step ahead of the caster. */
 typedef struct Actor33 {

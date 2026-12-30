@@ -6,7 +6,7 @@
 #include "dungeon/menu.h"
 #include "dungeon/menu/state.h"
 #include "engine/menu.h"
-#include "dungeon/menu/selection.h"
+#include "dungeon/item_view/name_text_editor.h"
 #include "shared/monster_ids.h"
 #include "shared/item_ids.h"
 

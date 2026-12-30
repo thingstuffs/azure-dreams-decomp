@@ -8,7 +8,7 @@
       "view_bytes": 16,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
-      "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
+      "declaration": "include/frontend/libcard/message/slot_window_layout.h"
     },
     "D_80083E98": {
       "symbol": "D_80083E98",
@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/main_occupied_slot_window_g00386.imports.json",
-      "declaration": "include/frontend/libcard/occupied_slot_window_g00386.h"
+      "declaration": "include/frontend/libcard/message/slot_window_layout.h"
     }
   },
   "views": {},

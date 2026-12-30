@@ -1,4 +1,4 @@
-#include "slus/jtbl_80057D20.h"
+#include "engine/audio/sequence/channel_and_voice_control.h"
 #include "common.h"
 #include "slus.h"
 #include "engine/entity.h"
@@ -83,7 +83,7 @@ static __inline__ void release_sustained_voice(s32 voice_idx)
 
 /* Apply one MIDI control change. New notes inherit channel settings in
  * start_channel_note. Some controls also affect existing voices or the whole sequence. */
-void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 value)
+void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 control_value)
 {
     u8 channel = channel_number;
     u8 control = control_number;
@@ -99,26 +99,26 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
      * A zero input can force a pitch update at both reset tests. */
     case MIDI_CONTROL_MODULATION:
         if (settings->vibrato_mode < MIDI_SWITCH_ON) {
-            settings->modulation = value & 0xFF;
-            settings->vibrato_limit = (u8)value * 2;
+            settings->modulation = control_value & 0xFF;
+            settings->vibrato_limit = (u8)control_value * 2;
             if (settings->vibrato_divisor != 0 && settings->vibrato_limit != 0) {
                 settings->vibrato_step = (settings->vibrato_limit * 4U) / settings->vibrato_divisor;
             } else {
                 reset_vibrato_pitch(channel, settings);
             }
-            if ((value & 0xFF) == 0 || settings->vibrato_step == 0) {
+            if ((control_value & 0xFF) == 0 || settings->vibrato_step == 0) {
                 reset_vibrato_pitch(channel, settings);
             }
         } else {
             /* Here the quotient is rounded down before doubling. */
-            settings->modulation = value & 0xFF;
-            settings->vibrato_divisor = value & 0xFF;
-            if ((value & 0xFF) != 0 && settings->vibrato_limit != 0) {
-                settings->vibrato_step = (settings->vibrato_limit / (value & 0xFF)) * 2;
+            settings->modulation = control_value & 0xFF;
+            settings->vibrato_divisor = control_value & 0xFF;
+            if ((control_value & 0xFF) != 0 && settings->vibrato_limit != 0) {
+                settings->vibrato_step = (settings->vibrato_limit / (control_value & 0xFF)) * 2;
             } else {
                 reset_vibrato_pitch(channel, settings);
             }
-            if ((value & 0xFF) == 0 || settings->vibrato_step == 0) {
+            if ((control_value & 0xFF) == 0 || settings->vibrato_step == 0) {
                 /* BYTES: Same reset. Calling reset_vibrato_pitch here swaps s2 and s3 in sustain. */
                 settings->vibrato_offset = 0;
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
@@ -131,91 +131,91 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
 
     case MIDI_CONTROL_VIBRATO_TIME:
         if (settings->vibrato_mode < MIDI_SWITCH_ON) {
-            settings->vibrato_divisor = (u8)value;
+            settings->vibrato_divisor = (u8)control_value;
         } else {
-            settings->vibrato_limit = (value & 0xFF) * 2;
+            settings->vibrato_limit = (control_value & 0xFF) * 2;
         }
         break;
 
     case MIDI_CONTROL_VIBRATO_MODE:
-        settings->vibrato_mode = value & 0xFF;
+        settings->vibrato_mode = control_value & 0xFF;
         break;
 
     /* Pitch defaults for the next note on this channel. */
     case MIDI_CONTROL_START_AT_PLAIN_PITCH:
-        settings->start_at_plain_pitch = value & 0xFF;
+        settings->start_at_plain_pitch = control_value & 0xFF;
         break;
 
     case MIDI_CONTROL_PORTAMENTO_TIME:
-        settings->portamento_time = value & 0xFF;
+        settings->portamento_time = control_value & 0xFF;
         break;
 
     /* Share one volume pass across these four controls. Only squaring skips the hook. */
     case MIDI_CONTROL_VOLUME:
-        settings->volume = value & 0xFF;
+        settings->volume = control_value & 0xFF;
         refresh_volumes = 1;
         noop_channel_control_notification(CHANNEL_NOTIFY_VOLUME, channel, settings->volume);
         break;
 
     case MIDI_CONTROL_PAN:
-        settings->pan = (value & 0xFF) == 0 ? 1 : (value & 0xFF);
+        settings->pan = (control_value & 0xFF) == 0 ? 1 : (control_value & 0xFF);
         refresh_volumes = 1;
         noop_channel_control_notification(CHANNEL_NOTIFY_PAN, channel, settings->pan);
         break;
 
     case MIDI_CONTROL_EXPRESSION:
-        settings->expression = value & 0xFF;
+        settings->expression = control_value & 0xFF;
         refresh_volumes = 1;
         noop_channel_control_notification(CHANNEL_NOTIFY_EXPRESSION, channel, settings->expression);
         break;
 
     case MIDI_CONTROL_VOLUME_SQUARING:
-        settings->volume_squaring = value & 0xFF;
+        settings->volume_squaring = control_value & 0xFF;
         refresh_volumes = 1;
         break;
 
     /* Per-note vibrato changes pitch. Tremolo uses the same ramp rules for volume. */
     case MIDI_CONTROL_NOTE_VIBRATO_DELAY:
-        settings->note_vibrato_delay = value * NOTE_DELAY_TICKS_PER_UNIT;
+        settings->note_vibrato_delay = control_value * NOTE_DELAY_TICKS_PER_UNIT;
         break;
 
     case MIDI_CONTROL_NOTE_VIBRATO_RATE:
-        settings->note_vibrato_rate = value;
+        settings->note_vibrato_rate = control_value;
         break;
 
     case MIDI_CONTROL_NOTE_VIBRATO_DEPTH:
         set_note_depth(&settings->note_vibrato_target_depth, &settings->note_vibrato_depth,
                        &settings->note_vibrato_ramp_length, &settings->note_vibrato_configured,
-                       (value & 0xFF) << NOTE_VIBRATO_DEPTH_SHIFT);
+                       (control_value & 0xFF) << NOTE_VIBRATO_DEPTH_SHIFT);
         break;
 
     case MIDI_CONTROL_NOTE_VIBRATO_RAMP:
         set_note_ramp(&settings->note_vibrato_ramp_length, &settings->note_vibrato_depth_step,
-                      &settings->note_vibrato_target_depth, value);
+                      &settings->note_vibrato_target_depth, control_value);
         break;
 
     case MIDI_CONTROL_NOTE_TREMOLO_DELAY:
-        settings->tremolo_delay = value * NOTE_DELAY_TICKS_PER_UNIT;
+        settings->tremolo_delay = control_value * NOTE_DELAY_TICKS_PER_UNIT;
         break;
 
     case MIDI_CONTROL_NOTE_TREMOLO_RATE:
-        settings->tremolo_rate = value;
+        settings->tremolo_rate = control_value;
         break;
 
     case MIDI_CONTROL_NOTE_TREMOLO_DEPTH:
         set_note_depth(&settings->tremolo_target_depth, &settings->tremolo_depth,
                        &settings->tremolo_ramp_length, &settings->tremolo_configured,
-                       (value & 0xFF) << TREMOLO_DEPTH_SHIFT);
+                       (control_value & 0xFF) << TREMOLO_DEPTH_SHIFT);
         break;
 
     case MIDI_CONTROL_NOTE_TREMOLO_RAMP:
         set_note_ramp(&settings->tremolo_ramp_length, &settings->tremolo_depth_step,
-                      &settings->tremolo_target_depth, value);
+                      &settings->tremolo_target_depth, control_value);
         break;
 
     /* Master level updates all sequence voices immediately, including inactive ones. */
     case MIDI_CONTROL_MASTER_LEVEL:
-        audio_master_level = value & 0xFF;
+        audio_master_level = control_value & 0xFF;
         audio_refresh_sequence_voice_volumes();
         break;
 
@@ -226,7 +226,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
             if (channel != audio_voice_records[entry_idx].channel) {
                 continue;
             }
-            if ((value & 0xFF) < MIDI_SWITCH_ON) {
+            if ((control_value & 0xFF) < MIDI_SWITCH_ON) {
                 for (voice_idx = 0; voice_idx < audio_voice_count; voice_idx++) {
                     SoundVoiceRecord *voice = &audio_voice_records[voice_idx];
 
@@ -245,7 +245,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
         }
 
         /* New notes inherit the channel hold. */
-        if ((value & 0xFF) < MIDI_SWITCH_ON) {
+        if ((control_value & 0xFF) < MIDI_SWITCH_ON) {
             audio_channel_controls[channel].sustain_hold = 0;
         } else {
             audio_channel_controls[channel].sustain_hold = 1;
@@ -253,14 +253,14 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
         break;
 
     case MIDI_CONTROL_REVERB:
-        settings->reverb = value & MIDI_7BIT_MASK;
+        settings->reverb = control_value & MIDI_7BIT_MASK;
         break;
 
     /* NRPN low selects the operation and high selects a tone or loop marker.
      * Store DATA in either case. audio_dispatch_midi_event handles the loops. */
     case MIDI_CONTROL_DATA:
-        value &= 0xFF;
-        settings->tone_value = value;
+        control_value &= 0xFF;
+        settings->tone_value = control_value;
         if (settings->nrpn_high != SEQUENCE_LOOP_START &&
             settings->nrpn_high != SEQUENCE_LOOP_END) {
             apply_tone_parameter_command(settings);
@@ -268,11 +268,11 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
         break;
 
     case MIDI_CONTROL_NRPN_LOW:
-        settings->tone_operation = value;
+        settings->tone_operation = control_value;
         break;
 
     case MIDI_CONTROL_NRPN_HIGH:
-        settings->nrpn_high = value;
+        settings->nrpn_high = control_value;
         break;
 
     /* All three commands reset tracks and channels across the sequence. */
@@ -283,7 +283,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
         break;
 
     case MIDI_CONTROL_MONO:
-        settings->mono = value;
+        settings->mono = control_value;
         break;
 
     default:

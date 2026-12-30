@@ -35,7 +35,7 @@ ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, Obj
         if (visual->color.c.b != 0) {
             visual->color.c.b = 0xC0;
         }
-        visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         select_record_entry_and_value(visual, item_projectile_frames, 0);
         draw_callback = draw_linked_sprites_clipped;

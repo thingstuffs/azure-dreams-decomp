@@ -82,7 +82,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-        "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+        "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
       },
       {
         "symbol": "D_8006CCE8",
@@ -91,7 +91,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-        "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+        "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
       },
       {
         "symbol": "D_80083160",
@@ -100,7 +100,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-        "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+        "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
       },
       {
         "symbol": "D_80083460",
@@ -109,7 +109,7 @@
         "view_bytes": 4,
         "owner": "resident_runtime:slus",
         "evidence": "docs/evidence/dungeon_monster_manoeva_knockback_travel_g00260.imports.json",
-        "declaration": "include/dungeon/monster/manoeva/knockback_travel_g00260.h"
+        "declaration": "include/dungeon/monster/manoeva/manoeva_split_launch.h"
       },
       {
         "symbol": "D_800E3D7C",

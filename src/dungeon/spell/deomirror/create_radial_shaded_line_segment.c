@@ -1,4 +1,4 @@
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_moving_views.h"

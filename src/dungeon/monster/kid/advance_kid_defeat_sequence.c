@@ -27,7 +27,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     s32 direction_x;
     s32 direction_y;
     s32 direction;
-    s32 status_flags;
+    s32 property_flags;
     u32 phase;
     u32 tile_x;
     u32 tile_y;
@@ -63,9 +63,9 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_ANNOUNCE:
-        status_flags = entity->creature.property_flags;
-        if (status_flags & ACTOR_PARTY_MEMBER) {
-            if (!(status_flags & ACTOR_STAND_IN)) {
+        property_flags = entity->creature.property_flags;
+        if (property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }

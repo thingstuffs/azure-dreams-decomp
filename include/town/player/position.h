@@ -26,7 +26,7 @@ void add_motion_deltas_to_position(ObjectPosition *motion);
 /* approach_linked_position_until_timeout.c */
 void approach_linked_position_until_timeout(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* approach_target_tile_until_timeout.c */
+/* approach_move_target_until_timeout.c */
 void approach_move_target_until_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* clamp_coordinates_to_bounds.c */
@@ -47,7 +47,7 @@ void interpolate_position_by_angle_offset(struct TownPlayerRecord *player, Objec
 /* query_larger_position_result.c */
 s16 query_larger_position_result(ObjectPosition *position);
 
-/* set_player_handler_and_position_value.c */
+/* face_player_target_in_own_frames.c */
 void face_player_target_in_own_frames(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* store_position_and_compute_delta.c */

@@ -8,9 +8,6 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/actor_status_flags.h"
 
-struct Dst;
-struct Elem;
-
 /* Start the frog player's hit animation for the current facing. One time in four, clear the confusion, sleep and
  * paralysis flags. */
 void begin_player_frog_hit_reaction(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {

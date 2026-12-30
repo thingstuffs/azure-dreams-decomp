@@ -9,16 +9,16 @@ void func_80055CEC(void) {
 
 /* Loads the first of the four sound banks marked as waiting in the top byte of flags04 and clears its mark. */
 void process_first_pending_sound_channel(void) {
-    u32 channel;
-    u32 channel_bit;
+    u32 bank_slot;
+    u32 bank_load_bit;
     u32 pending_bit;
     u32 pending_flags = sound_playback_state.flags04 & 0xFF000000;
 
-    for (channel = 0; channel < 4; channel++) {
-        channel_bit = SOUND_BANK_LOAD_PENDING << channel;
-        pending_bit = channel_bit & 0xF000000;
+    for (bank_slot = 0; bank_slot < 4; bank_slot++) {
+        bank_load_bit = SOUND_BANK_LOAD_PENDING << bank_slot;
+        pending_bit = bank_load_bit & 0xF000000;
         if (pending_flags & pending_bit) {
-            sound_load_pending_bank_slot(channel);
+            sound_load_pending_bank_slot(bank_slot);
             sound_playback_state.flags04 &= ~pending_bit;
             break;
         }

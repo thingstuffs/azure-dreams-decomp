@@ -4,4 +4,4 @@
 
 3 functions (foff 0x260C44-0x260EC4) of one original translation unit. Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - group G00386 - CL:main/func_800105A0, CL:main/func_80010B18, CL:main/func_80010C44, CL:main/func_80010D64.
 
-Definitions retain retail order; declarations are reconciled in `include/frontend/libcard/occupied_slot_window_g00386.h` to one true prototype, with explicit caller/data-view casts and parameter or live-argument corrections where required (decision 72(d)), preserving object bytes and relocations (proved by tools/tu/tu_merge.py). String literals stay retail imports until the whole TU and its pool extent are recovered (decision 72(f)).
+Definitions retain retail order; declarations are reconciled in `include/frontend/libcard/message/slot_window_layout.h` to one true prototype, with explicit caller/data-view casts and parameter or live-argument corrections where required (decision 72(d)), preserving object bytes and relocations (proved by tools/tu/tu_merge.py). String literals stay retail imports until the whole TU and its pool extent are recovered (decision 72(f)).

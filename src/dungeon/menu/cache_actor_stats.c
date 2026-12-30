@@ -17,7 +17,7 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
     u32 gauge_fill;
     u32 has_half;
     s32 pair_test;
-    s16 count;
+    s16 fill;
     char format_buf[64];
     s16 pair_count;
     s32 pair_index;
@@ -25,8 +25,8 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
     memcpy(output, cached_gauge_prefix, 5);
     strcat(output, uint_to_dec_str(GLYPH_LABEL_STYLE, format_buf));
     gauge_fill = calc_gauge_fill(actor);
-    count = gauge_fill;
-    pair_test = count / 2;
+    fill = gauge_fill;
+    pair_test = fill / 2;
     pair_index = 0;
     if (pair_test > 0) {
         pair_count = pair_test;
@@ -35,7 +35,7 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
             pair_index++;
         } while (pair_index < pair_count);
     }
-    has_half = count & 1;
+    has_half = fill & 1;
     if (has_half) {
         strcat(output, cached_half_gauge_marker);
     }

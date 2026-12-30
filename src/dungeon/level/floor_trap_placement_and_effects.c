@@ -3,7 +3,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/actor_status_ids.h"
-#include "dungeon/level/target_action_dispatch_g00342.h"
+#include "dungeon/level/floor_trap_placement_and_effects.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "engine/entity/effect_slots.h"
@@ -12,7 +12,7 @@
 /* Selects and initializes an entry at the given position, returning its slot. */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader *attached_node) {
     s16 slot;
-    s32 free_slot;
+    s32 placement_slot;
     s16 entry_type;
     DungeonItemEntry *entries;
     DungeonItemEntry *entry;
@@ -21,11 +21,11 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     entry_type = type_id;
     slot = find_entry_at_tile_coordinates(x, y, z);
     if (slot < 0) {
-        free_slot = find_first_free_map_entry();
-        if ((s16)free_slot < 0) {
-            free_slot = 0x1F;
+        placement_slot = find_first_free_map_entry();
+        if ((s16)placement_slot < 0) {
+            placement_slot = 0x1F;
         }
-        slot = free_slot;
+        slot = placement_slot;
     }
     clear_slot_and_detach_entity(slot);
     entries = floor_objects;
@@ -65,14 +65,14 @@ s32 clear_confusion_status(ActorRecord *actor) {
 /* Run the selected trap handler and return its result. On success, advance turns if trap_ignores_luck is set and
  * restart the trap sprite only for animated slots. */
 s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ignores_luck) {
-    s32 result;
+    s32 trap_result;
     DungeonFloorObjectPosition *trap_position;
     DungeonFloorObjectPosition *slot_base;
     s16 slot_index = slot_id;
 
     trap_ignores_luck = ignores_luck;
-    result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
-    if (result != TRAP_RESULT_PENDING) {
+    trap_result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
+    if (trap_result != TRAP_RESULT_PENDING) {
         if (trap_ignores_luck != TRAP_TRIGGER_BY_STEP) {
             advance_party_turn_fractions(actor->creature.next_actor_header);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
@@ -87,5 +87,5 @@ s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ig
             trap_position->flags &= (0xFFFF & ~SPRITE_ANIM_PAUSED);
         }
     }
-    return result;
+    return trap_result;
 }

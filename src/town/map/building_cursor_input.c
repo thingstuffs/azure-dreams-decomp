@@ -1,6 +1,6 @@
 #include "shared/sprite_frame_state.h"
 /* Map cursor input. */
-#include "town/map/map_cursor_input_g00641.h"
+#include "town/map/building_cursor_input.h"
 #include "shared/game_work.h"
 #include "town/map.h"
 #include "shared/pad_state.h"

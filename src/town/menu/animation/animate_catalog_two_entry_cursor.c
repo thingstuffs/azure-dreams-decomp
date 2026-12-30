@@ -12,7 +12,8 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
     s32 side_offset;
     s32 entry_index;
     s32 slot_index;
-    s32 index_base;
+    s32 previous_column;
+    s32 page_entry_base;
     s32 side_stride16;
     s32 side_stride8;
     ItemMenuPartPosition *cursor_position;
@@ -21,14 +22,14 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
 
     switch (transition_frame) {
     case CATALOG_CURSOR_NUMBER:
-        index_base = 1 - obj->column_index;
-        side_stride8 = index_base << 3;
-        side_stride16 = index_base << 4;
+        previous_column = 1 - obj->column_index;
+        side_stride8 = previous_column << 3;
+        side_stride16 = previous_column << 4;
         side_offset = side_stride16 + side_stride8;
         slot_index = side_offset + 33;
-        index_base = obj->page_index << CATALOG_PAGE_SHIFT;
-        index_base++;
-        entry_index = index_base - obj->column_index;
+        page_entry_base = obj->page_index << CATALOG_PAGE_SHIFT;
+        page_entry_base++;
+        entry_index = page_entry_base - obj->column_index;
 
         if (is_catalog_entry_available(entry_index) != 0) {
             s32 display_number = entry_index + 1;

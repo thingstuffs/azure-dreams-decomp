@@ -7,6 +7,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "engine/node.h"
 #include "slus.h"
+#include "dungeon/effect/motion.h"
 
 /* Creates an additive effect sprite at five quarters size, offset 24 units along X and 16 units above the given
  * origin. */
@@ -18,7 +19,7 @@ void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition
 
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
-        node->update_callback = &func_80170D60;
+        node->update_callback = &retire_finished_sprite_effect;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;
         sprite->tpage_abr = BLEND_ADD;

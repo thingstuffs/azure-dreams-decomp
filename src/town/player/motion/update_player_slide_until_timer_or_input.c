@@ -8,13 +8,12 @@ struct TownPlayerRecord;
 #include "town/event/object.h"
 #include "town/player/motion.h"
 #include "town/player/position.h"
-#include "town/player/ground_input_fallback_g00532.h"
+#include "town/player/input/ground_actions_while_holding_circle.h"
 #include "town/player.h"
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
-struct TownObj;
 struct SVECTOR;
 
 

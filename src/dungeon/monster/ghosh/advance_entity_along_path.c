@@ -60,7 +60,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
     if (x_result_or_steps == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
-            func_8016C698(body, position, sprite, actor);
+            begin_monster_hop_to_tile_from_ground(body, position, sprite, actor);
         } else {
             body->action_id = ACTOR_STATE_WALK;
         }

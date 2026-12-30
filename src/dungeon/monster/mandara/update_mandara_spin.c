@@ -1,5 +1,5 @@
 #include "sdk/libgpu.h"
-#include "dungeon/effect/sprite/advance_timed_visual_effect.h"
+#include "dungeon/spell/ladown/mirrored_sprites_and_target_fade.h"
 #include "shared/vector.h"
 #include "shared/sprite_source.h"
 #include "dungeon/effect/motion.h"
@@ -16,6 +16,7 @@
 #include "engine/node/allocation.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
+#include "dungeon/data.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/message.h"
@@ -49,7 +50,7 @@ enum MandaraSpinPhase {
  * and tries to confuse it. */
 void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    RECT clip_rect = mandara_clip_rect;
+    RECT clip_rect = {832, 256, 64, 128};
     SignedPair16 center;
     ActorRecord *target;
     ActorRecord *rotating_object;

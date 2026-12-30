@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/shop/item.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 #include "shared/direction.h"
 
 /* Copies two templates into linked records and initializes position and offset vectors. */

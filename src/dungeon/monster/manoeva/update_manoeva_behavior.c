@@ -19,7 +19,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/manoeva_frames.h"
 
-#include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
 #include "shared/actor_action_flags.h"
@@ -92,7 +91,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
         if (actor_data->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor_data);
-            func_801737B8(body, position, sprite, actor_data);
+            update_carried_monster(body, position, sprite, actor_data);
             return;
         }
 

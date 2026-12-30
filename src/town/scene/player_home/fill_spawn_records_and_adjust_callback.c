@@ -12,16 +12,16 @@
 TownSpawnEntry *fill_spawn_records_and_adjust_callback(void)
 {
     s32 index;
-    TownSpawnOffset **source_table = home_record_list_spawn_offsets;
+    TownSpawnOffset **offset_tables = home_record_list_spawn_offsets;
     u8 **facing_tables = home_record_list_facing_indices;
-    TownSpawnOffset *source;
+    TownSpawnOffset *offsets;
     u8 *facing_indices;
 
-    source = source_table[town_scene_root->services->get_player_homerank(0)];
+    offsets = offset_tables[town_scene_root->services->get_player_homerank(0)];
     index = 0;
     facing_indices = facing_tables[town_scene_root->services->get_player_homerank(index)];
     for (; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
-        copy_spawn_xy_offsets(&scene_record_list[index], &source[index]);
+        copy_spawn_xy_offsets(&scene_record_list[index], &offsets[index]);
         scene_record_list[index].facing_index = facing_indices[index];
     }
     for (index = 0; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {

@@ -27,7 +27,7 @@ void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, Sprite
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
-        func_8016FA84(actor, position, sprite, entity);
+        advance_entity_along_path(actor, position, sprite, entity);
         return;
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
@@ -47,7 +47,7 @@ void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, Sprite
         }
         if (entity->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(actor, position, sprite, entity);
-            func_8017092C(actor, position, sprite, entity);
+            install_selfi_action_handler(actor, position, sprite, entity);
             SELECT_VIEW_FRAMES(sprite, ghosh_selfi_direction_frames, entity->creature.facing);
             actor->height_offset.value = 0;
             return;

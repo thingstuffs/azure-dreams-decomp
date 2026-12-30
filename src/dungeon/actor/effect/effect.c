@@ -19,7 +19,7 @@
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/level.h"
 #include "slus.h"
-#include "dungeon/actor/action_control_dispatch_g00352.h"
+#include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 #include "sdk/abs.h"
@@ -283,7 +283,7 @@ void animate_item_squash_rise_and_fade(BouncingItemBody *effect, ObjectPosition 
     case BOUNCE_ITEM_SQUASH:
         tick = ++effect->squash_step;
         visual->scale_x += rsin((tick << 16) >> 11);
-        visual->scale_y = visual->scale_y - rsin(effect->squash_step << 5);
+        visual->scale_y -= rsin(effect->squash_step << 5);
         effect->remaining--;
         if (effect->remaining > 0) {
             break;
@@ -295,8 +295,8 @@ void animate_item_squash_rise_and_fade(BouncingItemBody *effect, ObjectPosition 
         if (effect->squash_step <= 0) {
             effect->squash_step = 1;
         }
-        visual->scale_x = visual->scale_x - (rsin(effect->squash_step << 5) * 2);
-        visual->scale_y = visual->scale_y + (rsin(effect->squash_step << 5) * 4);
+        visual->scale_x -= rsin(effect->squash_step << 5) * 2;
+        visual->scale_y += rsin(effect->squash_step << 5) * 4;
         motion->velocity_z.v -= WORLD_UNITS(2);
         shade = visual->color.c.b - 4;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = shade;
@@ -305,7 +305,7 @@ void animate_item_squash_rise_and_fade(BouncingItemBody *effect, ObjectPosition 
         }
         break;
     }
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->z.v += motion->velocity_z.v;
 }
 
 /* Create an item at the tile center and supplied z for the squash, rise and fade animation. Return NULL if creation
@@ -357,7 +357,7 @@ void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *pos, SpriteFra
     if (obj->remaining_steps <= 0) {
         slot = free_entry_short();
         if (slot >= 0) {
-            ((s32 *)dungeon_ground_items)[slot] = obj->item_descriptor;
+            *(s32 *)&dungeon_ground_items[slot] = obj->item_descriptor;
             item_positions = dungeon_ground_item_positions;
             entry = &item_positions[slot];
             entry->x = obj->target_tile_x;
@@ -426,7 +426,7 @@ SpritePartCommand *get_item_sprite_source(DungeonItemEntry *item_data)
 
 /* Drops an item on a free floor spot near the given tile and returns 1. With no spot or floor slot, says it is lost
  * and returns 0. */
-s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *sprite_source, DungeonItemEntry *object_data) {
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *sprite_source, DungeonItemEntry *item) {
     s16 tile_x;
     s16 tile_y;
     s16 ground_height;
@@ -446,15 +446,15 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *s
 
         record_index = find_first_empty_floor_item_slot();
         if (record_index >= 0) {
-            if (create_item_flight_to_tile(x_short, y_short, z_short, object_data,
+            if (create_item_flight_to_tile(x_short, y_short, z_short, item,
                               tile_x, tile_y, ground_height) == 0) {
-                ((s32 *)dungeon_ground_items)[record_index] = *(s32 *)object_data;
+                *(s32 *)&dungeon_ground_items[record_index] = *(s32 *)item;
                 record = &dungeon_ground_item_positions[record_index];
                 record->x = tile_x;
                 record->y = tile_y;
                 record->ground_height = ground_height;
                 record->height = ground_height;
-                record->sprite_source = get_item_sprite_source(object_data);
+                record->sprite_source = get_item_sprite_source(item);
                 set_tile_flags_or_count_occupant(tile_x, tile_y, TILE_HAS_ITEM);
                 select_floor_entry_under_player(&reference_tile_object, &dungeon_player_actor->actor);
             }
@@ -462,10 +462,10 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *s
         }
     }
 
-    create_rising_fading_item(x_short, y_short, z_short, object_data);
+    create_rising_fading_item(x_short, y_short, z_short, item);
     output_cursor = get_unused_text_buffer();
     output_start = output_cursor;
-    output_cursor = append_item_name_with_value(object_data, output_cursor);
+    output_cursor = append_item_name_with_value(item, output_cursor);
     output_cursor = expand_text_control_codes(item_lost_message, output_cursor);
     clear_byte_and_advance(output_cursor);
     display_text_with_fullwidth_adjustment(output_start);
@@ -663,8 +663,8 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                             /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                             *(s16 *)&prim->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
                             if (prim->x0 > prim->x3) {
-                                prim->u1 = prim->u1 - 1;
-                                prim->u3 = prim->u3 - 1;
+                                prim->u1--;
+                                prim->u3--;
                             }
                             if (prim->y0 > prim->y3) {
                                 prim->v2--;
@@ -672,7 +672,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                             }
                             prim->color.word = render_params->color.word;
                             SetPolyFT4(prim);
-                            prim->color.c.cd = prim->color.c.cd | GPU_CODE_SEMI_TRANS;
+                            prim->color.c.cd |= GPU_CODE_SEMI_TRANS;
                             AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                             prim++;
                             PopMatrix();
@@ -988,7 +988,7 @@ void mark_category_items(s32 group_bit) {
             for (item = 0; item < category->count; item++) {
                 if (!(category->records.full[item].flags & ITEM_NAME_ALWAYS_KNOWN)) {
                     category->records.full[item].flags |= ITEM_NAME_UNKNOWN;
-                    GAME_STATE->item_mark_bits[0][group * 8 + item / 8] |= 1 << (item & 7);
+                    GAME_STATE->item_mark_bits[group * 8 + item / 8] |= 1 << (item & 7);
                 }
             }
         }
@@ -1013,10 +1013,10 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
     for (group = 0; group < ITEM_MARK_GROUP_COUNT; group++) {
         for (item = 0; item < item_category_groups[group].count; item++) {
             if (!(item & 7)) {
-                GAME_STATE->item_mark_bits[0][group * 8 + item / 8] = 0;
+                GAME_STATE->item_mark_bits[group * 8 + item / 8] = 0;
             }
             if (item_category_groups[group].records.full[item].flags & ITEM_NAME_UNKNOWN) {
-                GAME_STATE->item_mark_bits[0][group * 8 + item / 8] |= 1 << (item & 7);
+                GAME_STATE->item_mark_bits[group * 8 + item / 8] |= 1 << (item & 7);
             }
         }
     }
@@ -1033,13 +1033,13 @@ enum WaterMedalFloor {
  * Herb off the floor. */
 s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor)
 {
-    s32 result;
+    s32 carried_item;
     s32 index;
     DungeonItemEntry *base;
     DungeonItemEntry *entry;
     u8 kind;
 
-    result = 0;
+    carried_item = 0;
     if (actor->creature.species == MONSTER_PICKET) {
         if (pickup_event_latch == 0) {
             pickup_event_latch = 1;
@@ -1049,9 +1049,9 @@ s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor)
                         if (test_resident_bit(Fp_pool_open) == 0) {
                             if (player_has_item(ITEM_KIND_TOWN_ITEM, ITEM_WATER_MEDAL) == 0) {
                                 /* BYTES: A scalar update changes the subtype store. */
-                                *(u8 *)&result = ITEM_WATER_MEDAL;
+                                *(u8 *)&carried_item = ITEM_WATER_MEDAL;
                                 /* BYTES: A scalar update changes the kind store. */
-                                *((u8 *)&result + 1) = ITEM_KIND_TOWN_ITEM;
+                                *((u8 *)&carried_item + 1) = ITEM_KIND_TOWN_ITEM;
                                 NODE_HEADER(actor)->sprite->clut = 0xC;
                             }
                         }
@@ -1062,13 +1062,13 @@ s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor)
     }
 
     if (random_pickup_enabled == 0) {
-        return result;
+        return carried_item;
     }
     if (actor->creature.carried_item.kind != ITEM_KIND_NONE) {
-        return result;
+        return carried_item;
     }
     if ((generate_random_value() & ITEM_PICKUP_ROLL_MASK) != 0) {
-        return result;
+        return carried_item;
     }
 
     index = random_dungeon_range_16(1, 0x1F);
@@ -1076,21 +1076,21 @@ s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor)
     entry = &base[index];
     kind = entry->kind;
     if (kind == ITEM_KIND_NONE) {
-        return result;
+        return carried_item;
     }
     if (kind >= ITEM_KIND_GIFT) {
-        return result;
+        return carried_item;
     }
     if (kind != ITEM_KIND_HERB) {
-        return result;
+        return carried_item;
     }
     if (entry->subtype != ITEM_HEALING_HERB) {
-        return result;
+        return carried_item;
     }
-    result = *(s32 *)entry;
+    carried_item = *(s32 *)entry;
     CLEAR_ITEM_ENTRY(entry);
 
-    return result;
+    return carried_item;
 }
 
 /* The lookup reads one unsigned byte.

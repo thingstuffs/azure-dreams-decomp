@@ -33,12 +33,12 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
 
     case BURST_PARTICLE_SCATTER:
         motion = position;
-        motion->x.v = motion->x.v + motion->velocity_x.v;
-        motion->y.v = motion->y.v + motion->velocity_y.v;
-        motion->z.v = motion->z.v + motion->velocity_z.v;
-        motion->velocity_x.v = motion->velocity_x.v - (motion->velocity_x.v >> 3);
-        motion->velocity_y.v = motion->velocity_y.v - (motion->velocity_y.v >> 3);
-        motion->velocity_z.v = motion->velocity_z.v - (motion->velocity_z.v >> 3);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_x.v -= motion->velocity_x.v >> 3;
+        motion->velocity_y.v -= motion->velocity_y.v >> 3;
+        motion->velocity_z.v -= motion->velocity_z.v >> 3;
         sprite->color.word += 0xFFF7F7F8;
         fade_end_state = BURST_PARTICLE_REMOVE;
         if ((u8) sprite->color.word == 0) {

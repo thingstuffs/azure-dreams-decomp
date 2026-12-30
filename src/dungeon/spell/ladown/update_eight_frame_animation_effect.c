@@ -50,8 +50,8 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
                 tex_u = anim_state->part.rect.u0;
                 tex_v = anim_state->part.rect.v0;
                 anim_state->frame = MIRROR_CELL_TOP_LEFT;
-                tex_u = tex_u - 0x60;
-                tex_v = tex_v - 0x20;
+                tex_u -= 0x60;
+                tex_v -= 0x20;
                 anim_state->part.rect.u0 = tex_u;
                 anim_state->part.rect.v0 = tex_v;
             }

@@ -15,7 +15,7 @@
 u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     u8 *prefix;
     u8 *suffix;
-    s32 value;
+    s32 amount;
     u8 prefix_kind;
     u8 suffix_kind;
     u8 *format;
@@ -41,10 +41,10 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
         case ITEM_KIND_BALL:
             if (!(item->flags & ITEM_UNIDENTIFIED)) {
                 format = ball_charge_bracket_text_pointer;
-                value = item->amount;
+                amount = item->amount;
                 *out++ = *format++;
                 *out = *format++;
-                value_end = format_fullwidth_decimal(value, out + 1);
+                value_end = format_fullwidth_decimal(amount, out + 1);
                 out = value_end;
                 *out++ = *format++;
                 *out++ = *format++;
@@ -57,12 +57,12 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
             break;
         default:
             if (!(item->flags & ITEM_UNIDENTIFIED)) {
-                value = item->amount;
-                if (value != 0) {
-                    out = append_value_sign(value, out);
-                    if (value < 0)
-                        value = -value;
-                    out = format_fullwidth_decimal(value, out);
+                amount = item->amount;
+                if (amount != 0) {
+                    out = append_value_sign(amount, out);
+                    if (amount < 0)
+                        amount = -amount;
+                    out = format_fullwidth_decimal(amount, out);
                 }
             }
             break;

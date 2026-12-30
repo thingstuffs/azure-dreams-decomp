@@ -81,7 +81,7 @@ typedef struct AngledSourceEffectBody {
 
 
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -150,7 +150,6 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
 
 void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
-struct ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 

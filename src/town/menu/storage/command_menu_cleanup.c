@@ -1,5 +1,5 @@
 /* Closing the storage item menu. */
-#include "town/shop/object_component_refresh_g00626.h"
+#include "town/menu/storage/command_menu_cleanup.h"
 #include "engine/item.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"

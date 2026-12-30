@@ -11,7 +11,7 @@
 
 /* Creates a spark of the given color at the offset from the source, with random sideways speed and gravity;
  * update_landing_particle_fade takes it over. */
-void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
+void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
     s32 sprite_scale;
     SpriteFrameState *sprite;
@@ -35,13 +35,13 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 8);
         effect->position->velocity_z.v = velocity_z + (-0x40000);
         effect_state->gravity = 0x10000;
-        effect_state->unk_14 = duration;
+        effect_state->unk_14 = effect_param;
         effect_state->ticks = 0;
         effect_state->unk_34 = 0;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->depth_bias = -4;
-        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite_scale = ONE / (func_80167088(5) + 8);
         sprite->color.word = launch_color;
         sprite->scale_x = sprite->scale_y = sprite_scale;

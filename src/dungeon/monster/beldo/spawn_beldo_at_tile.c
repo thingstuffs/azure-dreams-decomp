@@ -50,7 +50,7 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         actor->action_callback.handler = &update_beldo_turn_action;
         actor->creature.state_flags |= ACTOR_HOVERING;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, position, sprite, actor);
         position->z.w.i = view_reference_entity.z.w.i;
         position->velocity_z.w.i = position->z.w.i - 0x20;
@@ -64,7 +64,7 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         create_attached_sprite_with_offset(actor, position, sprite, BELDO_PART_DIM_FIRST);
         sprite->scale_x = saved_scale_x;
         sprite->scale_y = saved_scale_y;
-        func_80173C30();
+        start_beldo_entry_log_playback();
     }
     return actor;
 }

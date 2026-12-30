@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/person/actor_data_references_g00663.h"
+#include "town/person/animation_list_and_descriptor_switches.h"
 #include "shared/town_object.h"
 #include "town/person/object.h"
 

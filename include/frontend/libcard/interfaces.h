@@ -9,7 +9,7 @@ struct CardMessageDialogBody;
 #include "common.h"
 #include "frontend/libcard/card_chooser.h"
 #include "frontend/libcard/command_panel.h"
-#include "modules/main_server_callbacks.h"
+#include "frontend/libcard/event_callbacks.h"
 
 /* One callback per card event: index zero is null, indices 1 to 4 return the next operation status. */
 typedef struct CallbackSet {

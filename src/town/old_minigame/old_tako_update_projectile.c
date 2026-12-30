@@ -85,7 +85,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
         if (shot->timer > 0) {
             break;
         }
-        SD_Call_80058F88(AUDIO_LAUNCH);
+        old_minigame_SD_Call(AUDIO_LAUNCH);
         thrower->parent->shots_launched++;
         shot->phase = TAKO_SHOT_FLIGHT;
         sprite->flags &= ~SPRITE_HIDDEN;
@@ -101,7 +101,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
                 reference_color->word += 0xFFF7F7F8;
             }
             sprite->flags |= SPRITE_HIDDEN;
-            SD_Call_80058F88(AUDIO_REFUSED);
+            old_minigame_SD_Call(AUDIO_REFUSED);
             shot->phase = TAKO_SHOT_BURST;
             break;
         }
@@ -120,7 +120,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
         press_age = controller->press_ticks - TAKO_RESPONSE_START;
         if (press_age < TAKO_DEFLECT_WINDOW) {
-            SD_Call_80058F88(AUDIO_BURST_OR_DEFLECT);
+            old_minigame_SD_Call(AUDIO_BURST_OR_DEFLECT);
             shot->velocity_x = 0x180000;
             shot->phase = TAKO_SHOT_DEFLECTED;
             shot->flags |= TAKO_SHOT_ANSWERED;
@@ -137,17 +137,17 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
             break;
         }
 
-        SD_Call_80058F88(AUDIO_ATTACK_OR_REACTION);
+        old_minigame_SD_Call(AUDIO_ATTACK_OR_REACTION);
         shot->flags |= TAKO_SHOT_ANSWERED;
         split_score_body = thrower->parent;
         count = 1;
         split_score_body->score++;
         scale = ONE;
         for (; count >= 0; count--) {
-            child = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+            child = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (child != NULL) {
                 child->update_callback = old_tako_drift_and_shrink_effect;
-                register_node_8003BC18(child, project_sprite_chain_8003C558);
+                old_minigame_register_node(child, old_minigame_project_sprite_chain);
                 child_motion = child->position;
                 child_sprite = child->sprite;
                 child_motion->x.v = shot_position->x.v;
@@ -174,8 +174,8 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
 
     case TAKO_SHOT_BURST:
         for (count = 7; count >= 0; count--) {
-            x = (((rand_80071494() & 0xFF) - 0x80) << 14) + shot_position->x.v;
-            rnd = rand_80071494();
+            x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + shot_position->x.v;
+            rnd = old_minigame_rand();
             old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, x, shot_position->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
         }
@@ -191,7 +191,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
         shot_position->x.v = rebound_x;
         if (rebound_x >= WORLD_UNITS(0x560)) {
             shot->timer = 5;
-            SD_Call_80058F88(AUDIO_PUT_DOWN);
+            old_minigame_SD_Call(AUDIO_PUT_DOWN);
             shot->phase = TAKO_SHOT_DEFLECTED_BURST;
         }
         break;
@@ -199,8 +199,8 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_p
     case TAKO_SHOT_DEFLECTED_BURST:
         thrower->flags |= TAKO_TARGET_DARKEN;
         for (count = 7; count >= 0; count--) {
-            burst_x = (((rand_80071494() & 0xFF) - 0x80) << 14) + WORLD_UNITS(0x560);
-            burst_z = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
+            burst_x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + WORLD_UNITS(0x560);
+            burst_z = ((old_minigame_rand() & 0x3F) << 16) | 0xFFC00000;
             old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, burst_x, shot_position->y.v + 0x80000, burst_z);
         }
 

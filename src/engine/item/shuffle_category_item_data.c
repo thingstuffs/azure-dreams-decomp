@@ -10,7 +10,7 @@ void shuffle_category_item_data(s32 category) {
     s32 record_count;
     ItemRecord *records;
     ItemRecord *record;
-    void *item_ptr;
+    void *unidentified_name;
 
     ptr_count = 0;
     record_count = itemCategoryTable[category].count;
@@ -19,9 +19,9 @@ void shuffle_category_item_data(s32 category) {
     if (record_count != 0) {
         record = records;
         do {
-            item_ptr = record->unidentified_name;
-            if (item_ptr != 0) {
-                shuffle.slots[ptr_count] = item_ptr;
+            unidentified_name = record->unidentified_name;
+            if (unidentified_name != 0) {
+                shuffle.slots[ptr_count] = unidentified_name;
                 ptr_count += 1;
             }
             index += 1;
@@ -45,11 +45,11 @@ void shuffle_category_item_data(s32 category) {
         /* Indexed form keeps base+0xC (avoids IV strength-reduce to &field). */
         ItemDataShuffle *shuffle_buf = &shuffle;
         do {
-            item_ptr = records[index].unidentified_name;
-            if (item_ptr != 0) {
-                item_ptr = shuffle_buf->slots[shuffle_buf->indices[ptr_count]];
+            unidentified_name = records[index].unidentified_name;
+            if (unidentified_name != 0) {
+                unidentified_name = shuffle_buf->slots[shuffle_buf->indices[ptr_count]];
                 ptr_count += 1;
-                records[index].unidentified_name = item_ptr;
+                records[index].unidentified_name = unidentified_name;
             }
             index += 1;
         } while (index < record_count);

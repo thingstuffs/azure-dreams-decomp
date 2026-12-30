@@ -24,8 +24,8 @@ s16 init_sound_slot_from_header(struct VabHdr *header, s16 requested_slot, u32 s
 /* init_sound_slot.c */
 s32 init_sound_slot(struct VabHdr *sound, s16 requested_slot);
 
-/* read_sound_slot_chunk.c */
-s32 write_sound_bank_chunk_to_spu(void *data, u32 write_size, s16 entry_id);
+/* write_sound_bank_chunk_to_spu.c */
+s32 write_sound_bank_chunk_to_spu(void *body_chunk, u32 write_size, s16 entry_id);
 
 /* release_sound_ram_block.c */
 void release_sound_ram_block(u32 addr);

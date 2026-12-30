@@ -9,12 +9,12 @@
 /* Allocate a text node, copy its body and register the shared draw callback. */
 void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *text_template)
 {
-    ObjectNodeHeader *node = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+    ObjectNodeHeader *node = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
 
     if (node != 0) {
         TextGlyphBody *body = NODE_BODY(node);
         *body = *text_template;
         node->update_callback = callback;
-        register_node_8003BC18(node, build_text_glyph_sprites_8005860C);
+        old_minigame_register_node(node, old_minigame_build_text_glyph_sprites);
     }
 }

@@ -10,7 +10,7 @@
 /* Adjust three cursor textures for the window and select the cursor sprite. Keep it bright until confirmed, then
  * alternate bright and black. */
 void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u8 flags;
+    u8 cursor_state;
 
     if (unlink_window_part_when_asked(&cursor->head) != 0) {
         return;
@@ -20,8 +20,8 @@ void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPos
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
 
-    flags = cursor->head.parent->child_state[cursor->head.index];
-    if ((flags & WINDOW_CURSOR_CONFIRMED) != 0) {
+    cursor_state = cursor->head.parent->child_state[cursor->head.index];
+    if ((cursor_state & WINDOW_CURSOR_CONFIRMED) != 0) {
         s32 frame;
 
         cursor->blink_frame++;
@@ -35,5 +35,6 @@ void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPos
         sprite->color.word = COLOR_BRIGHT_GRAY;
     }
 
-    sprite->source = blinking_cursor_sprite_sources[(flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
+    sprite->source = blinking_cursor_sprite_sources[(cursor_state & WINDOW_CURSOR_SELECTION_MASK) +
+                                                    cursor->variant_offset];
 }

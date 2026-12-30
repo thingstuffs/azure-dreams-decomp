@@ -31,8 +31,6 @@ typedef struct IfritStripEffectBody {
 
 void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *motion);
 
-/* The texture rectangles of the defeat picture and of the flame strips. */
-extern const RECT ifrit_texture_rects[2];
 extern u8 ifrit_direction_frames[];
 
 

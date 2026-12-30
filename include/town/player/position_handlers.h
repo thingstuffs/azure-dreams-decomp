@@ -6,7 +6,6 @@ struct SpriteFrameState;
 /* Position handlers and coordinate queries; private body access views stay opaque. */
 struct ObjectPosition;
 struct SpriteFrameState;
-struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;
 
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);

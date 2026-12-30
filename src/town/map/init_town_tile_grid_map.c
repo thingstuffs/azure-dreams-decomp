@@ -1,6 +1,6 @@
 #include "common.h"
 #include "shared/game_work.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "town/map.h"
 
 /* Set up the town map grid as 128 by 128 cells with its cells in town_tile_grid. */

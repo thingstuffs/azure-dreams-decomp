@@ -23,7 +23,7 @@ void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
         mapped_slot = slot_map[panel->selection][slot];
         entry = panel->entry_table[mapped_slot + 2];
         if (entry->display.draw_commands != 0) {
-            initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[mapped_slot],
+            card_server_initialize_scaled_entry_cursor(&panel->cursors[mapped_slot],
                           card_dev_paired_choice_data.entries[slot], &entry->display.draw_commands);
         }
         mapped_slot = slot_map[panel->selection][slot];

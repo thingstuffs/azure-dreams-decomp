@@ -8,8 +8,6 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "slus.h"
-struct Dst;
-struct Elem;
 #include "town/person.h"
 #include "shared/sprite_source.h"
 #include "town/person/falling_effect_data.h"
@@ -21,7 +19,7 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     TownObjectRecord *object_state;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
-    s32 offset_z;
+    s32 spawn_z;
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == NULL) {
@@ -32,10 +30,10 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     object_state = NODE_BODY(object);
     position->x.v = source_pos->x.v;
     position->y.v = source_pos->y.v;
-    offset_z = source_pos->z.v + (-0x240000);
+    spawn_z = source_pos->z.v + (-0x240000);
     position->velocity_x.v = WORLD_UNITS(16);
     position->velocity_y.v = 0;
-    position->z.v = offset_z;
+    position->z.v = spawn_z;
     object->update_callback = &call_owner_callback;
     object_state->work_90 = 2;
     set_bounce_velocity(object_state, position, render_state);

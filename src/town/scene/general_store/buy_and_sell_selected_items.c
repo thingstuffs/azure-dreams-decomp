@@ -1,5 +1,5 @@
 /* Dispatch value handler modes. */
-#include "town/scene/value_handler_modes_g00712.h"
+#include "town/scene/general_store/purchase_and_sale_entries.h"
 #include "town/scene.h"
 #include "town/shop/state.h"
 

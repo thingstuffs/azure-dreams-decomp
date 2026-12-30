@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_shop_state_initialization_g00599.imports.json",
-      "declaration": "include/town/shop/shop_state_initialization_g00599.h"
+      "declaration": "include/town/shop/shop_menu_lifecycle_and_script_state.h"
     },
     "D_80082A38": {
       "symbol": "D_80082A38",

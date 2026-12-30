@@ -6,7 +6,7 @@
 #include "common.h"
 #include "dungeon/actor/sprite_resource_completion_data.h"
 #include "engine/texture/sprite_resource_base_data.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/dungeon_floor.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"
@@ -26,7 +26,7 @@ enum { ACTOR_STATE_COPY_SIZE = 0x8C };
 
 typedef MonsterFactory SpawnFunc;
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 #include "engine/entity.h"
 #include "engine/node.h"
 #include "engine/resource.h"

@@ -151,7 +151,7 @@ void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position,
             body->height_offset.parts.high -= body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.cyclone.correction_count = 0;
-            func_80174520(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

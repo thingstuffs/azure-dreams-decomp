@@ -1,7 +1,7 @@
 #include "shared/town_person_ids.h"
 #include "common.h"
 #include "town/scene/resource_request_data.h"
-#include "town/person/actor_slot_global_state_g00680.h"
+#include "town/person/init/horses.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
 #include "town/person/state.h"

@@ -200,7 +200,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
             light_upload.rect.x = 0x7A + dx_angle_shift_or_index * 0x10;
             light_upload.rect.w = 6;
             light_phase = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
-            LoadImage_8006E854(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
+            old_minigame_LoadImage(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
         }
         if (wheel->phase_value++ >= 0xC6) {
             wheel->phase = WHEEL_SPIN_STANDS;
@@ -210,6 +210,6 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     sprite->angle_z &= ANGLE_MASK;
     if ((old_angle >> 8) !=
         (sprite->angle_z >> 8)) {
-        SD_Call_80058F88(AUDIO_WHEEL_TICK);
+        old_minigame_SD_Call(AUDIO_WHEEL_TICK);
     }
 }

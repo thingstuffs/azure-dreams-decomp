@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/shop.h"
 #include "town/shop_callbacks_api.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "shared/object_node.h"
 
 /* Open the window's display block by 0x200 per tick, clamp the ramp at 0x1000, and switch handlers at the limit. */

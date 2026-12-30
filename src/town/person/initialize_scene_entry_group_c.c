@@ -1,7 +1,7 @@
 #include "dungeon/actor/object.h"
 #include "town/scene/list_setup.h"
 #include "common.h"
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_index_slots.h"
 #include "town/scene.h"

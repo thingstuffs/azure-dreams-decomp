@@ -16,8 +16,9 @@
  * back. */
 void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 state;
-        /* fast_allowed holds each test result in a local to match the original. */
-    s32 fast_allowed;
+        /* Each test result goes through a local to match the original. */
+    s32 circle_held;
+    s32 fast_turn_allowed;
     GameWork *work;
         /* actor is passed on through the local sleeping_actor to match the original. */
     ActorRecord *sleeping_actor;
@@ -32,12 +33,12 @@ void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position
     case PLAYER_SLEEP_WAIT:
                 /* sleeping_actor is set from actor in two places on purpose; this is needed to match the original. */
         if ((g_dungeon_status.flags & TURN_INPUT_HELD) == 0 && (body->action_work.player.input_flags & PLAYER_ON_GROUND) != 0) {
-            fast_allowed = work->controller.held & PAD_CIRCLE;
+            circle_held = work->controller.held & PAD_CIRCLE;
             sleeping_actor = actor;
-            if (fast_allowed != 0) {
-                fast_allowed = check_fast_turn_allowed();
+            if (circle_held != 0) {
+                fast_turn_allowed = check_fast_turn_allowed();
                 sleeping_actor = actor;
-                if (fast_allowed != 0) {
+                if (fast_turn_allowed != 0) {
                     (&g_dungeon_status)->flags |= TURN_FAST;
                 }
             }

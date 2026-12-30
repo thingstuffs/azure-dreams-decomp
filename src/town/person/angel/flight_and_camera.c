@@ -1,10 +1,10 @@
 #include "shared/town_person_ids.h"
-#include "town/person/object/initialize_object_resources_g01178.h"
+#include "town/person/angel/flight_and_camera.h"
 #include "shared/object_node.h"
 #include "town/person/object.h"
 #include "town/map/object.h"
 #include "engine/script.h"
-#include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person/person_object_lifecycle.h"
 #include "town/person/position_callbacks_api.h"
 #include "town/map.h"
 #include "town/menu/motion.h"
@@ -20,7 +20,7 @@ void init_angel_person(TownObjectRecord *object, ObjectPosition *position, Sprit
     object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
-    display_state->flags = display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    display_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     create_gray_sprite_following_owner(NODE_HEADER(object));
     create_animated_strip_display(STRIP_WAVE_ADD);
     create_animated_strip_display(STRIP_WAVE_SUBTRACT);

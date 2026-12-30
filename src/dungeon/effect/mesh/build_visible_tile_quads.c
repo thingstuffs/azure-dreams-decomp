@@ -12,11 +12,11 @@
 
 /* The first face in map slot four supplies the tile effect texture coordinates. */
 /* Transform grid tiles into quads and add visible ones to the ordering table. */
-void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
+void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *globals = &g_game_work;
-    LitMeshFace *style;
+    LitMeshFace *face;
     LitMeshQuadPacket *prim;
     s32 x;
     s32 y;
@@ -25,28 +25,29 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition
     u16 z;
 
     scratch->rotation.packed.xy = 0;
-    style = globals->map.cell_faces[4];
+    face = globals->map.cell_faces[4];
     prim = globals->draw_buffer->packetCursor;
     scratch->rotation.packed.z = -ONE;
     scratch->ordering_table = &globals->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
-    while (tiles->x != 0) {
-        if (tiles->height != MESH_TILE_SKIP_HEIGHT) {
-            x = tiles->x << TILE_SHIFT;
+    while (tiles->tile_x != 0) {
+        z = tiles->fade_height;
+        if (z != MESH_TILE_SKIP_HEIGHT) {
+            x = tiles->tile_x << TILE_SHIFT;
             scratch->vertices[0].vx = scratch->vertices[2].vx = x;
             x += TILE_SIZE;
             scratch->vertices[1].vx = scratch->vertices[3].vx = x;
 
-            y = tiles->y << TILE_SHIFT;
+            y = tiles->tile_y << TILE_SHIFT;
             scratch->vertices[0].vy = scratch->vertices[1].vy = y;
             y += TILE_SIZE;
             scratch->vertices[2].vy = scratch->vertices[3].vy = y;
 
-            z = tiles->height;
+            z = tiles->fade_height;
             scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = z;
 
             gte_ldv3(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2]);
-            scratch->vertices[3].vz = tiles->height;
+            scratch->vertices[3].vz = tiles->fade_height;
             gte_rtpt_b();
             gte_nclip();
             gte_stopz(&scratch->winding);
@@ -68,10 +69,10 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition
                 if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
                     gte_stsxy(&prim->xy3);
                     NormalColorCol(&scratch->rotation.vector, &globals->view.tint.parts, &prim->color.c);
-                    prim->uv_clut.word = style->uv_clut;
-                    prim->uv_page.word = style->uv_page;
-                    prim->uv2 = style->normal_uv2.halves.uv2;
-                    prim->uv3 = style->uv3_flags.parts.uv3;
+                    prim->uv_clut.word = face->uv_clut;
+                    prim->uv_page.word = face->uv_page;
+                    prim->uv2 = face->normal_uv2.halves.uv2;
+                    prim->uv3 = face->uv3_flags.parts.uv3;
                     setlen(prim, GPU_POLY_FT4_LENGTH);
                     AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                     prim++;

@@ -1,4 +1,4 @@
-#include "town/scene/event_state_dispatch_g00731.h"
+#include "town/scene/pool/event_rules_and_flags.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

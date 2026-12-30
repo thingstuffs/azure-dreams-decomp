@@ -31,9 +31,9 @@ void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
 
     element = window->entries[DEV_SLOT_TOWER_COUNT];
     func_80051804(card_slot_header_cache[window->slot_index].tower_entry_count, 4, formatted_value);
-    convert_string_digits_to_small_glyphs_80051900(formatted_value);
-    element->display.draw_commands = build_positioned_text_glyphs_80051520(window->value_text, formatted_value,
-                                                                           CARD_TEXT_NORMAL);
+    card_server_convert_string_digits_to_small_glyphs(formatted_value);
+    element->display.draw_commands = card_server_build_positioned_text_glyphs(window->value_text, formatted_value,
+                                                                              CARD_TEXT_NORMAL);
     element->display.block->fields.x = 0x13F;
     element->display.block->fields.y = 0x91;
 

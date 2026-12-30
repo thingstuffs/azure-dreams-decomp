@@ -58,8 +58,8 @@ static __inline__ s32 tick_snowball_countdown(TownCollectionSequence *sequence) 
 }
 
 static __inline__ void stop_player_and_set_interaction_frames(void) {
-    stop_scene_player_and_defer_action_setup_80244588();
-    apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
+    old_minigame_stop_scene_player_and_defer_action_setup();
+    old_minigame_set_player_direction_frames(devkit_movement_interaction_direction_frames);
 }
 
 static __inline__ s16 next_twirl_facing(s16 facing) {
@@ -106,7 +106,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         sequence->state = SNOWBALL_TWIRL;
         town_motion_state.velocity_z.v = WORLD_UNITS(-32);
         town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = WORLD_UNITS(-32);
-        player->action_callback = invoke_object_state_callback_802483B8;
+        player->action_callback = old_minigame_invoke_object_state_callback;
         player->sub_callback = apply_gravity_and_clamp_to_surface;
         /* Fall through for the first turn. */
     case SNOWBALL_TWIRL:
@@ -153,7 +153,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         }
         sequence->state = SNOWBALL_PICK_UP;
         old_snowball_create_targets(sequence);
-        initialize_scene_action_record_80244660(player, &town_motion_state, &devkit_reference_tile_object);
+        old_minigame_start_player_standing(player, &town_motion_state, &devkit_reference_tile_object);
         break;
 
     case SNOWBALL_PICK_UP:
@@ -173,7 +173,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         }
 
         /* After the first press, use the standing position as the origin of the aim line. */
-        if (service_script_controller_80052374(previous_facing) != 0 ||
+        if (old_minigame_is_runtime_script_or_map_change_pending(previous_facing) != 0 ||
             actor->state != SNOWBALL_ACTOR_CARRY_AIM) {
             break;
         }
@@ -200,8 +200,8 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         points[0].vz = points[1].vz = 0;
         points[0].vx = sequence->saved_x;
         points[0].vy = sequence->saved_y;
-        points[1].vx = sequence->saved_x + rsin_8006A3A4(sequence->angle) / 24;
-        cosine = rcos_8006A470(sequence->angle);
+        points[1].vx = sequence->saved_x + old_minigame_rsin(sequence->angle) / 24;
+        cosine = old_minigame_rcos(sequence->angle);
         colors[0].word = colors[1].word = SNOWBALL_AIM_LINE_GRAY;
         points[1].vy = sequence->saved_y - cosine / 24;
 
@@ -232,8 +232,8 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         if (actor->state != SNOWBALL_ACTOR_ROLL) {
             break;
         }
-        initialize_town_context_action_802441A4();
-        player->action_callback = update_actor_interaction_actions_80243A38;
+        old_minigame_return_town_player_to_standing();
+        player->action_callback = old_minigame_update_actor_interaction_actions;
 
         /* Link this column of the scoreboard to the live hit count. */
         score.x = SNOWBALL_SCORE_X + sequence->round_index * SNOWBALL_COLUMN_WIDTH;
@@ -273,9 +273,9 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
             target->flags = target_flags | SNOWBALL_TARGET_SCORED;
             collection_round_item_counts[sequence->round_index]++;
             if (collection_round_item_counts[sequence->round_index] < SNOWBALL_HIT_SOUND_CHANGE) {
-                SD_Call_80058F88(SNOWBALL_HIT_SOUND);
+                old_minigame_SD_Call(SNOWBALL_HIT_SOUND);
             } else {
-                SD_Call_80058F88(SNOWBALL_LAST_TWO_HITS_SOUND);
+                old_minigame_SD_Call(SNOWBALL_LAST_TWO_HITS_SOUND);
             }
         }
 
@@ -297,7 +297,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
             break;
         }
         sequence->flags &= ~TOWN_COLLECTION_THROW_DONE;
-        initialize_town_context_action_802441A4();
+        old_minigame_return_town_player_to_standing();
         sequence->round_index++;
         if (sequence->round_index == SNOWBALL_ROUNDS) {
             sequence->timer_or_angle = SNOWBALL_END_DELAY;

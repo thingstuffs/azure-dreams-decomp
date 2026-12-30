@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
+#include "engine/scene/palette_resource.h"
 #include "slus/data.h"
 
 /* Resource flag and load helpers. */
@@ -29,12 +30,10 @@ void adjust_gpu_scratch_ring_size(int amount)
     gpu_scratch_ring_size += amount;
 }
 
-extern CdReadCommand scene_texture_data_resource[1];
-
 /* Passes the global buffer to file_load_com. */
 void load_scene_texture_resource(void)
 {
-    file_load_com(scene_texture_data_resource);
+    file_load_com(&scene_texture_data_resource);
 }
 
 

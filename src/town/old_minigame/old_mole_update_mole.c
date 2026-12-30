@@ -34,10 +34,10 @@ enum {
 static __inline__ s32 reroll_mole_duration(s32 roll, s32 short_limit, s32 long_limit)
 {
     if (roll < short_limit) {
-        return -rand_80071494() & 3;
+        return -old_minigame_rand() & 3;
     }
     if (roll < long_limit) {
-        return (rand_80071494() % 23) + 44;
+        return (old_minigame_rand() % 23) + 44;
     }
     return roll;
 }
@@ -94,9 +94,9 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
     switch (mole->phase) {
     case MOLE_BEGIN:
         /* Spawns left set the odds of a short or long trip. The first roll is always consumed. */
-        roll_or_velocity = rand_80071494() & 0xF;
+        roll_or_velocity = old_minigame_rand() & 0xF;
         if (controller->spawns_left >= 25) {
-            roll_or_velocity = rand_80071494() & 7;
+            roll_or_velocity = old_minigame_rand() & 7;
         } else if (controller->spawns_left >= 19) {
             roll_or_velocity = reroll_mole_duration(roll_or_velocity, 3, 5);
         } else if (controller->spawns_left >= 7) {
@@ -117,7 +117,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
             sprite->depth_bias = -64;
-            select_record_entry_and_value_80034A1C(sprite, old_mole_vertical_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_mole_vertical_frames, 0);
         }
         mole->phase = MOLE_TUNNEL_1;
         break;
@@ -131,7 +131,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
             if (mole->hole < MOLE_FIRST_RIGHT_PATH) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
-            select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_mole_horizontal_frames, 0);
             mole->phase = MOLE_TUNNEL_2;
         }
         break;
@@ -156,7 +156,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
         reset_mole_sprite(sprite);
 
         /* One roll in eight gives a peep before the full rise. */
-        if (rand_80071494() & 7) {
+        if (old_minigame_rand() & 7) {
             mole->ticks = 16; /* BYTES: The next store overwrites this one. Both are in the original. */
             mole->ticks = mole->duration;
             start_mole_rise(mole, motion);
@@ -165,7 +165,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
             s32 distance_to_surface;
 
             mole->ticks = MOLE_PEEP_TICKS;
-            peep_offset = (rand_80071494() & 0xFF) << 12;
+            peep_offset = (old_minigame_rand() & 0xFF) << 12;
             distance_to_surface = motion->z.v - MOLE_HITTABLE_Z;
             motion->velocity_z.v = (peep_offset - distance_to_surface) / mole->ticks;
             mole->phase = MOLE_PEEP;
@@ -215,10 +215,10 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
         }
 
         if (mole->hole & MOLE_PATH_ENDS_ALONG_X) {
-            select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_mole_horizontal_frames, 0);
         } else {
             sprite->depth_bias = 64;
-            select_record_entry_and_value_80034A1C(sprite, old_mole_vertical_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_mole_vertical_frames, 0);
         }
 
         mole->flags &= ~MOLE_CAN_BE_HIT;
@@ -232,7 +232,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
     /* Hits and escapes share the same cleanup. */
     case MOLE_LEAVE:
         if (mole->ticks <= 0) {
-            unlink_scene_list_node_8023FB18(&mole->scene);
+            old_minigame_unlink_scene_list_node(&mole->scene);
             if (mole->spawn_entry != 0) {
                 mole->spawn_entry->active = 0;
             }
@@ -249,7 +249,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
     /* Play the hit scales from entry five down to zero before leaving. */
     case MOLE_HIT:
         if (mole->ticks == 1) {
-            SD_Call_80058F88(AUDIO_THROW);
+            old_minigame_SD_Call(AUDIO_THROW);
         }
         if (mole->ticks < MOLE_HIT_SCALE_COUNT) {
             sprite->scale_x = scale_x[mole->ticks];
@@ -262,9 +262,9 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
     }
 
     /* Check after the phase change so a newly surfaced mole can be hit immediately. */
-    advance_sprite_animation_and_textures_8003EA54(sprite);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
     if ((mole->flags & MOLE_CAN_BE_HIT) &&
-        test_three_axis_box_overlap_80252550(old_mole_bounds, motion) != 0) {
+        old_minigame_test_three_axis_box_overlap(old_mole_bounds, motion) != 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         mole->controller->score++; /* BYTES: controller->score compiles to other code. */
         mole->flags &= ~MOLE_CAN_BE_HIT;

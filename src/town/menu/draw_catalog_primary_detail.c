@@ -17,7 +17,7 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     RECT clear_rect;
     char label[16];
     char number_text[5];
-    CatalogDetailImageList *image_lists;
+    CatalogDetailImageList *detail_texts;
     char *label_cursor;
     s32 pos;
     u8 entry_index;
@@ -51,15 +51,15 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     entry_index = entry_state->selected_entry;
     pos = 0;
     if (catalog_detail_texts[entry_index].count != 0) {
-        image_lists = catalog_detail_texts;
+        detail_texts = catalog_detail_texts;
         do {
-            draw_vram_glyph_text(image_lists[entry_index].text_lines[pos], 0x340, pos * 0x10);
-            if ((pos & 1) || (pos < (image_lists[entry_state->selected_entry].count - 1))) {
+            draw_vram_glyph_text(detail_texts[entry_index].text_lines[pos], 0x340, pos * 0x10);
+            if ((pos & 1) || (pos < (detail_texts[entry_state->selected_entry].count - 1))) {
                 DrawSync(GPU_SYNC_WAIT);
             }
             pos++;
             entry_index = entry_state->selected_entry;
-        } while (pos < image_lists[entry_index].count);
+        } while (pos < detail_texts[entry_index].count);
     }
 
     pos = 10;

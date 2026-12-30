@@ -6,7 +6,7 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-#include "town/person/actor_data_references_g00663.h"
+#include "town/person/animation_list_and_descriptor_switches.h"
 #include "town/data.h"
 /* Makes mia_sparkling_glasses_animation_entries the person's animations, clears its slot's motion ID and applies the
  * setup. */

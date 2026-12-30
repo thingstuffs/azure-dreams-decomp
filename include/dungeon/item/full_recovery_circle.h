@@ -1,0 +1,52 @@
+#include "shared/dungeon_item_entries.h"
+
+#ifndef DUNGEON_ITEM_FULL_RECOVERY_CIRCLE_H
+#define DUNGEON_ITEM_FULL_RECOVERY_CIRCLE_H
+
+#include "common.h"
+#include "dungeon/item/familiar_restore_sprite_data.h"
+#include "shared/record_ptrs.h"
+#include "shared/entity_action_selectors.h"
+#include "shared/tile_object.h"
+#include "shared/entity_objects.h"
+#include "shared/dungeon_status.h"
+#include "shared/object_flags.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
+#include "shared/object_node.h"
+#include "engine/node/allocation.h"
+#include "engine/node.h"
+#include "engine/entity.h"
+#include "dungeon/player/item.h"
+
+
+/* The sprite grows, restores both familiars and emits particles at successive angles around a ring. Emission
+ * continues as the sprite fades. */
+typedef struct FamiliarRestorationBody {
+    /* PAD: Bytes 0x00-0x47, 0x52-0x57 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
+    u8 pad_00[0x48];
+    s16 orbit_radius_shift;
+    s16 phase;
+    s16 ticks_left;
+    u16 orbit_angle;
+    s16 particle_height;
+    u8 pad_52[6];
+    s16 angle_delta;
+} FamiliarRestorationBody;
+
+extern SpriteSourceEntry full_recovery_circle_sprite_sources[];
+extern u8 full_recovery_circle_message[];
+struct DungeonItemEntry;
+struct DroppedObjectMotionBody;
+
+
+
+
+s32 begin_familiar_restoration_effects(void);
+s32 use_item_to_restore_familiars(ActorRecord *target, struct DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown);
+void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z);
+
+#endif

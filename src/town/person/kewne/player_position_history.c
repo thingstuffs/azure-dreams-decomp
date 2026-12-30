@@ -1,5 +1,5 @@
 /* Person record history. */
-#include "town/person/person_record_history_g00592.h"
+#include "town/person/kewne/player_position_history.h"
 #include "town/player/record.h"
 #include "town/person.h"
 

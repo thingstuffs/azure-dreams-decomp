@@ -12,11 +12,11 @@ struct ViewSlotWork;
 /* reset_sequence_track_state.c */
 void reset_sequence_track_state(void);
 
-/* alloc_object.c */
+/* create_label_glyph_entries.c */
 struct SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style);
 void *func_8004DC14(const char *text, s32 glyph_style);
 
-/* add_byte_pair_and_copy_byte_pair.c */
+/* offset_sprite_uv_and_copy_size.c */
 struct SpritePartTextureRect;
 void offset_sprite_uv_and_copy_size(struct SpritePartTexture *destination, struct SpritePartTextureRect *source);
 
@@ -33,7 +33,7 @@ void copy_view_source_position(struct ViewSlotWork *work);
 /* get_sequence_slot_gains.c */
 void get_sequence_slot_gains(short index, int unused, unsigned short *left_gain, unsigned short *right_gain);
 
-/* entry_sort_entries_by_key.c */
+/* reserve_sound_ram_region.c */
 s32 reserve_sound_ram_region(s32 size);
 
 /* format_int_space_padded.c */
@@ -59,10 +59,10 @@ void set_packed_2bit_flag(s32 field_index, s32 flag);
 /* sort_sound_ram_blocks.c */
 void sort_sound_ram_blocks(void);
 
-/* table_handle_assign_consecutive_byte_data_blocks_items_selected_category_index.c */
+/* assign_item_category_data_blocks.c */
 void assign_item_category_data_blocks(void);
 
-/* table_handle_decrements_counter_sets_preceding_halfword_global_flag_bit_remains.c */
+/* decrement_and_flag_removal_if_nonzero.c */
 void decrement_and_flag_removal_if_nonzero(void *body, struct NodeRemovalCounter *counter);
 
 /* uint_to_dec_str.c */

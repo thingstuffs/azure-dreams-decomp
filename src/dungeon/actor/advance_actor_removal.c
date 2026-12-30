@@ -14,7 +14,6 @@
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
-#include "m2c_compat.h"
 #include "dungeon/player.h"
 #include "dungeon/item/message.h"
 #include "dungeon/player/object.h"
@@ -33,8 +32,6 @@ struct DungeonItemEntry;
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
-
-struct Entity;
 
 
 
@@ -56,7 +53,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     s32 store_record_index;
     s32 fade_record_index;
     u8 *text_cursor;
-    s32 actor_flags;
+    s32 property_flags;
     void *message_start;
     u8 removal_phase;
     u8 town_monster_slot;
@@ -64,14 +61,14 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     u8 tile_y;
     s16 town_slot;
     TownSlotSnapshot *town_monsters;
-    s32 effect_actor_flags;
+    s32 state_flags;
     u8 *removed_message;
     u8 *text_end;
     s32 was_party_member;
 
-    actor_flags = actor->creature.property_flags;
-    if (actor_flags & ACTOR_STAND_IN) {
-        actor->creature.property_flags = actor_flags | ACTOR_LEAVE_AFTER_FADE;
+    property_flags = actor->creature.property_flags;
+    if (property_flags & ACTOR_STAND_IN) {
+        actor->creature.property_flags = property_flags | ACTOR_LEAVE_AFTER_FADE;
         begin_actor_fade_out(body, position, visual, actor);
         return 0;
     }
@@ -165,11 +162,11 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_SUMMONED);
         }
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            effect_actor_flags = actor->creature.state_flags;
+            state_flags = actor->creature.state_flags;
             tile_x = visual->tile_x;
             tile_y = visual->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /* BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag,
@@ -186,8 +183,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         return 0;
 
     case ACTOR_REMOVAL_STORE:
-        actor->creature.property_flags = actor_flags | ACTOR_PARTY_MEMBER;
-        was_party_member = actor_flags & ACTOR_PARTY_MEMBER;
+        actor->creature.property_flags = property_flags | ACTOR_PARTY_MEMBER;
+        was_party_member = property_flags & ACTOR_PARTY_MEMBER;
         display_message_after_actor_name(actor, dungeon_actor_returned_to_town_tail_message);
         if (was_party_member == 0) {
             actor->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
@@ -215,11 +212,11 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         familiar_record_slots[store_record_index] = NULL;
         clear_item_slot(dungeon_player_actor->pending_item_action);
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            effect_actor_flags = actor->creature.state_flags;
+            state_flags = actor->creature.state_flags;
             tile_x = visual->tile_x;
             tile_y = visual->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
+            if (state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*

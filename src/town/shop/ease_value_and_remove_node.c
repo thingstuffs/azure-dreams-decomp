@@ -3,8 +3,8 @@
 #include "shared/object_flags.h"
 #include "engine/resource.h"
 #include "town/shop.h"
-#include "town/map/display_fade_g00643.h"
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/map/fading_text_banner.h"
+#include "town/menu/common/money_panel.h"
 
 /* Slide the money panel out, then release both buffers and the widget. */
 void ease_value_and_remove_node(FloatingNumberWidgetBody *widget)

@@ -14,7 +14,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/game_work.h"
 #include "shared/dir_step.h"
-#include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/level.h"

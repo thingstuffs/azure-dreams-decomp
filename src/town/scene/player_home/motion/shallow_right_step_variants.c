@@ -1,6 +1,6 @@
 #include "town/scene.h"
 #include "town/scene/position_delta_data.h"
-#include "town/scene/apply_global_delta_record_f_g01234.h"
+#include "town/scene/player_home/motion/shallow_right_step_offsets.h"
 
 /* Four ways to move the position record of the scene by the third step of the home. */
 void apply_global_delta_record_f(void) {
@@ -9,7 +9,7 @@ void apply_global_delta_record_f(void) {
 
 /* The short step, through the second copy of the same routine. */
 void apply_global_delta_record_g(void) {
-    apply_signed_stat_deltas_80019D60(&home_short_step_deltas[2]);
+    get_player_xy_plus_deltas_second_copy(&home_short_step_deltas[2]);
 }
 
 /* Half the step. */

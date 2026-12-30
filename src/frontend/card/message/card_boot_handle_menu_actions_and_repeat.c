@@ -25,7 +25,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
                 s32 action_result;
                 s32 *result_out;
 
-                SD_Call_80063FF8(AUDIO_ACCEPT);
+                card_server_SD_Call(AUDIO_ACCEPT);
                 if (menu->result_slot != 0) {
                     action_result = close_card_message_and_return_selection(1);
                     result_out = menu->result_slot;
@@ -59,12 +59,12 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
 
         if (step != 0) {
             s32 selection;
-            s32 menu_type;
+            s32 layout_index;
 
-            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
-            menu_type = menu->layout_index;
-            selection = advance_index_with_directional_clamp_80056450(
-                menu->selection, step, card_dev_dialog_layouts[menu_type * 4 + 2]);
+            card_server_SD_Call(AUDIO_CURSOR_MOVE);
+            layout_index = menu->layout_index;
+            selection = card_server_advance_index_with_directional_clamp(
+                menu->selection, step, card_dev_dialog_layouts[layout_index * 4 + 2]);
             menu->selection = selection;
             layout_last_row_item(menu);
         }

@@ -18,7 +18,7 @@ void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, ObjectPo
     DepthProjectionWork projection;
     s32 effect_depth;
     s32 reference_depth;
-    s8 *angle_bias;
+    s8 *depth_bias;
     ObjectPosition *reference_pos;
 
     projection.position.vx = position->x.w.i;
@@ -31,9 +31,9 @@ void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, ObjectPo
     projection.position.vy = reference_pos->y.w.i;
     projection.position.vz = reference_pos->z.w.i;
     reference_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
-    angle_bias = &view_direction_depth_biases[
+    depth_bias = &view_direction_depth_biases[
         VIEW_DIRECTION(body->facing)];
-    sprite->depth_bias = effect_depth - reference_depth - *angle_bias * 2;
+    sprite->depth_bias = effect_depth - reference_depth - *depth_bias * 2;
 
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;

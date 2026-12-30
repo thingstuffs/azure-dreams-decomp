@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 #include "town/shop.h"
 #include "town/data.h"
 #include "town/shop/display_preset_data.h"

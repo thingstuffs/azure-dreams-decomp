@@ -5,7 +5,7 @@
  * Intersects the view ray with target_z and clamps X/Y to +/-0x7FF0. Returns one for a Z delta
  * below 0x40 or a result farther than 0x1000 from the start on either axis.
  */
-s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *result, s16 target_z) {
+s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *intersection, s16 target_z) {
     s32 delta_z;
     s32 x;
     s32 y;
@@ -28,7 +28,7 @@ s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *r
     } else {
         clamped_x = -0x7FF0;
     }
-    result->vx = clamped_x;
+    intersection->vx = clamped_x;
 
     if (y >= -0x7FF0) {
         clamped_y = 0x7FF0;
@@ -38,17 +38,17 @@ s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *r
     } else {
         clamped_y = -0x7FF0;
     }
-    result->vy = clamped_y;
-    result->vz = target_z;
+    intersection->vy = clamped_y;
+    intersection->vz = target_z;
 
-    if (result->vx < start->vx - 0x1000) {
+    if (intersection->vx < start->vx - 0x1000) {
         return 1;
     }
-    if (start->vx + 0x1000 < result->vx) {
+    if (start->vx + 0x1000 < intersection->vx) {
         return 1;
     }
-    if (result->vy < start->vy - 0x1000) {
+    if (intersection->vy < start->vy - 0x1000) {
         return 1;
     }
-    return start->vy + 0x1000 < result->vy;
+    return start->vy + 0x1000 < intersection->vy;
 }

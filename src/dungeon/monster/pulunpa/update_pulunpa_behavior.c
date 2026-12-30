@@ -1,4 +1,3 @@
-#include "dungeon/monster/grineut/path_motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -21,7 +20,7 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/pulunpa_frames.h"
-#include "dungeon/monster/pulunpa_frame_set_3.h"
+#include "dungeon/monster/pulunpa/pulunpa_alternate_frames.h"
 
 #include "dungeon/monster/pulunpa.h"
 
@@ -48,7 +47,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        func_80174924(body, position, sprite, actor);
+        begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
     }
     if (actor->creature.mp == 0) {

@@ -13,18 +13,18 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
     base = &card_background_object.node;
     obj = NODE_BODY(base);
 
-    if (find_active_list_node_80047FD8(base) == 0) {
-        base = initialize_scene_object_in_buffer_8003C714(0, base, 0xC9);
+    if (card_server_find_active_list_node(base) == 0) {
+        base = card_server_initialize_scene_object_in_buffer(0, base, 0xC9);
         if (base == 0) {
-            printf_8007C040(card_background_assert_format, card_background_assert_filename, 0x17A);
-            exit_8007BEF0(1);
+            card_server_printf(card_background_assert_format, card_background_assert_filename, 0x17A);
+            card_server_exit(1);
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
 
         card_dev_mark_node_for_removal(NODE_HEADER(obj));
         card_background_object.node.flags &= 0x7FFF;
-        bzero_8007BFE0(obj, 0x304);
+        card_server_bzero(obj, 0x304);
     }
     card_dev_draw_context[0].draw.b0 = 8;
     card_dev_draw_context[1].draw.b0 = 8;

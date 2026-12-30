@@ -24,7 +24,7 @@
 #include "town/player/state_fields.h"
 #include "town/scene/object_slots.h"
 #include "town/person/object_slots.h"
-#include "town/player/target_motion_g00547.h"
+#include "town/player/motion/target_height_and_spinning_approach.h"
 #include "town/minigame/object_setup.h"
 #include "town/map/object_setup.h"
 #include "town/player/object_setup.h"
@@ -179,7 +179,7 @@ void spawn_town_objects_in_view_rectangles(void) {
 s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPosition *position)
 {
     s32 result;
-    s32 geometry_result;
+    s32 origin_in_view;
     TownSpawnEntry *spawn_entry;
 
     spawn_entry = object->spawn_entry;
@@ -212,7 +212,7 @@ s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPo
             scaled_window_quad_points[9] - position->y.w.i,
             scaled_window_quad_points[0xC] - position->x.w.i,
             scaled_window_quad_points[0xD] - position->y.w.i) == 0) {
-        geometry_result = check_four_vector_half_turn_gaps(
+        origin_in_view = check_four_vector_half_turn_gaps(
             scaled_window_quad_points[0] - object->origin_x,
             scaled_window_quad_points[1] - object->origin_y,
             scaled_window_quad_points[OUTLINE_POINT_HALFWORDS] - object->origin_x,
@@ -222,7 +222,7 @@ s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPo
             scaled_window_quad_points[0xC] - object->origin_x,
             scaled_window_quad_points[0xD] - object->origin_y);
         result = TOWN_BOUNDS_OUT_OF_VIEW;
-        if (geometry_result == 0) {
+        if (origin_in_view == 0) {
             return result;
         }
     }
@@ -235,7 +235,7 @@ s32 classify_object_by_spawn_flags_and_window(TownObjectRecord *object, ObjectPo
 s32 classify_town_object_by_flag_and_view(TownObjectRecord *object, ObjectPosition *position)
 {
     s32 result;
-    s32 geom_result;
+    s32 origin_in_view;
     TownSpawnEntry *spawn_entry;
 
     spawn_entry = object->spawn_entry;
@@ -261,14 +261,14 @@ s32 classify_town_object_by_flag_and_view(TownObjectRecord *object, ObjectPositi
             position->y.w.i,
         scaled_window_quad_points[8] - position->x.w.i, scaled_window_quad_points[9] - position->y.w.i,
         scaled_window_quad_points[0xC] - position->x.w.i, scaled_window_quad_points[0xD] - position->y.w.i) == 0) {
-        geom_result = check_four_vector_half_turn_gaps(
+        origin_in_view = check_four_vector_half_turn_gaps(
             scaled_window_quad_points[0] - object->origin_x, scaled_window_quad_points[1] - object->origin_y,
             scaled_window_quad_points[OUTLINE_POINT_HALFWORDS] - object->origin_x, scaled_window_quad_points[5] -
                 object->origin_y,
             scaled_window_quad_points[8] - object->origin_x, scaled_window_quad_points[9] - object->origin_y,
             scaled_window_quad_points[0xC] - object->origin_x, scaled_window_quad_points[0xD] - object->origin_y);
         result = TOWN_BOUNDS_OUT_OF_VIEW;
-        if (geom_result == 0) {
+        if (origin_in_view == 0) {
             return result;
         }
     }
@@ -632,8 +632,9 @@ void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32
 
 /* Sets a familiar's town sprite: subtype 2 uses the shared animation, others their own sprite with a palette row
  * picked by the flags. */
-void set_familiar_sprite_by_subtype_and_flags(TownObjectRecord *owner, SpriteFrameState *sprite, s32 mode, s32 flags) {
-    if (mode == MONSTER_KEWNE) {
+void set_familiar_sprite_by_subtype_and_flags(TownObjectRecord *owner, SpriteFrameState *sprite, s32 subtype,
+                                              s32 flags) {
+    if (subtype == MONSTER_KEWNE) {
         struct SpriteBundle ***resource = &sprite->animation_resource;
 
         owner->shared_animation = 1;
@@ -641,7 +642,7 @@ void set_familiar_sprite_by_subtype_and_flags(TownObjectRecord *owner, SpriteFra
         select_sprite_entry(sprite, shared_animation_sprite_table_index, 0);
         return;
     }
-    select_record_entry_and_value(sprite, town_familiar_sprite_entries[mode], 0);
+    select_record_entry_and_value(sprite, town_familiar_sprite_entries[subtype], 0);
     if (flags & ACTOR_ELEMENT_WATER) {
         sprite->clut = CLUT_ROWS(4);
         return;
@@ -947,13 +948,13 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
 /* Retires the item and marks its spawn entry inactive once its spawn flag rules it out; otherwise draws it with
  * pulsing brightness and animates a familiar. */
 void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 status_match;
+    s32 spawn_disabled;
     s16 phase;
     s32 wave;
     s32 wave_step;
     s32 brightness;
 
-    status_match = classify_town_object_by_flag_and_view(object, position) == TOWN_BOUNDS_SPAWN_DISABLED;
+    spawn_disabled = classify_town_object_by_flag_and_view(object, position) == TOWN_BOUNDS_SPAWN_DISABLED;
     if (classify_town_object_by_flag_and_view(object, position) == TOWN_BOUNDS_SPAWN_DISABLED) {
         TownSpawnEntry *spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
@@ -963,7 +964,7 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
         NODE_MARK_REMOVE(object);
         return;
     }
-    if (status_match == 2) {
+    if (spawn_disabled == 2) {
         unlink_node_if_registered(object);
         return;
     }
@@ -992,7 +993,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
     void *callback_entity;
     void *callback_placement;
     SpriteFrameState *callback_sprite;
-    u16 flags;
+    u16 sprite_flags;
     u8 entry_type;
 
     NODE_HEADER(entity)->update_callback = update_object_pulse_brightness;
@@ -1010,9 +1011,9 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
     register_node_if_unregistered(entity, project_sprite_chain);
     blend_mode = BLEND_ADD;
     sprite->tpage_abr = blend_mode;
-    flags = sprite->flags;
+    sprite_flags = sprite->flags;
     sync_timer = pulsing_item_sync_timer_flag[0];
-    sprite->flags = flags | (SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    sprite->flags = sprite_flags | (SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     if (sync_timer == 0) {
         entity->timer = scale_random_by_limit(ANGLE_FULL_TURN);
     } else {

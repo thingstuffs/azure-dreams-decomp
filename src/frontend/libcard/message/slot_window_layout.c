@@ -1,4 +1,4 @@
-#include "frontend/libcard/occupied_slot_window_g00386.h"
+#include "frontend/libcard/message/slot_window_layout.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "engine/audio/sequence.h"
@@ -10,29 +10,29 @@ enum { CARD_WINDOW_TOWER_COUNT = 4 };
 enum { CARD_WINDOW_DUNGEON_LABEL = 3 };
 
 /* Lay out an occupied slot window: its graphic, the save's title, the tower entry count and the wide panel. */
-void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
+void card_boot_format_occupied_slot_window(CardSlotWindow *window) {
     char count_text[8];
     CardChoiceDisplayNode *entry;
 
-    entry = slot_owner->pointers[BOOT_SLOT_GRAPHIC];
+    entry = window->pointers[BOOT_SLOT_GRAPHIC];
     entry->block->fields.x = 0x70;
     entry->block->fields.y = 0x10;
     entry->draw_commands = &card_boot_occupied_slot_display_payload;
 
-    entry = slot_owner->pointers[BOOT_SLOT_TITLE];
-    entry->draw_commands = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, GLYPH_LABEL_STYLE);
+    entry = window->pointers[BOOT_SLOT_TITLE];
+    entry->draw_commands = decode_fullwidth_text(window->title_glyphs, card_save_slot_metadata[window->slot_index].title, GLYPH_LABEL_STYLE);
     entry->block->fields.x = 0xF0;
     entry->block->fields.y = 0x91;
 
-    entry = slot_owner->pointers[CARD_WINDOW_TOWER_COUNT];
-    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].tower_entry_count, 4, count_text);
+    entry = window->pointers[CARD_WINDOW_TOWER_COUNT];
+    format_int_space_padded(card_save_slot_metadata[window->slot_index].tower_entry_count, 4, count_text);
     convert_string_digits_to_small_glyphs(count_text);
-    entry->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, count_text, GLYPH_LABEL_STYLE);
+    entry->draw_commands = build_positioned_text_glyphs(window->value_glyphs, count_text, GLYPH_LABEL_STYLE);
     entry->block->fields.x = 0x147;
     entry->block->fields.y = 0x91;
 
-    entry = slot_owner->pointers[BOOT_SLOT_WIDE_PANEL];
-    entry->draw_commands = slot_owner->wide_panel;
+    entry = window->pointers[BOOT_SLOT_WIDE_PANEL];
+    entry->draw_commands = window->wide_panel;
     entry->block->fields.x = 0xAE;
     entry->block->fields.y = 0x18;
 }

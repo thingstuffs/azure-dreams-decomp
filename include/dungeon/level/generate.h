@@ -36,7 +36,6 @@ typedef struct {
     u8 table_index;
     u8 callback_list_id;
 } FloorTrackConfiguration;
-typedef SoundStreamResourceEntry floor_generate_isolated_80286684_Object;
 /* Room indices joined by a generated corridor. */
 typedef struct DungeonRoomLink {
     u8 from_room;
@@ -74,7 +73,7 @@ typedef struct FloorLayoutHeader {
 } FloorLayoutHeader;
 
 extern DungeonRoomEntry generation_region_cell_entries[][16];
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 struct CdReadCommand;
 extern struct CdReadCommand *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
@@ -115,7 +114,7 @@ void load_dungeon_layout(s16 layout_number);
 s32 setup_dungeon_floor_encounters(void);
 void load_floor_spawn_tables(s16 resource_index);
 void mark_carried_kewne_as_first_visit(void);
-s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 mode, s16 activate);
+s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 sound_set_index, s16 activate);
 s16 load_dungeon_sound_effect_bank(s16 resource_index);
 s32 try_add_second_tower_entry(s16 entry_index);
 void hold_active_actor_for_scene(void);
@@ -138,7 +137,7 @@ void place_monster_den_in_room(DungeonRoom *room, s32 unused);
 void place_room_trap_records(DungeonRoom *rect, s32 room_index);
 void scatter_floor_items_in_room(DungeonRoom *region, s32 unused);
 void fill_region_with_random_patches(DungeonRoom *rect, s32 room_index);
-void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 tile_value_base);
+void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 base_height);
 void clear_region_grid_rectangle(DungeonRoom *region);
 void raise_floor_cell_one_step(DungeonGenerationCell *step_state, s32 unused_height);
 void lower_floor_cell_one_step(DungeonGenerationCell *step_state, s16 unused_height);

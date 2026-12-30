@@ -16,13 +16,13 @@ s32 poll_selected_card_slot(void) {
     s32 status;
     s32 *slot_flag;
     s32 *completion_flag;
-    s32 selected_slot;
-    u32 state;
+    s32 selected_channel;
+    u32 operation;
 
-    state = card_ui_operation_state;
+    operation = card_ui_operation_state;
     status = CARD_STATUS_PENDING;
-    if (state != CARD_OPERATION_NONE) {
-        switch (state) {
+    if (operation != CARD_OPERATION_NONE) {
+        switch (operation) {
         case CARD_OPERATION_INFO:
             slot_flag = &dev_card_channel_completion_flags[0];
             if (card_selected_channel != 0) {
@@ -31,10 +31,10 @@ s32 poll_selected_card_slot(void) {
             if (*slot_flag != 0) {
                 card_ui_operation_state = CARD_OPERATION_NONE;
                 status = CARD_STATUS_READY;
-            } else if (((_card_status_80408644(0) & 1) != 0) ||
-                       ((_card_status_80408644(1) & 1) != 0)) {
+            } else if (((card_server__card_status(0) & 1) != 0) ||
+                       ((card_server__card_status(1) & 1) != 0)) {
                 card_dev_drain_software_events();
-                while (_card_load_80408674(card_selected_channel) == 0) {
+                while (card_server__card_load(card_selected_channel) == 0) {
                 }
                 card_ui_event_mode = CARD_EVENTS_SOFTWARE;
                 card_ui_operation_state = CARD_OPERATION_LOAD;
@@ -43,9 +43,9 @@ s32 poll_selected_card_slot(void) {
         case CARD_OPERATION_CLEAR:
             break;
         case CARD_OPERATION_LOAD:
-            selected_slot = card_selected_channel;
+            selected_channel = card_selected_channel;
             completion_flag = dev_card_channel_completion_flags;
-            if (selected_slot != 0) {
+            if (selected_channel != 0) {
                 completion_flag++;
                 status = CARD_STATUS_CHANGED;
             } else {

@@ -126,7 +126,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
         } else {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
-                sprite->frameTable == garuda_walk_direction_frames) {
+                sprite->frameTable == garuda_hover_direction_frames) {
                 bob_phase = body->tail.scratch.garuda.bob_phase++;
                 body->action_data.height += rsin(bob_phase * GARUDA_BOB_ANGLE_STEP) << GARUDA_BOB_SHIFT;
             }
@@ -164,7 +164,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
         } else {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
-                sprite->frameTable == garuda_walk_direction_frames) {
+                sprite->frameTable == garuda_hover_direction_frames) {
                 s16 wave_phase;
                 wave_phase = body->tail.scratch.garuda.bob_phase++;
                 body->action_data.height += rsin(wave_phase * GARUDA_BOB_ANGLE_STEP) << GARUDA_BOB_SHIFT;

@@ -2,7 +2,7 @@
 #include "dungeon/menu_cache_familiar_prompt.h"
 #include "engine/entity.h"
 #include "dungeon/menu_cache_stats.h"
-#include "town/shop/display_element_layout_g00630.h"
+#include "town/shop/monster_status/player_portrait_and_hp_bar.h"
 
 /* Position both display entries and attach the supplied content to the second. */
 ItemMenuPart **layout_cached_display_pair(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content)

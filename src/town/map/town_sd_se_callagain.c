@@ -3,7 +3,7 @@
 #include "engine/audio.h"
 #include "slus.h"
 #include "town/map.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* town_sd_se_callagain: Reset the CD stream positions and the CD mix and, in SCENE_PLACE, load the map's sound effect
  * bank and send its sound command again. Return 1. */

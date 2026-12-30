@@ -1,4 +1,4 @@
-#include "town/scene/interface_setup_g00740.h"
+#include "town/scene/hospital/random_response_groups.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "shared/town_root.h"

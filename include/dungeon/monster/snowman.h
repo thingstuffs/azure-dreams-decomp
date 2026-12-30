@@ -86,7 +86,7 @@ typedef struct RandomizedOscillatingEffectBody {
 } RandomizedOscillatingEffectBody;
 
 
-#include "modules/control_cd.h"
+#include "engine/cd/cd_command_queue.h"
 extern const SnowmanDirectionTable snowman_attack_direction_offsets;
 extern const SnowmanDirectionTable oscillating_effect_directions;
 struct ActorRecord;
@@ -133,7 +133,7 @@ void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPo
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z);
-struct ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_snowman(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_snowman_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

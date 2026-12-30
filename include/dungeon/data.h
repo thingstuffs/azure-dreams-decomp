@@ -15,7 +15,6 @@
 
 #include "common.h"
 #include "shared/game_state.h"
-#include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_particle_template.h"
 #include "shared/dungeon_trail_views.h"
@@ -28,7 +27,6 @@
 #include "shared/sprite_source.h"
 #include "shared/object_node.h"
 
-struct CallbackEntry;
 struct DungeonParameters;
 
 
@@ -179,7 +177,6 @@ extern u8 kewne_turn_frames[ ];
 extern u8 kraken_action_handlers[ ];
 extern u8 metal_direction_frames[ ];
 #include "dungeon/monster/nyuel_frames.h"
-extern s32 picket_item_result[ ];
 
 extern u8 ashra_attack_direction_frames[ ];
 extern u8 tyrant_go_wild_direction_frames[ ];
@@ -257,6 +254,7 @@ extern const u8 item_message_slot_a[12];
 extern const u8 item_message_slot_c[12];
 extern const u8 item_message_slot_d[12];
 extern const u8 item_message_slot_f[12];
+extern const u8 dungeon_mandara_merry_dance_tail_message[40];
 extern const u8 led_a_merry_dance_message_slot_a[40];
 extern const u8 led_a_merry_dance_message_slot_c[40];
 extern const u8 led_a_merry_dance_message_slot_d[40];
@@ -327,12 +325,12 @@ extern char attack_loss_unnamed_text[];
 extern u8 strength_increased_ability_text[];
 extern u8 player_facing_camera_direction_frames[];
 extern SpriteSourceEntry return_effect_sprite_source[];
-extern void *floor_exit_screen_rectangle;
+extern struct ObjectNodeHeader *floor_exit_screen_rectangle;
 extern u8 fusion_period[];
 s32 ghosh_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void golem_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s8 jitter_phase_amplitudes[];
-extern struct SpritePartCommand *kid_effect_sprite_source;
+extern struct SpritePartCommand *replacement_effect_sprite_source;
 extern u8 nyuel_attack_direction_frames[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
@@ -374,7 +372,6 @@ extern u8 garuda_abduct_flight_frames[];
 extern u8 garuda_abduct_launch_frames[];
 extern u8 glacier_hop_start_frames[];
 extern u8 golem_charge_direction_frames[];
-extern RECT ifrit_strip_texture_rect_alias;
 extern u8 kewne_reset_direction_frames[];
 extern u8 kewne_turn_hold_frames[];
 extern u8 kewne_uncached_reset_direction_frames[];
@@ -399,7 +396,7 @@ extern SpritePartTexture pulsing_bolt_spell_part_texture;
 extern u8 pulsing_effect_text[];
 extern SpritePartTexture pulsing_orb_fade_part_textures[];
 extern SpritePartTexture pulsing_orb_rectangle_part_texture;
-extern u8 u_boat_frame_set_2[];
+extern u8 u_boat_sprite_copy_end_direction_frames[];
 extern char *unaware_actor_status_label;
 
 extern s32 alternate_spell_audio_cues[];

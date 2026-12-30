@@ -9,7 +9,7 @@
 
 
 /* Clear F_gosh0000 and make cherrl_outing_ghosh_default_script the scene's default script. */
-s32 clear_ghosh_flag_and_set_cherrl_outing_script(void) {
+s32 clear_ghosh_flag_and_set_cherrl_script(void) {
     TownResourceContext *root;
 
     clear_script_flag_bit(F_gosh0000);

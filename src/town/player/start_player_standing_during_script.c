@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/player/state_update_g00548.h"
+#include "town/minigame/tako_player_controls.h"
 #include "shared/town_handler.h"
 #include "town/player.h"
 

@@ -3,7 +3,7 @@
 #include "shared/sprite_part_command.h"
 
 #include "dungeon/effect/spell_effect.h"
-#include "modules/dungeon_ovl_1918800.h"
+#include "dungeon/spell/losleep.h"
 
 /* The wave controller owns the current projectile timer and the tile one step ahead of the caster (set for a shot at a
  * target). */

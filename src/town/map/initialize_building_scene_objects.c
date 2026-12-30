@@ -1,7 +1,7 @@
 #include "shared/town_building_ids.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "shared/game_state.h"
-#include "town/map/map_cursor_input_g00641.h"
+#include "town/map/building_cursor_input.h"
 #include "common.h"
 #include "town/map.h"
 #include "town/map/variant_data.h"
@@ -14,8 +14,8 @@
 
 /* Draws the active town entry and its state-dependent overlays. */
 void initialize_building_scene_objects(u16 *grid) {
-    Event6 *event;
-    Event6 *event_table;
+    Event6 *quad_texture;
+    Event6 *quad_textures;
     u8 *draw_state;
     s32 entry_kind;
     s32 draw_x;
@@ -65,11 +65,11 @@ void initialize_building_scene_objects(u16 *grid) {
                 blit_tile_block_with_origin(0x38, 0xE, map_entry_kind_39_slot_16_overlay_tiles, grid);
             }
         }
-        event_table = town_building_quad_textures;
-        event = entry_kind + event_table;
-        if (event->texture_page != 0) {
-            set_texture_quad_32_uv(event->texture_page, event->palette,
-                          event->texture_u, event->texture_v);
+        quad_textures = town_building_quad_textures;
+        quad_texture = entry_kind + quad_textures;
+        if (quad_texture->texture_page != 0) {
+            set_texture_quad_32_uv(quad_texture->texture_page, quad_texture->palette,
+                          quad_texture->texture_u, quad_texture->texture_v);
         }
 
         final_x = town_map_selection_state[MAP_SELECTION_X];

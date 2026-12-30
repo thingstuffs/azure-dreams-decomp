@@ -8,7 +8,6 @@
 #include "town/player/object.h"
 #include "town/player/position.h"
 #include "town/system.h"
-struct TownObj;
 struct SVECTOR;
 
 #include "town/player/action_initializers.h"

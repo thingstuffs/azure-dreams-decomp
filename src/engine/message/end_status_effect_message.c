@@ -5,7 +5,7 @@
 #include "shared/actor_status_ids.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "slus/jtbl_80042BDC.h"
+#include "engine/message/end_actor_status_effect.h"
 #include "shared/object_flags.h"
 
 #include "common.h"
@@ -19,7 +19,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "dungeon/monster/tyrant/actions.h"
 
 #define SHOW_PARTY_STATUS_END(who, suffix, message) \

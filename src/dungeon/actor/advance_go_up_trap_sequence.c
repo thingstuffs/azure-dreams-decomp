@@ -44,7 +44,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
             if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(SCENE_TITLE);
             } else {
-                snapshot_inventory_and_familiars(actor);
+                snapshot_inventory_and_familiars(dungeon_player_actor);
                 snapshot_inventory_familiar_records();
                 set_music_hold_for_floor_change();
                 GAME_STATE->dungeon_floor++;

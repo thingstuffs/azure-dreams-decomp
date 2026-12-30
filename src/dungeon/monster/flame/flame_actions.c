@@ -2080,7 +2080,7 @@ void wait_to_begin_flame_replacement(ActorRecord *entity_data, ObjectPosition *u
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
 void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    GameWork *colors = &g_game_work;
+    GameWork *game_work = &g_game_work;
     u16 frame_count;
 
     if (entity->phase == MONSTER_TINT_PLAY_OVERLAY) {
@@ -2099,9 +2099,9 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
             return;
         }
     } else {
-        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / entity->ticks;
-        colors->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.g) / entity->ticks;
-        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / entity->ticks;
+        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / entity->ticks;
+        game_work->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / entity->ticks;
+        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {

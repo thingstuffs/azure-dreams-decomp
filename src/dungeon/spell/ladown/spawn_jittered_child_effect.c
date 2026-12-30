@@ -1,5 +1,5 @@
 #include "shared/entity.h"
-#include "dungeon/effect/motion/spawn_jittered_child_effect.h"
+#include "dungeon/spell/ladown/spawn_jittered_child_effect.h"
 #include "dungeon/effect/motion.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
@@ -25,7 +25,7 @@ void spawn_jittered_child_effect(
     s16 offset_z)
 {
     u32 color = point_color;
-    ObjectNodeHeader *object_cursor;
+    ObjectNodeHeader *spawned;
     PointRecord *point;
     s32 jitter_x;
     s32 jitter_y;
@@ -38,18 +38,18 @@ void spawn_jittered_child_effect(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    object_cursor = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
-    if (object_cursor != NULL) {
-        object_cursor->update_callback = lower_and_fade_effect_point;
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
+    if (spawned != NULL) {
+        spawned->update_callback = lower_and_fade_effect_point;
         jitter_x = rand() & 0x1F;
         position_x = source->position->x.w.i;
-        dest_x = object_cursor->position;
+        dest_x = spawned->position;
         position_x = jitter_position(position_x, jitter_x, offset_x, -0x10);
         dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
         position_y = source->position->y.w.i;
-        dest_y = object_cursor->position;
+        dest_y = spawned->position;
         position_y = jitter_position(position_y, jitter_y, offset_y, -0x10);
         dest_y->y.w.i = position_y;
 
@@ -57,13 +57,13 @@ void spawn_jittered_child_effect(
         draw_callback = draw_linked_brightness_points;
         jitter_z &= 0x1F;
         position_z = source->position->z.w.i;
-        point = NODE_BODY(object_cursor);
-        dest_z = object_cursor->position;
+        point = NODE_BODY(spawned);
+        dest_z = spawned->position;
         position_z = jitter_position(position_z, jitter_z, offset_z, 0x10);
         dest_z->z.w.i = position_z;
         point->direction = direction;
         point->brightness = brightness;
-        register_node(object_cursor, draw_callback);
+        register_node(spawned, draw_callback);
         point->color = color;
     }
 }

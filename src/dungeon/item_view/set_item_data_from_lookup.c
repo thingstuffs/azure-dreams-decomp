@@ -9,7 +9,7 @@
 /* Sets item data from the supplied pointer or a lookup, copying fallback text when needed. */
 void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor, char *item_text)
 {
-    char *item_data;
+    char *name_text;
 
     if (item_text != 0) {
         view->item_text = item_text;
@@ -17,20 +17,20 @@ void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor,
     }
 
     if (descriptor->kind == ITEM_KIND_FAMILIAR) {
-        item_data = get_familiar_item_actor(descriptor)->creature.name;
+        name_text = get_familiar_item_actor(descriptor)->creature.name;
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);
 
-        item_data = slot != 0 ? slot->bytes : 0;
+        name_text = slot != 0 ? slot->bytes : 0;
         if (slot == 0) {
             ItemRecord *records = itemCategoryTable[descriptor->kind].records.full;
             view->original_text = records[descriptor->subtype].unidentified_name;
-            item_data = get_or_create_item_data(descriptor->kind, descriptor->subtype);
-            view->item_text = item_data;
-            strncpy(item_data, view->original_text, 12);
+            name_text = get_or_create_item_data(descriptor->kind, descriptor->subtype);
+            view->item_text = name_text;
+            strncpy(name_text, view->original_text, 12);
             return;
         }
     }
 
-    view->item_text = item_data;
+    view->item_text = name_text;
 }

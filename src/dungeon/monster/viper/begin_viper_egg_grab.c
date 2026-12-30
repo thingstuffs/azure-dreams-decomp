@@ -26,7 +26,7 @@ void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, Sp
             if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
                 property_flags |= ACTOR_CONFUSION_ROLLED;
                 actor->creature.property_flags = property_flags;
-                actor->creature.facing = (actor->creature.facing + ((generate_random_value() & 7) << 9));
+                actor->creature.facing += (generate_random_value() & 7) << 9;
             }
         }
         body->action_timer = 0;

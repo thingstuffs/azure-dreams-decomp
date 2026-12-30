@@ -1,7 +1,7 @@
 /* Scene slot context initialization. */
 #include "shared/town_person_ids.h"
 #include "town/scene/slot_initializers.h"
-#include "town/scene/scene_slot_context_initialization_g00669.h"
+#include "town/person/init/init_km_brothers.h"
 #include "town/scene.h"
 #include "town/person/object.h"
 

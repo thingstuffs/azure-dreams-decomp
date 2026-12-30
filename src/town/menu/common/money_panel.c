@@ -1,5 +1,5 @@
 /* Floating number widget. */
-#include "town/shop/floating_number_widget_g00612.h"
+#include "town/menu/common/money_panel.h"
 #include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "town/shop/display_objects.h"

@@ -34,8 +34,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
-        sprite->flags =
-            (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
+        sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
         rand();

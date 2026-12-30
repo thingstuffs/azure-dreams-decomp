@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
@@ -53,7 +53,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         }
         body->action_phase++;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         return;
 
     case BALOON_ATTACK_START:
@@ -108,6 +108,6 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     }
 }

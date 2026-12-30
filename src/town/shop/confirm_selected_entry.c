@@ -7,7 +7,7 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 #include "town/system.h"
-#include "town/shop/twin_shop_input_g00597.h"
+#include "town/shop/twin_shop_input.h"
 #include "shared/item_ids.h"
 
 

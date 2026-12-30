@@ -3,7 +3,7 @@
 #include "dungeon/item.h"
 #include "shared/entity.h"
 /* Starts Golem's attack on the tile it faces, with or without checking for a target first. */
-#include "dungeon/monster/golem/actor_action_display_g00034.h"
+#include "dungeon/monster/golem/golem_front_attack.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/sprite_frame_state.h"
@@ -23,7 +23,7 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     ActorRecord *target_actor;
     s32 result;
     s32 accuracy;
-    u16 state_flags;
+    u16 turn_flags;
 
     acting_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -38,13 +38,13 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return result;
     }
 
-    state_flags = g_dungeon_status.flags;
-    if (state_flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         result = MONSTER_ATTACK_DEFERRED;
         return result;
     }
     if (!(acting_actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-        if (state_flags & TURN_PLAYER_STEP) {
+        if (turn_flags & TURN_PLAYER_STEP) {
             result = MONSTER_ATTACK_DEFERRED;
             return result;
         }

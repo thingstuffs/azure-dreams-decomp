@@ -7,7 +7,7 @@
 #include "shared/object_index_slots.h"
 #include "town/data.h"
 #include "slus/data.h"
-#include "town/person/person_object_lifecycle_g00659.h"
+#include "town/person/person_object_lifecycle.h"
 
 
 /* trget_psn_ang_set: turn the object in a slot to a table direction; a person also reloads its normal animations, the

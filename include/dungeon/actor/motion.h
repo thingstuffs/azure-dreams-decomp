@@ -36,18 +36,12 @@ void update_actor_turn_with_hp_decay(ActorRecord *body, ObjectPosition *position
 
 void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct ActorHopState;
-struct ActorHopMotion;
-struct ActorHopParams;
-struct ActorHopExtra;
-
 void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct CallbackOwner;
 s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor_body);
 
 

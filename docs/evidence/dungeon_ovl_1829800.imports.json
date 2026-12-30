@@ -230,7 +230,7 @@
       "view_bytes": 16,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_1829800.imports.json",
-      "declaration": "include/dungeon/menu/select.h"
+      "declaration": "include/dungeon/menu/familiar_formation_menu.h"
     }
   },
   "function_maps": {

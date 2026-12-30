@@ -34,7 +34,7 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     struct SpriteBundle **animation_resource;
     s16 state_timer;
     s32 velocity_x;
-    s32 velocity_y;
+    s32 velocity_component;
     s32 speed_work;
     s32 flags_position_or_velocity;
     s32 clut;
@@ -105,8 +105,8 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         actor->action_timer = state_timer;
         velocity_x = motion->velocity_x.v;
         motion->velocity_x.v = velocity_x - velocity_x / 4;
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_y.v = velocity_y - velocity_y / 4;
+        velocity_component = motion->velocity_y.v;
+        motion->velocity_y.v = velocity_component - velocity_component / 4;
         break;
 
     case ACTOR_RECOIL_SLIDE:
@@ -154,8 +154,8 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
             flags_position_or_velocity = motion->velocity_x.v;
             speed_work >>= 1;
             motion->velocity_y.v = speed_work;
-            velocity_y = flags_position_or_velocity >> 1;
-            flags_position_or_velocity += velocity_y;
+            velocity_component = flags_position_or_velocity >> 1;
+            flags_position_or_velocity += velocity_component;
             motion->velocity_x.v = flags_position_or_velocity;
             flags_position_or_velocity = speed_work >> 1;
             speed_work += flags_position_or_velocity;

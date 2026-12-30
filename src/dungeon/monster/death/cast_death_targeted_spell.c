@@ -18,7 +18,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/death.h"
-#include "dungeon/monster/death/actor_status_flags_g00165.h"
+#include "dungeon/monster/death/death_sleep_and_mp_recovery.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/death_frames.h"

@@ -1,4 +1,4 @@
-#include "town/person/four_slot_object_owner_g00628.h"
+#include "town/shop/storage_list_display_setup.h"
 #include "town/menu.h"
 #include "town/person.h"
 #include "town/shop.h"

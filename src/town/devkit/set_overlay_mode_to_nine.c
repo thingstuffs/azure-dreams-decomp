@@ -1,8 +1,8 @@
 #include "town/devkit.h"
 #include "town/devkit/mode.h"
 
-/* Sets the overlay mode in the devkit state block to 9. */
-int set_overlay_mode_to_nine(void)
+/* Sets the overlay mode among the script's variables to 9. */
+void set_overlay_mode_to_nine(void)
 {
-    return *(s32 *)&devkit_state_block_pointer->flag_bits[(u32)&devkit_state_overlay_work.mode] = 9;
+    *(s32 *)(devkit_flag_page_work.image_base + (s32)&script_overlay_mode) = 9;
 }

@@ -1,5 +1,5 @@
 #include "engine/graphics/texture_decode.h"
-#include "slus/owned_80047338.h"
+#include "engine/graphics/pack_texture_into_vram_wide.h"
 
 #include "engine/graphics.h"
 #include "sdk/libgpu.h"

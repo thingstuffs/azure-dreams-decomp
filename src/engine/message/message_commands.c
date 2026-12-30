@@ -106,33 +106,33 @@ void show_message_and_wait_button(const char *text)
 void dispatch_two_choice_message(char *message)
 {
     char *cursor;
-    u32 address;
-    u8 *buffer;
+    u32 choice_target;
+    u8 *choice_script;
 
     cursor = message_conversion_buffer;
     *cursor++ = SCRIPT_OP_CLEAR_TEXT_WINDOW;
     strcpy(cursor, message);
 
-    buffer = message_conversion_buffer;
-    cursor = strrchr(buffer, 0);
+    choice_script = message_conversion_buffer;
+    cursor = strrchr(choice_script, 0);
     *cursor++ = SCRIPT_OP_CHOICE_MENU;
     *cursor++ = 2;
     *cursor++ = SCRIPT_OP_JUMP_BY_CHOICE;
 
-    address = (u32)message_embedded_control_words;
-    cursor[1] = address >> 8;
-    cursor[2] = address >> 16;
-    cursor[0] = address;
-    cursor[3] = address >> 24;
+    choice_target = (u32)message_embedded_control_words;
+    cursor[1] = choice_target >> 8;
+    cursor[2] = choice_target >> 16;
+    cursor[0] = choice_target;
+    cursor[3] = choice_target >> 24;
     cursor += SCRIPT_CHOICE_ADDRESS_BYTES;
 
-    address += 4;
-    cursor[1] = address >> 8;
-    cursor[0] = address;
-    cursor[2] = address >> 16;
-    cursor[3] = address >> 24;
+    choice_target += 4;
+    cursor[1] = choice_target >> 8;
+    cursor[0] = choice_target;
+    cursor[2] = choice_target >> 16;
+    cursor[3] = choice_target >> 24;
 
-    message_mode_handlers[message_handler_mode](buffer);
+    message_mode_handlers[message_handler_mode](choice_script);
     message_embedded_control_words[0] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw1, 0, SCRIPT_OP_PARK);
     message_embedded_control_words[1] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw2, 0, SCRIPT_OP_PARK);
 }
@@ -140,7 +140,7 @@ void dispatch_two_choice_message(char *message)
 /* Shows the text with the standard suffix as a two-choice message; the answers set sn_win_sw1 and sn_win_sw2. */
 void dispatch_two_choice_message_with_suffix(const char *text)
 {
-    u8 *buffer;
+    u8 *choice_script;
     char *cursor;
     char *text_start;
     u32 word_addr;
@@ -151,12 +151,12 @@ void dispatch_two_choice_message_with_suffix(const char *text)
     strcpy(cursor, text);
     text_start = cursor;
     strcat(text_start, message_appended_suffix);
-    buffer = message_conversion_buffer;
-    cursor = strrchr(buffer, 0);
+    choice_script = message_conversion_buffer;
+    cursor = strrchr(choice_script, 0);
     *cursor = SCRIPT_OP_CHOICE_MENU;
     cursor++;
     *cursor = 2;
-    cursor = cursor - (-1);
+    cursor -= -1;
     *cursor = SCRIPT_OP_JUMP_BY_CHOICE;
     cursor++;
     word_ptr = &message_primary_output_control_word;
@@ -172,7 +172,7 @@ void dispatch_two_choice_message_with_suffix(const char *text)
     cursor[2] = word_addr >> 16;
     cursor[0] = word_addr;
     cursor[3] = word_addr >> 24;
-    message_mode_handlers[message_handler_mode](buffer);
+    message_mode_handlers[message_handler_mode](choice_script);
     word_ptr[-1] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw1, 0, SCRIPT_OP_PARK);
     message_output_control_word = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw2, 0, SCRIPT_OP_PARK);
 }

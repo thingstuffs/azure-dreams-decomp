@@ -1,6 +1,6 @@
 /* Create randomized radial offset effects. */
 #include "engine/graphics/sprite_animation.h"
-#include "town/player/radial_offset_effects_g00543.h"
+#include "town/scene/common/effect/random_radial_sprite_effects.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/player.h"
@@ -48,7 +48,7 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
     s32 angle_step;
     s32 velocity_y;
     s32 object_index;
-    s32 angle_component;
+    s32 launch_speed;
     s32 spawn_height;
     u16 initial_z;
     ObjectNodeHeader *object;
@@ -79,11 +79,11 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
             record.velocity_y.v = velocity_y;
             object = create_randomized_offset_effect(record_ptr, (s16)angle);
             if (object != 0) {
-                angle_component = rsin(angle) << 5;
-                if (angle_component < 0) {
-                    angle_component = -angle_component;
+                launch_speed = rsin(angle) << 5;
+                if (launch_speed < 0) {
+                    launch_speed = -launch_speed;
                 }
-                object->position->velocity_z.v = -angle_component;
+                object->position->velocity_z.v = -launch_speed;
             }
             angle += angle_step;
         }

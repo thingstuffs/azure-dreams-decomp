@@ -124,9 +124,9 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
 }
 
 /* Creates a particle at an offset from the parent that accelerates back toward it, and lives for at most about an
- * eighth of duration updates. */
-void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction, s32 color, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
-    s16 ticks;
+ * eighth of initial_intensity updates. */
+void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction, s32 color, s32 initial_intensity, s32 offset_x, s32 offset_y, s32 offset_z) {
+    s16 intensity;
     ReturningParticleBody *point;
     ObjectNodeHeader *effect;
 
@@ -140,12 +140,12 @@ void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction
         point->origin_x = parent->position->x.w.i;
         point->origin_y = parent->position->y.w.i;
         point->origin_z = parent->position->z.w.i;
-        ticks = duration;
-        point->acceleration_x = -(offset_x << 16) / (ticks / 8) / 16;
-        point->acceleration_y = -(offset_y << 16) / (ticks / 8) / 16;
-        point->acceleration_z = -(offset_z << 16) / (ticks / 8) / 16;
+        intensity = initial_intensity;
+        point->acceleration_x = -(offset_x << 16) / (intensity / 8) / 16;
+        point->acceleration_y = -(offset_y << 16) / (intensity / 8) / 16;
+        point->acceleration_z = -(offset_z << 16) / (intensity / 8) / 16;
         point->direction = direction;
-        point->intensity = ticks;
+        point->intensity = intensity;
         register_node(effect, draw_actor_effect_points);
         point->color = color;
     }

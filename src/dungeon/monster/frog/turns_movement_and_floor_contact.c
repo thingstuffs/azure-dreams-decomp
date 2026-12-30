@@ -2,7 +2,7 @@
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor.h"
-#include "dungeon/actor/movement_path_g00371.h"
+#include "dungeon/monster/frog/turns_movement_and_floor_contact.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/awareness.h"
@@ -413,7 +413,7 @@ void choose_and_queue_actor_step(ActorRecord *body, ObjectPosition *unused_posit
                     flags_or_heading = ACTOR_CONFUSION_ROLLED;
                     marked_flags |= flags_or_heading;
                     actor->creature.property_flags = marked_flags;
-                    actor->creature.facing = (actor->creature.facing + ((generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT));
+                    actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
                 }
             }
             goto init_loop;

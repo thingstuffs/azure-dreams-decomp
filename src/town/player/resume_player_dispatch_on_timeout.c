@@ -1,6 +1,6 @@
 #include "common.h"
 struct TownPlayerRecord;
-#include "town/player/object_initialization_g00546.h"
+#include "town/player/state/four_tick_waits_with_fixed_facing.h"
 #include "shared/position_views.h"
 #include "town/player.h"
 

@@ -35,7 +35,7 @@ enum SelectionShadeState {
 #include "shared/pad_state.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
-#include "dungeon/menu/select.h"
+#include "dungeon/menu/familiar_formation_menu.h"
 #include "dungeon/item.h"
 #include "slus/animation_tick_data.h"
 #include "shared/object_flags.h"
@@ -114,7 +114,7 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL_FT4;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         blink = NODE_BODY(object);
         blink->owner = owner;
     }
@@ -143,7 +143,7 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
     u32 input_facing;
     u32 selected_slot;
     u16 direction;
-    s16 facing;
+    s16 approach_direction;
     u16 x;
     u16 y;
     u8 shade;
@@ -214,13 +214,13 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                 preview_sprite = menu->extra[selected_slot]->sprite;
                 familiar = player->tail.player.familiars[selected_slot];
                 direction = get_rounded_facing_and_rounding_flag(FORMATION_CENTER_COORD, FORMATION_CENTER_COORD, preview_sprite->tile_x, preview_sprite->tile_y, &y);
-                facing = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
-                if (((facing - DIRECTION_QUARTER_TURN) & DIRECTION_MASK) !=
+                approach_direction = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
+                if (((approach_direction - DIRECTION_QUARTER_TURN) & DIRECTION_MASK) !=
                     GAME_STATE->familiar_direction[menu->selected_slot]) {
-                    facing = (facing - DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
-                    GAME_STATE->familiar_direction[menu->selected_slot] = facing;
-                    familiar->creature.approach_direction = facing;
-                    append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_FORMATION, menu->selected_slot, facing);
+                    approach_direction = (approach_direction - DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
+                    GAME_STATE->familiar_direction[menu->selected_slot] = approach_direction;
+                    familiar->creature.approach_direction = approach_direction;
+                    append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_FORMATION, menu->selected_slot, approach_direction);
                     if (GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ?
                                                        MENU_ACTOR_L2_FAMILIAR : MENU_ACTOR_R2_FAMILIAR] ==
                         GAME_STATE->familiar_direction[menu->selected_slot]) {
@@ -510,17 +510,17 @@ void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *
     preview->ground_height = 0;
     red = menu_sprite->color.c.r;
     if (preview->slot != preview->owner->selected_slot) {
-        red = red >> 1;
+        red >>= 1;
     }
     sprite->color.c.r = red;
     green = menu_sprite->color.c.g;
     if (preview->slot != preview->owner->selected_slot) {
-        green = green >> 1;
+        green >>= 1;
     }
     sprite->color.c.g = green;
     blue = menu_sprite->color.c.b;
     if (preview->slot != preview->owner->selected_slot) {
-        blue = blue >> 1;
+        blue >>= 1;
     }
     sprite->color.c.b = blue;
 }

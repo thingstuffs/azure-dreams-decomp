@@ -8,7 +8,7 @@
 #include "engine/graphics.h"
 
 #include "dungeon/player/input.h"
-#include "dungeon/menu/select.h"
+#include "dungeon/menu/familiar_formation_menu.h"
 #include "dungeon/actor/state_ids.h"
 
 /* Holds the player's idle pose until a button is pressed, then plays the exit frames. Action input can start the

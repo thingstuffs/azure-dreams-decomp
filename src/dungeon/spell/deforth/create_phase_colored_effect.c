@@ -29,7 +29,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
     PhaseColoredOrbitBody *body;
     ObjectPosition *coords;
     ObjectNodeHeader *node;
-    s32 end_z;
+    s32 center_z;
 
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
@@ -68,8 +68,8 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         coords->velocity_x.v = coords->x.v;
         coords->velocity_y.v = coords->y.v;
         coords->velocity_z.v = coords->z.v;
-        end_z = coords->velocity_z.v + (body->orbit_scale << 16);
-        coords->velocity_z.v = end_z;
+        center_z = coords->velocity_z.v + (body->orbit_scale << 16);
+        coords->velocity_z.v = center_z;
         return node;
     }
     return node;

@@ -27,6 +27,6 @@ SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 
         entry++;
     } while (!(entry_flags & SPRITE_PART_LAST));
 
-    *idx_out = *idx_out - (entry_count >> 1);
+    *idx_out -= entry_count >> 1;
     return match_address;
 }

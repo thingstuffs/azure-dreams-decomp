@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/map/resource.h"
 #include "town/map/saved_sound_data.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* town_sd_se_load_init: Set the saved and the pending town sounds to -1 and clear the music hold. */
 void town_sd_se_load_init(void) {

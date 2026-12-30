@@ -24,7 +24,7 @@ struct ActorRecord;
 /* Starts Hikewne's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy. */
 s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
-    s32 result;
+    s32 attack_started;
     s32 action_ready;
     ActorRecord *nearby_actor;
     u8 path_length;
@@ -42,7 +42,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     nearby_actor = probe_directional_neighbor(
         actor_data, sprite->tile_x, sprite->tile_y,
         actor_data->creature.facing);
-    result = 0;
+    attack_started = 0;
 
     if (check_entity_interaction_compatibility(actor_data, nearby_actor) == 0) {
         return action_ready;
@@ -75,11 +75,11 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (try_claim_dungeon_action_slot(actor_data) != 0) {
         return MONSTER_ATTACK_DEFERRED;
     }
-    result = action_ready;
+    attack_started = action_ready;
 
     body->action_phase = 0;
     body->action_timer = 0;
-    if (result != MONSTER_ATTACK_REJECTED) {
+    if (attack_started != MONSTER_ATTACK_REJECTED) {
         s32 facing;
 
         body->action_callback.handler = 0;
@@ -90,5 +90,5 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         prepare_directional_attack(actor_data, sprite, facing, ATTACK_ADJACENT_TILE, 0);
     }
 
-    return result;
+    return attack_started;
 }

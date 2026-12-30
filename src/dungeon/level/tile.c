@@ -29,7 +29,7 @@ struct ObjectNodeHeader;
 #include "shared/game_work.h"
 #include "shared/dir_step.h"
 #include "modules/dungeon_engine_tile_map_abi_views.h"
-#include "modules/dungeon_engine_tile_map_fragment_b4f0c.h"
+#include "dungeon/level/check_diagonal_side_height.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "dungeon/player/held_item_kind_data.h"
@@ -211,7 +211,7 @@ enum TileFlagUpdateMask {
 };
 
 /* Sets flags on a map cell; given an occupant count mask instead, raises that side's count by one, stopping at 3. */
-void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 flags)
+void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 update_mask)
 {
     GameWork *game_work = &g_game_work;
     DungeonGenerationCell *cells = game_work->map.cells;
@@ -220,13 +220,14 @@ void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 flags)
     u16 new_flags;
 
     cell = &cells[x + (y << game_work->map.shiftX)];
-    if (flags & TILE_DIRECT_SET_MASK) {
-        new_flags = cell->flags | flags;
+    if (update_mask & TILE_DIRECT_SET_MASK) {
+        new_flags = cell->flags | update_mask;
     } else {
-        cycled_flags = ((cell->flags & flags) + (flags & TILE_OCCUPANT_COUNT_UNITS)) & TILE_OCCUPANT_COUNT_MASK;
-        cell->flags &= ~flags;
+        cycled_flags = ((cell->flags & update_mask) + (update_mask & TILE_OCCUPANT_COUNT_UNITS)) &
+            TILE_OCCUPANT_COUNT_MASK;
+        cell->flags &= ~update_mask;
         if (cycled_flags == 0) {
-            if (flags == TILE_PLAYER_SIDE_COUNT_MASK) {
+            if (update_mask == TILE_PLAYER_SIDE_COUNT_MASK) {
                 cycled_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             } else {
                 cycled_flags = TILE_OTHER_SIDE_COUNT_MASK;
@@ -286,24 +287,24 @@ s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *fla
 
 /* Clears flags on a map cell or lowers a side's occupant count, not below 0. The item flag stays while two or more
  * items lie on the tile. */
-void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags)
+void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 update_mask)
 {
     DungeonGenerationCell *cells;
     MapGrid *map;
 
     cells = g_game_work.map.cells;
     map = &g_game_work.map;
-    if (flags & TILE_DIRECT_CLEAR_MASK) {
-        if (flags & TILE_HAS_ITEM) {
+    if (update_mask & TILE_DIRECT_CLEAR_MASK) {
+        if (update_mask & TILE_HAS_ITEM) {
             s16 cell_x = x;
             s16 cell_y = y;
 
             if (count_floor_items_at_tile(cell_x, cell_y) >= 2) {
                 return;
             }
-            cells[cell_x + (cell_y << map->shiftX)].flags &= ~flags;
+            cells[cell_x + (cell_y << map->shiftX)].flags &= ~update_mask;
         } else {
-            cells[(s16)x + ((s16)y << map->shiftX)].flags &= ~flags;
+            cells[(s16)x + ((s16)y << map->shiftX)].flags &= ~update_mask;
         }
     } else {
         s32 cell_x = (s16)x;
@@ -314,8 +315,8 @@ void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags)
 
         i = cell_x + (cell_y << map->shiftX);
         old_flags = cells[i].flags;
-        remainder = (old_flags & flags) - (flags & TILE_OCCUPANT_COUNT_UNITS);
-        cells[i].flags = old_flags & ~flags;
+        remainder = (old_flags & update_mask) - (update_mask & TILE_OCCUPANT_COUNT_UNITS);
+        cells[i].flags = old_flags & ~update_mask;
         if (remainder < 0) {
             remainder = 0;
         }
@@ -330,20 +331,20 @@ s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height
     s32 tile_flags;
     s32 side;
     u32 dir;
-    u16 saved;
+    u16 saved_dir;
     s16 h;
     s32 x;
     s32 y;
 
-    saved = direction;
+    saved_dir = direction;
     h = height;
     if (direction & DIRECTION_DIAGONAL_BIT) {
         x = tile_x;
         y = tile_y;
         for (side = -1; side < 2; side += 2) {
-            if (get_offset_map_cell_value_and_flags(x, y, (saved + side) & DIRECTION_MASK,
+            if (get_offset_map_cell_value_and_flags(x, y, (saved_dir + side) & DIRECTION_MASK,
                                                     &tile_flags) != CELL_KIND_EMPTY) {
-                dir = (saved + side) & DIRECTION_MASK;
+                dir = (saved_dir + side) & DIRECTION_MASK;
                 if (sample_terrain_surface_height(tile_center(x) + direction_x_offsets[dir],
                     tile_center(y) + direction_y_offsets[dir], h) > TERRAIN_NO_FLOOR) {
                     break;
@@ -359,10 +360,10 @@ s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height
 
 
 /* Checks movement clearance and classifies the destination height relative to the actor. */
-s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset) {
-    s16 offset_or_height;
+s16 check_movement_clearance_and_height(s16 move_angle, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset) {
+    s16 sampled_height;
     u16 *x_table;
-    u16 flags;
+    u16 cell_flags;
     u16 *flags_out;
     s32 direction;
     u32 x_shifted;
@@ -378,7 +379,7 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
     s32 move_result;
     s32 shifted_height;
 
-    direction = (move_flags >> DIRECTION_SHIFT) & DIRECTION_MASK;
+    direction = (move_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
     height = actor->creature.ground_height;
     x_shifted = tile_origin(sprite->tile_x);
     y_shifted = tile_origin(sprite->tile_y);
@@ -388,7 +389,7 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
     if (check_diagonal_side_height(direction, x_base >> TILE_SHIFT, y_base >> TILE_SHIFT,
                        height - height_offset) != 0) {
 
-        flags_out = &flags;
+        flags_out = &cell_flags;
         x_table = direction_x_offsets;
         x_pos = x_table[direction] + x_base;
         y_pos = direction_y_offsets[direction] + y_base;
@@ -410,33 +411,33 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
             }
         }
 
-        if (flags & (TILE_BLOCKED | TILE_HOVER_ONLY | TILE_HOLY_BEAM)) {
+        if (cell_flags & (TILE_BLOCKED | TILE_HOVER_ONLY | TILE_HOLY_BEAM)) {
             return MOVE_BLOCKED;
         }
 
-        if (flags & TILE_OCCUPANT_COUNT_MASK) {
+        if (cell_flags & TILE_OCCUPANT_COUNT_MASK) {
             s32 y_coord;
             s32 x_coord;
 
-            if (!(flags & TILE_CHECK_HEIGHT)) {
+            if (!(cell_flags & TILE_CHECK_HEIGHT)) {
                 move_result = MOVE_OCCUPIED;
                 return move_result;
             }
             x_pos &= 0xFFFF;
             x_coord = x_pos;
             y_coord = y_pos & 0xFFFF;
-            offset_or_height = sample_terrain_surface_height(x_coord, y_coord, height - height_offset);
+            sampled_height = sample_terrain_surface_height(x_coord, y_coord, height - height_offset);
             if (find_eligible_actor_at_tile_and_height(actor, x_pos >> TILE_SHIFT, y_coord >> TILE_SHIFT,
-                              offset_or_height)) {
+                              sampled_height)) {
                 move_result = MOVE_OCCUPIED;
                 return move_result;
             }
         } else {
-            offset_or_height = sample_terrain_surface_height(x_pos, y_pos,
+            sampled_height = sample_terrain_surface_height(x_pos, y_pos,
                                    height - height_offset);
         }
 
-        shifted_height = offset_or_height << 16;
+        shifted_height = sampled_height << 16;
         dest_height = shifted_height >> 16;
         if (dest_height >= TERRAIN_NO_FLOOR) {
             return MOVE_BLOCKED;
@@ -928,8 +929,8 @@ void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     s32 item_index;
     s32 item_word;
     DroppedItemNode *created;
-    u16 spawn_x;
-    u16 spawn_y;
+    u16 tile_x;
+    u16 tile_y;
 
     direction = FACING_DIRECTION(actor->creature.facing);
 
@@ -937,15 +938,15 @@ void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
                                  target_x - dir_step_x[direction],
                                  target_y - dir_step_y[direction],
                                  actor->creature.ground_height - HEIGHT_STEP);
-    spawn_x = target_x;
-    spawn_y = target_y;
+    tile_x = target_x;
+    tile_y = target_y;
     probe_result <<= 0x10;
     active_source = &primary_actor_record;
     if (probe_result == 0) {
         return 0;
     }
 
-    occupant = tile_finder_words(actor, spawn_x, spawn_y, actor->creature.ground_height);
+    occupant = tile_finder_words(actor, tile_x, tile_y, actor->creature.ground_height);
     if (occupant != 0) {
         if ((occupant->creature.property_flags & ACTOR_LIFTABLE) && actor == *active_source) {
             held_item_record.subtype = occupant->creature.species;

@@ -64,7 +64,8 @@
         "0x80175290": "0x8016F290",
         "0x80175298": "0x8016F298",
         "0x801752A0": "0x8016F2A0",
-        "0x81087200": "0x8016F174"
+        "0x81087200": "0x8016F174",
+        "0x80174574": "0x8016E250"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -250,7 +251,8 @@
         "0x80042B68": "0x80042B68",
         "0x80170F6C": "0x8016AF6C",
         "0x8017382C": "0x8016D82C",
-        "0x80174668": "0x80174668"
+        "0x80174668": "0x80174668",
+        "0x80174574": "0x8016E250"
       },
       "evidence": "LL3a attestation sha256:d2ef8fa78fa2a367aea1d43bce3f37d18e05bca011092f986fc562c32d9c7e51; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },

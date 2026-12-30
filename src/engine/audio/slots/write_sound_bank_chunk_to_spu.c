@@ -7,7 +7,7 @@
 
 /* Writes the next chunk of a bank's body to sound RAM. Returns the slot id once complete, -2 if more remains, -1 on
  * failure. */
-s32 write_sound_bank_chunk_to_spu(void *data, u32 write_size, s16 entry_id)
+s32 write_sound_bank_chunk_to_spu(void *body_chunk, u32 write_size, s16 entry_id)
 {
     s32 new_cursor;
     s32 end;
@@ -29,7 +29,7 @@ s32 write_sound_bank_chunk_to_spu(void *data, u32 write_size, s16 entry_id)
         write_size = remaining;
     }
 
-    if (SpuWrite(data, write_size) != write_size) {
+    if (SpuWrite(body_chunk, write_size) != write_size) {
         return -1;
     }
 

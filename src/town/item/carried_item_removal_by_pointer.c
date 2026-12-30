@@ -1,5 +1,5 @@
 /* Item pointer removal. */
-#include "town/shop/item_pointer_removal_g00615.h"
+#include "town/item/carried_item_removal_by_pointer.h"
 #include "town/shop.h"
 #include "shared/game_state.h"
 

@@ -2,9 +2,9 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/data.h"
-#include "town/person/mother_event_motion_g00670.h"
+#include "town/person/mother/mother_event_motion.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 #include "shared/direction.h"
 
 

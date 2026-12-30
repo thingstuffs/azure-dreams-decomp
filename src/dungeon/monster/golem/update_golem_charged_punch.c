@@ -30,7 +30,7 @@ enum GolemChargedPunchPhase {
 void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 state;
-    u16 flags;
+    u16 punch_sprite_flags;
     u16 sprite_flags;
     s16 timer;
 
@@ -51,8 +51,8 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         return;
 
     case GOLEM_CHARGED_PUNCH_PUNCH:
-        flags = sprite->flags;
-        if (flags & SPRITE_OFFSCREEN) {
+        punch_sprite_flags = sprite->flags;
+        if (punch_sprite_flags & SPRITE_OFFSCREEN) {
             body->action_phase = GOLEM_CHARGED_PUNCH_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             if (body->tail.scratch.golem.charge_state != GOLEM_PUNCH_TARGET_LOCKED) {
@@ -64,7 +64,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (sprite->frame_index != 2) {
             return;
         }
-        if (!(flags & SPRITE_ANIM_STEPPED)) {
+        if (!(punch_sprite_flags & SPRITE_ANIM_STEPPED)) {
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);

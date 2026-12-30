@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/map/resource.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 /* town_sdall_reserve: reserve the four town sound effect and sequence values. */
 void town_sdall_reserve(s16 effect_bank, s16 sound_command, s16 stream_index, s16 sequence_command) {

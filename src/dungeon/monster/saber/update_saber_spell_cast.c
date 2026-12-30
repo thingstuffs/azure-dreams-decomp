@@ -31,10 +31,10 @@
 
 static __inline__ void start_saber_item_animation(SpriteFrameState *sprite)
 {
-    u8 first_frame = saber_spell_effect_frames[0];
+    u8 effect_group = saber_spell_effect_frames[0];
 
     sprite->frameTable = saber_spell_effect_frames;
-    select_sprite_entry(sprite, first_frame, 0);
+    select_sprite_entry(sprite, effect_group, 0);
 }
 
 /* Sprite frame that releases Saber’s charged spell. */

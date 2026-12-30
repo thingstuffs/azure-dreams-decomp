@@ -105,7 +105,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
 
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, in_sprite, actor);
-            func_80174060(body, position, in_sprite, actor);
+            update_carried_monster(body, position, in_sprite, actor);
             return;
         }
 

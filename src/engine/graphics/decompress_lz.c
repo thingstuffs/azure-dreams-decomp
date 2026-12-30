@@ -30,7 +30,7 @@ u8 *decompress_lz(u8 *src, void *output) {
             bits_left = LZ_FLAG_BITS;
         }
         if ((flags & 1) == 0) {
-            flags = flags >> 1;
+            flags >>= 1;
             *dst = *src;
             src++;
             dst++;
@@ -38,7 +38,7 @@ u8 *decompress_lz(u8 *src, void *output) {
         }
 
         bits_left--;
-        flags = flags >> 1;
+        flags >>= 1;
         if (bits_left == 0) {
             flags = *src;
             src++;
@@ -46,7 +46,7 @@ u8 *decompress_lz(u8 *src, void *output) {
         }
         if ((flags & 1) == 0) {
             offset = (*src << 8) | src[1];
-            flags = flags >> 1;
+            flags >>= 1;
             if (offset == 0) {
                 break;
             }
@@ -58,11 +58,11 @@ u8 *decompress_lz(u8 *src, void *output) {
                 copy_count = *src + 1;
                 src++;
             }
-            offset = offset >> 4;
+            offset >>= 4;
 
         } else {
             bits_left--;
-            flags = flags >> 1;
+            flags >>= 1;
             if (bits_left == 0) {
                 flags = *src;
                 src++;
@@ -72,7 +72,7 @@ u8 *decompress_lz(u8 *src, void *output) {
                 copy_count = (flags & 1) << 1;
             }
             bits_left--;
-            flags = flags >> 1;
+            flags >>= 1;
             if (bits_left == 0) {
                 flags = *src;
                 src++;
@@ -80,7 +80,7 @@ u8 *decompress_lz(u8 *src, void *output) {
             }
             copy_count += 2;
             copy_count += flags & 1;
-            flags = flags >> 1;
+            flags >>= 1;
             offset = *src;
             src++;
             if (offset == LZ_SHORT_FARTHEST_CODE) {

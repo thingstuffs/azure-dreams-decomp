@@ -35,8 +35,7 @@ void create_beldo_item_effect(void)
         body = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         sprite_alias = object->sprite;
-        sprite_alias->flags =
-            (sprite_alias->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
+        sprite_alias->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         body->owner = source_actor;
         object_pos = object->position;
         object_pos->x.w.i = source_pos->x.w.i;

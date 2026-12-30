@@ -13,7 +13,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
 /* apply_malicious_light_tile_item.c */
 s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action_type);
 
-/* create_and_initialize_player_tile_actor.c */
+/* spawn_salaman_on_player_tile.c */
 s32 spawn_salaman_on_player_tile(void);
 
 /* find_neighbor_outside_room.c */
@@ -22,7 +22,7 @@ s32 find_neighbor_outside_room(struct SpriteFrameState *sprite, s16 *direction);
 /* find_neighbor_inside_room.c */
 s32 find_neighbor_inside_room(struct SpriteFrameState *sprite, s16 *direction_out);
 
-/* forward_monster_coordinate_delta.c */
+/* calculate_planar_heading.c */
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 
 /* get_rounded_facing_and_rounding_flag.c */

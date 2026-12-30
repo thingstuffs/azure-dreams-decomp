@@ -1,6 +1,6 @@
 #include "shared/item_ids.h"
 #include "dungeon/monster/hikewne.h"
-#include "dungeon/monster/troll/update_actor_activity_state.h"
+#include "dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.h"
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -179,7 +179,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
                     return;
                 }
             }
-            if (func_80173EAC(body, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;

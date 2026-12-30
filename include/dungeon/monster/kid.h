@@ -9,15 +9,13 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/fade_effect.h"
 
-
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-
 /* The spawner stands once in each load slot. */
-struct ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor);
 
@@ -65,9 +63,6 @@ s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, str
 
 struct MonsterTintTransition;
 struct ObjectPosition;
-
-/* Linked copy of play_replacement_effect_and_restore_tint. */
-void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern s16 kid_sprite_vertex_y_offset;
 

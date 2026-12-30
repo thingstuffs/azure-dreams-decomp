@@ -63,6 +63,6 @@ s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *
     apply_entity_effects(&actor->creature);
     clear_item_slot(item);
     counters = &g_dungeon_status;
-    counters->activity_counts.parts.pending_action_count = counters->activity_counts.parts.pending_action_count - 1;
+    counters->activity_counts.parts.pending_action_count--;
     return 1;
 }

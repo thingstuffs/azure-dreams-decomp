@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/data.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 /* Clears bit 0 of the flags in the current state record. */
 void clear_dungeon_menu_flag(void) {

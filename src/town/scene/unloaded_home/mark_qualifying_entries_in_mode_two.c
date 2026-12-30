@@ -6,7 +6,7 @@
 #include "town/scene/indexed_values_data.h"
 
 #include "town/map/variant_data.h"
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 
 
 /* In mode 2, set bitmap_bit to 0x400 for enabled spawns 1-7 that are selected or always marked. For always-marked

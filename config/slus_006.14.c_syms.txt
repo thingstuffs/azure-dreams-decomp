@@ -13,6 +13,8 @@ D_80083498 = 0x80083498;
 D_80080A88 = 0x80080A88;
 /* slus/konami_runtime_w_8003BAF8 (r95 equate migration) */
 D_800812F8 = 0x800812F8;
+/* reset_six_object_leaf_records_second reads held_item_record.kind */
+D_80081484 = 0x80081484;
 /* slus/w_80050BA4, slus/w_80050DA8, slus/w_80051548, slus/w_80051F58 (r95 equate migration) */
 D_800814A0_abs = 0x800814A0;
 /* slus/w_80043FD0, slus/w_8004A330 (r95 equate migration) */

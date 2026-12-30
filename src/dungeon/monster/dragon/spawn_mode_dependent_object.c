@@ -33,7 +33,7 @@
 #include "dungeon/monster/turn_handler.h"
 #include "shared/spell_ids.h"
 
-ActorRecord *(*const resource03_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_dragon;
+ActorRecord *(*const resource03_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_dragon;
 void (*const resource03_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_monster_motion_and_facing;
 
 /* Creates Dragon at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
@@ -646,13 +646,13 @@ s16 resolve_dragon_turn_choice(ActorRecord *body, ObjectPosition *position, Spri
         result = 0;
         return result;
     case TURN_CHOICE_ACT:
-        entity->creature.movement_queue_state = entity->creature.movement_queue_state & PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (has_pending_dungeon_activity(entity) != 0) {
             break;
         }
                                 /* fall through */
     default:
-        entity->creature.movement_queue_state = entity->creature.movement_queue_state & PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if ((g_dungeon_status.flags & TURN_PLAYER_STEP) == 0) {
             result = 1;
             return result;
@@ -660,7 +660,7 @@ s16 resolve_dragon_turn_choice(ActorRecord *body, ObjectPosition *position, Spri
         break;
     }
     result = 0;
-    entity->creature.action_flags = entity->creature.action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+    entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }
 

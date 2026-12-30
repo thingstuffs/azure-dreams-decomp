@@ -16,6 +16,6 @@ enum NoiseState {
      * Noise. */
     NOISE_STATE_PLAY_FLUTE = 0x17,
 };
-struct ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

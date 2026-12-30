@@ -1,4 +1,4 @@
-#include "modules/town_ovl_64f0c0.h"
+#include "town/scene/pop_house/pop_house_entries.h"
 #include "common.h"
 #include "town.h"
 

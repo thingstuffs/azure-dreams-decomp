@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Passes the linked value times 1000 to format_decimal_field_space_padded_80058588, then moves the label off the screen. */
+/* Passes the linked value times 1000 to old_minigame_format_decimal_field_space_padded, then moves the label off the screen. */
 void old_slots_update_bet_label(SlotValueLabel *label) {
     u16 *flags;
     s16 state;
@@ -18,8 +18,8 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
     machine = label->machine;
     switch (state) {
     case SLOT_LABEL_SHOW:
-        format_decimal_field_space_padded_80058588(*label->units * OLD_SLOTS_UNIT, SLOT_LABEL_VALUE_WIDTH,
-                                                   label->text + SLOT_LABEL_VALUE_OFFSET);
+        old_minigame_format_decimal_field_space_padded(*label->units * OLD_SLOTS_UNIT, SLOT_LABEL_VALUE_WIDTH,
+                                                       label->text + SLOT_LABEL_VALUE_OFFSET);
         if (machine->state != SLOTS_CLOSE) {
             break;
         }

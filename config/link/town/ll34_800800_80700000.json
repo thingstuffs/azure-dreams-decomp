@@ -18,7 +18,7 @@
       "foff": "0x800fd8",
       "vma": "0x807007d8",
       "size": 144,
-      "evidence": "propagate_flag_pair_and_get_cursor_entry_value at TOWN +0x801478 calls this entry at +0x8014b0. The 36 words equal dev_report_kind_mode_sno after relocation; its four label strings equal the home image's and its two values are this image's mode and scene-number words.",
+      "evidence": "propagate_flag_pair_and_get_cursor_value at TOWN +0x801478 calls this entry at +0x8014b0. The 36 words equal dev_report_kind_mode_sno after relocation; its four label strings equal the home image's and its two values are this image's mode and scene-number words.",
       "bindings": {
         "0x80701FCC": "0x80700744",
         "0x80701FD8": "0x80700750",
@@ -42,7 +42,7 @@
         "0x80702670": "0x80700CD0",
         "0x80702714": "0x80700D74"
       },
-      "evidence": "reset_devkit_cursor_and_prepare_list calls this entry at TOWN +0x80142c and propagate_flag_pair_and_get_cursor_entry_value at +0x801484. The 37 words equal propagate_indexed_flag_pair after relocation; its pair table binds to this image's table at 0x80700638 and its three flag callees to this image's copies at 0x80700D74, 0x80700CD0 and 0x80700D20."
+      "evidence": "reset_devkit_cursor_and_prepare_list calls this entry at TOWN +0x80142c and propagate_flag_pair_and_get_cursor_value at +0x801484. The 37 words equal propagate_indexed_flag_pair after relocation; its pair table binds to this image's table at 0x80700638 and its three flag callees to this image's copies at 0x80700D74, 0x80700CD0 and 0x80700D20."
     },
     {
       "row": "town/func_808810FC",

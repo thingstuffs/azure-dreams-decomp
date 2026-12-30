@@ -12,17 +12,17 @@
 
 /* Keeps Beldo's sprite part at its owner's position plus the average of the current and previous attachment offsets
  * when available. Copies scale and flags and shades parts 1 and 2 by the owner's animation frame. */
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *position_out, SpriteFrameState *part_out)
 {
     SVECTOR offset;
     SpriteFrameState *source_part;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;
-    SpriteFrameState *motion_part;
+    SpriteFrameState *owner_sprite;
     s8 phase;
 
-    owner = root_data->owner;
+    owner = attachment->owner;
     source_part = owner->sprite;
     owner_position = owner->position;
 
@@ -34,18 +34,18 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPos
     position_out->y.w.i = owner_position->y.w.i;
     position_out->z.w.i = owner_position->z.w.i;
 
-    motion_part = owner->sprite;
-    if (get_sprite_attachment_offset(motion_part->source, motion_part, &offset,
-                      root_data->offset_id) != 0) {
+    owner_sprite = owner->sprite;
+    if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &offset,
+                      attachment->offset_id) != 0) {
         position_out->x.w.i +=
-            (offset.vx + root_data->previous_offset_x) / 2;
+            (offset.vx + attachment->previous_offset_x) / 2;
         position_out->y.w.i +=
-            (offset.vy + root_data->previous_offset_y) / 2;
+            (offset.vy + attachment->previous_offset_y) / 2;
         position_out->z.w.i +=
-            (offset.vz + root_data->previous_offset_z) / 2;
-        root_data->previous_offset_x = offset.vx;
-        root_data->previous_offset_y = offset.vy;
-        root_data->previous_offset_z = offset.vz;
+            (offset.vz + attachment->previous_offset_z) / 2;
+        attachment->previous_offset_x = offset.vx;
+        attachment->previous_offset_y = offset.vy;
+        attachment->previous_offset_z = offset.vz;
     }
 
     command = part_out->source;
@@ -54,7 +54,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPos
     part_out->flags = source_part->flags;
     command->code &= ~GPU_CODE_RAW_TEXTURE;
 
-    if (root_data->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
+    if (attachment->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
         phase = source_part->frame_index;
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
@@ -71,7 +71,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPos
         }
     }
 
-    if (root_data->offset_id == BELDO_PART_DIM_FIRST) {
+    if (attachment->offset_id == BELDO_PART_DIM_FIRST) {
         phase = source_part->frame_index;
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
@@ -90,7 +90,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPos
 
     advance_sprite_animation_and_textures(part_out);
     if (owner->flags & NODE_REMOVE) {
-        NODE_MARK_REMOVE(root_data);
+        NODE_MARK_REMOVE(attachment);
     }
 }
 

@@ -7,7 +7,7 @@
 
 #include "town/scene/event/home_responses.h"
 #include "town/scene.h"
-#include "town/scene/attach_scene_event_data_and_run_callback.h"
+#include "town/scene/player_home/init_home_bath_scene.h"
 #include "town/player/state.h"
 #include "town/scene/event.h"
 
@@ -21,17 +21,18 @@
  * dispatch, Weedy and Wreath have fixed ones. */
 u8 *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 new_code;
-    s32 status;
+    s32 entry_listed;
+    s32 home_rank;
     TownEventState *event;
     TownEventState *same_event;
 
     if (person_id == 0) {
         clear_script_flag_bit(F_sbs01_pad13);
         event = town_event_state;
-        status = check_event_value_in_list(event->selected_entry);
-        if (status == 0) {
-            status = town_scene_root->services->get_player_homerank(0);
-            if (status != HOME_RANK_FULLY_EXPANDED) {
+        entry_listed = check_event_value_in_list(event->selected_entry);
+        if (entry_listed == 0) {
+            home_rank = town_scene_root->services->get_player_homerank(0);
+            if (home_rank != HOME_RANK_FULLY_EXPANDED) {
                 return home_default_event_response;
             }
             new_code = find_first_enabled_entry_id();

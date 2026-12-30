@@ -15,7 +15,7 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/death.h"
-#include "dungeon/monster/death/actor_status_flags_g00165.h"
+#include "dungeon/monster/death/death_sleep_and_mp_recovery.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/death_frames.h"
@@ -26,6 +26,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
 #include "dungeon/monster/turn_handler.h"
+#include "dungeon/monster/kewne.h"
 
 static __inline__ void carry_out_death_action(enum TurnActionCode action,
                                               ActorRecord *body, ObjectPosition *position,
@@ -133,7 +134,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position,
             begin_carried_actor_state(body, position, sprite, actor);
             body->height_offset.parts.high -= body->action_data.halves.high;
             save_and_reset_death_motion(body);
-            func_801743F0(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

@@ -6,8 +6,6 @@
 #include "slus.h"
 #include "town/person/object.h"
 #include "town/event/state.h"
-struct Dst;
-struct Elem;
 #include "town/data.h"
 #include "shared/item_ids.h"
 

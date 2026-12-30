@@ -1,7 +1,7 @@
 /* Scene slot initialization. */
 #include "shared/town_person_ids.h"
 #include "town/scene/slot_initializers.h"
-#include "town/scene/scene_slot_initialization_g00668.h"
+#include "town/person/init/init_hunters_52_54_56.h"
 #include "town/scene.h"
 #include "town/person/object.h"
 

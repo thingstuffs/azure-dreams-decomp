@@ -3,6 +3,6 @@
 #include "town/scene/event.h"
 #include "town/scene.h"
 
-s32 forward_context_request_to_handler_c_68(SceneObjectSet *set, s32 entry_index) {
+s32 forward_square_pad48_choice_flag(SceneObjectSet *set, s32 entry_index) {
     return apply_choice_flag_if_entry_flagged(set, entry_index);
 }

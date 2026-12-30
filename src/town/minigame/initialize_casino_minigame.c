@@ -22,7 +22,7 @@ s32 initialize_casino_minigame(void)
     const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
     BettingWheel *wheel;
-    BettingPanel *digit;
+    BettingPanel *panel;
     ObjectPosition *position;
     LitMeshSprite *mesh;
     s32 index;
@@ -77,11 +77,11 @@ s32 initialize_casino_minigame(void)
         bet_effect->panels[index] = node;
         if (node != 0) {
             register_node(node, draw_linked_lit_meshes);
-            digit = NODE_BODY(node);
+            panel = NODE_BODY(node);
             position = node->position;
             node->update_callback = update_wheel_bet_field;
-            digit->game = bet_effect;
-            digit->index = index;
+            panel->game = bet_effect;
+            panel->index = index;
             mesh = (LitMeshSprite *)node->sprite;
             mesh->clut = 0;
             mesh->flags = 0;
@@ -96,12 +96,12 @@ s32 initialize_casino_minigame(void)
             mesh->scale[1] = ONE;
             mesh->scale[2] = ONE;
             mesh->color.word = COLOR_NEUTRAL;
-            mesh->mesh_index = casino_field_mesh_ids[digit->index];
+            mesh->mesh_index = casino_field_mesh_ids[panel->index];
             position->x.v = (index << 23) + 0x04600000;
             position->y.v = WORLD_UNITS(0x360);
             position->z.v = 0;
-            digit->interaction_script = interaction_script;
-            init_scene_node_mode_3(&digit->scene, position, casino_field_bounds);
+            panel->interaction_script = interaction_script;
+            init_scene_node_mode_3(&panel->scene, position, casino_field_bounds);
         }
     }
 

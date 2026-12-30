@@ -374,7 +374,6 @@ typedef struct BlockSpriteBody {
     u16 *owner_flags;
 } BlockSpriteBody;
 void advance_block_sprite_entries(BlockSpriteBody *block);
-struct Inner;
 void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void add_hp_delta_and_show_popup(ActorRecord *target, s32 unused, ActorRecord *source);
 
@@ -412,7 +411,6 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller);
 /* Functions and data declared for other files. */
 s32 draw_shaded_textured_cylinder(struct OrbitBurstSpell *spell, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
 
-struct EffectColor;
 void apply_timed_status_to_target(ActorRecord *target, s32 variant, ActorRecord *source);
 void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 

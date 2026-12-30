@@ -173,7 +173,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         }
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            func_80174250(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

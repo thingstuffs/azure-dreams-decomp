@@ -9,7 +9,7 @@
 #include "shared/audio_commands.h"
 #include "engine/graphics.h"
 /* Shaded particle rendering, scattered sprite motion, and projectile burst and impact effects. */
-#include "dungeon/effect/particle/render_textured_effect_parts.h"
+#include "dungeon/spell/neabreath.h"
 #include "dungeon/effect/particle.h"
 #include "common.h"
 #include "shared/object_flags.h"
@@ -20,7 +20,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
-#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/actor.h"
@@ -72,7 +72,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         sprite = object->sprite;
         sprite->tpage_abr = blend_mode;
         sprite->depth_bias = 0;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = object->position;
         position->x.w.i = offset_x;
         position->y.w.i = offset_y;
@@ -173,13 +173,13 @@ void move_and_animate_sprite_until_expired(SparkMotionBody *motion, ObjectPositi
     s32 more_updates;
 
     motion->remaining_ticks--;
-    motion->velocity_x = motion->velocity_x + motion->accel_x;
-    motion->velocity_y = motion->velocity_y + motion->accel_y;
-    motion->velocity_z = motion->velocity_z + motion->accel_z;
-    position->x.v = position->x.v + motion->velocity_x;
-    position->y.v = position->y.v + motion->velocity_y;
+    motion->velocity_x += motion->accel_x;
+    motion->velocity_y += motion->accel_y;
+    motion->velocity_z += motion->accel_z;
+    position->x.v += motion->velocity_x;
+    position->y.v += motion->velocity_y;
     textured_effect_update_flag = NEABREATH_UPDATED;
-    position->z.v = position->z.v + motion->velocity_z;
+    position->z.v += motion->velocity_z;
 
     switch (motion->anim_mode) {
     case MOTION_ANIMATE_EACH_TICK:
@@ -356,7 +356,7 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 
         effect->update_callback = &cycle_moving_effect_phase;
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
-        render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = effect->position;
         position->x.w.i = source->position->x.w.i + offset_x;
         position->y.w.i = source->position->y.w.i + offset_y;

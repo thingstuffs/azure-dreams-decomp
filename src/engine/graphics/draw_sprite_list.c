@@ -15,11 +15,11 @@ void draw_sprite_list(void)
     SpriteQuadScratch *scratch;
     SpriteQuadPacket *prim;
     SpritePartCommand *sprite;
-    GpuContext **contexts;
+    GpuContext **frame_slot;
 
     scratch = SPRITE_SCRATCH;
     prim = g_game_work.draw_buffer->packetCursor;
-    contexts = &g_game_work.draw_buffer;
+    frame_slot = &g_game_work.draw_buffer;
     scratch->translation.vz = 0;
     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = scratch->vertices[3].vz = 0;
     PushMatrix();
@@ -105,5 +105,5 @@ void draw_sprite_list(void)
     }
 
     PopMatrix();
-    contexts[0]->packetCursor = prim;
+    frame_slot[0]->packetCursor = prim;
 }

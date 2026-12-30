@@ -5,6 +5,7 @@
 /* Noise actor creation and randomized moving, fading effects. */
 #include "dungeon/actor/state_ids.h"
 #include "shared/monster_ids.h"
+#include "dungeon/effect/mesh.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -73,14 +74,14 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     effect_state->effect_id = effect_id;
     effect_state->remaining = 0x14;
     effect_state->duration = 0x14;
-    register_node(effect, &func_80170D2C);
+    register_node(effect, &queue_projected_points_with_additive_blend);
     effect_state->base_color.word = color;
     effect_state->output_color = color;
 }
 
 /* Creates Noise at a tile. The spawn flags choose its side; with no flag set it starts asleep half of the time
  * unless it resists sleep. */
-ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     ActorRecord *spawned_actor;
@@ -114,7 +115,7 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         position->z.w.i = spawn_height;
         node_sprite = obj->sprite;
         sprite = node_sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = saved_tile_y;
         sprite->frameTable = direction_frames;
         sprite->tile_x = saved_tile_x;
@@ -130,7 +131,7 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             spawned_actor->creature.property_flags = property_flags;
             spawned_actor->creature.state_flags = state_flags;
         } else {
-            if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
                 if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     roll = generate_random_value();
                     if (roll & 1) {
@@ -141,7 +142,7 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, flags);
+        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_noise_behavior;

@@ -24,8 +24,8 @@ node header through NODE_HEADER() (include/shared/object_node.h); the remaining 
 The server's BIOS stubs (B(5Ch) _card_status, B(5Dh) _card_wait, A(ABh) _card_info, A(ACh) _card_load,
 B(4Eh) _card_write, B(50h) _new_card at 0x80408644..0x804086CC; li t2,0xA0/0xB0; jr t2; li t1,n) and its libcard
 entries InitCARD2 / StartCARD2 / StopCARD2 (assembler rows main/func_80021798..B8, linked at their placeholder)
-get address-suffixed names in config/names.tsv (`_card_status_80408644`, `InitCARD2_80408798`, ...): the plain
-names are the retail SLUS entries.  They lower to the same func_<address> symbols, so the calls keep their bytes.
+get names of their own in config/names.tsv (`card_server__card_status` at 0x80408644, `InitCARD2_80408798`, ...): the
+plain names are the retail SLUS entries.  They lower to the same func_<address> symbols, so the calls keep their bytes.
 
 ## Rows at their true address
 

@@ -26,7 +26,7 @@
       "view_bytes": 10,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_tile_directions.imports.json",
-      "declaration": "include/town/map/flagged_tile_scan_g00593.h"
+      "declaration": "include/town/map/camera_tile_transparency.h"
     },
     "D_80081508": {
       "symbol": "D_80081508",

@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_item_menu_object_lifecycle_g00600.imports.json",
-      "declaration": "include/town/shop/item_menu_object_lifecycle_g00600.h"
+      "declaration": "include/town/shop/item_menu/item_menu_object_lifecycle.h"
     }
   },
   "views": {},

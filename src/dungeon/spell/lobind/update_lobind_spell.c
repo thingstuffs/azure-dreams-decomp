@@ -10,7 +10,7 @@
 
 /* Directional particle travel, target impact geometry, and timed status effects. */
 #include "shared/entity.h"
-#include "modules/dungeon_ovl_190681c.h"
+#include "dungeon/spell/lobind.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/effect.h"
@@ -94,7 +94,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         while (index_tiles_or_target_coord >= 0) {
             particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != 0) {
-                s16 flags;
+                s16 sprite_flags;
                 SpriteSourceEntry *tpl;
 
                 register_node(particle, project_sprite_chain);
@@ -117,10 +117,10 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
 
                 render_data->scale_x = render_data->scale_y = ONE;
                 render_data->tpage_abr = BLEND_ADD;
-                flags = render_data->flags;
+                sprite_flags = render_data->flags;
                 render_data->color.word = 0x101010;
                 render_data->frame_entry = template_data;
-                render_data->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                render_data->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 tpl = render_data->frame_entry;
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
@@ -179,7 +179,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             frames = index_tiles_or_target_coord << 2;
             effect->ticks_left = frames;
             tile_y_gap_or_target_coord = actor->creature.target_tile_x;
-            delta_x = motion->x.w.i;
+            delta_x = motion->x.w.i; /* the place now, then the distance, then the step of one tick */
             tile_y_gap_or_target_coord <<= TILE_SHIFT;
             index_tiles_or_target_coord = tile_y_gap_or_target_coord + TILE_SIZE / 2;
             frames = (s16)frames;

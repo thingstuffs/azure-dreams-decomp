@@ -2,7 +2,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/shade.h"
 #include "shared/object_node.h"
-#include "modules/dungeon_ovl_be1084.h"
+#include "dungeon/effect/particle/spell_particles.h"
 
 
 /* Advance and damp effect motion, fade its colors, and flag expiration. */

@@ -15,7 +15,8 @@ static __inline__ s32 step_down(s32 value)
 void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
 {
     s32 i;
-    s32 step;
+    s32 marker_y_offset;
+    s32 row_x_step;
     s32 start;
     s32 delta;
     s32 old_offset;
@@ -23,14 +24,14 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
 
     start = panel->start_row;
     delta = panel->target_row - start;
-    step = (delta * (panel->frame << 4)) / panel->frames;
-    step += 10;
-    panel->entries[CARD_OPTION_MARKER]->block->fields.y = start * 16 + step;
+    marker_y_offset = (delta * (panel->frame << 4)) / panel->frames;
+    marker_y_offset += 10;
+    panel->entries[CARD_OPTION_MARKER]->block->fields.y = start * 16 + marker_y_offset;
 
     for (i = 0; i < CARD_OPTION_COUNT; i++) {
         old_offset = panel->row_offsets[i];
         panel->row_offsets[i] = i == panel->target_row
-            ? (step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + step)
+            ? (row_x_step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + row_x_step)
             : step_down(old_offset);
         offset = panel->row_offsets[i];
         panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 0x24;

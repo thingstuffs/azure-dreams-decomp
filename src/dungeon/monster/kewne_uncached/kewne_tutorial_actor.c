@@ -2,7 +2,7 @@
 #include "shared/actor_status_ids.h"
 #include "shared/game_state.h"
 /* Kewne actor creation, script triggers, movement, and animation. */
-#include "dungeon/monster/kewne_uncached/create_entity_at_tile_center.h"
+#include "dungeon/monster/kewne_uncached/kewne_tutorial_actor.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/actor_property_flags.h"
@@ -24,7 +24,7 @@
 /* Creates the actor at a tile center and installs its script, movement, and animation callbacks. */
 ActorRecord *create_kewne_actor_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
-    SpriteFrameState *tile_state;
+    SpriteFrameState *sprite;
     ObjectPosition *position;
     ActorRecord *entity;
 
@@ -38,26 +38,26 @@ ActorRecord *create_kewne_actor_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y,
         node->update_callback = update_actor_scripts_and_motion;
         entity->creature.species = MONSTER_KEWNE_FIRST_VISIT;
         register_node(node, project_sprite_chain);
-        tile_state = node->sprite;
+        sprite = node->sprite;
         position = node->position;
-        tile_state->tile_x = tile_x;
-        tile_state->tile_y = tile_y;
-        tile_state->frameTable = kewne_uncached_idle_direction_frames;
-        position->x.w.i = tile_center(tile_state->tile_x);
-        position->y.w.i = tile_center(tile_state->tile_y);
+        sprite->tile_x = tile_x;
+        sprite->tile_y = tile_y;
+        sprite->frameTable = kewne_uncached_idle_direction_frames;
+        position->x.w.i = tile_center(sprite->tile_x);
+        position->y.w.i = tile_center(sprite->tile_y);
         position->z.w.i = spawn_height;
         entity->creature.facing = (get_direction_to_player(position) << DIRECTION_SHIFT);
         entity->creature.species = MONSTER_KEWNE;
         entity->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         entity->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-        initialize_actor_sprite_and_animation(node, position, tile_state, spawn_flags);
+        initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         entity->action_id = ACTOR_STATE_NONE;
         entity->route_room = ROUTE_ROOM_NONE;
         entity->action_callback.handler = dispatch_kewne_uncached_actions;
         entity->height_offset.parts.high = HOVER_HEIGHT;
         entity->creature.species = MONSTER_KEWNE_FIRST_VISIT;
         entity->creature.state_flags |= ACTOR_HOVERING;
-        try_move_actor_to_valid_position(entity, position, tile_state, entity);
+        try_move_actor_to_valid_position(entity, position, sprite, entity);
     }
     return entity;
 }

@@ -1,7 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/monster/death.h"
-#include "dungeon/monster/death/actor_status_flags_g00165.h"
+#include "dungeon/monster/death/death_sleep_and_mp_recovery.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"

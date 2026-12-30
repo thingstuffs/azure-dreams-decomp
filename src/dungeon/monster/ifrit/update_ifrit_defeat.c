@@ -1,5 +1,5 @@
 #include "shared/vector.h"
-#include "dungeon/effect/sprite/advance_timed_visual_effect.h"
+#include "dungeon/spell/ladown/mirrored_sprites_and_target_fade.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/ifrit.h"
@@ -40,7 +40,7 @@ enum IfritDefeatPhase {
  * actor. */
 void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    RECT rect = ifrit_texture_rects[0];
+    RECT rect = {832, 256, 64, 128};
     SignedPair16 center;
     ObjectNodeHeader *node;
     ActorImpactEffectBody *particle;

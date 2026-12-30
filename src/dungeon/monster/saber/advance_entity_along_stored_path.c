@@ -25,7 +25,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     s32 next_x;
     s32 next_y;
     s32 step_count;
-    s32 move_flags;
+    s32 tile_mask;
     s16 heading;
     s16 move_result;
     s16 x;
@@ -51,11 +51,11 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
 
     x = sprite->tile_x;
     y = sprite->tile_y;
-    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    update_map_cell_flags_with_item_limit(x, y, move_flags);
+    update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
     heading = get_rounded_facing_and_rounding_flag(
         x,
@@ -67,7 +67,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
 
     sprite->tile_x =
         actor->creature.path_x[actor->creature.action_param];
-    move_flags = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     sprite->tile_y =
         actor->creature.path_y[actor->creature.action_param];
     actor->creature.action_param++;
@@ -76,9 +76,9 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     next_y = sprite->tile_y;
 
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        move_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    set_tile_flags_or_count_occupant(next_x, next_y, move_flags);
+    set_tile_flags_or_count_occupant(next_x, next_y, tile_mask);
 
     actor->creature.facing = heading;
     if (move_result == MOVE_UP) {

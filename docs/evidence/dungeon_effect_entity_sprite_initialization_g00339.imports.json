@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_effect_entity_sprite_initialization_g00339.imports.json",
-      "declaration": "include/dungeon/effect/entity_sprite_initialization_g00339.h"
+      "declaration": "include/dungeon/monster/manoeva/item_disguise_creation_and_placement.h"
     }
   },
   "views": {},

@@ -14,7 +14,7 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
     SpriteFrameState *render;
     node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &previous->next);
     if (node != 0) {
-        s32 index;
+        s32 blend_mode;
 
         node->update_callback = jitter_effect_position_and_fade;
         register_node(node, draw_linked_segment_aligned_quads);
@@ -33,9 +33,9 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         render->source = command;
         render->scale_x = render->scale_y = ONE;
         render->color.word = COLOR_NEUTRAL;
-        index = blend_selector;
-        if (index != TRAIL_BLEND_OPAQUE) {
-            render->tpage_abr = (index - 1) << TPAGE_BLEND_SHIFT;
+        blend_mode = blend_selector;
+        if (blend_mode != TRAIL_BLEND_OPAQUE) {
+            render->tpage_abr = (blend_mode - 1) << TPAGE_BLEND_SHIFT;
             render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
         jitter->fade_step = 8;

@@ -1,5 +1,5 @@
 /* Load and render the object scene, fading in on entry and out on a transition request. */
-#include "engine/scene/slot_transition.h"
+#include "engine/scene/timed_scene_transition.h"
 #include "shared/runtime_dispatch.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"

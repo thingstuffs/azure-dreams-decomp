@@ -3,7 +3,7 @@
 #include "shared/entity.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/state.h"
-#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/hud/display_setup.h"
 
 
 /* Redraw the eight-place money field and update its cache when the player's dungeon money changes. */

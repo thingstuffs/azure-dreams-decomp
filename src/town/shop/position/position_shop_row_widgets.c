@@ -1,4 +1,4 @@
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 #include "town/shop/position.h"
 #include "slus.h"
 

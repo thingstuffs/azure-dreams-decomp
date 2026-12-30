@@ -13,27 +13,27 @@
 ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 layout_index, s32 mode, s32 *result_slot)
 {
     ObjectNodeHeader *root = card_message_object;
-    CardDevDialogDisplay *child = NODE_BODY(card_message_object);
+    CardDevDialogDisplay *dialog = NODE_BODY(card_message_object);
 
-    if (find_active_list_node_80047FD8(root) == 0) {
-        root = initialize_scene_object_in_buffer_8003C714(0, root, 0x1E1);
+    if (card_server_find_active_list_node(root) == 0) {
+        root = card_server_initialize_scene_object_in_buffer(0, root, 0x1E1);
         if (root == 0) {
-            printf_8007C040(card_message_assert_format, card_message_assert_filename, 0x299);
-            exit_8007BEF0(1);
+            card_server_printf(card_message_assert_format, card_message_assert_filename, 0x299);
+            card_server_exit(1);
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
         close_card_message_and_return_selection(card_message_object_mode != CARD_DIALOG_PROGRESS);
         card_message_object_flags &= ~NODE_REMOVE;
-        bzero_8007BFE0(child, 0x764);
+        card_server_bzero(dialog, 0x764);
     }
 
-    init_menu_entry_pointers(child, 6);
+    init_menu_entry_pointers(dialog, 6);
     /* The root node has no sprite part: its sprite slot carries the dialog's template display node, which the
      * update dispatch passes to the node's callback as its third (sprite) argument. */
-    root->sprite = (struct SpriteFrameState *)&child->template_node;
-    child->template_node.next = bind_dialog_template(child->entries);
-    card_dev_initialize_message_dialog_layout(child, owner, layout_index, mode, result_slot);
+    root->sprite = (struct SpriteFrameState *)&dialog->template_node;
+    dialog->template_node.next = bind_dialog_template(dialog->entries);
+    card_dev_initialize_message_dialog_layout(dialog, owner, layout_index, mode, result_slot);
     root->update_callback = initialize_card_dialog_layout_and_input;
     return root;
 }

@@ -1,6 +1,6 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/scene/service.h"
 
-void play_town_sound_1706(void) {
+void stop_town_sound_706(void) {
     town_scene_root->services->play_sound(0x1706);
 }

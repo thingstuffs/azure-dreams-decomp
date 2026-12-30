@@ -1,0 +1,89 @@
+#ifndef DUNGEON_LEVEL_SETUP_H
+#define DUNGEON_LEVEL_SETUP_H
+#include "dungeon/level/monster_spawn.h"
+#include "dungeon/player/item.h"
+#include "dungeon/player/saved_held_item_data.h"
+#include "engine/audio/data.h"
+#include "dungeon/globals.h"
+#include "sdk/libgte.h"
+#include "dungeon/level.h"
+#include "dungeon/level/scripted_boundary.h"
+#include "dungeon/level/sprite_bundle_data.h"
+#include "dungeon/player/camera_depth_presets_data.h"
+#include "dungeon/player/camera_pitch_presets_data.h"
+#include "dungeon/player/actor_sprite_sources.h"
+#include "engine/texture/sprite_resource_base_data.h"
+#include "dungeon/player.h"
+#include "shared/dungeon_image_buffer.h"
+#include "engine/entity/effect_slots.h"
+
+struct ObjectPosition;
+#include "common.h"
+#include "dungeon/actor/pending_marked_actor_count_data.h"
+#include "shared/game_work.h"
+#include "shared/dungeon_status.h"
+#include "dungeon/player/held_item_kind_data.h"
+#include "shared/dungeon_floor.h"
+#include "shared/runtime_dispatch.h"
+#include "shared/sys_flags.h"
+#include "shared/tile_object.h"
+#include "shared/object_node.h"
+#include "shared/entity_objects.h"
+#include "shared/record_ptrs.h"
+#include "shared/slus_callbacks.h"
+#include "slus/menu_count_template.h"
+#include "slus/data.h"
+#include "shared/dir_step.h"
+#include "shared/entity.h"
+#include "sdk/rand.h"
+#include "sdk/memory.h"
+extern FloorMonsterSpawn monster_spawn_records[];
+#include "engine/audio/data.h"
+#include "dungeon/level/generation_cell.h"
+extern s32 deepest_floor_alias;
+struct CdReadCommand;
+extern struct CdReadCommand dungeon_setup_file_entry_0;
+extern struct CdReadCommand dungeon_setup_file_entry_1;
+extern struct CdReadCommand dungeon_setup_file_entry_2;
+extern struct CdReadCommand dungeon_setup_file_entry_3;
+extern struct CdReadCommand dungeon_setup_file_entry_5;
+extern struct CdReadCommand dungeon_setup_file_entry_4;
+#include "dungeon/actor/effect/effect.h"
+#include "dungeon/data.h"
+#include "dungeon/actor/entity_resource_read_complete.h"
+#include "dungeon/actor/effect.h"
+#include "engine/item.h"
+#include "slus.h"
+#include "engine/cd/cd_command_queue.h"
+#include "dungeon/player/button_latch_data.h"
+extern s32 demo_floor_value;
+#include "dungeon/player/familiar_record.h"
+#include "engine/node/registration.h"
+#include "slus/utility_hooks.h"
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
+#include "engine/texture.h"
+#include "shared/sprite_source.h"
+#include "dungeon/effect/tracked_sprite.h"
+#include "dungeon/item/find_active_rect_containing_point_api.h"
+struct PlayerRecord;
+struct SpriteFrameState;
+#include "dungeon/player/attack_frame_data.h"
+#include "dungeon/player/input.h"
+#include "dungeon/monster/monster_resource_slots.h"
+struct GameView;
+static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
+void init_dungeon_view(void);
+void initialize_map_and_build_dungeon_floor(void);
+void reset_dungeon_runtime_state(void);
+void initialize_dungeon_floor_state(void);
+void initialize_dungeon_player_and_camera(void);
+void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height);
+void initialize_monster_resource_cache_slots(void);
+void reset_monster_resource_slots(void);
+void clear_monster_resource_cache_ids(void);
+void clear_saved_view_vectors(void);
+void init_koh_properties_and_entry_tables(void);
+void disable_random_monster_pickups(void);
+void start_camera_approach_from_random_angle(struct ObjectPosition *target_position, s16 base_offset);
+#include "dungeon/effect.h"
+#endif

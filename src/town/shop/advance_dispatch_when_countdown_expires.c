@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/shop.h"
 #include "shared/object_node.h"
-#include "town/shop/shop_state_initialization_g00599.h"
+#include "town/shop/shop_menu_lifecycle_and_script_state.h"
 
 /* After a short countdown, switch to the twin shop input if dispatch_mode is set, else show the item name and switch
  * to grid input. */

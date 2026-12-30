@@ -383,7 +383,7 @@ void scatter_random_coins_on_floor(void)
     s32 budget;
     s32 cost;
     s8 amount;
-    s32 flags;
+    s32 scale;
     s32 type;
     s32 slot;
     s32 i;
@@ -412,17 +412,17 @@ void scatter_random_coins_on_floor(void)
         if (budget >= 301) {
             cost = random_dungeon_range_16(160, 240);
             amount = cost / 10;
-            flags = COIN_VALUE_TENS;
+            scale = COIN_VALUE_TENS;
             type = ITEM_GOLD_COIN;
         } else if (budget >= 151) {
             cost = random_dungeon_range_16(80, 120);
             amount = cost;
-            flags = COIN_VALUE_UNITS;
+            scale = COIN_VALUE_UNITS;
             type = ITEM_SILVER_COIN;
         } else {
             cost = random_dungeon_range_16(16, 24);
             amount = cost;
-            flags = COIN_VALUE_UNITS;
+            scale = COIN_VALUE_UNITS;
             type = ITEM_COPPER_COIN;
         }
 
@@ -439,7 +439,7 @@ void scatter_random_coins_on_floor(void)
         if (i == GROUND_ITEM_COUNT) {
             dungeon_ground_items[slot].subtype = type;
             dungeon_ground_items[slot].kind = ITEM_KIND_COIN;
-            dungeon_ground_items[slot].flags = flags;
+            dungeon_ground_items[slot].flags = scale;
             dungeon_ground_items[slot].amount = amount;
             dungeon_ground_item_positions[slot].x = x;
             dungeon_ground_item_positions[slot].y = y;
@@ -459,7 +459,7 @@ void restore_spawns_and_place_floor_traps(void) {
     u8 x;
     u8 y;
     s32 slot;
-    s32 spawn_limit;
+    s32 trap_slot_limit;
     s32 trap_budget;
     s32 trap_cost;
     FloorObjectSpriteSource source;
@@ -499,12 +499,12 @@ void restore_spawns_and_place_floor_traps(void) {
         }
     }
     if (floor_generation_state.room_count == 1) {
-        spawn_limit = (generate_random_value() & 3) + 4;
+        trap_slot_limit = (generate_random_value() & 3) + 4;
     } else {
-        spawn_limit = floor_generation_state.room_count / 2 + (generate_random_value() & 3);
+        trap_slot_limit = floor_generation_state.room_count / 2 + (generate_random_value() & 3);
     }
-    if (spawn_limit > FLOOR_OBJECT_COUNT) {
-        spawn_limit = FLOOR_OBJECT_COUNT;
+    if (trap_slot_limit > FLOOR_OBJECT_COUNT) {
+        trap_slot_limit = FLOOR_OBJECT_COUNT;
     }
     trap_budget = current_dungeon_floor / 2 + (generate_random_value() & 0x3F);
     for (slot = 0; slot < FLOOR_OBJECT_COUNT; slot++) {
@@ -516,7 +516,7 @@ void restore_spawns_and_place_floor_traps(void) {
             object_flags = floor_objects[slot].flags;
             height = TERRAIN_FROM_TOP;
         } else {
-            if ((floor_loaded_content_flags[0] & FLOOR_OBJECTS_COMPLETE) || slot >= spawn_limit) {
+            if ((floor_loaded_content_flags[0] & FLOOR_OBJECTS_COMPLETE) || slot >= trap_slot_limit) {
                 continue;
             }
             floor_objects[slot].kind = ITEM_KIND_NONE;

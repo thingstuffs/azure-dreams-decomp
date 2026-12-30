@@ -2,7 +2,7 @@
  * fire healing. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/sprite.h"
-#include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
+#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/actor_property_flags.h"
@@ -222,7 +222,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         render_state->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
-        render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
+        render_state->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         rotation_rng = rand();
         render_state->angle_z = rotation_rng % ANGLE_FULL_TURN;
         render_state->scale_x = render_state->scale_y = 0;

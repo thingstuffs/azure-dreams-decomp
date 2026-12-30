@@ -6,7 +6,7 @@
 
 #include "engine/effect.h"
 #include "slus/data.h"
-#include "slus/jtbl_80052144.h"
+#include "engine/effect/cd_cue_effect_triggers.h"
 
 /* Signal the color fade to start if the node still runs update_color_fade_effect. */
 void trigger_color_fade_effect(ObjectNodeHeader *object)

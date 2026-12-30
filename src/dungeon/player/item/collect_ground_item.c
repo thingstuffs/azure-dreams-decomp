@@ -64,7 +64,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     }
     message_start = get_unused_text_buffer();
     text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
-    if (held_item_kind_alias != ITEM_KIND_NONE) {
+    if (held_item_record.kind != ITEM_KIND_NONE) {
         clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
             text_cursor))));
         display_text_with_fullwidth_adjustment(message_start);

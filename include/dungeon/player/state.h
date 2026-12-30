@@ -12,7 +12,7 @@ void enter_idle_timeout_pose(ActorRecord *player_actor, ObjectPosition *unused_p
 
 void clear_item_slot(DungeonItemEntry *item);
 struct DroppedObjectMotionBody;
-s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown);
+s32 resolve_item_attack(DungeonItemEntry *item, struct DroppedObjectMotionBody *thrown);
 
 extern u8 player_idle_timeout_direction_frames[];
 

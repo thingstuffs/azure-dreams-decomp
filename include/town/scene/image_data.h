@@ -32,7 +32,7 @@ typedef struct SmallSceneData {
 typedef struct SmallSceneVariables {
     /* 0x000 */ FlagPairObjectSet *active_object_sets;
     /* 0x004 */ s32 unk_004; /* never accessed; a leftover value in one of the images */
-    /* 0x008 */ TownSpawnEntry records[16]; /* build_object_set_and_select_lists_rev_b fills them */
+    /* 0x008 */ TownSpawnEntry records[16]; /* build_flag_pair_object_set_and_select_lists fills them */
     /* 0x148 */ TownSelectionBuffer selection;
     /* 0x1C8 */ s32 cd_header_offset_base; /* get_or_init_masked_entry counts the bytes of a CD header from here */
 } SmallSceneVariables;

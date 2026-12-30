@@ -1,5 +1,5 @@
 /* The player's bicycle ride frames and the routines that put the player on the bicycle. */
-#include "town/player/effect_handlers_g00576.h"
+#include "town/player/bicycle/start_player_bicycle_ride.h"
 #include "town/player/record.h"
 #include "town/player.h"
 #include "town/player/effect.h"

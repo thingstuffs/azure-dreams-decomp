@@ -25,8 +25,8 @@
         "include/town/person.h",
         "include/town/person/state_updates.h",
         "include/town/player/scene_action_setup.h",
-        "include/town/player/object_initialization_g00546.h",
-        "include/town/player/approach_player_angle_target_g01125.h"
+        "include/town/player/state/four_tick_waits_with_fixed_facing.h",
+        "include/town/player/door_approach.h"
       ],
       "aliases": [
         {

@@ -11,7 +11,7 @@
 
 /* Allocate and initialize an entity with a resource buffer and position targets. */
 AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, s16 start_y, s16 target_x,
-                                 s16 target_y, s16 width, s32 flags, const char *label_text) {
+                                 s16 target_y, s16 width, s32 panel_flags, const char *label_text) {
     AnimatedMenuPanelNode *entity;
     AnimatedMenuPanelBody *panel;
     Template96 *buffer_addr;
@@ -23,7 +23,7 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
         buffer_addr = allocate_node_body(0);
         panel->template_buffer = buffer_addr;
         if (buffer_addr != 0) {
-            panel->flags = flags;
+            panel->flags = panel_flags;
             panel->target_x = target_x - 0xA0;
             panel->target_y = target_y - 0x80;
             init_menu_panel(panel, style_flags, label_text, start_x,

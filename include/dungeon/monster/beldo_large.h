@@ -18,7 +18,6 @@ extern CdImageStreamCommand encounter_image_load_commands[1];
 
 extern SpritePartTexture encounter_overlay_part_command;
 
-
 /* State shared by encounter overlay construction and its slide callback. */
 typedef struct EncounterOverlayBody {
     u8 pad_00[0x12];
@@ -151,9 +150,6 @@ extern ObjectNodeHeader *encounter_offset_object;
 void create_multi_form_segment_ring(ObjectPosition *origin);
 void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-
-
-
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 struct CdReadCommand;
@@ -226,20 +222,15 @@ s32 get_player_relative_point_octant(ObjectPosition *position);
 
 void advance_multi_form_ring_phase(void);
 void advance_blink_effect_phase(void);
+/* 0x80170838: advance_blink_effect_phase a second time in the same image; run_beldo_large_action_script calls both */
+void advance_blink_effect_phase_second_copy(void);
 void face_scripted_kewne_and_snap_to_player(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void create_scripted_sword_equip_sprite(void);
-s16 func_8016F428(ObjectPosition *position);
-void func_8016ECFC(void);
-void func_80170838(void);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_phase_driven_motion_offset(struct ActorRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
-/* Beldo's scripts clear pending turns and actions for each occupied familiar slot before enabling that familiar's
- * update callback. */
-void func_80164BA4(ActorRecord *actor);
 
 /* tail.scratch.beldo_large.pose: the form that is drawn. */
 enum BeldoForm {

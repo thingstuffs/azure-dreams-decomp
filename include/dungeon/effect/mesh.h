@@ -11,6 +11,7 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/fixed_vector.h"
 #include "shared/sprite_frame_state.h"
+#include "slus/tile_key_pair_count_data.h"
 
 extern SpritePartTexture mesh_edge_payload_template;
 
@@ -37,14 +38,7 @@ typedef struct InterpolatedLineBody {
     s16 elapsed_ticks;
 } InterpolatedLineBody;
 
-/* One four-byte coordinate record in the mesh renderer's variable-length tile list. */
-typedef struct MeshEffectObjectBody {
-    u8 x;
-    u8 y;
-    u16 height;
-} MeshEffectObjectBody;
-
-/* MeshEffectObjectBody.height marks tiles kept in the list without drawing a quad. */
+/* TileCoordinateRecord.fade_height marks tiles kept in the list without drawing a quad. */
 enum MeshTileHeight {
     MESH_TILE_SKIP_HEIGHT = 0x8000, /* Skip rendering this tile but continue to the next coordinate record */
 };
@@ -179,7 +173,7 @@ typedef struct ParticleState {
     SpritePartTexture anim;
     u8 pad_26[0x2];
     void *parent;
-    void *target;
+    struct ActorRecord *target;
     struct ProjectileSelf *source;
     void *flash_state;
     u8 levels[WAVE_LEVEL_COUNT];
@@ -195,7 +189,7 @@ struct CentralChildEffectState;
 s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
 struct PointRecord;
 s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *coords, struct SpriteFrameState *unused_sprite);
-void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
@@ -307,9 +301,6 @@ enum VertexStripPhase {
 
 extern struct SpritePartCommand *random_angle_sprite_sources[];
 extern const u8 wind_protect_text[];
-void D_80024050(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 D_80024D84(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void D_800251E8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_8002548C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern SpritePartCommand arc_trail_part_commands[7];
@@ -320,12 +311,13 @@ void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 
 void func_800257B8(void);
 
-/* The constructor of the shaded vertex strip, which create_interpolated_line_effect calls directly, and two node
- * callbacks: the strip's draw routine and the interpolated line's update. Declared here so the definitions are checked
- * against one prototype. */
+/* The constructor of the shaded vertex strip, which create_interpolated_line_effect calls directly, and three node
+ * callbacks: the strip's draw routine and its update, and the interpolated line's update. Declared here so the
+ * definitions are checked against one prototype. */
 struct ObjectNodeHeader;
 void create_radial_spell_vertex_strip(struct ObjectNodeHeader *line);
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip);
+void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip);
 void update_timed_movement_sequence(InterpolatedLineBody *line);
 
 void create_expand_fade_sprite_effect(void);

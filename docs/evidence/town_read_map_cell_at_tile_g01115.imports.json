@@ -26,7 +26,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_read_map_cell_at_tile_g01115.imports.json",
-      "declaration": "include/town/map/position/read_map_cell_at_tile_g01115.h"
+      "declaration": "include/town/map/town_map_image_packing.h"
     }
   },
   "views": {},

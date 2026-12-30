@@ -23,7 +23,7 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (has_pending_dungeon_activity(actor) == 0)) {
-        u8 *table = garuda_walk_direction_frames;
+        u8 *table = garuda_hover_direction_frames;
 
         body->action_id = GARUDA_STATE_ABDUCT;
         body->action_callback.handler = 0;

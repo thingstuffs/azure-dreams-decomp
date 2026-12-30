@@ -1,0 +1,38 @@
+#ifndef TOWN_MAP_FADING_TEXT_BANNER_H
+#define TOWN_MAP_FADING_TEXT_BANNER_H
+#include "slus.h"
+/* Display fade. */
+
+#include "common.h"
+#include "engine/menu.h"
+#include "engine/node/registration.h"
+#include "shared/object_flags.h"
+#include "shared/vector.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
+
+typedef struct TimedColorFadeObject {
+    /* 0x00 */ s16 state;
+    /* 0x02 */ s16 timer;
+} TimedColorFadeObject;
+
+/* Body advanced by decay_timed_display_object. */
+typedef struct TimedDisplayDecayBody {
+    /* 0x00 */ s16 state;
+    /* 0x02 */ s16 timer;
+    /* 0x04 */ u8 pad_04[4];
+    MenuLinePanel panel;
+} TimedDisplayDecayBody;
+
+typedef struct TownBannerPositions {
+    SignedPair16 text;
+    SignedPair16 sprite;
+} TownBannerPositions;
+
+extern SpritePartTexture banner_decoded_glyph_buffer[];
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source);
+extern SpritePartTexture banner_sprite_commands[];
+
+
+#endif

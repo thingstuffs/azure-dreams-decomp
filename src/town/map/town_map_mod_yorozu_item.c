@@ -1,7 +1,7 @@
 #include "shared/town_object.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "town/map/resource.h"
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "shared/dir_step.h"
 #include "town/scene/list_setup.h"
 #include "shared/game_work.h"

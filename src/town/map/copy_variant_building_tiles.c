@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/map.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "shared/game_work.h"
 
 /* Copies nonzero tiles into the town tilemap, selecting variants by map coordinate parity. */

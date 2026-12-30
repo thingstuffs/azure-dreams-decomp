@@ -25,7 +25,7 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->animation_resource = effect_data->source->animation_resource;
         select_sprite_entry(sprite, MANOEVA_ATTACK_GROUP, 0);
         register_node(effect, project_sprite_chain);

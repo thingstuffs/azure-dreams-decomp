@@ -1,6 +1,6 @@
 /* Build home spawn lists from the selection or script flags and place the spawns using offsets for the player's home
  * rank. */
-#include "town/scene/build_selected_entry_output_g01237.h"
+#include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 

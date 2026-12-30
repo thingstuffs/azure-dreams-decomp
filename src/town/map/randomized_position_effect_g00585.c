@@ -29,7 +29,7 @@ void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position)
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         random_offset = scale_random_by_limit(7);
         effect_state = NODE_BODY(object);
         effect_state->ticks_left = random_offset + scale_random_by_limit(7);

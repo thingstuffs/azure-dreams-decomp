@@ -20,8 +20,8 @@ void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectP
     u8 green;
     u8 blue;
 
-    motion->velocity_x.v = (motion->velocity_x.v + effect->acceleration_x);
-    motion->velocity_y.v = (motion->velocity_y.v + effect->acceleration_y);
+    motion->velocity_x.v += effect->acceleration_x;
+    motion->velocity_y.v += effect->acceleration_y;
     accel_z_step = effect->acceleration_z * effect->acceleration_step;
     motion->velocity_z.v += accel_z_step;
     effect->acceleration_step++;

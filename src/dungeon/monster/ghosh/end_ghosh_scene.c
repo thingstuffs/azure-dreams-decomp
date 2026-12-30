@@ -8,6 +8,7 @@
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
 #include "dungeon/level/floor_flags.h"
+#include "dungeon/monster/beldo.h"
 
 
 
@@ -22,5 +23,5 @@ void end_ghosh_scene(void) {
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     game->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
-    func_8016E264();
+    remove_scene_actor();
 }

@@ -65,7 +65,7 @@ void *create_actor_status_panel(ActorRecord *actor)
     CommandSlot *record;
     CommandSlot *quad;
     DrawModeCommand *draw_mode;
-    s32 count;
+    s32 slot_index;
     s32 width;
 
     node = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
@@ -114,13 +114,13 @@ void *create_actor_status_panel(ActorRecord *actor)
                 *command = decode_fullwidth_text(&record->part,
                     dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] +
                         ACTION_LABEL_TEXT_OFFSET, GLYPH_BASE_STYLE);
-                count = 4;
+                slot_index = 4;
                 width = strlen(
                     dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] +
                         ACTION_LABEL_TEXT_OFFSET);
             } else {
                 *command = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[4] + ACTION_LABEL_TEXT_OFFSET, GLYPH_BASE_STYLE);
-                count = 4;
+                slot_index = 4;
                 width = strlen(dungeon_menu_text_entries[4] + ACTION_LABEL_TEXT_OFFSET);
             }
             width *= 4;
@@ -130,7 +130,7 @@ void *create_actor_status_panel(ActorRecord *actor)
             record += STATUS_ACTION_GLYPH_SLOTS;
             tint->word = COLOR_NEUTRAL;
 
-            panel->commands[count++] = record;
+            panel->commands[slot_index++] = record;
 
             quad = record;
             quad->color.code = GPU_POLY_G4;
@@ -150,7 +150,7 @@ void *create_actor_status_panel(ActorRecord *actor)
             quad->color.code |= GPU_CODE_SEMI_TRANS;
             record += DISPLAY_SHADED_SLOTS;
             draw_mode = &record->mode;
-            panel->commands[count] = record;
+            panel->commands[slot_index] = record;
             draw_mode->opcode = DISPLAY_DRAW_MODE;
             draw_mode->tpage = BLEND_SUBTRACT;
             draw_mode->dither = GPU_DITHER_OFF;
@@ -267,9 +267,9 @@ s32 check_global_record_field_zero(void) {
     return dungeon_player_actor->selected_familiar == 0;
 }
 
-/* Returns whether held_item_kind_alias is zero. */
+/* Returns whether the player holds no item. */
 s32 is_no_item_held(void) {
-    return held_item_kind_alias == ITEM_KIND_NONE;
+    return held_item_record.kind == ITEM_KIND_NONE;
 }
 
 /* Return 0 while the player's action is PLAYER_STATE_ITEM_TARGET, else 1. */
@@ -500,17 +500,17 @@ enum WidgetBoxColor {
 };
 
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
-void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 label_and_predicate, s16 mirrored, u16 fade_in_delay) {
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored, u16 fade_in_delay) {
     ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     FloatingNumberWidget *widget;
     CommandSlot *record;
-    CommandSlot *shadow;
+    CommandSlot *name_glyphs;
     char *name;
     SpriteColor *tints;
     SpriteColor *tint;
-    s32 count = 0;
+    s32 slot_index = 0;
     s32 width;
     s32 offset;
 
@@ -527,7 +527,7 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
         node->update_callback = update_floating_number_widget_fade;
         tints = widget->tints;
         register_node(node, transform_linked_quad_batches);
-        widget->dismiss_predicate_id = (s16)label_and_predicate >> 8;
+        widget->dismiss_predicate_id = (s16)dismiss_style >> 8;
         widget->x = x;
         widget->y = y;
         widget->command_list = widget->slots;
@@ -540,7 +540,7 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             tint = &tints[1];
             widget->text_buffers[0] = icon;
             record = icon;
-            widget->slots[count++] = record;
+            widget->slots[slot_index++] = record;
             icon_records = lookup_item_category_mapped_value(item->kind, item->subtype);
             record = copy_record_list(record, icon_records);
             or_record_list_halfword_flags(&icon->part, BLEND_ADD);
@@ -548,8 +548,8 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             tints[0].word = COLOR_NEUTRAL;
             name = get_unused_text_buffer();
             *append_item_name_with_value(item, name) = 0;
-            shadow = decode_fullwidth_text(&record->part, name, GLYPH_BASE_STYLE);
-            widget->slots[count++] = COMMAND_SLOT_WITH_NOTICE(shadow);
+            name_glyphs = decode_fullwidth_text(&record->part, name, GLYPH_BASE_STYLE);
+            widget->slots[slot_index++] = COMMAND_SLOT_WITH_NOTICE(name_glyphs);
             width = strlen(name) * 4;
             if ((mirrored << 0x10) != 0) {
                 offset = (s16)(0x89 - width);
@@ -565,14 +565,14 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             strlen(name);
             record = allocate_text_record_buffer();
             widget->text_buffers[1] = record;
-            widget->slots[count++] = COMMAND_SLOT_WITH_NOTICE(record);
-            copy_record_list(record, &shadow->part);
-            offset_record_coordinates(&shadow->part, 1, 1);
+            widget->slots[slot_index++] = COMMAND_SLOT_WITH_NOTICE(record);
+            copy_record_list(record, &name_glyphs->part);
+            offset_record_coordinates(&name_glyphs->part, 1, 1);
 
             record = allocate_text_record_buffer();
             widget->text_buffers[2] = record;
             tint->word = WIDGET_SHADOW_TINT;
-            widget->slots[count++] = record;
+            widget->slots[slot_index++] = record;
             record->color.code = GPU_POLY_G4;
             record->color.x = -0xA;
             record->color.y = -0x10;
@@ -590,7 +590,7 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             record[1].colors.vertex3_color = widget->box_color3;
             record->color.code |= GPU_CODE_SEMI_TRANS;
             record += DISPLAY_SHADED_SLOTS;
-            widget->slots[count] = record;
+            widget->slots[slot_index] = record;
             record->mode.opcode = DISPLAY_DRAW_MODE;
             record->mode.tpage = BLEND_ADD;
             record->mode.dither = GPU_DITHER_OFF;

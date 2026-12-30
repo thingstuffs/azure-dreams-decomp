@@ -2,7 +2,7 @@
 #include "frontend/libcard/slot_list.h"
 #include "common.h"
 
-#include "modules/main_server_ship_interfaces.h"
+#include "frontend/libcard/save_slot_files.h"
 #include "engine/audio/sequence.h"
 #include "frontend/libcard/message.h"
 #include "main/data.h"

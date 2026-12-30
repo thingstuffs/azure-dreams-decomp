@@ -70,9 +70,9 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
                   &scratch->gte_flag);
     PopMatrix();
 
-    motion->x.v = motion->x.v + motion->velocity_x.v;
-    motion->y.v = motion->y.v + motion->velocity_y.v;
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion->x.w.i;
     effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion->x.w.i;

@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "shared/entity_objects.h"
 #include "dungeon/monster/beldo_large.h"
+#include "dungeon/item.h"
 
 
 
@@ -18,7 +19,7 @@ void face_scripted_kewne_and_snap_to_player(ActorRecord *unused_actor, ObjectPos
     ActorRecord *source_data = NODE_BODY(source_base);
     ObjectNodeHeader *target_base = beldo_script_node;
     ActorRecord *target_data = NODE_BODY(target_base);
-    s16 direction_code = func_8016F428(position);
+    s16 direction_code = get_direction_to_player(position);
     s32 direction = direction_code;
 
     if (direction == 9) {

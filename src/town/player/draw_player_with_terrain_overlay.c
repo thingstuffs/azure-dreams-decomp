@@ -154,16 +154,16 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                          (u8)texture_rect->height;
                 textured->v3 = bottom_v;
                 {
-                    RECT *rect;
+                    RECT *draw_rect;
                     u32 right_rect_height;
-                    rect = &player_overlay_draw_rect;
-                    quad_x = rect->x;
-                    rect_y = rect->y;
+                    draw_rect = &player_overlay_draw_rect;
+                    quad_x = draw_rect->x;
+                    rect_y = draw_rect->y;
                     shift_page_y = page_index;
                     if (shift_page_y != 0) {
                         rect_y -= OVERLAY_BUFFER_HEIGHT;
                     }
-                    SET_OVERLAY_RECT(textured, quad_x, rect_y, rect->w, rect->h);
+                    SET_OVERLAY_RECT(textured, quad_x, rect_y, draw_rect->w, draw_rect->h);
                     AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], textured);
                     flat = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = flat + 1;
@@ -172,16 +172,16 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     SetPolyF4(flat);
                     SetSemiTrans(flat, GPU_SEMITRANS_OFF);
                     flat->x0 = quad_x;
-                    draw_rect_height = (u16)rect->h;
+                    draw_rect_height = (u16)draw_rect->h;
                     flat->y0 = rect_y + draw_rect_height - overlay_height;
-                    flat->x1 = quad_x + rect->w;
-                    right_rect_height = (u16)rect->h;
+                    flat->x1 = quad_x + draw_rect->w;
+                    right_rect_height = (u16)draw_rect->h;
                     flat->x2 = quad_x;
                     flat->y1 = rect_y + right_rect_height - overlay_height;
-                    draw_rect_height = (u16)rect->h;
+                    draw_rect_height = (u16)draw_rect->h;
                     flat->y2 = rect_y + draw_rect_height;
-                    flat->x3 = quad_x + rect->w;
-                    draw_rect_height = (u16)rect->h;
+                    flat->x3 = quad_x + draw_rect->w;
+                    draw_rect_height = (u16)draw_rect->h;
                     flat->y3 = rect_y + draw_rect_height;
                     AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
                     flat = CUR_CTX->packetCursor;
@@ -189,9 +189,9 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     flat->red = flat->green = flat->blue = 0;
                     SetPolyF4(flat);
                     SetSemiTrans(flat, GPU_SEMITRANS_OFF);
-                    SET_OVERLAY_RECT(flat, quad_x, rect_y, rect->w, rect->h);
+                    SET_OVERLAY_RECT(flat, quad_x, rect_y, draw_rect->w, draw_rect->h);
                     AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
-                    QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, rect);
+                    QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, draw_rect);
                 }
 
                 /* Build the source image for the textured quad. */

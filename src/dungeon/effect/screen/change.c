@@ -10,7 +10,7 @@
 #include "shared/actor_status_ids.h"
 #include "shared/actor_action_flags.h"
 #include "shared/item_ids.h"
-#include "dungeon/effect/screen/change.h"
+#include "dungeon/effect/screen/fullscreen_fade.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -32,12 +32,12 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "shared/record_ptrs.h"
-#include "modules/dungeon_engine_transition_effects_abi_views.h"
+#include "dungeon/item/effect/spawn_radial_particle_burst.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "modules/trap_effects_candidate.h"
+#include "dungeon/effect/bomb_trap_quad_source.h"
 #include "shared/entity.h"
-#include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
+#include "dungeon/effect/screen/tile_height_upload_rect.h"
 #include "shared/dungeon_floor.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/tile_object.h"
@@ -166,7 +166,8 @@ void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *targ
 
 /* Resolve an attack on the attacker's target and return the target on a hit, else 0; with no target, the player's
  * swing can reveal a hidden trap. */
-void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
+void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 attack_facing,
+                                        s16 distance) {
     ActorRecord *target;
     u8 *message;
     u8 *cursor;
@@ -181,7 +182,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     s32 strength_familiar_count;
     s32 attacker_in_party;
     ActorRecord *notice_actor;
-    s32 heading;
+    s32 direction_index;
     s32 opposite;
     s32 x;
     s32 y;
@@ -196,7 +197,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     message_mode = 0;
     if (target == NULL) {
         if (attacker == &dungeon_player_actor->actor) {
-            trap_index = reveal_hidden_trap_in_direction(sprite->tile_x, sprite->tile_y, direction,
+            trap_index = reveal_hidden_trap_in_direction(sprite->tile_x, sprite->tile_y, attack_facing,
                                                          attacker->creature.ground_height);
             if (trap_index >= 0) {
                 message = get_unused_text_buffer();
@@ -257,7 +258,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         target->creature.defense_power = target->creature.current_defense + get_clamped_defense_bonus(target);
     }
     if (get_entity_effect_value(&target->creature, STATUS_FROG) != 0) {
-        target->creature.defense_power = target->creature.defense_power >> 1;
+        target->creature.defense_power >>= 1;
     }
     if (target->creature.defense_power == 0) {
         target->creature.defense_power++;
@@ -266,7 +267,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     target_elements = get_actor_and_equipment_elements(target, ACTOR_ELEMENT_MASK, ELEMENTS_WITH_SHIELD);
     if (attack_elements & ACTOR_ELEMENT_FIRE) {
         if (get_entity_effect_value(&target->creature, STATUS_WATER_PROTECT) != 0) {
-            attacker->creature.attack_power = attacker->creature.attack_power >> 2;
+            attacker->creature.attack_power >>= 2;
         } else {
             if (target_elements & ACTOR_ELEMENT_WIND) {
                 modifier++;
@@ -278,7 +279,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     if (attack_elements & ACTOR_ELEMENT_WATER) {
         if (get_entity_effect_value(&target->creature, STATUS_WIND_PROTECT) != 0) {
-            attacker->creature.attack_power = attacker->creature.attack_power >> 2;
+            attacker->creature.attack_power >>= 2;
         } else {
             if (target_elements & ACTOR_ELEMENT_FIRE) {
                 modifier++;
@@ -290,7 +291,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     if (attack_elements & ACTOR_ELEMENT_WIND) {
         if (get_entity_effect_value(&target->creature, STATUS_FIRE_PROTECT) != 0) {
-            attacker->creature.attack_power = attacker->creature.attack_power >> 2;
+            attacker->creature.attack_power >>= 2;
         } else {
             if (target_elements & ACTOR_ELEMENT_WATER) {
                 modifier++;
@@ -365,11 +366,11 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (attacker == &dungeon_player_actor->actor && attacker->tail.player.attack_spell_id != SPELL_NONE) {
         return target;
     }
-    heading = FACING_DIRECTION(direction);
-    x = sprite->tile_x + dir_step_x[heading] * distance;
-    opposite = (heading + DIRECTION_COUNT / 2) & DIRECTION_MASK;
+    direction_index = FACING_DIRECTION(attack_facing);
+    x = sprite->tile_x + dir_step_x[direction_index] * distance;
+    opposite = (direction_index + DIRECTION_COUNT / 2) & DIRECTION_MASK;
     offset_x = (dir_step_x[opposite] << 5) + TILE_SIZE / 2;
-    y = sprite->tile_y + dir_step_y[heading] * distance;
+    y = sprite->tile_y + dir_step_y[direction_index] * distance;
     offset_y = (dir_step_y[opposite] << 5) + TILE_SIZE / 2;
     transition_effect_legacy((s16)((x << TILE_SHIFT) + offset_x), (s16)((y << TILE_SHIFT) + offset_y),
                              (s16)(attacker->creature.target->creature.ground_height - 0x30), (s16)attack_elements, attacker->creature.facing);
@@ -529,7 +530,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
 s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapon) {
     s32 shifted_mode;
     s32 base_flags;
-    s32 flags;
+    s32 combined_elements;
     s32 bit_or_subtype;
     DungeonItemEntry *shield;
     s32 subtype;
@@ -537,7 +538,7 @@ s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapo
 
     base_flags = (u16)actor->creature.property_flags & mask;
     shifted_mode = use_weapon << 16;
-    flags = base_flags;
+    combined_elements = base_flags;
     if (shifted_mode != ELEMENTS_WITH_SHIELD) {
         weapon = actor->creature.weapon;
         if (weapon != NULL) {
@@ -550,7 +551,7 @@ s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapo
                 } else {
                     bit_or_subtype = ITEM_GULFWIND_SWORD;
                     if (subtype != bit_or_subtype) {
-                        return flags;
+                        return combined_elements;
                     }
                     bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
                 }
@@ -563,14 +564,14 @@ s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapo
                 } else {
                     bit_or_subtype = ITEM_GULF_WAND;
                     if (subtype != bit_or_subtype) {
-                        return flags;
+                        return combined_elements;
                     }
                     bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
                 }
             }
-            flags = base_flags | bit_or_subtype;
+            combined_elements = base_flags | bit_or_subtype;
         }
-        return flags;
+        return combined_elements;
     }
     shield = actor->creature.shield;
     if (shield != NULL) {
@@ -582,13 +583,13 @@ s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapo
         } else {
             bit_or_subtype = ITEM_EARTH_SHIELD;
             if (subtype != bit_or_subtype) {
-                return flags;
+                return combined_elements;
             }
             bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
         }
-        flags = base_flags | bit_or_subtype;
+        combined_elements = base_flags | bit_or_subtype;
     }
-    return flags;
+    return combined_elements;
 }
 
 /* Deal elemental damage to a target and start its hit response, unless a mirror status or a Mirror Shield reflects
@@ -731,24 +732,24 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
 /* Returns 1 and starts the reflection effect if the target throws the spell back: by a water mirror status, by a
  * wind mirror against water, by a fire mirror against wind, or three times in four by a Mirror Shield. Returns 0 for
  * a hit that cannot be reflected, that has no attacker or that was reflected before (species 0xFF). */
-s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 flags, ActorRecord *attacker) {
+s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 element_hit_flags, ActorRecord *attacker) {
     ActorRecord *defender = target;
     ActorRecord *attacking_actor = attacker;
     DungeonItemEntry *shield;
 
-    if (!(flags & HIT_NOT_REFLECTED) && (attacking_actor != NULL)) {
-        if (flags & ACTOR_ELEMENT_FIRE) {
+    if (!(element_hit_flags & HIT_NOT_REFLECTED) && (attacking_actor != NULL)) {
+        if (element_hit_flags & ACTOR_ELEMENT_FIRE) {
             if ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) && ((s8)attacking_actor->creature.species >= 0)) {
                 create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
-        } else if (flags & ACTOR_ELEMENT_WATER) {
+        } else if (element_hit_flags & ACTOR_ELEMENT_WATER) {
             if (((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_WIND_MIRROR) != 0))
                 && ((s8)attacking_actor->creature.species >= 0)) {
                 create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
-        } else if ((flags & ACTOR_ELEMENT_WIND) && ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_FIRE_MIRROR) != 0)) && ((s8)attacking_actor->creature.species >= 0)) {
+        } else if ((element_hit_flags & ACTOR_ELEMENT_WIND) && ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_FIRE_MIRROR) != 0)) && ((s8)attacking_actor->creature.species >= 0)) {
             create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
             return 1;
         }
@@ -854,11 +855,11 @@ void update_packed_map_levels(void) {
 void refresh_packed_grid_nibbles(void) {
     UnalignedRect upload_rect;
     UnalignedRect *source_rect;
-    u8 *base;
+    u8 *packed_heights;
     u8 *cursor;
     GameWork *game_work;
     MapGrid *grid_dims;
-    DungeonGenerationCell *table;
+    DungeonGenerationCell *cells;
     s32 first_col;
     s32 dimension_unit;
     s16 next_row;
@@ -870,8 +871,8 @@ void refresh_packed_grid_nibbles(void) {
     source_rect = &tile_height_upload_rect;
     upload_rect = *source_rect;
     packed_input = 0;
-    base = packed_tile_heights;
-    cursor = base;
+    packed_heights = packed_tile_heights;
+    cursor = packed_heights;
     row_index = 0;
     game_work = &g_game_work;
     grid_dims = &game_work->map;
@@ -884,7 +885,7 @@ void refresh_packed_grid_nibbles(void) {
 
         first_col = 0;
         dimension_unit = 1;
-        table = generation_cells;
+        cells = generation_cells;
         do {
             col_index = 0;
             if (first_col < (dimension_unit << grid_dims->shiftX)) {
@@ -908,7 +909,7 @@ void refresh_packed_grid_nibbles(void) {
                         s32 col;
 
                         col = (s16) col_index;
-                        raw_level = (s16) (table[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
+                        raw_level = (s16) (cells[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
                         clamped_level = raw_level;
                         level = raw_level;
                         if (level >= 0x10) {
@@ -942,16 +943,15 @@ void refresh_packed_grid_nibbles(void) {
             row_index = next_row;
         } while (next_row < (dimension_unit << grid_dims->shiftY));
     }
-    LoadImage(&upload_rect, (u32 *)base);
+    LoadImage(&upload_rect, (u32 *)packed_heights);
 }
-struct Other;
 
 /* Pack the height levels of the map's cells into nibbles, upload them and start a white flash of 32 updates. */
 void pack_and_submit_cell_height_levels(void) {
-    UnalignedRect upload_pair = { 768, 128, 16, 64 };
+    UnalignedRect upload_rect = { 768, 128, 16, 64 };
     MapGrid *config;
     GameWork *dungeon_data;
-    u8 *buffer;
+    u8 *packed_heights;
     u8 *write_ptr;
     DungeonGenerationCell *cells;
     s32 zero;
@@ -969,8 +969,8 @@ void pack_and_submit_cell_height_levels(void) {
     s32 next_column;
     s32 next_row_index;
     s32 packed_pair;
-    buffer = packed_tile_heights;
-    write_ptr = buffer;
+    packed_heights = packed_tile_heights;
+    write_ptr = packed_heights;
     dungeon_data = &g_game_work;
     config = &dungeon_data->map;
     row = 0;
@@ -1056,6 +1056,6 @@ void pack_and_submit_cell_height_levels(void) {
             map_size = one << map_size;
         } while (next_row_index < map_size);
     }
-    LoadImage(&upload_pair, (u32 *)buffer);
+    LoadImage(&upload_rect, (u32 *)packed_heights);
     create_fullscreen_fade(FULLSCREEN_FADE_WHITE, 0x20);
 }

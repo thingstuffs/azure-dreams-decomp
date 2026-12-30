@@ -6,9 +6,9 @@
 
 /* Marks the source flag of the keyed entry; the first use clears the entry's first dependent flag, later uses set both.
  */
-void update_script_flags_by_key(ScenePositionEntry *entryTable, SceneObjectSet *resource, s32 entryKey) {
+void update_script_flags_by_key(ScenePositionEntry *entryTable, SceneObjectSet *set, s32 entryKey) {
     s32 selector;
 
     selector = entryTable[find_eight_byte_entry_or_assert(entryTable, entryKey)].selector;
-    update_dependent_script_flags(resource->flag_dependencies[selector].source_flag, resource->flag_dependencies[selector].repeat_flag, resource->flag_dependencies[selector].target_flag);
+    update_dependent_script_flags(set->flag_dependencies[selector].source_flag, set->flag_dependencies[selector].repeat_flag, set->flag_dependencies[selector].target_flag);
 }

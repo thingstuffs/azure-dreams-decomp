@@ -1,5 +1,5 @@
 /* Building grid. */
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "town/map.h"
 #include "shared/game_work.h"
 

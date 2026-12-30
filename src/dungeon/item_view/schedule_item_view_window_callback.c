@@ -2,7 +2,7 @@
 #include "shared/object_node.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/system.h"
-#include "dungeon/menu/entries.h"
+#include "dungeon/item_view/name_entry_menu.h"
 
 /* Schedule the item view's window callback for the next update. The handler clears the parent callback after
  * notifying the window. */

@@ -13,7 +13,7 @@ s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork 
     card_dev_build_slot_path(slot_path, entry_id);
     card_dev_build_slot_path(temporary_path, CARD_TEMPORARY_SUFFIX);
     if (card_slot_header_cache[entry_id].marker != 0) {
-        rename_8007CAD8(slot_path, temporary_path);
+        card_server_rename(slot_path, temporary_path);
     }
     card_dev_store_save_xor_checksum(save);
     result = card_dev_write_file_units_128(temporary_path, save, CARD_SAVE_FILE_UNITS, 0,
@@ -21,6 +21,6 @@ s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork 
     if (result != 0) {
         card_dev_cache_save_header(entry_id, save);
     }
-    rename_8007CAD8(temporary_path, slot_path);
+    card_server_rename(temporary_path, slot_path);
     return result;
 }

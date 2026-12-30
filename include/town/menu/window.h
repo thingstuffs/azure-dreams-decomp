@@ -5,7 +5,7 @@
 #include "sdk/libgte.h"
 #include "town/shop/item_lookup.h"
 #include "town/person/position.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "engine/node/registration.h"
 #include "engine/node/allocation.h"
 
@@ -87,7 +87,7 @@ struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
 #include "engine/scene.h"
 struct ObjectNodeHeader;
 #include "engine/item.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 
 extern TownRectangle **town_script_slot_cursor;
 extern s32 entry_builder_controller_buffer;

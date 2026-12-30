@@ -26,7 +26,7 @@ extern void *score_sprite_initial_value[];
 extern void *score_object_images[WHEEL_COIN_KIND_COUNT];
 
 extern u8 old_tako_target_throw_frames[];
-/* Start position of the player object that initialize_global_player_object_8024A884 makes. */
+/* Start position of the player object that old_minigame_initialize_global_player_object makes. */
 extern struct ObjectPosition devkit_player_start_position;
 typedef struct RootPair {
     char *entries[2];

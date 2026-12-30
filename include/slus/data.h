@@ -8,7 +8,6 @@ struct ResourceTransitionBody;
 #include "shared/sprite_part_command.h"
 #include "shared/sprite_source.h"
 #include "sdk/libgte_matrix.h"
-#include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/resident_resources.h"
 #include "shared/movie_list.h"
@@ -204,7 +203,6 @@ extern u8 scene_common_texture_resource_0[ 8 ];
 extern u8 scene_common_texture_resource_1[ 8 ];
 extern u8 scene_common_texture_resource_2[ 8 ];
 extern u8 scene_common_texture_resource_3[ 8 ];
-extern u8 scene_paired_texture_resource[ ];
 extern s32 scene_resource_group_counts[ ];
 extern SpritePartCommand scene_sprite_draw_list[];
 extern s16 scene_sprite_x_history[ 64 ];

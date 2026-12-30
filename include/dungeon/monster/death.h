@@ -71,7 +71,7 @@ struct PointRecord;
 s32 build_projected_tile_packets(struct PointRecord *point, ObjectPosition *coords, SpriteFrameState *unused_sprite);
 
 struct ObjectNodeHeader;
-void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 fade_level, s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent, s16 angle, s32 color,
     s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z);
 

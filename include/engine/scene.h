@@ -51,10 +51,10 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_fr
 /* gauge_selection_menu.c */
 void *create_selection_menu_object(s32 selection);
 
-/* entry_find_target_byte_index_in_list.c */
+/* clear_town_monster_taken_from_hut_flags.c */
 void clear_town_monster_taken_from_hut_flags(void);
 
-/* entry_itm_mon_koyaw_set.c */
+/* store_familiar_items_to_town_monsters.c */
 void store_familiar_items_to_town_monsters(void);
 
 struct CdReadCommand;
@@ -95,7 +95,7 @@ ObjectNodeHeader *load_scene_and_create_catalog_display(struct SceneLoadBody *sc
 /* load_scene_resource_group.c */
 void load_scene_resource_group(s16 entry_index);
 
-/* load_shared_resource_once.c */
+/* load_movie_overlay_once.c */
 void load_movie_overlay_once(void);
 
 /* flag_nodes_with_callback_for_removal.c */
@@ -128,10 +128,10 @@ s16 reserve_transition_slot(s16 fade_type, s16 duration);
 /* reset_game_state_preserving_session_fields.c */
 void reset_game_state_preserving_session_fields(void);
 
-/* reset_transition_state.c */
+/* reset_runtime_slots_and_load_sounds.c */
 void reset_runtime_slots_and_load_sounds(void);
 
-/* resolve_record_orientation_or_fallback.c */
+/* get_sprite_attachment_offset.c */
 struct SpritePartCommand *get_sprite_attachment_offset(struct SpritePartCommand *records, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
@@ -154,7 +154,7 @@ void scene_begin_transition_data_read(u8 *data_ready);
 /* scene_create_resource_transition.c */
 ObjectNodeHeader *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callback_index);
 
-/* select_next_scene_mode.c */
+/* select_and_load_startup_scene.c */
 void select_and_load_startup_scene(void);
 
 /* select_second_house_map.c */
@@ -163,17 +163,17 @@ void select_second_house_map(void);
 /* begin_object_scene_resource_loading.c */
 void begin_object_scene_resource_loading(void);
 
-/* shared_slot_state.c */
+/* cd_wait_animation.c */
 void render_cd_wait_animation_on_new_field(void);
 void draw_cd_wait_sprite_trail(s32 blend_step);
 
-/* slot_transition.c */
+/* timed_scene_transition.c */
 void load_scene_dispatch_resources(void);
 void render_scene_until_slot_idle(void);
 void render_scene_until_fade_out_requested(void);
 void finish_scene_when_slot_idle(void);
 
-/* slot_transition_secondary.c */
+/* object_scene_transition.c */
 void load_object_scene_dispatch_resources(void);
 void render_object_scene_until_slot_idle(void);
 void render_object_scene_until_fade_out_requested(void);
@@ -192,7 +192,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
 void upload_dispatch_entry_images(u16 index);
 
 /* upload_image_tiles.c */
-struct SpriteBundle *upload_image_tiles(struct SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 alternate_page, struct SpriteSheetImage *image);
+struct SpriteBundle *upload_image_tiles(struct SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 default_page_offset, struct SpriteSheetImage *image);
 
 /* Data declarations. */
 extern u16 scene_sprite_cached_mode;

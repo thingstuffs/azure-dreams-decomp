@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_level_target_action_dispatch_g00342.imports.json",
-      "declaration": "include/dungeon/level/target_action_dispatch_g00342.h"
+      "declaration": "include/dungeon/level/floor_trap_placement_and_effects.h"
     }
   },
   "views": {},

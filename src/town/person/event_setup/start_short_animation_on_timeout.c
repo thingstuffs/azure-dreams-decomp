@@ -3,7 +3,7 @@
 #include "town/person/state.h"
 #include "town/person.h"
 
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 
 
 /* When the timer ends, shows actor_state_switch_heading_entries for five ticks, then the usual setup. */

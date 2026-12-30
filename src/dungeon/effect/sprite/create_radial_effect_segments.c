@@ -13,7 +13,7 @@
 
 
 
-#include "dungeon/effect/expiring_sprite_effect_g00370.h"
+#include "dungeon/monster/baloon/teleport_ring_and_rising_points.h"
 
 enum { EXPIRING_RING_SEGMENTS = 8 };
 

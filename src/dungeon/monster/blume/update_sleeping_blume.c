@@ -42,11 +42,11 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
     switch (state) {
     case ACTOR_REST_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            DungeonGlobalStatus *counter;
+            DungeonGlobalStatus *activity_status;
 
             SELECT_VIEW_FRAMES(sprite, blume_sleep_direction_frames, actor->creature.facing);
-            counter = &g_dungeon_status;
-            counter->activity_counts.parts.pending_action_count--;
+            activity_status = &g_dungeon_status;
+            activity_status->activity_counts.parts.pending_action_count--;
             body->action_phase++;
             break;
         }
@@ -88,7 +88,7 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
 
             if (actor->creature.state_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                func_80174890(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 break;
             }
 
@@ -127,8 +127,8 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_callback.handler = dispatch_monster_actions_with_special;
             break;
         } else {
-            DungeonGlobalStatus *counter_m = &g_dungeon_status;
-            counter_m->activity_counts.parts.pending_action_count++;
+            DungeonGlobalStatus *activity_status = &g_dungeon_status;
+            activity_status->activity_counts.parts.pending_action_count++;
         }
 
 
@@ -137,8 +137,8 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            DungeonGlobalStatus *counter_m = &g_dungeon_status;
-            counter_m->activity_counts.parts.pending_action_count--;
+            DungeonGlobalStatus *activity_status = &g_dungeon_status;
+            activity_status->activity_counts.parts.pending_action_count--;
 
             body->action_callback.handler = dispatch_monster_actions_with_special;
         }

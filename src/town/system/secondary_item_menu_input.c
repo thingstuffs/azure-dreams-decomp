@@ -1,11 +1,11 @@
 /* Input for moving and sorting items between the carried and the stored list. */
 #include "shared/audio_commands.h"
 #include "common.h"
-#include "slus/sort_rank_81540.h"
+#include "engine/menu/category_sort.h"
 
 #include "shared/game_work.h"
 #include "town/shop.h"
-#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/menu/storage/item_transfer_menu.h"
 #include "town/shop/object.h"
 #include "slus.h"
 #include "shared/pad_state.h"
@@ -18,25 +18,25 @@ static void sort_selected_record_entries(ItemMenuInputObject *menu) {
 
 /* Handles item moves, sorting, page changes, and repeated cursor input, then updates menu transitions. */
 void handle_item_move_menu_input(ItemMenuInputObject *menu) {
-    GameWork *pad_state = &g_game_work;
-    s32 held_buttons = pad_state->controller.held;
+    GameWork *work = &g_game_work;
+    s32 held_buttons = work->controller.held;
     s32 pressed_buttons;
     s32 cursor_step = 0;
-    s32 select_result;
+    s32 move_result;
     s32 repeat_ticks;
-    s32 held_directions;
+    s32 repeat_buttons;
 
     if (held_buttons != 0) {
-        pressed_buttons = pad_state->controller.pressed;
+        pressed_buttons = work->controller.pressed;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             start_closing_item_move_menu(NODE_HEADER(menu));
         } else if (pressed_buttons & PAD_CROSS) {
-            select_result = move_item_to_list(menu);
-            if (select_result == 0) {
+            move_result = move_item_to_list(menu);
+            if (move_result == 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 clamp_selection_and_refresh_menus(menu);
-            } else if (select_result == 3) {
+            } else if (move_result == 3) {
                 SD_Call(AUDIO_REFUSED);
             }
         } else if (pressed_buttons & PAD_SQUARE) {
@@ -52,7 +52,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
         } else if ((held_buttons & PAD_DIRECTIONS) != 0) {
             if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;
-                pressed_buttons = pad_state->controller.pressed;
+                pressed_buttons = work->controller.pressed;
                 if (pressed_buttons & PAD_LEFT) {
                     cursor_step = -5;
                 } else if (pressed_buttons & PAD_RIGHT) {
@@ -70,10 +70,10 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
                     } else if (held_buttons & PAD_RIGHT) {
                         cursor_step = 5;
                     } else {
-                        held_directions = pad_state->controller.held;
-                        if (held_directions & PAD_UP) {
+                        repeat_buttons = work->controller.held;
+                        if (repeat_buttons & PAD_UP) {
                             cursor_step = -1;
-                        } else if (held_directions & PAD_DOWN) {
+                        } else if (repeat_buttons & PAD_DOWN) {
                             cursor_step = 1;
                         }
                     }

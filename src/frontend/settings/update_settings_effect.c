@@ -1,5 +1,5 @@
 #include "shared/object_node.h"
-#include "modules/main_title_callbacks.h"
+#include "frontend/settings/title_and_settings_callbacks.h"
 #include "engine/graphics.h"
 #include "shared/object_links.h"
 #include "shared/sprite_frame_state.h"
@@ -119,7 +119,7 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
                 sprite->angle_z = -effect->angle;
             }
             sprite->tpage_abr = BLEND_ADD_QUARTER;
-            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->source = sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;

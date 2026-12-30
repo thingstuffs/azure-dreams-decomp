@@ -1,5 +1,5 @@
 #include "shared/actor_status_ids.h"
-#include "dungeon/actor/movement_path_g00371.h"
+#include "dungeon/monster/frog/turns_movement_and_floor_contact.h"
 #include "common.h"
 #include "dungeon/actor.h"
 #include "shared/monster_ids.h"
@@ -23,7 +23,7 @@ void *turn_actor_into_frog(ActorRecord *body)
     void *entity_arg;
     ObjectNodeHeader *node;
     ActorRecord *object;
-    s32 frame_index;
+    s32 view_sector;
 
     entity_arg = body;
     node = NODE_HEADER(body);
@@ -62,9 +62,9 @@ void *turn_actor_into_frog(ActorRecord *body)
         object->action_callback.handler = update_idle_actor_turn;
         sprite->frameTable = actor_action_frames;
 
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->creature.facing + ANGLE_STEP / 2) >> 7;
+        view_sector = (g_game_work.view.camera_rotation.parts.viewAngle + body->creature.facing + ANGLE_STEP / 2) >> 7;
         select_record_entry_and_value(sprite,
-                      actor_action_frames[(frame_index >> 2) & DIRECTION_MASK], 0);
+                      actor_action_frames[(view_sector >> 2) & DIRECTION_MASK], 0);
         object->action_work.parts.ticks = 0x14;
         sprite->flags |= SPRITE_OFFSCREEN;
         sprite->clut = 0;

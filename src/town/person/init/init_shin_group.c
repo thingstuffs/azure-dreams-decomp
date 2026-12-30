@@ -1,7 +1,7 @@
 /* Initializers for six people who share one set of tables. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
-#include "town/person/configure_actor_slot_e_g01193.h"
+#include "town/person/init/init_shin_group.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
 

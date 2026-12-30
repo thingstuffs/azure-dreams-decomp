@@ -11,7 +11,7 @@ void card_boot_poll_card_chooser_status(CardChooserBody *chooser);
 /* card_boot_poll_status_and_dismiss_dialog.c */
 void card_boot_poll_status_and_dismiss_dialog(CardSlotMenuState *menu);
 
-/* card_boot_restore_chooser_mode.c */
+/* card_boot_resume_input_when_task_done.c */
 void card_boot_resume_input_when_task_done(CardChooserBody *menu);
 
 void card_boot_enter_no_card_notice(CardChooserBody *chooser);

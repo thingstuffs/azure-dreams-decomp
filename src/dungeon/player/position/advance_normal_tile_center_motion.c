@@ -25,7 +25,7 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
     s32 y_position;
     s32 move_frames;
     s16 timer;
-    u16 flags;
+    u16 input_flags;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         g_dungeon_status.movement_frames_left = 0;
@@ -56,10 +56,10 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
     }
 
 continue_update:
-    flags = entity->actor.action_work.player.input_flags;
-    if (!(flags & PLAYER_ON_GROUND)) {
+    input_flags = entity->actor.action_work.player.input_flags;
+    if (!(input_flags & PLAYER_ON_GROUND)) {
         if (sprite->frameTable != player_tile_motion_frames) {
-            entity->actor.action_work.player.input_flags = flags | PLAYER_LANDING_DUE;
+            entity->actor.action_work.player.input_flags = input_flags | PLAYER_LANDING_DUE;
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,

@@ -35,7 +35,7 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
     s16 sound_frame;
     ActorRecord *saved_target;
     ActorRecord *player_actor;
-    u16 saved_index;
+    u16 saved_action_param;
     u8 actor_index;
     ObjectPosition *reference_position;
     SpriteFrameState *reference_tile;
@@ -57,7 +57,7 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
         }
 
     case 1:
-        saved_index = dungeon_player_actor->actor.creature.action_param;
+        saved_action_param = dungeon_player_actor->actor.creature.action_param;
         saved_target = dungeon_player_actor->actor.creature.target;
         actor_index = find_player_familiar_slot(target);
         reference_position = &view_reference_entity;
@@ -68,7 +68,7 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
         dungeon_player_actor->actor.creature.target = target;
         store_recalled_familiar(dungeon_player_actor, reference_position, reference_tile, &dungeon_player_actor->actor);
         dungeon_player_actor->actor.creature.target = saved_target;
-        dungeon_player_actor->actor.creature.action_param = saved_index;
+        dungeon_player_actor->actor.creature.action_param = saved_action_param;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         body->action_phase++;

@@ -1,0 +1,45 @@
+#include "dungeon/level/tile_flags.h"
+#include "engine/scene.h"
+#include "shared/sprite_frame_state.h"
+#ifndef DUNGEON_SPELL_DEHEAL_H
+#define DUNGEON_SPELL_DEHEAL_H
+#include "dungeon/effect/sprite/fading_entries.h"
+#include "common.h"
+#include "shared/game_work.h"
+#include "shared/slus_callbacks.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
+#include "shared/dir_step.h"
+#include "shared/dungeon_status.h"
+#include "dungeon/level.h"
+#include "dungeon/system.h"
+#include "dungeon/effect.h"
+#include "dungeon/effect/travel/randomized_target_effect.h"
+#include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
+
+/* Spell state for the target travel callback and its emitted child effects. */
+typedef struct TargetTravelStatusBody {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x2];
+    s16 direction;
+    s16 phase_ticks;
+    s16 travel_ticks;
+    s16 active_children;
+    u8 pad_16[2];
+    ObjectNodeHeader *children[32];
+} TargetTravelStatusBody;
+
+#include "dungeon/effect/screen.h"
+#include "sdk/abs.h"
+#include "sdk/libgte.h"
+#include "sdk/rand.h"
+#include "engine/graphics/sprite_animation.h"
+#include "engine/node/registration.h"
+#include "shared/sprite_source.h"
+extern u8 randomized_target_effect_sprite_source[];
+void apply_large_random_water_hp_gain(ActorRecord *target, s32 variant, ActorRecord *owner);
+void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index);
+void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+#endif

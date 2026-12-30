@@ -14,7 +14,7 @@
 #include "shared/audio_commands.h"
 /* Textured strip rendering, shaded particles, timed fades, and a traveling effect sequence. */
 #include "shared/object_node.h"
-#include "dungeon/effect/mesh/build_textured_sprite_strips.h"
+#include "dungeon/spell/ledown.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/actor.h"
@@ -565,16 +565,16 @@ void wobble_sprite_strip_offsets(TravelingSpriteEffectBody *anim_state)
 }
 
 /* Counts the mask's timer down and removes the node when it reaches zero. */
-void tick_strip_effect_countdown(TravelingSpriteEffectBody *strip)
+void tick_strip_effect_countdown(TravelingSpriteEffectBody *mask_child)
 {
     s16 counter;
 
-    counter = strip->timer;
+    counter = mask_child->timer;
     traveling_strip_effect_updated[0] = 1;
     counter--;
-    strip->timer = counter;
+    mask_child->timer = counter;
     if (counter <= 0) {
-        NODE_MARK_REMOVE(strip);
+        NODE_MARK_REMOVE(mask_child);
     }
 }
 

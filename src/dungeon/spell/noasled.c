@@ -236,11 +236,11 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
             sprite->scale_x = ONE * 2;
         }
         scale_random = rand();
-        sprite->scale_x = sprite->scale_x + ((scale_random & 0x1FF) + 0x100);
+        sprite->scale_x += (scale_random & 0x1FF) + 0x100;
         if (sprite->scale_y < 0x76C) {
             sprite->scale_y = ONE / 2;
         }
-        sprite->scale_y = sprite->scale_y - ((rand() & 0xFF) + 0x80);
+        sprite->scale_y -= (rand() & 0xFF) + 0x80;
         if (strike->ticks_left > 0) {
             return;
         }

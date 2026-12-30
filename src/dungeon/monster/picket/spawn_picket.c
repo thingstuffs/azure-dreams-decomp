@@ -24,10 +24,10 @@
 
 
 /*
- * Spawns a Picket at the tile, on the side the two low bits of flags choose; with flags 0 it may start asleep.
- * Returns it, or 0 if no node is free.
+ * Spawns a Picket at the tile, on the side the two low bits of spawn_flags choose; with spawn_flags 0 it may start
+ * asleep. Returns it, or 0 if no node is free.
  */
-ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_picket(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
     ObjectNodeHeader *obj;
@@ -54,7 +54,7 @@ ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         position = obj->position;
         position->z.w.i = spawn_height;
         sprite = obj->sprite;
-        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
         sprite->frameTable = picket_direction_frames;
@@ -71,7 +71,7 @@ ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             spawned_actor->creature.property_flags = property_flags;
             spawned_actor->creature.state_flags = state_flags;
         } else {
-            if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 roll = generate_random_value();
                 if (roll & 1) {
                     spawned_actor->creature.state_flags |= ACTOR_ASLEEP;
@@ -81,7 +81,7 @@ ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, position, sprite, flags);
+        initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = &update_picket_behavior;

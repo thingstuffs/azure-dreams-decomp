@@ -6865,8 +6865,8 @@
     "sources": {
       "src/main/func_8001DDEC.c": "833fe8cce67b7a471b423b82a86801157ac6cb81a2ca09f98ea6904424003a24",
       "src/main/func_80021394.c": "4916717c172795fcbdf039b49fe3ef68016d3bdc6c0d71841e9fa5d035fe5426",
-      "include/modules/dungeon_ovl_1858800.h": "07a4e45f969fab7ae9d19f5d67ebf815571f9493a6ce3fb89f3936f79083fdb1",
-      "include/modules/dungeon_ovl_1840800.h": "d4ee50ddbe0a2b316af5ef03f895be315a83a1ec2c3658ef8bf283714e35cd2f",
+      "include/dungeon/spell/brid.h": "07a4e45f969fab7ae9d19f5d67ebf815571f9493a6ce3fb89f3936f79083fdb1",
+      "include/dungeon/spell/noabreath.h": "d4ee50ddbe0a2b316af5ef03f895be315a83a1ec2c3658ef8bf283714e35cd2f",
       "build_slus/asm/psyq/libgpu/P28.s": "4d732ced42835c091b5ad7dbc4b26b8207d5f791b3b4b4f08ff4ed497d92c2ae",
       "build_slus/asm/psyq/libgpu/P10.s": "3763d37a90b29224100baa358f0fb7b321aa1bc8b09648039aa69a2e35ce8684",
       "build_slus/asm/psyq/libgpu/P00.s": "60797656eb45dcba37321cc1651cb38ded3b30932c245a1a905673030e9de98a",

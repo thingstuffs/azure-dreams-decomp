@@ -128,7 +128,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position,
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
             stop_bob_when_lifted(body);
-            func_8017531C(body, position, sprite, actor);
+            update_carried_monster(body, position, sprite, actor);
             return;
         }
 

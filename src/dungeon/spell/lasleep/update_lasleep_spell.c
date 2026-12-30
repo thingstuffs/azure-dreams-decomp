@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
-#include "dungeon/effect/particle/get_a_random_sign_either.h"
+#include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 #include "dungeon/effect/rectangle_effect_updated_data.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"

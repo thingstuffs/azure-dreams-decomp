@@ -10,7 +10,7 @@
 #include "dungeon/effect/sprite/ribbon_entries.h"
 /* Targeted effect movement, particle spawning, sprite growth, and fading. */
 #include "shared/sprite_frame_state.h"
-#include "modules/dungeon_ovl_18fa800.h"
+#include "dungeon/spell/labind.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -97,15 +97,12 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         motion->z.w.i = actor_header->position->z.w.i;
         effect_state->ticks_left = 8;
         motion->velocity_x.w.i = distance_to_tile_center(actor->creature.target_tile_x, (u16)motion->x.w.i);
-        motion->velocity_x.v = motion->velocity_x.v /
-            effect_state->ticks_left;
+        motion->velocity_x.v /= effect_state->ticks_left;
         motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
-        motion->velocity_y.v = motion->velocity_y.v /
-            effect_state->ticks_left;
+        motion->velocity_y.v /= effect_state->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             actor_header->position->z.w.i - 0x30) - motion->z.w.i;
-        motion->velocity_z.v = motion->velocity_z.v /
-            effect_state->ticks_left;
+        motion->velocity_z.v /= effect_state->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_state->effect.phase++;
         break;
@@ -126,7 +123,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
 
             burst_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (burst_obj != 0) {
-                u16 prim_flags;
+                u16 sprite_flags;
 
                 register_node(burst_obj, project_sprite_chain);
                 target_or_burst_sprite = burst_obj->sprite;
@@ -152,12 +149,12 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 target_or_burst_sprite->scale_y = ONE * 3 / 4;
                 target_or_burst_sprite->tpage_abr = BLEND_ADD_QUARTER;
 
-                prim_flags = target_or_burst_sprite->flags;
+                sprite_flags = target_or_burst_sprite->flags;
                 target_or_burst_sprite->frame_entry = ribbon_sprite_entries;
                 target_or_burst_sprite->scale_x = 0;
                 target_or_burst_sprite->color.word = COLOR_BRIGHT_GRAY;
-                prim_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                target_or_burst_sprite->flags = prim_flags;
+                sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                target_or_burst_sprite->flags = sprite_flags;
                 entry = target_or_burst_sprite->frame_entry;
                 target_or_burst_sprite->source = entry->source;
                 target_or_burst_sprite->frame_index = 0;

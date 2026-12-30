@@ -4,7 +4,7 @@
 #include "shared/audio_commands.h"
 /* Staged target motion, layered sprite-chain drawing, and delayed sprite fading. */
 #include "shared/object_node.h"
-#include "dungeon/effect/particle/update_staged_color_flash_effect.h"
+#include "dungeon/spell/noabrid.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/particle.h"
@@ -81,7 +81,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                 spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (spawned != 0) {
                     void *sprite_source;
-                    u16 flags;
+                    u16 sprite_flags;
 
                     particle_data = NODE_BODY(spawned);
                     sprite = spawned->sprite;
@@ -93,11 +93,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                     spawned->position->z.v =
                         motion->z.v + (((rand() & 0x1FF) - 255) << 10);
 
-                    flags = sprite->flags;
+                    sprite_flags = sprite->flags;
                     sprite->scale_x = sprite->scale_y = ONE;
                     sprite->tpage_abr = BLEND_SUBTRACT;
                     sprite->frame_entry = frame_entry;
-                    sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                    sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     sprite_source = frame_entry->source;
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
@@ -232,7 +232,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawned != 0) {
                 void *sprite_source;
-                u16 flags;
+                u16 sprite_flags;
 
                 particle_data = NODE_BODY(spawned);
                 sprite = spawned->sprite;
@@ -247,11 +247,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                 spawned->position->velocity_x.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_y.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_z.w.i = -(rand() & 7);
-                flags = sprite->flags;
+                sprite_flags = sprite->flags;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = fading_sprite_entries;
-                sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 sprite_source = fading_sprite_entries->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;

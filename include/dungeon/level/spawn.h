@@ -3,7 +3,7 @@
 #include "common.h"
 #include "dungeon/level/floor_label.h"
 #include "dungeon/level/experience_data.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "modules/dungeon_floor_switch_owners.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"

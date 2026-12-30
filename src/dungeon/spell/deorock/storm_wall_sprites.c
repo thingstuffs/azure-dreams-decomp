@@ -1,11 +1,11 @@
 #include "engine/graphics/sprite_animation.h"
 #include "engine/node/registration.h"
 /* Copied-motion sprite creation with random rotation and timed grayscale growth. */
-#include "dungeon/effect/transform.h"
+#include "dungeon/spell/deorock/storm_wall_sprites.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
-#include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
+#include "dungeon/spell/deorock/advance_arcing_effect_motion.h"
 #include "shared/direction.h"
 
 enum {
@@ -136,19 +136,19 @@ enum WallOfStormFrameCount {
 ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform)
 {
     SpriteFrameState *sprite;
-    ObjectNodeHeader *return_value;
+    ObjectNodeHeader *object;
     TransformGrowthSpriteBody *growth;
     ObjectPosition *object_transform;
 
-    return_value = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-    if (return_value != 0) {
-        growth = NODE_BODY(return_value);
-        return_value->update_callback = &update_brightening_growth_effect;
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+    if (object != 0) {
+        growth = NODE_BODY(object);
+        object->update_callback = &update_brightening_growth_effect;
         growth->owner = owner;
         growth->stage = TRANSFORM_GROW_WIDEN;
         growth->stage_ticks = 0;
         growth->stage_length = 0x10;
-        sprite = return_value->sprite;
+        sprite = object->sprite;
         sprite->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
@@ -159,10 +159,10 @@ ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectP
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_storm_sprite_sources, rand() % WALL_OF_STORM_START_FRAMES);
-        register_node(return_value, transform_effect_tag);
-        object_transform = return_value->position;
+        register_node(object, transform_effect_tag);
+        object_transform = object->position;
         *object_transform = *transform;
-        return return_value;
+        return object;
     }
     return 0;
 }

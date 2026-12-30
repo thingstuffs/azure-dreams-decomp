@@ -422,15 +422,15 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu)
     menu->parts[ITEM_ROW_CURSOR]->position->y = cursor_row * 16 + delta_y;
     for (index = 0; index < menu->motion.entry_count; index++) {
         s32 level = menu->row_highlight[index];
-        ItemMenuPart *text_row;
+        ItemMenuPart *row_panel;
         s32 offset_x;
 
         menu->row_highlight[index] = index == menu->motion.selected_row
             ? brighten_cached_menu_highlight(level, menu->motion.row_transition_duration, menu->motion.row_transition_progress)
             : fade_cached_menu_highlight(level);
-        text_row = menu->parts[ITEM_ROW_PANEL + index];
+        row_panel = menu->parts[ITEM_ROW_PANEL + index];
         offset_x = menu->row_highlight[index];
-        text_row->position->x = offset_x + 52;
+        row_panel->position->x = offset_x + 52;
         menu->parts[ITEM_ROW_TEXT + index]->position->x = offset_x + 143;
         menu->parts[ITEM_ROW_LEFT + index]->position->x = offset_x + 9;
         menu->parts[ITEM_ROW_MIDDLE + index]->position->x = offset_x + 97;
@@ -450,13 +450,13 @@ void initialize_paged_rows(CachedPagedMenu *menu)
     s32 slot = ITEM_ROW_PANEL;
 
     if (slot < menu->motion.entry_count + ITEM_ROW_PANEL) {
-        s32 label_y = 10;
+        s32 panel_y = 10;
 
         do {
-            menu->parts[slot]->position->y = label_y;
+            menu->parts[slot]->position->y = panel_y;
             menu->parts[slot]->handler = menu->panel_packets;
             slot++;
-            label_y += 16;
+            panel_y += 16;
         } while (slot < menu->motion.entry_count + ITEM_ROW_PANEL);
     }
     menu->parts[ITEM_ROW_CURSOR]->handler = menu_cursor_template;

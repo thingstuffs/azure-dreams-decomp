@@ -1,5 +1,5 @@
 #include "shared/vector.h"
-#include "modules/dungeon_ovl_1858800.h"
+#include "dungeon/spell/brid.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
@@ -331,8 +331,8 @@ next_record:
  * target tile, plays a last animation and is removed. */
 void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 state;
-    s32 rounded_x;
-    s32 rounded_y;
+    s32 world_x;
+    s32 world_y;
     s32 vel_y;
     s32 vel_z;
     s32 pos_x;
@@ -352,10 +352,10 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     motion->z.v += vel_z;
     owner = effect->parent;
     owner->child_flags |= SPELL_PART_ALIVE;
-    rounded_x = motion->x.w.i;
-    if ((rounded_x / TILE_SIZE) == effect->target_tile_x) {
-        rounded_y = motion->y.w.i;
-        if ((rounded_y / TILE_SIZE) == effect->target_tile_y) {
+    world_x = motion->x.w.i;
+    if ((world_x / TILE_SIZE) == effect->target_tile_x) {
+        world_y = motion->y.w.i;
+        if ((world_y / TILE_SIZE) == effect->target_tile_y) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
     }
@@ -378,11 +378,11 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {
-            motion->velocity_x.v = motion->velocity_x.v * 5;
-            motion->velocity_y.v = motion->velocity_y.v * 5;
-            motion->velocity_z.v = motion->velocity_z.v * 8;
+            motion->velocity_x.v *= 5;
+            motion->velocity_y.v *= 5;
+            motion->velocity_z.v *= 8;
             sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
-            sprite->color.word = sprite->color.word * 4;
+            sprite->color.word *= 4;
             if (effect->timer & 1) {
                 sprite->frame_entry = shared_sprite_entries;
                 sprite_source = shared_sprite_entries[0].source;

@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F2AD800: img_eb72f4_80164af4; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80E970B8",
+      "tu": "src/dungeon/monster/picket/overlay_constant_word_slot_f.c",
+      "home": "dungeon/D_80E910B8",
+      "foff": "0xEB70B8",
+      "vma": "0x801648B8",
+      "size": 4,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80E97108",
       "tu": "src/dungeon/monster/picket/take_item_from_tile_ahead_or_neighbor.c",
       "home": "dungeon/func_80E91000",
@@ -66,7 +75,8 @@
         "0x80174F08": "0x80168F08",
         "0x80174F38": "0x80168F38",
         "0x80174F40": "0x80168F40",
-        "0x80174F48": "0x80168F48"
+        "0x80174F48": "0x80168F48",
+        "0x80174574": "0x80168060"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80E9D8F4 onto dungeon/func_80E8B8F4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -270,7 +280,8 @@
       "vma": "0x80167880",
       "size": 1188,
       "bindings": {
-        "0x8014D810": "0x8014D810"
+        "0x8014D810": "0x8014D810",
+        "0x80174574": "0x80168060"
       }
     },
     {

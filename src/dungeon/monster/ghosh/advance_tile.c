@@ -26,7 +26,7 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
-#include "dungeon/actor/movement_path_g00371.h"
+#include "dungeon/monster/frog/turns_movement_and_floor_contact.h"
 
 
 /* Add one signed direction step, retaining the low tile byte. */

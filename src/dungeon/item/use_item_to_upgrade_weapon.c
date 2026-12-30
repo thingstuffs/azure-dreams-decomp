@@ -33,7 +33,7 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
     u8 *article_end;
     u8 *name_start;
     u8 *name_end;
-    u8 item_type;
+    u8 weapon_kind;
 
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
@@ -67,8 +67,9 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
 
             message_start = get_unused_text_buffer();
             text_cursor = message_start;
-            item_type = weapon->kind;
-            if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && weapon->subtype == ITEM_TRAINED_WAND)) {
+            weapon_kind = weapon->kind;
+            if (weapon_kind == ITEM_KIND_SWORD ||
+                (weapon_kind == ITEM_KIND_WAND && weapon->subtype == ITEM_TRAINED_WAND)) {
                 if (!(weapon->flags & ITEM_CURSED)) {
                     text_cursor = append_item_name_with_affixes(weapon, message_start);
                     if (weapon->amount < 0x63) {

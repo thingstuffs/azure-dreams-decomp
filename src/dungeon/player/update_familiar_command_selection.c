@@ -11,7 +11,6 @@ struct ObjectPosition;
 #include "engine/menu.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_work.h"
-#include "m2c_compat.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"

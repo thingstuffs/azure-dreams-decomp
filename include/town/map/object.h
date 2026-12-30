@@ -25,7 +25,7 @@ void create_idle_map_object(void);
 /* check_building_entity_compatibility.c */
 s32 check_building_entity_compatibility(s32 slot_id, s32 entity_id);
 
-/* clear_object_link_and_mark_complete_g01169.c */
+/* lit_mesh_objects.c */
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *position);
 void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void init_spinning_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -43,7 +43,7 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 duration, s16 
 /* create_burst_particle_spawner.c */
 s32 create_burst_particle_spawner(struct ObjectPosition *origin);
 
-/* create_positioned_graphic_object.c */
+/* create_town_prop_graphic_object.c */
 struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(), struct SpriteSourceEntry *frames);
 
 /* create_positioned_visual_object.c */

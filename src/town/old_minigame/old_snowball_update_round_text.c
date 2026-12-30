@@ -16,7 +16,7 @@ void old_snowball_update_round_text(TextGlyphBody *text)
     TownCollectionSequence *sequence;
 
     sequence = text->owner;
-    format_decimal_field_space_padded_80058588(*text->number, strlen_80071424(text->text), text->text);
+    old_minigame_format_decimal_field_space_padded(*text->number, old_minigame_strlen(text->text), text->text);
     selector = text->state;
     switch (selector) {
     case 0:

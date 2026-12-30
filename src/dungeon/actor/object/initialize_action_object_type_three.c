@@ -1,7 +1,7 @@
 /* Actor action initializers that select handlers, counters, facing values, and sounds.
  * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
  * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
-#include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/begin_town_player_actions.h"
 #include "town/player.h"
 #include "town/player/state.h"
 #include "town/player/object.h"

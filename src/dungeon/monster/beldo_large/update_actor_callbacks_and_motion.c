@@ -20,13 +20,11 @@
 
 
 
-#include "engine/texture/select_indirect_table_entry_api.h"
+#include "engine/sprite/set_sprite_group_frame.h"
 #include "slus.h"
 #include "engine/texture.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
-
-struct Owner_800A48F0; 
 
 /* Updates actor callbacks, facing, movement, and terrain height. */
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)

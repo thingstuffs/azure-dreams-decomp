@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/player/record.h"
 #include "town/event.h"
-#include "town/player/state_update_g00548.h"
+#include "town/minigame/tako_player_controls.h"
 
 
 /* Decrement the countdown, then reset it and switch handlers when it expires. */

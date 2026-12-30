@@ -1,6 +1,6 @@
 /* Requests SCENE_LAST_FLOOR_MOVIE when the floor and save-state checks pass, or queues a floor module read. */
 #include "script_symbols.h"
-#include "dungeon/actor/action_control_dispatch_g00352.h"
+#include "dungeon/level/request_summit_movie_or_load_floor_module.h"
 #include "engine/runtime.h"
 #include "dungeon/actor.h"
 #include "engine/resource.h"

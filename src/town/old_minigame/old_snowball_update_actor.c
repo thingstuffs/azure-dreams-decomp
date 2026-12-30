@@ -56,11 +56,11 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             actor->state = SNOWBALL_ACTOR_END;
         }
     }
-    add_motion_deltas_to_position_80245C10(motion);
+    old_minigame_add_motion_deltas_to_position(motion);
     if (motion->z.w.i >= floor_height) {
         motion->z.w.i = floor_height;
     }
-    advance_sprite_animation_and_textures_8003EA54(sprite);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
     switch (actor->state) {
     case SNOWBALL_ACTOR_PLACE:
         motion->x.v = WORLD_UNITS(0x3A0);
@@ -78,7 +78,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         if (actor->flags & SNOWBALL_PERFECT_ROUND) {
             sway_ticks = --actor->timer;
             if (sway_ticks >= 0) {
-                motion->x.v = (rsin_8006A3A4(sway_ticks << 7) << 7) + WORLD_UNITS(0x3A0);
+                motion->x.v = (old_minigame_rsin(sway_ticks << 7) << 7) + WORLD_UNITS(0x3A0);
             }
         }
         if (motion->y.v > 0x0477FFFF) {
@@ -88,7 +88,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             actor->state = SNOWBALL_ACTOR_TURN;
         }
         if (animation_descriptor != 0) {
-            select_record_entry_and_value_80034A1C(sprite, animation_descriptor, 0);
+            old_minigame_select_record_entry_and_value(sprite, animation_descriptor, 0);
         }
         return;
     case SNOWBALL_ACTOR_TURN:
@@ -122,9 +122,9 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         }
         break;
     case SNOWBALL_ACTOR_WAIT:
-        if (player->action_callback == update_actor_with_interaction_state_802430A8) {
+        if (player->action_callback == old_minigame_update_actor_with_interaction_state) {
             actor->timer = 7;
-            player->action_callback = update_actor_movement_and_interaction_80243200;
+            player->action_callback = old_minigame_update_actor_movement_and_interaction;
             actor->scene.active = 0;
             actor->state = SNOWBALL_ACTOR_LIFTED;
         }
@@ -140,10 +140,10 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         target_height = target->z.v + devkit_view_reference_bounds.offset_z;
         base_height = motion->z.v + WORLD_UNITS(8);
         motion->velocity_z.v = (target_height - base_height) >> 1;
-        add_motion_deltas_to_position_80245C10(motion);
-        player->action_callback = update_actor_movement_and_interaction_80243200;
+        old_minigame_add_motion_deltas_to_position(motion);
+        player->action_callback = old_minigame_update_actor_movement_and_interaction;
         if (--actor->timer <= 0) {
-            player->action_callback = update_actor_movement_and_interaction_80243200;
+            player->action_callback = old_minigame_update_actor_movement_and_interaction;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             actor->state = SNOWBALL_ACTOR_CARRY_STAND;
         }
@@ -162,14 +162,14 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
                     animation_descriptor = collection_actor_launch_frames;
                     sequence->speed = launch_speed;
                 } else {
-                    player->action_callback = update_actor_position_and_interaction_802434B0;
+                    player->action_callback = old_minigame_update_actor_position_and_interaction;
                     motion->velocity_z.v = WORLD_UNITS(16);
                 }
             } else {
-                player->action_callback = update_actor_movement_and_interaction_80243200;
+                player->action_callback = old_minigame_update_actor_movement_and_interaction;
             }
             if (actor->state == SNOWBALL_ACTOR_CARRY_CURVE) {
-                SD_Call_80058F88(AUDIO_SNOWBALL_ROLL);
+                old_minigame_SD_Call(AUDIO_SNOWBALL_ROLL);
             }
             sequence->flags &= ~TOWN_COLLECTION_IN_GUTTER;
             actor->state++;
@@ -177,10 +177,10 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         break;
     case SNOWBALL_ACTOR_ROLL:
         velocity_component = (sequence->speed
-            >> 0xC) * rsin_8006A3A4(sequence->angle);
+            >> 0xC) * old_minigame_rsin(sequence->angle);
         motion->velocity_x.v = velocity_component;
         velocity_component = ((0 - sequence->speed)
-            >> 0xC) * rcos_8006A470(sequence->angle);
+            >> 0xC) * old_minigame_rcos(sequence->angle);
         motion->velocity_y.v = velocity_component;
         if (velocity_component > WORLD_UNITS(-4)) {
             motion->velocity_y.v = WORLD_UNITS(-4);
@@ -190,7 +190,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             sequence_flags = sequence->flags;
             if (!(sequence_flags & TOWN_COLLECTION_IN_GUTTER)) {
                 sequence->flags = sequence_flags | TOWN_COLLECTION_IN_GUTTER;
-                SD_Call_80058F88(AUDIO_SNOWBALL_GUTTER);
+                old_minigame_SD_Call(AUDIO_SNOWBALL_GUTTER);
             }
             x_before_clamp = motion->x.v;
             motion->z.v = WORLD_UNITS(32);
@@ -208,16 +208,16 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             sequence->angle = (0 - sequence->angle) >> 1;
         }
         if (motion->y.v <= WORLD_UNITS(0x1E0)) {
-            SD_Call_80058F88(AUDIO_SNOWBALL_STOP_ROLL);
-            SD_Call_80058F88(AUDIO_SNOWBALL_STOP_GUTTER);
+            old_minigame_SD_Call(AUDIO_SNOWBALL_STOP_ROLL);
+            old_minigame_SD_Call(AUDIO_SNOWBALL_STOP_GUTTER);
             if (collection_round_item_counts[sequence->round_index] == SNOWBALL_TARGET_COUNT) {
                 loop_index = 1;
                 actor->flags |= SNOWBALL_PERFECT_ROUND;
                 do {
-                    spawned_object = allocate_list_node_800374FC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
+                    spawned_object = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
                     if (spawned_object != NULL) {
                         follower_sprite = spawned_object->sprite;
-                        register_node_8003BC18(spawned_object, project_sprite_chain_8003C558);
+                        old_minigame_register_node(spawned_object, old_minigame_project_sprite_chain);
                         follower_sprite->color.word = COLOR_NEUTRAL;
                         follower_sprite->scale_y = ONE;
                         follower_sprite->scale_x = ONE;
@@ -225,7 +225,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
                         follower->timer = 0x78;
                         follower->source = motion;
                         spawned_object->update_callback = old_snowball_update_follower;
-                        select_record_entry_and_value_80034A1C(follower_sprite, collection_follower_sprite_frames, (s16)(loop_index * 4));
+                        old_minigame_select_record_entry_and_value(follower_sprite, collection_follower_sprite_frames, (s16)(loop_index * 4));
                     }
                 } while (--loop_index >= 0);
             } else {
@@ -287,9 +287,9 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         }
         if ((old_snowball_best_score < count_sum_or_color) || (count_sum_or_color == SNOWBALL_PERFECT_SCORE)) {
             old_snowball_best_score = count_sum_or_color;
-            set_resident_bit_80050BFC(F_sbs12_pad12); /* a new best score, or all */
+            old_minigame_set_resident_bit(F_sbs12_pad12); /* a new best score, or all */
         } else {
-            clear_resident_bit_80050BD8(F_sbs12_pad12);
+            old_minigame_clear_resident_bit(F_sbs12_pad12);
         }
         animation_descriptor = collection_actor_walk_frames;
         motion->velocity_y.v = WORLD_UNITS(8);
@@ -340,13 +340,13 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         }
         break;
     case SNOWBALL_ACTOR_REMOVE:
-        unlink_scene_list_node_8023FB18(actor);
+        old_minigame_unlink_scene_list_node(actor);
         node_flags = &NODE_HEADER(actor)->flags;
         *node_flags |= NODE_REMOVE;
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         return;
     }
     if (animation_descriptor != 0) {
-        select_record_entry_and_value_80034A1C(sprite, animation_descriptor, 0);
+        old_minigame_select_record_entry_and_value(sprite, animation_descriptor, 0);
     }
 }

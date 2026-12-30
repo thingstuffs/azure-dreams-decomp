@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town/shop.h"
-#include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/shop_window_layout.h"
 
 /* Update colors and selection markers for up to five items on the current page. Hide just the selection markers on
  * unused rows. */

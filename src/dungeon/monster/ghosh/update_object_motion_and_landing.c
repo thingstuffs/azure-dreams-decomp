@@ -55,9 +55,7 @@ repeat_settling:
     if (ticks_left != 0) {
         position->x.w.i += distance_to_tile_center(position->velocity_x.w.i, position->x.w.i) / ticks_left;
         position->y.w.i += distance_to_tile_center(position->velocity_y.w.i, position->y.w.i) / motion->phase_timer;
-        position->z.w.i = (position->z.w.i
-            + ((position->velocity_z.w.i
-            - position->z.w.i) / motion->phase_timer));
+        position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->phase_timer;
     }
     if (motion->phase_timer <= 0) {
         item_data.subtype = motion->item_subtype;

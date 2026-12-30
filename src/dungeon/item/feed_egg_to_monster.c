@@ -13,12 +13,12 @@
 
 /* Feeds an egg to a monster, which restores MP or drops the egg if it refuses it. Always ends the pending action. */
 s32 feed_egg_to_monster(ActorRecord *target, DungeonItemEntry *item) {
-    u32 type_flags;
+    u32 selector_bits;
 
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
-        type_flags = species_feed_gains[target->creature.species];
-        if (feed_actor_restore_mp(target, (type_flags >> FEED_EGG_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        selector_bits = species_feed_gains[target->creature.species];
+        if (feed_actor_restore_mp(target, (selector_bits >> FEED_EGG_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }

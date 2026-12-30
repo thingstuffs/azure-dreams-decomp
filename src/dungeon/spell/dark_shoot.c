@@ -12,7 +12,7 @@
 /* Map surface queries, particle bursts, owner-following effects, and linked mesh rendering. */
 
 struct ObjectPosition;
-#include "dungeon/effect/particle/impact.h"
+#include "dungeon/spell/dark_shoot.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/particle.h"
@@ -67,8 +67,8 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
     MapGrid *map_data;
     s16 cell_index;
     s32 height;
-    u16 cell_x;
-    u16 cell_y;
+    u16 local_x;
+    u16 local_y;
 
     scratch = (TerrainQueryScratch *)0x1F800000;
     scratch->query.best_height = TERRAIN_NO_SURFACE;
@@ -92,24 +92,24 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
         if (planes[best_polygon->normal_uv2.halves.normal_index].vz < -TERRAIN_FLOOR_NORMAL_Z_LIMIT) {
             do {
                 if ((polygon->uv3_flags.parts.flags & LIT_FACE_BLEND) == 0) {
-                    cell_x = scratch->query.query_x;
-                    cell_y = scratch->query.query_y;
+                    local_x = scratch->query.query_x;
+                    local_y = scratch->query.query_y;
 
                     scratch->p0.word = vertices[polygon->vertex_indices[0]].xy.word;
-                    scratch->p0.half.x -= cell_x;
-                    scratch->p0.half.y -= cell_y;
+                    scratch->p0.half.x -= local_x;
+                    scratch->p0.half.y -= local_y;
 
                     scratch->p1.word = vertices[polygon->vertex_indices[1]].xy.word;
-                    scratch->p1.half.x -= cell_x;
-                    scratch->p1.half.y -= cell_y;
+                    scratch->p1.half.x -= local_x;
+                    scratch->p1.half.y -= local_y;
 
                     scratch->p2.word = vertices[polygon->vertex_indices[3]].xy.word;
-                    scratch->p2.half.x -= cell_x;
-                    scratch->p2.half.y -= cell_y;
+                    scratch->p2.half.x -= local_x;
+                    scratch->p2.half.y -= local_y;
 
                     scratch->p3.word = vertices[polygon->vertex_indices[2]].xy.word;
-                    scratch->p3.half.x -= cell_x;
-                    scratch->p3.half.y -= cell_y;
+                    scratch->p3.half.x -= local_x;
+                    scratch->p3.half.y -= local_y;
 
                     if (is_point_in_quad(scratch) != 0) {
                         height =
@@ -724,7 +724,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             next_tile_index = tile_offset + 1;
             tile_size = uv_span >> 2;
             tile_end_offset = next_tile_index * tile_size;
-            tile_offset = tile_offset * tile_size;
+            tile_offset *= tile_size;
             uv_span = end_v - min_v;
             uv_origin = min_u;
             tile_max = uv_origin + tile_end_offset;
@@ -740,7 +740,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             next_tile_index = tile_offset + 1;
             tile_size = uv_span >> 2;
             tile_end_offset = next_tile_index * tile_size;
-            tile_offset = tile_offset * tile_size;
+            tile_offset *= tile_size;
             uv_origin = min_v;
             tile_max = uv_origin + tile_end_offset;
             tile_max -= 1;
@@ -889,7 +889,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
     ActorRecord *primary_actor;
     s32 scale;
     s32 blend_mode;
-    u16 flags;
+    u16 sprite_flags;
     s32 state;
     s32 z_speed;
     s16 column;
@@ -1021,10 +1021,10 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
         position->y.w.i = owner_pos->y.w.i;
         position->z.w.i = owner_pos->z.w.i;
         owner = effect_in->owner;
-        flags = sprite->flags;
+        sprite_flags = sprite->flags;
         owner_visual = owner->sprite;
-        flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->flags = flags;
+        sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->flags = sprite_flags;
         sprite->tpage_abr = blend_mode;
         select_mesh_entry(sprite, owner_visual->frame_index);
         copy_effect_transform(&effect_in->transform, sprite->frame_entry);
@@ -1052,18 +1052,18 @@ ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
     s32 x_offset;
     s16 y_offset;
     OctantStep *direction;
-    ObjectNodeHeader **parent;
+    ObjectNodeHeader **insert_link;
     ObjectNodeHeader *node;
-    u16 flags;
+    u16 node_flags;
 
     direction_offsets = impact_direction_steps;
     for (object_index = 0; object_index < IMPACT_LINK_COUNT; object_index++) {
         if (object_index != 0) {
-            parent = &objects[0]->next;
+            insert_link = &objects[0]->next;
         } else {
-            parent = &scene_object_list_anchor.next;
+            insert_link = &scene_object_list_anchor.next;
         }
-        objects[object_index] = allocate_list_node(NODE_WITH_SPRITE, parent);
+        objects[object_index] = allocate_list_node(NODE_WITH_SPRITE, insert_link);
         if (objects[object_index] != NULL) {
             objects[object_index]->update_callback = update_falling_area_defeat_effect;
             direction = &direction_offsets.entries[FACING_DIRECTION(angle)];
@@ -1096,9 +1096,9 @@ ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
         } else {
             for (object_index--; object_index >= 0; object_index--) {
                 node = objects[object_index];
-                flags = node->flags;
+                node_flags = node->flags;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-                node->flags = flags | NODE_REMOVE;
+                node->flags = node_flags | NODE_REMOVE;
             }
             return NULL;
         }
@@ -1208,7 +1208,7 @@ void create_impact_particle_at_offset(
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_SUBTRACT;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->position->x.w.i =
             (base_x + offset_x);
         effect->position->y.w.i =

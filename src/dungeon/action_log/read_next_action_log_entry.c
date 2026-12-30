@@ -16,7 +16,7 @@ ActionLogEntry *read_next_action_log_entry(void)
     ActionLog *log;
     ActionLogEntry *entry;
     u8 opcode;
-    u16 elapsed_ticks;
+    u16 repeat_count;
 
     log = &GAME_STATE->log;
     entry = log->data + log->head.cursor;
@@ -43,9 +43,9 @@ ActionLogEntry *read_next_action_log_entry(void)
     }
 
     if ((s8)entry->payload < 0 ||
-        (elapsed_ticks = log->head.repeat + 1,
-         log->head.repeat = elapsed_ticks,
-         elapsed_ticks >= entry->payload)) {
+        (repeat_count = log->head.repeat + 1,
+         log->head.repeat = repeat_count,
+         repeat_count >= entry->payload)) {
         log->head.repeat = 0;
         log->head.cursor++;
     }

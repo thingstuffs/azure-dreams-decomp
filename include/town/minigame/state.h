@@ -19,17 +19,17 @@ struct TurningMeshBody;
 struct TownObjectRecord;
 void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
-/* advance_interaction_state_animating_cursor.c */
-void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
+/* update_turning_mesh_and_swap_picture.c */
+void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 /* process_slot_machine_state.c */
 void process_slot_machine_state(struct SlotMachineBody *machine, struct ObjectPosition *position);
 
 struct TextGlyphBody;
-/* retire_text_when_linked_removed.c */
+/* remove_race_track_menu_text_on_close.c */
 void remove_race_track_menu_text_on_close(struct TextGlyphBody *label);
 
-/* retire_tile_when_linked_removed.c */
+/* remove_race_track_menu_tile_on_close.c */
 void remove_race_track_menu_tile_on_close(struct MenuLineBody *tile);
 
 /* retire_line_effect_on_linked_phase.c */
@@ -54,7 +54,7 @@ void toggle_gym_sprite_by_scene_phase(struct GymPhaseSpriteBody *body, struct Ob
 /* update_tile_row_position.c */
 void update_tile_row_position(struct MenuLineBody *tile);
 
-/* update_object_state_and_size.c */
+/* update_race_track_marker.c */
 void update_race_track_marker(MenuLineBody *tile);
 
 extern s16 slot_machine_symbol_payouts[16];

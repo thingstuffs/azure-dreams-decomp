@@ -2,7 +2,7 @@
  * (src/town/map/init_line_colors.c): the same source, linked into a dungeon bank. */
 #include "shared/gpu_packets.h"
 #include "common.h"
-#include "dungeon/effect/particle/update_random_particle_field.h"
+#include "dungeon/spell/acid_rain/rainfall_and_rust.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "town/line_packets.h"

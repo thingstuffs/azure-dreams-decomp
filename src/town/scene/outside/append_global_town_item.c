@@ -1,4 +1,4 @@
-#include "town/shop/object/lshop_g00008.h"
+#include "town/scene/common/carried_item_list.h"
 #include "common.h"
 #include "town/scene/script_hooks.h"
 #include "town/scene.h"

@@ -2,16 +2,15 @@
 #include "town/scene/event/dispatch_resources.h"
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
-#include "town/scene/event_state_dispatch_g00731.h"
+#include "town/scene/pool/event_rules_and_flags.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/data.h"
-#include "town/map/sound_selection_g00648.h"
+#include "town/map/town_sound_selection.h"
 
 
 /* Reset the town events and set the default script, preferring a saved one for this entry; calls two services first

@@ -13,23 +13,23 @@
 s32 card_dev_run_slot_operation(s32 slot_index)
 {
     char path[32];
-    s32 count;
-    s32 result;
+    s32 wait_frames;
+    s32 erase_status;
 
-    count = 0;
+    wait_frames = 0;
     card_dev_build_slot_path(path, slot_index);
-    _card_wait_80408654(0);
-    _card_wait_80408654(1);
+    card_server__card_wait(0);
+    card_server__card_wait(1);
     card_dev_drain_hardware_events();
-    erase_8007CAE8(path);
+    card_server_erase(path);
     do {
-        result = card_devkit_poll_hardware_status_8040153C();
-        if (result == 0) {
-            count++;
-            VSync_800702F0(VSYNC_WAIT_NEXT);
+        erase_status = card_server_card_boot_take_hardware_status();
+        if (erase_status == 0) {
+            wait_frames++;
+            card_server_VSync(VSYNC_WAIT_NEXT);
         }
-    } while (result == 0);
-    printf_8007C040(card_decimal_format, card_counter_label, count);
+    } while (erase_status == 0);
+    card_server_printf(card_decimal_format, card_counter_label, wait_frames);
 
     if (slot_index < CARD_SLOT_COUNT) {
         s32 channel = card_selected_channel;
@@ -37,5 +37,5 @@ s32 card_dev_run_slot_operation(s32 slot_index)
         card_slot_header_cache[slot_index].marker = 0;
         dev_card_remaining_8k_blocks[channel != 0] += CARD_SAVE_BLOCKS;
     }
-    return result == CARD_EVENT_DONE;
+    return erase_status == CARD_EVENT_DONE;
 }

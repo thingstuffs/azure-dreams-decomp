@@ -13,7 +13,7 @@ void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *mot
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    advance_sprite_animation_and_textures_8003EA54(sprite);
+    old_minigame_advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;

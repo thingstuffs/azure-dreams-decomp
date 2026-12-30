@@ -84,7 +84,7 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(entity, motion, sprite, actor);
                 entity->tail.scratch.kraken.unk_A8 = 0;
-                func_80173D10(entity, motion, sprite, actor);
+                update_carried_monster(entity, motion, sprite, actor);
                 return;
             }
 

@@ -34,12 +34,12 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
             if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
                 property_flags |= ACTOR_CONFUSION_ROLLED;
                 actor->creature.property_flags = property_flags;
-                actor->creature.facing = actor->creature.facing + ((generate_random_value() & 7) << 9);
+                actor->creature.facing += (generate_random_value() & 7) << 9;
             }
         }
         message_start = get_unused_text_buffer();
         if (actor->creature.carried_item.kind == ITEM_KIND_NONE) {
-            item = func_80170908(sprite, actor);
+            item = take_item_from_tile_ahead_or_neighbor(sprite, actor);
             if (item != NULL) {
                 actor->creature.carried_item = *item;
                 text_cursor = append_item_name_with_value(item, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(&picket_steal_actor_suffix_text,

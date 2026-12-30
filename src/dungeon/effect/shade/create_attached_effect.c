@@ -6,7 +6,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "dungeon/effect/shade.h"
-#include "dungeon/effect/sprite/project_and_queue_shaded_quad.h"
+#include "dungeon/spell/dark_wave/projectile_trail_and_bursts.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
 #define UNALIGNED32(expr) (expr)
@@ -16,7 +16,7 @@
 
 
 /* Creates the damage guard effect on the projectile's target, starting 50 units above it. */
-void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
+void create_attached_effect(ResolvedItemProjectile *projectile, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
@@ -28,14 +28,14 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
     if (effect != 0) {
         effect_state->color_mask = 0x78;
         effect_state->unk_5C = 0x78;
-        effect_state->target = owner->target;
+        effect_state->target = projectile->target;
         effect->update_callback = update_attached_effect;
         register_node(effect, project_sprite_chain);
         render_data = effect->sprite;
         render_data->tpage_abr = BLEND_ADD_QUARTER;
         render_data->depth_bias = 0;
-        render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        source_position = NODE_HEADER(owner->target)->position;
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        source_position = NODE_HEADER(projectile->target)->position;
         position = effect->position;
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;

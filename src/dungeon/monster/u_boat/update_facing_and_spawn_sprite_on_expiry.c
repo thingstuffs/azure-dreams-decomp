@@ -43,7 +43,7 @@ void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, Object
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;
             effect_render->tpage_abr = BLEND_ADD;
-            effect_render->flags = effect_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            effect_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_pos = effect->position;
             effect_pos->x.w.i = position->x.w.i;
             effect_pos->y.w.i = position->y.w.i;

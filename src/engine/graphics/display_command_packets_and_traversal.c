@@ -11,7 +11,7 @@ enum { DISPLAY_CLASS_MASK = 0xF0 };
 /* Apply tints or draw settings to the GPU packet. Return the last command record used, including any extra color
  * record. */
 CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
-                    void *packet_arg, CommandSlot *command_cursor, CommandSlot *slot, s32 *count)
+                    void *packet_arg, CommandSlot *command_cursor, CommandSlot *slot, s32 *packet_count)
 {
     ColorCommand *command = &slot->color;
     DisplayQuadPacket *packet = packet_arg;
@@ -91,9 +91,9 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
                 DrawModeCommand *mode = &slot->mode;
                 SetDrawMode(packet_arg, 1, mode->dither, (s16)mode->tpage, 0);
             } else if (extended_type == GPU_POLY_G3) {
-                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, count, FAN_SHADED);
+                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, packet_count, FAN_SHADED);
             } else if (extended_type == GPU_POLY_F3) {
-                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, count, FAN_FLAT);
+                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, packet_count, FAN_FLAT);
             }
         }
     }

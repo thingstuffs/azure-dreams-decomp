@@ -3,7 +3,7 @@
 #include "town/scene/object.h"
 
 /* Hides each indexed record listed before the 0xFF end mark. */
-void mark_indexed_records_8000_rev_b(FlagPairObjectSet *records, u8 *indices) {
+void hide_flag_pair_object_sets(FlagPairObjectSet *records, u8 *indices) {
     u8 *index_cursor;
 
     for (index_cursor = indices; *index_cursor != 0xFF; index_cursor++) {

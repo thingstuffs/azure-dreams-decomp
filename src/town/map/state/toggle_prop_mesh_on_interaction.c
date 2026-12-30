@@ -1,4 +1,4 @@
-#include "modules/town_map_props.h"
+#include "town/map/yorozu_props.h"
 #include "common.h"
 #include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
@@ -7,13 +7,13 @@
 #include "engine/script.h"
 
 /* Alternates the rendered mesh between the two indices supplied by the Yorozu prop table. */
-void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *output, s32 unused_value2)
+void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *mesh, s32 unused_value2)
 {
     s16 state;
-    const s32 *source;
+    const s32 *mesh_indices;
 
     state = prop->phase;
-    source = prop->tail.mesh_prop.mesh_indices;
+    mesh_indices = prop->tail.mesh_prop.mesh_indices;
 
     switch (state) {
     case 0:
@@ -23,7 +23,7 @@ void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unu
         if (check_town_target_and_callback(prop) == 0) {
             return;
         }
-        output->mesh_index = source[1];
+        mesh->mesh_index = mesh_indices[1];
         prop->phase++;
         return;
     case 1:
@@ -39,7 +39,7 @@ void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unu
         if (check_town_target_and_callback(prop) == 0) {
             return;
         }
-        output->mesh_index = source[0];
+        mesh->mesh_index = mesh_indices[0];
         prop->phase++;
         return;
     }

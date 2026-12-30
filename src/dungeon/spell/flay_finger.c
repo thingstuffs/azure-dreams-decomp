@@ -3,7 +3,7 @@
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 /* Particle rendering, timed display slots, and an actor tint and particle sequence. */
-#include "dungeon/effect/particle/advance_object_spawning_displays_high.h"
+#include "dungeon/spell/flay_finger.h"
 #include "dungeon/effect/sprite/timed_projectile_entries.h"
 #include "dungeon/effect/sprite/high_particle_entries.h"
 #include "shared/dungeon_sprite_data.h"
@@ -54,7 +54,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 
 /* Draws the player into a free texture slot and leaves it as a red copy that fades; removes the owner when its timer ends. */
 void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
-    s16 center[2];
+    s16 draw_origin[2];
     RectTable rect_table = high_particle_texture_rects;
     s16 slot;
     ObjectNodeHeader *effect;
@@ -72,9 +72,9 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
     if (slot != AFTERIMAGE_SLOT_COUNT) {
         owner->slot_flags[slot] = AFTERIMAGE_SLOT_RESERVED;
-        center[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
-        center[1] = rect_table.rect[slot].y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center,
+        draw_origin[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
+        draw_origin[1] = rect_table.rect[slot].y + 0x30;
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], draw_origin,
                                                CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -133,7 +133,7 @@ void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPositi
         sprite = object->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->depth_bias = 0;
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         source_position = NODE_HEADER(owner)->position;
         position = object->position;
         position->x.v = source_position->x.v;

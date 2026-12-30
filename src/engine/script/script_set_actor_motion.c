@@ -8,7 +8,7 @@
 #include "engine/script.h"
 #include "slus/data.h"
 
-#include "town/event/item_query_checks_g01145.h"
+#include "town/event/carried_item_responses.h"
 
 /* Opcode 0x0F: Set actor motion/expression (u8 actor, u8 motion; no motion byte for actor 0); waits while the actor is busy. */
 void script_set_actor_motion(MessageWindow *window)

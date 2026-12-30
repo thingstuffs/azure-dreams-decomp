@@ -1,5 +1,5 @@
 /* Paged selection refresh. */
-#include "town/shop/paged_selection_refresh_g00598.h"
+#include "town/shop/shop_grid_selection_and_paging.h"
 #include "town/shop.h"
 #include "shared/item_ids.h"
 

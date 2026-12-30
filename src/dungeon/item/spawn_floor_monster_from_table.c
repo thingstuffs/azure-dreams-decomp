@@ -5,7 +5,7 @@
 #include "dungeon/level/experience_data.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "dungeon/system/random.h"
-#include "dungeon/item/monster_resource_slots_g00325.h"
+#include "dungeon/monster/monster_resource_slots.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/object_flags.h"
@@ -68,12 +68,11 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     attempt = 0;
     reference_object = &reference_tile_object;
     mode = (s16)spawn_mode;
-    fixed_entry_offset = (mode - FLOOR_SPAWN_FIXED_BASE) * 2;
+    fixed_entry_offset = (mode - FLOOR_SPAWN_FIXED_BASE) * sizeof(FloorMonsterSpawn);
 
     for (; attempt < 0x10; ++attempt) {
-        FloorMonsterSpawn **spawn_table_addr;
+        FloorMonsterSpawn *spawn_table;
         s16 entry_offset;
-        FloorMonsterSpawn *spawn_entry;
 
         select_dungeon_spawn_tile(&tile_x, &tile_y);
         if ((s16)find_active_room_at_tile(tile_x, tile_y) < 0) {
@@ -89,14 +88,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
+        /* BYTES: The table place is kept in bytes, in a halfword; a plain index or a division by 2 gives other code. */
         entry_offset = (mode < FLOOR_SPAWN_FIXED_BASE) ?
-                         ((generate_random_value() & FLOOR_SPAWN_INDEX_MASK) * 2) : fixed_entry_offset;
-        spawn_table_addr = &g_dungeon_status.monster_spawn_table;
-        spawn_entry = (FloorMonsterSpawn *)(entry_offset + (unsigned long)(*spawn_table_addr));
-        raw_variant = spawn_entry->level;
+                         ((generate_random_value() & FLOOR_SPAWN_INDEX_MASK) * sizeof(FloorMonsterSpawn)) : fixed_entry_offset;
+        spawn_table = g_dungeon_status.monster_spawn_table;
+        raw_variant = spawn_table[entry_offset / sizeof(FloorMonsterSpawn)].level;
         spawn_level = raw_variant;
         entity_spawn_variant_code = raw_variant;
-        monster_type = spawn_entry->species;
+        monster_type = spawn_table[entry_offset / sizeof(FloorMonsterSpawn)].species;
 
         if (monster_type == FLOOR_SPAWN_EMPTY) {
             return;

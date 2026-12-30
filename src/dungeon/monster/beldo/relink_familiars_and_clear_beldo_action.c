@@ -18,7 +18,7 @@ void relink_familiars_and_clear_beldo_action(void)
 
     actor = NODE_BODY(beldo_active_entity);
     actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    func_80173A48();
+    remove_scene_actor();
     for (slot = 0; slot < 2; slot++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
         if (familiar != 0) {

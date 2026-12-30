@@ -2,7 +2,6 @@
 #include "engine/graphics.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "shared/position_views.h"
 #include "engine/node.h"
 #include "town/system.h"
@@ -34,6 +33,6 @@ void create_fixed_translucent_sprite(s32 user_data) {
         render_state->frame_ticks = 0;
         color = COLOR_NEUTRAL;
         render_state->color.word = color;
-        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

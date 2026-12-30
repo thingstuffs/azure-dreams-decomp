@@ -1,7 +1,7 @@
 #include "shared/town_building_ids.h"
 #include "common.h"
 #include "shared/game_state.h"
-#include "town/map/building_grid_g00638.h"
+#include "town/map/building_grid.h"
 #include "engine/object.h"
 #include "town/map.h"
 #include "town/menu/window.h"

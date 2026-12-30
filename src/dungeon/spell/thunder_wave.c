@@ -6,7 +6,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 #include "sdk/libc.h"
-#include "modules/dungeon_ovl_19c6800.h"
+#include "dungeon/spell/thunder_wave.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
@@ -265,7 +265,7 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
     SVECTOR attachment_offset;
     s16 phase;
     s32 spawn_index;
-    SpriteTrailBody *effect_data;
+    SpriteTrailBody *trail;
     ObjectNodeHeader *effect;
     FadingProjectileSpellBody *owner;
 
@@ -291,23 +291,23 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
             position->z.v -= rsin((body->stage_ticks << 0xB) / 10) << 9;
             do {
                 effect = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                effect_data = NODE_BODY(effect);
+                trail = NODE_BODY(effect);
                 if (effect != 0) {
                     SVECTOR *origin;
 
                     effect->update_callback = update_randomized_intermediate_points;
-                    effect_data->phase = 0;
-                    effect_data->anim_frame = (rand() & 3) + 2;
-                    effect_data->tex_width = effect_data->tex_height = EFFECT_STRIP_CELL_SPAN;
-                    effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
-                    effect_data->color = 0x404040;
+                    trail->phase = 0;
+                    trail->anim_frame = (rand() & 3) + 2;
+                    trail->tex_width = trail->tex_height = EFFECT_STRIP_CELL_SPAN;
+                    trail->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+                    trail->color = 0x404040;
                     /* Keep the source address local for the copy into the trail. */
                     origin = &body->origin;
-                    memcpy(&effect_data->points[0], origin, sizeof(effect_data->points[0]));
-                    effect_data->points[4].vx = position->x.w.i;
-                    effect_data->points[4].vy = position->y.w.i;
-                    effect_data->points[4].vz = position->z.w.i;
-                    effect_data->owner = body->owner;
+                    memcpy(&trail->points[0], origin, sizeof(trail->points[0]));
+                    trail->points[4].vx = position->x.w.i;
+                    trail->points[4].vy = position->y.w.i;
+                    trail->points[4].vz = position->z.w.i;
+                    trail->owner = body->owner;
                 }
                 spawn_index -= 1;
             } while (spawn_index >= 0);
@@ -413,7 +413,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
     GameWork *game_work;
     POLY_FT4 *poly;
     ObjectNodeHeader *next;
-    SpriteTrailBody *obj;
+    SpriteTrailBody *trail;
     int dy;
     u8 start_u;
     u8 end_u;
@@ -421,13 +421,13 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
     u8 end_v;
     game_work = &g_game_work;
     do {
-        obj = body;
+        trail = body;
         for (i = 4; i >= 0; i--) {
-            otz[i] = RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8;
+            otz[i] = RotTransPers(&trail->points[i], (s32 *)&sxy[i], &p, &p) - 8;
         }
-        probe_or_half_width.vx = obj->points[0].vx;
-        probe_or_half_width.vy = obj->points[0].vy;
-        probe_or_half_width.vz = obj->points[0].vz + 0x30;
+        probe_or_half_width.vx = trail->points[0].vx;
+        probe_or_half_width.vy = trail->points[0].vy;
+        probe_or_half_width.vz = trail->points[0].vz + 0x30;
         RotTransPers(&probe_or_half_width, (s32 *)&sxy[5], &p, &p);
         probe_or_half_width.vx = 0;
         probe_or_half_width.vz = 0;
@@ -447,11 +447,11 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
         for (i = 0; i < THUNDER_SEGMENTS; i++) {
             poly = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = poly + 1;
-            poly->color.word = obj->color;
+            poly->color.word = trail->color;
             SetPolyFT4(poly);
             SetSemiTrans(poly, GPU_SEMITRANS_ON);
-            poly->tpage = obj->tpage;
-            poly->clut = obj->clut;
+            poly->tpage = trail->tpage;
+            poly->clut = trail->clut;
             poly->x0 = sxy[i].vx - probe_or_half_width.vx;
             poly->x1 = sxy[i + 1].vx - probe_or_half_width.vx;
             poly->x2 = sxy[i].vx + probe_or_half_width.vx;
@@ -460,13 +460,13 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
             poly->y2 = sxy[i].vy + probe_or_half_width.vy;
             poly->y1 = sxy[i + 1].vy - probe_or_half_width.vy;
             poly->y3 = sxy[i + 1].vy + probe_or_half_width.vy;
-            start_u = obj->tex_u;
+            start_u = trail->tex_u;
             poly->u0 = poly->u2 = start_u;
-            end_u = start_u + obj->tex_width;
+            end_u = start_u + trail->tex_width;
             poly->u1 = poly->u3 = end_u;
-            start_v = obj->tex_v;
+            start_v = trail->tex_v;
             poly->v2 = poly->v3 = start_v;
-            end_v = start_v + obj->tex_height;
+            end_v = start_v + trail->tex_height;
             poly->v0 = poly->v1 = end_v;
             mid_otz = (otz[i] + otz[i + 1]) >> 1;
             p = mid_otz;

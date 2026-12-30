@@ -19,12 +19,12 @@ void select_object_set_callback_by_flags(SceneObjectSet *(**getter_out)()) {
         set_getter = &get_paired_scene_second_object_sets;
     } else if (get_script_flag_mask(sn_open_sekkyo_end) != 0) {
         if (get_script_flag_mask(condition_ids[town_scene_root->entry_index]) == 0) {
-            set_getter = &get_data_pointer_1691_c;
+            set_getter = &get_third_object_sets;
         } else {
             set_getter = &get_paired_scene_fourth_object_sets;
         }
     } else {
-        set_getter = select_first_paired_sets_by_pad00_and_sekkyo_end;
+        set_getter = select_first_sets_by_pad00_and_sekkyo_end;
     }
     *getter_out = set_getter;
 }

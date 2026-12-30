@@ -31,8 +31,8 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
 {
     s32 record_count;
     s32 record_id;
-    s32 checked_count;
-    s32 plain_count;
+    s32 count_through_furniture;
+    s32 count_through_gifts;
     s32 slot;
     DungeonItemEntry *last_record;
     DungeonItemEntry *records;
@@ -54,8 +54,8 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
     }
 
     for (record_id = 1; record_id < ITEM_REMOVE_ALL_FURNITURE; record_id++) {
-        checked_count = record_count + record_id;
-        slot = checked_count - 1;
+        count_through_furniture = record_count + record_id;
+        slot = count_through_furniture - 1;
         checked_record = &town_event_records[slot];
         checked_record->kind = ITEM_KIND_FURNITURE;
         checked_record->subtype = record_id;
@@ -64,15 +64,15 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
         }
     }
 
-    record_count = checked_count;
+    record_count = count_through_furniture;
     for (record_id = 1; record_id < 6; record_id++) {
-        plain_count = record_count + record_id;
-        town_event_records[plain_count - 1].subtype = record_id;
-        town_event_records[plain_count - 1].kind = ITEM_KIND_GIFT;
+        count_through_gifts = record_count + record_id;
+        town_event_records[count_through_gifts - 1].subtype = record_id;
+        town_event_records[count_through_gifts - 1].kind = ITEM_KIND_GIFT;
     }
 
-    record_count = plain_count;
-    last_record = plain_count + town_event_records;
+    record_count = count_through_gifts;
+    last_record = count_through_gifts + town_event_records;
     record_count++;
     tail_base = town_event_records;
     end_record = last_record;

@@ -1,5 +1,5 @@
 /* Dialog packet setup. */
-#include "frontend/libcard/dialog_packet_setup_g00380.h"
+#include "frontend/libcard/message/dialog_frame_setup.h"
 #include "frontend/libcard.h"
 
 /* Initializes four pairs of records from the value table and returns the buffer end. */

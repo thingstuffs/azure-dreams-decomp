@@ -1,5 +1,5 @@
 /* Applies fixed position-trace parameters and sets two linked record states. */
-#include "town/scene/blend_position_trace_positive.h"
+#include "town/scene/outside/blend_position_trace_positive.h"
 #include "town/scene.h"
 
 

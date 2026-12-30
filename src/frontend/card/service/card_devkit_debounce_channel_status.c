@@ -6,19 +6,19 @@
 /* Updates a slot's flag after four repeats of a nonzero state and returns the flag array. */
 s32 *card_devkit_debounce_channel_status(void)
 {
-    s32 current_state;
+    s32 event;
     s32 slot_index;
 
-    current_state = card_devkit_poll_first_software_event();
-    if (current_state != CARD_EVENT_NONE) {
+    event = card_devkit_poll_first_software_event();
+    if (event != CARD_EVENT_NONE) {
         slot_index = card_dev_get_selected_channel_index();
-        if (card_last_polled_channel_event[slot_index] == current_state) {
+        if (card_last_polled_channel_event[slot_index] == event) {
             card_channel_state_repeat_count[slot_index]++;
         } else {
             card_channel_state_repeat_count[slot_index] = 0;
         }
-        card_last_polled_channel_event[slot_index] = current_state;
-        if ((current_state == CARD_EVENT_DONE) || (current_state == CARD_EVENT_NEW)) {
+        card_last_polled_channel_event[slot_index] = event;
+        if ((event == CARD_EVENT_DONE) || (event == CARD_EVENT_NEW)) {
             if (card_channel_state_repeat_count[slot_index] >= 4) {
                 card_debounced_channel_flags[slot_index] = 1;
             }

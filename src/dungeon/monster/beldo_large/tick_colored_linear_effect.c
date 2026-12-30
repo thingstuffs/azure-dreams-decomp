@@ -10,9 +10,9 @@ void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPositio
 {
     s16 life_left;
 
-    motion->x.v = motion->x.v + motion->velocity_x.v;
-    motion->y.v = motion->y.v + motion->velocity_y.v;
-    motion->z.v = motion->z.v + motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     effect->current_color.c.r = effect->launch_color.c.r;
     effect->current_color.c.g = effect->launch_color.c.g;
     effect->current_color.c.b = effect->launch_color.c.b;

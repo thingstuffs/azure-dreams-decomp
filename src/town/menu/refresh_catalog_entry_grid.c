@@ -26,7 +26,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
     s16 entry_id;
     void **normal_digits;
     void **selected_digits;
-    s16 digit_base;
+    s16 page_entry_base;
     s32 blank_count;
     ItemMenuPartPosition *display_sprite;
 
@@ -41,10 +41,10 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         sprite_slot = 33;
         entry_index = 0;
         selected_digits = catalog_selected_digits;
-        digit_base = menu->page_index << CATALOG_PAGE_SHIFT;
+        page_entry_base = menu->page_index << CATALOG_PAGE_SHIFT;
         normal_digits = catalog_normal_digits;
-        entry_id = digit_base;
-        entry_number = digit_base | 1;
+        entry_id = page_entry_base;
+        entry_number = page_entry_base | 1;
         for (; entry_index < CATALOG_FINAL_PAGE_ENTRIES; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts[sprite_slot++]->handler = catalog_number_marker;
@@ -77,10 +77,10 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         sprite_slot = 33;
         entry_index = 0;
         selected_digits = catalog_selected_digits;
-        digit_base = menu->page_index << CATALOG_PAGE_SHIFT;
+        page_entry_base = menu->page_index << CATALOG_PAGE_SHIFT;
         normal_digits = catalog_normal_digits;
-        entry_id = digit_base;
-        entry_number = digit_base | 1;
+        entry_id = page_entry_base;
+        entry_number = page_entry_base | 1;
         for (; entry_index < CATALOG_PAGE_ENTRIES; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts[sprite_slot++]->handler = catalog_number_marker;

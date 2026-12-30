@@ -8,18 +8,18 @@ void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle
     SpritePackTile *record;
     struct SpriteBundle **image_ref_ptr;
     s32 *data_offset_ptr;
-    s32 advance_scroll;
+    s32 assign_position;
     s32 upload_image;
 
     record = records;
     image_ref_ptr = image_ref;
     data_offset_ptr = (s32 *)record;
-    advance_scroll = operation_flags & 2;
+    assign_position = operation_flags & 2;
     upload_image = operation_flags & 1;
     while (1) {
         if ((record->flags & 0x60) == 0) {
             data_offset_ptr--;
-            if (advance_scroll != 0) {
+            if (assign_position != 0) {
                 assign_sprite_pack_position(record, *image_ref_ptr);
             }
             if (upload_image != 0) {

@@ -42,7 +42,7 @@ struct CardDevSaveDestinationNode *card_dev_create_save_destination_screen(struc
 void card_dev_release_save_destination_parts(ObjectNodeHeader *screen);
 void card_dev_build_save_destination_windows(struct CardDevSaveDestinationScreen *screen);
 
-/* card_devkit_highlight_selected_load_slot.c */
+/* card_devkit_highlight_save_destination.c */
 void card_devkit_highlight_save_destination(CardDevSaveDestinationScreen *screen);
 
 /* handle_menu_selection_input.c */
@@ -51,13 +51,13 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen);
 /* init_save_header_buffer.c */
 void init_save_header_buffer(struct CardDevSaveWork *save, int index, int mode);
 
-/* select_load_slot_callback.c */
+/* route_save_destination_choice.c */
 void route_save_destination_choice(CardDevSaveDestinationScreen *screen);
 
-/* resume_load_menu_input.c */
+/* card_dev_handle_save_confirm_answer.c */
 void card_dev_handle_save_confirm_answer(CardDevSaveDestinationScreen *screen);
 
-/* finish_load_slot_check.c */
+/* card_dev_write_selected_save.c */
 void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen);
 
 #endif

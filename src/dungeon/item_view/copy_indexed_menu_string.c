@@ -1,4 +1,4 @@
-#include "dungeon/menu/entries.h"
+#include "dungeon/item_view/name_entry_menu.h"
 #include "dungeon/menu.h"
 #include "engine/resource.h"
 #include "engine/texture.h"

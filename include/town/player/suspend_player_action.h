@@ -1,0 +1,7 @@
+#ifndef TOWN_PLAYER_SUSPEND_PLAYER_ACTION_H
+#define TOWN_PLAYER_SUSPEND_PLAYER_ACTION_H
+
+
+struct SpriteFrameState;
+
+#endif

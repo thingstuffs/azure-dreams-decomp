@@ -19,17 +19,17 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
 
     base = card_dev_slot_object;
     slot_state = NODE_BODY(card_dev_slot_object);
-    if (find_active_list_node_80047FD8(base) == 0) {
-        base = initialize_scene_object_in_buffer_8003C714(0, base, 0x42);
+    if (card_server_find_active_list_node(base) == 0) {
+        base = card_server_initialize_scene_object_in_buffer(0, base, 0x42);
         if (base == 0) {
-            printf_8007C040(card_slot_assert_format, card_slot_filename, 0x136);
-            exit_8007BEF0(1);
+            card_server_printf(card_slot_assert_format, card_slot_filename, 0x136);
+            card_server_exit(1);
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
         card_dev_mark_required_node_for_removal(base);
         card_slot_object_flags &= ~NODE_REMOVE;
-        bzero_8007BFE0(slot_state, 0xE4);
+        card_server_bzero(slot_state, 0xE4);
     }
     card_dev_init_slot_entry_tables(slot_state, 4);
     base->sprite = (struct SpriteFrameState *)&slot_state->frame;

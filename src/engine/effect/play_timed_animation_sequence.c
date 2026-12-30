@@ -5,7 +5,7 @@
 #include "engine/effect.h"
 #include "engine/graphics.h"
 #include "slus/data.h"
-#include "slus/jtbl_80052144.h"
+#include "engine/effect/cd_cue_effect_triggers.h"
 
 /* Trigger the cue sequence only while its callback owns this node. */
 void trigger_timed_animation_sequence(ObjectNodeHeader *node)

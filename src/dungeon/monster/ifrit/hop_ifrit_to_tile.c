@@ -11,7 +11,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 
@@ -25,7 +25,7 @@ enum { IFRIT_HOP_SCALE_COUNT = 8 };
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
 void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    UnsignedPair16 frame_path[IFRIT_HOP_SCALE_COUNT] = {
+    UnsignedPair16 hop_scales[IFRIT_HOP_SCALE_COUNT] = {
         { 0x1000, 0x1000 }, { 0x1194, 3500 }, { 0x1000, 0x1000 }, { 3400, 0x12C0 },
         { 3800, 0x1130 }, { 0x1000, 0x1000 }, { 0x1388, 3400 }, { 0x1194, 3800 }
     };
@@ -33,7 +33,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 frames_left;
     s32 current_y;
     s32 actor_flags;
-    DungeonGlobalStatus *global_counter;
+    DungeonGlobalStatus *dungeon_status;
 
 
     switch (body->action_phase) {
@@ -91,9 +91,9 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
-        global_counter = &g_dungeon_status;
-        if (global_counter->activity_counts.parts.pending_movement_count != 0) {
-            global_counter->activity_counts.parts.pending_movement_count--;
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+            dungeon_status->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->creature.state_flags;
@@ -115,6 +115,6 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_callback.handler = dispatch_monster_actions_without_special;
         on_actor_status_updated(actor);
     }
-    sprite->scale_x = frame_path[body->action_timer].x;
-    sprite->scale_y = frame_path[body->action_timer].y;
+    sprite->scale_x = hop_scales[body->action_timer].x;
+    sprite->scale_y = hop_scales[body->action_timer].y;
 }

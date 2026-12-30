@@ -3,7 +3,7 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "engine/node.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 
 #include "dungeon/effect/tracked_sprite.h"
 

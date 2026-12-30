@@ -11,17 +11,17 @@
 void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u32 facing_index;
-    u8 raw_variant;
+    u8 motion_param;
     ObjectIndexSlot *slot_table;
     ObjectIndexSlot *entry;
     TownSpawnEntry *spawn_entry;
 
     slot_table = object_index_slots;
     entry = &slot_table[town_object->slot];
-    raw_variant = entry->motion_param;
+    motion_param = entry->motion_param;
     entry->motion_id = 0;
     spawn_entry = town_object->spawn_entry;
-    facing_index = raw_variant & 3;
+    facing_index = motion_param & 3;
     if (spawn_entry != 0) {
         spawn_entry->facing_index = facing_index;
     }

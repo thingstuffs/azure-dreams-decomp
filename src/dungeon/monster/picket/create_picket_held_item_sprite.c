@@ -27,7 +27,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     SpriteFrameState *sprite;
     ActorRecord *drop;
     ActorRecord *drop_alias;
-    void *texture;
+    void *render_asset;
     ObjectNodeHeader *object;
     ObjectPosition *transform;
 
@@ -49,13 +49,13 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         sprite->scale_x = sprite->scale_y = 0xC90;
         drop = NODE_BODY(object);
         if (actor->creature.carried_item.kind == ITEM_KIND_EGG) {
-            texture = item_effect_descriptor;
-            sprite->source = texture;
+            render_asset = item_effect_descriptor;
+            sprite->source = render_asset;
             tile_x = holder_sprite->tile_x;
         } else {
-            texture = lookup_item_category_mapped_value(actor->creature.carried_item.kind,
+            render_asset = lookup_item_category_mapped_value(actor->creature.carried_item.kind,
                           actor->creature.carried_item.subtype);
-            sprite->source = texture;
+            sprite->source = render_asset;
             tile_x = holder_sprite->tile_x;
         }
         active_object = object;

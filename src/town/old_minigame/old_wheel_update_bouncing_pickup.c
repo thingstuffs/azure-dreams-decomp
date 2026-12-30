@@ -77,7 +77,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         sprite->frame_entry = old_coin_animation_frames;
         sprite->source = score_sprite_initial_value[0];
         sprite->frame_index = 0;
-        sprite->frame_ticks = rand_80071494() & 3;
+        sprite->frame_ticks = old_minigame_rand() & 3;
         sprite->flags &= ~SPRITE_HIDDEN;
 
         coin_kind = coin->kind;
@@ -91,7 +91,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
 
     /* fallthrough */
     case WHEEL_COIN_FALL:
-        advance_sprite_animation_and_textures_8003EA54(sprite);
+        old_minigame_advance_sprite_animation_and_textures(sprite);
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -102,8 +102,8 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         }
 
         motion->z.v = WORLD_UNITS(-64);
-        motion->velocity_z.v = ((rand_80071494() & 0xff) << 11) - 0x180000;
-        coin->timer = (rand_80071494() & 0xf) + 30;
+        motion->velocity_z.v = ((old_minigame_rand() & 0xff) << 11) - 0x180000;
+        coin->timer = (old_minigame_rand() & 0xf) + 30;
         coin->state = WHEEL_COIN_BOUNCE;
         return;
 
@@ -111,7 +111,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
     {
         s32 floor;
         s32 z;
-        advance_sprite_animation_and_textures_8003EA54(sprite);
+        old_minigame_advance_sprite_animation_and_textures(sprite);
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += WORLD_UNITS(3);
         z = motion->z.v;
@@ -120,7 +120,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
             motion->z.v = floor;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 1;
         }
-        if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -145,7 +145,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
     }
 
     case WHEEL_COIN_REST:
-        if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -170,7 +170,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         } else {
             sprite->flags &= ~SPRITE_HIDDEN;
         }
-        if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -189,7 +189,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
     }
 
     case WHEEL_COIN_RETIRE:
-        unlink_scene_list_node_8023FB18(&coin->scene);
+        old_minigame_unlink_scene_list_node(&coin->scene);
         mark_old_wheel_coin_removed(&NODE_HEADER(coin)->flags);
         return;
 

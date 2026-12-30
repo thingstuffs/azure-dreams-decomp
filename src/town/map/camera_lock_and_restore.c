@@ -1,5 +1,5 @@
 /* Saves and clears the town camera's target selection and tracking functions, and puts them back. */
-#include "town/map/camera_lock_return_g00575.h"
+#include "town/map/camera_lock_and_restore.h"
 #include "town/map.h"
 
 /* tcame_lock: Save and clear the two camera lock values. */

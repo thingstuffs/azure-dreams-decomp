@@ -6,7 +6,7 @@
 /* Five-point effect geometry, orbiting animation, and movement toward an attack target. */
 #include "shared/game_work.h"
 #include "shared/object_node.h"
-#include "dungeon/effect/mesh/create_shrinking_arc_effect.h"
+#include "dungeon/spell/lagrave.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/mesh.h"
@@ -42,8 +42,7 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosit
     velocity_y = motion->velocity_y.v;
     motion->x.v = pos_x + velocity_x;
     motion->y.v = pos_y + velocity_y;
-    body->base_z =
-        body->base_z + motion->velocity_z.v;
+    body->base_z += motion->velocity_z.v;
     motion->z.v =
         body->base_z -
         ((rsin((ANGLE_HALF_TURN / body->duration) *
@@ -63,7 +62,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
 {
     s32 random_value;
     s32 initial_z;
-    s32 rounded_random;
+    s32 angle_random;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     RandomAngleSpriteEffectBody *effect_state;
@@ -81,10 +80,10 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         sprite->source = shrinking_arc_sprite_source;
         sprite->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
-        rounded_random = rand();
-        random_value = rounded_random;
+        angle_random = rand();
+        random_value = angle_random;
         if (random_value < 0) {
-            rounded_random = random_value + 0xFFF;
+            angle_random = random_value + 0xFFF;
         }
         sprite->angle_z = (random_value % ANGLE_FULL_TURN);
         sprite->scale_x = sprite->scale_y = ONE / 4;
@@ -100,7 +99,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
 
 /* Projects five radial line segments between successive animation steps and queues them at their
    average depth. */
-void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor)
+void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 duration)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *line;
@@ -122,16 +121,16 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         line->b1 = effect_data->blue;
         scratch->vertices[0].vx = scratch->vertices[1].vx = origin->x.w.i;
         scratch->step_x.v = ((rsin(i * 0x333 + effect_data->angle) >> 4) * effect_data->scale) << 8;
-        scratch->vertices[0].vx += (scratch->step_x.v / scale_factor * (step_index - 1)) >> 16;
-        scratch->vertices[1].vx += (scratch->step_x.v / scale_factor * step_index) >> 16;
+        scratch->vertices[0].vx += (scratch->step_x.v / duration * (step_index - 1)) >> 16;
+        scratch->vertices[1].vx += (scratch->step_x.v / duration * step_index) >> 16;
         scratch->vertices[0].vy = scratch->vertices[1].vy = origin->y.w.i;
         scratch->step_y.v = ((rcos(i * 0x333 + effect_data->angle) >> 4) * effect_data->scale) << 8;
-        scratch->vertices[0].vy += (scratch->step_y.v / scale_factor * (step_index - 1)) >> 16;
-        scratch->vertices[1].vy += (scratch->step_y.v / scale_factor * step_index) >> 16;
+        scratch->vertices[0].vy += (scratch->step_y.v / duration * (step_index - 1)) >> 16;
+        scratch->vertices[1].vy += (scratch->step_y.v / duration * step_index) >> 16;
         scratch->vertices[0].vz = scratch->vertices[1].vz = origin->z.w.i;
         scratch->delta_z = (effect_data->ground_height << 16) - origin->z.v;
-        scratch->vertices[0].vz += ((scratch->delta_z >> scale_factor) << (step_index - 1)) >> 16;
-        scratch->vertices[1].vz += ((scratch->delta_z >> scale_factor) << step_index) >> 16;
+        scratch->vertices[0].vz += ((scratch->delta_z >> duration) << (step_index - 1)) >> 16;
+        scratch->vertices[1].vz += ((scratch->delta_z >> duration) << step_index) >> 16;
         scratch->start_depth = RotTransPers(&scratch->vertices[0], &scratch->screen[0].word, &scratch->depth_cue,
                                             &scratch->gte_flag);
         scratch->end_depth = RotTransPers(&scratch->vertices[1], &scratch->screen[1].word, &scratch->depth_cue,

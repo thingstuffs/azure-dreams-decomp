@@ -9,7 +9,7 @@
 #include "shared/entity.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/player/object.h"
-#include "dungeon/actor/spell_resource_ids_g01008.h"
+#include "dungeon/spell/casting_and_effect_loading.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
@@ -67,7 +67,7 @@ void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *moti
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_leap_direction_frames, actor->creature.facing);
-        func_801753DC(NODE_HEADER(body), &actor->creature.facing);
+        create_three_trail_objects(NODE_HEADER(body), &actor->creature.facing);
         body->action_timer = 0; body->action_phase++;
         return;
 

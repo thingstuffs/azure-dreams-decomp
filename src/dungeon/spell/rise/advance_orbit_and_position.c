@@ -4,9 +4,6 @@
 #include "dungeon/effect/motion.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
 #include "dungeon/effect/sprite/high_particle_entries.h"
 
 

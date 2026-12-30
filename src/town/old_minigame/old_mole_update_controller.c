@@ -49,10 +49,10 @@ void old_mole_update_controller(MoleGameController *self) {
                 if (self->state == MOLE_GAME_ROUND) {
                     self->spawns_left--;
                 }
-                obj = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
+                obj = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
                 if (obj != 0) {
                     obj->update_callback = old_mole_update_mole;
-                    register_node_8003BC18(obj, project_sprite_chain_8003C558);
+                    old_minigame_register_node(obj, old_minigame_project_sprite_chain);
                     mole_sprite = obj->sprite;
                     mole = NODE_BODY(obj);
                     obj->position->x.v = WORLD_UNITS(0x320);
@@ -62,7 +62,7 @@ void old_mole_update_controller(MoleGameController *self) {
                     mole->controller = self;
                     mole_sprite->scale_x = mole_sprite->scale_y = ONE;
                     mole_sprite->depth_bias = -0x100;
-                    select_record_entry_and_value_80034A1C(mole_sprite, old_mole_spawn_frames, 0);
+                    old_minigame_select_record_entry_and_value(mole_sprite, old_mole_spawn_frames, 0);
                     mole_sprite->color.word = COLOR_NEUTRAL;
                 }
                 self->flags |= MOLE_GAME_MOLE_ALIVE;
@@ -79,11 +79,11 @@ void old_mole_update_controller(MoleGameController *self) {
             self->state = MOLE_GAME_BEGIN_SURVIVAL;
             break;
         }
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
-            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
             label->x = 0x7C;
             label->y = 0x78;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -91,11 +91,11 @@ void old_mole_update_controller(MoleGameController *self) {
             label->text = finish_text;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
+            old_minigame_register_node(obj, old_minigame_build_menu_line_tile_packets);
             panel->panel.x = 0x74;
             panel->panel.y = 0x74;
             panel->panel.width = 0x58;
@@ -109,11 +109,11 @@ void old_mole_update_controller(MoleGameController *self) {
         break;
 
     case MOLE_GAME_BEGIN_SURVIVAL:
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
-            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
+            old_minigame_register_node(obj, old_minigame_build_text_glyph_sprites);
             label->x = 0x80;
             label->y = 0x78;
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
@@ -121,11 +121,11 @@ void old_mole_update_controller(MoleGameController *self) {
             label->color = COLOR_NEUTRAL;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
+        obj = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
+            old_minigame_register_node(obj, old_minigame_build_menu_line_tile_packets);
             panel->panel.x = 0x78;
             panel->panel.y = 0x74;
             panel->panel.width = 0x50;
@@ -154,11 +154,11 @@ void old_mole_update_controller(MoleGameController *self) {
         }
         if (GAME_STATE->old_mole_best_score < self->score) {
             GAME_STATE->old_mole_best_score = self->score;
-            set_resident_bit_80050BFC(F_sbs09_pad06); /* a new best score */
+            old_minigame_set_resident_bit(F_sbs09_pad06); /* a new best score */
         } else {
-            clear_resident_bit_80050BD8(F_sbs09_pad06);
+            old_minigame_clear_resident_bit(F_sbs09_pad06);
         }
-        clear_alternate_texture_regions_8003F75C(1);
+        old_minigame_clear_alternate_texture_regions(1);
         {
             u16 *flags = &NODE_HEADER(self)->flags;
             *flags |= NODE_REMOVE;

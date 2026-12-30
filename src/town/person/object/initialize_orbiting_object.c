@@ -2,7 +2,7 @@
 #include "shared/town_object.h"
 #include "town/person/object.h"
 #include "town/person.h"
-#include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object/set_direction_animations.h"
 
 /* Start circling: load the moving animations and run update_object_orbit_and_timer with size 80 for 210 ticks. */
 void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {

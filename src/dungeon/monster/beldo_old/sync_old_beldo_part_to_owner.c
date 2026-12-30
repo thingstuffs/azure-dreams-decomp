@@ -11,7 +11,7 @@
 #include "shared/audio_commands.h"
 
 /* Copies part state and applies smoothed position offsets and phase-dependent shading. */
-void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_transform, SpriteFrameState *target_part)
+void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *output_transform, SpriteFrameState *target_part)
 {
     SVECTOR offset;
     ObjectNodeHeader *owner;
@@ -21,7 +21,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     SpriteFrameState *motion_part;
     s8 phase;
 
-    owner = root->owner;
+    owner = attachment->owner;
     owner_part = owner->sprite;
     owner_position = owner->position;
 
@@ -34,17 +34,17 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     output_transform->z.w.i = owner_position->z.w.i;
 
     motion_part = owner->sprite;
-    if (func_8003DA40(motion_part->source, motion_part, &offset,
-                      root->offset_id) != 0) {
+    if (beldo_old_get_sprite_attachment_offset(motion_part->source, motion_part, &offset,
+                                               attachment->offset_id) != 0) {
         output_transform->x.w.i +=
-            (offset.vx + root->previous_offset_x) / 2;
+            (offset.vx + attachment->previous_offset_x) / 2;
         output_transform->y.w.i +=
-            (offset.vy + root->previous_offset_y) / 2;
+            (offset.vy + attachment->previous_offset_y) / 2;
         output_transform->z.w.i +=
-            (offset.vz + root->previous_offset_z) / 2;
-        root->previous_offset_x = offset.vx;
-        root->previous_offset_y = offset.vy;
-        root->previous_offset_z = offset.vz;
+            (offset.vz + attachment->previous_offset_z) / 2;
+        attachment->previous_offset_x = offset.vx;
+        attachment->previous_offset_y = offset.vy;
+        attachment->previous_offset_z = offset.vz;
     }
 
     command = target_part->source;
@@ -53,7 +53,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     target_part->flags = owner_part->flags;
     command->code &= ~GPU_CODE_RAW_TEXTURE;
 
-    if (root->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
+    if (attachment->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
         phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
@@ -68,11 +68,11 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == BELDO_BRIGHTEN_FIRST_CUE_FRAME && owner_part->frame_ticks == 1) {
-            func_800A4398(AUDIO_BELDO_PART);
+            beldo_old_play_sound_if_enabled(AUDIO_BELDO_PART);
         }
     }
 
-    if (root->offset_id == BELDO_PART_DIM_FIRST) {
+    if (attachment->offset_id == BELDO_PART_DIM_FIRST) {
         phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
@@ -87,13 +87,13 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == BELDO_DIM_FIRST_CUE_FRAME && owner_part->frame_ticks == 1) {
-            func_800A4398(AUDIO_BELDO_PART);
+            beldo_old_play_sound_if_enabled(AUDIO_BELDO_PART);
         }
     }
 
-    func_80047454(target_part);
+    beldo_old_advance_sprite_animation_and_textures(target_part);
     if (owner->flags & NODE_REMOVE) {
-        NODE_HEADER(root)->flags |= NODE_REMOVE;
+        NODE_HEADER(attachment)->flags |= NODE_REMOVE;
         beldo_old_transition_flags[0] |= 0x8000;
     }
 }

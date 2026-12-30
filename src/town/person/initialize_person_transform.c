@@ -4,7 +4,7 @@
 #include "town/person.h"
 #include "town/scene.h"
 
-#include "town/scene/active_object_overlap_g00529.h"
+#include "town/system/collision/collider_overlap_tests.h"
 
 /* Links the object's collider with the bounds for its state index, sets it to mode 1 and makes
  * reset_matching_transform_object its state callback. */

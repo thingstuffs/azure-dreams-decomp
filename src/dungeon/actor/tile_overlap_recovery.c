@@ -1,5 +1,5 @@
 #include "shared/object_node_flags.h"
-#include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "dungeon/actor/tile_overlap_recovery.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/player/action_handlers_data.h"

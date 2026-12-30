@@ -1,5 +1,5 @@
 /* Update slot countdowns, choices, and resource colors. */
-#include "town/shop/slot_resource_updates_g00621.h"
+#include "town/menu/storage/button_highlights.h"
 #include "town/shop.h"
 #include "shared/pad_state.h"
 #include "shared/item_menu.h"

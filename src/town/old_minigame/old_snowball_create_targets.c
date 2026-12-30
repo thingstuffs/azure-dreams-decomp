@@ -15,7 +15,7 @@ void old_snowball_create_targets(TownCollectionSequence *owner)
     s32 slot;
 
     for (slot = SNOWBALL_LAST_TARGET; slot >= 0; slot--) {
-        ObjectNodeHeader *object = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
+        ObjectNodeHeader *object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
         owner->targets[slot] = object;
         if (object != 0) {
             ObjectPosition *position;
@@ -23,7 +23,7 @@ void old_snowball_create_targets(TownCollectionSequence *owner)
             SnowballTargetBody *target;
 
             object->update_callback = old_snowball_update_target;
-            register_node_8003BC18(object, project_sprite_chain_8003C558);
+            old_minigame_register_node(object, old_minigame_project_sprite_chain);
             target = NODE_BODY(object);
             target->sequence = owner;
             position = object->position;
@@ -34,7 +34,7 @@ void old_snowball_create_targets(TownCollectionSequence *owner)
             sprite->color.word = 0;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            select_record_entry_and_value_80034A1C(sprite, old_snowball_target_frames, 0);
+            old_minigame_select_record_entry_and_value(sprite, old_snowball_target_frames, 0);
         }
     }
 }

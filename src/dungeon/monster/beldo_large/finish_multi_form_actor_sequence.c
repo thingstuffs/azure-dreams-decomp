@@ -10,6 +10,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 #include "shared/actor_action_flags.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/monster/beldo.h"
 
 
 
@@ -26,7 +27,7 @@ void finish_multi_form_actor_sequence(void)
     actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
-    func_8016ECFC();
+    remove_scene_actor();
     for (i = 0; i < 2; i++) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[i];
         if (familiar != 0) {

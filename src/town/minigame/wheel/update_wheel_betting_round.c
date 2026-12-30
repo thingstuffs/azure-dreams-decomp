@@ -54,15 +54,15 @@ void update_wheel_betting_round(BettingGame *game)
         BettingSign *sign;
         s32 column;
         s32 grid_origin_x;
-        u16 flags;
+        u16 initial_flags;
         BettingCoin *coin;
-        flags = game->flags;
+        initial_flags = game->flags;
         camera_height_mode[0] = 1;
         game->selection = WHEEL_NO_FIELD;
         game->bet_units = 0;
         game->bet = 0;
-        flags &= ~WHEEL_ROUND_OVER;
-        game->flags = flags;
+        initial_flags &= ~WHEEL_ROUND_OVER;
+        game->flags = initial_flags;
         return_town_player_to_standing();
         SD_Call(AUDIO_WHEEL_CHOOSE);
         game->state = WHEEL_CHOOSE;
@@ -139,7 +139,7 @@ void update_wheel_betting_round(BettingGame *game)
             player->facing = 0;
             set_player_direction_frames(standing_direction_frames);
             player->action_callback = invoke_object_state_callback;
-            player->sub_callback = apply_gravity_and_clamp_to_nonpositive_height;
+            player->sub_callback = apply_gravity_and_clamp_to_nonpositive_z;
         }
         wheel->phase = WHEEL_SPIN_SPEEDS_UP;
         wheel->phase_value = 16;

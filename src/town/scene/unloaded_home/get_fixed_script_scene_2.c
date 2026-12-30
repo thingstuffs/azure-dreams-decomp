@@ -4,6 +4,6 @@
 
 
 /* Returns a pointer to paired_scene_fixed_script. */
-u8 *get_data_pointer_1_b_688(void) {
+u8 *get_fixed_script(void) {
     return paired_scene_fixed_script;
 }

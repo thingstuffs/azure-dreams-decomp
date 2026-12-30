@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/effect/particle/entry_play_sound_if_enabled.h"
+#include "dungeon/spell/breath/update_breath_spell.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -13,13 +13,13 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
     s32 more_updates;
 
     body->remaining_ticks--;
-    body->velocity_x = body->velocity_x + body->accel_x;
-    body->velocity_y = body->velocity_y + body->accel_y;
-    body->velocity_z = body->velocity_z + body->accel_z;
-    position->x.v = position->x.v + body->velocity_x;
-    position->y.v = position->y.v + body->velocity_y;
+    body->velocity_x += body->accel_x;
+    body->velocity_y += body->accel_y;
+    body->velocity_z += body->accel_z;
+    position->x.v += body->velocity_x;
+    position->y.v += body->velocity_y;
     particle_effect_active = PARTICLE_ACTIVITY_SEEN;
-    position->z.v = position->z.v + body->velocity_z;
+    position->z.v += body->velocity_z;
 
     switch (body->anim_mode) {
     case 0:
