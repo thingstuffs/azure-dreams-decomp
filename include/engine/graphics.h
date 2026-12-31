@@ -131,7 +131,6 @@ s32 copy_processed_vram_tile_backward(s32 clut_id);
 
 /* decompress_lz.c */
 u8 *decompress_lz(u8 *src, void *output);
-u8 *func_8004068C(u8 *src, u8 *dst);
 
 /* dispatch_registered_draw_callbacks.c */
 void dispatch_registered_draw_callbacks(void);
@@ -159,7 +158,6 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node);
 
 /* draw_tinted_node_sprites_scratch.c */
 s32 draw_tinted_node_sprites_scratch(void *body, struct ObjectPosition *unused_position, struct MenuDisplayNode *node);
-int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
 struct DisplayCommand;
@@ -179,8 +177,6 @@ void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spa
                                  s32 unused_mode);
 
 /* get_sprite_attachment_vector.c */
-struct SpritePartCommand *func_8003DF74(struct SpritePartCommand *table, struct SpriteFrameState *entity,
-                                        SVECTOR *out_vec, s16 entry_id);
 struct SpritePartCommand *get_sprite_attachment_vector(struct SpritePartCommand *table, struct SpriteFrameState *sprite,
                                                        SVECTOR *out_vec, s16 entry_id);
 

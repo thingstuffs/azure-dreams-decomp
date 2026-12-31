@@ -11,7 +11,7 @@ void card_dev_init_row_tables(CardDevCommandPanel *panel) {
     void *right_commands;
     void *highlight_packets;
 
-    panel->entries[CARD_OPTION_HEADING]->draw_commands = func_80056F14(CARD_OPTION_COUNT);
+    panel->entries[CARD_OPTION_HEADING]->draw_commands = card_server_get_menu_count_template(CARD_OPTION_COUNT);
     panel->entries[CARD_OPTION_MARKER]->draw_commands = card_dev_command_panel_sprite_commands;
     slot_index = 0;
     left_commands = &card_dev_row_left_sprite_commands;

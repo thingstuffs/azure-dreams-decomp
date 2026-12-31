@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/spell/labind/draw_rippled_screen_strips.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_818DAF14 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 677,
+  "tgt_words": 677,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "8a4519e379823708f21ece4af6c19b546736a882f1bf7dc4e4fdc96af1ed3d97",
+  "bytes": 2708,
+  "target_bytes": 2708,
+  "link_vram": 2147632916,
+  "placement": "proven",
+  "generated_sha": "4f2da2236561b7a2d12847728b10d32bd304f4783fb43c76e1999ce42a5e1ceb",
+  "retail_sha": "4f2da2236561b7a2d12847728b10d32bd304f4783fb43c76e1999ce42a5e1ceb",
+  "object_sha": "c05a482c8f3b3e546995fda30bc8af4f727f0006edb12f893d512171d4a472d2",
+  "gate_config": "config/overlays/dungeon_copy_18faf14.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 4.61,
+  "id": "dungeon/func_818DAF14",
+  "at": "2026-12-31T09:26:01Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

@@ -98,7 +98,6 @@ typedef struct JitterEffectBody {
     u8 pad_34[8];
     s16 fade;
 } JitterEffectBody;
-void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_part_command.h"

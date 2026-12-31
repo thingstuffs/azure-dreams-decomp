@@ -15,7 +15,6 @@ callback	include/dungeon/effect/particle.h	draw_linked_points_by_brightness	1	pr
 callback	include/dungeon/effect/particle.h	spawn_alternating_tick_effects	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/particle.h	update_animated_textured_ribbon	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/screen.h	queue_linked_visible_rectangle_copies	1	prototype; the routine keeps its names
-callback	include/dungeon/effect/shade/color_cycling_sprite_burst.h	create_dimmed_copy_effect	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/sprite.h	create_radial_effect_segments	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/sprite.h	draw_linked_shaded_tiles	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/trap.h	update_go_up_trap_sequence	1	prototype; the routine keeps its names
@@ -71,8 +70,6 @@ callback	include/dungeon/monster/volcano.h	try_begin_volcano_rock_creation	1	pro
 callback	include/dungeon/player.h	begin_selected_target_level_up	1	prototype; the routine keeps its names
 callback	include/dungeon/player.h	create_familiar_deployment_overlay	1	prototype; the routine keeps its names
 callback	include/dungeon/player/state.h	create_familiar_deployment_effect_with_owner_state	1	prototype; the routine keeps its names
-callback	include/dungeon/spell/dark_wave/projectile_trail_and_bursts.h	create_random_offset_effect	1	prototype; the routine keeps its names
-callback	include/dungeon/spell/dark_wave/projectile_trail_and_bursts.h	create_randomized_radial_effect	1	prototype; the routine keeps its names
 callback	include/dungeon/spell/deawall.h	update_deawall_spell	1	prototype; the routine keeps its names
 callback	include/dungeon/spell/flay_finger.h	draw_brightness_scaled_point_chain	1	prototype; the routine keeps its names
 callback	include/dungeon/spell/gaia_shoot.h	animate_waving_point_pair_and_fade	1	prototype; the routine keeps its names
@@ -162,12 +159,12 @@ callback	src/dungeon/player/create_familiar_deployment_overlay.c	create_familiar
 callback	src/dungeon/player/state/create_familiar_deployment_effect_with_owner_state.c	create_familiar_deployment_effect_with_owner_state	1	the routine has another position and another sprite
 callback	src/dungeon/spell/blizzard_sword.c	update_blizzard_sword_spell	1	the routine has another position and another sprite
 callback	src/dungeon/spell/brid.c	update_brid_spell	1	the routine has another sprite
-callback	src/dungeon/spell/dark_wave/projectile_trail_and_bursts.c	create_random_offset_effect	1	the routine has another position
-callback	src/dungeon/spell/dark_wave/projectile_trail_and_bursts.c	create_randomized_radial_effect	1	the routine has another position
+callback	src/dungeon/spell/dark_wave.c	create_random_offset_effect	1	the routine has another position
+callback	src/dungeon/spell/dark_wave.c	create_randomized_radial_effect	1	the routine has another position
 callback	src/dungeon/spell/deawall.c	draw_linked_brightness_points	1	the routine has another position
 callback	src/dungeon/spell/deawall.c	update_deawall_spell	1	the routine has another sprite
-callback	src/dungeon/spell/deoforth/create_dimmed_copy_effect.c	create_dimmed_copy_effect	1	a helper that is only called; the name says more than the role
-callback	src/dungeon/spell/deoforth/update_deoforth_spell.c	update_deoforth_spell	1	the routine has another position
+callback	src/dungeon/spell/deoforth.c	create_dimmed_copy_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/spell/deoforth.c	update_deoforth_spell	1	the routine has another position
 callback	src/dungeon/spell/flay_finger.c	draw_brightness_scaled_point_chain	1	the routine has another position
 callback	src/dungeon/spell/gaia_shoot.c	animate_waving_point_pair_and_fade	1	the name says that it points at the first of several
 callback	src/dungeon/spell/gaia_shoot.c	create_fading_copy_effect	1	the routine has another position and another sprite

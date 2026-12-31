@@ -6,6 +6,6 @@
 
 /* Set the current object set's script flag and return weapon_shop_second_followup_script. */
 u8 *get_second_weapon_shop_followup_script(void) {
-    func_800179A0();
+    set_current_entry_script_flag();
     return weapon_shop_second_followup_script;
 }

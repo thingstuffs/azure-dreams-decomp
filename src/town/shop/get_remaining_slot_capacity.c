@@ -3,7 +3,7 @@
 #include "town/shop.h"
 #include "town/shop/item_lookup.h"
 
-/* Returns 20 minus the value reported by func_800B0718. */
+/* Returns 20 minus the value reported by count_town_items_at_fixed_table_b. */
 s32 get_remaining_slot_capacity(void) {
-    return CARRIED_ITEM_COUNT - func_800B0718();
+    return CARRIED_ITEM_COUNT - count_town_items_at_fixed_table_b();
 }

@@ -49,7 +49,7 @@ svc194	kewn_namewin_close_check	src/town/menu/window.c	retail town service table
 svc199	sb01_over_push	src/town/script/sb01_over_push.c	retail town service table 0x800c1bd0
 svc200	sb01_over_pull	src/town/script/sb01_over_pull.c	retail town service table 0x800c1c1c
 svc203	mes_skip_disable_set	src/engine/message/mes_skip_disable_set.c	retail town service table 0x80038000
-svc206	to_camera_zero_00	src/town/player/initialize_scene_for_mode.c	retail town service table 0x800909a0
+svc206	to_camera_zero_00	src/town/player/player.c	retail town service table 0x800909a0
 svc207	present_flower_set	src/town/event/rose_gift_sprite.c	retail town service table 0x800a7fd8
 svc210	tcame_return_plus	src/town/map/camera_lock_and_restore.c	retail town service table 0x800a5130
 svc211	tcame_chase_tgt_reset	src/town/map/tcame_chase_tgt_reset.c	retail town service table 0x800a5080

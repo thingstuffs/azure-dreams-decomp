@@ -21,6 +21,6 @@ SceneChoice square_progress_choices[6] = {
     { apply_entry_selfi_rescued, get_shared_entry_buffer, town_map_default_spawn_entries, 3432, 0 },
     { forward_context_request_to_handler, select_response_checking_free_slots, town_map_free_slots_spawn_entries, 3433, 0 },
     { dispatch_entry_for_active_flags, get_shared_entry_buffer, town_map_default_spawn_entries, 3434, 0 },
-    { func_80017410, select_sero_end_response, town_map_sero_end_spawn_entries, 3435, 0 },
+    { hide_previous_object_set_on_choice_failure_b, select_sero_end_response, town_map_sero_end_spawn_entries, 3435, 0 },
     { return_zero_fn, get_shared_entry_buffer, town_map_default_spawn_entries, 0, 0 },
 };

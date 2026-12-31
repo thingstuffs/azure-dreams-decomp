@@ -43,13 +43,13 @@ void baken_uriba(void) {
     screen.label.text = race_track_payout_grid_heading_message;
     screen.label.state = 0;
     screen.label.owner = menu;
-    func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
+    create_text_sprite_object(remove_race_track_menu_text_on_close, &screen.label);
 
     grid_index = 2;
     while (grid_index >= 0) {
         screen.label.x = (grid_index * 40) + 72;
         screen.label.text = screen.headings.labels[grid_index];
-        func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
+        create_text_sprite_object(remove_race_track_menu_text_on_close, &screen.label);
         grid_index--;
     }
 
@@ -57,7 +57,7 @@ void baken_uriba(void) {
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.label.y = (grid_index * 16) + 36;
         screen.label.text = screen.headings.labels[grid_index + 1];
-        func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
+        create_text_sprite_object(remove_race_track_menu_text_on_close, &screen.label);
     }
 
     screen.box.panel.x = 16;
@@ -69,7 +69,7 @@ void baken_uriba(void) {
     screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
     screen.box.owner = menu;
-    func_8002025C(fade_keima_panel_when_menu_closes, &screen.box);
+    create_menu_line_object(fade_keima_panel_when_menu_closes, &screen.box);
 
     screen.box.panel.y = 18;
     screen.box.panel.width = 1;
@@ -81,7 +81,7 @@ void baken_uriba(void) {
     screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.x = (grid_index * 40) + 56;
-        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
+        create_menu_line_object(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x = 18;
@@ -94,7 +94,7 @@ void baken_uriba(void) {
     screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 16) + 32;
-        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
+        create_menu_line_object(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x = 140;
@@ -107,11 +107,11 @@ void baken_uriba(void) {
     screen.box.owner = menu;
     for (grid_index = 1; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 16) + 40;
-        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
+        create_menu_line_object(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x -= 40;
-    func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
+    create_menu_line_object(remove_race_track_menu_tile_on_close, &screen.box);
     value_index = 0;
     for (grid_index = 0; grid_index < 3; grid_index++) {
         for (row_index = grid_index; row_index < 3; row_index++) {
@@ -122,7 +122,7 @@ void baken_uriba(void) {
             format_decimal_field_space_padded(keima_payout_factors[grid_index] *
                                                   race_betting_grid_row_factors[row_index],
                                               strlen(screen.label.text), screen.label.text);
-            func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
+            create_text_sprite_object(remove_race_track_menu_text_on_close, &screen.label);
         }
     }
 }

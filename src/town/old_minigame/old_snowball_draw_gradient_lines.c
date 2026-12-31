@@ -33,7 +33,7 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
     depths = POINT_LIST_SCRATCH->depths;
     transform_scratch = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
-        func_8006BFA0(line->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
+        old_minigame_RotTransPersN(line->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = NULL;
         line_pool = *render_root;
         primitive = line_pool->packet_cursor;
@@ -63,11 +63,11 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         mode_buffer->packet_cursor = mode_cursor;
 
         /* BUG: Overruns clear the DevkitMinigameDrawBuffer cursor. Exact fits leave it one past. */
-        func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
+        old_minigame_SetDrawMode(draw_mode, 0, 0, old_minigame_GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
         primitive->color0.word = line->colors[0].word;
         primitive->color1.word = line->colors[1].word;
-        func_8006DD4C(primitive);
-        func_8006DBBC(primitive, 1);
+        old_minigame_SetLineG2(primitive);
+        old_minigame_SetSemiTrans(primitive, 1);
         primitive->xy0 = screen_coords[0];
         primitive->xy1 = screen_coords[1];
         ot_slot = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;

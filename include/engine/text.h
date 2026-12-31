@@ -11,7 +11,6 @@ struct RECT;
 
 /* alloc_parsed_string.c */
 void *alloc_parsed_string(char *text, int style);
-void *func_8004E928(char *text, int parse_arg);
 
 /* build_positioned_text_glyphs.c */
 union CommandSlot *build_positioned_text_glyphs(struct SpritePartTexture *glyphs, char *text, s32 style);

@@ -113,9 +113,6 @@ extern u8 town_item_menu_bag_full_message[];
 
 void adjust_blocking_rect_x_edges_by_y(ObjectPosition *position);
 
-/* get_script_flag_mask at 0x8001E670. */
-s32 func_8001E670(s32 flag_index);
-
 /* Linked copy of set_script_flag_bit. */
 void func_8001849C(s32);
 

@@ -186,7 +186,7 @@
       ]
     },
     {
-      "source": "src/town/shop/monster_status/set_menu_part_text_at.c",
+      "source": "src/town/shop/stat_display.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "set_storage_entry_text",
@@ -247,7 +247,7 @@
       ]
     },
     {
-      "source": "src/town/shop/stat_panel.c",
+      "source": "src/town/shop/stat_display.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "stat_panel",
@@ -3364,7 +3364,7 @@
       "src/dungeon/menu/cache_actor_stats.c",
       "src/dungeon/menu/cache_familiar_prompt_display.c",
       "src/dungeon/menu/cache_linked_actor_menu.c",
-      "src/town/shop/stat_panel.c"
+      "src/town/shop/stat_display.c"
     ],
     "text_placements": [
       {

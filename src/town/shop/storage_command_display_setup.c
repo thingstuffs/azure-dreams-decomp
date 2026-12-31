@@ -31,7 +31,7 @@ void load_entity_display_data(StorageMenuObject *object) {
     entry_index = 0;
     copy_contiguous_display_blocks(&object->strips->short_list);
     copy_display_template_blocks(&object->strips->long_list);
-    func_800B426C(object->strips->part_31);
+    copy_display_template_blocks_b(object->strips->part_31);
     upload_three_color_gradient_palette(0x10, entity_display_gradient_color, entity_display_gradient_color,
                                         entity_display_gradient_color, 0, 0xA);
     entry_data = storage_menu_command_layouts;

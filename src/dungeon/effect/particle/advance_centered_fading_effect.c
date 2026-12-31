@@ -15,8 +15,8 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
     if (effect->angle > ANGLE_FULL_TURN) {
         effect->angle -= ANGLE_FULL_TURN;
     }
-    position->x.w.i = effect->origin_x + (effect->radius * func_7006DD28(effect->angle) >> 12);
-    position->y.w.i = effect->origin_y + (effect->radius * func_7006DC5C(effect->angle) >> 12);
+    position->x.w.i = effect->origin_x + (effect->radius * effects_rcos(effect->angle) >> 12);
+    position->y.w.i = effect->origin_y + (effect->radius * effects_rsin(effect->angle) >> 12);
     sprite->color.c.r = effect->color.c.r * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.g = effect->color.c.g * effect->remaining_ticks / effect->initial_ticks;
     sprite->color.c.b = effect->color.c.b * effect->remaining_ticks / effect->initial_ticks;

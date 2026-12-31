@@ -14,8 +14,8 @@ void card_dev_layout_title_entries(CardDevMenu10 *window) {
 
     child = window->entries[DEV_SLOT_TITLE];
     resource_index = card_dev_get_remaining_block_summary() >= CARD_SAVE_BLOCKS;
-    child->display.draw_commands = func_80051B50(window->title_text, card_dev_title_text_table[resource_index],
-                                                 CARD_TEXT_NORMAL);
+    child->display.draw_commands = card_server_decode_fullwidth_text(
+        window->title_text, card_dev_title_text_table[resource_index], CARD_TEXT_NORMAL);
     child->display.block->fields.x = 240;
     child->display.block->fields.y = 145;
 

@@ -32,7 +32,7 @@ static void populate_paged_entries_with_brightness(ItemMenuPart **entries, Stora
 void populate_record_page_entries(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source;
 
-    func_800B39E4(menu->parts);
+    clear_item_menu_entry_groups_b(menu->parts);
     source = menu->source;
     populate_paged_entries_with_brightness(&menu->parts[ITEM_PART_NAME_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS],
                                            source->lists[ITEM_MOVE_MENU_ITEMS]);

@@ -7,5 +7,5 @@
 
 /* Puts card_dev_slot_panel_label_message into the panel's label. */
 void card_dev_bind_slot_label(CardDevMenu4 *panel) {
-    func_80051B50(panel->label_payload, &card_dev_slot_panel_label_message, CARD_TEXT_NORMAL);
+    card_server_decode_fullwidth_text(panel->label_payload, &card_dev_slot_panel_label_message, CARD_TEXT_NORMAL);
 }

@@ -34,7 +34,7 @@ s32 old_tako_initialize(void) {
     score_text_sets[TAKO_TEXT_LABELS] = old_tako_score_labels;
     score_text_sets[1] = old_tako_counter_buffers;
     old_tako_create_timed_sound(90);
-    func_800351A8(0x3B, CATALOG_MARK_AVAILABLE);
+    old_minigame_set_packed_2bit_flag(0x3B, CATALOG_MARK_AVAILABLE);
 
     obj = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
     copy_src = old_tako_counter_text_template;

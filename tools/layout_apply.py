@@ -386,14 +386,15 @@ def validate_planned_layout(root, row_map, relocated, wrappers, inlined, changes
     current = {rid: old for old, ids in row_map.items() for rid in ids}
 
     def coowned(rid):
-        # The resolver's rule (gate.source_layout._load): an evidenced function/descriptor table or native prefix data
+        # The resolver's rule (gate.source_layout._load): an evidenced function, descriptor or jump table or native prefix data
         # row may share its owner function's file; it is not a second physical owner of that path. A plan only
         # PRESERVES such sharing, never creates it: the row and its owner already share one file before the plan
-        # (row_relative at BASE) and the plan puts both in the same place.
+        # (row_relative at BASE) and the plan puts both in the same place. For a jump table validate(), which plan() asks
+        # first, has compared the row with the switch that makes it.
         row = reg[rid]
         owner = row.get('owner')
         return (row.get('row_kind') == 'data' and row.get('ownership_status') == 'evidenced'
-                and row.get('data_kind') in ('function_table', 'descriptor_table', 'native_prefix')
+                and row.get('data_kind') in ('function_table', 'descriptor_table', 'native_prefix', 'jump_table')
                 and owner in reg and owner != rid and reg[owner].get('row_kind') != 'data'
                 and reg[owner]['container'] == row['container']
                 and owner in current and current[owner] == current[rid]

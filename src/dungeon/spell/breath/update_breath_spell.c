@@ -171,7 +171,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                     }
                 }
                 spawn_position = node->position;
-                node->update_callback = &func_800246DC;
+                node->update_callback = &update_fire_attack_spark_chain;
                 spawn_position->x.v = effect->spawn_x;
                 spawn_position->y.v = effect->spawn_y;
                 spawn_position->z.v = effect->spawn_z;

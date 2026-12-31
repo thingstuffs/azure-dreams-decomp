@@ -6,7 +6,6 @@
 #include "common.h"
 #include "town/scene/mode_data.h"
 
-extern void func_80018570(void);
 extern u8 *restaurant_marked_mode_response_pointers[];
 extern u8 *select_mode_response_or_none(s32, s32, s32 person_id, s32);
 extern void *clear_cherrl_first_flags_b(void);

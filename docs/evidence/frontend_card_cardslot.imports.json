@@ -1,0 +1,37 @@
+{
+  "module": "frontend_card_cardslot",
+  "runtime_views": {
+    "D_8008DAB4": {
+      "symbol": "D_8008DAB4",
+      "kind": "runtime_data",
+      "vma": 2148063924,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_cardslot.imports.json",
+      "declaration": "include/frontend/card/server_aliases.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8008DAB4": "address_only_runtime_anchor",
+    "D_804007A4": "retail_string",
+    "D_804007CC": "retail_string",
+    "D_8040C318": "word_default",
+    "D_8040C336": "word_default"
+  },
+  "address_only_anchors": {
+    "D_8008DAB4": {
+      "declaration": "include/frontend/card/server_aliases.h",
+      "view_bytes": 4,
+      "review_inputs": [
+        "include/frontend/card/server_aliases.h"
+      ],
+      "basis": "The instructions name this address, and config/link/main/ll34_269000_80400000.json binds it for the other routines of the image: the word of change marks that the object routines of the resident program read. It lies outside the image; no storage is claimed."
+    }
+  }
+}

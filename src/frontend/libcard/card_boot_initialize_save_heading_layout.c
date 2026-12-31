@@ -8,7 +8,7 @@
 /* Format the save heading and position the title, left and right graphics and highlight. */
 void card_boot_initialize_save_heading_layout(CardHeadingDrawState *heading) {
     format_save_heading_text(heading);
-    func_80027080(&heading->highlight_packets, 54, 16);
+    card_boot_set_centered_rectangle_c(&heading->highlight_packets, 54, 16);
     card_boot_bind_save_heading(heading);
     heading->links[SAVE_HEADING_TITLE]->position->x = 142;
     heading->links[SAVE_HEADING_TITLE]->position->y = 130;

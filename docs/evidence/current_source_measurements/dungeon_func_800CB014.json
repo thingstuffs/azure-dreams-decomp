@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/effect/mesh/draw_linked_sprite_parts_as_quads.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_800CB014 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 21,
+  "tgt_words": 21,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "0335143a5f759a39a576db4e8b8093bbd3bc8b02c70ea771786078a34e2f681e",
+  "bytes": 84,
+  "target_bytes": 84,
+  "link_vram": 2148337524,
+  "placement": "proven",
+  "generated_sha": "068d3f29b31481f9b521dcc226a15d3f59055d9e914b3075ba061a649f21fb9e",
+  "retail_sha": "068d3f29b31481f9b521dcc226a15d3f59055d9e914b3075ba061a649f21fb9e",
+  "object_sha": "3fb1c6ed9a079882a0f0380725b899cc34123e6d959a960ecc5190f677838770",
+  "gate_config": "config/overlays/dungeon_recovered_mesh_effects_e979c.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 5.31,
+  "id": "dungeon/func_800CB014",
+  "at": "2026-12-31T09:16:14Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

@@ -17,7 +17,7 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     panel->frames = 1;
     panel->frame = 1;
     card_dev_bind_row_labels(panel);
-    func_80403868(panel->highlight_packets, 0x36, 0x10);
+    card_dev_set_centered_rectangle(panel->highlight_packets, 0x36, 0x10);
     card_dev_init_row_tables(panel);
     row = 0;
     lower_x = 142;

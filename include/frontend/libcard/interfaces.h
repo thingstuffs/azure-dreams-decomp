@@ -32,7 +32,6 @@ typedef struct MainCardDirectoryEntry {
     u8 tail[0xC]; /* link, first sector and system word; not read */
 } MainCardDirectoryEntry;
 
-void func_80023730(void *sprite, void *data, void *context);
 void card_boot_wait_before_copying_slot(void *record_data);
 
 #endif

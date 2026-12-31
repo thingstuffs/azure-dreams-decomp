@@ -20,7 +20,7 @@ s32 advance_okami_cape_event_flags(SceneObjectSet *set, s32 entry_index) {
         town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);
         return 0;
     }
-    func_80019988();
+    set_current_entry_script_flag();
     if (apply_choice_flag_if_unblocked(set, entry_index) == 0) {
         town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);
         return 0;

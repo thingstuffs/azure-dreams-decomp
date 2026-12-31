@@ -18,7 +18,7 @@ void *init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag) 
             card_server_printf(card_background_assert_format, card_background_assert_filename, 0x17A);
             card_server_exit(1);
         }
-        func_80040560(base, card_dev_render_panel_hierarchy);
+        card_server_register_node(base, card_dev_render_panel_hierarchy);
     } else {
 
         card_dev_mark_node_for_removal(NODE_HEADER(obj));

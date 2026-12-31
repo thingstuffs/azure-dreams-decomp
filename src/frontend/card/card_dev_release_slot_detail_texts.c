@@ -2,12 +2,13 @@
 #include "common.h"
 #include "frontend/card/server_imports.h"
 
-/* Releases and clears the three text words, then clears the detail and icon words. */
+/* Passes the draw commands of the three texts to card_server_noop_release_notification and clears them, then clears
+ * those of the details and icons. */
 void card_dev_release_slot_detail_texts(CardDevSlotDetails *details) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        func_80051FBC(details->entries[CARD_DETAIL_TITLE + i]->display.draw_commands);
+        card_server_noop_release_notification(details->entries[CARD_DETAIL_TITLE + i]->display.draw_commands);
         details->entries[CARD_DETAIL_TITLE + i]->display.draw_commands = NULL;
     }
     for (i = 0; i < 4; i++) {

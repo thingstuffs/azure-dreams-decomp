@@ -30,12 +30,6 @@ typedef struct AttachedParticleChainSpellBody {
 
 void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-struct DirectionalParticleChainBody;
-struct ObjectPosition;
-
-/* Linked copy of update_fire_attack_spark_chain. */
-void func_800246DC(struct DirectionalParticleChainBody *, struct ObjectPosition *);
-
 extern SpriteDirectionSteps attached_particle_direction_steps;
 
 #endif

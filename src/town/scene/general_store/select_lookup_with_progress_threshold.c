@@ -15,7 +15,7 @@ u8 *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_
     result = update_entry_flags_and_get_response(fur_shop_progress_threshold_response_entries,
                                                  fur_shop_override_required_flags, set, person_id);
     if (get_deepest_floor() >= 5) {
-        func_80019880();
+        set_current_entry_script_flag();
         result = fur_shop_progress_threshold_response;
     }
     if (resolve_entry_flag(fur_shop_progress_threshold_response_entries, set, person_id) != 0) {

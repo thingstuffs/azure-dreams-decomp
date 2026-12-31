@@ -5,10 +5,10 @@
 #include "town/scene.h"
 #include "town/scene/small_scene_data.h"
 
-/* The data of the small scene 14: the exit door and two objects. The door leads to map 7 of area 0xB. It stands before
- * the function in the original, in the same section. */
+/* The data of the small scene 7: the exit door and two objects. The door leads to map 7 of area 0xB. It stands before
+ * the function of scene 14 in the original, in the same section. */
 #ifdef __mips__
-const SmallScene14Data func_8094ECC4 __attribute__((section(".text.func_8094ECC4"))) = {
+const SmallScene7Data func_8094ECC4 __attribute__((section(".text.func_8094ECC4"))) = {
     { { 0, 0x80 }, 0, { SCRIPT_OP_END_MESSAGE }, { 0, 0x80 }, { SCRIPT_OP_END_MESSAGE, 1, 0, 0, 0xF0, 3 }, { 0 }, { 0x16000, mia_scene_dev_asset_path } },
     { 0, 0x626F2064 },
     {

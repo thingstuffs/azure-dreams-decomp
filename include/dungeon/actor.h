@@ -9,8 +9,6 @@ struct ActorRecord;
 #include "shared/entity.h"
 struct SpriteFrameState;
 struct FallingParticleImpactBody;
-void animate_random_color_impact(struct FallingParticleImpactBody *action, ObjectPosition *unused_position,
-                                 SpriteFrameState *sprite);
 
 void reserve_tw_mon_load(s32 request);
 

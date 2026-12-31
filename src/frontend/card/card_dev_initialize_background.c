@@ -8,6 +8,7 @@
  */
 void card_dev_initialize_background(CardBackgroundBody *background, ObjectNodeHeader *owner) {
     card_background_set_word(background, owner);
-    func_80404708(&background->template_node, &background->template_block, &background->template_vector);
+    init_menu_primitive_settings_b(&background->template_node, &background->template_block,
+                                   &background->template_vector);
     card_background_init_components(background);
 }

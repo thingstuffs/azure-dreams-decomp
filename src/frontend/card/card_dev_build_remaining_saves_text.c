@@ -21,20 +21,21 @@ void card_dev_build_remaining_saves_text(CardDevSlotDetails *panel) {
 
     free_blocks = card_dev_get_remaining_block_summary();
     if (free_blocks < CARD_SAVE_BLOCKS) {
-        func_80051B50(panel->text_buffers[CARD_TEXT_TITLE], card_dev_low_blocks_top_message, CARD_TEXT_NORMAL);
+        card_server_decode_fullwidth_text(panel->text_buffers[CARD_TEXT_TITLE], card_dev_low_blocks_top_message,
+                                          CARD_TEXT_NORMAL);
         join_dst = panel->text_buffers[CARD_TEXT_FIXED];
         join_src = card_dev_low_blocks_bottom_message;
     } else {
         memcpy(count_text, &card_dev_remaining_saves_lead_message, 5);
         number_text_ptr = number_text;
-        func_8003830C(free_blocks / CARD_SAVE_BLOCKS, number_text_ptr);
+        card_server_format_fullwidth_decimal(free_blocks / CARD_SAVE_BLOCKS, number_text_ptr);
         count_text_ptr = count_text;
         card_server_strcat(count_text_ptr, number_text_ptr);
         card_server_strcat(count_text_ptr, card_dev_remaining_saves_suffix_text);
         join_dst = panel->text_buffers[CARD_TEXT_TITLE];
         join_src = count_text_ptr;
     }
-    func_80051B50(join_dst, join_src, CARD_TEXT_NORMAL);
+    card_server_decode_fullwidth_text(join_dst, join_src, CARD_TEXT_NORMAL);
     line_index = 0;
     while (free_blocks < CARD_SAVE_BLOCKS ? line_index < 2 : line_index < 1) {
         text_entry = panel->entries[CARD_DETAIL_TITLE + line_index];

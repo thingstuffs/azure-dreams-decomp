@@ -46,7 +46,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     light_upload.rect = old_wheel_light_rect;
     dx_square = dx_angle_shift_or_index * dx_angle_shift_or_index;
     dy_square = dy_or_sector_width * dy_or_sector_width;
-    distance_or_sector = func_8006AB90(dx_square + dy_square);
+    distance_or_sector = old_minigame_SquareRoot0(dx_square + dy_square);
     wheel_z = position->z.v;
     coordinate = &wheel->target.z.v;
     *coordinate = wheel_z;

@@ -10,12 +10,6 @@
 
 #include "town/minigame/entry_state.h"
 
-/* Local entry points for the shared text and tile creators. */
-struct MenuLineBody;
-struct TextGlyphBody;
-void func_800201C8(void *callback, struct TextGlyphBody *label);
-void func_8002025C(void *callback, const struct MenuLineBody *tile);
-
 /* Body of the selection node allocated by baken_uriba. The ticket text,
  * grid tiles and row highlight keep this body as their owner. */
 /* KeimaSelectionMenu.state */
@@ -168,7 +162,7 @@ typedef struct KeimaFadeState {
     u8 pad_18[0x10];
 } KeimaFadeState;
 
-/* Text labels and time readouts share the body copied by func_8002108C. */
+/* Text labels and time readouts share the body copied by create_text_sprite_object_b. */
 typedef struct KeimaExitState {
     s16 phase;
     u16 pad_02;
@@ -184,9 +178,9 @@ typedef struct KeimaExitState {
     u8 pad_1E[0x12];
 } KeimaExitState;
 
-void func_8002108C(void (*update)(KeimaExitState *), const KeimaExitState *label);
+void create_text_sprite_object_b(void (*update)(KeimaExitState *), const KeimaExitState *label);
 /* Both panel types are copied by this creator. The callback selects the body it receives. */
-void func_80021120(void *update, const void *panel);
+void create_menu_line_object_b(void (*update)(), const void *panel);
 
 void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);

@@ -747,12 +747,28 @@ def rebaseline_slus(ids, dry_run=False, cache=None, build_root=None, gate_log=No
         _slus_base = None
     return out
 
+def _is_absent(path):
+    """Whether no entry of this name exists. A broken link is an entry. A path that cannot be examined raises OSError,
+    and so does one that leads through a broken link: what stands behind it is not known to be absent."""
+    try:
+        os.lstat(path)
+    except FileNotFoundError:
+        for parent in Path(path).parents:
+            if os.path.islink(parent) and not os.path.exists(parent):
+                raise OSError("broken link on the way: %s" % parent)
+        return True
+    return False
+
 def rebaseline_overlay_objects(ids, dry_run=False):
     """Append exact storage measurements; historical baseline entries survive.
 
-    Data uses pinned raw text. Former composite text rows use their current
-    source and current registered carve, explicitly labelled in the receipt.
-    No failed measurement writes a replacement baseline.
+    A data row uses its pinned raw text where that file is there. raw/ is
+    retired, so a data row without one uses its current source, like the former
+    composite text rows, which always use their current source and current
+    registered carve. The receipt says which (baseline_source). Only the absence
+    of the raw file selects the current source: a raw file that cannot be
+    examined, read or measured is refused. No failed measurement writes a
+    replacement baseline.
     """
     from common import clean_path
     from overlay_data_baseline import measure_object_row
@@ -764,10 +780,15 @@ def rebaseline_overlay_objects(ids, dry_run=False):
             out.append({"id": rid, "outcome": "refused", "err": "requires a registered stock overlay row"})
             continue
         data = row.get("row_kind") == "data"
-        source = raw_path(row) if data else clean_path(row)
+        try:
+            pinned = data and not _is_absent(raw_path(row))
+        except OSError as error:
+            out.append({"id": rid, "outcome": "refused", "err": "raw source cannot be examined: %s" % error})
+            continue
+        source = raw_path(row) if pinned else clean_path(row)
         rec = measure_object_row(row, source, gate_root(False))
         rec.update(id=rid, at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                   baseline_source="pinned-raw" if data else "current-src-current-carve")
+                   baseline_source="pinned-raw" if pinned else "current-src-current-carve")
         if rec.get("exact") is True and not dry_run:
             append_jsonl(LEDGER / "baseline.jsonl", rec)
         out.append(dict(rec, outcome="dry-run" if rec.get("exact") and dry_run else
@@ -807,8 +828,9 @@ def main():
     ap.add_argument("--container"); ap.add_argument("--limit", type=int); ap.add_argument("--all", action="store_true", help="include non-stock rows")
     ap.add_argument("--rebaseline-slus", metavar="IDS", help="comma-separated slus row ids: re-derive their cached reference from the "
                     "landed src at the landed recipe, gated on the SLUS SHA-1 gate (module docstring)")
-    ap.add_argument("--rebaseline-overlay-objects", metavar="IDS", help="comma-separated overlay ids: append exact data "
-                    "object or proven current text-carve baselines; preserves historical records")
+    ap.add_argument("--rebaseline-overlay-objects", metavar="IDS", help="comma-separated overlay ids: append exact baselines; "
+                    "data rows measure their raw/ file, or their current source where none exists, text rows their current source "
+                    "and carve; preserves historical records")
     ap.add_argument("--data-only", action="store_true", help="--baseline: select only registered overlay data rows")
     ap.add_argument("--dry-run", action="store_true", help="rebaseline modes: check and report, write nothing")
     a = ap.parse_args()

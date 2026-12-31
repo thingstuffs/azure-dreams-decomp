@@ -152,7 +152,6 @@ void start_scaled_effect_voices(s32 bank_program, s32 note_pitch);
 
 /* sound_stream_load.c */
 s32 load_sound_stream_and_sound_set(s16 entry_index, s16 sound_set_index);
-s32 func_8004450C(s16 state_index);
 s32 load_sound_set(s16 sound_set_index);
 
 /* start_pending_selection.c */

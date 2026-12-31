@@ -59,20 +59,13 @@ s32 replace_record_flag_with_entry_flag(struct SceneObjectSet *set, s32 entry_in
 extern s16 record_flag_global_guard_flag_id;
 
 s32 get_total_progress_state(void);
-void func_80016CD8(void);
 
-/* set_current_entry_script_flag at 0x800179A0. */
-void func_800179A0(void);
-
-/* set_current_entry_script_flag at 0x800178D0. */
-void func_800178D0(void);
-
-/* Linked copies of set_current_entry_script_flag. */
-void func_80019988(void);
+/* A copy of set_current_entry_script_flag. Two of the five calls stand in a scene image that has
+ * query_referenced_flag_for_table_entry at this address. */
 void func_80016A78(void);
 
 /* Linked copy of hide_previous_object_set_on_choice_failure. */
-s32 func_80017410(struct SceneObjectSet *, s32);
+s32 hide_previous_object_set_on_choice_failure_b(struct SceneObjectSet *, s32);
 
 /* query_referenced_flag_for_table_entry at 0x80019DA0. */
 s32 resolve_entry_second_flag(struct ScenePositionEntry *, struct SceneObjectSet *, s32);

@@ -15,8 +15,8 @@
       "vma": "0x800172A4",
       "size": 40,
       "bindings": {
-        "0x80016D08": "0x80016F14",
-        "0x80016D7C": "0x80016F88",
+        "0x80018E34": "0x80016F14",
+        "0x80018EA8": "0x80016F88",
         "0x80017098": "0x800172A4"
       },
       "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes"

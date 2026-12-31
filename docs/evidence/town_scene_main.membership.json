@@ -1,0 +1,21 @@
+{
+  "module": "town_scene_main",
+  "ledger_group": {
+    "container": "town",
+    "module": "main.c",
+    "module_index": 134239
+  },
+  "members": [
+    "town/func_8032ECE4",
+    "town/func_8032EDB8"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Both routines load the file name (0x8001608C) and the assert text (0x80016064) of the image; gcc 2.7.2 shares an unnamed literal only inside one translation unit, and the file name reads main.c.",
+    "Decision 72: proven (string literals).",
+    "Members are the contiguous registered home rows 0x2AECE4..0x2AEEA8 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

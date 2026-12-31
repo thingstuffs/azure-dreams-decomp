@@ -29,9 +29,9 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 particle->body.initial_ticks = 10;
                 particle->header.update_callback = D_8010B4EC;
                 particle_state = particle->header.position;
-                particle_state->velocity_x.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
-                particle_state->velocity_y.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
-                particle_state->velocity_z.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
+                particle_state->velocity_x.v = ((effects_rand() & 0x7FFF) - 0x4000) << 7;
+                particle_state->velocity_y.v = ((effects_rand() & 0x7FFF) - 0x4000) << 7;
+                particle_state->velocity_z.v = ((effects_rand() & 0x7FFF) - 0x4000) << 7;
                 particle_state->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             }
         }

@@ -35,7 +35,7 @@ s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index) {
             position->default_script = bar_pad32_clear_default_script;
         }
     } else {
-        func_80019988();
+        set_current_entry_script_flag();
         if (apply_choice_flag_if_unblocked(set, entry_index) != 0) {
             return 1;
         }

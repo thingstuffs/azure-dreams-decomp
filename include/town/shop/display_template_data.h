@@ -34,7 +34,7 @@ typedef struct StorageMenuStrips {
     /* 0x24 */ u8 pad_24[0x24];
     /* 0x48 */ ShopDisplayLongList long_list; /* part 30 */
     /* 0x84 */ u8 pad_84[0xC];
-    /* 0x90 */ SpritePartTexture part_31[6]; /* filled by func_800B426C */
+    /* 0x90 */ SpritePartTexture part_31[6]; /* filled by copy_display_template_blocks_b */
 } StorageMenuStrips;
 
 extern ShopDisplayPair shop_short_strip_sprite_commands;

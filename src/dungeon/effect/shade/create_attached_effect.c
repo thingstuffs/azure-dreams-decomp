@@ -6,7 +6,8 @@
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "dungeon/effect/shade.h"
-#include "dungeon/spell/dark_wave/projectile_trail_and_bursts.h"
+#include "dungeon/spell/dark_wave.h"
+#include "dungeon/data.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
 #define UNALIGNED32(expr) (expr)

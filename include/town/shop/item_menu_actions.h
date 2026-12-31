@@ -19,6 +19,6 @@ typedef struct ItemMenuInput {
 void release_item_menu_object(ItemMenuState *menu_state);
 
 ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner);
-ItemMenuObjectNode *func_800B3924(ObjectNodeHeader *owner);
+ItemMenuObjectNode *create_carried_item_menu(ObjectNodeHeader *owner);
 
 #endif

@@ -17,8 +17,6 @@ extern struct SceneObjectSet *birth_active_sets; /* each step of the scene start
 extern u8 birth_rain_step_default_script[];
 extern u8 birth_active_position_default_script[];
 #include "town/scene/event_buffer_data.h"
-/* Placed copy of clear_script_flag_bit. */
-void func_800175E0(s32 bit_index);
 s32 town_scene_return_zero(void);
 void run_entry_callback_or_default(s32 value0, s32 value1);
 void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);

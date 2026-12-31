@@ -187,19 +187,78 @@ class DispatchAndAppend(unittest.TestCase):
         with patch.object(D,'_measure',side_effect=SystemExit('unresolved relocation')):
             rec=D.verify_object_row({},Path('x.c'),Path('view'))
         self.assertFalse(rec['exact']);self.assertEqual(rec['status'],'failed')
-    def test_failed_rebaseline_never_appends(self):
-        row=dict(id='dungeon/D_80000008',kind='overlay',stock=True,row_kind='data')
-        with patch.object(V,'rows',return_value=[row]),patch.object(V,'raw_path',return_value=Path('raw.c')),patch.object(V,'gate_root',return_value=Path('view')),patch.object(D,'measure_object_row',return_value=dict(exact=False)),patch.object(V,'append_jsonl') as app:
-            rec=V.rebaseline_overlay_objects([row['id']])[0]
-            self.assertEqual(rec['outcome'],'refused');app.assert_not_called()
-    def test_dry_run_does_not_append(self):
-        row=dict(id='dungeon/D_80000008',kind='overlay',stock=True,row_kind='data')
-        with patch.object(V,'rows',return_value=[row]),patch.object(V,'raw_path',return_value=Path('raw.c')),patch.object(V,'gate_root',return_value=Path('view')),patch.object(D,'measure_object_row',return_value=dict(exact=True)),patch.object(V,'append_jsonl') as app:
-            self.assertEqual(V.rebaseline_overlay_objects([row['id']],True)[0]['outcome'],'dry-run');app.assert_not_called()
-    def test_only_exact_measurements_append(self):
-        row=dict(id='dungeon/D_80000008',kind='overlay',stock=True,row_kind='data')
-        with patch.object(V,'rows',return_value=[row]),patch.object(V,'raw_path',return_value=Path('raw.c')),patch.object(V,'gate_root',return_value=Path('view')),patch.object(D,'measure_object_row',return_value=dict(exact=True,gen_words=1)),patch.object(V,'append_jsonl') as app:
-            self.assertEqual(V.rebaseline_overlay_objects([row['id']])[0]['outcome'],'rebaselined')
-            self.assertEqual(app.call_count,1);self.assertEqual(app.call_args.args[1]['baseline_source'],'pinned-raw')
+
+class Rebaseline(unittest.TestCase):
+    """The measurement is replaced by a comparison of the bytes of the chosen source with TARGET."""
+    TARGET=b'\x04\x40\x02\x80'
+    def setUp(self):
+        td=tempfile.TemporaryDirectory();self.addCleanup(td.cleanup);self.dir=Path(td.name)
+        self.raw=self.dir/'raw/dungeon/D_80000008.c';self.current=self.dir/'src/entry.c'
+        for p in (self.raw,self.current):p.parent.mkdir(parents=True)
+        self.old=json.dumps(dict(id='dungeon/older',exact=False))+'\n'
+        self.baseline=self.dir/'baseline.jsonl';self.baseline.write_text(self.old)
+        self.measured=[]
+    def measure(self,row,source,view):
+        self.measured.append(Path(source))
+        try:return D.word_comparison(Path(source).read_bytes(),self.TARGET)
+        except OSError as error:return dict(exact=False,status='failed',err=str(error))
+    def rebaseline(self,kind='data',dry_run=False):
+        row=dict(id='dungeon/D_80000008',kind='overlay',stock=True,row_kind=kind)
+        import common
+        with patch.object(V,'rows',return_value=[row]),patch.object(V,'raw_path',return_value=self.raw),patch.object(common,'clean_path',return_value=self.current),patch.object(V,'gate_root',return_value=Path('view')),patch.object(V,'LEDGER',self.dir),patch.object(D,'measure_object_row',side_effect=self.measure):
+            return V.rebaseline_overlay_objects([row['id']],dry_run)[0]
+    def written(self):
+        text=self.baseline.read_text();self.assertTrue(text.startswith(self.old))
+        return [json.loads(l) for l in text[len(self.old):].splitlines()]
+    def test_exact_data_row_without_raw_is_written_from_its_current_source(self):
+        self.current.write_bytes(self.TARGET)
+        self.assertEqual(self.rebaseline()['outcome'],'rebaselined')
+        self.assertEqual(self.measured,[self.current])
+        self.assertEqual([(r['id'],r['exact'],r['baseline_source']) for r in self.written()],[('dungeon/D_80000008',True,'current-src-current-carve')])
+    def test_one_changed_byte_is_refused(self):
+        self.current.write_bytes(self.TARGET[:3]+b'\x81')
+        self.assertEqual(self.rebaseline()['outcome'],'refused')
+        self.assertEqual(self.measured,[self.current]);self.assertEqual(self.written(),[])
+    def test_raw_file_is_used_where_it_is_there(self):
+        self.raw.write_bytes(self.TARGET);self.current.write_bytes(b'other')
+        self.assertEqual(self.rebaseline()['outcome'],'rebaselined')
+        self.assertEqual(self.measured,[self.raw]);self.assertEqual([(r['id'],r['exact'],r['baseline_source']) for r in self.written()],[('dungeon/D_80000008',True,'pinned-raw')])
+    def test_differing_raw_file_does_not_fall_back(self):
+        self.raw.write_bytes(b'other');self.current.write_bytes(self.TARGET)
+        self.assertEqual(self.rebaseline()['outcome'],'refused')
+        self.assertEqual(self.measured,[self.raw]);self.assertEqual(self.written(),[])
+    def test_unreadable_raw_file_is_refused(self):
+        self.current.write_bytes(self.TARGET);self.raw.symlink_to(self.dir/'missing.c')
+        self.assertEqual(self.rebaseline()['outcome'],'refused')
+        self.assertEqual(self.measured,[self.raw]);self.assertEqual(self.written(),[])
+    def test_raw_path_that_cannot_be_examined_is_refused(self):
+        self.current.write_bytes(self.TARGET)
+        with patch.object(V.os,'lstat',side_effect=PermissionError('no access')):
+            self.assertEqual(self.rebaseline()['outcome'],'refused')
+        self.assertEqual(self.measured,[]);self.assertEqual(self.written(),[])
+    def test_broken_link_on_the_way_to_the_raw_file_is_refused(self):
+        self.current.write_bytes(self.TARGET)
+        for link in (self.raw.parent,self.raw.parent.parent):
+            link.rmdir();link.symlink_to(self.dir/'missing')
+            with self.subTest(link=link.name):
+                result=self.rebaseline();self.assertEqual(result['outcome'],'refused');self.assertIn('broken link',result['err'])
+                self.assertEqual(self.measured,[]);self.assertEqual(self.written(),[])
+            link.unlink()
+    def test_missing_raw_folder_is_absent(self):
+        self.current.write_bytes(self.TARGET);self.raw.parent.rmdir();self.raw.parent.parent.rmdir()
+        self.assertEqual(self.rebaseline()['outcome'],'rebaselined')
+        self.assertEqual(self.measured,[self.current]);self.assertEqual(self.written()[0]['baseline_source'],'current-src-current-carve')
+    def test_dry_run_with_a_raw_file_writes_nothing(self):
+        self.raw.write_bytes(self.TARGET);self.current.write_bytes(b'other')
+        self.assertEqual(self.rebaseline(dry_run=True)['outcome'],'dry-run')
+        self.assertEqual(self.measured,[self.raw]);self.assertEqual(self.written(),[])
+    def test_routine_uses_its_current_source_beside_a_raw_file(self):
+        self.raw.write_bytes(b'other');self.current.write_bytes(self.TARGET)
+        self.assertEqual(self.rebaseline(kind='text')['outcome'],'rebaselined')
+        self.assertEqual(self.measured,[self.current]);self.assertEqual(self.written()[0]['baseline_source'],'current-src-current-carve')
+    def test_dry_run_writes_nothing(self):
+        self.current.write_bytes(self.TARGET)
+        for kind in ('data','text'):self.assertEqual(self.rebaseline(kind,dry_run=True)['outcome'],'dry-run')
+        self.assertEqual(self.written(),[])
 
 if __name__=='__main__':unittest.main()

@@ -42,7 +42,7 @@ void create_jittered_landing_spark(ObjectNodeHeader *source) {
         register_node(effect, &draw_linked_sprites_clipped);
         sprite = effect->sprite;
         sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        scale = ONE / (func_80167088(5) + 6);
+        scale = ONE / (random_below_limit(5) + 6);
         sprite->color.c.r = LANDING_SPARK_RED;
         sprite->color.c.g = sprite->color.c.b = LANDING_SPARK_GREEN_BLUE;
         sprite->scale_x = sprite->scale_y = scale;

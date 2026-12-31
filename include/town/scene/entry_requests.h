@@ -28,7 +28,6 @@ void remove_carried_item_and_compact_list(s32 slotIndex);
 s32 record_checked_entry_result(struct SceneObjectSet *set, s32 entry_index);
 void set_flag_from_indexed_entry(struct SceneObjectSet *set, s32 entry_index);
 
-s32 func_80019928(void *object, s32 entry_index);
 s32 process_entry_set_pad36_on_failure(struct SceneObjectSet *set, s32 entry_index);
 
 u8 *get_second_weapon_shop_followup_script(void);

@@ -129,7 +129,7 @@ class CoownedRowsTest(unittest.TestCase):
         return A.validate_planned_layout(self.root, row_map, relocated or {}, {}, [], {})
 
     def test_preserved_sharing_is_not_a_collision(self):
-        for kind in ('function_table', 'descriptor_table', 'native_prefix'):
+        for kind in ('function_table', 'descriptor_table', 'native_prefix', 'jump_table'):
             self.rows(self.owner(), self.table(data_kind=kind), self.THIRD)
             row_map = {self.WINDOW: ['town/func_80001000', 'town/D_80002000'], 'src/town/func_80003000.c': ['town/func_80003000']}
             self.validate(row_map, {'town/func_80003000': 'src/town/scene/other.c'})
@@ -141,7 +141,7 @@ class CoownedRowsTest(unittest.TestCase):
             self.validate(row_map, relocated)
 
     def test_other_data_kind_collides(self):
-        self.rows(self.owner(), self.table(data_kind='jump_table'))
+        self.rows(self.owner(), self.table(data_kind='numeric'))
         self.assertCollides({self.WINDOW: ['town/func_80001000', 'town/D_80002000']})
 
     def test_status_not_evidenced_collides(self):

@@ -43,7 +43,7 @@ extern s32 scene_saved_choice_index;
 extern s16 scene_request_flag_id;
 
 /* Linked copy of set_spawn_callback_and_offsets_by_index. */
-TownSpawnEntry *func_80017F5C(s32);
+TownSpawnEntry *set_spawn_callback_and_offsets_by_index_b(s32);
 extern ScenePositionEntry scene_state_dispatch_entries[];
 
 /* scene_update_state selects the active check in the unloaded home scene. */

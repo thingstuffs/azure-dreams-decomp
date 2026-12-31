@@ -14,7 +14,7 @@
 #include "town/shop/state.h"
 
 void refresh_storage_page(StorageOwner *storage) {
-    func_800B5020(storage->parts);
+    clear_item_menu_entry_groups_c(storage->parts);
     populate_paged_entries_with_brightness(&storage->parts[ITEM_PART_NAME_BASE],
                                            &storage->owner->groups[ITEM_MOVE_MENU_STORAGE],
                                            storage->owner->lists[ITEM_MOVE_MENU_STORAGE]);

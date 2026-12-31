@@ -49,6 +49,10 @@ function) with the site count it accepts.  The file is a ratchet, not a mute:
     function (config/names.tsv records both names at one address; the file is the same, git records it
     renamed, or BASE no longer has the row's file; same class, count not higher) is that record under its new
     key: not added, honours nothing.
+  * The same holds for a routine that keeps its name while its file is joined with others (joined_functions): its
+    BASE row follows it.  Its BASE sites follow it too, so they are not new, as long as no message stands at more
+    sites than on BASE (follow_joined).  The deleted files are linted on BASE for these routines alone.
+  * One BASE row answers one HEAD row at most: when two ask for it, neither has it.
 Hand-written rows (HAND_CLASSES, -Wreturn-type only): a routine whose original sets no result on one path has no spelling
 in C without this warning.  Such a row is written by hand, with its reason in a sixth column (`callees` stays empty),
 and stamped by a --write-accepted run, which never makes one itself.  It is honoured only when all of this holds:
@@ -117,6 +121,8 @@ s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 bool
 '''.split())
 DEFAULT_CAP = 300
 ACCEPTED = 'tools/lint/accepted_warning_sites.tsv'
+LAYOUT = 'ledger/layout.jsonl'
+NAMES = 'config/names.tsv'
 ACCEPTED_HEADER = 'warning\tfile\tfunction\tsites\tcallees'
 ACCEPTABLE_CLASSES = frozenset({'-Wincompatible-pointer-types'})
 # Classes accepted only by a hand-written row with a reason (column 6); see the docstring for the conditions.
@@ -353,6 +359,21 @@ def defined_functions(text):
     return {m.group(1) for m in DEFINED.finditer(text)} - {'if', 'while', 'for', 'switch', 'return', 'sizeof'}
 
 
+def may_define(text, function):
+    """Whether a C text may define the function: its name, a parameter list and then a body or a word (old style
+    parameters, an attribute), on one line or over several; or a definition that returns a function pointer.  Loose on
+    purpose, unlike defined_functions: it looks for a competitor, and a false hit only means that nothing is followed."""
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text or '', flags=re.S)
+    for hit in re.finditer(r'(\(\s*\*\s*)?\b%s\s*\(' % re.escape(function), text):
+        depth, end = 1, hit.end()
+        while depth and end < len(text):
+            depth += {'(': 1, ')': -1}.get(text[end], 0)
+            end += 1
+        if depth or re.match(r'\s*\)\s*\(' if hit.group(1) else r'\s*[{\w]', text[end:]):
+            return True
+    return False
+
+
 def pair_recorded_renames(root, base, head, rows):
     """Rows with deleted + added .c files paired as renames when git's similarity misses them: a small file
     whose function an R6 rename gave a new name can change too much for -M.  A deleted BASE file and an added
@@ -542,6 +563,145 @@ def read_census(directory):
     return rows
 
 
+def ledger_records(root, rev, path):
+    """The JSON records of a line ledger at a revision (None: the working tree)."""
+    return [json.loads(line) for line in (show(root, rev, path) or '').splitlines() if line.strip().startswith('{')]
+
+
+def row_symbols(root, rev, wanted):
+    """{row id: {func_<address>}} for the wanted rows at a revision: the symbols under which config/names.tsv can name
+    the routine of a row.  They come from the id, from ledger/rows.jsonl and from the row's member entry in
+    config/overlays/modules.json (its address behind a data prefix that the row holds)."""
+    out = {row: {row.rsplit('/', 1)[-1]} for row in wanted}
+    for record in ledger_records(root, rev, 'ledger/rows.jsonl'):
+        if record.get('id') in out:
+            out[record['id']] |= {record[k] for k in ('func', 'true_name') if record.get(k)}
+    for module in json.loads(show(root, rev, 'config/overlays/modules.json') or '{}').get('modules', ()):
+        for member in module.get('members', ()):
+            if member.get('id') in out:
+                if member.get('function'):
+                    out[member['id']].add(member['function'])
+                if isinstance(member.get('vma'), int):
+                    out[member['id']].add('func_%08X' % (member['vma'] + member.get('body_offset', 0)))
+    return out
+
+
+def symbol_names(root, rev):
+    """{symbol: {name}} from config/names.tsv at a revision; many banks share one address, so many names can."""
+    out = collections.defaultdict(set)
+    for line in (show(root, rev, NAMES) or '').splitlines():
+        cols = line.split('\t')
+        if len(cols) >= 3 and cols[0].startswith('0x'):
+            out[cols[1]].add(cols[2])
+    return out
+
+
+def joined_functions(root, base, head=None, rows=None):
+    """{(HEAD file, function): BASE file} for routines whose file this change joined with others.  Git pairs one old
+    file with one new one at most, so the other parts of a join show as deleted files.
+
+    It is the ledger row of the routine that is followed, never a pair of files.  The row had the deleted file as
+    its source on BASE and has the HEAD file now (ledger/layout.jsonl).  On BASE and now, exactly one of the names
+    that config/names.tsv has for the row's symbols is defined in the row's file, and it is the same name.  The
+    symbols of a row (row_symbols) are taken from both sides: where its bytes are loaded does not change with a
+    revision, but often only the module entry that comes with the join says it.  A row takes a name through such an
+    address only if no other row of its BASE file has that name by what BASE itself records.
+
+    No other BASE file that went into the HEAD file may define that name (may_define): not one that a row left for
+    it, not the one that git records as renamed to it, not its own BASE text, and not a deleted file whose rows do not
+    say where it went.  A routine that two HEAD files claim is followed to neither.
+
+    A one-to-one move that git shows as a deleted and an added file, because the text changed too much, is followed by
+    the same rule."""
+    try:
+        rows = changes(root, base, head) if rows is None else rows
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    deleted = {old for status, old, _ in rows if status == 'D' and old.endswith('.c')}
+    if not deleted:
+        return {}
+    was = {r['id']: r.get('path') for r in ledger_records(root, base, LAYOUT) if r.get('id')}
+    now = {r['id']: r.get('path') for r in ledger_records(root, head, LAYOUT) if r.get('id')}
+    moved = {row: (old, now[row]) for row, old in was.items()
+             if old in deleted and now.get(row) and now[row] not in deleted}
+    if not moved:
+        return {}
+    texts = {}
+
+    def defined(path, rev):
+        if (path, rev) not in texts:
+            texts[path, rev] = defined_functions(show(root, rev, path))
+        return texts[path, rev]
+
+    sources = collections.defaultdict(set)
+    for row, old in was.items():
+        if old and now.get(row):
+            sources[now[row]].add(old)
+    for status, old, new in rows:
+        if status == 'R':
+            sources[new].add(old)
+    lost = deleted - {old for row, old in was.items() if now.get(row)}
+    recorded = row_symbols(root, base, [row for row, old in was.items() if old in deleted])
+    symbols = {row: recorded[row] | found for row, found in row_symbols(root, head, moved).items()}
+    names = {rev: symbol_names(root, rev) for rev in (base, head)}
+
+    def called(found, rev):
+        return set().union(*({symbol} | names[rev].get(symbol, set()) for symbol in found))
+
+    owners = collections.defaultdict(set)
+    for row, found in recorded.items():
+        for name in called(found, base):
+            owners[was[row], name].add(row)
+
+    def name_of(row, path, rev):
+        found = called(symbols[row], rev) & defined(path, rev)
+        return next(iter(found)) if len(found) == 1 else None
+
+    claims = collections.defaultdict(set)
+    for row, (old, new) in moved.items():
+        function = name_of(row, old, base)
+        if function is None or function != name_of(row, new, head):
+            continue
+        if owners[old, function] and row not in owners[old, function]:
+            continue
+        if any(may_define(show(root, base, path), function) for path in (sources[new] | lost | {new}) - {old}):
+            continue
+        claims[old, function].add(new)
+    return {(next(iter(news)), function): old for (old, function), news in claims.items() if len(news) == 1}
+
+
+def message_sites(finding):
+    """Counter {message: sites that carry it} of a finding group; None when the group cannot say."""
+    if finding.get('site_messages'):
+        return collections.Counter(m for messages in json.loads(finding['site_messages']).values() for m in set(messages))
+    kinds = [m for m in (finding.get('messages') or '').split(' | ') if m]
+    sites = len([s for s in (finding.get('sites') or '').split(';') if s])
+    return collections.Counter({kinds[0]: sites}) if len(kinds) == 1 else None
+
+
+def follow_joined(base_findings, head_findings, joined, extra=()):
+    """BASE findings with the groups of the followed routines (joined_functions) under their HEAD file.  A group moves only
+    beside a HEAD group of its key that has no message at more sites than BASE; otherwise it stays, and the HEAD
+    sites count as new.  `extra` are the findings of BASE files that were linted for these routines alone: whatever
+    they say of a header or of another routine is left out."""
+    if not joined:
+        return base_findings
+    said = {(f['file'], f['function'], f['warning']): f for f in head_findings}
+    target = {(old, function): new for (new, function), old in joined.items()}
+    out = []
+    for number, row in enumerate([*base_findings, *extra]):
+        new = target.get((row['file'], row['function']))
+        group = said.get((new, row['function'], row['warning'])) if new else None
+        if group is not None:
+            before, after = message_sites(row), message_sites(group)
+            if before is not None and after is not None and not after - before:
+                out.append(dict(row, file=new))
+                continue
+        if number < len(base_findings):
+            out.append(row)
+    return out
+
+
 def group_sites(findings, renames=None):
     """{(file, function, warning): (sites, count, row)} with BASE paths mapped to HEAD names."""
     back = {old: new for new, old in (renames or {}).items()}
@@ -681,18 +841,24 @@ def run(args, parser):
             args, root, head_tree, plan['functions'] + plan.get('declaration_names', []), plan['renames'])
     base_tree = materialize(root, args.base, out / 'base_tree')
     head_tus = [tu for tu in plan['closure'] if (head_tree / tu).is_file()]
+    joined = joined_functions(root, args.base, head)
     base_tus = sorted({plan['renames'].get(tu, tu) for tu in plan['closure']})
     base_tus = [tu for tu in base_tus if (base_tree / tu).is_file()]
     t = time.time()
     base_findings, base_failures = lint_tree(base_tree, base_tus, args.port, args.cc, args.jobs)
     print(f'BASE: {len(base_tus)} TUs linted in {time.time() - t:.1f}s, {len(base_findings)} finding groups, '
           f'{len(base_failures)} failed jobs')
+    parts = sorted(set(joined.values()) - set(base_tus))
+    extra = lint_tree(base_tree, parts, args.port, args.cc, args.jobs)[0] if parts else []
+    if parts:
+        print(f'BASE: {len(parts)} parts of joined files linted for the {len(joined)} routines that keep their name')
     t = time.time()
     unlisted = {}
     head_findings, head_failures = lint_tree(head_tree, head_tus, args.port, args.cc, args.jobs, unlisted)
     print(f'HEAD: {len(head_tus)} TUs linted in {time.time() - t:.1f}s, {len(head_findings)} finding groups, '
           f'{len(head_failures)} failed jobs')
     print(lint_build.format_unlisted(unlisted))
+    base_findings = follow_joined(base_findings, head_findings, joined, extra)
     write_json(out / 'closure_result.json', dict(plan=plan, base_findings=base_findings,
                head_findings=head_findings, base_failures=base_failures, head_failures=head_failures))
     code = report(base_findings, head_findings, base_failures, head_failures, plan['renames'], started,
@@ -1021,16 +1187,18 @@ def stamp_of(text):
     return 'none' if text is None else hashlib.sha256(text.encode()).hexdigest()
 
 
-def carried_rows(head, before, names, renames, stale_files=frozenset()):
+def carried_rows(head, before, names, renames, stale_files=frozenset(), joined=None):
     """{HEAD key: BASE key} for HEAD rows that re-key a BASE row after an R6 rename: the BASE row's key is gone
     from HEAD, the warning class is the same, the file is the same or git records it renamed (renames: {HEAD
     path: BASE path}) or the BASE row names a file BASE no longer has (stale_files: a rename that landed before
     BASE left the row behind), config/names.tsv records both function names at one address (names:
     recorded_renames) and the HEAD count is not higher; or the function keeps its name and only its file is
     renamed (git records the HEAD file renamed from the BASE row's file: the file took a renamed neighbour's
-    name).  Exactly one BASE row must match; such a row is the
-    BASE record under its new key, so it is neither added nor raised and honours nothing."""
+    name) or joined with others into the HEAD file (joined: joined_functions).  Exactly one BASE row must match;
+    such a row is the BASE record under its new key, so it is neither added nor raised and honours nothing.  A
+    BASE row that two HEAD rows ask for answers neither."""
     out = {}
+    asked = collections.Counter()
     gone = [k for k in before if k not in head]
     for key, sites in head.items():
         if key in before:
@@ -1040,10 +1208,12 @@ def carried_rows(head, before, names, renames, stale_files=frozenset()):
         match = [b for b in gone if b[2] == warning and sites <= before[b]
                  and (((b[0] == base_file or b[0] in stale_files) and b[1] != function
                        and (names.get(b[1], set()) & names.get(function, set())))
-                      or (b[1] == function and base_file != file and b[0] == base_file))]
+                      or (b[1] == function and base_file != file and b[0] == base_file)
+                      or (b[1] == function and (joined or {}).get((file, function)) == b[0]))]
+        asked.update(match)
         if len(match) == 1:
             out[key] = match[0]
-    return out
+    return {key: old for key, old in out.items() if asked[old] == 1}
 
 
 def stale_accepted_files(root, base, rows):
@@ -1078,7 +1248,7 @@ def accepted_rows(root, base, names=None, renames=None):
     if any(k not in before for k in grown) and base_text is not None:
         carried = carried_rows(head, before, recorded_renames(root, base) if names is None else names,
                                accepted_renames(root, base) if renames is None else renames,
-                               stale_accepted_files(root, base, before))
+                               stale_accepted_files(root, base, before), joined_functions(root, base))
         grown = {k: v for k, v in grown.items() if k not in carried}
     stamp = STAMP_LINE.search(head_text or '')
     stamped = bool(stamp) and stamp.group(1) == stamp_of(base_text)
@@ -1126,7 +1296,7 @@ def write_accepted(root, rising, base=None, sdk=frozenset(), tree=None):
     current = read_accepted(path.read_text() if path.is_file() else None)
     rows, added = {}, {}
     carried = carried_rows(current, before, recorded_renames(root, base), accepted_renames(root, base),
-                           stale_accepted_files(root, base, before)) if base else {}
+                           stale_accepted_files(root, base, before), joined_functions(root, base)) if base else {}
     for key, sites in current.items():
         if key in before or key in carried:
             rows[key] = sites
@@ -1321,6 +1491,7 @@ def run_full(args, root, out, started, registered=()):
               f'({len(extra_findings)} finding groups, {len(extra_failures)} failed jobs): new coverage, not new sites')
         base_findings = merge_findings(base_findings, extra_findings)
         base_failures = base_failures + extra_failures
+    base_findings = follow_joined(base_findings, head_findings, joined_functions(root, args.base, None, rows))
     unlinted = unlinted_sources(root, rows, registered)
     result = report(base_findings, head_findings, base_failures, head_failures,
                     renames, started, recorded_renames(root, args.base), diff_line_map(root, args.base, renames),

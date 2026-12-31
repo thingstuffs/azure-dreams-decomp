@@ -81,7 +81,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     panel_init.w8 = MINIGAME_PANEL_GRAY;
     panel_init.h0 = 0;
     panel_init.p4 = owner;
-    func_80021120(fade_completed_race_track_color, &panel_init);
+    create_menu_line_object_b(fade_completed_race_track_color, &panel_init);
 
     panel_init.hC = -2;
     panel_init.hE = -2;
@@ -90,7 +90,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     for (index = 3; index >= 0; index--) {
         panel_init.w8 = (COLOR_NEUTRAL_LEVEL << (index * 8)) & 0xFFFFFF;
         panel_init.p4 = &owner->runner_positions[index];
-        func_80021120(update_race_track_marker, &panel_init);
+        create_menu_line_object_b(update_race_track_marker, &panel_init);
     }
 
     widget_init.x = 20;
@@ -103,7 +103,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     for (index = 4; index >= 0; index--) {
         widget_init.y = index * 12 + 20;
         widget_init.text = time_labels.labels[index];
-        func_8002108C(remove_completed_race_track_object, &widget_init);
+        create_text_sprite_object_b(remove_completed_race_track_object, &widget_init);
     }
 
     widget_init.x = 60;
@@ -119,7 +119,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         widget_init.y = index * 12 + 20;
         widget_init.text = text_buffer->chars;
         widget_init.time = &owner->times[index];
-        func_8002108C(format_race_track_time_text, &widget_init);
+        create_text_sprite_object_b(format_race_track_time_text, &widget_init);
     }
 
     for (index = 7; index >= 0; index--) {

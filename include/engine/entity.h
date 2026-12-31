@@ -27,7 +27,6 @@ struct DungeonItemEntry;
 /* apply_entity_effects.c */
 struct FamiliarRecord;
 void apply_entity_effects(struct FamiliarRecord *creature);
-void func_80041E70(void *entity);
 
 /* build_cubic_cumulative_table.c */
 void build_cubic_cumulative_table(void);

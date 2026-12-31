@@ -10,7 +10,7 @@
 #include "town/scene/motion.h"
 
 /* Pause the countdown for a pending script, a map change or side contact with the player. At expiry, randomly
- * choose init_orbiting_object or func_800CDE4C. */
+ * choose init_orbiting_object or init_turning_object. */
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *overlap;
     s16 ticks_left;
@@ -23,6 +23,6 @@ void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *
             init_orbiting_object(object, position, sprite);
             return;
         }
-        func_800CDE4C(object, position, sprite);
+        init_turning_object(object, position, sprite);
     }
 }

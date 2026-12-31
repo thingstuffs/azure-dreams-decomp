@@ -19,7 +19,7 @@ void card_dev_build_save_destination_windows(CardDevSaveDestinationScreen *scree
         } else {
             screen->state_callback = card_dev_update_save_destination_highlight;
             card_dev_show_load_failure_notice(NODE_HEADER(screen));
-            NODE_HEADER(screen)->update_callback = install_pending_load_completion_callback;
+            NODE_HEADER(screen)->update_callback = install_pending_completion_callback_b;
         }
     }
     if (index == CARD_SLOT_COUNT) {

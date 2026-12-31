@@ -32,7 +32,7 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
             card_server_printf(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12F);
             card_server_exit(1);
         }
-        func_80040560(record, card_dev_render_panel_hierarchy);
+        card_server_register_node(record, card_dev_render_panel_hierarchy);
     } else {
         card_dev_destroy_slot_window(record);
         record->node.flags &= ~NODE_REMOVE;

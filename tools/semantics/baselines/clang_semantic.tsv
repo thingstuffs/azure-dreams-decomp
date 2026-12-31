@@ -11,7 +11,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/spell/lagrave.c	queue_perimeter_vertical_quads	possible misuse of comma operator here	5	492,493,572,573,574
 -Wcomma	src/dungeon/effect/mesh/render_map_cell_mesh.c	draw_map_cell_mesh	possible misuse of comma operator here	1	701
 -Wcomma	src/dungeon/spell/burning_blade.c	update_spiral_spawner	possible misuse of comma operator here	1	306
--Wcomma	src/dungeon/effect/particle/create_display_spawner_effect.c	update_thunder_finger_spell	possible misuse of comma operator here	2	609,609
+-Wcomma	src/dungeon/spell/thunder_finger.c	update_thunder_finger_spell	possible misuse of comma operator here	2	609,609
 -Wcomma	src/dungeon/monster/beldo_large/create_eight_part_textured_ribbon.c	create_eight_part_textured_ribbon	possible misuse of comma operator here	2	132,133
 -Wcomma	src/dungeon/spell/dark_shoot.c	update_rotating_ballistic_particle_and_expire	possible misuse of comma operator here	2	707,708
 -Wcomma	src/dungeon/spell/dark_shoot.c	update_falling_area_defeat_effect	possible misuse of comma operator here	1	1082
@@ -24,7 +24,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/spell/demirror.c	queue_glow_grid_quads	possible misuse of comma operator here	3	657,658,659
 -Wcomma	src/dungeon/spell/demirror.c	queue_shaded_line_chain	possible misuse of comma operator here	1	879
 -Wcomma	src/dungeon/spell/leblind.c	update_damped_ground_sliding_sprite	possible misuse of comma operator here	2	324,324
--Wcomma	src/dungeon/spell/fire_shoot/update_linked_chain_fire_attack.c	update_linked_chain_fire_attack	possible misuse of comma operator here	2	135,136
+-Wcomma	src/dungeon/spell/fire_shoot.c	update_linked_chain_fire_attack	possible misuse of comma operator here	2	135,136
 -Wcomma	src/dungeon/effect/trap.c	spring_seal_trap	possible misuse of comma operator here	1	1303
 -Wcomma	src/dungeon/effect/trap.c	spring_slow_trap	possible misuse of comma operator here	1	245
 -Wcomma	src/dungeon/effect/object/follow_sprite_point_and_emit_trail.c	follow_sprite_point_and_emit_trail	possible misuse of comma operator here	2	60,60
@@ -73,7 +73,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/engine/camera/camera_shake.c	apply_camera_shake	possible misuse of comma operator here	1	29
 -Wcomma	src/engine/resource/resource_directory.c	has_speaker_resource_data	possible misuse of comma operator here	1	11
 -Wcomma	src/frontend/card/init_card_background_object.c	init_card_background_object	possible misuse of comma operator here	2	55,56
--Wcomma	src/frontend/card/menu/create_card_dev_chooser.c	create_card_dev_chooser	possible misuse of comma operator here	1	17
+-Wcomma	src/frontend/card/memory.c	create_card_dev_chooser	possible misuse of comma operator here	1	17
 -Wcomma	src/town/devkit/init_card_dev_slot_screen_object.c	init_card_dev_slot_screen_object	possible misuse of comma operator here	1	21
 -Wcomma	src/town/event/item_query_checks_g01145.c	select_response_text	possible misuse of comma operator here	1	235
 -Wcomma	src/town/event/motion/update_actor_with_controlled_motion.c	update_actor_with_controlled_motion	possible misuse of comma operator here	3	36,37,38
@@ -121,7 +121,7 @@ class	file	function	message	sites	lines
 -Wtautological-bitwise-compare	src/dungeon/spell/derock.c	update_derock_spell	bitwise comparison always evaluates to true	2	325,378
 -Wtautological-bitwise-compare	src/dungeon/spell/deorock/update_deorock_spell.c	update_deorock_spell	bitwise comparison always evaluates to true	2	87,122
 -Wtautological-bitwise-compare	src/dungeon/monster/cyclone/update_cyclone_appetite_no_effect.c	update_cyclone_appetite_no_effect	bitwise comparison always evaluates to false	1	59
--Wuninitialized	src/dungeon/spell/poison/draw_animated_shaded_lines.c	draw_animated_shaded_lines	variable 'fixed_delta' is uninitialized when used here	1	133
+-Wuninitialized	src/dungeon/spell/poison.c	draw_animated_shaded_lines	variable 'fixed_delta' is uninitialized when used here	1	133
 -Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_volcano_rock_creation	variable 'next_x' is uninitialized when used here	1	921
 -Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_volcano_rock_creation	variable 'next_y' is uninitialized when used here	1	922
 compile-failure	src/town/shop/item_menu/item_menu_child_creation.c			1	

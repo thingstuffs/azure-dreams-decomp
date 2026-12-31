@@ -25,7 +25,7 @@ void copy_contiguous_display_blocks(ShopDisplayShortList *list);
 
 void copy_display_template_blocks(ShopDisplayLongList *list);
 
-void func_800B426C(void *);
+void copy_display_template_blocks_b(void *);
 
 extern EntityDisplayLayout storage_menu_command_layouts[5];
 extern u8 entity_display_gradient_color[3];

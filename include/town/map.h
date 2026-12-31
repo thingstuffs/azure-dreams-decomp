@@ -467,7 +467,7 @@ struct EventToriChildBody;
 void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPosition *position,
                               struct SpriteFrameState *sprite);
 
-void func_800B7B48(s16 x, s16 y, u8 entry_index);
+void apply_building_tile_entry_b(s16 x, s16 y, u8 entry_index);
 void update_town_map_countdown(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* The first argument to tw_sd_sq_ld_call selects music for play or the end of a minigame. */

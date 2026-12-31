@@ -7,7 +7,7 @@
 Verified by reading
 [`compute_item_value`](../../../src/engine/item/calc_item_value.c),
 [`get_item_buy_money`, `get_item_sell_money`](../../../src/engine/item/calc_item_value.c)
-and [`populate_shop_item_rows`](../../../src/town/shop/item/populate_shop_item_rows.c).
+and [`populate_shop_item_rows`](../../../src/town/shop/item/window_rows.c).
 The category and subtype select the item's pricing record. Buy and sell
 values are **separate** record halfwords, rather than one fixed sell/buy ratio:
 

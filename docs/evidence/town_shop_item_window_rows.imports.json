@@ -1,0 +1,25 @@
+{
+  "module": "town_shop_item_window_rows",
+  "runtime_views": {
+    "D_80073414": {
+      "symbol": "D_80073414",
+      "kind": "runtime_data",
+      "vma": 2147955732,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_item_window_rows.imports.json",
+      "declaration": "include/town/shop/item.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80073414": "word_default",
+    "D_800D1600": "retail_string"
+  },
+  "address_only_anchors": {}
+}

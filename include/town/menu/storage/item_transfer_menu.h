@@ -9,7 +9,7 @@
 #include "town/shop/storage_page.h"
 
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
-extern void func_800B3A80(ObjectNodeHeader *);
+extern void release_carried_item_menu(ObjectNodeHeader *);
 extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "engine/object/linked_sprite_display.h"
 #include "town/map.h"

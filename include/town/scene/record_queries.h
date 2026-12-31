@@ -8,7 +8,6 @@
 s32 can_afford_primary_price(void);
 
 s32 get_scene_anchor_z(void);
-s32 func_8001A220(void);
 
 extern s32 scene_table_query_selected_index;
 extern s32 scene_table_query_entry_offsets[3];

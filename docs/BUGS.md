@@ -320,7 +320,7 @@ element of the target was probably meant.
 Sources: [apply_random_hp_gain](../src/dungeon/spell/deaforth.c),
 [apply_random_wind_hp_gain](../src/dungeon/spell/deoheal.c),
 [apply_large_random_water_hp_gain](../src/dungeon/spell/deheal.c),
-[apply_large_random_wind_hp_gain](../src/dungeon/spell/deoforth/apply_large_random_wind_hp_gain.c),
+[apply_large_random_wind_hp_gain](../src/dungeon/spell/deoforth.c),
 [apply_small_random_fire_hp_gain](../src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c).
 
 #### B031: the shaking of the picture does not fade
@@ -396,8 +396,8 @@ Source: [draw_map_cell_mesh](../src/dungeon/effect/mesh/render_map_cell_mesh.c).
   Source: [update_delayed_fading_sprite](../src/dungeon/spell/neabrid.c).
 - **Fire Shoot:** the first light should fly outward and turn for 16 updates before it comes to Koh. It stands still. Its
   step is put into the upper half of a word, and the rotation reads only the lower half.
-  Sources: [build_offset_transform](../src/dungeon/spell/fire_shoot/build_offset_transform.c),
-  [update_following_color_blend_effect](../src/dungeon/spell/fire_shoot/returning_trail_and_ring_launch.c).
+  Sources: [build_offset_transform](../src/dungeon/spell/fire_shoot.c),
+  [update_following_color_blend_effect](../src/dungeon/spell/fire_shoot.c).
 - **Wind Cutter:** the swing leaves three strips of light. The first one gets no colours. It is black and is added to the
   picture, so it cannot be seen.
   Source: [update_wind_cutter_spell](../src/dungeon/spell/wind_cutter.c).
@@ -444,7 +444,7 @@ picture turns round Koh once. The angle is brought back at half a turn for L1, b
 minus one turn, and the way to the tower counts it back to zero in small steps. By the code every R1 turn of more
 than half a circle and up to a whole one goes the long way back (read).
 
-Source: [update_player_camera_turn_and_sprite](../src/town/player/initialize_scene_for_mode.c).
+Source: [update_player_camera_turn_and_sprite](../src/town/player/player.c).
 
 #### B044: the slot machine is deaf while Up is held
 

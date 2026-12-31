@@ -98,7 +98,7 @@ void old_tako_update_controller(TakoMinigameState *controller) {
             target_node->body.timer = 0;
             target_node->body.state = target_mode;
         }
-        func_8024A900();
+        old_minigame_stop_player_and_return_to_standing();
         old_minigame_initialize_global_player_object();
         controller->timer = 20;
         controller->state = TAKO_GAME_FADE;
@@ -131,7 +131,7 @@ void old_tako_update_controller(TakoMinigameState *controller) {
         break;
 
     case TAKO_GAME_RESULT:
-        func_8024A900();
+        old_minigame_stop_player_and_return_to_standing();
         if (GAME_STATE->old_tako_best_score < controller->score) {
             GAME_STATE->old_tako_best_score = controller->score;
             old_minigame_set_resident_bit(F_sbs42_pad12); /* a new best score */

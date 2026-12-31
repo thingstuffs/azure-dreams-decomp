@@ -1,0 +1,40 @@
+{
+  "module": "dungeon_fire_shoot_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "fire_shoot.c",
+    "module_index": 134240
+  },
+  "members": [
+    "dungeon/func_81958824",
+    "dungeon/func_81958878",
+    "dungeon/func_81958BC4",
+    "dungeon/func_81958D78",
+    "dungeon/func_81958E54",
+    "dungeon/func_81958F28",
+    "dungeon/func_819596D4",
+    "dungeon/func_819598B4",
+    "dungeon/func_81959B44",
+    "dungeon/func_81959D28",
+    "dungeon/func_81959E04",
+    "dungeon/func_81959F64",
+    "dungeon/func_8195A09C",
+    "dungeon/func_8195A2C4",
+    "dungeon/func_8195A35C",
+    "dungeon/func_8195A480",
+    "dungeon/func_8195AB84",
+    "dungeon/func_8195AD48",
+    "dungeon/func_8195ADD0",
+    "dungeon/func_8195AE0C",
+    "dungeon/func_8195AED0"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1978800..0x197E800 is loaded as one unit to 0x80024000 (load record link_load_1978800_6000), and its first word points to update_fire_shoot_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x1978824..0x197AEF8 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

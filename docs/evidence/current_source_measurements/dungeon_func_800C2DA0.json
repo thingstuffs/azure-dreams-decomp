@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/actor/has_brainwash_protection.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_800C2DA0 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 31,
+  "tgt_words": 31,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "95887f056c76045e772ee049cb1d3fa5d2f5c56ed46a2c03613ab0d08fc7bb8d",
+  "bytes": 124,
+  "target_bytes": 124,
+  "link_vram": 2148304128,
+  "placement": "proven",
+  "generated_sha": "1aabc7cdbd9008b443f983e0878b543d7619d376ddcb810c5423b014068134e6",
+  "retail_sha": "1aabc7cdbd9008b443f983e0878b543d7619d376ddcb810c5423b014068134e6",
+  "object_sha": "387d35612465860358552e036290f6fbaaa16009e9e24e7ed0f5797a3b013c9f",
+  "gate_config": "config/overlays/dungeon_recovered_status_predicates_e2bb0.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 4.51,
+  "id": "dungeon/func_800C2DA0",
+  "at": "2026-12-31T09:16:09Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

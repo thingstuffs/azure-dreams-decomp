@@ -387,6 +387,270 @@ class AcceptedSitesTests(unittest.TestCase):
         self.assertEqual(C.sdk_functions(root), {'RotMatrix'})
 
 
+class JoinedFileTests(unittest.TestCase):
+    """Several files joined into one: a routine that keeps its name takes its warnings and its accepted row along.  Every
+    case goes through both callers, the closure and the full census."""
+
+    PTR = '-Wincompatible-pointer-types'
+    A, B = "passing argument 1 of 'RotMatrix' from incompatible pointer type", 'assignment from incompatible pointer type'
+    LONG = 'void one(void) {\n' + ''.join('    step_%d();\n' % i for i in range(30)) + '}\n'
+    PARTS = {'src/x/one.c': 'void one(void) {}\n', 'src/x/two.c': 'void two(void) {}\n', 'src/x/three.c': 'void three(void) {}\n'}
+    ROWS = {'1': 'src/x/one.c', '2': 'src/x/two.c', '3': 'src/x/three.c'}
+    NAMED = {'1': ['one'], '2': ['two'], '3': ['three']}
+    # long enough that git pairs no part with it
+    JOINED = ''.join('extern int count_%d;\n' % i for i in range(20)) + \
+        'void one(void) {}\nstatic void two(void) {}\nstatic void three(void) {}\n'
+
+    def write(self, files):
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+
+    def books(self, rows, named, extra=()):
+        self.write({'ledger/layout.jsonl': ''.join(json.dumps(dict(id='d/func_8000000' + k, path=v)) + '\n'
+                                                   for k, v in rows.items()),
+                    'ledger/rows.jsonl': ''.join(json.dumps(dict(id='d/func_8000000' + k, **dict(extra).get(k, {}))) + '\n'
+                                                 for k in rows),
+                    'config/names.tsv': ''.join('0x8000000%s\tfunc_8000000%s\t%s\tnote\n' % (k, k, n)
+                                                for k, names in named.items() for n in names)})
+
+    def base(self, files=None, rows=None, named=None, accepted=()):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / 'game'
+        self.write({'include/h.h': 'int h;\n', **(files or self.PARTS)})
+        self.books(rows or self.ROWS, named or self.NAMED)
+        self.accept(accepted)
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'base')
+
+    def head(self, files=None, rows=None, named=None, extra=()):
+        for path in (self.root / 'src').rglob('*.c'):
+            path.unlink()
+        files = files or {'src/x.c': self.JOINED}
+        self.write(files)
+        self.books(rows or {k: 'src/x.c' for k in self.ROWS}, named or self.NAMED, extra)
+        git(self.root, 'add', '-A')
+
+    def accept(self, rows):
+        self.write({C.ACCEPTED: C.ACCEPTED_HEADER + '\n' + ''.join('%s\t%s\t%s\t%d\tRotMatrix\n' % (self.PTR, *r) for r in rows)})
+
+    def refused(self):
+        return len(C.accepted_rows(self.root, 'HEAD', {}, {})[1])
+
+    def group(self, file, function, *messages, tu=None, line=5):
+        """One finding group: a site for each message, seen by one unit."""
+        sites = {'%s:%d:1' % (file, line + k): [m] for k, m in enumerate(messages)}
+        return tu or file, dict(file=file, function=function, warning=self.PTR, count=len(sites), sites=';'.join(sites),
+                                messages=' | '.join(sorted(set(messages))), site_messages=json.dumps(sites),
+                                modes='m32')
+
+    def gate(self, base, head):
+        """(closure exit code, full exit code) for findings [(unit, group)]."""
+        root, out = self.root, self.root.parent
+        units = {str(p.relative_to(root)): ['r'] for p in (root / 'src').rglob('*.c')}
+
+        def seen(findings, tus=None):
+            rows = []
+            for tu, row in findings:
+                if tus is None or tu in tus:
+                    rows = C.merge_findings(rows, [dict(row)])
+            return rows
+
+        def lint(tree, tus, *_, **__):
+            return seen(head if Path(tree).resolve() == root.resolve() else base, set(tus)), []
+
+        def census(directory, findings):
+            directory.mkdir(parents=True, exist_ok=True)
+            C.lint_build.write_tsv(directory / 'lint_findings.tsv', ['file', 'function', 'warning', 'count', 'modes', 'sites',
+                                                                    'messages', 'site_messages'], seen(findings))
+            (directory / 'lint_units.tsv').write_text('tu\trows\n' + ''.join('%s\tr\n' % u for u in units))
+            (directory / 'lint_compile_failures.tsv').write_text('tu\tmode\tphase\tfirst_error\n')
+            (directory / 'lint_summary.json').write_text(json.dumps(dict(untagged_findings=0)))
+
+        def full(argv):
+            census(Path(argv[argv.index('--out') + 1]), head)
+            return 0
+
+        census(out / 'census', base)
+        common = ['HEAD', '--root', str(root), '--port', str(root), '--no-decl-check']
+        codes, self.said = [], ''
+        for more in ([], ['--full', '--base-census', str(out / 'census')]):
+            with patch.object(C.lint_build, 'units', return_value=units), patch.object(C, 'lint_tree', side_effect=lint), \
+                    patch.object(C.lint_build, 'partition_consumers', return_value=set()), \
+                    patch.object(C.lint_build, 'main', side_effect=full), redirect_stdout(io.StringIO()) as text:
+                codes.append(C.main(common + ['--out', str(out / ('full' if more else 'closure'))] + more))
+            self.said += text.getvalue()
+        return tuple(codes)
+
+    def test_a_joined_routine_takes_its_sites_and_its_row_along(self):
+        self.base(accepted=[('src/x/two.c', 'two', 2)])
+        self.head()
+        old = [self.group('src/x/two.c', 'two', self.A, self.B)]
+        self.accept([('src/x.c', 'two', 2)])
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'two', self.A, self.B, line=40)]), (0, 0), self.said)
+        self.accept([('src/x.c', 'two', 3)])
+        self.assertEqual(self.gate(old, []), (1, 1))
+        self.accept([])
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'two', self.A)]), (0, 0), self.said)
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'two', self.A, self.B, self.B)]), (1, 1))
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'three', self.A)]), (1, 1))
+
+    def test_no_message_may_stand_at_more_sites_than_before(self):
+        self.base()
+        self.head()
+        old = [self.group('src/x/two.c', 'two', self.A, self.B)]
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'two', self.B, self.B)]), (1, 1))
+        # a census without the messages of each site cannot say it: only a group of one message is followed then
+        for messages, codes in (((self.A, self.A), 0), ((self.A, self.B), 1)):
+            groups = [self.group(f, 'two', *messages)[1] for f in ('src/x/two.c', 'src/x.c')]
+            for g in groups:
+                g.pop('site_messages')
+            followed = C.increases(C.follow_joined(groups[:1], groups[1:], {('src/x.c', 'two'): 'src/x/two.c'}), groups[1:])
+            self.assertEqual(len(followed), codes)
+
+    def test_a_row_carries_its_own_routine_only(self):
+        # the row of `two` goes into x.c; `helper` stood beside it, and x.c has another routine of that name
+        self.base(dict(self.PARTS, **{'src/x/two.c': 'static void helper(void) {}\nvoid two(void) {}\n'}),
+                  accepted=[('src/x/two.c', 'helper', 1)])
+        self.head({'src/x.c': self.JOINED + 'static void helper(void) { other(); }\n'})
+        self.accept([('src/x.c', 'helper', 1)])
+        self.assertEqual(self.refused(), 1)
+        self.accept([])
+        self.assertEqual(self.gate([self.group('src/x/two.c', 'helper', self.A)], [self.group('src/x.c', 'helper', self.A)]), (1, 1))
+        self.assertEqual(self.gate([self.group('src/x/two.c', 'two', self.A)], [self.group('src/x.c', 'two', self.A)]), (0, 0), self.said)
+
+    def test_the_name_has_to_be_the_only_one_and_the_same(self):
+        old, new = [self.group('src/x/two.c', 'two', self.A)], [self.group('src/x.c', 'two', self.A)]
+        # banks share addresses: another name of the address is harmless until the file defines it too
+        # (two rows have it: for one alone pair_recorded_renames would take the two names for a rename of the file)
+        shared = dict(self.NAMED, **{'1': ['one', 'elsewhere'], '2': ['two', 'elsewhere']})
+        self.base(named=shared)
+        self.head(named=shared)
+        self.assertEqual(self.gate(old, new), (0, 0), self.said)
+        self.head({'src/x.c': self.JOINED + 'static void elsewhere(void) {}\n'}, named=shared)
+        self.assertEqual(self.gate(old, new), (1, 1))
+        # the row is called `three` now; the `two` of the new file is somebody else
+        self.base()
+        self.head({'src/x.c': self.JOINED}, named={'1': ['one'], '2': ['three'], '3': ['two']})
+        self.assertEqual(self.gate(old, new), (1, 1))
+        # the address behind a data prefix comes from the module entry, the true name from ledger/rows.jsonl
+        self.base()
+        self.head(named={'1': ['one'], '8': ['two'], '3': ['three']})
+        self.assertEqual(self.gate(old, new), (1, 1))
+        self.head(named={'1': ['one'], '8': ['two'], '3': ['three']}, extra={'2': dict(true_name='func_80000008')})
+        self.assertEqual(self.gate(old, new), (0, 0), self.said)
+        self.head(named={'1': ['one'], '8': ['two'], '3': ['three']})
+        self.write({'config/overlays/modules.json': json.dumps(dict(modules=[dict(members=[
+            dict(id='d/func_80000002', vma=0x80000004, body_offset=4)])]))})
+        self.assertEqual(self.gate(old, new), (0, 0), self.said)
+
+    def test_an_address_that_only_the_new_module_entry_gives_reads_both_names(self):
+        old, new = [self.group('src/x/two.c', 'two', self.A)], [self.group('src/x.c', 'two', self.A)]
+        entry = {'config/overlays/modules.json': json.dumps(dict(modules=[dict(members=[
+            dict(id='d/func_80000002', vma=0x80000008)])]))}
+        for name, code in (('two', 0), ('three', 1)):       # what BASE calls the address
+            self.base(named={'1': ['one'], '8': [name]})
+            self.head(named={'1': ['one'], '8': ['two']})
+            self.assertEqual(self.gate(old, new), (1, 1))
+            self.write(entry)
+            self.assertEqual(self.gate(old, new), (code, code), self.said)
+
+    def test_a_borrowed_address_takes_no_name_that_another_row_has(self):
+        # `f` is the routine at C, and is called `k` now; the routine at 4 (behind a prefix: at 8) takes the name `f`
+        key = ('src/x/a.c', 'f', 1)
+        self.base({'src/x/a.c': 'void f(void) { draw_old(); }\nstatic void local_body(void) { draw_body(); }\n',
+                   'src/x.c': self.LONG}, rows={'1': 'src/x.c', 'C': 'src/x/a.c', '4': 'src/x/a.c'},
+                  named={'1': ['one'], 'C': ['f'], '8': ['f']}, accepted=[key])
+        self.head({'src/x.c': self.LONG + 'void k(void) { draw_old(); }\nstatic void f(void) { draw_body(); }\n'},
+                  rows={'1': 'src/x.c', 'C': 'src/x.c', '4': 'src/x.c'}, named={'1': ['one'], 'C': ['k'], '8': ['f']})
+        self.write({'config/overlays/modules.json': json.dumps(dict(modules=[dict(members=[
+            dict(id='d/func_80000004', vma=0x80000004, body_offset=4)])]))})
+        self.assertEqual(self.gate([self.group('src/x/a.c', 'f', self.A)], [self.group('src/x.c', 'f', self.A)]), (1, 1))
+        self.accept([('src/x.c', 'f', 1)])
+        self.assertEqual(self.refused(), 1)
+
+    def test_a_competing_definition_is_found_however_it_is_written(self):
+        old, new = [self.group('src/x/two.c', 'two', self.A)], [self.group('src/x.c', 'two', self.A)]
+        for text, code in (('static void\ntwo(void) { keep(); }\n', 1), ('    static void two(void)\n{ keep(); }\n', 1),
+                           ('static void two(a)\n    int a;\n{ keep(); }\n', 1),
+                           ('static void (*two(void))(int) { return keep; }\n', 1),
+                           ('void two(void);\nvoid user(void) { if (two()) { keep(); } two(); }\n', 0)):
+            self.base(dict(self.PARTS, **{'src/x/one.c': self.LONG + text}))
+            self.head({'src/x.c': self.LONG + 'static void two(void) {}\nstatic void three(void) {}\n'})
+            self.assertIn(('R', 'src/x/one.c', 'src/x.c'), C.changes(self.root, 'HEAD', None))
+            self.assertEqual(self.gate(old, new), (code, code), text + self.said)
+
+    def test_every_source_of_the_new_file_counts(self):
+        old, new = [self.group('src/x/two.c', 'two', self.A)], [self.group('src/x.c', 'two', self.A)]
+        twice = 'static void two(void) {}\n'
+        # another deleted part, the part that git records as renamed, and a deleted file that no row places
+        self.base(dict(self.PARTS, **{'src/x/three.c': self.PARTS['src/x/three.c'] + twice}))
+        self.head()
+        self.assertEqual(self.gate(old, new), (1, 1))
+        self.base(dict(self.PARTS, **{'src/x/one.c': self.LONG + twice}))
+        self.head({'src/x.c': self.LONG + twice + 'static void three(void) {}\n'})
+        self.assertIn(('R', 'src/x/one.c', 'src/x.c'), C.changes(self.root, 'HEAD', None))
+        self.assertEqual(self.gate(old, new), (1, 1))
+        self.base(dict(self.PARTS, **{'src/x/loose.c': twice}))
+        self.head()
+        self.assertEqual(self.gate(old, new), (1, 1))
+        # the new file's own text on BASE
+        self.base(dict(self.PARTS, **{'src/x.c': twice}))
+        self.head()
+        self.assertEqual(self.gate(old, new), (1, 1))
+
+    def test_one_base_row_answers_one_head_row(self):
+        named = dict(self.NAMED, **{'3': ['two']})
+        self.base({'src/x/two.c': self.PARTS['src/x/two.c'], 'src/x/one.c': self.PARTS['src/x/one.c']},
+                  rows={'1': 'src/x/one.c', '2': 'src/x/two.c', '3': 'src/x/two.c'}, named=named,
+                  accepted=[('src/x/two.c', 'two', 2)])
+        self.head({'src/x.c': 'static void two(void) {}\n', 'src/y.c': 'static void two(void) {}\nvoid one(void) {}\n'},
+                  rows={'1': 'src/y.c', '2': 'src/x.c', '3': 'src/y.c'}, named=named)
+        self.accept([('src/x.c', 'two', 2), ('src/y.c', 'two', 2)])
+        self.assertEqual(self.refused(), 2)
+        self.assertEqual(self.gate([], []), (1, 1))
+        # the rule holds over all ways to follow a row: one asks by a join, one by a rename at one address
+        key = ('src/x/two.c', 'two', self.PTR)
+        head = {('src/x.c', 'two', self.PTR): 2, ('src/x/two.c', 'renamed', self.PTR): 2}
+        names = {'two': {'0x80000002'}, 'renamed': {'0x80000002'}}
+        self.assertEqual(C.carried_rows(head, {key: 2}, names, {}, joined={('src/x.c', 'two'): 'src/x/two.c'}), {})
+
+    def test_the_parts_bring_nothing_of_a_header_or_of_another_routine(self):
+        self.base()
+        self.head()
+        old = [self.group('src/x/two.c', 'two', self.A), self.group('include/h.h', 'h', self.A, tu='src/x/two.c')]
+        new = [self.group('src/x.c', 'two', self.A), self.group('include/h.h', 'h', self.B, tu='src/x.c', line=14)]
+        codes = self.gate(old, new)
+        self.assertEqual(codes[0], 1)
+        self.assertIn('NEW %s include/h.h h: sites 0 -> 1' % self.PTR, self.said)
+        # a full census has every unit of BASE by itself; for the header the join changes nothing there
+        with patch.object(C, 'joined_functions', return_value={}):
+            self.assertEqual(self.gate(old[1:], new[1:])[1], self.gate(old, new[1:])[1])
+        with_join = self.gate(old[1:], new[1:])[1]
+        with patch.object(C, 'joined_functions', return_value={}):
+            self.assertEqual(self.gate(old[1:], new[1:])[1], with_join)
+
+    def test_joins_into_a_part_or_a_standing_file_and_a_move_that_git_does_not_see(self):
+        old = [self.group('src/x/two.c', 'two', self.A)]
+        self.base(dict(self.PARTS, **{'src/x/one.c': self.LONG}))
+        self.head({'src/x/one.c': self.LONG + 'static void two(void) {}\n'}, rows={'1': 'src/x/one.c', '2': 'src/x/one.c'})
+        self.assertEqual(self.gate(old, [self.group('src/x/one.c', 'two', self.A)]), (0, 0), self.said)
+        self.head({'src/x.c': self.LONG + 'static void two(void) {}\n'}, rows={'1': 'src/x.c', '2': 'src/x.c'})
+        self.assertEqual(self.gate(old, [self.group('src/x.c', 'two', self.A)]), (0, 0), self.said)
+        self.base()
+        self.head({'src/y.c': 'static int count;\n' * 9 + 'void two(void) { count++; }\n'}, rows={'2': 'src/y.c'})
+        self.assertIn(('D', 'src/x/two.c', None), C.changes(self.root, 'HEAD', None))
+        self.assertEqual(self.gate(old, [self.group('src/y.c', 'two', self.A)]), (0, 0), self.said)
+
+    def test_a_part_that_still_stands_is_not_followed(self):
+        self.base()
+        self.head({'src/x.c': self.JOINED, 'src/x/two.c': self.PARTS['src/x/two.c']})
+        self.assertEqual(self.gate([self.group('src/x/two.c', 'two', self.A)],
+                                   [self.group('src/x/two.c', 'two', self.A), self.group('src/x.c', 'two', self.A)]), (1, 1))
+
+
 class MissingResultTests(unittest.TestCase):
     """Hand-written -Wreturn-type rows: one test for each condition, and the fault the class is watched for."""
 

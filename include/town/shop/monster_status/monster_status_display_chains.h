@@ -10,7 +10,7 @@ extern u8 monster_status_chain_indices[];
 
 void init_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
-void func_800B640C(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
+void init_monster_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
 ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes);
 void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **parts);

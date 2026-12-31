@@ -39,7 +39,7 @@
       "vma": "0x80016498",
       "size": 36,
       "bindings": {
-        "0x800179A0": "0x800179A0",
+        "0x80019BC0": "0x800179A0",
         "0x80018F44": "0x80018FB6",
         "0x80697474": "0x80016498"
       },
@@ -375,7 +375,7 @@
     },
     {
       "row": "town/func_806982C4",
-      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032ECE4",
       "foff": "0x6182C4",
       "vma": "0x800172C4",
@@ -390,7 +390,7 @@
     },
     {
       "row": "town/func_80698398",
-      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032EDB8",
       "foff": "0x618398",
       "vma": "0x80017398",

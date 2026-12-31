@@ -22,7 +22,7 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
         if (entity->work_90 <= 0) {
             position->velocity_z.v = 0;
             entity->heading = entity->origin_heading;
-            func_800CDE9C(entity, position, sprite);
+            start_random_wait_before_reaction_jump(entity, position, sprite);
             return;
         }
         if (select_object_setup_path(entity, position, sprite) == 0) {

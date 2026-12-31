@@ -1,0 +1,32 @@
+{
+  "module": "dungeon_deoforth_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "deoforth.c",
+    "module_index": 134238
+  },
+  "members": [
+    "dungeon/func_818C2824",
+    "dungeon/func_818C28C0",
+    "dungeon/func_818C29D4",
+    "dungeon/func_818C2E40",
+    "dungeon/func_818C2F10",
+    "dungeon/func_818C2FAC",
+    "dungeon/func_818C3208",
+    "dungeon/func_818C32F4",
+    "dungeon/func_818C3448",
+    "dungeon/func_818C370C",
+    "dungeon/func_818C3898",
+    "dungeon/func_818C3A3C",
+    "dungeon/func_818C3B90"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x18E2800..0x18E8800 is loaded as one unit to 0x80024000 (load record link_load_18e2800_6000), and its first word points to update_deoforth_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x18E2824..0x18E4290 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

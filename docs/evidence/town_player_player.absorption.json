@@ -1,0 +1,1045 @@
+{
+  "module": "town_player_player",
+  "retired_modules": [
+    {
+      "key": "town_player_init_12868",
+      "container": "town",
+      "name": "player_init.c",
+      "region": "xfer_town_B000",
+      "source": "src/town/player/initialize_scene_for_mode.c",
+      "headers": [
+        "include/town/player/initialize_scene_for_mode.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "town/func_80092868",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_8008FFC8",
+          "foff": 75880,
+          "vma": 2148073416,
+          "size": 584
+        },
+        {
+          "id": "town/func_80092AB0",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_80090210",
+          "foff": 76464,
+          "vma": 2148074000,
+          "size": 360
+        },
+        {
+          "id": "town/func_80092C18",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_80090378",
+          "foff": 76824,
+          "vma": 2148074360,
+          "size": 48
+        },
+        {
+          "id": "town/func_80092C48",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_800903A8",
+          "foff": 76872,
+          "vma": 2148074408,
+          "size": 20
+        },
+        {
+          "id": "town/func_80092C5C",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_800903BC",
+          "foff": 76892,
+          "vma": 2148074428,
+          "size": 32
+        },
+        {
+          "id": "town/func_80092C7C",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_800903DC",
+          "foff": 76924,
+          "vma": 2148074460,
+          "size": 32
+        },
+        {
+          "id": "town/func_80092C9C",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_800903FC",
+          "foff": 76956,
+          "vma": 2148074492,
+          "size": 608
+        },
+        {
+          "id": "town/func_80092EFC",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_8009065C",
+          "foff": 77564,
+          "vma": 2148075100,
+          "size": 836
+        },
+        {
+          "id": "town/func_80093240",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_800909A0",
+          "foff": 78400,
+          "vma": 2148075936,
+          "size": 100
+        },
+        {
+          "id": "town/func_800932A4",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_80090A04",
+          "foff": 78500,
+          "vma": 2148076036,
+          "size": 96
+        },
+        {
+          "id": "town/func_80093304",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_80090A64",
+          "foff": 78596,
+          "vma": 2148076132,
+          "size": 8
+        },
+        {
+          "id": "town/func_8009330C",
+          "source": "src/town/player/initialize_scene_for_mode.c",
+          "function": "func_80090A6C",
+          "foff": 78604,
+          "vma": 2148076140,
+          "size": 8
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006ADBC",
+          "kind": "runtime_data",
+          "vma": 2147921340,
+          "view_bytes": 48,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/slus/map_state.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80080A80",
+          "kind": "runtime_data",
+          "vma": 2148010624,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80082BC0",
+          "kind": "runtime_data",
+          "vma": 2148019136,
+          "view_bytes": 36,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80082E80",
+          "kind": "runtime_data",
+          "vma": 2148019840,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 512,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80083498",
+          "kind": "runtime_data",
+          "vma": 2148021400,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800834B8",
+          "kind": "runtime_data",
+          "vma": 2148021432,
+          "view_bytes": 104,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/record.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80083780",
+          "kind": "runtime_data",
+          "vma": 2148022144,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "func_80097D2C",
+          "kind": "function",
+          "vma": 2148105516,
+          "basis": "respelled callback address: invoke_object_state_callback, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097D2C"
+        },
+        {
+          "symbol": "D_800CFCB4",
+          "kind": "data",
+          "vma": 2148334772,
+          "foff": 337236,
+          "view_bytes": 64,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800D0078",
+          "kind": "data",
+          "vma": 2148335736,
+          "foff": 338200,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800D0178",
+          "kind": "data",
+          "vma": 2148335992,
+          "foff": 338456,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800D01F8",
+          "kind": "data",
+          "vma": 2148336120,
+          "foff": 338584,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800D0420",
+          "kind": "data",
+          "vma": 2148336672,
+          "foff": 339136,
+          "view_bytes": 24,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800D0438",
+          "kind": "data",
+          "vma": 2148336696,
+          "foff": 339160,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800FE488",
+          "kind": "data",
+          "vma": 2148525192,
+          "foff": 527656,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_800FE490",
+          "kind": "data",
+          "vma": 2148525200,
+          "foff": 527664,
+          "view_bytes": 24,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80100D98",
+          "kind": "data",
+          "vma": 2148535704,
+          "foff": 538168,
+          "view_bytes": 12,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80100DB0",
+          "kind": "data",
+          "vma": 2148535728,
+          "foff": 538192,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "D_80100E18",
+          "kind": "data",
+          "vma": 2148535832,
+          "foff": 538296,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000",
+          "evidence": "docs/evidence/town_player_init_12868.imports.json"
+        },
+        {
+          "symbol": "func_80033AA8",
+          "kind": "function",
+          "vma": 2147695272
+        },
+        {
+          "symbol": "func_80033AE8",
+          "kind": "function",
+          "vma": 2147695336
+        },
+        {
+          "symbol": "func_80033B2C",
+          "kind": "function",
+          "vma": 2147695404
+        },
+        {
+          "symbol": "func_800352FC",
+          "kind": "function",
+          "vma": 2147701500
+        },
+        {
+          "symbol": "func_8003BD84",
+          "kind": "function",
+          "vma": 2147728772
+        },
+        {
+          "symbol": "func_8003DB4C",
+          "kind": "function",
+          "vma": 2147736396
+        },
+        {
+          "symbol": "func_8003FE78",
+          "kind": "function",
+          "vma": 2147745400
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_800489F4",
+          "kind": "function",
+          "vma": 2147781108
+        },
+        {
+          "symbol": "func_80048AC8",
+          "kind": "function",
+          "vma": 2147781320
+        },
+        {
+          "symbol": "func_80048D20",
+          "kind": "function",
+          "vma": 2147781920
+        },
+        {
+          "symbol": "func_80048D40",
+          "kind": "function",
+          "vma": 2147781952
+        },
+        {
+          "symbol": "func_8008B158",
+          "kind": "function",
+          "vma": 2148053336
+        },
+        {
+          "symbol": "func_8008C180",
+          "kind": "function",
+          "vma": 2148057472
+        },
+        {
+          "symbol": "func_8008EF58",
+          "kind": "function",
+          "vma": 2148069208
+        },
+        {
+          "symbol": "func_8008F01C",
+          "kind": "function",
+          "vma": 2148069404
+        },
+        {
+          "symbol": "func_8008F664",
+          "kind": "function",
+          "vma": 2148071012
+        },
+        {
+          "symbol": "func_8008FCE0",
+          "kind": "function",
+          "vma": 2148072672
+        },
+        {
+          "symbol": "func_8008FD48",
+          "kind": "function",
+          "vma": 2148072776
+        },
+        {
+          "symbol": "func_8008FF5C",
+          "kind": "function",
+          "vma": 2148073308
+        },
+        {
+          "symbol": "func_8008FFC0",
+          "kind": "function",
+          "vma": 2148073408
+        },
+        {
+          "symbol": "func_80091260",
+          "kind": "function",
+          "vma": 2148078176
+        },
+        {
+          "symbol": "func_80091528",
+          "kind": "function",
+          "vma": 2148078888
+        },
+        {
+          "symbol": "func_80094984",
+          "kind": "function",
+          "vma": 2148092292
+        },
+        {
+          "symbol": "func_80094AA0",
+          "kind": "function",
+          "vma": 2148092576
+        },
+        {
+          "symbol": "func_80095360",
+          "kind": "function",
+          "vma": 2148094816
+        },
+        {
+          "symbol": "func_8009539C",
+          "kind": "function",
+          "vma": 2148094876
+        },
+        {
+          "symbol": "func_800953D0",
+          "kind": "function",
+          "vma": 2148094928
+        },
+        {
+          "symbol": "func_80095460",
+          "kind": "function",
+          "vma": 2148095072
+        },
+        {
+          "symbol": "func_8009550C",
+          "kind": "function",
+          "vma": 2148095244
+        },
+        {
+          "symbol": "func_80095544",
+          "kind": "function",
+          "vma": 2148095300
+        },
+        {
+          "symbol": "func_80095910",
+          "kind": "function",
+          "vma": 2148096272
+        },
+        {
+          "symbol": "func_8009593C",
+          "kind": "function",
+          "vma": 2148096316
+        },
+        {
+          "symbol": "func_80095978",
+          "kind": "function",
+          "vma": 2148096376
+        },
+        {
+          "symbol": "func_80095A94",
+          "kind": "function",
+          "vma": 2148096660
+        },
+        {
+          "symbol": "func_80096868",
+          "kind": "function",
+          "vma": 2148100200
+        },
+        {
+          "symbol": "func_80096FF4",
+          "kind": "function",
+          "vma": 2148102132
+        },
+        {
+          "symbol": "func_800970FC",
+          "kind": "function",
+          "vma": 2148102396
+        },
+        {
+          "symbol": "func_80097D54",
+          "kind": "function",
+          "vma": 2148105556
+        },
+        {
+          "symbol": "func_80098868",
+          "kind": "function",
+          "vma": 2148108392
+        },
+        {
+          "symbol": "func_80098928",
+          "kind": "function",
+          "vma": 2148108584
+        },
+        {
+          "symbol": "func_80099764",
+          "kind": "function",
+          "vma": 2148112228
+        },
+        {
+          "symbol": "func_8009F830",
+          "kind": "function",
+          "vma": 2148137008
+        },
+        {
+          "symbol": "func_800A48B0",
+          "kind": "function",
+          "vma": 2148157616
+        },
+        {
+          "symbol": "func_800A5638",
+          "kind": "function",
+          "vma": 2148161080,
+          "basis": "respelled callback address: update_player_on_bicycle, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800A5638"
+        },
+        {
+          "symbol": "func_800A573C",
+          "kind": "function",
+          "vma": 2148161340
+        },
+        {
+          "symbol": "func_800AB084",
+          "kind": "function",
+          "vma": 2148184196
+        },
+        {
+          "symbol": "func_800C01DC",
+          "kind": "function",
+          "vma": 2148270556
+        },
+        {
+          "symbol": "func_800C1D44",
+          "kind": "function",
+          "vma": 2148277572
+        },
+        {
+          "symbol": "func_800C2AE8",
+          "kind": "function",
+          "vma": 2148281064
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.md",
+        "docs/evidence/town_player_init_12868.membership.json",
+        "docs/evidence/town_player_init_12868.imports.json"
+      ],
+      "membership_evidence": "docs/evidence/town_player_init_12868.membership.json"
+    }
+  ],
+  "frozen_inputs": {
+    "include/shared/position_query.h": "3d13fc274e716e89f0a06f2178e9561859b38857c34e489c304f0d1981f21120",
+    "include/engine/message/controller.h": "ffa507c236178a1043e37e6c68fb2ac7c792bde95d3894fe961ffc0fae8951c0",
+    "include/town/player/effect/random_spawns.h": "c93e22db8ef7e6571e2b782a86717f6c8cdaa9a69d912f2e1da15103b6838bc1",
+    "include/engine/cd.h": "51fda50cef52cdc14d48912b0bc3f039c1b12cca3009cc4f2e2ec0a9b745bdba",
+    "include/shared/game_work.h": "82dec67229bd8f7f493330b90fb25e8566b1d0cb23c0640f4f20638e0a87c034",
+    "include/town/map/surface_queries.h": "b8baace7a48852caeba7dfa53e2231213180ef1b633784e235e02e2982f96618",
+    "include/town/map.h": "a60daa69cd3f9ac7a267b0834597531bf5b2e82d3eefb3fb4f41a64a10923574",
+    "include/engine/texture/sprite_resources.h": "394359c6bf2d8cf3b6f952423e5c3dbb43b7ae1f36d2bb8f244989b5d37b707d",
+    "include/shared/action_handler_tables_data.h": "a41b1643d999303a71ba1495f65ad698a2d12c69f113d867f57ea2e9191b306a",
+    "include/shared/game_state.h": "29c4a00f827524a980d1f90c0057ae430eef24a1ad09447fb5cdec9854cc92bc",
+    "docs/evidence/town_player_init_12868.imports.json": "c87e694fd9c6b5f8fc2c8e54fc075f01649f603d139f05b959501d633c6fd22e",
+    "include/town/map/variant_data.h": "78a6eb71b018cd49576ad67b5b3d66d153adc5e432622579d63f8b2948ce72fa",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "include/slus/resource_transition_task.h": "e9d42a0af80bce61190283203afc8d97f3782415952b30cfbe69686219675a7c",
+    "include/slus/data.h": "60474ece2af39f4184b95ff898cd049fc95748b57e336620b37256e3b586e4a3",
+    "include/engine/scene/cd_state.h": "f460ce8a6bd74ab2f4669e839c335d50bfb28a685406822cf276572d623bc46e",
+    "include/town/map/object.h": "97bbcf90845f98f3e0220a19d11aff9378dc6bb8f3862a016566a10d8c287d58",
+    "include/shared/resource_descriptor_table_data.h": "e9030341a474b1ca1efbd963e8fb9183c33c05cf27b06d49a8daae08512020a7",
+    "include/town/scene/list_setup.h": "ac6d20d3585793f74111c62d425b99d216ded6b7a23d2914a64d9b2a39ee7981",
+    "include/shared/town_handler.h": "636cc77b7542068db8d9673d7b0da0d19a5d69ce1786d817c16b59f5816528a5",
+    "include/town/scene/resource/resource_install_g00520.h": "44b77b3a6797de3229a7a72642100109908584ccea0bea4026ad04c26404d4e7",
+    "docs/evidence/town_player_init_12868.md": "775d88da784ecbc45215ec3d9b72888cbd0afd26c07257c20e137672c5484390",
+    "include/town/map/body.h": "636344b5ba9e137b16ef5fc9adb791a6ac3ee51ea0b3268c2855359e7d28d2e9",
+    "include/town/player/object.h": "d7f5faf40d8236cb00ad2b1263570de9c74e55e95036dc2c8760cc18bd70e9fc",
+    "include/engine/scene/removal_counter.h": "38f17916656983bcace74accddd5c0247246f7a12d8f907c9c0c3208066696eb",
+    "include/shared/sprite_source.h": "296ae11bebb66a4c63095494bb8823d2631e2ff9907c6a9338c94d74ea912555",
+    "include/shared/animation_views.h": "8dde95860a9426435846f7b81db7ac0d7af6a2e0091b7cf4d758e97d183c40f0",
+    "docs/evidence/town_player_init_12868.membership.json": "872da046691c94bb8e2a27bbe6b1bd53abb703e671b98fe7837af45e0dd8f487",
+    "include/shared/town_handler_entries.h": "4030f580f47531c1604e6fffa4b7d4a5fd1f5bbd1c4855d9d709be48551384b4",
+    "include/engine/object/linked_sprite_display.h": "738f461d6504ddb3a1c96c600fd6472ab78f1b722615a940d6e5409399fedcf1",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/town/system/collision/collider_overlap_tests.h": "eac8e895b8e74e17a3fb26a85881d34f4b93eaa532ad7884cfc555dccc68c9e3",
+    "include/slus/command_slots_81554.h": "1e9bbe8ea4944f1e5ad7b2e0eca04ae6edf581bcc8e4ce0aefeb8c840ed36ecd",
+    "include/shared/town_lookup_data.h": "d8af61190a0c55258b868542df85aeb08371ff65b68e3181963da82d3dc5fd81",
+    "include/shared/dungeon_delay_views.h": "47519d644d74aa4d17a97103b457e1885fc25ac188ccf6e97b7af2cb084d0d46",
+    "include/shared/monster_ids.h": "3f35f6dd298d04ad974ea866f8a288b49492a03d505386fbada419a5b50b849d",
+    "include/shared/movie_list.h": "1f39fa32c16296a71ac28188530e95ba82e844d468d25d0db448bfcca58b47ed",
+    "include/engine/graphics/image_commands.h": "784344032ab7af145bef6fe0dd3f13ac4f4ea2e63d443e8804d011e803a7e8e2",
+    "include/town/scene/object.h": "91dc01294a5e9208590228bec9dc817b2c489d159d2f47c55e29810d4fe95012",
+    "include/town/scene/motion.h": "52fa40eea8b513b599b2c93978493f3c86ed84743beac0e1ac175f556e2db5d9",
+    "include/town/system/collision/motion_list_colliders.h": "fbe5edbdce32854117e1e5cd0d834e3a1ec95152ac0c9c3ab721f764540dc492",
+    "include/town/player/input.h": "26dfa4d0b6aaa7acf75e1f0bbb427197a329451fc84c323d476d58f5f5d15b00",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/town/scene/corrected_probe_samples_data.h": "64cbec19a7bc6fda9beb02fc24e60c3b85afbb50da7b970743e955927c574ee8",
+    "include/slus/map_state.h": "b1915492ea5265f2797624971409e35c1bfb052738b71379a66291c8a71b355e",
+    "include/town/scene/hooks.h": "e9dc10812be5e947f37dc8b34bc9805d141ec80e65f2adeae3a312b881367cfa",
+    "include/shared/sound_volume.h": "60139b3176c0764ff649410c103788c14f1a26414a948d9086a22aeb54509b3c",
+    "include/engine/texture/packing_state.h": "e1569ccb4e8d84bb9e003224250b6ddb3b8a28a330646ec19480fc8d69b775f9",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/engine/window/model.h": "78a68506a0e13d76a612d347d49126e2270f5ea9f3c418aa0aae1d4f270b1ce5",
+    "include/shared/town_dispatch_data.h": "63b728c99632d5c8250adedea16da9ac1483a0d341251b46e65fd4804c20bf64",
+    "include/shared/slus_cd_callback.h": "7e82fc36e8ff1096a3d4bf6b3407c0817dd12187b955587256f3a801a75d4299",
+    "include/slus/display_commands.h": "e9c59f6e9aec609ac6cc31d28fcc5dd91263db0b2c9acbe85e959a6400b3ad1a",
+    "include/sdk/libspu.h": "5b0ba918bca60663166790b8d1909c4f6ddc2b30de8a54c32db1e09baf0100a0",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/engine/camera/interpolation.h": "bf4dad196b8e985d5a84ee9b791254bc4ab54071a1f164e27cab5147387d94fa",
+    "include/shared/pad_state.h": "98c4abc91d3f9a276b67ec52efc019f8b93b39a70ef9ae6706422f12f62c4f88",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/slus.h": "866f838019462f91fb72df4931a48b5bf6fe61bca7ed1fd8fe169e8dd9890c0f",
+    "include/engine/texture/sprite_part_list.h": "8df6bbc440cc2decdf0d9694342fca70e29957d939f353c300752b9f8bf5a62c",
+    "include/slus/indexed_sprite_bundle_data.h": "f3a62bb9ce5768b551d96f75cbbf20774eed945a527d6aa5ade5edea31bac449",
+    "include/engine/effect/cd_sequence.h": "9dd1913173d80bf44b98570632869aa71f46fca875f7f30291626f1707c6ff1a",
+    "include/shared/town_object.h": "a874d0279125851f86d05df6409aa8322da77a5eb6ef52756721db536930eb7b",
+    "include/town/minigame/betting_game.h": "6ccbf6c4006b7cf8a3b6df0b53e15cf43b4becf7271836858e7b2a6deeba8482",
+    "include/sdk/libgte.h": "e5b9b8fed9deade7799d63020bf27514f80d7f6e0f3bd3f0d04990f0ccdd544e",
+    "include/shared/audio_commands.h": "b1d044d554ca88b6224cc9cd8c71b148d30ee290f9351bd6c533fd424d3f5aad",
+    "include/shared/entity.h": "fdf23c19d60e4030c9345ce56585ba9258dbf41fc29a1905eef0f15ba483b4d5",
+    "include/town/map/town_map_calls.h": "e0359a6dac1a475268300cd0e3d956cc260c533c96b3c6c07e6663487a82c267",
+    "include/engine/graphics/sprite_scratch.h": "b8845e526cf0c63a278107ea024a3e2dee7ff621899033b8a2c4ff030a7c26d2",
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/town/player/interaction_updates.h": "39e8dc9f03f23ba2b9339ca19d67f3e6eab4380a8f0488a74482eb07a7d2f5b1",
+    "include/town/map/position.h": "6fda87611dca9721cf211a481002c8473675d388bf1c789e20ca00bb5100553b",
+    "include/shared/pad_buttons.h": "df562d21496cb03606a77f331ae7f7783378b677c355b50d49d2aed9fd61d8a4",
+    "include/engine/window/params.h": "fde3ac62af8ce093c0aed498b21b97431424e0b5772e18edcdd57cefd3f33969",
+    "include/town/devkit/runtime_callback_owner_data.h": "db70849eab6e6da0297fae55bcdd3687ceb12fce429fdf34c08822ed22d0524f",
+    "include/shared/vec3s.h": "c93a7a4c3ea322a4f8a47630c92e57abafa5c0b92bf58dd6d6d5317ae53c4819",
+    "include/shared/town_event_state.h": "edb756f4858f8555dcb9aacebe0cda4bd2e1485da98bbf7949b38158f4fb86f1",
+    "include/slus/stream_cue.h": "175bedf9c6f40f4d490c3c5de855aa062137c70f5e4e52dc4b55a458923e09c4",
+    "include/town/devkit/host_services.h": "7a9a918e9f7ff8fda52de933cb9fd32b34c96a0e27fd9884402b5db64288b4d7",
+    "include/engine/object/runtime_linked_node.h": "fcb1ddafd6ead2a75e994897b5f9d0e5aac4406c0571f5e2600cf06da0163ac0",
+    "include/town/player/action_object.h": "e117fd3d5001bf3d875c7905a4eebcf651e9cc00faf72c8c16cc8e9a4d7e8abb",
+    "include/engine/scene.h": "3409ac31781f7c8746d7f59b90607928d66246e26f90fa9304564db88f1a5b28",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "include/engine/script/opcodes.h": "85cdc595a4f29bd9f4efc78206a9ce621e4d2d622bace3dd3e82e2fc92214dea",
+    "include/shared/word_blocks.h": "e49d2b2357008e581aa3456f9b6252581943ce41ca737dfd7adcd03aacf99ffd",
+    "include/shared/town_pointees.h": "0882f31691a23d1b128b2cfa78470f1b93201fcc22855cd64cf8394dc82e6b32",
+    "include/engine/texture.h": "1a3b3c81a778f2eb81d4dbb819fcbfea2f2f9de1e4be0f54c2f455a11d7141c7",
+    "include/sdk/libgpu_packets.h": "05255ee8e12d7b0fc763f9eb3ffca1e12a79cd3dcf92ac9540113dd1412934eb",
+    "include/town/data.h": "53671790d16536769f552db2d762d822483aa354507ac8de6fed2ed73e0b3eea",
+    "include/town/player/motion.h": "d164f89797b076c2b458470ac4bdc2a70473fca54fe72cab51b5bb28ff5bc688",
+    "include/slus/window_node_list_data.h": "7cb0b6b306ed7688659df15ee88d05eb54e5d75888e4ef76fbc49de9670f7f09",
+    "include/town/scene/fixed_position.h": "88ab525bd31f96b9fcac4f23075a51db2dd2ee593f6e4c84b6a7763d9d36a5fa",
+    "include/slus/window_choice_data.h": "fb5cf2859d58fbbe575956fe98a436bb05dea2d3b40a59aabc81d06d835d88cf",
+    "include/town/player/position_handlers.h": "cec638bdc077953858362cfb40658c9bfbc55bd430c8b07e77a1408522a9ff9c",
+    "include/engine/audio/slots.h": "2870296fa407eb5b7e4ef67f006fff5b24119e4235c7795ff53046c0687ce459",
+    "include/town/player/initialize_scene_for_mode.h": "f7acf7d9ef8b63977bd10dae5545267471d7e831f1afd042329e159482d409a4",
+    "include/town/scene/position_entry.h": "34b5caed4860f92adfe82c5b688d4959099057448520d1285e2ccaa53bbb5dbd",
+    "include/slus/menu_count_template.h": "aa26f45a89ed3a76c0387f5fad172223b0a6c8b02bfe82ca5b591bd71eb76303",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "include/slus/town_map_selection_data.h": "76aad96ed35e386e0f10caaf38afb1ec443d00cbd4a03e7e8f91c1195132d012",
+    "include/engine/script.h": "5c4d2f4c3cf04a8ca2be17f828704e470f86979c14fbbcc68db312e9dc236f3d",
+    "include/engine/node/registration.h": "5ee63c239804e17cf69e116e2b24427a78e74cdb711184ff7892d4e43a04dac2",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/engine/menu/category_sort.h": "edf1b8e0af59afcded86425a5bc3ab28bf90eb7b42cdc048b86c1abd9362316a",
+    "include/engine/audio/commands.h": "ed9c060971d4cc457bdc25309d587b653d017d9d007597da752c99b100b23981",
+    "include/town/player/record.h": "c3c4b16e35924c9712062dab2f0edf41967b64e7cdd548e2865c076d68a7dfc5",
+    "include/engine/scene/sprite_slot_state.h": "f76bad614e28195998c7881d9049a0c5b2ff29c0eba24681d80eec1cad1cc464",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/town/player/initialize_scene_for_mode_api.h": "4ef917a9bf1953b7eae3369206bbc26924aeff24c9d29f5e31cf8d5d4ceecd97",
+    "include/slus/utility_hooks.h": "0b1c323a2948df1f96920ec46c9eb122a0cb3e82c2ed8b13e71d45bfe0c9b5ce",
+    "include/town/player/effect.h": "df23706690697b84b08ee6ce87cb92d58a5c2a07a8abd99a411a4c4eb85621c9",
+    "include/shared/sprite_part_command.h": "d11609f10f66d8f21941ebde1a685ae62c16a8501799a02f363d585e0acb692f",
+    "include/shared/entity_objects.h": "fb26bdf26df0f28c0d1e136a0b4d1f3d0a883e451135075cf1c988999ff7e477",
+    "include/town/player/stand_player_and_schedule_mode_dispatch.h": "15b17666ce8d690b644cf97390dae1140ddfdbd310270be1ecc8fdf50687368e",
+    "include/engine/graphics/sprite_packet.h": "83016e479d0451e8baf1cd80ddf083b221338b4a7cfe39661b005a60898c654f",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "include/engine/node/scene_slot.h": "0b7ddf51d35f06fb5aa6e103fb888c95cfe59223fc0260eda43c90aeca1865a7",
+    "include/town/person/current_transform_object_data.h": "ecdbaeac251d8952933a0dda19f70d5d53ad9788b15e4fd60100402e3a0964a3",
+    "include/town/person/motion.h": "bc52d31c11493f8580eeeb02489c060a300bcbe5f54c703452ee3eafa0d5644c",
+    "include/shared/town_state.h": "121a30e3062d5db38672b556f6bd0daadbe72169085a9b500cac6b2ed6109f25",
+    "include/engine/message.h": "b5414bb21948b960733ea690011cf8a9a914b820ffe1388193af2851b821240a",
+    "include/town/scene/service.h": "831f4db5ea43d0fc7d4761196544efa4c1337aad3ce0cde61935109931cb7b63",
+    "include/town/scene/collision.h": "9cf7173c45b98e2677693e0ce74dd1b1af76b9fc8c797fd012804b6a547d9a32",
+    "include/shared/dungeon_moving_views.h": "d3c63328c0ee07a0e19fb3c123634441b5d06b03aecbfaae0772d131e06fd49a",
+    "include/common.h": "71578d28090c16d46d624bd24b0080ac8675de22e5484ddab5e9cf284b460bf7",
+    "include/town/player/save_player_pose_and_schedule_mode_dispatch.h": "36e3646d1f06095955852d2f65dcac8769fc514355748c94d60bdc629a336575",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/shared/object_flags.h": "28754e3555e40ce3c2dd13a4d71b62b79a79d527cf8cd9d57358e9820bfc59f2",
+    "include/engine/object.h": "306574b7ef06f4d71a98c6a03bd5006990da4bb7b067457c9a00936c2cf705e0",
+    "include/engine/scene/scene_load.h": "73e96bcea95ba6f9e7fd980cd85fd3d1f53ff3a5f1a2afef59f6a6db3b36bcd8",
+    "include/town/person/state_updates.h": "6428497acd41d5fbd61407eb010224a15bb6ba1b2a3dd7b3dcd24c7630f5a730",
+    "include/engine/graphics/sprite_animation.h": "cb66ba5e00f236f9680d916a42341262e56220f8bc73db94fce61819c8c9fab8",
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "include/town/player/coordinates.h": "b87d39f789388725999ff20cad9df41b4249dea97df549ed42e155fd65dddd47",
+    "include/engine/text.h": "c881a5fe06857f37affc07a10eeeba05e9a58a69c3b1efc1aea960777af9ccbd",
+    "include/engine/script/vm.h": "bb158d743ea7dab7cc2f103fc31f909efe557c4a59a41ece400a23c3083d049d",
+    "include/engine/graphics/select_sprite_entry_api.h": "81afb8f22ad2eb2813c0388c1574983a394aaef86fce823370f41b19641e5eee",
+    "include/shared/tile_object.h": "0ec8559b56f5cc0d7abcc5810016538508b2c6fbc416c49773dd093f36f579df",
+    "include/engine/graphics.h": "285677c48cc1fad9ef58921f4a95c3b2b725ccfe2c9ac26184182648b82c45b4",
+    "include/shared/position_views.h": "a1bd3e6461a5fe6079e324da10719f1c5fc8a7780b5fdb2bf14ae4aa331e29f0",
+    "include/town/player/sprite_attachment_overlap_box.h": "0aa3875526f9b0aef8f905dc0f170aaf2b30a542597d31c9f17031df953a6d0d",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/engine/window/cursor_body.h": "8a2f901e14f2fed7fe37f3ae0a990c32829e39390b0b9f2cfc899abc34ae0263",
+    "include/shared/runtime_dispatch.h": "36a6227fba91a1634b307492a62b6b8f92a4c6150444f83471c0e2ec3f5e7bf0",
+    "include/town/scene.h": "ec81120b79e7755f6543e6399609120846b2e9e2af26043cbf4408380053e44f",
+    "include/town/player.h": "b264f41deb249b79017202fea6350597f5db11696c106f4c34b7787342fe9ce6",
+    "include/shared/sound_state.h": "a9a48fc8da0287d62753fd06698b2449d89243f993cd0a89935d3518a046396b",
+    "include/town/scene/resource.h": "c8484f2294f01b48af2e362b4f430a16607a741995b2d9eecaab9f4e1bb25a86",
+    "include/town/person/object.h": "e6130355f22b23962212f712b330ca3f0c8d393983d85da61cf9a145ebea75d3",
+    "include/script_symbols.h": "2c5759c3d473868662e20df884fff2d7ae8f36ae9c08bdc9d2a310cd030acf07",
+    "include/shared/resident_resources.h": "588a78632faad7def60a5aa3cc47ab9f9597d60435c8d4c6fc2614c978846031",
+    "include/shared/timed_stream.h": "d0859a2362b10310feb836ed2a8cfdf378ec32e0c9dfbceaff1b788d6fc8d0bc",
+    "include/town/player/position.h": "d5d107bc000e77b171241dc2ed519784d4726ebf7d1e4e42f32c4a56b60cd69d",
+    "include/town/player/state_fields.h": "e1c24a15422eefff416a0a335c568fd02aa9c92f37e338a8cc72fc67f1ef5ee4",
+    "include/engine/graphics/sprite_list.h": "f757640c4a0eec3a388717125e5e83929988a137d9d4a202fa6158cf8bcb5825",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/shared/minigame_body.h": "08c42d6a9a1eacea3d3f741514bfc13d6d6dd37625dbe8c74b738b45270845c5",
+    "include/engine/cd/cd_command_queue.h": "3022ab7702332f1dabdf8406783fddfe630c85b6c78602460948a8af982c6478",
+    "include/shared/fixed_vector.h": "73de48427444512cf7168d35f593db094a6cb3bf8963589b4ceabdf5bac56ddf",
+    "include/town/shop/item_lookup.h": "7a0ba76cfdc9cfb5b7cd052d018a47f84713d7254145d40107702201fabd37b1",
+    "include/shared/menu_display.h": "785a4c7bd946e36398bdd1629288cab594f7c50abb66371cfc063c2a356f9edc",
+    "include/shared/direction.h": "f91a81d7d64f9f5d85c1e5387564f14cdfe12e10c11ed05d8cbe23c195cc9921",
+    "include/town/map/animation.h": "d8a1065518c8daed9e4af25605dd60682752fbf17ddf78e06ebb84161fed1f47",
+    "include/shared/item_ids.h": "f2e15754a9e551032487f4562650aa0fb3cc557b30157c05e23bd1d8657f70ff",
+    "include/town/map/camera.h": "f87739424f70be3ba063c506dcf7455b27fbdd943aafa4f38ce6e6f000fdb7e1",
+    "include/engine/resource.h": "eb0060d3f37547e6f8541c0c4d8bbcbec1a95145dfbc2a01083b2ed5d0ae2f56",
+    "src/town/player/initialize_scene_for_mode.c": "470b757ed8d7a5b9152b954c23c8542d1e451de61baae7d0b15541dd03e7c0f1",
+    "include/town/devkit/flag_tables.h": "b163d21ea362e9906879b4cb059b081dc31936511ad826398f16c1e71d02c17a",
+    "include/town/person/position.h": "8d41f6e8532b507a418e24dd6997f57410ed31702d0dfb287ea540093fcf65bb",
+    "include/shared/item_menu.h": "8b777184ac998a5515af05f54383ea3ce79ba9fb7bc1a6ae26223568037cbd2f"
+  },
+  "previous_inline": [
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092868.c",
+      "member_id": "town/func_80092868",
+      "manifest_key": "town_player_init_12868",
+      "order": 1,
+      "offset": 680,
+      "source_sha256": "50a05787dc4bc550d701ee3c8eb1568c9eeca2a00fdb281ca5519465b4878090",
+      "bytes": 3873,
+      "inlined_bytes": 3873,
+      "original_includes": [
+        "slus/window_node_list_data.h",
+        "town/player/state_fields.h",
+        "slus/map_state.h",
+        "shared/tile_object.h",
+        "town/shop/item_lookup.h",
+        "town/person/position.h",
+        "town/map/object.h",
+        "town/scene/motion.h",
+        "town/system/collision/collider_overlap_tests.h",
+        "town/player/motion.h",
+        "engine/graphics.h",
+        "engine/scene.h",
+        "engine/script.h",
+        "town/player/record.h",
+        "town/player/input.h",
+        "town/player/position_handlers.h",
+        "town/scene/hooks.h",
+        "town/map.h",
+        "engine/object.h",
+        "town/scene.h",
+        "town/player/position.h"
+      ]
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092AB0.c",
+      "member_id": "town/func_80092AB0",
+      "manifest_key": "town_player_init_12868",
+      "order": 2,
+      "offset": 4553,
+      "source_sha256": "a7b3812d589692a5631e614dbeb889ae03e1af31bcd100e17f4849ff48c804f6",
+      "bytes": 2398,
+      "inlined_bytes": 2398,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092C18.c",
+      "member_id": "town/func_80092C18",
+      "manifest_key": "town_player_init_12868",
+      "order": 3,
+      "offset": 6951,
+      "source_sha256": "b5e7f7c19fc0c3c7c22fb5413a4acc261c73a4976a502b85e2564f653fffa85d",
+      "bytes": 280,
+      "inlined_bytes": 280,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092C48.c",
+      "member_id": "town/func_80092C48",
+      "manifest_key": "town_player_init_12868",
+      "order": 4,
+      "offset": 7231,
+      "source_sha256": "d13744dc6984ffc8b4b3698113fdefead6e84e61c4a829b7463f807935fa1aa3",
+      "bytes": 201,
+      "inlined_bytes": 201,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092C5C.c",
+      "member_id": "town/func_80092C5C",
+      "manifest_key": "town_player_init_12868",
+      "order": 5,
+      "offset": 7432,
+      "source_sha256": "616055792f144c12ccea6e7d7a89c44f708a0b571f9d0c5d60c98181173dfc22",
+      "bytes": 110,
+      "inlined_bytes": 110,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092C7C.c",
+      "member_id": "town/func_80092C7C",
+      "manifest_key": "town_player_init_12868",
+      "order": 6,
+      "offset": 7542,
+      "source_sha256": "bef5b1cc6c9b4eec60b54e1e922f6ea9cadf69fb2f3ef7b33c467cb6b4e7b5c5",
+      "bytes": 108,
+      "inlined_bytes": 108,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092C9C.c",
+      "member_id": "town/func_80092C9C",
+      "manifest_key": "town_player_init_12868",
+      "order": 7,
+      "offset": 7650,
+      "source_sha256": "47b803337abba9253d18ad907ca043735f8f54f95f96b396fcb2980e02afa9d6",
+      "bytes": 2851,
+      "inlined_bytes": 2851,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80092EFC.c",
+      "member_id": "town/func_80092EFC",
+      "manifest_key": "town_player_init_12868",
+      "order": 8,
+      "offset": 10501,
+      "source_sha256": "b98c6c49349c57e3844d0bd1bf3e0be8284701b58c3f65d68becb41f6565aa82",
+      "bytes": 3926,
+      "inlined_bytes": 3926,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80093240.c",
+      "member_id": "town/func_80093240",
+      "manifest_key": "town_player_init_12868",
+      "order": 9,
+      "offset": 14427,
+      "source_sha256": "396f3b804651e751a5890b0e000c104b1f3de1064b7708d1a9d0a55d7bf1e0f7",
+      "bytes": 950,
+      "inlined_bytes": 950,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_800932A4.c",
+      "member_id": "town/func_800932A4",
+      "manifest_key": "town_player_init_12868",
+      "order": 10,
+      "offset": 15377,
+      "source_sha256": "6031e309af3247eb5af6ac2c1d6054d5eb3a41cdfcea492fa05e49335307e6d5",
+      "bytes": 517,
+      "inlined_bytes": 517,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_80093304.c",
+      "member_id": "town/func_80093304",
+      "manifest_key": "town_player_init_12868",
+      "order": 11,
+      "offset": 15894,
+      "source_sha256": "30cf170c1b4077bc4cdb1e97ccbec22937309346ca6b6af8855ee1cf14be22a8",
+      "bytes": 84,
+      "inlined_bytes": 84,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/modules/player_init.c",
+      "tu_new": "src/town/player/initialize_scene_for_mode.c",
+      "member": "src/town/func_8009330C.c",
+      "member_id": "town/func_8009330C",
+      "manifest_key": "town_player_init_12868",
+      "order": 12,
+      "offset": 15978,
+      "source_sha256": "849ad2ff3b2a0108187c1ed3c818f261328d642de7049dc8f6f664c15c126524",
+      "bytes": 77,
+      "inlined_bytes": 77,
+      "original_includes": []
+    }
+  ],
+  "identity": {
+    "module": "town_player_player",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 14,
+    "member_text_bytes": 2840,
+    "switch_tables": [],
+    "switch_rodata_sha256": null,
+    "switch_relocations": [],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "town/func_800927FC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092860",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092868",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092AB0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092C18",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092C48",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092C5C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092C7C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092C9C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80092EFC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80093240",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800932A4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80093304",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_8009330C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 2840,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 218,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "town/func_800927FC",
+        "members": [
+          "town/func_800927FC"
+        ],
+        "text": 100,
+        "source": "src/town/player/motion/init_probe_sample_buffers.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_80092860",
+        "members": [
+          "town/func_80092860"
+        ],
+        "text": 8,
+        "source": "src/town/player/no_op_town_player_update.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_80092868",
+        "members": [
+          "town/func_80092868",
+          "town/func_80092AB0",
+          "town/func_80092C18",
+          "town/func_80092C48",
+          "town/func_80092C5C",
+          "town/func_80092C7C",
+          "town/func_80092C9C",
+          "town/func_80092EFC",
+          "town/func_80093240",
+          "town/func_800932A4",
+          "town/func_80093304",
+          "town/func_8009330C"
+        ],
+        "text": 2732,
+        "source": "src/town/player/initialize_scene_for_mode.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "d61fc4228f8edd4c64383d28bcd22e1fefa07e8fdb97d1c4449cc7bc1013b3e8",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

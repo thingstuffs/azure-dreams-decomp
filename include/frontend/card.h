@@ -615,9 +615,6 @@ struct CardSaveOperationBody;
 
 /* card_dev_show_overwrite_failure_notice at 0x80403144. */
 
-/* Linked copy of install_pending_completion_callback. */
-void func_804069FC(struct CardSaveOperationBody *);
-
 /* card_dev_show_formatting_progress at 0x8040316C. */
 
 /* card_dev_show_please_wait_notice at 0x8040311C. */

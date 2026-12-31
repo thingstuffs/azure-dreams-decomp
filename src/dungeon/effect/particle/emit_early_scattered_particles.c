@@ -27,9 +27,9 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
                 particle->body.initial_ticks = 10;
                 particle->header.update_callback = D_8010B008;
                 motion = particle->header.position;
-                motion->x.w.i += (func_700750E0() & 0x3F) - 31;
-                motion->y.w.i += (func_700750E0() & 0x3F) - 31;
-                motion->velocity_z.v = -((func_700750E0() & 0xFFFF) + 0x80000) * 2;
+                motion->x.w.i += (effects_rand() & 0x3F) - 31;
+                motion->y.w.i += (effects_rand() & 0x3F) - 31;
+                motion->velocity_z.v = -((effects_rand() & 0xFFFF) + 0x80000) * 2;
             }
         }
     }

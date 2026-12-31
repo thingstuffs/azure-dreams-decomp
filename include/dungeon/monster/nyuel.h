@@ -22,7 +22,6 @@ void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
 void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_nyuel_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void func_80171B58(void *action, s32 context, SpriteFrameState *sprite, void *state);
 
 struct RingSegmentBody;
 

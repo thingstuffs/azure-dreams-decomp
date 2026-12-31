@@ -17,7 +17,7 @@ typedef struct SceneFileCommand {
     const char *path;
 } SceneFileCommand;
 
-/* What the small scenes 14 and 22 begin their data with. */
+/* What the small scenes 7 and 22 begin their data with. */
 typedef struct SmallSceneData {
     /* 0x00 */ TownSpawnEntry no_entries; /* the end entry of a list alone, as is no_more_entries */
     /* 0x14 */ s32 unk_14; /* never accessed */
@@ -37,14 +37,14 @@ typedef struct SmallSceneVariables {
     /* 0x1C8 */ s32 cd_header_offset_base; /* get_or_init_masked_entry counts the bytes of a CD header from here */
 } SmallSceneVariables;
 
-/* The small scene 14. The file's data runs on into the next scene image, whose two entry records are its last words. */
-typedef struct SmallScene14Data {
+/* The small scene 7. The file's data runs on into the next scene image, whose two entry records are its last words. */
+typedef struct SmallScene7Data {
     /* 0x000 */ SmallSceneData start;
     /* 0x044 */ SmallSceneVariables variables;
     /* 0x210 */ TownSpawnEntry spawn_entries[4]; /* the cache buffer of the running scene begins here as well */
     /* 0x260 */ u8 pad_260[0xE0]; /* zero to the end of the image and in the root pointer of the next */
     /* 0x340 */ TownSceneEntry next_image_entry_records[2];
-} SmallScene14Data;
+} SmallScene7Data;
 
 /* The small scene 22. */
 typedef struct SmallScene22Data {

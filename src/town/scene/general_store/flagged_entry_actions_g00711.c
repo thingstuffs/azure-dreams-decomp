@@ -42,7 +42,7 @@ void process_flagged_goods_entries(void) {
                 }
                 set_script_flag_bit(entry->subtype + GOODS_SAVE_FLG_00);
                 set_script_flag_bit(F_sb22_goods_first);
-                func_8001844C(entry->subtype);
+                prepend_entry_to_group_history(entry->subtype);
             }
         }
         entry++;

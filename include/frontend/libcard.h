@@ -418,16 +418,17 @@ extern char card_slot_name_label_message[0x100];
 
 extern CardChooser card_boot_chooser_node;
 
-void func_800264D8(void *context);
+void card_boot_enter_no_space_card_notice(void *context);
 
-void func_800263C0(CardSaveMenuBody *menu);
-void func_80024BB4(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void card_boot_enter_saving_progress(CardSaveMenuBody *menu);
+void init_card_choice_templates_b(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void set_save_heading_owner(ObjectNodeHeader **dest, ObjectNodeHeader *owner);
 
 /* Linked copies of card_boot_set_centered_rectangle. */
-u8 *func_80403868(u8 *, s32, s32);
-u8 *func_80403F1C(u8 *, s32, s32);
-struct OutlinedGradientCommands *func_80027080(struct OutlinedGradientCommands *target, s32 width, s32 height);
+u8 *card_dev_set_centered_rectangle(u8 *, s32, s32);
+u8 *card_dev_set_centered_rectangle_b(u8 *, s32, s32);
+struct OutlinedGradientCommands *card_boot_set_centered_rectangle_c(struct OutlinedGradientCommands *target, s32 width,
+                                                                    s32 height);
 
 void card_boot_recheck_selected_channel(void);
 #endif

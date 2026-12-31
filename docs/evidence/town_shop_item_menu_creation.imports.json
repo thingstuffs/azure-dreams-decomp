@@ -1,0 +1,44 @@
+{
+  "module": "town_shop_item_menu_creation",
+  "runtime_views": {
+    "D_8002E5E8": {
+      "symbol": "D_8002E5E8",
+      "kind": "runtime_data",
+      "vma": 2147673576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_item_menu_creation.imports.json",
+      "declaration": "include/town/shop/item.h"
+    },
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 16,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_item_menu_creation.imports.json",
+      "declaration": "include/shared/object_flags.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8002E5E8": "word_default",
+    "D_800814A0": "address_only_runtime_anchor",
+    "D_800D15B0": "retail_string"
+  },
+  "address_only_anchors": {
+    "D_800814A0": {
+      "declaration": "include/shared/object_flags.h",
+      "view_bytes": 16,
+      "basis": "Reviewed runtime view retained from absorbed module town_item_menu_display_resource",
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_1852800.imports.json"
+      ]
+    }
+  }
+}

@@ -1,4 +1,5 @@
 #include "shared/town_person_ids.h"
+#include "town/scene/flags.h"
 #include "town/scene/restaurant/dispatch_by_scene_cell_code.h"
 #include "town/scene.h"
 
@@ -11,7 +12,7 @@ u8 *select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 
         result =
             select_fallback_when_below_threshold(restaurant_marked_mode_response_pointers[scene_dispatch_mode_index]);
     }
-    func_80018570();
+    set_current_entry_script_flag();
     return result;
 }
 

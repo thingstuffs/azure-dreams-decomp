@@ -15,7 +15,7 @@ u8 *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 entry_
     response = update_entry_flags_and_get_response(fur_shop_depth_ten_response_entries,
                                                    fur_shop_override_required_flags, set, person_id);
     if (get_deepest_floor() >= 10) {
-        func_80019880();
+        set_current_entry_script_flag();
         response = fur_shop_depth_ten_response;
     }
     if (resolve_entry_flag(fur_shop_depth_ten_response_entries, set, person_id) != 0) {

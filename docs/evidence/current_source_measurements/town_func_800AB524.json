@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/town/map/copy_position_integer_parts.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects town/func_800AB524 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 9,
+  "tgt_words": 9,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "4b06aad8283f6daab464f6aac361713804b96acbd6ebd848c5b5dc7e14c12097",
+  "bytes": 36,
+  "target_bytes": 36,
+  "link_vram": 2148174980,
+  "placement": "proven",
+  "generated_sha": "d4afce8869c684d7175a5f68f09455c1568179b56f83f3f05bc034d54c43bd08",
+  "retail_sha": "d4afce8869c684d7175a5f68f09455c1568179b56f83f3f05bc034d54c43bd08",
+  "object_sha": "54d243319bb40314b3da7a2a8c1852f1993530a1e02dbdb82a764391bdc8e8af",
+  "gate_config": "config/overlays/town_scene.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 88.72,
+  "id": "town/func_800AB524",
+  "at": "2026-12-31T09:26:50Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

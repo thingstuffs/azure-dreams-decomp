@@ -87,7 +87,6 @@ extern s16 linked_effect_chain_updated[6];
 extern SpritePartCommand screen_effect_sprite_entries[];
 extern u16 screen_transition_pixels[];
 
-void paired_random_effect_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteColor radial_effect_colors; /* the first colour of the radial effect */
 extern u8 radial_effect_frames[];
 extern u8 ring_sprite_command[];

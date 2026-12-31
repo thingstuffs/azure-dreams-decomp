@@ -18,7 +18,7 @@
       "bindings": {
         "0x80018E34": "0x80017408",
         "0x800190B4": "0x800174C8",
-        "0x800182E4": "0x80016A80"
+        "0x80019DFC": "0x80016A80"
       }
     },
     {
@@ -37,7 +37,7 @@
     {
       "row": "town/func_806A9168",
       "home": "town/func_8032ECE4",
-      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "foff": "0x00629168",
       "vma": "0x80016168",
       "size": 212,
@@ -52,7 +52,7 @@
     {
       "row": "town/func_806A923C",
       "home": "town/func_8032EDB8",
-      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "foff": "0x0062923C",
       "vma": "0x8001623C",
       "size": 240,

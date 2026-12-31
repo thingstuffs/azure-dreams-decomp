@@ -1,0 +1,22 @@
+{
+  "module": "town_system_collision_collider_overlaps",
+  "ledger_group": {
+    "container": "town",
+    "module": "collider_overlaps.c",
+    "module_index": 134254
+  },
+  "members": [
+    "town/func_80091E54",
+    "town/func_80091EAC",
+    "town/func_80091F04"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that others call are called only from near by (call locality: town/func_80091E54, town/func_80091EAC).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0x11E54..0x12360 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

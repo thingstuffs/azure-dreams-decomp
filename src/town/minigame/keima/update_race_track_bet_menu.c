@@ -62,7 +62,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         panel_record.panel.color = 0x606060;
         panel_record.state = 0;
         panel_record.owner = menu;
-        func_8002025C(fade_keima_panel_when_menu_closes, &panel_record);
+        create_menu_line_object(fade_keima_panel_when_menu_closes, &panel_record);
 
         panel_record.panel.x = 202;
         panel_record.panel.y = 30;
@@ -73,7 +73,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         panel_record.panel.color = 0xB0B0B0;
         panel_record.state = 0;
         panel_record.owner = menu;
-        func_8002025C(update_tile_row_position, &panel_record);
+        create_menu_line_object(update_tile_row_position, &panel_record);
 
         text_record.x = 204;
         text_record.y = 20;
@@ -84,7 +84,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         text_record.text = race_track_ticket_label;
         text_record.state = 0;
         text_record.owner = menu;
-        func_800201C8(remove_race_track_menu_text_on_close, &text_record);
+        create_text_sprite_object(remove_race_track_menu_text_on_close, &text_record);
 
         option_index = KEIMA_LAST_OPTION;
         label = &text_record;
@@ -92,7 +92,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         while (option_index >= 0) {
             text_record.y = option_index * 12 + 32;
             text_record.text = options.labels[option_index];
-            func_800201C8(remove_race_track_menu_text_on_close, label);
+            create_text_sprite_object(remove_race_track_menu_text_on_close, label);
             option_index--;
         }
         menu->state++;

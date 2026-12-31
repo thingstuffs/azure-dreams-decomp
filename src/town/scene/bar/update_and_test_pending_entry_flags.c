@@ -17,7 +17,7 @@ s32 update_and_test_pending_entry_flags(SceneObjectSet *set, s32 entry_index) {
 
     set_script_flag_sbs32_pad34();
     if (get_script_flag_mask(F_sbs32_pad25) != 0) {
-        func_80019988();
+        set_current_entry_script_flag();
         if (apply_choice_flag_if_unblocked(set, entry_index) != 0) {
             clear_script_flag_bit(F_sbs32_pad25);
             return 1;

@@ -1,0 +1,22 @@
+{
+  "module": "town_scene_pop_house_responses",
+  "ledger_group": {
+    "container": "town",
+    "module": "responses.c",
+    "module_index": 134247
+  },
+  "members": [
+    "town/func_806CF0C0",
+    "town/func_806CF0F8",
+    "town/func_806CF118"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and data that nothing else uses is used by them (private data: 0x80017658).",
+    "Decision 72: inferred (adjacency, private data).",
+    "Members are the contiguous registered home rows 0x64F0C0..0x64F188 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

@@ -1,0 +1,23 @@
+{
+  "module": "town_shop_item_window_rows",
+  "ledger_group": {
+    "container": "town",
+    "module": "window_rows.c",
+    "module_index": 134245
+  },
+  "members": [
+    "town/func_800B36B8",
+    "town/func_800B37D0",
+    "town/func_800B3834",
+    "town/func_800B3874"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that others call are called only from near by (call locality: town/func_800B36B8, town/func_800B37D0, town/func_800B3834).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0x336B8..0x33A28 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

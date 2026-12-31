@@ -17,7 +17,7 @@ s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_ind
 
     set_script_flag_sbs32_pad34();
     init_okami_give_cape_state();
-    func_80019988();
+    set_current_entry_script_flag();
     if (apply_choice_flag_if_unblocked(set, entry_index) == 0) {
         reserve_no_town_sound_command();
         town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);

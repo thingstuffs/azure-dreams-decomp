@@ -2443,7 +2443,7 @@ def status_portrait_spans(retail, first_lba, boundary, codes, textures):
     """Parse the status portraits up to the next independent image list.
 
     src/engine/menu/monster_status_portrait_cache.c:11-41,65-90 makes one-sector requests.
-    src/town/shop/stat_panel.c:21-54 uploads the rectangle and, for nonzero slots, one palette.
+    src/town/shop/stat_display.c:256-289 uploads the rectangle and, for nonzero slots, one palette.
     """
     sector = scene_read_spans.SECTOR_BYTES
     player_start = (0x42db - first_lba) * sector
@@ -8925,7 +8925,7 @@ RECORD_CHECKS = {
         'extent through each nonempty spawn list and the masked-key installer.'),
     ROOM_SCRIPT: (
         'Three checked rooms link choices to eight-byte position records. The lookup in '
-        '`src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an index. Use '
+        '`src/town/scene/library_of_scenes/main.c:16-36` returns an index. Use '
         'the corresponding result field as a candidate cache address. Parse '
         'both sides of branches, subroutine '
         'calls and inline choice tables (`include/engine/script.h:16-108`, '
@@ -8977,7 +8977,7 @@ RECORD_CHECKS = {
         'formulas and queues the transfer. The census follows the player mapping '
         '(`src/engine/menu/display_icons.c:45-61`) and four texture pointers from the reproduced menu. '
         'Each slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of three '
-        '16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`, '
+        '16-color palettes at byte 512 (`src/town/shop/stat_display.c:256-289`, '
         '`src/engine/menu/display_icons.c:18-30,33-42`). Each palette must start with a zero entry and contain color data. '
         'The species records fill the consecutive sectors up to the next checked image list. '
         'The check covers the possible upload sources only and leaves individual selections open.'),

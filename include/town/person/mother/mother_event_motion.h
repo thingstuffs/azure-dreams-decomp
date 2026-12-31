@@ -8,7 +8,6 @@
 #include "shared/town_object.h"
 #include "town/person/object/set_direction_animations.h"
 
-extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #include "town/person/object_setup.h"
 extern TownAnimationSource mother_event_idle_heading_entries[];
 

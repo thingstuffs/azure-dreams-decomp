@@ -10,9 +10,6 @@
 
 extern u16 town_event_cycle_index;
 extern SceneObjectSet *event_cycle_active_object_sets;
-extern void func_80018548(s32);
-extern void func_800185C0(s32);
-extern s32 func_80018640(s32);
 
 void reset_event_cycle_and_roll_sbs35_flags(void);
 

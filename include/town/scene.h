@@ -247,7 +247,6 @@ extern SceneChoice square_record_choices[4];
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void func_800C8D34(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 struct SceneCollider;
 struct CollisionBounds;
 void init_secondary_list_record(struct SceneCollider *collider, ObjectPosition *position,
@@ -403,14 +402,14 @@ u8 *select_response_for_player_or_other(SceneObjectSet *unused_a, s32 unused_b, 
 
 u8 *dispatch_first(struct SceneObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
 
-u8 *func_80017C34(SquareSceneEntry *, s32, s32);
+u8 *select_response_with_override_e(SquareSceneEntry *, s32, s32);
 void process_table_pairs_one_three(void);
 
 u8 *dispatch_scene_alt_tables_f(SquareSceneEntry *, s32, s32);
 u8 *dispatch_scene_alt_tables_g(SquareSceneEntry *, s32, s32);
 u8 *dispatch_scene_alt_tables_h(SquareSceneEntry *, s32, s32);
 u8 *dispatch_scene_alt_tables_i(SquareSceneEntry *, s32, s32);
-u8 *func_80017B5C(SquareSceneEntry *, s32, s32);
+u8 *select_response_with_override_d(SquareSceneEntry *, s32, s32);
 s32 mark_entry_and_apply_choice_if_unblocked(SquareSceneEntry *, s32);
 u8 *dispatch_scene_alt_tables_j(SquareSceneEntry *, s32, s32);
 void reset_fur_animations_after_countdown(void *, s32, s32);
@@ -435,13 +434,13 @@ s32 func_80017D48(struct SceneObjectSet *, s32);
 struct TownSpawnEntry *func_8001A7E8(void);
 
 /* Linked copy of prepare_selected_entry_buffer. */
-struct TownSpawnEntry *func_8001A6D0(s32);
+struct TownSpawnEntry *prepare_selected_entry_buffer_b(s32);
 
 /* Linked copy of spawn_mia_storker_for_slot. */
 void func_8001DCD4(s32);
 
 /* Linked copy of apply_entry_values_flag_at_floor_10. */
-s32 func_8001822C(struct SceneObjectSet *, s32);
+s32 apply_entry_values_flag_at_floor_10_c(struct SceneObjectSet *, s32);
 void select_object_set_callback_by_flags(struct SceneObjectSet *(**getter_out)());
 struct SceneObjectSet *get_paired_scene_second_object_sets(void);
 struct SceneObjectSet *get_paired_scene_fourth_object_sets(void);

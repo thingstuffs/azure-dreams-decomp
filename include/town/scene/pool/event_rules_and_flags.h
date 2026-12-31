@@ -16,10 +16,6 @@ typedef struct TownEntry {
     s16 pad_06;
 } TownEntry;
 
-extern s32 func_80018964(s32);
-extern void func_800188E4(s32 bit_index);
-extern void func_8001886C(s32);
-
 /* pool_event_dispatch_rules defines the cycle of the pool event cursor. */
 #define POOL_EVENT_RULE_COUNT 7 /* Wrap the cursor and stop searching after one full pass through the rules */
 

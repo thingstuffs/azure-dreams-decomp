@@ -231,7 +231,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *position, SpriteF
             if (mole->spawn_entry != NULL) {
                 mole->spawn_entry->active = 0;
             }
-            func_80050D68(mole);
+            old_minigame_unlink_node_if_registered(mole);
             NODE_SET_REMOVE(mole);
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }

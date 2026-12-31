@@ -19,7 +19,7 @@ void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen) {
     if (written == 0) {
         screen->state_callback = handle_menu_selection_input;
         card_dev_show_overwrite_failure_notice(state_base);
-        state_base->update_callback = func_804069FC;
+        state_base->update_callback = install_pending_completion_callback_b;
     } else {
         card_info_set_value_and_refresh(screen->information, screen->selection);
         card_dev_refresh_slot_window_display(screen->windows[screen->selection]);

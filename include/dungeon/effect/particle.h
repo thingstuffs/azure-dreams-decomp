@@ -308,8 +308,6 @@ void update_jittered_effect_modes(struct JitteredGroupEffectBody *body, ObjectPo
                                   SpriteFrameState *sprite);
 s32 draw_linked_points_by_brightness(PointRecord *first_point, struct ObjectPosition *first_position,
                                      struct SpriteFrameState *unused_sprite);
-void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position,
-                                SpriteFrameState *sprite);
 struct JitteringFivePointEffect;
 void fade_packed_object_color_to_zero(struct JitteringFivePointEffect *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position,

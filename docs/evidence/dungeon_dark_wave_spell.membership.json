@@ -1,0 +1,30 @@
+{
+  "module": "dungeon_dark_wave_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "dark_wave.c",
+    "module_index": 134245
+  },
+  "members": [
+    "dungeon/func_8192286C",
+    "dungeon/func_81922998",
+    "dungeon/func_81922E70",
+    "dungeon/func_81922EC4",
+    "dungeon/func_81922FB8",
+    "dungeon/func_819231FC",
+    "dungeon/func_819232EC",
+    "dungeon/func_8192340C",
+    "dungeon/func_81923534",
+    "dungeon/func_8192365C",
+    "dungeon/func_81923DD0"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1942800..0x1948800 is loaded as one unit to 0x80024000 (load record row_194286c_8002406c), and its first word points to update_dark_wave_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x194286C..0x1944338 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

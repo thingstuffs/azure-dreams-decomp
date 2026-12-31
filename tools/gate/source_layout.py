@@ -14,6 +14,7 @@ import hashlib
 import re
 import json
 import os
+import sys
 from pathlib import Path, PurePosixPath
 from functools import lru_cache
 
@@ -93,7 +94,7 @@ def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp, retired
         if row.get("source_row"):
             raise ValueError("a link-list placement has no source path of its own: " + rid)
         value = _safe_path(record["path"], row["container"])
-        data_owner = row.get("owner") if row.get("row_kind") == "data" and row.get("data_kind") in ("function_table", "descriptor_table", "native_prefix") and row.get("ownership_status") == "evidenced" else None
+        data_owner = row.get("owner") if row.get("row_kind") == "data" and row.get("data_kind") in ("function_table", "descriptor_table", "native_prefix", "jump_table") and row.get("ownership_status") == "evidenced" else None
         coowned = data_owner in reg and data_owner != rid and reg[data_owner].get("row_kind") != "data" and reg[data_owner]["container"] == row["container"] and declared.get(data_owner, inlined.get(data_owner)) == value
         if rid in retired:   # its routines are in the files of several modules: the path names one of them
             mapping[rid] = value
@@ -103,8 +104,9 @@ def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp, retired
         mapping[rid] = value
         if not coowned:
             paths[value] = rid
+    # That a jump_table row is a table of its owner's switch is asked by validate(), which reads the module records.
     # A sparse map must not collide with any row left at its default location.
-    coowned = {rid for rid,r in reg.items() if r.get("row_kind") == "data" and r.get("data_kind") in ("function_table", "descriptor_table", "native_prefix") and r.get("ownership_status") == "evidenced" and r.get("owner") in reg and r["owner"] != rid and mapping.get(rid) is not None and mapping.get(rid) == mapping.get(r["owner"], inlined.get(r["owner"]))}
+    coowned = {rid for rid,r in reg.items() if r.get("row_kind") == "data" and r.get("data_kind") in ("function_table", "descriptor_table", "native_prefix", "jump_table") and r.get("ownership_status") == "evidenced" and r.get("owner") in reg and r["owner"] != rid and mapping.get(rid) is not None and mapping.get(rid) == mapping.get(r["owner"], inlined.get(r["owner"]))}
     effective = [mapping.get(rid, flat_relative(r)) for rid, r in reg.items() if rid not in inlined and rid not in coowned and rid not in retired]
     if len(effective) != len(set(effective)):
         raise ValueError("layout collides with a default row path")
@@ -242,12 +244,28 @@ def validate(root=ROOT, *, require_files=True):
     for record in inlined:
         inline_owners.setdefault(record['tu_new'], set()).add(record['member_id'])
     for rid,row in reg.items():
-        if row.get('row_kind') == 'data' and row.get('data_kind') in ('function_table', 'descriptor_table', 'native_prefix') and row.get('ownership_status') == 'evidenced' and row.get('owner') in reg:
+        if row.get('row_kind') == 'data' and row.get('data_kind') in ('function_table', 'descriptor_table', 'native_prefix', 'jump_table') and row.get('ownership_status') == 'evidenced' and row.get('owner') in reg:
+            if row.get('source_row'):   # it has no path of its own: only the module of a jump table can say its file
+                if row['data_kind'] != 'jump_table':
+                    raise ValueError('a placed table of this kind has no source rule: ' + rid)
+                continue
             rel = relative[rid]
             if rel != relative.get(row['owner']):
-                raise ValueError('symbolic table source differs from code owner')
+                raise ValueError('symbolic table source differs from code owner: ' + rid)
             if row['owner'] in inline_owners.get(rel,set()):
                 inline_owners[rel].add(rid)
+    # A jump_table row shares the file of its owner only as a table that a switch of this owner makes.
+    switches = [rid for rid, row in reg.items() if row.get('data_kind') == 'jump_table' and row.get('row_kind') == 'data'
+                and (row.get('source_row') or rid not in retired and len(owned[relative[rid]]) > 1)]
+    if switches:
+        gate = str(Path(__file__).resolve().parent)
+        if gate not in sys.path:
+            sys.path.append(gate)
+        import overlay_switch_allocations
+        for rid, source in overlay_switch_allocations.layout_sources(root, reg, switches).items():
+            # a placed table and its owner have the files of their homes
+            if any(relative[reg[i].get('source_row') or i] != source for i in (rid, reg[rid]['owner'])):
+                raise ValueError('jump table or its owner has another file than its switch: ' + rid)
     source_root = (root / 'src').resolve()
     aliases = {flat_relative(row) for row in reg.values() if not row.get('source_row')}
     for old, new in wrappers.items():

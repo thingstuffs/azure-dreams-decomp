@@ -48,7 +48,7 @@ extern CardCommandPanelNode card_command_panel_object;
 
 /* The routines that release the slot details, a slot window and the heading. */
 void card_boot_destroy_slot_details(struct ObjectNodeHeader *);
-void func_80024184(struct ObjectNodeHeader *);
+void card_boot_destroy_slot_window(struct ObjectNodeHeader *);
 void card_boot_destroy_save_heading(struct ObjectNodeHeader *);
 
 #endif

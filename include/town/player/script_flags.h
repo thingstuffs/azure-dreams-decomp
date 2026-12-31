@@ -4,10 +4,4 @@
 /* Indices zero and one are the constant false and true flag queries. */
 #include "town/player/state.h"
 
-/* BYTES: These scene-bank names keep calls bound to the placed bitmap helpers.
- * Replacing them with the resident names changes the linked call targets. */
-int func_8001894C(int flag_index);
-void func_80018A64(int bit_index);
-void func_80018ADC(int bit_index);
-
 #endif

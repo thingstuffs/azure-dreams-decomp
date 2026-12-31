@@ -1,0 +1,34 @@
+{
+  "module": "dungeon_snow_wave_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "snow_wave.c",
+    "module_index": 134241
+  },
+  "members": [
+    "dungeon/func_81976850",
+    "dungeon/func_81976BC0",
+    "dungeon/func_81976CB0",
+    "dungeon/func_81976F70",
+    "dungeon/func_81977230",
+    "dungeon/func_81977584",
+    "dungeon/func_819779E8",
+    "dungeon/func_81977B40",
+    "dungeon/func_81977C8C",
+    "dungeon/func_81977D08",
+    "dungeon/func_81977E0C",
+    "dungeon/func_81977FB8",
+    "dungeon/func_81978140",
+    "dungeon/func_8197829C",
+    "dungeon/func_81978428"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1996800..0x199C800 is loaded as one unit to 0x80024000 (load record link_load_1996800_6000), and its first word points to update_snow_wave_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x1996850..0x1998980 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/town/shop/monster_status/set_menu_part_text_at.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects town/func_800B7C5C --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 36,
+  "tgt_words": 36,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "d27cdee48ffacab126ad58f92fe1a338b823ab2a1b7f58526837453ac04282fe",
+  "bytes": 144,
+  "target_bytes": 144,
+  "link_vram": 2148225980,
+  "placement": "proven",
+  "generated_sha": "526cc7b5cf49544a6b94d6a432ebca10acbad16597d8402cb50651a76238e235",
+  "retail_sha": "526cc7b5cf49544a6b94d6a432ebca10acbad16597d8402cb50651a76238e235",
+  "object_sha": "258cf237187b7ab944dc192788e6a5a3b3ecf492a0221319b7f3751b062e1831",
+  "gate_config": "config/overlays/town_r124w8_35828.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 23.5,
+  "id": "town/func_800B7C5C",
+  "at": "2026-12-31T08:05:27Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

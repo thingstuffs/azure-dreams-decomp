@@ -26,12 +26,12 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 particle->body.remaining_ticks = 8;
                 particle->body.initial_ticks = 8;
                 particle->header.update_callback = D_8010C994;
-                position->x.w.i += (func_700750E0() & 0x3F) - 0x1F;
-                position->y.w.i += (func_700750E0() & 0x3F) - 0x1F;
+                position->x.w.i += (effects_rand() & 0x3F) - 0x1F;
+                position->y.w.i += (effects_rand() & 0x3F) - 0x1F;
                 source_actor = emitter->source;
                 particle->body.origin_z = position->z.w.i;
                 position->z.w.i -=
-                    emitter_height_offsets[source_actor->creature.species] + 0x20 - (func_700750E0() & 0xF);
+                    emitter_height_offsets[source_actor->creature.species] + 0x20 - (effects_rand() & 0xF);
                 particle->header.sprite->color.word = 0;
             }
         }

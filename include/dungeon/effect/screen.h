@@ -104,8 +104,6 @@ void create_actor_linked_effect(ActorRecord *actor);
 #include "dungeon/effect/tracked_sprite.h"
 #include "shared/sprite_part_command.h"
 
-ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin, ActorRecord *caster);
-
 extern u8 dungeon_battle_attack_possessive_tail_message[12];
 extern u8 dungeon_battle_damage_tail_message[11];
 extern u8 dungeon_battle_deflected_attack_tail_message[24];
@@ -130,7 +128,6 @@ typedef struct {
     u32 size;
 } EllipseFillPacket;
 
-void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask);
 struct CentralChildEffectState;
 void update_pulsing_color_fade(struct CentralChildEffectState *effect, ObjectPosition *unused_position,
@@ -162,8 +159,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 void update_fire_shoot_spell(struct ScreenTransitionSpellBody *body, struct ObjectPosition *unused_position,
                              struct SpriteFrameState *unused_sprite);
-void update_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position,
-                                 struct SpriteFrameState *sprite);
 
 void rebuild_packed_tile_heights(void);
 

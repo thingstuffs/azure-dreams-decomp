@@ -51,7 +51,6 @@ enum LinkedChainFrameLimit {
 };
 
 struct SpriteFrameState;
-void step_entry_index_within_bounds(struct SpriteFrameState *sprite, s16 *step, s32 lower, s32 upper);
 
 /* The variant of the spell, saved when the screen transition begins; the hits of the linked chain attack with it. */
 extern u8 linked_effect_chain_attack_option;

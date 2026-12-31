@@ -113,7 +113,7 @@ TURN = re.compile(r'(dispatch_\w*actions\w*|update_\w*(behavior|turn_action|_tur
 MOTION = re.compile(r'update_\w*(motion_and_facing|callbacks_and_floor|callbacks_and_floor_motion|facing_and_contact|facing_and_ground|facing_motion_and_ground|movement_and_ground|movement_and_terrain|movement_and_contact|animation_and_ground|callbacks_and_motion)$')
 
 
-ALIKE = {'find_eligible_entry': 'find the entry', 'find_eligible_entry_b': 'find the entry', 'find_first_eligible_entry': 'find the entry'}     # they differ in the rescan flag only
+ALIKE = dict.fromkeys(('find_eligible_entry', 'find_first_eligible_entry', 'find_first_eligible_entry_b'), 'find the entry')     # they differ in the rescan flag only
 
 
 def role(name, mon):

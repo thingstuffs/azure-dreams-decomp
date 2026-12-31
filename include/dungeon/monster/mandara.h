@@ -78,8 +78,6 @@ extern u8 mandara_attack_direction_frames[];
 extern u8 mandara_defeat_direction_frames[];
 extern u8 mandara_hop_direction_frames[];
 extern u8 mandara_landing_direction_frames[];
-extern u8 func_80175258[];
-extern u8 func_80175298[];
 extern u8 mandara_hurt_direction_frames[];
 void mandara_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 mandara_spell_direction_frames[];

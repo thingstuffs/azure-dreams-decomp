@@ -118,8 +118,7 @@ def main():
             candidates = []
             for name in names:
                 if name not in units:
-                    path = args.evidence / 'units' / (name.replace('/', '__') + '.json')
-                    units[name] = json.loads(path.read_text())
+                    units[name] = T.load_unit(args.evidence, name)
                 try:
                     candidates.append(freeze(group, units[name], repo.blob(group['container'])))
                 except ValueError:

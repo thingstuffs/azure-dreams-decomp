@@ -5,8 +5,7 @@
  * This header declares named and numeric server calls, executable imports and library stubs. The names
  * func_804xxxxx give server addresses. Where a comment pairs an address with a readable name, both refer to the
  * same function. The named frame and slot helpers have their own addresses. Numeric calls can use the same layouts
- * as include/frontend/card.h. For example, func_80402974 takes the same node, block and vector pointers as
- * card_dev_init_view_defaults. The server was linked against a development build of the executable. Its 0x8003xxxx
+ * as include/frontend/card.h. The server was linked against a development build of the executable. Its 0x8003xxxx
  * to 0x8007xxxx imports are declared once per address here. Those addresses fall inside functions or data in the
  * released SLUS. The prefix card_server_ marks a routine of that build or of the server itself; the word after the
  * prefix is the function that the corresponding calls of the release reach, and the comment beside the declaration
@@ -38,8 +37,8 @@ CardChooser *create_card_dev_chooser(struct ObjectNodeHeader *request, s32 mode)
 struct CardDevRowEntry;
 void card_server_set_style_for_tagged_glyph_entries(struct CardDevRowEntry *entries, s32 mode); /* 0x80051DE4 */
 void card_server_set_glyph_style_index(struct CardDevRowEntry *entry, s32 mode); /* 0x800514A8 */
-/* devkit executable: release one glyph list (the card UI's own build calls noop_release_notification here) */
-void func_80051FBC(void *text);
+/* The devkit executable's routine at the calls where the released game has noop_release_notification. */
+void card_server_noop_release_notification(void *text); /* 0x80051FBC */
 
 /* server functions at their true addresses */
 s32 card_server_card_dev_event_ioe_handler(void); /* 0x804009C0 */
@@ -50,20 +49,19 @@ struct CardDevCommandPanel;
 void card_dev_release_command_panel_text(struct CardDevCommandPanel *panel);
 struct CardDevDialogDisplay;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
-void func_80404708(void *templates, void *primary, void *secondary);
-void func_80402974(struct MenuDisplayNode *templates, union MenuDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
-void func_80403DA0(struct CardDevMenuEntry *entry, union MenuDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
-void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
+void init_menu_primitive_settings_b(void *templates, void *primary, void *secondary); /* 0x80404708 */
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */
 
 /* Imported declarations, one per address. */
-void func_8003830C(s32, void *);
+void card_server_format_fullwidth_decimal(s32, void *); /* 0x8003830C */
 void *card_server_allocate_flagged_object_node(s32 mode); /* 0x8003C480 */
 void *card_server_initialize_scene_object_in_buffer(s32, void *, s32); /* 0x8003C714 */
 void card_server_request_scene_dispatch_state(s32 state); /* 0x8003D548 */
 void card_server_card_diagnostic_printf(const char *format, ...); /* 0x8003FA78, the name is not certain */
 void card_server_create_deferred_resource_transition_task(s32, s32, s32, s32); /* 0x8003FD58 */
-void func_80040560(void *, void *);
+/* 0x80040560 */
+void card_server_register_node(void *node, s16 (*draw_callback)(void *body, struct ObjectPosition *position,
+                                                                struct MenuDisplayNode *node));
 /* Drawing order of the 21 parts of the information panel. card_info_bind_template passes it to
  * card_server_build_reverse_indexed_chain, which links the parts and returns the head of the chain. */
 extern u8 card_info_panel_draw_order[21];
@@ -88,13 +86,13 @@ struct FrameNode;
 /* 0x8004DDBC */
 void card_server_initialize_scaled_entry_cursor(struct FrameState *cursor, struct FrameNode *entry, void **output);
 void *card_server_build_positioned_text_glyphs(u8 *, const u8 *, s32); /* 0x80051520 */
-void func_80051804(s32, s32, u8 *);
+void card_server_format_int_space_padded(s32, s32, u8 *); /* 0x80051804 */
 void card_server_format_int_zero_padded(s32, s32, void *); /* 0x8005184C */
-void func_80051898(u32, void *);
+void card_server_uint_to_dec_str(u32, void *); /* 0x80051898 */
 void card_server_convert_string_digits_to_small_glyphs(u8 *); /* 0x80051900 */
-void *func_80051B50(void *, const void *, s32);
+void *card_server_decode_fullwidth_text(void *, const void *, s32); /* 0x80051B50 */
 s32 card_server_advance_index_with_directional_clamp(s32 index, s32 step, u8 limit); /* 0x80056450 */
-void *func_80056F14(s32);
+void *card_server_get_menu_count_template(s32); /* 0x80056F14 */
 s32 card_server_advance_index_with_single_wrap(s32 index, s32 delta, s32 limit); /* 0x80058FF0 */
 void card_server_SD_Call(s32 command); /* 0x80063FF8 */
 s32 card_server_VSync(s32 mode); /* 0x800702F0 */

@@ -4,16 +4,9 @@
 #include "common.h"
 struct SceneObjectSet;
 
-u8 *func_8001793C(struct SceneObjectSet *entry, s32 entry_index, s32 context);
+u8 *select_response_with_override_c(struct SceneObjectSet *entry, s32 entry_index, s32 context);
 s32 check_record_flag_if_unblocked(const struct SceneObjectSet *set);
 s32 find_first_eligible_entry(struct SceneObjectSet *set);
-
-/* Placed entry points for apply_choice_flag_if_unblocked. */
-s32 func_800173CC(struct SceneObjectSet *record, s32 entry_index);
-s32 func_8001991C(struct SceneObjectSet *record, s32 entry_index);
-s32 func_80017D80(struct SceneObjectSet *record, s32 entry_index);
-
-s32 func_80018504(struct SceneObjectSet *record, s32 entry_index);
 
 s32 apply_entry_values_and_set_nico_love(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_choice_with_gurus_pot_check(struct SceneObjectSet *entry_context, s32 entry_index);

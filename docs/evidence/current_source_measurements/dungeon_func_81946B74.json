@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/spell/flame_sword/update_attached_sprite_burst.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_81946B74 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 453,
+  "tgt_words": 453,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "00adcd151bf5dac8ca730ba58403e7bf405d49897c2867c7cff1c6313ca4aef3",
+  "bytes": 1812,
+  "target_bytes": 1812,
+  "link_vram": 2147631988,
+  "placement": "proven",
+  "generated_sha": "216898c75efdb9eaad5ca13d0b225ea917fe84226dfe9b0185a49ddcbb6d9f81",
+  "retail_sha": "216898c75efdb9eaad5ca13d0b225ea917fe84226dfe9b0185a49ddcbb6d9f81",
+  "object_sha": "20681ae03216193a700adb2db1953fde167dfa4ea82499f7ec4b6dd46d61c088",
+  "gate_config": "config/overlays/dungeon_attached_sprite_burst.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 4.66,
+  "id": "dungeon/func_81946B74",
+  "at": "2026-12-31T09:26:10Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

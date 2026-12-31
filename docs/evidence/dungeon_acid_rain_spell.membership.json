@@ -1,0 +1,26 @@
+{
+  "module": "dungeon_acid_rain_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "acid_rain.c",
+    "module_index": 134243
+  },
+  "members": [
+    "dungeon/D_81934800",
+    "dungeon/func_81934800",
+    "dungeon/func_81934928",
+    "dungeon/func_81934C5C",
+    "dungeon/func_81934F40",
+    "dungeon/func_81935128"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1954800..0x195A800 is loaded as one unit to 0x80024000 (load record native_1954800_80024000), and its first word points to update_acid_rain_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x1954804..0x19551D0 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations).",
+    "In front of them stands dungeon/D_81934800, the row of the entry pointer, which the file defines too."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

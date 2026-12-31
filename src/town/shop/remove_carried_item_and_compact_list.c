@@ -7,6 +7,6 @@
 #include "town/scene/entry_requests.h"
 
 void remove_carried_item_and_compact_list(s32 slotIndex) {
-    func_80016D08(slotIndex);
-    func_80016D7C();
+    release_lshop_entry(slotIndex);
+    compact_lshop_entry_list();
 }

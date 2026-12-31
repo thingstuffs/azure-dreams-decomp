@@ -1,0 +1,986 @@
+{
+  "module": "town_shop_stat_display",
+  "retired_modules": [
+    {
+      "key": "town_shop_stat_display",
+      "container": "town",
+      "name": "stat_display.c",
+      "region": "xfer_town_B000",
+      "source": "src/town/shop/stat_display.c",
+      "headers": [
+        "include/town/shop/stat_display.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "town/func_800B7CEC",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B544C",
+          "foff": 228588,
+          "vma": 2148226124,
+          "size": 272
+        },
+        {
+          "id": "town/func_800B7DFC",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B555C",
+          "foff": 228860,
+          "vma": 2148226396,
+          "size": 32
+        },
+        {
+          "id": "town/func_800B7E1C",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B557C",
+          "foff": 228892,
+          "vma": 2148226428,
+          "size": 504
+        },
+        {
+          "id": "town/func_800B8014",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B5774",
+          "foff": 229396,
+          "vma": 2148226932,
+          "size": 324
+        },
+        {
+          "id": "town/func_800B8158",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B58B8",
+          "foff": 229720,
+          "vma": 2148227256,
+          "size": 96
+        },
+        {
+          "id": "town/func_800B81B8",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B5918",
+          "foff": 229816,
+          "vma": 2148227352,
+          "size": 140
+        },
+        {
+          "id": "town/func_800B8244",
+          "source": "src/town/shop/stat_display.c",
+          "function": "func_800B59A4",
+          "foff": 229956,
+          "vma": 2148227492,
+          "size": 292
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_shop_stat_display.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_800892D8",
+          "kind": "data",
+          "vma": 2148045528,
+          "foff": 47992,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892DC",
+          "kind": "data",
+          "vma": 2148045532,
+          "foff": 47996,
+          "view_bytes": 5,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892E4",
+          "kind": "data",
+          "vma": 2148045540,
+          "foff": 48004,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892E8",
+          "kind": "data",
+          "vma": 2148045544,
+          "foff": 48008,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892EC",
+          "kind": "data",
+          "vma": 2148045548,
+          "foff": 48012,
+          "view_bytes": 3,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892F0",
+          "kind": "data",
+          "vma": 2148045552,
+          "foff": 48016,
+          "view_bytes": 3,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892F4",
+          "kind": "data",
+          "vma": 2148045556,
+          "foff": 48020,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892F8",
+          "kind": "data",
+          "vma": 2148045560,
+          "foff": 48024,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800892FC",
+          "kind": "data",
+          "vma": 2148045564,
+          "foff": 48028,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089304",
+          "kind": "data",
+          "vma": 2148045572,
+          "foff": 48036,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089308",
+          "kind": "data",
+          "vma": 2148045576,
+          "foff": 48040,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089310",
+          "kind": "data",
+          "vma": 2148045584,
+          "foff": 48048,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089318",
+          "kind": "data",
+          "vma": 2148045592,
+          "foff": 48056,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_8008931C",
+          "kind": "data",
+          "vma": 2148045596,
+          "foff": 48060,
+          "view_bytes": 6,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089324",
+          "kind": "data",
+          "vma": 2148045604,
+          "foff": 48068,
+          "view_bytes": 23,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "bzero",
+          "kind": "function",
+          "vma": 2147917512
+        },
+        {
+          "symbol": "func_80043868",
+          "kind": "function",
+          "vma": 2147760232
+        },
+        {
+          "symbol": "func_8004A658",
+          "kind": "function",
+          "vma": 2147788376
+        },
+        {
+          "symbol": "func_8004AC3C",
+          "kind": "function",
+          "vma": 2147789884
+        },
+        {
+          "symbol": "func_8004E5A0",
+          "kind": "function",
+          "vma": 2147804576
+        },
+        {
+          "symbol": "func_8004E634",
+          "kind": "function",
+          "vma": 2147804724
+        },
+        {
+          "symbol": "func_8004E69C",
+          "kind": "function",
+          "vma": 2147804828
+        },
+        {
+          "symbol": "func_800B5264",
+          "kind": "function",
+          "vma": 2148225636
+        },
+        {
+          "symbol": "func_800B53BC",
+          "kind": "function",
+          "vma": 2148225980
+        },
+        {
+          "symbol": "strcat",
+          "kind": "function",
+          "vma": 2147917368
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "r121w-tumerge1b"
+      },
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_display.md",
+        "docs/evidence/town_shop_stat_display.membership.json",
+        "docs/evidence/town_shop_stat_display.recipe.json",
+        "docs/evidence/town_shop_stat_display.imports.json"
+      ],
+      "membership_evidence": "docs/evidence/town_shop_stat_display.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/town_shop_stat_display.recipe.json"
+      }
+    },
+    {
+      "key": "town_shop_stat_panel",
+      "container": "town",
+      "name": "stat_panel.c",
+      "region": "xfer_town_B000",
+      "source": "src/town/shop/stat_panel.c",
+      "headers": [
+        "include/town/shop/stat_panel.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "town/func_800B83C0",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5B20",
+          "foff": 230336,
+          "vma": 2148227872,
+          "size": 320
+        },
+        {
+          "id": "town/func_800B8500",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5C60",
+          "foff": 230656,
+          "vma": 2148228192,
+          "size": 208
+        },
+        {
+          "id": "town/func_800B85D0",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5D30",
+          "foff": 230864,
+          "vma": 2148228400,
+          "size": 64
+        },
+        {
+          "id": "town/func_800B8610",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5D70",
+          "foff": 230928,
+          "vma": 2148228464,
+          "size": 160
+        },
+        {
+          "id": "town/func_800B86B0",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5E10",
+          "foff": 231088,
+          "vma": 2148228624,
+          "size": 24
+        },
+        {
+          "id": "town/func_800B86C8",
+          "source": "src/town/shop/stat_panel.c",
+          "function": "func_800B5E28",
+          "foff": 231112,
+          "vma": 2148228648,
+          "size": 520
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_80077FBC",
+          "kind": "runtime_data",
+          "vma": 2147975100,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_shop_stat_panel.imports.json",
+          "declaration": "include/town/shop/stat_panel.h"
+        },
+        {
+          "symbol": "D_80082E60",
+          "kind": "runtime_data",
+          "vma": 2148019808,
+          "view_bytes": 28,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_shop_stat_panel.imports.json",
+          "declaration": "include/shared/runtime_dispatch.h"
+        },
+        {
+          "symbol": "D_80083D78",
+          "kind": "runtime_data",
+          "vma": 2148023672,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_shop_stat_panel.imports.json",
+          "declaration": "include/town/shop/stat_panel.h"
+        },
+        {
+          "symbol": "D_800892C0",
+          "kind": "data",
+          "vma": 2148045504,
+          "foff": 47968,
+          "view_bytes": 12,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089308",
+          "kind": "data",
+          "vma": 2148045576,
+          "foff": 48040,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089310",
+          "kind": "data",
+          "vma": 2148045584,
+          "foff": 48048,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089318",
+          "kind": "data",
+          "vma": 2148045592,
+          "foff": 48056,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_8008931C",
+          "kind": "data",
+          "vma": 2148045596,
+          "foff": 48060,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089324",
+          "kind": "data",
+          "vma": 2148045604,
+          "foff": 48068,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_8008933C",
+          "kind": "data",
+          "vma": 2148045628,
+          "foff": 48092,
+          "view_bytes": 3,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80089340",
+          "kind": "data",
+          "vma": 2148045632,
+          "foff": 48096,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D1790",
+          "kind": "data",
+          "vma": 2148341648,
+          "foff": 344112,
+          "view_bytes": 8,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "func_800498EC",
+          "kind": "function",
+          "vma": 2147784940
+        },
+        {
+          "symbol": "func_80049984",
+          "kind": "function",
+          "vma": 2147785092
+        },
+        {
+          "symbol": "func_8004AC18",
+          "kind": "function",
+          "vma": 2147789848
+        },
+        {
+          "symbol": "func_8004E5A0",
+          "kind": "function",
+          "vma": 2147804576
+        },
+        {
+          "symbol": "func_8004E69C",
+          "kind": "function",
+          "vma": 2147804828
+        },
+        {
+          "symbol": "DrawSync",
+          "kind": "function",
+          "vma": 2147905556
+        },
+        {
+          "symbol": "LoadImage",
+          "kind": "function",
+          "vma": 2147906264
+        },
+        {
+          "symbol": "func_800A652C",
+          "kind": "function",
+          "vma": 2148164908
+        },
+        {
+          "symbol": "func_800B5264",
+          "kind": "function",
+          "vma": 2148225636
+        },
+        {
+          "symbol": "func_800B53BC",
+          "kind": "function",
+          "vma": 2148225980
+        },
+        {
+          "symbol": "func_800B544C",
+          "kind": "function",
+          "vma": 2148226124
+        },
+        {
+          "symbol": "func_800B557C",
+          "kind": "function",
+          "vma": 2148226428
+        },
+        {
+          "symbol": "strcat",
+          "kind": "function",
+          "vma": 2147917368
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "r121w-tumerge1b"
+      },
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_panel.md",
+        "docs/evidence/town_shop_stat_panel.membership.json",
+        "docs/evidence/town_shop_stat_panel.recipe.json",
+        "docs/evidence/town_shop_stat_panel.imports.json"
+      ],
+      "membership_evidence": "docs/evidence/town_shop_stat_panel.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/town_shop_stat_panel.recipe.json"
+      }
+    }
+  ],
+  "frozen_inputs": {
+    "include/shared/town_state.h": "121a30e3062d5db38672b556f6bd0daadbe72169085a9b500cac6b2ed6109f25",
+    "include/shared/vec3s.h": "c93a7a4c3ea322a4f8a47630c92e57abafa5c0b92bf58dd6d6d5317ae53c4819",
+    "include/shared/resident_resources.h": "588a78632faad7def60a5aa3cc47ab9f9597d60435c8d4c6fc2614c978846031",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/town/devkit/host_services.h": "7a9a918e9f7ff8fda52de933cb9fd32b34c96a0e27fd9884402b5db64288b4d7",
+    "include/engine/menu/animated_selection_body.h": "f1264bb2cf88fde6732fa375c9c9bc03f63b941b83de7461efe770087e80a063",
+    "include/town/shop/object.h": "f42a6c8d1f85244184a557934dcde7ad841589ac06f9534e783184aa1940a4f5",
+    "include/town/scene/object.h": "91dc01294a5e9208590228bec9dc817b2c489d159d2f47c55e29810d4fe95012",
+    "include/shared/transition_slots.h": "ac2907b456f4cfda2b55d25e3756bfa2514a3b6ed980bb2c07719a29ccfcbdb3",
+    "include/slus/display_commands.h": "e9c59f6e9aec609ac6cc31d28fcc5dd91263db0b2c9acbe85e959a6400b3ad1a",
+    "include/shared/sprite_source.h": "296ae11bebb66a4c63095494bb8823d2631e2ff9907c6a9338c94d74ea912555",
+    "include/town/minigame/betting_game.h": "6ccbf6c4006b7cf8a3b6df0b53e15cf43b4becf7271836858e7b2a6deeba8482",
+    "docs/evidence/town_shop_stat_display.md": "f4a5cbc853028a624781460e249cc9146ca98b56a118d706c1795ac9a4b465bc",
+    "include/shared/town_event_state.h": "edb756f4858f8555dcb9aacebe0cda4bd2e1485da98bbf7949b38158f4fb86f1",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/shared/item_menu.h": "8b777184ac998a5515af05f54383ea3ce79ba9fb7bc1a6ae26223568037cbd2f",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/sdk/libc.h": "b666d9d352b183b6a0eb794a912ab5af684ff6d3f4325cf599fb73589c6b1284",
+    "include/shared/movie_list.h": "1f39fa32c16296a71ac28188530e95ba82e844d468d25d0db448bfcca58b47ed",
+    "src/town/shop/stat_display.c": "0d9434a3ad2b1ec7628bcfbb225753120baea23a9af33ebc8428d4926638f83b",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "include/shared/object_flags.h": "28754e3555e40ce3c2dd13a4d71b62b79a79d527cf8cd9d57358e9820bfc59f2",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/town/shop/storage_page.h": "60ea6484994e3a52ca04b1919196f54c148cdb0cac7070c88821baeeb615f189",
+    "include/engine/effect/screen_fade.h": "f6b4a0b73da073da6bc9c039db7b7569d6b34c555949de0751d27a2c9f3b2398",
+    "docs/evidence/town_shop_stat_display.membership.json": "8ef729599e2f4fd38187310ce295e4b05a280b6ec2adc5c91693c6d7ae31e70e",
+    "include/engine/effect/fade_manager.h": "1aa01c60c910a7d82ef19649bcbae0f95e0d87d649cf13804f9e690e878d1826",
+    "include/engine/effect.h": "32bc346f7375484967dd5f49e457c519a76be20a6556b695a4c489c7f3efb39d",
+    "include/town/scene/corrected_probe_samples_data.h": "64cbec19a7bc6fda9beb02fc24e60c3b85afbb50da7b970743e955927c574ee8",
+    "include/shared/dungeon_delay_views.h": "47519d644d74aa4d17a97103b457e1885fc25ac188ccf6e97b7af2cb084d0d46",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "include/common.h": "71578d28090c16d46d624bd24b0080ac8675de22e5484ddab5e9cf284b460bf7",
+    "include/town/shop/storage_menu.h": "de5606df361cb133068feb89ad89e5285b8e2a2bce186d2e03d66b8c06068afa",
+    "include/engine/camera/interpolation.h": "bf4dad196b8e985d5a84ee9b791254bc4ab54071a1f164e27cab5147387d94fa",
+    "include/town/data.h": "53671790d16536769f552db2d762d822483aa354507ac8de6fed2ed73e0b3eea",
+    "include/town/scene/service.h": "831f4db5ea43d0fc7d4761196544efa4c1337aad3ce0cde61935109931cb7b63",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/shared/sprite_part_command.h": "d11609f10f66d8f21941ebde1a685ae62c16a8501799a02f363d585e0acb692f",
+    "include/engine/item.h": "13ab0b85ebee22f897477faf017ef5dd1e87f1c7df9fceb24fc2229317a94e1d",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "include/town/shop/stat_display.h": "37ca0f91f2f231696f85b95c86a6ef4f5abe025b7951293eae740115f08b1635",
+    "docs/evidence/town_shop_stat_display.imports.json": "6ee70cc788613cda92d0c5b1d9a61c3823c05769bf126f16217d8fd2b86b94b3",
+    "include/engine/text.h": "c881a5fe06857f37affc07a10eeeba05e9a58a69c3b1efc1aea960777af9ccbd",
+    "include/sdk/abs.h": "594ae41236877bd24269317dc2cc0313efebfe3ec06f2a87a02b8db08b2e7c8d",
+    "include/sdk/memory.h": "9e0152752b5c192cf182af387dc3444e1f14f39b4cbbc25025bacd909970bbe7",
+    "include/shared/town_lookup_data.h": "d8af61190a0c55258b868542df85aeb08371ff65b68e3181963da82d3dc5fd81",
+    "include/engine/util.h": "13fe1a47301429ba5be353bf00c94fc74d2eaacb0eb048a637ec774f7f83863e",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/town/scene/list_setup.h": "ac6d20d3585793f74111c62d425b99d216ded6b7a23d2914a64d9b2a39ee7981",
+    "include/shared/game_state.h": "29c4a00f827524a980d1f90c0057ae430eef24a1ad09447fb5cdec9854cc92bc",
+    "include/shared/town_pointees.h": "0882f31691a23d1b128b2cfa78470f1b93201fcc22855cd64cf8394dc82e6b32",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/engine/effect/cd_sequence.h": "9dd1913173d80bf44b98570632869aa71f46fca875f7f30291626f1707c6ff1a",
+    "include/engine/menu/selection_menu.h": "a2fd8d0d290abe73eaa23e382622ee6a91b11da24e47c12c4e036b4e217a48b7",
+    "include/town/scene/position_entry.h": "34b5caed4860f92adfe82c5b688d4959099057448520d1285e2ccaa53bbb5dbd",
+    "include/town/shop.h": "f58ec9da8cb01a970538832560e445c97e8831a32be1291fd1179aee96d8a022",
+    "include/town/scene/collision.h": "9cf7173c45b98e2677693e0ce74dd1b1af76b9fc8c797fd012804b6a547d9a32",
+    "include/shared/entity.h": "fdf23c19d60e4030c9345ce56585ba9258dbf41fc29a1905eef0f15ba483b4d5",
+    "include/shared/word_blocks.h": "e49d2b2357008e581aa3456f9b6252581943ce41ca737dfd7adcd03aacf99ffd",
+    "include/town/shop/grid_menu.h": "d8112e27cd9f151004bed44914cb92f75714b2ad607ae8419f5f8b2d637c5f06",
+    "include/sdk/bzero.h": "42166e4c077d1458bbb1af0554a3e29e14cd307d33a6644b9917e272884c43a1",
+    "include/town/shop/home_rank.h": "eb4bf546e51fa7c141b019846c20d8b9a7d39a19645290842763a24f3e927477",
+    "include/shared/menu_display.h": "785a4c7bd946e36398bdd1629288cab594f7c50abb66371cfc063c2a356f9edc",
+    "include/engine/menu/animated_panel.h": "f1bac4ffc593edc95d81aa359389c60b13a58ebf910b223d74d78a53e3346c92",
+    "include/sdk/rand.h": "d2c9848aadfb7dfa2f614432897dbd966cb373b3752fd134a1be0fc040929a05",
+    "include/engine/effect/data.h": "881f31ad1625de42ad2b62dbd502f9cb16627593b6ad4e2d84bc01ca41b8e2e1",
+    "include/shared/timed_stream.h": "d0859a2362b10310feb836ed2a8cfdf378ec32e0c9dfbceaff1b788d6fc8d0bc",
+    "include/shared/town_object.h": "a874d0279125851f86d05df6409aa8322da77a5eb6ef52756721db536930eb7b",
+    "include/town/shop/item_menu_cursor_transition_g00601.h": "50f3e5cb4058978bc527c1ba2a740250e0937286152c67a7fa43c9efea377db0",
+    "include/town/devkit/flag_tables.h": "b163d21ea362e9906879b4cb059b081dc31936511ad826398f16c1e71d02c17a",
+    "include/engine/util/field_buffer.h": "e4529c63cd0023ddbbaf81573c4041be1ce06c5815413fd14616a45217fae265",
+    "include/town/devkit/runtime_callback_owner_data.h": "db70849eab6e6da0297fae55bcdd3687ceb12fce429fdf34c08822ed22d0524f",
+    "include/sdk/strcpy.h": "fca8eb20edbd953fad1d56673cfc8f08f8a2c5ecaf102315332da0bf7615a9d5",
+    "include/town/shop/item_lookup.h": "7a0ba76cfdc9cfb5b7cd052d018a47f84713d7254145d40107702201fabd37b1",
+    "include/shared/record_ptrs.h": "e14083f6ae4d1fd57cb2f4a7608ee6a819d6c77470492275c708a11f318eafb5",
+    "include/engine/menu.h": "7a02f5e03c17e5f309dad865d0d0740f553b8106601026aa5d1855bb6b19f5ea",
+    "docs/evidence/town_shop_stat_display.recipe.json": "28e21da727e5595219918bd85dd3cd5fbfadde2fb48cdbc16e41d3b94bc80e05",
+    "include/town/shop/position.h": "45fe9a2a609debb9aa0899297ee0cca48aadd3cc0ce821befc12845fcc7946a6",
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "include/shared/widget_views.h": "9921f137667d9265abd4761a4dbe3b63e3cea82e26f1dc2eef586553769b1bc0",
+    "include/town/map/variant_data.h": "78a6eb71b018cd49576ad67b5b3d66d153adc5e432622579d63f8b2948ce72fa",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/engine/menu/backdrop.h": "63cf3d837df01e2397e182ec970a3c2052717dd4e3968f6d6f245fff9041ec4a",
+    "include/sdk/libgpu.h": "931acc3e51be53f108e1bea955989353d710b8ee4c69cb72d7dd861a23c9ce7a",
+    "include/engine/entity.h": "d7edf6cdab6c0734011f3087a256977403a16667d66ab44181d9bf016ca8c0e9",
+    "include/engine/scene/cd_state.h": "f460ce8a6bd74ab2f4669e839c335d50bfb28a685406822cf276572d623bc46e",
+    "docs/evidence/town_shop_stat_panel.md": "e03e5ee8fc16af275fb97c865b8b8235f592493eb88cdf58cf2bbc83d30211f7",
+    "include/engine/cd.h": "51fda50cef52cdc14d48912b0bc3f039c1b12cca3009cc4f2e2ec0a9b745bdba",
+    "include/shared/slus_cd_callback.h": "7e82fc36e8ff1096a3d4bf6b3407c0817dd12187b955587256f3a801a75d4299",
+    "include/shared/sound_volume.h": "60139b3176c0764ff649410c103788c14f1a26414a948d9086a22aeb54509b3c",
+    "include/town/shop/stat_panel.h": "242f0eb2078eca0eb939916b2c9ab83236c518ed47bb6324edfbc48c3656e417",
+    "docs/evidence/town_shop_stat_panel.membership.json": "c6aed2f4eb647e89725a43582a87d42c6005283d96ea4d4269f3e6af9c1bb440",
+    "include/engine/cd/cd_command_queue.h": "3022ab7702332f1dabdf8406783fddfe630c85b6c78602460948a8af982c6478",
+    "include/shared/audio_commands.h": "b1d044d554ca88b6224cc9cd8c71b148d30ee290f9351bd6c533fd424d3f5aad",
+    "include/sdk/line_primitives.h": "e59cf0aff96db122d76a683c69545690d1089db0e4c58112fdef74433e04d498",
+    "include/engine/entity/effect_slots.h": "012ad6ec5eaf90c059be940ac51bc5081e5bb862f8f62b91c937489fdd1e9f15",
+    "include/town/shop/stat_panel_callbacks_api.h": "5c43ff3340ccc620a9ce394b79bde778cf597c8f4654a21c95436155e247bad9",
+    "include/slus/menu_count_template.h": "aa26f45a89ed3a76c0387f5fad172223b0a6c8b02bfe82ca5b591bd71eb76303",
+    "include/slus/stream_cue.h": "175bedf9c6f40f4d490c3c5de855aa062137c70f5e4e52dc4b55a458923e09c4",
+    "include/town/shop/monster_status/player_portrait_and_hp_bar.h": "e7fa2d2fe5ba3f5d870e52e3935ba11acc998626d9141da8b1be183ae7a53e1f",
+    "include/slus/display_resource_cache_keys_data.h": "dee7919c67a2f9f906ba316184b7202445a9e236c5a0ccd01ee72aa3b31ae789",
+    "include/sdk/libspu.h": "5b0ba918bca60663166790b8d1909c4f6ddc2b30de8a54c32db1e09baf0100a0",
+    "include/shared/animation_views.h": "8dde95860a9426435846f7b81db7ac0d7af6a2e0091b7cf4d758e97d183c40f0",
+    "docs/evidence/town_shop_stat_panel.recipe.json": "78f54d21db7575f9cd4a4b67b2734b2a29693fe6b9e7d338e46049077ed3c42d",
+    "include/shared/runtime_dispatch.h": "36a6227fba91a1634b307492a62b6b8f92a4c6150444f83471c0e2ec3f5e7bf0",
+    "include/engine/entity/experience_data.h": "4a7e0eb6439ad016dff935efa5f1fa9959eb597fd97bd5e0fe2df3b79fbbaf6d",
+    "include/dungeon/system.h": "7f539c0b422ffcf4fc99d87fc7f3fa8e6ddb2c24b0a37a69a3fb94f10a143455",
+    "src/town/shop/stat_panel.c": "b8e179bd483f0bc9ad315c5f585b0c88d22e7daf4062cd2ba07832c76087c8c3",
+    "include/engine/menu/category_sort.h": "edf1b8e0af59afcded86425a5bc3ab28bf90eb7b42cdc048b86c1abd9362316a",
+    "include/slus/resource_transition_task.h": "e9d42a0af80bce61190283203afc8d97f3782415952b30cfbe69686219675a7c",
+    "include/engine/texture/sprite_part_list.h": "8df6bbc440cc2decdf0d9694342fca70e29957d939f353c300752b9f8bf5a62c",
+    "docs/evidence/town_shop_stat_panel.imports.json": "b9137a4f231ec561a04572fa80827a9f1c2091b160be0877ca23865ac71365cd",
+    "include/shared/monster_ids.h": "3f35f6dd298d04ad974ea866f8a288b49492a03d505386fbada419a5b50b849d",
+    "include/slus.h": "866f838019462f91fb72df4931a48b5bf6fe61bca7ed1fd8fe169e8dd9890c0f",
+    "include/engine/graphics/sprite_animation.h": "cb66ba5e00f236f9680d916a42341262e56220f8bc73db94fce61819c8c9fab8",
+    "include/engine/audio/commands.h": "ed9c060971d4cc457bdc25309d587b653d017d9d007597da752c99b100b23981",
+    "include/slus/utility_hooks.h": "0b1c323a2948df1f96920ec46c9eb122a0cb3e82c2ed8b13e71d45bfe0c9b5ce",
+    "include/engine/audio/slots.h": "2870296fa407eb5b7e4ef67f006fff5b24119e4235c7795ff53046c0687ce459"
+  },
+  "previous_inline": [
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/object/format_object_value_marker.c",
+      "member_id": "town/func_800B7CEC",
+      "manifest_key": "town_shop_stat_display",
+      "order": 1,
+      "offset": 289,
+      "source_sha256": "20e6d2b3a6295e2343386b3050c681a50d10760ea082a92b4a23334cb0d2b4b3",
+      "bytes": 697,
+      "inlined_bytes": 697,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/compare_values_to_display_code.c",
+      "member_id": "town/func_800B7DFC",
+      "manifest_key": "town_shop_stat_display",
+      "order": 2,
+      "offset": 987,
+      "source_sha256": "502c42d484b924a1d7126ad15e5206e540dbd88fc7c7725be55b27fa0db98fc9",
+      "bytes": 333,
+      "inlined_bytes": 333,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/format_compared_stat_pairs.c",
+      "member_id": "town/func_800B7E1C",
+      "manifest_key": "town_shop_stat_display",
+      "order": 3,
+      "offset": 1321,
+      "source_sha256": "206061f84c229919de0dc147fa39f4730a2f8c7b41a0041ff0ce302ab85a257d",
+      "bytes": 1790,
+      "inlined_bytes": 1790,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/object/format_and_display_entity_stats.c",
+      "member_id": "town/func_800B8014",
+      "manifest_key": "town_shop_stat_display",
+      "order": 4,
+      "offset": 3112,
+      "source_sha256": "504fc99ba8985142271920197f8f79def6a0e1ac8a030161094d505e3101cd56",
+      "bytes": 1061,
+      "inlined_bytes": 1061,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/collect_selected_record_values.c",
+      "member_id": "town/func_800B8158",
+      "manifest_key": "town_shop_stat_display",
+      "order": 5,
+      "offset": 4174,
+      "source_sha256": "c8aebf1322e28387553cdc5fe99ae9ce91b98cb7d1dd19dc15c8ad57c20db8a4",
+      "bytes": 795,
+      "inlined_bytes": 795,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/format_optional_signed_value.c",
+      "member_id": "town/func_800B81B8",
+      "manifest_key": "town_shop_stat_display",
+      "order": 6,
+      "offset": 4970,
+      "source_sha256": "499fd3d9ed646198e41acd1106c1ff5f251c32df67c7bc8e808e93124a8782e6",
+      "bytes": 540,
+      "inlined_bytes": 540,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_display.c",
+      "tu_new": "src/town/shop/stat_display.c",
+      "member": "src/town/shop/populate_display_rows.c",
+      "member_id": "town/func_800B8244",
+      "manifest_key": "town_shop_stat_display",
+      "order": 7,
+      "offset": 5511,
+      "source_sha256": "0a4aa60015db78ecc6a480edd4d56f9039cd8d5fb3e0ebcbea825e5ada4c2ef5",
+      "bytes": 1725,
+      "inlined_bytes": 1725,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/complete_display_transfer.c",
+      "member_id": "town/func_800B83C0",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 1,
+      "offset": 319,
+      "source_sha256": "17c709ba508c2ac38153863d353c6041047b5f4b92cf319ff16f33907e73f796",
+      "bytes": 1766,
+      "inlined_bytes": 1766,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/initialize_three_display_entries.c",
+      "member_id": "town/func_800B8500",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 2,
+      "offset": 2086,
+      "source_sha256": "f17a3d01a534f75a5bf956ae2f62b8152f59258c63c27d520eaf430b4ef4ed19",
+      "bytes": 860,
+      "inlined_bytes": 860,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/get_mode_specific_value.c",
+      "member_id": "town/func_800B85D0",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 3,
+      "offset": 2947,
+      "source_sha256": "7b27d5ab845230bf285e6451e3aaf78dd294dc81c42f6b0f64a003813f177203",
+      "bytes": 390,
+      "inlined_bytes": 390,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/state/draw_formatted_monster_status_text.c",
+      "member_id": "town/func_800B8610",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 4,
+      "offset": 3338,
+      "source_sha256": "fcb353a7ceaf6ce4f0303f7607410e303830662ac38105a5c3cfedf08fb63b48",
+      "bytes": 473,
+      "inlined_bytes": 473,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/state/normalize_monster_status_species_code.c",
+      "member_id": "town/func_800B86B0",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 5,
+      "offset": 3812,
+      "source_sha256": "6e2b1f5209e2c77b08a34a12682d699eab38139f0dcffdd2bd311c5a186deadd",
+      "bytes": 313,
+      "inlined_bytes": 313,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/town/shop/stat_panel.c",
+      "tu_new": "src/town/shop/stat_panel.c",
+      "member": "src/town/shop/object/draw_entity_stats_panel.c",
+      "member_id": "town/func_800B86C8",
+      "manifest_key": "town_shop_stat_panel",
+      "order": 6,
+      "offset": 4126,
+      "source_sha256": "b40bae82ad16702a92913b37b5e74e626fa5c2f5398859e6a5f7f2bdea7dea92",
+      "bytes": 1945,
+      "inlined_bytes": 1945,
+      "original_includes": []
+    }
+  ],
+  "identity": {
+    "module": "town_shop_stat_display",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 16,
+    "member_text_bytes": 3388,
+    "switch_tables": [],
+    "switch_rodata_sha256": null,
+    "switch_relocations": [],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "town/func_800B7B94",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B7C5C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B7CEC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B7DFC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B7E1C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8014",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8158",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B81B8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8244",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8368",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B83C0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8500",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B85D0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B8610",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B86B0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800B86C8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 3388,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 179,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "town/func_800B7B94",
+        "members": [
+          "town/func_800B7B94"
+        ],
+        "text": 200,
+        "source": "src/town/shop/monster_status/show_player_name_title_and_status.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800B7C5C",
+        "members": [
+          "town/func_800B7C5C"
+        ],
+        "text": 144,
+        "source": "src/town/shop/monster_status/set_menu_part_text_at.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800B7CEC",
+        "members": [
+          "town/func_800B7CEC",
+          "town/func_800B7DFC",
+          "town/func_800B7E1C",
+          "town/func_800B8014",
+          "town/func_800B8158",
+          "town/func_800B81B8",
+          "town/func_800B8244"
+        ],
+        "text": 1660,
+        "source": "src/town/shop/stat_display.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800B8368",
+        "members": [
+          "town/func_800B8368"
+        ],
+        "text": 88,
+        "source": "src/town/shop/initialize_display_entry.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800B83C0",
+        "members": [
+          "town/func_800B83C0",
+          "town/func_800B8500",
+          "town/func_800B85D0",
+          "town/func_800B8610",
+          "town/func_800B86B0",
+          "town/func_800B86C8"
+        ],
+        "text": 1296,
+        "source": "src/town/shop/stat_panel.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "aea62d02abde8fa52117b2890968ffea81e6024f0b8e740defcb8446d2359b2d",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

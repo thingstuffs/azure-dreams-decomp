@@ -47,7 +47,7 @@ struct SpriteFrameState;
 
 /* Imported declarations, one per address. */
 void old_minigame_select_record_entry_and_value(void *, void *, s32); /* 0x80034A1C */
-void func_800351A8(s32, s32);
+void old_minigame_set_packed_2bit_flag(s32, s32); /* 0x800351A8 */
 struct ObjectNodeHeader *old_minigame_allocate_flagged_object_node(s32); /* 0x800373DC */
 struct ObjectNodeHeader *old_minigame_allocate_list_node(s32, void *); /* 0x800374FC, now 0x8003FD64 */
 void func_8003B0B8(void *format, ...);
@@ -66,25 +66,25 @@ void old_minigame_clear_alternate_texture_regions(s32); /* 0x8003F75C */
 void old_minigame_load_default_object_palette(s32); /* 0x8003F8A8 */
 void old_minigame_clear_resident_bit(s32); /* 0x80050BD8 */
 void old_minigame_set_resident_bit(s32); /* 0x80050BFC */
-void func_80050D68(void *);
+void old_minigame_unlink_node_if_registered(void *); /* 0x80050D68 */
 s32 old_minigame_is_runtime_script_or_map_change_pending(s32); /* 0x80052374 */
 void old_minigame_format_decimal_field_space_padded(s32, s32, char *); /* 0x80058588 */
 #ifndef AZ_FOREIGN_LOCAL_OLD_MINIGAME_SD_CALL
 void old_minigame_SD_Call(s32); /* 0x80058F88, now 0x80053DA8 */
 #endif
-s32 func_8006AB90(s32);
-s32 func_8006BC50(void *, void *, s32 *, s32 *);
-void func_8006BFA0(void *, void *, void *, void *, void *, s32);
-u32 func_8006D9DC(s32, s32, s32, s32);
-void func_8006DBBC(void *, s32);
-void func_8006DD38(void *);
-void func_8006DD4C(void *);
-void func_8006E590(s32);
+s32 old_minigame_SquareRoot0(s32); /* 0x8006AB90 */
+s32 old_minigame_RotTransPers(void *, void *, s32 *, s32 *); /* 0x8006BC50 */
+void old_minigame_RotTransPersN(void *, void *, void *, void *, void *, s32); /* 0x8006BFA0 */
+u32 old_minigame_GetTPage(s32, s32, s32, s32); /* 0x8006D9DC */
+void old_minigame_SetSemiTrans(void *, s32); /* 0x8006DBBC */
+void old_minigame_SetLineF2(void *); /* 0x8006DD38 */
+void old_minigame_SetLineG2(void *); /* 0x8006DD4C */
+void old_minigame_DrawSync(s32); /* 0x8006E590 */
 struct RECT;
 void old_minigame_LoadImage(struct RECT *, u8 *); /* 0x8006E854 */
 void old_minigame_StoreImage(struct RECT *, void *); /* 0x8006E8B8 */
-void func_8006E91C(void *, s32, s32);
-void func_8006F49C(void *, s32, s32, s32, s32);
+void old_minigame_MoveImage(void *, s32, s32); /* 0x8006E91C */
+void old_minigame_SetDrawMode(void *, s32, s32, s32, s32); /* 0x8006F49C */
 s32 old_minigame_strlen(char *); /* 0x80071424, now 0x80069E98 */
 #ifndef AZ_FOREIGN_LOCAL_OLD_MINIGAME_RAND
 s32 old_minigame_rand(void); /* 0x80071494, now 0x80069EF8 */
@@ -123,7 +123,7 @@ void old_minigame_add_motion_deltas_to_position(void *); /* 0x80245C10 */
 void old_minigame_invoke_object_state_callback(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                                struct SpriteFrameState *sprite);
 void old_minigame_initialize_global_player_object(void); /* 0x8024A884 */
-void func_8024A900(void);
+void old_minigame_stop_player_and_return_to_standing(void); /* 0x8024A900 */
 s32 old_minigame_test_three_axis_box_overlap(void *, void *); /* 0x80252550 */
 s32 old_minigame_rsin(s32); /* 0x8006A3A4 */
 s32 old_minigame_rcos(s32); /* 0x8006A470 */

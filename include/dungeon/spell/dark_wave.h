@@ -1,0 +1,63 @@
+#ifndef DUNGEON_SPELL_DARK_WAVE_H
+#define DUNGEON_SPELL_DARK_WAVE_H
+
+#include "shared/entity.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
+#include "dungeon/effect/spell_effect.h"
+
+/* Body of the spell that update_dark_wave_spell runs: its phase and direction, the flag that its projectile sets
+ * when it is done, and the projectile with its position. */
+typedef struct ResolvedItemEffect {
+    /* PAD: Bytes 0x0C-0x7D, 0x80-0x83, 0x8A-0x9F, 0xA2-0xA7 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
+    SpellEffectHeader spell;
+    u8 pad_0C[0x72];
+    s16 direction;
+    u8 pad_80[4];
+    s16 frame;
+    s16 complete;
+    s16 follow_spawned;
+    u8 pad_8A[0x16];
+    s8 tile_x;
+    s8 tile_y;
+    u8 pad_A2[6];
+    ObjectNodeHeader *spawned;
+    struct ObjectPosition *motion;
+} ResolvedItemEffect;
+
+/* Directional sprite copy allocated by update_dark_wave_spell and advanced by its update slot. */
+typedef struct ResolvedItemProjectile {
+    u8 pad_00[0x56];
+    s16 burst_scale;
+    s16 phase;
+    s16 phase_timer;
+    s16 range;
+    u8 pad_5E[2];
+    s16 has_target;
+    s16 impact_delay;
+    u8 pad_64[6];
+    u8 kind;
+    u8 pad_6B;
+    u16 direction;
+    u8 pad_6E[4];
+    u16 color_cycle;
+    u8 pad_74[0x10];
+    struct ActorRecord *owner;
+    struct ActorRecord *target;
+    ResolvedItemEffect *controller;
+    s16 target_x;
+    s16 target_y;
+    s16 origin_x;
+    s16 origin_y;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+} ResolvedItemProjectile;
+
+extern SpritePartTexture positioned_effect_sprite_commands_template;
+
+void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *position, SpriteFrameState *sprite);
+
+#endif

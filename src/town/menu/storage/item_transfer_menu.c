@@ -88,7 +88,7 @@ void write_back_item_table(ItemMenuInputObject *menu) {
 /* Points list 0 at the carried item list and sets its entry count and last page. */
 void init_item_list_group(ItemMenuInputObject *menu) {
     menu->lists[ITEM_MOVE_MENU_ITEMS] = GAME_STATE->item_list;
-    menu->groups[ITEM_MOVE_MENU_ITEMS].count = func_800B0718();
+    menu->groups[ITEM_MOVE_MENU_ITEMS].count = count_town_items_at_fixed_table_b();
     set_group_last_page_index(&menu->groups[0]);
 }
 
@@ -110,7 +110,7 @@ void *open_twin_souko(s32 option) {
               command_menu = create_storage_item_menu(task),
               menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
               command_menu != NULL) &&
-             (items_menu = func_800B3924(task),
+             (items_menu = create_carried_item_menu(task),
               menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != NULL ? &items_menu->header : NULL,
               items_menu != NULL) &&
              (storage_menu = create_storage_owner_menu(task),
@@ -130,7 +130,7 @@ void *open_twin_souko(s32 option) {
 
 /* Close the menus of the item move screen, mark its task for removal and write the items back to storage. */
 void close_item_move_menu(ItemMenuInputObject *menu) {
-    func_800B3A80(menu->menus[ITEM_MOVE_MENU_ITEMS]);
+    release_carried_item_menu(menu->menus[ITEM_MOVE_MENU_ITEMS]);
     release_storage_owner_menu(menu->menus[ITEM_MOVE_MENU_STORAGE]);
     release_storage_item_menu(menu->menus[ITEM_MOVE_MENU_COMMANDS]);
     NODE_MARK_REMOVE(menu);

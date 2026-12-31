@@ -14,8 +14,8 @@ typedef struct CardSlotWindow {
     /* 0x008 */ SpritePartTexture title_glyphs[13]; /* saved name, or the empty-slot message */
     /* 0x0A4 */ SpritePartTexture alternate_glyphs[8];
     /* 0x104 */ SpritePartTexture value_glyphs[4];
-    /* 0x134 */ u8 wide_panel[0x78];       /* func_80023BE4(..., 0x80, 0x18) */
-    /* 0x1AC */ u8 small_panel[0x78];      /* func_80023BE4(..., 0x2A, 0x14) */
+    /* 0x134 */ u8 wide_panel[0x78];       /* card_boot_set_centered_rectangle_b(..., 0x80, 0x18) */
+    /* 0x1AC */ u8 small_panel[0x78];      /* card_boot_set_centered_rectangle_b(..., 0x2A, 0x14) */
     /* 0x224 */ MenuDisplayBlock frame_block;
     /* 0x234 */ DisplayPositionWords frame_vector;
     /* 0x240 */ DisplayPositionWords vector;

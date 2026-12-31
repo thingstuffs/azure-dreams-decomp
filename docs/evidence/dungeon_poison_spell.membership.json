@@ -1,0 +1,27 @@
+{
+  "module": "dungeon_poison_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "poison.c",
+    "module_index": 134239
+  },
+  "members": [
+    "dungeon/func_8185C860",
+    "dungeon/func_8185C98C",
+    "dungeon/func_8185CA1C",
+    "dungeon/func_8185CB30",
+    "dungeon/func_8185CCD4",
+    "dungeon/func_8185CE28",
+    "dungeon/func_8185CFD4",
+    "dungeon/func_8185D488"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x187C800..0x1882800 is loaded as one unit to 0x80024000 (load record link_load_187c800_6000), and its first word points to update_poison_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x187C860..0x187DBCC at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

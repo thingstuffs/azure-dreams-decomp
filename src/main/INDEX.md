@@ -467,9 +467,9 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_dev_bind_slot_rows_template.c | func_800205A8 | 40 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_dev_init_slot_entry_tables.c | func_800205D0 | 184 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_initialize_paired_choice_panel.c | func_80020688 | 64 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/init_card_slot_object.c | func_800206C8 | 268 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/menu/card_dev_mark_required_node_for_removal.c | func_800207D4 | 92 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_set_slot_value_checked.c | func_80020830 | 76 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/cardslot.c | func_800206C8 | 268 | 2.6.3-G0 | 5 | cardslot.c | 0 |
+| ../frontend/card/cardslot.c | func_800207D4 | 92 | 2.6.3-G0 | 5 | cardslot.c | 0 |
+| ../frontend/card/cardslot.c | func_80020830 | 76 | 2.6.3-G0 | 5 | cardslot.c | 0 |
 | ../frontend/card/card_dev_refresh_slot_outputs.c | func_8002087C | 32 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/save/card_dev_bind_row_draw_commands.c | func_8002089C | 60 | 2.6.3-G0 | 3 | cardsme.c | 0 |
 | ../frontend/card/card_dev_bind_slot_label.c | func_800208D8 | 44 | 2.6.3-G0 | 3 | cardsme.c | 0 |
@@ -496,8 +496,8 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/menu/card_boot_handle_menu_selection_input.c | func_800211AC | 488 | 2.6.3-G0 | 3 | card_menu.c | 0 |
 | ../frontend/card/menu/card_dev_set_chooser_request_and_mode.c | func_80021394 | 12 | 2.6.3-G0 | 3 | card_menu.c | 0 |
 | ../frontend/card/card_dev_create_slot_screen_objects.c | func_800213A0 | 92 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/card/menu/create_card_dev_chooser.c | func_800213FC | 224 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/libcard/release_devkit_node_handles.c | func_800214DC | 128 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/memory.c | func_800213FC | 224 | 2.6.3-G0 | 5 | memory.c | 0 |
+| ../frontend/card/memory.c | func_800214DC | 128 | 2.6.3-G0 | 5 | memory.c | 0 |
 | ../frontend/card/menu/card_dev_open_normal_save_chooser.c | func_8002155C | 64 | 2.6.3-G0 | 3 |  | 0 |
 | ../frontend/card/menu/card_dev_open_dungeon_save_chooser.c | func_8002159C | 64 | 2.6.3-G0 | 3 |  | 0 |
 | ../frontend/card/menu/card_dev_open_file_management_chooser.c | func_800215DC | 64 | 2.6.3-G0 | 3 |  | 0 |

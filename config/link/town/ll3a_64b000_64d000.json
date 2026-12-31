@@ -179,7 +179,7 @@
     {
       "row": "town/func_806CB398",
       "home": "town/func_8032ECE4",
-      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "foff": "0x0064B398",
       "vma": "0x80016398",
       "size": 212,
@@ -194,7 +194,7 @@
     {
       "row": "town/func_806CB46C",
       "home": "town/func_8032EDB8",
-      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "foff": "0x0064B46C",
       "vma": "0x8001646C",
       "size": 240,

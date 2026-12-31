@@ -14,7 +14,7 @@ void create_owner_color_sprite(ObjectNodeHeader *source, u32 color) {
     ObjectPosition *position;
     u32 packed_color;
 
-    effect = func_8003CF18(18);
+    effect = effects_alloc_flagged_object_node(18);
     if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = spawn_odd_tick_emitter_effects;
@@ -36,7 +36,7 @@ void create_owner_color_sprite(ObjectNodeHeader *source, u32 color) {
         effect->body.color = packed_color;
         render->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render->flags |= SPRITE_OWN_CLUT;
-        func_8003A7C4(render, positioned_effect_source, 0);
+        effects_select_record_entry_and_value(render, positioned_effect_source, 0);
         active_particle_emitter_count[0]++;
     }
 }

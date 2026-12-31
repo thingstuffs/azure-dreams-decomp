@@ -37,34 +37,35 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     void **icon_table;
 
     widget = &panel->entries[CARD_DETAIL_TITLE]->display;
-    func_8003830C(panel->selected_slot + 1, text_buf);
+    card_server_format_fullwidth_decimal(panel->selected_slot + 1, text_buf);
     card_server_strcat(text_buf, card_slot_title_separator_text);
     card_server_strcat(text_buf, card_slot_header_cache[panel->selected_slot].title);
     slot_text = panel->text_buffers[CARD_TEXT_TITLE];
-    func_80051B50(slot_text, text_buf, CARD_TEXT_NORMAL);
+    card_server_decode_fullwidth_text(slot_text, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = slot_text;
     widget->block->fields.x = 169;
     widget->block->fields.y = 272;
     widget = &panel->entries[CARD_DETAIL_FIXED_TEXT]->display;
     memcpy(text_buf, card_slot_details_text_source, 0x2A);
-    func_80051B50(panel->text_buffers[CARD_TEXT_FIXED], text_buf, CARD_TEXT_NORMAL);
+    card_server_decode_fullwidth_text(panel->text_buffers[CARD_TEXT_FIXED], text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = panel->text_buffers[CARD_TEXT_FIXED];
     widget->block->fields.x = 188;
     widget->block->fields.y = 272;
     if (card_slot_header_cache[panel->selected_slot].saved_mode.word != 0) {
         widget = &panel->entries[CARD_DETAIL_FLOOR]->display;
         card_server_strcpy(text_buf, card_slot_extra_detail_prefix_strings[0]);
-        func_8003830C(card_slot_header_cache[panel->selected_slot].dungeon_floor, number_buf);
+        card_server_format_fullwidth_decimal(card_slot_header_cache[panel->selected_slot].dungeon_floor, number_buf);
         card_server_strcat(text_buf, number_buf);
         card_server_strcat(text_buf, card_slot_extra_detail_suffix_text);
         detail_text = panel->text_buffers[CARD_TEXT_FLOOR];
-        func_80051B50(detail_text, text_buf, CARD_TEXT_NORMAL);
+        card_server_decode_fullwidth_text(detail_text, text_buf, CARD_TEXT_NORMAL);
         widget->draw_commands = detail_text;
         widget->block->fields.x = 188;
         widget->block->fields.y = 320;
     }
     widget = &panel->entries[CARD_DETAIL_MONEY]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].saved_money, CARD_MONEY_DIGITS, text_buf);
+    card_server_format_int_space_padded(card_slot_header_cache[panel->selected_slot].saved_money, CARD_MONEY_DIGITS,
+                                        text_buf);
     card_server_convert_string_digits_to_small_glyphs(text_buf);
     money_glyphs = panel->text_buffers[CARD_TEXT_MONEY];
     card_server_build_positioned_text_glyphs(money_glyphs, text_buf, CARD_TEXT_NORMAL);
@@ -72,9 +73,9 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 320;
     widget->block->fields.y = 272;
     widget = &panel->entries[CARD_DETAIL_PLAY_TIME]->display;
-    func_80051898(card_slot_header_cache[panel->selected_slot].play_frames, text_buf);
+    card_server_uint_to_dec_str(card_slot_header_cache[panel->selected_slot].play_frames, text_buf);
     hours = card_slot_header_cache[panel->selected_slot].play_frames / 216000;
-    func_80051804(hours, 3, text_buf);
+    card_server_format_int_space_padded(hours, 3, text_buf);
     card_server_strcat(text_buf, card_dev_play_time_separator_text);
     mins = card_slot_header_cache[panel->selected_slot].play_frames / 3600;
     minute_quotient = mins / 3600;
@@ -92,7 +93,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 327;
     widget->block->fields.y = 288;
     widget = &panel->entries[CARD_DETAIL_TOWER_COUNT]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].tower_entry_count, 4, text_buf);
+    card_server_format_int_space_padded(card_slot_header_cache[panel->selected_slot].tower_entry_count, 4, text_buf);
     card_server_convert_string_digits_to_small_glyphs(text_buf);
     count_text = panel->text_buffers[CARD_TEXT_TOWER_COUNT];
     card_server_build_positioned_text_glyphs(count_text, text_buf, CARD_TEXT_NORMAL);

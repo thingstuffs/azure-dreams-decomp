@@ -81,7 +81,7 @@ static __inline__ void open_race_result_panel(KeimaState *game) {
     panel.phase = 0;
     panel.delay = 8;
     panel.owner = game;
-    func_80021120(&update_timed_color_fade, &panel);
+    create_menu_line_object_b(&update_timed_color_fade, &panel);
 }
 
 /* Returns the stored timer in the high half: zero or less once it has run out. */

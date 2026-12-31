@@ -28,8 +28,8 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
             particle->body.remaining_ticks = 20;
             particle->body.initial_ticks = 20;
             particle->header.update_callback = D_8010BA44;
-            particle_coords->x.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
-            particle_coords->y.v += (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+            particle_coords->x.v += (((effects_rand() & 0x7FFF) - 0x4000) << 7);
+            particle_coords->y.v += (((effects_rand() & 0x7FFF) - 0x4000) << 7);
             particle_render = particle->header.sprite;
             particle->body.command = scattered_emitter_sprite_command;
             particle_render->source = &particle->body.command;

@@ -1,0 +1,182 @@
+{
+  "module": "town_player_player",
+  "runtime_views": {
+    "D_8006ADBC": {
+      "symbol": "D_8006ADBC",
+      "kind": "runtime_data",
+      "vma": 2147921340,
+      "view_bytes": 48,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/slus/map_state.h"
+    },
+    "D_80080A80": {
+      "symbol": "D_80080A80",
+      "kind": "runtime_data",
+      "vma": 2148010624,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    },
+    "D_80082BC0": {
+      "symbol": "D_80082BC0",
+      "kind": "runtime_data",
+      "vma": 2148019136,
+      "view_bytes": 36,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    },
+    "D_80082E80": {
+      "symbol": "D_80082E80",
+      "kind": "runtime_data",
+      "vma": 2148019840,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 512,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    },
+    "D_80083498": {
+      "symbol": "D_80083498",
+      "kind": "runtime_data",
+      "vma": 2148021400,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    },
+    "D_800834B8": {
+      "symbol": "D_800834B8",
+      "kind": "runtime_data",
+      "vma": 2148021432,
+      "view_bytes": 104,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/record.h"
+    },
+    "D_80083780": {
+      "symbol": "D_80083780",
+      "kind": "runtime_data",
+      "vma": 2148022144,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_player_player.imports.json",
+      "declaration": "include/town/player/initialize_scene_for_mode.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8006ADBC": "address_only_runtime_anchor",
+    "D_80080A80": "address_only_runtime_anchor",
+    "D_80082BC0": "address_only_runtime_anchor",
+    "D_80082E80": "address_only_runtime_anchor",
+    "D_80083160": "address_only_runtime_anchor",
+    "D_80083498": "address_only_runtime_anchor",
+    "D_800834B8": "address_only_runtime_anchor",
+    "D_80083780": "address_only_runtime_anchor",
+    "D_800CFCB4": "retail_string",
+    "D_800D0078": "retail_string",
+    "D_800D0178": "retail_string",
+    "D_800D01F8": "retail_string",
+    "D_800D0208": "word_default",
+    "D_800D0248": "word_default",
+    "D_800D0288": "word_default",
+    "D_800D02E8": "word_default",
+    "D_800D0348": "word_default",
+    "D_800D03A8": "word_default",
+    "D_800D0408": "retail_string",
+    "D_800D040C": "retail_string",
+    "D_800D0410": "retail_string",
+    "D_800D0414": "retail_string",
+    "D_800D0418": "retail_string",
+    "D_800D041C": "retail_string",
+    "D_800D0420": "word_default",
+    "D_800D0438": "word_default",
+    "D_800FE488": "word_default",
+    "D_800FE490": "word_default",
+    "D_80100D98": "word_default",
+    "D_80100DB0": "word_default",
+    "D_80100E18": "word_default"
+  },
+  "address_only_anchors": {
+    "D_8006ADBC": {
+      "declaration": "include/slus/map_state.h",
+      "view_bytes": 48,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80080A80": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80082BC0": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 36,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80082E80": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80083160": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 512,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80083498": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_800834B8": {
+      "declaration": "include/town/player/record.h",
+      "view_bytes": 104,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    },
+    "D_80083780": {
+      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_player_init_12868",
+      "review_inputs": [
+        "docs/evidence/town_player_init_12868.imports.json"
+      ]
+    }
+  }
+}

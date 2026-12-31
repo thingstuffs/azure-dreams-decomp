@@ -283,7 +283,7 @@ void init_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts
     parts[4]->position->x = -20;
     parts[4]->position->y = 8;
 
-    parts[ITEMWIN_PART_LABELS]->handler = func_8004DC14(item_window_editor_command_labels, 0);
+    parts[ITEMWIN_PART_LABELS]->handler = create_label_glyph_entries(item_window_editor_command_labels, 0);
     parts[ITEMWIN_PART_LABELS]->position->x = 124;
     parts[ITEMWIN_PART_LABELS]->position->y = 72;
 

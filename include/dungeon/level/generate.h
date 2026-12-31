@@ -5,7 +5,6 @@
 #include "engine/audio.h"
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/generation_cell.h"
-#include "modules/dungeon_floor_switch_owners.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
 #include "shared/game_state.h"
@@ -134,6 +133,7 @@ s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
 s32 is_value_within_inclusive_bounds(s16 value, s32 lower_bound, s16 upper_bound);
 void generate_room_until_connected(DungeonRoom *region, s16 room_index);
+void choose_random_region_feature(DungeonRoom *region, s32 room_index);
 void lower_blocked_tile_grid_in_room(DungeonRoom *rect, s32 room_index);
 void place_monster_den_in_room(DungeonRoom *room, s32 unused);
 void place_room_trap_records(DungeonRoom *rect, s32 room_index);

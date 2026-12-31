@@ -1,0 +1,24 @@
+{
+  "module": "dungeon_thunder_blade_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "thunder_blade.c",
+    "module_index": 134242
+  },
+  "members": [
+    "dungeon/func_8199A800",
+    "dungeon/func_8199AAD4",
+    "dungeon/func_8199AEF4",
+    "dungeon/func_8199AF84",
+    "dungeon/func_8199B124"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x19BA800..0x19C0800 is loaded as one unit to 0x80024000 (load record module_19ba800_80024000), and its first word points to update_thunder_blade_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x19BA81C..0x19BB264 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

@@ -3,7 +3,7 @@ file	function	expression	verdict	kind	sites	lines
 src/dungeon/actor/ability_eligibility.c	choose_usable_ability_or_attack	( u8 * ) item_action_definitions + offset	unknown	global	1	255
 src/dungeon/spell/snow_shoot.c	create_nine_linked_effects	( unsigned long ) linked_homing_part_parent_indices + object_index	unknown	global	1	1228
 src/dungeon/spell/flay_finger.c	spawn_red_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	100
-src/dungeon/effect/particle/create_display_spawner_effect.c	spawn_green_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
+src/dungeon/spell/thunder_finger.c	spawn_green_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
 src/dungeon/spell/neasled.c	update_neasled_spell	( u8 * ) dir_step_y + direction_offset	unknown	global	1	130
 src/dungeon/spell/dark_shoot.c	func_80025CE8	( u8 * ) & D_80028630 + 0x79D0	outside	global	1	1221
 src/dungeon/spell/ice_finger.c	spawn_blue_player_afterimage	( u8 * ) & slot_rects + rect_offset	unknown	local	1	616
@@ -69,4 +69,4 @@ src/town/scene/library_of_scenes/set_current_entry_script_flag.c	set_current_ent
 src/town/scene/grandpa_house/update_goods_history_cells.c	update_goods_history_cells	( u8 * ) grandpa_house_event_cell_group_slots + count_offset	unknown	global	1	68
 src/town/scene/race_track/set_user_name_win_to_ticket_count.c	set_user_name_win_to_ticket_count	( s8 * ) & D_800179FC + scene_selection_index * 4	unknown	global	1	13
 src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	( ( u8 * ) coords ) + coord_offset	unknown	local	1	50
-src/town/menu/storage/set_storage_choice_color.c	set_storage_choice_color	( ( s32 * ) values . bytes ) [ entry_index - 2 ]	outside	local-part	1	14
+src/town/menu/storage/highlights.c	set_storage_choice_color	( ( s32 * ) values . bytes ) [ entry_index - 2 ]	outside	local-part	1	14

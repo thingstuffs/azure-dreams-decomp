@@ -2,11 +2,12 @@
 #define DUNGEON_EFFECT_HEAD_BANK_IMPORTS_H
 /*
  * Imports of the effect code at the start of the DUNGEON file. It was linked against another build: its calls
- * into the main executable (the names func_7003xxxx, func_7006xxxx, func_7007xxxx and func_8003xxxx) land in
- * the middle of functions or in data of the released game, and the calls named 0x7010xxxx below reach local
- * copies of init_emitter_colored_particle. The sector header points to the constructor, and the callback
- * it installs calls the initializer just before that constructor. Keep the encoded names. The prefix effects_
- * marks a routine of that build whose function is known; the comment beside its declaration gives the address.
+ * into the main executable land in the middle of functions or in data of the released game, and the calls named
+ * 0x7010xxxx below reach local copies of init_emitter_colored_particle. The sector header points to the
+ * constructor, and the callback it installs calls the initializer just before that constructor. The prefix
+ * effects_ marks a routine of that build whose function is known; the comment beside its declaration gives the
+ * address. The names with 0x70 are linked from places at 0x7FFExxxx, from where a call cannot reach 0x80xxxxxx:
+ * func_7003A7C4 is effects_select_record_entry_and_value and func_7003CF18 is effects_alloc_flagged_object_node.
  * foreign-program: dungeon 0x0-0x15000
  */
 #include "common.h"
@@ -14,14 +15,14 @@
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;
-void func_7003A7C4(void *, void *, s32);
-void *func_7003CF18(s32);
-void func_70040A18(struct ObjectNodeHeader *node, s32 (*draw_callback)()); /* register_node of that build */
+void func_7003A7C4(void *, void *, u32);
+void *func_7003CF18(u32);
+void effects_register_node(struct ObjectNodeHeader *node, s32 (*draw_callback)()); /* 0x80040A18 */
 /* 0x8004136C */
 s32 effects_project_sprite_chain(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 func_7006DC5C(s32);
-s32 func_7006DD28(s32);
-s32 func_700750E0(void);
+s32 effects_rsin(s32); /* 0x8006DC5C */
+s32 effects_rcos(s32); /* 0x8006DD28 */
+s32 effects_rand(void); /* 0x800750E0 */
 struct EmitterParticleNode;
 struct TimedParticleEmitter;
 struct ObjectPosition;
@@ -46,8 +47,8 @@ void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, 
                    struct SpriteFrameState *);
 void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
                    struct SpriteFrameState *);
-void func_8003A7C4(void *, void *, u32);
-void *func_8003CF18(u32);
+void effects_select_record_entry_and_value(void *, void *, u32); /* 0x8003A7C4 */
+void *effects_alloc_flagged_object_node(u32); /* 0x8003CF18 */
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */
 void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position,
                                         struct SpriteFrameState *sprite);

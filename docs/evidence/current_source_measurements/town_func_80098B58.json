@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/town/player/clamp_y_to_probe_bounds.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects town/func_80098B58 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 44,
+  "tgt_words": 44,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "2cff9efc97b3370ae9dde408338c046fcc8db30ae729bc3f268873d461803dae",
+  "bytes": 176,
+  "target_bytes": 176,
+  "link_vram": 2148098744,
+  "placement": "proven",
+  "generated_sha": "48e97d308d5660acc1d477e5cd324904312dd3b7cb5f4ddc74968d663fa1d669",
+  "retail_sha": "48e97d308d5660acc1d477e5cd324904312dd3b7cb5f4ddc74968d663fa1d669",
+  "object_sha": "35e207b72a89adcfd403c7eb39f18907f7f15bd59dfa43aa2fcfe0a7f11ac7ce",
+  "gate_config": "config/overlays/town_scene.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 89.4,
+  "id": "town/func_80098B58",
+  "at": "2026-12-31T09:22:23Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

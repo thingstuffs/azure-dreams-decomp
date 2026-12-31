@@ -208,6 +208,8 @@ typedef struct PlacedEffectSpellBody {
     s16 child_updates; /* updates of lines, emitters and sprites since the spell last cleared it; 0: none is left */
 } PlacedEffectSpellBody;
 
+void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite);
+
 /* Body of the spell that lifts and shades a seven-by-seven tile area: it creates the brightening effect at the
  * caster, waits, plays a sound and retires when the effect and the tile animation have ended. */
 typedef struct SevenBySevenTileSpellBody {
@@ -273,6 +275,8 @@ typedef struct FacingTravelSpell {
     u8 pad_16[2];
     ActorRecord *target; /* the selected actor, or null */
 } FacingTravelSpell;
+
+void update_deforth_spell(FacingTravelSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of the blade spells: an arc starts at the caster and waits for the release bit in the context of the spell,
  * then the target flashes (Thunder Blade) or darkens (Burning Blade) and gets its color back. */

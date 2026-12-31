@@ -984,10 +984,9 @@ masked-key installer.
 
 **`room_script_map_change` (1,829 bytes checked).** Three checked rooms link choices to
 eight-byte position records. The lookup in
-`src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an
-index. Use the corresponding result field as a candidate cache address. Parse both sides
-of branches, subroutine calls and inline choice tables
-(`include/engine/script.h:16-108`,
+`src/town/scene/library_of_scenes/main.c:16-36` returns an index. Use the corresponding
+result field as a candidate cache address. Parse both sides of branches, subroutine
+calls and inline choice tables (`include/engine/script.h:16-108`,
 `src/engine/script/vm/interpret_script_opcodes.c:121-172` and
 `src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
 direct destinations, a choice table, no overlapping instructions and complete coverage
@@ -1037,7 +1036,7 @@ status code or a species for each status slot.
 formulas and queues the transfer. The census follows the player mapping
 (`src/engine/menu/display_icons.c:45-61`) and four texture pointers from the reproduced
 menu. Each slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of
-three 16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`,
+three 16-color palettes at byte 512 (`src/town/shop/stat_display.c:256-289`,
 `src/engine/menu/display_icons.c:18-30,33-42`). Each palette must start with a zero
 entry and contain color data. The species records fill the consecutive sectors up to the
 next checked image list. The check covers the possible upload sources only and leaves

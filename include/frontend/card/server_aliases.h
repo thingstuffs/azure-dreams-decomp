@@ -19,7 +19,8 @@ void card_dev_enter_copying_progress(void *record_data);
 void card_dev_set_save_menu_slot_mode(void *menu);
 void card_dev_enter_saving_progress(void *record_data);
 void card_dev_enter_overwrite_confirmation(void *record_data);
-void install_pending_load_completion_callback(void *record_data);
+/* Linked copy of install_pending_completion_callback. */
+void install_pending_completion_callback_b(struct CardSaveOperationBody *record_data);
 void card_dev_enter_overwrite_space_advice(void *record_data);
 void card_dev_enter_card_space_advice(void *record_data);
 void card_dev_destroy_slot_details(void *part);

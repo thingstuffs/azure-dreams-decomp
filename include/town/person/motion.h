@@ -76,8 +76,8 @@ extern TownAnimationSource halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
 
 /* Linked copy of update_jump_motion. */
-void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite,
-                   s16 jump_velocity);
+void update_jump_motion_b(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite,
+                          s16 jump_velocity);
 
 /* Walks a person on within its roaming range; at the edge it stops and starts a random wait. */
 void update_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);

@@ -26,7 +26,7 @@ WIDTH, VERSION, PASSES = 120, '18.1.8', 6
 RULES = Path(__file__).resolve().parent/'clang-format.yaml'
 SPLICE = re.compile(r'\\[ \t\r]*\n')                          # C takes it out before it reads a token: a\<end of line>b is ab
 HEADER = re.compile(r'<[^>\n]*>')                             # the name in #include <...> is one text
-TOKEN = re.compile(r'''/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\.?\d(?:[eEpP][+-]|[\w.])*|[A-Za-z_$]\w*'''
+TOKEN = re.compile(r'''/\*.*?\*/|//[^\n]*|(?:u8|[LuU])?"(?:\\.|[^"\\\n])*"|(?:u8|[LuU])?'(?:\\.|[^'\\\n])*'|\.?\d(?:[eEpP][+-]|[\w.])*|[A-Za-z_$]\w*'''
                    r'''|%:%:|%:|<:|:>|<%|%>|\.\.\.|<<=|>>=|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|\#\#|\n|[ \t\r\f]+|.''', re.S)
 
 
@@ -155,7 +155,7 @@ def one_file(program, text, first=None):
     return text, None
 
 
-MACRO = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)(?:\(([^)]*)\))?(.*)', re.M)
+MACRO = re.compile(r'^[ \t]*(?:#|%:)[ \t]*define[ \t]+(\w+)(?:\(([^)]*)\))?(.*)', re.M)
 
 
 def joined(text):
@@ -165,7 +165,7 @@ def joined(text):
 
 def line_readers(texts):
     """The macros whose value depends on the layout of their call: # before a parameter, __LINE__, or a call of such a macro"""
-    macros = [(m[1], m[2], re.sub(r'"(?:\\.|[^"\\])*"', '""', m[3])) for t in texts if '#' in t for m in MACRO.finditer(joined(t))]
+    macros = [(m[1], m[2], re.sub(r'"(?:\\.|[^"\\])*"', '""', m[3]).replace('%:', '#')) for t in texts if '#' in t or '%:' in t for m in MACRO.finditer(joined(t))]
     found = {'__LINE__'} | {n for n, args, body in macros if args is not None and re.search(r'(?<!#)#(?!#)', body)}
     while True:
         more = {n for n, _, body in macros if n not in found and not found.isdisjoint(re.findall(r'\w+', body))}
@@ -176,9 +176,10 @@ def line_readers(texts):
 
 def reads_layout(text, readers):
     """the first of the readers that text uses, apart from where it defines them"""
+    text = joined(text)                                      # a name can be split over two lines
     if not any(n in text for n in readers):
         return None
-    return next((w for w in re.findall(r'\w+', re.sub(r'"(?:\\.|[^"\\\n])*"', '""', MACRO.sub('', joined(text)))) if w in readers), None)
+    return next((w for w in re.findall(r'\w+', re.sub(r'"(?:\\.|[^"\\\n])*"', '""', MACRO.sub('', text))) if w in readers), None)
 
 
 def lone_comments(text):
@@ -200,6 +201,16 @@ def joins_a_line(old, new):
     return any(a and not b for a, b in zip(lone_comments(old), lone_comments(new)))
 
 
+def version(program):
+    """the version that the program tells; None when it cannot be run or fails"""
+    try:
+        r = subprocess.run([program, '--version'], capture_output=True, text=True)
+    except OSError:
+        return None
+    told = re.findall(r'\bversion[ \t]+(\S+)', r.stdout)
+    return told[0] if r.returncode == 0 and len(told) == 1 else None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('files', nargs='*')
@@ -210,7 +221,7 @@ def main():
     o = p.parse_args()
     own = o.root/'.venv/bin/clang-format'
     o.program = o.program or (str(own.resolve()) if own.exists() else shutil.which('clang-format'))
-    if not o.program or re.findall(r'\bversion[ \t]+(\S+)', subprocess.run([o.program, '--version'], capture_output=True, text=True).stdout) != [VERSION]:
+    if not o.program or version(o.program) != VERSION:
         print('needs clang-format %s (python package clang-format==%s)' % (VERSION, VERSION), file=sys.stderr)
         return 2
     root = o.root.resolve()

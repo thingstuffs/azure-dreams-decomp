@@ -85,9 +85,6 @@ void init_orbiting_object(TownObjectRecord *object, ObjectPosition *unused_posit
 /* Install the generic person handlers, store the four per-person data tables
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
  * object_index_slots[slot]. */
-void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers,
-                   TownIndexedHandler *indexed_handlers, TownAnimationSource **animation_tables,
-                   PersonDescriptor *descriptor);
 void register_object_slot_with_tables(struct TownObjectRecord *object, s32 person_id, TownStateHandler *state_handlers,
                                       TownIndexedHandler *indexed_handlers, TownAnimationSource **animation_tables,
                                       PersonDescriptor *descriptor);
@@ -246,12 +243,13 @@ extern TownIndexedHandler mia_script_action_handlers[];
 void create_chappie_town_item(ObjectPosition *position);
 
 /* Linked copy of init_orbiting_object. */
-void func_800CDE4C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void init_turning_object(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* Linked copies of start_random_wait_select_setup. */
 void start_random_wait_before_spinning_jump(struct TownObjectRecord *, struct ObjectPosition *,
                                             struct SpriteFrameState *);
-void func_800CDE9C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void start_random_wait_before_reaction_jump(struct TownObjectRecord *, struct ObjectPosition *,
+                                            struct SpriteFrameState *);
 
 /* Linked copies of start_person_jump. */
 void start_person_counted_jump(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
@@ -259,6 +257,6 @@ void start_person_counted_jump_b(struct TownObjectRecord *, struct ObjectPositio
 
 /* Linked copies of set_person_descriptor_tables. */
 void assign_object_data_pointers(struct TownObjectRecord *);
-void func_800CB73C(struct TownObjectRecord *);
+void set_person_town_slot_8_tables(struct TownObjectRecord *);
 
 #endif

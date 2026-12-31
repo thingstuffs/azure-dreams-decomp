@@ -118,5 +118,5 @@ void old_wheel_initialize(void) {
     backup_rect.w = 48;
     backup_rect.h = 1;
     old_minigame_StoreImage(&backup_rect, old_wheel_palette_row_backup);
-    func_8006E590(0);
+    old_minigame_DrawSync(0);
 }

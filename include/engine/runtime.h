@@ -32,7 +32,6 @@ void set_resident_bit(s16 bit_id);
 void set_dungeon_exit_flags(s32 successful);
 
 /* test_resident_bit.c */
-s32 func_80033BC0(s16 value);
 s32 test_resident_bit(s16 bit_id);
 
 /* poll_window_switch_flags returns the first pending message switch and clears it. */

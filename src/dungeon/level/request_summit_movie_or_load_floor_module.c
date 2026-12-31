@@ -41,6 +41,6 @@ void request_ending_scene_or_load_floor_module_b(void) {
             return;
         }
     }
-    func_8003E4FC(CdlReadN, level_module_read_descriptor_b, 0);
+    Control_CD(CdlReadN, level_module_read_descriptor_b, NULL);
     drain_cd_command_queue();
 }

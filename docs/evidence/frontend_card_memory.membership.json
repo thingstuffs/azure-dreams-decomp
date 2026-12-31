@@ -1,0 +1,21 @@
+{
+  "module": "frontend_card_memory",
+  "ledger_group": {
+    "container": "main",
+    "module": "memory.c",
+    "module_index": 134240
+  },
+  "members": [
+    "main/func_800213FC",
+    "main/func_800214DC"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Both routines load the file name (0x80400894) and the assert text (0x8040086C) of the image; the compiler shares an unnamed literal only inside one translation unit, and the file name reads memory.c.",
+    "Decision 72: proven (string literals).",
+    "Members are the contiguous registered home rows 0x2713FC..0x27155C at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

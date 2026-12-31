@@ -15,12 +15,12 @@ void route_save_slot_validation(CardSaveMenuBody *menu) {
         return;
     }
     if (card_boot_get_remaining_block_summary() >= CARD_SAVE_BLOCKS) {
-        (NODE_HEADER(menu))->update_callback = enter_card_write_progress;
+        (NODE_HEADER(menu))->update_callback = card_boot_enter_saving_progress;
         return;
     }
     if (card_boot_count_cached_slots() != 0) {
         card_boot_enter_insufficient_space_advice(menu);
         return;
     }
-    func_800264D8(menu);
+    card_boot_enter_no_space_card_notice(menu);
 }

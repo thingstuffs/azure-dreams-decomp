@@ -20,7 +20,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 l
             card_server_printf(card_message_assert_format, card_message_assert_filename, 0x299);
             card_server_exit(1);
         }
-        func_80040560(root, card_dev_render_panel_hierarchy);
+        card_server_register_node(root, card_dev_render_panel_hierarchy);
     } else {
         close_card_message_and_return_selection(card_message_object_mode != CARD_DIALOG_PROGRESS);
         card_message_object_flags &= ~NODE_REMOVE;

@@ -118,7 +118,7 @@
     },
     {
       "row": "town/func_80091B34",
-      "tu": "src/town/system/context_boundary_adjustment.c",
+      "tu": "src/town/system/collision/position_bounds.c",
       "home": "town/func_80091B34",
       "foff": "0x11b34",
       "vma": "0x8008f294",
@@ -126,7 +126,7 @@
     },
     {
       "row": "town/func_80091C6C",
-      "tu": "src/town/system/collision/min_sampled_position_minus_x_offset.c",
+      "tu": "src/town/system/collision/position_bounds.c",
       "home": "town/func_80091C6C",
       "foff": "0x11C6C",
       "vma": "0x8008f3cc",
@@ -142,7 +142,7 @@
     },
     {
       "row": "town/func_80092860",
-      "tu": "src/town/player/no_op_town_player_update.c",
+      "tu": "src/town/player/player.c",
       "home": "town/func_80092860",
       "foff": "0x12860",
       "vma": "0x8008ffc0",

@@ -42,11 +42,12 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
             line_buffer->packet_cursor = next_packet;
             /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
             line_packet->color.word = indicators->blink_color;
-            func_8006DD38(line_packet);
-            func_8006DBBC(line_packet, 1);
-            start_depth = func_8006BC50(&indicators->first.vx, &line_packet->first_xy, &cue_and_flag[0], flag_out);
-            depth_index = (start_depth + func_8006BC50(&indicators->second.vx, &line_packet->second_xy,
-                                                       &cue_and_flag[0], flag_out)) >>
+            old_minigame_SetLineF2(line_packet);
+            old_minigame_SetSemiTrans(line_packet, 1);
+            start_depth =
+                old_minigame_RotTransPers(&indicators->first.vx, &line_packet->first_xy, &cue_and_flag[0], flag_out);
+            depth_index = (start_depth + old_minigame_RotTransPers(&indicators->second.vx, &line_packet->second_xy,
+                                                                   &cue_and_flag[0], flag_out)) >>
                           1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
@@ -66,8 +67,8 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
                 }
                 mode_buffer->packet_cursor = next_packet;
                 /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
-                tpage = func_8006D9DC(0, 0, 0, 0);
-                func_8006F49C(draw_mode, 0, 0, (u16)tpage, 0);
+                tpage = old_minigame_GetTPage(0, 0, 0, 0);
+                old_minigame_SetDrawMode(draw_mode, 0, 0, (u16)tpage, 0);
                 addPrim(&(*render_context)->buckets[depth_index], draw_mode);
             }
         }

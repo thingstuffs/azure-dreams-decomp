@@ -18,7 +18,7 @@ void release_storage_owner_menu(ObjectNodeHeader *object) {
         menu = NODE_BODY(object);
         release_null_terminated_entries(menu->allocations);
         flag_object_for_removal(menu->strips);
-        func_800B5020(menu->parts);
+        clear_item_menu_entry_groups_c(menu->parts);
         objectFlags = object->flags | NODE_REMOVE;
         globalFlags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         object->flags = objectFlags;

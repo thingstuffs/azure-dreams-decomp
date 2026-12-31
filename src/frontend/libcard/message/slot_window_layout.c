@@ -62,8 +62,8 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
 /* Fills a slot window: prepares its two panels, then lays out an empty or occupied slot, adding the alternate layout
  * for a dungeon save. */
 void card_boot_populate_slot_window_display(CardSlotWindow *window) {
-    func_80023BE4(window->wide_panel, 128, 24);
-    func_80023BE4(window->small_panel, 42, 20);
+    card_boot_set_centered_rectangle_b(window->wide_panel, 128, 24);
+    card_boot_set_centered_rectangle_b(window->small_panel, 42, 20);
     if (card_save_slot_metadata[window->slot_index].marker != 0) {
         card_boot_format_occupied_slot_window(window);
         if (card_save_slot_metadata[window->slot_index].saved_mode.parts.dungeon_save_marker != 0) {

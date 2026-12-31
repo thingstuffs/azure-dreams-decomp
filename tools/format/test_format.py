@@ -13,7 +13,8 @@ class Tokens(unittest.TestCase):
     def test_what_c_sees_is_seen(self):
         for a, b in (('a - -b', 'a --b'), ('#define F(x) x\n', '#define F (x) x\n'), ('"a b"', '"a  b"'), ('/* a */', '/* b */'), ('a+++b', 'a+ ++b'), ('#if A\nB\n', '#if A B\n'), ('0x1F', '0x1f'),
                      ('"a\\\nb"', '"a b"'), ('#define X a\\\nb\n', '#define X a b\n'), ('+\\\n+', '+ +'), ('/* a\\\nb */', '/* a b */'), ('#define X a\\\r\nb\n', '#define X a b\n'),
-                     ('#include <a b.h>\n', '#include <a  b.h>\n'), ('a<:1:>', 'a< :1:>'), ('a<:1:>', 'a<:1: >'), ('<%', '< %'), ('%:define X\n', '% :define X\n')):
+                     ('#include <a b.h>\n', '#include <a  b.h>\n'), ('a<:1:>', 'a< :1:>'), ('a<:1:>', 'a<:1: >'), ('<%', '< %'), ('%:define X\n', '% :define X\n'),
+                     ('L"x"', 'L "x"'), ("L'x'", "L 'x'"), ('u8"x"', 'u8 "x"')):
             self.assertNotEqual(F.tokens(a), F.tokens(b), (a, b))
 
     def test_layout_is_not(self):
@@ -41,6 +42,22 @@ class Version(unittest.TestCase):
                 (root/'cf').chmod(0o755)
                 r = subprocess.run([sys.executable, '-B', str(HERE/'format.py'), '--root', d, '--program', str(root/'cf')], capture_output=True, text=True)
                 self.assertEqual(r.returncode, code, said + r.stdout + r.stderr)
+            (root/'cf').write_text('#!/bin/sh\necho "clang-format version %s"\nexit 1\n' % F.VERSION)          # it tells the version and fails
+            for program in (root/'cf', root/'none'):
+                r = subprocess.run([sys.executable, '-B', str(HERE/'format.py'), '--root', d, '--program', str(program)], capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stderr[:18]), (2, 'needs clang-format'), r.stderr)
+
+
+class Readers(unittest.TestCase):
+    def test_every_spelling_of_a_macro_that_makes_a_string(self):
+        for text in ('#define NAME(x) #x\n', '%:define NAME(x) %:x\n', '# define NAME(x) %:x\n', '#def\\\nine NA\\\nME(x) \\\n  #x\n'):
+            self.assertEqual(F.line_readers([text]), {'__LINE__', 'NAME'}, text)
+        for text in ('#define NAME(x) x##1\n', '%:define NAME(x) x %:%: 1\n', '#define NAME "#x"\n'):
+            self.assertEqual(F.line_readers([text]), {'__LINE__'}, text)
+
+    def test_a_name_over_two_lines_is_used(self):
+        self.assertEqual(F.reads_layout('s = NA\\\nME(a);\n', {'NAME'}), 'NAME')
+        self.assertIsNone(F.reads_layout('%:define NAME(x) %:x\n/* NAME */ s = "NAME";\n', {'NAME'}))
 
 
 @unittest.skipUnless(PROGRAM, 'no clang-format')

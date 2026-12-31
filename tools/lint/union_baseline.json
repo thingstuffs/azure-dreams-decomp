@@ -105,7 +105,7 @@
   "src/dungeon/spell/noabrid.c::effect.effect",
   "src/dungeon/effect/screen/menu.c::EllipseWork.cur",
   "src/dungeon/effect/sprite/advance_damped_effect_motion_and_color.c::SpriteDecayState.color",
-  "src/dungeon/spell/poison/draw_animated_shaded_lines.c::S_800247D4_2.unk_00",
+  "src/dungeon/spell/poison.c::S_800247D4_2.unk_00",
   "src/dungeon/effect/trap.c::S_800CD474_2.unk_0C",
   "src/dungeon/spell/deaforth.c::fade_out_red.fade_out_red",
   "src/dungeon/spell/deaforth.c::wide_product.wide_product",

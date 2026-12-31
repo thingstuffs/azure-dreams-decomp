@@ -32,12 +32,12 @@ s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
 }
 
 /*
- * Releases the previous object handle, creates a replacement through func_8004DC14 with mode zero,
+ * Releases the previous object handle, creates a replacement through create_label_glyph_entries with mode zero,
  * and stores the returned handle.
  */
 void rebuild_label_glyphs(ItemMenuPart **parts, char *text) {
     release_menu_part_handle(parts);
-    parts[EDITOR_PART_TEXT]->handler = func_8004DC14(text, 0);
+    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(text, 0);
 }
 
 /* Moves the text cursor back with L1 and forward with R1, repeating while held and wrapping at the ends. */
@@ -226,7 +226,7 @@ void init_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts
     parts[EDITOR_PART_CURSOR]->handler = &child->selection_marker;
     position_text_editor_cursor(parts, 0);
     parts[EDITOR_PART_VARIANT]->handler = &child->variant_marker;
-    parts[EDITOR_PART_TEXT]->handler = func_8004DC14(child->text, 0);
+    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(child->text, 0);
     parts[EDITOR_PART_TEXT]->position->x = 104;
     parts[EDITOR_PART_TEXT]->position->y = 136;
 }
@@ -259,7 +259,7 @@ s32 alloc_text_editor_parts(TextEditorChild *child) {
     DisplayPositionWords *initial_pos;
     s32 success = 0;
 
-    if ((child->parts = func_80048EE4(&child->part_pool, EDITOR_PART_COUNT)) != NULL) {
+    if ((child->parts = alloc_pointer_pool(&child->part_pool, EDITOR_PART_COUNT)) != NULL) {
         initial_pos = &display_vector_defaults;
         child->part_vector.words.rotation_xy = initial_pos->rotation_xy;
         child->part_vector.words.rotation_z_offset_x = initial_pos->rotation_z_offset_x;

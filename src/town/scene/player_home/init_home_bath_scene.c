@@ -14,5 +14,5 @@ void init_home_bath_scene(void) {
 }
 /* The only choice of the object sets above. */
 SceneChoice scene_terminal_choices[1] = {
-    { func_800161E4, func_800161DC, home_bath_terminal_spawn_entries, 0, 0 },
+    { terminal_choice_predicate_return_zero, terminal_choice_text_return_zero, home_bath_terminal_spawn_entries, 0, 0 },
 };

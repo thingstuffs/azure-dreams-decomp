@@ -15,7 +15,7 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, ObjectP
     s32 channel_2_scale;
     s32 channel_0_scale;
 
-    selected_channel = func_80167088(3);
+    selected_channel = random_below_limit(3);
     channel_2_scale = 0x20;
     channel_1_scale = 0x20;
     effect_data->bright_channel = selected_channel;

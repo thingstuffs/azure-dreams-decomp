@@ -578,7 +578,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *page_text) {
         if (row_y >= 121) {
             if (entry->handler == NULL) {
                 strncat(name, page_text + name_offset, NAME_PAGE_ROW_BYTES);
-                (*entry_slot)->handler = func_8004DC14(name, 1);
+                (*entry_slot)->handler = create_label_glyph_entries(name, 1);
             }
         } else if (entry->handler != NULL) {
             flag_optional_object_for_removal(entry->handler);

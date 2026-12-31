@@ -368,6 +368,9 @@ def load_matches(sb: dict[str, Any], window_start: int, window_end: int,
                     owner = rodata_owner(family, int(row["foff"])) if family else None
                     if owner is None or int(owner["rodata_size"]) != int(row["size"]):
                         raise SystemExit(f"data row {func}: missing exact rodata ownership span")
+                    if row.get("data_kind") == "jump_table":
+                        import overlay_switch_allocations
+                        overlay_switch_allocations.data_member(ROOT, family, row, owner)
             # Rowbase (docs/rowbase_lane_phase2.md): a landed in-region source
             # defines its TRUE-space name and is pre-linked at the true base.
             section_func, link_vram = func, None

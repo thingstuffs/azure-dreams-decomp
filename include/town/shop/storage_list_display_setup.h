@@ -7,10 +7,10 @@
 #include "shared/item_menu.h"
 
 #include "town/data.h"
-extern void func_800B3558(void *);
-extern void func_800B474C(void *);
-extern void func_800B49A8(void *);
-extern void func_800B4A60(void *);
+extern void init_storage_menu_panel_rectangle(void *);
+extern void arrange_ten_objects_in_columns_b(void *);
+extern void arrange_storage_item_columns_b(void *);
+extern void position_item_menu_side_indicators_c(void *);
 void update_storage_open_ramp(StorageMenuObject *object);
 
 void update_storage_cursor_and_fade_indicators(StorageOwner *storage);

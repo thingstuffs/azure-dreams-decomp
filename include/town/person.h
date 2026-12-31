@@ -161,7 +161,8 @@ void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrame
 struct TownObjectRecord;
 
 /* Linked copy of replace_object_entry_and_apply_setup. */
-void func_800C8644(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void set_mia_initial_entries_and_apply_setup(struct TownObjectRecord *, struct ObjectPosition *,
+                                             struct SpriteFrameState *);
 
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 

@@ -108,9 +108,9 @@ void set_shop_fade_out_callback(ObjectNodeHeader *object);
 /* set_shop_object_ready.c */
 void set_shop_object_ready(ObjectNodeHeader *node);
 
-void func_800B2F88(void *ptr);
+void arrange_ten_objects_in_menu_columns_b(void *ptr);
 
-void func_800B331C(void *ptr);
+void position_item_menu_side_indicators_b(void *ptr);
 
 /* The value a released shop object slot holds. */
 #define SHOP_ITEM_SLOT_EMPTY ((DungeonItemEntry *)-1)

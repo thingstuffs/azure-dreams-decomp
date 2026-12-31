@@ -99,7 +99,7 @@ def run(argv, root, env=None, timeout=None, stdin=None):
 
 
 def git(root, *argv):
-    code, out, err = run(['git', *argv], root)
+    code, out, err = run(['git', '-c', 'core.quotePath=false', *argv], root)     # else a name like é comes as "\303\251"
     if code:
         raise StepFailure('git %s: %s' % (' '.join(argv), (err or out).strip().splitlines()[-1:] or ['failed']))
     return out
@@ -362,8 +362,8 @@ class Preflight:
     def changed(self):
         """(status, path) of every file changed between BASE and HEAD (no renames)."""
         if self._changed is None:
-            out = git(self.root, 'diff', '--name-status', '--no-renames', self.base, 'HEAD')
-            self._changed = [tuple(l.split('\t', 1)) for l in out.splitlines() if l]
+            out = git(self.root, 'diff', '--name-status', '--no-renames', '-z', self.base, 'HEAD').split('\0')
+            self._changed = list(zip(out[::2], out[1::2]))
         return self._changed
 
     def require_clean_after(self, name):
@@ -595,6 +595,10 @@ class Preflight:
             raise StepSkip('NOT CHECKED: ' + last_line(err))
         if code:
             raise StepFailure('%s; first %s; run python3 %s FILES (log %s)' % (last_line(out) or last_line(err), (out.splitlines() or ['?'])[0][:160], tool, self.tmp/'format.log'))
+        asked = len(files) if not everything else sum(1 for d in ('src', 'include') for f in (self.root/d).rglob('*.[ch]'))
+        looked = re.match(r'(\d+) files\b', last_line(out))
+        if not looked or int(looked[1]) != asked:
+            raise StepFailure('%s was asked for %d files and says: %s' % (tool, asked, last_line(out)[:160] or 'nothing'))
         return last_line(out)
 
     def step_header_declarations(self):
@@ -645,6 +649,9 @@ class Preflight:
 
     def step_callback_names(self):
         return self.checked('callback-names', ['tools/lint/callback_names.py', '--root', str(self.root), '--base', self.base, '--need-disc'])
+
+    def step_address_calls(self):
+        return self.checked('address-calls', ['tools/lint/address_calls.py', '--root', str(self.root), '--base', self.base])
 
     def step_bare_blocks(self):
         return self.checked('bare-blocks', ['tools/lint/bare_blocks.py', '--root', str(self.root), '--check', '--base', self.base])
@@ -879,7 +886,7 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('format', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'), ('one-form', 'gate'), ('bound-names', 'gate'), ('callback-names', 'gate'),
+             ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'), ('one-form', 'gate'), ('bound-names', 'gate'), ('callback-names', 'gate'), ('address-calls', 'gate'),
              ('bare-blocks', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('copy-links', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),

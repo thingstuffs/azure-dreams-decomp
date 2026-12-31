@@ -1018,7 +1018,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
 typedef unsigned long uptr;
 
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
-ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
+ObjectNodeHeader *create_impact_chain(s16 x, s16 y, s16 z, s16 angle) {
     ObjectNodeHeader *objects[IMPACT_LINK_COUNT];
     SpriteDirectionSteps direction_offsets;
     s16 object_index;
@@ -1287,10 +1287,10 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         if (effect->elapsed_ticks == 74) {
             ObjectPosition *chain_origin = &view_reference_entity;
 
-            func_80025CE8(chain_origin->x.w.i,
-                          chain_origin->y.w.i,
-                          chain_origin->z.w.i,
-                          primary_actor_record->creature.facing);
+            create_impact_chain(chain_origin->x.w.i,
+                                chain_origin->y.w.i,
+                                chain_origin->z.w.i,
+                                primary_actor_record->creature.facing);
         }
 
         effect->direction = FACING_DIRECTION(primary_actor_record->creature.facing);

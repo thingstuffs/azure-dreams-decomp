@@ -4,7 +4,6 @@
 #include "dungeon/level/floor_label.h"
 #include "dungeon/level/experience_data.h"
 #include "dungeon/monster/monster_resource_slots.h"
-#include "modules/dungeon_floor_switch_owners.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_floor.h"
@@ -28,6 +27,7 @@ extern struct SpritePartCommand floor_label_sprite_source[2];
 extern struct SpritePartCommand special_floor_label_sprite_source[4];
 s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y);
 void populate_floor_item_records(void);
+void init_random_floor_item_parameters(DungeonItemEntry *item);
 void build_cumulative_item_weights(void);
 s32 select_weighted_floor_item(s8 *category_out, s8 *item_out);
 void scatter_random_coins_on_floor(void);

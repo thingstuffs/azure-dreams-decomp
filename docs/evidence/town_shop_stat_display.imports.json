@@ -1,6 +1,15 @@
 {
   "module": "town_shop_stat_display",
   "runtime_views": {
+    "D_80077FBC": {
+      "symbol": "D_80077FBC",
+      "kind": "runtime_data",
+      "vma": 2147975100,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_stat_display.imports.json",
+      "declaration": "include/town/shop/stat_panel.h"
+    },
     "D_800814A8": {
       "symbol": "D_800814A8",
       "kind": "runtime_data",
@@ -9,27 +18,91 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_shop_stat_display.imports.json",
       "declaration": "include/shared/record_ptrs.h"
+    },
+    "D_80082E60": {
+      "symbol": "D_80082E60",
+      "kind": "runtime_data",
+      "vma": 2148019808,
+      "view_bytes": 28,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_stat_display.imports.json",
+      "declaration": "include/shared/runtime_dispatch.h"
+    },
+    "D_80083D78": {
+      "symbol": "D_80083D78",
+      "kind": "runtime_data",
+      "vma": 2148023672,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_shop_stat_display.imports.json",
+      "declaration": "include/town/shop/stat_panel.h"
     }
   },
+  "views": {},
+  "maps": {},
   "basis": [
-    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim."
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
   ],
   "view_bytes_method": {
-    "D_800814A8": "sizeof",
-    "D_800892D8": "sizeof",
-    "D_800892DC": "sizeof",
+    "D_80077FBC": "address_only_runtime_anchor",
+    "D_800814A8": "address_only_runtime_anchor",
+    "D_80082E60": "address_only_runtime_anchor",
+    "D_80083D78": "address_only_runtime_anchor",
+    "D_800892C0": "retail_string",
+    "D_800892C8": "retail_string",
+    "D_800892CC": "retail_string",
+    "D_800892D8": "retail_string",
+    "D_800892DC": "retail_string",
+    "D_800892E4": "retail_string",
     "D_800892E8": "retail_string",
     "D_800892EC": "retail_string",
-    "D_800892F0": "sizeof",
-    "D_800892F4": "sizeof",
-    "D_800892F8": "sizeof",
-    "D_800892FC": "sizeof",
+    "D_800892F0": "retail_string",
+    "D_800892F4": "retail_string",
+    "D_800892F8": "retail_string",
+    "D_800892FC": "retail_string",
     "D_80089304": "retail_string",
-    "D_80089308": "sizeof",
+    "D_80089308": "retail_string",
     "D_80089310": "retail_string",
     "D_80089318": "retail_string",
     "D_8008931C": "retail_string",
-    "D_80089324": "retail_string"
+    "D_80089324": "retail_string",
+    "D_8008933C": "retail_string",
+    "D_80089340": "retail_string",
+    "D_800D1790": "retail_string"
   },
-  "address_only_anchors": {}
+  "address_only_anchors": {
+    "D_80077FBC": {
+      "declaration": "include/town/shop/stat_panel.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_shop_stat_panel",
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_panel.imports.json"
+      ]
+    },
+    "D_800814A8": {
+      "declaration": "include/shared/record_ptrs.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_shop_stat_display",
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_display.imports.json"
+      ]
+    },
+    "D_80082E60": {
+      "declaration": "include/shared/runtime_dispatch.h",
+      "view_bytes": 28,
+      "basis": "Reviewed runtime view retained from absorbed module town_shop_stat_panel",
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_panel.imports.json"
+      ]
+    },
+    "D_80083D78": {
+      "declaration": "include/town/shop/stat_panel.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module town_shop_stat_panel",
+      "review_inputs": [
+        "docs/evidence/town_shop_stat_panel.imports.json"
+      ]
+    }
+  }
 }

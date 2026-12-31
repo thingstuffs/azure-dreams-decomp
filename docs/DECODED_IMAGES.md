@@ -80,8 +80,8 @@ slot 1 through the status display loader.
 The stat panel placement resolves its status text call through the dungeon
 engine's `select_status_text` at 0x800A652C. At that address the town
 engine image contains an interior address of
-`create_owned_bicycle`. Two callers in the town engine, in
-`stat_panel.c` and `show_player_name_title_and_status.c`, retain that ordinary overlay
+`create_owned_bicycle`. Two callers in the town engine, both in
+`stat_display.c`, retain that ordinary overlay
 call as an exception. Their encoded call address alone
 supplies no town-side identity for the callee.
 

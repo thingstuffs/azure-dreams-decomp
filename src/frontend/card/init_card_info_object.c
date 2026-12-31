@@ -21,7 +21,7 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 selected_slot) {
             card_server_printf(card_info_assert_format, card_info_assert_filename, 0x1A0);
             card_server_exit(1);
         }
-        func_80040560(base, card_dev_render_panel_hierarchy);
+        card_server_register_node(base, card_dev_render_panel_hierarchy);
     } else {
         card_dev_destroy_slot_details(base);
         card_dev_info_object.flags &= 0x7FFF;

@@ -10,7 +10,7 @@ void spawn_variant_at_target_on_timeout(TownObjectRecord *actor, struct ObjectPo
                                         struct SpriteFrameState *sprite) {
     actor->timer--;
     if (actor->timer <= 0) {
-        func_800CB73C(actor);
+        set_person_town_slot_8_tables(actor);
         create_variant_object((s8)actor->variant, actor->target_x, actor->target_y);
         reset_person_animation_and_script_handler(actor, position, sprite);
     }

@@ -45,7 +45,7 @@ enum MoneyWidgetPart {
 };
 
 extern void refresh_money_display(FloatingNumberWidgetBody *widget);
-extern void func_800B18F8(PanelRectangleCommands *panel);
+extern void init_money_panel_rectangle(PanelRectangleCommands *panel);
 extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
 void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block,

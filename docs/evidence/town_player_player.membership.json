@@ -1,0 +1,33 @@
+{
+  "module": "town_player_player",
+  "ledger_group": {
+    "container": "town",
+    "module": "player.c",
+    "module_index": 134244
+  },
+  "members": [
+    "town/func_800927FC",
+    "town/func_80092860",
+    "town/func_80092868",
+    "town/func_80092AB0",
+    "town/func_80092C18",
+    "town/func_80092C48",
+    "town/func_80092C5C",
+    "town/func_80092C7C",
+    "town/func_80092C9C",
+    "town/func_80092EFC",
+    "town/func_80093240",
+    "town/func_800932A4",
+    "town/func_80093304",
+    "town/func_8009330C"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that others call are called only from near by (call locality: town/func_800927FC, town/func_80092868, town/func_80093240, town/func_800932A4).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0x127FC..0x13314 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

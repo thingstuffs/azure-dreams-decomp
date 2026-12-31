@@ -12,7 +12,7 @@ void card_boot_remove_save_menu(ObjectNodeHeader *object) {
         card_boot_destroy_save_heading(menu->heading);
         for (index = 0; index < CARD_SLOT_COUNT; index++) {
             ObjectNodeHeader *handle = menu->slots[index];
-            func_80024184(handle);
+            card_boot_destroy_slot_window(handle);
         }
         object->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;

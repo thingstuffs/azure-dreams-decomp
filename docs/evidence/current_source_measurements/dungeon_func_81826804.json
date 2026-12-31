@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/spell/sled/update_sled_spell.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_81826804 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 610,
+  "tgt_words": 610,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "36171f2bae0564cc1aeed6cce9ac48c5a1746cde9e1a195eba19715dd35f14d8",
+  "bytes": 2440,
+  "target_bytes": 2440,
+  "link_vram": 2147631108,
+  "placement": "proven",
+  "generated_sha": "ae131853b53368f59310000fa2bd69294f610c5968bc2dfbf3592195e4bf8c62",
+  "retail_sha": "ae131853b53368f59310000fa2bd69294f610c5968bc2dfbf3592195e4bf8c62",
+  "object_sha": "72fc2a3923281a3033cb69135c9c1867d052b6e393b81b4e98d117e2059f4f3a",
+  "gate_config": "config/overlays/dungeon_deep_t8_1830.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 11.23,
+  "id": "dungeon/func_81826804",
+  "at": "2026-12-31T09:25:46Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

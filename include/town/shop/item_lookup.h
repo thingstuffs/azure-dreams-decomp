@@ -18,6 +18,6 @@ int find_slot_index_by_address(DungeonItemEntry *target, DungeonItemEntry *slots
 
 /* TownSlotSnapshot (the 84-byte encoded slot snapshot) is declared in shared/game_state.h. */
 extern TownSlotSnapshot town_slot_snapshot;
-s32 func_800B0718(void);
+s32 count_town_items_at_fixed_table_b(void);
 
 #endif

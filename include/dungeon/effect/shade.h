@@ -9,7 +9,6 @@ struct RadialColorEffectBody;
 #include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
-void apply_large_random_wind_hp_gain(ActorRecord *target, int variant, ActorRecord *source);
 void apply_wind_mirror_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *source);
 struct TimedParticleEmitter;
 void create_owner_color_sprite(struct ObjectNodeHeader *source, u32 color);
@@ -130,6 +129,8 @@ typedef struct DirectedMovementSpell {
     s16 duration;
 } DirectedMovementSpell;
 
+void update_deoforth_spell(DirectedMovementSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
+
 /* The directed spell creates this quad with a copy of its motion.
  * Its update cycles the CLUT and fades the bottom two vertices. */
 typedef struct MotionCopyQuadBody {
@@ -139,8 +140,6 @@ typedef struct MotionCopyQuadBody {
     u16 clut;
     u8 intensity;
 } MotionCopyQuadBody;
-
-void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin);
 
 /* A copy of the burst with its lit color channels at 0xC0: it spins, rises and fades for sixteen ticks. */
 typedef struct DimmedCopyBody {
@@ -166,23 +165,8 @@ typedef struct VerticalDriftBody {
     s16 unk_06;
 } VerticalDriftBody;
 
-void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 angle);
-void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-
-struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
-struct ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
-
 struct GradientLineParticleBody;
 void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *position,
                                               SpriteFrameState *sprite);
-
-/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
- * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
-s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, struct ObjectPosition *position,
-                              struct SpriteFrameState *unused_sprite);
-void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *position,
-                                        SpriteFrameState *sprite);
-void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_fading_intensity_effect(MotionCopyQuadBody *obj);
 
 #endif

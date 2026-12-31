@@ -18,19 +18,20 @@ void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
     element->display.draw_commands = &card_dev_selected_slot_sprite_commands;
 
     element = window->entries[DEV_SLOT_TITLE];
-    element->display.draw_commands =
-        func_80051B50(window->title_text, card_slot_header_cache[window->slot_index].title, CARD_TEXT_NORMAL);
+    element->display.draw_commands = card_server_decode_fullwidth_text(
+        window->title_text, card_slot_header_cache[window->slot_index].title, CARD_TEXT_NORMAL);
     element->display.block->fields.x = 240;
     element->display.block->fields.y = 145;
 
     element = window->entries[DEV_SLOT_LABEL];
-    element->display.draw_commands = func_80051B50(window->label_text, &card_selected_slot_label_source,
-                                                   CARD_TEXT_NORMAL);
+    element->display.draw_commands =
+        card_server_decode_fullwidth_text(window->label_text, &card_selected_slot_label_source, CARD_TEXT_NORMAL);
     element->display.block->fields.x = 352;
     element->display.block->fields.y = 145;
 
     element = window->entries[DEV_SLOT_TOWER_COUNT];
-    func_80051804(card_slot_header_cache[window->slot_index].tower_entry_count, 4, formatted_value);
+    card_server_format_int_space_padded(card_slot_header_cache[window->slot_index].tower_entry_count, 4,
+                                        formatted_value);
     card_server_convert_string_digits_to_small_glyphs(formatted_value);
     element->display.draw_commands = card_server_build_positioned_text_glyphs(window->value_text, formatted_value,
                                                                               CARD_TEXT_NORMAL);

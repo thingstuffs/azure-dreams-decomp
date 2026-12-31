@@ -26,7 +26,7 @@
       "bindings": {
         "0x80018E34": "0x8001B910",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -40,7 +40,7 @@
       "bindings": {
         "0x80018E34": "0x8001B918",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -54,7 +54,7 @@
       "bindings": {
         "0x80018E34": "0x8001BA0C",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -68,7 +68,7 @@
       "bindings": {
         "0x80018E34": "0x8001BA24",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -82,7 +82,7 @@
       "bindings": {
         "0x80018E34": "0x8001BA2C",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -96,7 +96,7 @@
       "bindings": {
         "0x80018E34": "0x8001BB5C",
         "0x800190B4": "0x8001C358",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -110,7 +110,7 @@
       "bindings": {
         "0x80018E34": "0x8001BB64",
         "0x800190B4": "0x8001C354",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -124,7 +124,7 @@
       "bindings": {
         "0x80018E34": "0x8001BB74",
         "0x800190B4": "0x8001C358",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -147,7 +147,7 @@
       "bindings": {
         "0x80018E34": "0x8001BBC4",
         "0x800190B4": "0x8001C358",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -170,7 +170,7 @@
       "bindings": {
         "0x80018E34": "0x8001BDBC",
         "0x800190B4": "0x8001C358",
-        "0x800182E4": "0x80019DFC"
+        "0x80019DFC": "0x80019DFC"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -199,8 +199,8 @@
       "vma": "0x800191c4",
       "size": 40,
       "bindings": {
-        "0x80016D08": "0x80018E34",
-        "0x80016D7C": "0x80018EA8"
+        "0x80018E34": "0x80018E34",
+        "0x80018EA8": "0x80018EA8"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },

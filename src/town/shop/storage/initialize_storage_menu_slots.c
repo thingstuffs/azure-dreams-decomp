@@ -16,7 +16,7 @@ void init_storage_menu_slots(AlternateStorageOwner *menu) {
         menu->parts[slot_index]->position->x = slot_index << 7;
     }
 
-    func_800B3558(menu->panel);
+    init_storage_menu_panel_rectangle(menu->panel);
 
     for (slot_index = ITEM_PART_LEFT_PANEL; slot_index < ITEM_PART_PANELS_END; slot_index++) {
         menu->parts[slot_index]->handler = menu->panel;
@@ -24,9 +24,9 @@ void init_storage_menu_slots(AlternateStorageOwner *menu) {
     }
 
     position_alternate_storage_cursors(menu);
-    func_800B2F88(&menu->parts[ITEM_PART_ICON_BASE]);
+    arrange_ten_objects_in_menu_columns_b(&menu->parts[ITEM_PART_ICON_BASE]);
     arrange_storage_item_columns(&menu->parts[ITEM_PART_NAME_BASE]);
-    func_800B331C(menu->parts);
+    position_item_menu_side_indicators_b(menu->parts);
     arrange_ten_objects_in_columns(&menu->parts[ITEM_PART_LABEL_BASE]);
     init_alternate_storage_cursors(menu);
     refresh_storage_page_slots_and_indicators(menu);

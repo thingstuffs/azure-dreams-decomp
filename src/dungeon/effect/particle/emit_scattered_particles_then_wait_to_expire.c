@@ -29,10 +29,10 @@ void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, Ob
                 particle->body.initial_ticks = 32;
                 particle->header.update_callback = func_8010D440;
                 motion = particle->header.position;
-                motion->x.w.i += (func_700750E0() & 0x3F) - 31;
-                motion->y.w.i += (func_700750E0() & 0x3F) - 31;
-                motion->z.w.i -= func_700750E0() & 0x1F;
-                motion->velocity_z.v = -((func_700750E0() & 0xFFFF) + 0x10000) * 2;
+                motion->x.w.i += (effects_rand() & 0x3F) - 31;
+                motion->y.w.i += (effects_rand() & 0x3F) - 31;
+                motion->z.w.i -= effects_rand() & 0x1F;
+                motion->velocity_z.v = -((effects_rand() & 0xFFFF) + 0x10000) * 2;
             }
         }
     }

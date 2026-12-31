@@ -20,7 +20,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevSaveDestinationNode *owner)
             card_server_printf(card_sme_assert_format, card_sme_assert_filename, 0xEE);
             card_server_exit(1);
         }
-        func_80040560(obj, card_dev_render_panel_hierarchy);
+        card_server_register_node(obj, card_dev_render_panel_hierarchy);
     } else {
 
         card_dev_destroy_command_panel(obj);

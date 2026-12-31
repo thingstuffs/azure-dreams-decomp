@@ -16,7 +16,7 @@ void init_emitter_colored_particle(EmitterParticleNode *node, TimedParticleEmitt
     s32 color;
 
     node->body.source_emitter = emitter;
-    func_70040A18(&node->header, effects_project_sprite_chain);
+    effects_register_node(&node->header, effects_project_sprite_chain);
     sprite = node->header.sprite;
     sprite->tpage_abr = BLEND_ADD;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

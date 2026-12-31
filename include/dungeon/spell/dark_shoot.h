@@ -56,7 +56,7 @@ typedef struct OwnerFollowingWork {
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y,
                                          s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
-ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle);
+ObjectNodeHeader *create_impact_chain(s16 x, s16 y, s16 z, s16 angle);
 void copy_effect_transform(MATRIX *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);

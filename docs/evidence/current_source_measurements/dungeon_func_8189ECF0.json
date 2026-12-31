@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/spell/deorock/update_deorock_spell.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_8189ECF0 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 482,
+  "tgt_words": 482,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "754bff061b32ddd5de5b3d62c8daa385363b532a0440675381dbbf3cd3db7319",
+  "bytes": 1928,
+  "target_bytes": 1928,
+  "link_vram": 2147632368,
+  "placement": "proven",
+  "generated_sha": "045cb2d75f10e7f3aa0abc82f35c5f387ee04c6f24af618481501987ef2ddf4c",
+  "retail_sha": "045cb2d75f10e7f3aa0abc82f35c5f387ee04c6f24af618481501987ef2ddf4c",
+  "object_sha": "3942f65dec9632034e879e9ce700b1cacb31480799efd46f6df37855c5f453ab",
+  "gate_config": "config/overlays/dungeon_r124w7_18becf0.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 4.75,
+  "id": "dungeon/func_8189ECF0",
+  "at": "2026-12-31T09:25:51Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

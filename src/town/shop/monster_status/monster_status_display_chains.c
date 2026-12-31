@@ -27,8 +27,8 @@ void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **part
 void build_monster_status_display(ShopFirstCallbackObject *status) {
     join_monster_status_display_chains(&status->display, status->parts);
     if (status->slot_index != CACHED_STATUS_PLAYER_SLOT) {
-        func_800B640C(status->actor, status->parts,
-                      status->texture);
+        init_monster_display_entry(status->actor, status->parts,
+                                   status->texture);
         return;
     }
     init_display_entry(status->actor, status->parts, status->texture);

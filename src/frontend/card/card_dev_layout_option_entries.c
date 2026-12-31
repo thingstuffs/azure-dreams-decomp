@@ -15,7 +15,8 @@ void card_dev_layout_option_entries(CardDevMenu10 *window) {
     entry->display.draw_commands = &card_dev_slot_option_sprite_commands;
 
     entry = window->entries[DEV_SLOT_DUNGEON_LABEL];
-    entry->display.draw_commands = func_80051B50(window->option_text, &card_dev_slot_option_text, CARD_TEXT_NORMAL);
+    entry->display.draw_commands =
+        card_server_decode_fullwidth_text(window->option_text, &card_dev_slot_option_text, CARD_TEXT_NORMAL);
     entry->display.block->fields.x = 385;
     entry->display.block->fields.y = 145;
 

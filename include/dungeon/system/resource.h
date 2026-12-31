@@ -6,7 +6,6 @@
 #include "engine/resource.h"
 #include "shared/resource_descriptor_table_data.h"
 #include "engine/scene/command_words.h"
-extern s32 func_8008AC84(s32);
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);
 s32 sum_resource_bytes(s32 entry_count);
 void shift_resource_entries_and_data(s32 count, s32 data_offset);

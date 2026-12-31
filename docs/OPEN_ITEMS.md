@@ -1,7 +1,7 @@
 # Open work
 
 <!-- generated:remaining-work -->
-As of landing 299, from [its account](../docs/landings/accuracy_299.md):
+As of landing 300, from [its account](../docs/landings/accuracy_300.md):
 
 | What is open | Count |
 | --- | ---: |

@@ -11,9 +11,7 @@
 #include "common.h"
 
 /* Imported declarations, one per address. */
-void func_80000DC8(void);
 #include "town/devkit.h"
-void func_80700ED8(s32, s32);
 s32 func_80700F98(s32);
 /* --- end of imports --- */
 

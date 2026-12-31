@@ -20,7 +20,7 @@ ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
             card_server_printf(card_options_assert_format, card_options_assert_filename, 0x151);
             card_server_exit(1);
         }
-        func_80040560(object, card_dev_render_panel_hierarchy);
+        card_server_register_node(object, card_dev_render_panel_hierarchy);
     } else {
         card_dev_destroy_command_panel(NODE_HEADER(panel));
         card_options_object_flags &= ~NODE_REMOVE;

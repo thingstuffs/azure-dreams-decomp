@@ -197,10 +197,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     ctx = Ctx(args.root)
     repo = ctx.repo
-    units = {}
-    for p in sorted((args.evidence / 'units').glob('*.json')):
-        d = json.loads(p.read_text())
-        units[d['summary']['unit']] = d
+    units = T.load_units(args.evidence)
     # home -> [(unit, index)] for the cross-image contiguity check
     where = defaultdict(list)
     for name, d in units.items():

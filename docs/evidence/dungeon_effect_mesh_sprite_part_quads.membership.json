@@ -1,0 +1,21 @@
+{
+  "module": "dungeon_effect_mesh_sprite_part_quads",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "sprite_part_quads.c",
+    "module_index": 134256
+  },
+  "members": [
+    "dungeon/func_800CB014",
+    "dungeon/func_800CB068"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that others call are called only from near by (call locality: dungeon/func_800CB068).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0xEB014..0xEB680 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

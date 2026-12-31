@@ -216,7 +216,6 @@ s32 can_continue_instant_text_at_byte(s8 value);
 void reset_cd_command_retry_state(void);
 
 #include "engine/cd/cd_command_queue.h"
-s32 func_8003E4FC(s32 event_code, void *event_data, s32 payload);
 
 void service_cd_command_queue(void);
 

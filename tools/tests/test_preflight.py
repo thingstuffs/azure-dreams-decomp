@@ -443,6 +443,34 @@ class StepTests(unittest.TestCase):
         s.commit({'src/b.c': 'int c;\n'})
         self.assertEqual(step(), 'the tree has no formatter')
 
+    def test_the_formatter_looks_at_every_file_that_it_was_asked_for(self):
+        s = Scratch()
+        tool = 'tools/format/format.py'
+        s.commit({tool: 'x\n', 'include/b.h': 'int b;\n'})
+        for own, says, fits in ((False, '2 files, 0 would change, 0 refused', True), (False, '1 files, 0 would change, 0 refused', False), (False, '', False), (False, 'fine', False), (False, '22 files', False),
+                                (True, '3 files, 0 would change, 0 refused', True), (True, '2 files, 0 would change, 0 refused', False), (True, '0 files, 0 would change, 0 refused', False)):
+            s.commit({tool: 'print(%r)\n' % says, 'src/a.c': 'int a;\n'})
+            s.base = git(s.root, 'rev-parse', 'HEAD^' if own else 'HEAD').strip()
+            if not own:                                                                     # two changed files; with `own` the program itself changed, so all three are asked
+                s.commit({'src/a.c': 'int c; /* %s */\n' % says, 'src/c.c': 'int d; /* %s */\n' % says})
+            pf = s.preflight()
+            pf.tmp.mkdir(parents=True, exist_ok=True)
+            if fits:
+                self.assertEqual(pf.step_format(), says)
+            else:
+                with self.assertRaisesRegex(P.StepFailure, 'was asked for %d files' % (3 if own else 2)):
+                    pf.step_format()
+
+    def test_a_name_that_git_would_quote_is_seen(self):
+        s = Scratch()
+        s.commit({'src/\u00e9.c': 'int c;\n', 'src/a "b"\t.c': 'int d;\n', 'src/c d.c': 'int e;\n'})
+        git(s.root, 'rm', '-q', 'src/a.c')
+        git(s.root, 'commit', '-qm', 'without')
+        pf = s.preflight()
+        self.assertEqual(sorted(pf.changed()), [('A', 'src/a "b"\t.c'), ('A', 'src/c d.c'), ('A', 'src/\u00e9.c'), ('D', 'src/a.c')])
+        self.assertIn('+++ b/src/\u00e9.c', P.git(s.root, 'diff', '--no-renames', s.base, 'HEAD'))
+        self.assertEqual(s.preflight(base='HEAD').changed(), [])
+
     def test_the_rules_of_the_layout_taken_away_stop_the_preflight(self):
         s = Scratch()
         s.commit({'tools/format/format.py': 'import pathlib\npathlib.Path("tools/format/clang-format.yaml").read_text()\n', 'tools/format/clang-format.yaml': 'x\n'})

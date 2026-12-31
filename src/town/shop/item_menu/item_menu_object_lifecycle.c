@@ -25,7 +25,7 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
         items = GAME_STATE->item_list;
         menu_state = NODE_BODY(object);
         menu_state->entries = items;
-        menu_state->count = func_800B0718();
+        menu_state->count = count_town_items_at_fixed_table_b();
         menu_state->list_head = list_head;
         count = menu_state->count;
         if (count != 0) {

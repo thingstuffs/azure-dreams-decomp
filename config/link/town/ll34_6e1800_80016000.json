@@ -42,7 +42,7 @@
     },
     {
       "row": "town/func_807619A4",
-      "tu": "src/town/system/context_boundary_adjustment.c",
+      "tu": "src/town/system/collision/position_bounds.c",
       "home": "town/func_80091B34",
       "foff": "0x6E19A4",
       "vma": "0x800161A4",
@@ -146,7 +146,7 @@
     },
     {
       "row": "town/func_80761DFC",
-      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032ECE4",
       "foff": "0x6E1DFC",
       "vma": "0x800165FC",
@@ -161,7 +161,7 @@
     },
     {
       "row": "town/func_80761ED0",
-      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032EDB8",
       "foff": "0x6E1ED0",
       "vma": "0x800166D0",

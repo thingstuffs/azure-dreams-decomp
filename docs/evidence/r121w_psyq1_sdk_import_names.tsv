@@ -645,8 +645,8 @@ dungeon_ovl_1829800	src/dungeon/menu/select.c	func_80066460	GetTPage	0x80066460
 dungeon_ovl_1829800	src/dungeon/menu/select.c	func_8006658C	AddPrim	0x8006658c
 dungeon_ovl_1829800	src/dungeon/menu/select.c	func_80066708	SetPolyG4	0x80066708
 dungeon_ovl_1829800	src/dungeon/menu/select.c	func_80067F20	SetDrawMode	0x80067f20
-town_shop_stat_panel	src/town/shop/stat_panel.c	func_80067014	DrawSync	0x80067014
-town_shop_stat_panel	src/town/shop/stat_panel.c	func_800672D8	LoadImage	0x800672d8
+town_shop_stat_panel	src/town/shop/stat_display.c	func_80067014	DrawSync	0x80067014
+town_shop_stat_panel	src/town/shop/stat_display.c	func_800672D8	LoadImage	0x800672d8
 town_textured_resource_strips_g00571	src/town/map/textured_resource_strips_g00571.c	func_800644B8	rsin	0x800644b8
 town_textured_resource_strips_g00571	src/town/map/textured_resource_strips_g00571.c	func_80064584	rcos	0x80064584
 town_textured_resource_strips_g00571	src/town/map/textured_resource_strips_g00571.c	func_80066460	GetTPage	0x80066460

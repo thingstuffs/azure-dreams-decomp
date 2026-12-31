@@ -33,7 +33,7 @@ void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y) {
                 rect.h = top_offset + 32;
                 draw_y = 128;
             }
-            func_8006E91C(&rect, draw_x, draw_y);
+            old_minigame_MoveImage(&rect, draw_x, draw_y);
         }
     }
 }

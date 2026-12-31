@@ -1,0 +1,22 @@
+{
+  "module": "frontend_card_cardslot",
+  "ledger_group": {
+    "container": "main",
+    "module": "cardslot.c",
+    "module_index": 134241
+  },
+  "members": [
+    "main/func_800206C8",
+    "main/func_800207D4",
+    "main/func_80020830"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "The routines load the file name (0x804007CC) and the assert text (0x804007A4) of the image; the compiler shares an unnamed literal only inside one translation unit, and the file name reads cardslot.c.",
+    "Decision 72: proven (string literals).",
+    "Members are the contiguous registered home rows 0x2706C8..0x27087C at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

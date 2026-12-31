@@ -14,7 +14,7 @@ void init_storage_owner_menu_parts(StorageMenuObject *obj) {
         obj->parts[slot_index]->position->x = slot_index << 7;
     }
 
-    func_800B3558(obj->strips);
+    init_storage_menu_panel_rectangle(obj->strips);
 
     for (slot_index = ITEM_PART_LEFT_PANEL; slot_index < ITEM_PART_PANELS_END; slot_index++) {
         obj->parts[slot_index]->handler = obj->strips;
@@ -23,9 +23,9 @@ void init_storage_owner_menu_parts(StorageMenuObject *obj) {
 
     position_storage_menu_cursor_pair(obj);
     arrange_ten_objects_in_menu_columns(&obj->parts[ITEM_PART_ICON_BASE]);
-    func_800B49A8(&obj->parts[ITEM_PART_NAME_BASE]);
-    func_800B4A60(obj->parts);
-    func_800B474C(&obj->parts[ITEM_PART_LABEL_BASE]);
+    arrange_storage_item_columns_b(&obj->parts[ITEM_PART_NAME_BASE]);
+    position_item_menu_side_indicators_c(obj->parts);
+    arrange_ten_objects_in_columns_b(&obj->parts[ITEM_PART_LABEL_BASE]);
     init_storage_cursor(obj);
     update_storage_display(obj);
 }

@@ -101,7 +101,7 @@ beat these to get a "new record"; in the gym an equal
 number already gets the sound of a record, and in the snowball game a full 64 always counts as one.
 [Mole](../../src/town/scene/monster_bash/init_sbs09_scene.c),
 [tako](../../src/town/scene/monster_bash/init_sbs42_scene_and_tako_score_floor.c),
-[snowball](../../src/town/scene/bowling/init_sbs12_scene.c),
+[snowball](../../src/town/scene/bowling/snowballs.c),
 [gym](../../src/town/minigame/initialize_gym_minigame.c),
 [race](../../src/town/minigame/keima/start_race_track_minigame.c)
 

@@ -633,7 +633,7 @@
     },
     {
       "row": "dungeon/func_812900F0",
-      "tu": "src/town/player/no_op_town_player_update.c",
+      "tu": "src/town/player/player.c",
       "home": "town/func_80092860",
       "foff": "0x12B00F0",
       "vma": "0x801608f0",
@@ -758,7 +758,7 @@
     },
     {
       "row": "dungeon/func_812903E8",
-      "tu": "src/town/player/no_op_town_player_update.c",
+      "tu": "src/town/player/player.c",
       "home": "town/func_80092860",
       "foff": "0x12B03E8",
       "vma": "0x80160be8",

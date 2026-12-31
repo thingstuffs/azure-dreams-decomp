@@ -28,11 +28,6 @@ u8 *resolve_entry_with_override_49(struct SceneObjectSet *set, s32 unused, s32 p
 u8 *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags,
                                         struct SceneObjectSet *set, s32 selection);
 
-/* Placed entry points for update_entry_flags_and_get_response. */
-u8 *func_80018044(ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
-u8 *func_800181C8(ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
-u8 *func_800182E4(ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
-
 extern ScenePositionTemplate flag_20_choice_position_template;
 
 extern s16 flag_20_choice_position_flags[];

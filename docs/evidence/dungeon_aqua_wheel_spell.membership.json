@@ -1,0 +1,25 @@
+{
+  "module": "dungeon_aqua_wheel_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "aqua_wheel.c",
+    "module_index": 134244
+  },
+  "members": [
+    "dungeon/func_81988800",
+    "dungeon/func_81988C1C",
+    "dungeon/func_81988E48",
+    "dungeon/func_819892A4",
+    "dungeon/func_81989320",
+    "dungeon/func_81989558"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x19A8800..0x19AE800 is loaded as one unit to 0x80024000 (load record native_19a8800_80024000), and its first word points to update_aqua_wheel_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x19A881C..0x19A9AA4 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

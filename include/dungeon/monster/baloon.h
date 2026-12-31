@@ -110,9 +110,6 @@ struct SpriteFrameState;
 void create_timed_collision_effect(struct ActorRecord *unused_actor, struct ObjectPosition *origin_ptr_in,
                                    struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 
-/* Linked copy of random_below_limit. */
-s32 func_80167088(s32);
-
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum BaloonState {
     BALOON_STATE_TELEPORT = 0x17, /* teleport to another tile */

@@ -27,17 +27,17 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
                 func_7010AE28(particle, emitter, position, sprite);
                 particle->body.remaining_ticks = 40;
                 particle->body.initial_ticks = 40;
-                particle->body.angle = (func_700750E0() & 0x1F) << 7;
+                particle->body.angle = (effects_rand() & 0x1F) << 7;
                 particle->body.radius = 50;
                 particle_pos = particle->header.position;
                 particle->body.origin_x = position->x.w.i;
                 particle->body.origin_y = position->y.w.i;
                 particle->header.update_callback = D_8010AA44;
                 particle_pos->x.w.i =
-                    particle->body.origin_x + (particle->body.radius * func_7006DD28(particle->body.angle) >> 12);
+                    particle->body.origin_x + (particle->body.radius * effects_rcos(particle->body.angle) >> 12);
                 particle_pos->y.w.i =
-                    particle->body.origin_y + (particle->body.radius * func_7006DC5C(particle->body.angle) >> 12);
-                particle_pos->z.w.i = position->z.w.i - (func_700750E0() & 0x3F);
+                    particle->body.origin_y + (particle->body.radius * effects_rsin(particle->body.angle) >> 12);
+                particle_pos->z.w.i = position->z.w.i - (effects_rand() & 0x3F);
             }
         }
     }

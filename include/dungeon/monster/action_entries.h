@@ -21,6 +21,4 @@ void begin_monster_hop_to_tile(struct ActorRecord *body, struct ObjectPosition *
 void update_clown_replacement(struct ActorRecord *body, struct ObjectPosition *position,
                               struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-void func_80042B68(struct ActorRecord *owner, signed char match_type);
-
 #endif

@@ -22,7 +22,7 @@ s32 old_mole_initialize(void) {
 
     old_minigame_set_resident_bit(F_sbs09_pad05);
     old_minigame_load_default_object_palette(7);
-    func_800351A8(0x3E, CATALOG_MARK_AVAILABLE);
+    old_minigame_set_packed_2bit_flag(0x3E, CATALOG_MARK_AVAILABLE);
 
     object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
     i = MOLE_COLUMN_REMAINING;
@@ -103,5 +103,4 @@ s32 old_mole_initialize(void) {
     return 0;
 }
 
-/* The case order of the switch and the position of anchor among the declarations are needed to match the
- * original. */
+/* The order of the cases and the position of anchor among the declarations decide the order of the code. */

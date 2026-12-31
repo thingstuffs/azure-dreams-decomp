@@ -59,20 +59,6 @@ extern s16 progress_choice_reset_flag;
 extern struct SceneObjectSet general_store_initial_object_sets[];
 extern struct SceneObjectSet general_store_ready_object_sets[];
 extern struct SceneObjectSet *general_store_active_sets;
-s32 func_8001A510(s32 code);
-void func_8001A418(s32 code);
-void func_8001A490(s32 code);
-s32 func_8001A7F8(void);
-s32 func_80019A04(void *table, s32 key, s32 context);
-s32 *func_80019ABC(void *table, void *state, s32 key, s32 context);
-s32 func_80019880(void);
-/* Placed copy of is_held_item. */
-s32 func_800196F4(s32 expected_second, s32 expected_first);
-void func_80018F74(s32 value0, s32 value1, s32 value2, s32 value3);
-/* Placed copy of find_carried_item_index. */
-s32 func_8001979C(s32 match_byte_1, s32 match_byte_0);
-void func_800187AC(void);
-s32 func_80019814(void *object, s32 index);
 #include "town/scene.h"
 u8 *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 u8 *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_index, s32 person_id);

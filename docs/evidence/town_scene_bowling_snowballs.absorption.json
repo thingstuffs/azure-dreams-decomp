@@ -1,0 +1,244 @@
+{
+  "module": "town_scene_bowling_snowballs",
+  "retired_modules": [
+    {
+      "container": "town",
+      "genuine_aspsx": {
+        "evidence": "docs/evidence/town_ovl_4f9100.recipe.json",
+        "flags": [
+          "-0"
+        ]
+      },
+      "headers": [
+        "include/town/scene/bowling/init_sbs12_scene.h"
+      ],
+      "imports": [
+        {
+          "evidence": "docs/evidence/town_ovl_4f9100.imports.json",
+          "foff": 5214208,
+          "kind": "data",
+          "owner": "retail_asset:town:r121m_scene_4f9000",
+          "symbol": "D_80016000",
+          "view_bytes": 4,
+          "vma": 2147573760
+        },
+        {
+          "evidence": "docs/evidence/town_ovl_4f9100.imports.json",
+          "foff": 5219584,
+          "kind": "data",
+          "owner": "retail_asset:town:r121m_scene_4f9000",
+          "symbol": "D_80017500",
+          "view_bytes": 4,
+          "vma": 2147579136
+        },
+        {
+          "evidence": "docs/evidence/town_ovl_4f9100.imports.json",
+          "foff": 5219764,
+          "kind": "data",
+          "owner": "retail_asset:town:r121m_scene_4f9000",
+          "symbol": "D_800175B4",
+          "view_bytes": 4,
+          "vma": 2147579316
+        },
+        {
+          "evidence": "docs/evidence/town_ovl_4f9100.imports.json",
+          "foff": 5219768,
+          "kind": "data",
+          "owner": "retail_asset:town:r121m_scene_4f9000",
+          "symbol": "D_800175B8",
+          "view_bytes": 4,
+          "vma": 2147579320
+        },
+        {
+          "kind": "function",
+          "symbol": "func_8001AD60",
+          "vma": 2147578776,
+          "basis": "same-image copy of clear_script_flag_bit: home func_8001AD60, original import func_80017398 at 0x80017398; whole-module recertification preserves this address"
+        }
+      ],
+      "key": "town_ovl_4f9100",
+      "members": [
+        {
+          "foff": 5214464,
+          "function": "func_80016100",
+          "id": "town/func_80579100",
+          "size": 104,
+          "source": "src/town/scene/bowling/init_sbs12_scene.c",
+          "vma": 2147574016
+        }
+      ],
+      "membership_evidence": "docs/evidence/town_ovl_4f9100.membership.json",
+      "name": "ovl_4f9100.c",
+      "owned_data": [],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "region": "r121m_scene_4f9000",
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/town_ovl_4f9100.membership.json",
+        "docs/evidence/town_ovl_4f9100.imports.json",
+        "docs/evidence/r121m_ovl_4f9100.rowbase.json",
+        "docs/evidence/town_ovl_4f9100.recipe.json",
+        "docs/evidence/town_scene_loader_receipt.json"
+      ],
+      "source": "src/town/scene/bowling/init_sbs12_scene.c"
+    }
+  ],
+  "frozen_inputs": {
+    "include/shared/word_blocks.h": "e49d2b2357008e581aa3456f9b6252581943ce41ca737dfd7adcd03aacf99ffd",
+    "docs/evidence/town_ovl_4f9100.membership.json": "0a24254a998bf675add1829e548fa8ad2dc0f947d2e3f480ab59e9d35e2f40bf",
+    "include/town/scene/position_entry.h": "34b5caed4860f92adfe82c5b688d4959099057448520d1285e2ccaa53bbb5dbd",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/town/devkit/host_services.h": "7a9a918e9f7ff8fda52de933cb9fd32b34c96a0e27fd9884402b5db64288b4d7",
+    "include/town/scene/object.h": "91dc01294a5e9208590228bec9dc817b2c489d159d2f47c55e29810d4fe95012",
+    "include/shared/item_menu.h": "8b777184ac998a5515af05f54383ea3ce79ba9fb7bc1a6ae26223568037cbd2f",
+    "include/town/minigame/betting_game.h": "6ccbf6c4006b7cf8a3b6df0b53e15cf43b4becf7271836858e7b2a6deeba8482",
+    "include/shared/town_services.h": "c0fcfc4799e45cb9b01e6ff4ad0c35f91b6a30d890510c2466c30938d3d3e87e",
+    "include/shared/town_pointees.h": "0882f31691a23d1b128b2cfa78470f1b93201fcc22855cd64cf8394dc82e6b32",
+    "include/shared/movie_list.h": "1f39fa32c16296a71ac28188530e95ba82e844d468d25d0db448bfcca58b47ed",
+    "docs/evidence/town_ovl_4f9100.imports.json": "293c1ad9025a9bf977b8392f68f8c9c0c7535309af53dcda6f8fed552ba59b21",
+    "include/town/player/state.h": "a751a1e2b616c7dd69c67b3b68462a256869d8cdca76692a06d4df96fd336b37",
+    "include/script_symbols.h": "2c5759c3d473868662e20df884fff2d7ae8f36ae9c08bdc9d2a310cd030acf07",
+    "include/shared/town_lookup_data.h": "d8af61190a0c55258b868542df85aeb08371ff65b68e3181963da82d3dc5fd81",
+    "include/town/player/state_fields.h": "e1c24a15422eefff416a0a335c568fd02aa9c92f37e338a8cc72fc67f1ef5ee4",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/town/devkit/flag_tables.h": "b163d21ea362e9906879b4cb059b081dc31936511ad826398f16c1e71d02c17a",
+    "include/shared/object_flags.h": "28754e3555e40ce3c2dd13a4d71b62b79a79d527cf8cd9d57358e9820bfc59f2",
+    "include/common.h": "71578d28090c16d46d624bd24b0080ac8675de22e5484ddab5e9cf284b460bf7",
+    "include/town/map/variant_data.h": "78a6eb71b018cd49576ad67b5b3d66d153adc5e432622579d63f8b2948ce72fa",
+    "include/town/player/record.h": "c3c4b16e35924c9712062dab2f0edf41967b64e7cdd548e2865c076d68a7dfc5",
+    "docs/evidence/town_ovl_4f9100.recipe.json": "d31f5681f9fb554c7e607f61c5daebced4d6e63e8405e5f6d7d3b4882533ab59",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/town/devkit/runtime_callback_owner_data.h": "db70849eab6e6da0297fae55bcdd3687ceb12fce429fdf34c08822ed22d0524f",
+    "include/shared/position_views.h": "a1bd3e6461a5fe6079e324da10719f1c5fc8a7780b5fdb2bf14ae4aa331e29f0",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/slus/display_commands.h": "e9c59f6e9aec609ac6cc31d28fcc5dd91263db0b2c9acbe85e959a6400b3ad1a",
+    "include/town/scene/corrected_probe_samples_data.h": "64cbec19a7bc6fda9beb02fc24e60c3b85afbb50da7b970743e955927c574ee8",
+    "include/town/scene/service.h": "831f4db5ea43d0fc7d4761196544efa4c1337aad3ce0cde61935109931cb7b63",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/shared/town_state.h": "121a30e3062d5db38672b556f6bd0daadbe72169085a9b500cac6b2ed6109f25",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/shared/timed_stream.h": "d0859a2362b10310feb836ed2a8cfdf378ec32e0c9dfbceaff1b788d6fc8d0bc",
+    "docs/evidence/r121m_ovl_4f9100.rowbase.json": "c3e5fd2f286bf8cbd047394f3ee6eb913695d088838db27accb3795eadaff13e",
+    "include/town/scene/collision.h": "9cf7173c45b98e2677693e0ce74dd1b1af76b9fc8c797fd012804b6a547d9a32",
+    "include/shared/town_object.h": "a874d0279125851f86d05df6409aa8322da77a5eb6ef52756721db536930eb7b",
+    "include/shared/record_ptrs.h": "e14083f6ae4d1fd57cb2f4a7608ee6a819d6c77470492275c708a11f318eafb5",
+    "include/shared/town_handler.h": "636cc77b7542068db8d9673d7b0da0d19a5d69ce1786d817c16b59f5816528a5",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "include/shared/minigame_body.h": "08c42d6a9a1eacea3d3f741514bfc13d6d6dd37625dbe8c74b738b45270845c5",
+    "include/shared/sprite_source.h": "296ae11bebb66a4c63095494bb8823d2631e2ff9907c6a9338c94d74ea912555",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/town/data.h": "53671790d16536769f552db2d762d822483aa354507ac8de6fed2ed73e0b3eea",
+    "include/shared/sprite_part_command.h": "d11609f10f66d8f21941ebde1a685ae62c16a8501799a02f363d585e0acb692f",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "include/shared/resident_resources.h": "588a78632faad7def60a5aa3cc47ab9f9597d60435c8d4c6fc2614c978846031",
+    "include/town/scene/bowling/init_sbs12_scene.h": "09fa950684e592ef980ad33c202927b585bf5a5f0bf8d99c5a40230f8e67ee41",
+    "include/shared/game_state.h": "29c4a00f827524a980d1f90c0057ae430eef24a1ad09447fb5cdec9854cc92bc",
+    "include/shared/town_event_state.h": "edb756f4858f8555dcb9aacebe0cda4bd2e1485da98bbf7949b38158f4fb86f1",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/shared/town_root.h": "a29668e70de003ed4918bd1ab6fab6d8af9c25d16861370557e337592524f733",
+    "include/shared/entity.h": "fdf23c19d60e4030c9345ce56585ba9258dbf41fc29a1905eef0f15ba483b4d5",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "docs/evidence/town_scene_loader_receipt.json": "a91ca224415bf982dfe133d89d136aea695eb81e21f53cd8803c57d737459a48",
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/town/shop/item_lookup.h": "7a0ba76cfdc9cfb5b7cd052d018a47f84713d7254145d40107702201fabd37b1",
+    "include/town/scene/list_setup.h": "ac6d20d3585793f74111c62d425b99d216ded6b7a23d2914a64d9b2a39ee7981",
+    "src/town/scene/bowling/init_sbs12_scene.c": "470accc3c357a007a119a2bab91ebdef992ea447897684efdb1a93abe9256310"
+  },
+  "previous_inline": [
+    {
+      "tu_old": "src/town/modules/ovl_4f9100.c",
+      "tu_new": "src/town/scene/bowling/init_sbs12_scene.c",
+      "member": "src/town/func_80579100.c",
+      "member_id": "town/func_80579100",
+      "manifest_key": "town_ovl_4f9100",
+      "order": 1,
+      "offset": 51,
+      "source_sha256": "50b79813c11acea607de661f273ad5f19c2e535a1c4f98797c2339618cd8c4f7",
+      "bytes": 707,
+      "inlined_bytes": 707,
+      "original_includes": [
+        "town/scene/bowling/init_sbs12_scene.h",
+        "town/player/state.h"
+      ]
+    }
+  ],
+  "identity": {
+    "module": "town_scene_bowling_snowballs",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 3,
+    "member_text_bytes": 248,
+    "switch_tables": [],
+    "switch_rodata_sha256": null,
+    "switch_relocations": [],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "town/func_80579100",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80579168",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_80579188",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 248,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 21,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "town/func_80579100",
+        "members": [
+          "town/func_80579100"
+        ],
+        "text": 104,
+        "source": "src/town/scene/bowling/init_sbs12_scene.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_80579168",
+        "members": [
+          "town/func_80579168"
+        ],
+        "text": 32,
+        "source": "src/town/scene/bowling/get_snowball_best_score.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_80579188",
+        "members": [
+          "town/func_80579188"
+        ],
+        "text": 112,
+        "source": "src/town/scene/bowling/tick_cycling_threshold_counter.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "2ea481c3ed60215798d7115ca82f81bc4aca31e5230c076d9d8dc12f8e103882",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

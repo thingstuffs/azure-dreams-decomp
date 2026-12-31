@@ -91,7 +91,7 @@
       "bindings": {
         "0x80018E34": "0x80018E04",
         "0x800190B4": "0x8001925C",
-        "0x800182E4": "0x800181C8"
+        "0x80019DFC": "0x800181C8"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
     },
@@ -359,7 +359,7 @@
     },
     {
       "row": "town/func_806160B0",
-      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032ECE4",
       "foff": "0x5960B0",
       "vma": "0x800178B0",
@@ -374,7 +374,7 @@
     },
     {
       "row": "town/func_80616184",
-      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/main.c",
       "home": "town/func_8032EDB8",
       "foff": "0x596184",
       "vma": "0x80017984",

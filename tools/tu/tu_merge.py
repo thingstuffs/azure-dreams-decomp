@@ -48,7 +48,7 @@ hashes and inline records survive in the new absorption proof; allocated-data
 modules and modules with existing placement descriptors require a separate
 allocation/placement consolidation and are refused.
 Optional evidence_level/evidence_ids fields are emitted in each source's opening
-comment. runtime_anchors maps individually evidenced D_XXXXXXXX imports to a
+comment. The level also decides the confidence of the rows in ledger/modules.jsonl. runtime_anchors maps individually evidenced D_XXXXXXXX imports to a
 declaration, basis and review_inputs (or evidence). Address-only views default
 to one byte; explicit view_bytes records a bounded declaration view without
 retail storage or allocation claims. They are never inferred from a range.
@@ -298,12 +298,25 @@ def evidence_line(spec):
     lvl = spec.get('evidence_level')
     if not lvl:
         return ''
-    kind = {'proven': 'proven (string literals)'}.get(lvl, 'inferred (adjacency/recipe/locality), %s' % lvl)
+    kind = {'proven': 'proven (string literals)', 'signed': 'signed (switch tables, small data)'}.get(
+        lvl, 'inferred (adjacency/recipe/locality), %s' % lvl)
     if spec.get('group'):
         kind += ' - group ' + spec['group']
     ids = spec.get('evidence') or []
     shown = ', '.join(ids[:8]) + (' (+%d more)' % (len(ids) - 8) if len(ids) > 8 else '')
     return 'Original-file evidence: %s%s.' % (kind, (' - ' + shown) if shown else '')
+
+
+def ledger_confidence(spec, ids, assign):
+    """The confidence of the file's rows in ledger/modules.jsonl: 'proven' when the spec is proven, or when every member
+    was a proven row of one and the same module before; an inferred spec never gets more than 'strong'."""
+    level = spec.get('evidence_level') or ''
+    if level == 'proven':
+        return 'proven'
+    was = {r['id']: (r['confidence'], r['container'], r['module']) for r in assign}
+    before = {was.get(i, ('', '', '')) for i in ids}
+    kept = not level.startswith('inferred') and len(before) == 1 and before.pop()[0] == 'proven'
+    return 'proven' if kept else 'strong'
 
 
 # --------------------------------------------------------------- compiling
@@ -1424,7 +1437,8 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
                 view_bytes_method=sizes, address_only_anchors=anchor_claims), indent=2) + '\n')
         group = dict(container=container, module=Path(srcp).name, module_index=index)
         index += 1
-        assign = [r for r in assign if r['id'] not in ids] + [dict(id=m['id'], **group, confidence='strong') for m in ms]
+        confidence = ledger_confidence(spec, [m['id'] for m in ms], assign)
+        assign = [r for r in assign if r['id'] not in ids] + [dict(id=m['id'], **group, confidence=confidence) for m in ms]
         recipe = dict(cfg=cfg, row_asflags='')
         entry = dict(
             key=key, container=container, name=Path(srcp).name, region=region['region'], source=srcp,
@@ -1446,7 +1460,7 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
             if dpath != srcp:
                 fr.remove(dpath)
                 retired_data[dpath] = srcp
-            assign = [r for r in assign if r['id'] != data['id']] + [dict(id=data['id'], **group, confidence='strong')]
+            assign = [r for r in assign if r['id'] != data['id']] + [dict(id=data['id'], **group, confidence=confidence)]
             if not rlo <= data['foff'] < data['foff'] + data['size'] <= rhi:
                 raise Refused('switch allocation outside the module load region: ' + data['id'])
             evidence_files.append(ev + '.switch.json')
@@ -1472,9 +1486,9 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
         if span_ev:
             basis.insert(0, span_ev)
         elif evidence_line(spec):
-            basis.insert(0, evidence_line(spec) + ' Grouping by tools/tu/infer_groups.py (group %s); every '
-                         'join is a byte fact read with a model (call locality, private data, cross-image '
-                         'order), never decisive alone.' % spec.get('group', '?'))
+            grouping = (' Grouping by tools/tu/infer_groups.py (group %s); every join is a byte fact read with a model '
+                        '(call locality, private data, cross-image order), never decisive alone.' % spec.get('group', '?'))
+            basis.insert(0, evidence_line(spec) + ('' if spec['evidence_level'] == 'proven' else grouping))
         basis.append('Members are the contiguous registered home rows 0x%X..0x%X at one uniform recipe; '
                      'tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the '
                      'members compiled one by one (code bytes and relocations).' % (ms[0]['foff'],
@@ -1711,7 +1725,8 @@ def make_spec(root, span_id, evdir, ranked):
     if row is None:
         raise Refused('span %s not in %s' % (span_id, ranked))
     unit = span_id.split('#')[0]
-    d = json.loads((Path(evdir) / 'units' / (unit.replace('/', '__') + '.json')).read_text())
+    import tu_lib as T
+    d = T.load_unit(evdir, unit)
     lo, hi = int(row['foff_first'], 16), int(row['foff_end'], 16)
     ids = [f['row'] for f in d['functions'] if lo <= f['foff'] < hi]
     if None in ids:
@@ -1908,9 +1923,9 @@ def restore(root, base):
 
 def span_evidence(evdir, spec, members):
     """One-sentence literal-pool basis from the tu_evidence unit holding these members."""
+    import tu_lib as T
     want = {m['id'] for m in members}
-    for p in sorted(Path(evdir, 'units').glob('*.json')):
-        d = json.loads(p.read_text())
+    for _, d in sorted(T.load_units(evdir).items()):
         byrow = {f['row']: f for f in d['functions'] if f['row']}
         if not want <= set(byrow):
             continue

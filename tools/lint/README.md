@@ -821,6 +821,19 @@ that has to stay is a row of `bound_names_known.tsv` or `callback_names_known.ts
 exits 0, or 3 with `--need-disc`. The preflight runs them as `bound-names` and `callback-names`, with its BASE and with the disc
 required; `test_place_names.py` has passing and failing cases.
 
+## Routines called by their address
+
+`python3 tools/lint/address_calls.py` refuses an address symbol (`func_XXXXXXXX`) in the code of `src/` or `include/` when the routine
+has a name in `config/names.tsv`, when only declarations of it are left, and when it has no name and no reason is given.
+`address_calls_known.tsv` lists what stays: symbol, class, every file that uses the symbol and every file that declares it, each with
+the count, and the reason, so a further call or prototype of a listed symbol is refused too, also in place of another one. The check
+exits 1 on any other use and on a row that no longer fits, and 2 when a folder, `names.tsv`, the list or the base could not be read;
+`--write-known` only drops rows and lowers counts, and `--base REV` refuses a list that grew and shows a changed class or reason. A
+file that git shows as renamed between `REV` and `HEAD` keeps its counts, so a move has to be committed first. The check does not see
+another caller in the same file under the same count, it does not look for a call through a number, and it does not check what a call
+reaches at each of its places. The preflight runs it as `address-calls` with its BASE;
+`test_address_calls.py` has passing and failing cases.
+
 ## Bare blocks
 
 `python3 tools/lint/bare_blocks.py --check` refuses a brace block that stands alone as a statement in `src/` or `include/`: the

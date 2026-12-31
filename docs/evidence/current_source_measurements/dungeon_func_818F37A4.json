@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/dungeon/spell/lesleep/update_lesleep_spell.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects dungeon/func_818F37A4 --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 627,
+  "tgt_words": 627,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "6e51d6cef71455d9c28f778a90db2f3732977fa94b1935514040e36c63b9661d",
+  "bytes": 2508,
+  "target_bytes": 2508,
+  "link_vram": 2147635108,
+  "placement": "proven",
+  "generated_sha": "92b2e5b997dd6961f62dc92463962701d171928b9f6e29d0e68c03a0bb03c6f8",
+  "retail_sha": "92b2e5b997dd6961f62dc92463962701d171928b9f6e29d0e68c03a0bb03c6f8",
+  "object_sha": "39a6d212421eebd6cf07c322eb4cbd90f39c34262acdffdc3580f0fe445f1ebb",
+  "gate_config": "config/overlays/dungeon_copy_19137a4.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 4.68,
+  "id": "dungeon/func_818F37A4",
+  "at": "2026-12-31T09:26:05Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

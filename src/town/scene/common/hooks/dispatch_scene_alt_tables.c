@@ -7,5 +7,6 @@
 
 /* Call the shared handler with the two fixed tables and supplied values. */
 u8 *dispatch_scene_alt_tables(SceneObjectSet *request, s32 unused, s32 selection) {
-    return func_800182E4(scene_state_dispatch_entries, scene_state_required_flags, request, selection);
+    return update_entry_flags_and_get_response(scene_state_dispatch_entries, scene_state_required_flags, request,
+                                               selection);
 }

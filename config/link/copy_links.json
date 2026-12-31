@@ -978,6 +978,34 @@
     "source": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c"
    }
   },
+  "dungeon/func_8132ED0C": {
+   "func_8017165C": {
+    "copy": "func_80167088",
+    "foff": "0x1350088",
+    "source": "src/dungeon/monster/common/random_below_limit.c"
+   }
+  },
+  "dungeon/func_8132EF00": {
+   "func_8017165C": {
+    "copy": "func_80167088",
+    "foff": "0x1350088",
+    "source": "src/dungeon/monster/common/random_below_limit.c"
+   }
+  },
+  "dungeon/func_8132F04C": {
+   "func_8017165C": {
+    "copy": "func_80167088",
+    "foff": "0x1350088",
+    "source": "src/dungeon/monster/common/random_below_limit.c"
+   }
+  },
+  "dungeon/func_81330540": {
+   "func_8017165C": {
+    "copy": "func_80167088",
+    "foff": "0x1350088",
+    "source": "src/dungeon/monster/common/random_below_limit.c"
+   }
+  },
   "dungeon/func_81330A98": {
    "func_81087200": {
     "copy": "func_80167A2C",
@@ -1065,13 +1093,6 @@
     "copy": "func_800261F0",
     "foff": "0x2631F0",
     "source": "src/frontend/libcard/state/card_boot_poll_status_and_dismiss_dialog.c"
-   }
-  },
-  "main/func_8001351C": {
-   "func_80025494": {
-    "copy": "func_800263C0",
-    "foff": "0x2633C0",
-    "source": "src/frontend/libcard/enter_card_write_progress.c"
    }
   },
   "main/func_80014584": {
@@ -1353,6 +1374,11 @@
    "func_80019C68": "func_80019928"
   },
   "town/func_8046F640": {
+   "func_80019BC0": {
+    "copy": "func_80019880",
+    "foff": "0x3F2880",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80019A04",
    "func_80019DFC": "func_80019ABC",
    "func_8001B0C8": "func_8001A7F8"
@@ -1361,6 +1387,11 @@
    "func_80019C68": "func_80019928"
   },
   "town/func_8046F730": {
+   "func_80019BC0": {
+    "copy": "func_80019880",
+    "foff": "0x3F2880",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80019A04",
    "func_80019DFC": "func_80019ABC",
    "func_8001B0C8": "func_8001A7F8"
@@ -1381,6 +1412,11 @@
    "func_80019A34": "func_800196F4"
   },
   "town/func_8046FA3C": {
+   "func_80019BC0": {
+    "copy": "func_80019880",
+    "foff": "0x3F2880",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80019A04",
    "func_80019DFC": "func_80019ABC"
   },
@@ -1438,6 +1474,16 @@
    "func_8001D8C4": "func_80019618"
   },
   "town/func_80470098": {
+   "func_80019B54": {
+    "copy": "func_80019814",
+    "foff": "0x3F2814",
+    "source": "src/town/scene/library_of_scenes/apply_choice_flag_if_unblocked.c"
+   },
+   "func_80019BC0": {
+    "copy": "func_80019880",
+    "foff": "0x3F2880",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001ADE0": "func_8001A510",
    "func_8001D8C4": "func_80019618"
   },
@@ -1657,6 +1703,18 @@
   },
   "town/func_80480468": {
    "func_80018C4C": "func_80016B20"
+  },
+  "town/func_80481098": {
+   "func_80018E34": {
+    "copy": "func_80016D08",
+    "foff": "0x400D08",
+    "source": "src/town/scene/common/carried_item_list.c"
+   },
+   "func_80018EA8": {
+    "copy": "func_80016D7C",
+    "foff": "0x400D7C",
+    "source": "src/town/scene/common/carried_item_list.c"
+   }
   },
   "town/func_80481244": {
    "func_8001932C": "func_80017200"
@@ -2273,6 +2331,11 @@
    "func_80019C68": "func_80017A48"
   },
   "town/func_806971A4": {
+   "func_80019BC0": {
+    "copy": "func_800179A0",
+    "foff": "0x6189A0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80017B24",
    "func_80019DFC": "func_80017BDC",
    "func_8001B0C8": "func_80018820"
@@ -2281,6 +2344,11 @@
    "func_80019C68": "func_80017A48"
   },
   "town/func_8069725C": {
+   "func_80019BC0": {
+    "copy": "func_800179A0",
+    "foff": "0x6189A0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80017B24",
    "func_80019DFC": "func_80017BDC",
    "func_8001B0C8": "func_80018820"
@@ -2289,6 +2357,11 @@
    "func_80019C68": "func_80017A48"
   },
   "town/func_80697314": {
+   "func_80019BC0": {
+    "copy": "func_800179A0",
+    "foff": "0x6189A0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019D44": "func_80017B24",
    "func_80019DFC": "func_80017BDC",
    "func_8001B0C8": "func_80018820"
@@ -2301,6 +2374,20 @@
    "func_80019DFC": "func_80017BDC",
    "func_8001A7B0": "func_800187D8",
    "func_8001ACE8": "func_8001856C"
+  },
+  "town/func_80697474": {
+   "func_80019BC0": {
+    "copy": "func_800179A0",
+    "foff": "0x6189A0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   }
+  },
+  "town/func_806974BC": {
+   "func_80019BC0": {
+    "copy": "func_800179A0",
+    "foff": "0x6189A0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   }
   },
   "town/func_806974E0": {
    "func_80018ABC": "func_8001689C"
@@ -2339,6 +2426,13 @@
   },
   "town/func_806C5940": {
    "func_8001AD60": "func_80018CEC"
+  },
+  "town/func_806C5968": {
+   "func_80019DFC": {
+    "copy": "func_800182E4",
+    "foff": "0x6472E4",
+    "source": "src/town/scene/library_of_scenes/update_entry_flags_and_get_response.c"
+   }
   },
   "town/func_806C5A28": {
    "func_800190C0": "func_800175A8"
@@ -2562,10 +2656,20 @@
    "func_8001AD60": "func_800185C0"
   },
   "town/func_806D7FDC": {
+   "func_80019BC0": {
+    "copy": "func_800178D0",
+    "foff": "0x6590D0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019C68": "func_80017978",
    "func_8001B0C8": "func_800187FC"
   },
   "town/func_806D80EC": {
+   "func_80019BC0": {
+    "copy": "func_800178D0",
+    "foff": "0x6590D0",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019C68": "func_80017978",
    "func_8001ADE0": "func_80018640"
   },
@@ -2631,6 +2735,11 @@
   },
   "town/func_8070E0DC": {
    "func_80019B54": "func_8001991C",
+   "func_80019BC0": {
+    "copy": "func_80019988",
+    "foff": "0x690988",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001ACE8": "func_8001A554",
    "func_8001AD60": "func_8001A5CC",
    "func_8001ADE0": "func_8001A64C"
@@ -2640,6 +2749,11 @@
   },
   "town/func_8070E240": {
    "func_80019B54": "func_8001991C",
+   "func_80019BC0": {
+    "copy": "func_80019988",
+    "foff": "0x690988",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001AD60": "func_8001A5CC",
    "func_8001ADE0": "func_8001A64C"
   },
@@ -2650,6 +2764,11 @@
   },
   "town/func_8070E604": {
    "func_80019B54": "func_8001991C",
+   "func_80019BC0": {
+    "copy": "func_80019988",
+    "foff": "0x690988",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001A670": "func_8001A7AC",
    "func_8001ACE8": "func_8001A554"
   },
@@ -2672,6 +2791,11 @@
   },
   "town/func_8070E940": {
    "func_80019B54": "func_8001991C",
+   "func_80019BC0": {
+    "copy": "func_80019988",
+    "foff": "0x690988",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001AD60": "func_8001A5CC",
    "func_8001ADE0": "func_8001A64C"
   },
@@ -2718,6 +2842,11 @@
   },
   "town/func_8070F2FC": {
    "func_80019B54": "func_8001991C",
+   "func_80019BC0": {
+    "copy": "func_80019988",
+    "foff": "0x690988",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_8001ACE8": "func_8001A554",
    "func_8001ADE0": "func_8001A64C"
   },
@@ -2791,6 +2920,11 @@
    "func_8001ACE8": "func_80017724"
   },
   "town/func_80761D50": {
+   "func_80019BC0": {
+    "copy": "func_80016CD8",
+    "foff": "0x6E24D8",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c"
+   },
    "func_80019C68": "func_80016D80",
    "func_8001A7B0": "func_80017990"
   },
@@ -3202,6 +3336,30 @@
   },
   "town/func_8094D708": {
    "func_800167B4": "func_800166A4"
+  },
+  "town/func_809534F8": {
+   "func_800206F4": {
+    "copy": "func_800201C8",
+    "foff": "0x8D31C8",
+    "source": "src/town/minigame/object/create_text_sprite_object.c"
+   },
+   "func_80020788": {
+    "copy": "func_8002025C",
+    "foff": "0x8D325C",
+    "source": "src/town/minigame/object/create_menu_line_object.c"
+   }
+  },
+  "town/func_80953900": {
+   "func_800206F4": {
+    "copy": "func_800201C8",
+    "foff": "0x8D31C8",
+    "source": "src/town/minigame/object/create_text_sprite_object.c"
+   },
+   "func_80020788": {
+    "copy": "func_8002025C",
+    "foff": "0x8D325C",
+    "source": "src/town/minigame/object/create_menu_line_object.c"
+   }
   }
  }
 }

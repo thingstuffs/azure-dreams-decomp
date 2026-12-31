@@ -14,7 +14,6 @@ void reset_sequence_track_state(void);
 
 /* create_label_glyph_entries.c */
 struct SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style);
-void *func_8004DC14(const char *text, s32 glyph_style);
 
 /* offset_sprite_uv_and_copy_size.c */
 struct SpritePartTextureRect;
@@ -22,7 +21,6 @@ void offset_sprite_uv_and_copy_size(struct SpritePartTexture *destination, struc
 
 /* alloc_pointer_pool.c */
 void *alloc_pointer_pool(void **pool_slot, s32 record_count);
-void *func_80048EE4(void **pool, s32 record_count);
 
 /* bcd_to_int.c */
 s32 bcd_to_int(s32 packed_bcd);

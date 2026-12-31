@@ -20,7 +20,7 @@ struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *p
         object = init_scene_object_in_buffer(0, object, 0xF9);
         register_node(object, card_boot_render_panel_hierarchy);
     } else {
-        func_80024184(object);
+        card_boot_destroy_slot_window(object);
         object->flags &= ~NODE_REMOVE;
         bzero(window, 0x3C4);
     }

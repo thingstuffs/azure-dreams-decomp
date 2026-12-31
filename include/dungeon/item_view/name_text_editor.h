@@ -29,7 +29,7 @@ typedef struct TextEditorChild {
     ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks display;
     struct ItemMenuPart **parts;
-    void *part_pool; /* the parts' pool handle: func_80048EE4 stores it, flag_object_for_removal releases it */
+    void *part_pool; /* the parts' pool handle: alloc_pointer_pool stores it, flag_object_for_removal releases it */
 } TextEditorChild;
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];

@@ -1,0 +1,31 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/town/system/collision/apply_collider_z_response.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects town/func_80091EAC --dry-run",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 22,
+  "tgt_words": 22,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "9b719f3990d1b9211463a132a7bc69922d593302d7af4bef955e2f6dcacf0b3b",
+  "bytes": 88,
+  "target_bytes": 88,
+  "link_vram": 2148070924,
+  "placement": "proven",
+  "generated_sha": "56b728033dd31df5e084fa6ff048d6098196c5d857c990179e3d7a898e498ace",
+  "retail_sha": "56b728033dd31df5e084fa6ff048d6098196c5d857c990179e3d7a898e498ace",
+  "object_sha": "2c11f0ee6bb0715b1c66ecd604a62aff568c30588efbfccd29bc3cebec96652c",
+  "gate_config": "config/overlays/town_scene.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 86.38,
+  "id": "town/func_80091EAC",
+  "at": "2026-12-31T09:20:53Z",
+  "baseline_source": "current-src-current-carve",
+  "outcome": "dry-run"
+ }
+}

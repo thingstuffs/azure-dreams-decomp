@@ -33,7 +33,7 @@ void init_panel_content_and_positions(FloatingNumberWidgetBody *widget) {
     widget->parts[MONEY_WIDGET_AMOUNT]->position->y = 136;
 
     refresh_money_display(widget);
-    func_800B18F8(&widget->text_buffer->frame);
+    init_money_panel_rectangle(&widget->text_buffer->frame);
 }
 
 /* Store the supplied owner, which can be null, and the floating number widget's target X. */

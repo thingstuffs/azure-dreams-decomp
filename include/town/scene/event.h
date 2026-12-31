@@ -95,7 +95,5 @@ u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s3
 void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 
 void hold_town_music(void);
-void func_8001E578(s32 id);
-void func_8001E5F0(s32 id);
 
 #endif

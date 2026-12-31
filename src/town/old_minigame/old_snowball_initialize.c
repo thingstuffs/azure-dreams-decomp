@@ -33,8 +33,8 @@ s32 old_snowball_initialize(void) {
 
     root = NULL;
     old_minigame_SD_Call(AUDIO_FAMILIAR_MAGIC);
-    func_800351A8(0x3C, CATALOG_MARK_AVAILABLE);
-    func_800351A8(0x3D, CATALOG_MARK_AVAILABLE);
+    old_minigame_set_packed_2bit_flag(0x3C, CATALOG_MARK_AVAILABLE);
+    old_minigame_set_packed_2bit_flag(0x3D, CATALOG_MARK_AVAILABLE);
     node = old_minigame_allocate_list_node(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (node != NULL) {
         root = NODE_BODY(node);

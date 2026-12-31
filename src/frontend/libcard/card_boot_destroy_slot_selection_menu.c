@@ -14,7 +14,7 @@ void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object) {
         card_boot_destroy_command_panel(menu->command_panel);
         card_boot_destroy_slot_details(menu->slot_details);
         for (window_index = 0; window_index < CARD_SLOT_COUNT; window_index++) {
-            func_80024184(menu->slots[window_index]);
+            card_boot_destroy_slot_window(menu->slots[window_index]);
         }
         object->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;

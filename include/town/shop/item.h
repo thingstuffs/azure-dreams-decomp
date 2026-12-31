@@ -145,8 +145,8 @@ extern char *item_menu_entry_labels[];
 extern const RECT item_menu_gradient_panel_rectangle;
 
 /* Linked copies of clear_item_menu_entry_groups. */
-void func_800B39E4(struct ItemMenuPart **);
-void func_800B5020(struct ItemMenuPart **);
+void clear_item_menu_entry_groups_b(struct ItemMenuPart **);
+void clear_item_menu_entry_groups_c(struct ItemMenuPart **);
 
 /* invoke_item_menu_object_callback returns the action to take after confirmation. */
 enum ItemRequestResult {
