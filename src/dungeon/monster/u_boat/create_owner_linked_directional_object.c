@@ -46,7 +46,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         sprite->scale_y = scale_y;
         sprite->depth_bias =
             view_direction_depth_biases[VIEW_DIRECTION(owner_data->creature.facing)] * 4;
-        owner_data->tail.scratch.u_boat.state++;
+        owner_data->tail.scratch.u_boat.sprite_copy_count++;
         create_tracked_effect(object, TRACKED_SHADOW_STANDARD, &sprite->frameTable, &body->facing);
     }
 }

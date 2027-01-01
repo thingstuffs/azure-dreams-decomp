@@ -120,8 +120,8 @@ void apply_actor_status_effect(ActorRecord *actor, s16 status_type) {
         restore_player_control_callback(actor, actor);
         player_sprite = &reference_tile_object;
         player_sprite->frameTable = player_frog_direction_frames;
-        select_record_entry_and_value(player_sprite,
-                                      player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+        select_sprite_source_entry(player_sprite,
+                                   player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;

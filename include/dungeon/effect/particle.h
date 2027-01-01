@@ -276,7 +276,7 @@ typedef struct EightPartTexturedRibbonBody {
     u8 pad_14[0x4];
     s16 ticks_remaining;
     s16 action_timer; /* of the actor when the ribbon is made; copied, not read */
-    s16 segment_index;
+    s16 strip_index;
     s16 frame_counter;
     u8 pad_20[0x4];
     ObjectPosition *view_reference_position; /* stored, not read */

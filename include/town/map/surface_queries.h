@@ -32,7 +32,7 @@ void update_map_world_extents(void);
 s16 find_greatest_surface_y_at_probe(ObjectPosition *vector, SurfaceQueryOffset *entries, s32 entry_index);
 int find_lowest_surface_within_range_at(const FixedVector3 *record);
 int find_smallest_surface_x_at(const FixedVector3 *record);
-int find_greatest_cell_intersection_at(const FixedVector3 *components);
+int find_greatest_surface_x_at(const FixedVector3 *components);
 int find_smallest_surface_y_at(const FixedVector3 *components);
 int find_greatest_surface_y_at(const FixedVector3 *components);
 

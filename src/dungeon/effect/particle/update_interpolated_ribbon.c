@@ -78,7 +78,7 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
             }
 
             sprite->depth_bias = 0;
-            select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+            select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
 
             for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
                 axis = 0;

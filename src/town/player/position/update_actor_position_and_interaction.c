@@ -51,7 +51,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     ground_height = query_capped_surface_height(position, plane_ptr);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            init_radial_effects_action(actor, position, sprite);
+            begin_town_fall_while_carrying(actor, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
@@ -84,7 +84,8 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
             }
         }
 
-        response_script = select_response_text(town_actor_control.collider.head.selected, actor->carried_object);
+        response_script =
+            select_carried_item_response_script(town_actor_control.collider.head.selected, actor->carried_object);
         if (response_script != NULL) {
             call_script(response_script);
         } else {

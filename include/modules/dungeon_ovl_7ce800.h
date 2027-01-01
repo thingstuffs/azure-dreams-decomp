@@ -24,11 +24,11 @@ extern struct SlotViewMarkerBody *view_marker_slots[];
 void animate_view_marker_sprite(struct ObjectNodeHeader *unused_first, ObjectPosition *unused_position,
                                 SpriteFrameState *sprite);
 void create_positioned_view_marker(s16 x, s16 y);
-void update_view_marker_turn_and_block_cell(struct SlotViewMarkerBody *body, ObjectPosition *position,
-                                            struct LitMeshSprite *mesh);
-void create_slot_positioned_effect(s32 x, s32 y, s32 slot);
-void trigger_view_marker_rotation(struct MarkerTransitionBody *transition);
-void start_view_marker_transition(void);
+void update_tower_door_leaf(struct SlotViewMarkerBody *body, ObjectPosition *position,
+                            struct LitMeshSprite *mesh);
+void create_tower_door_leaf(s32 x, s32 y, s32 slot);
+void trigger_tower_door_return(struct MarkerTransitionBody *transition);
+void start_tower_door_transition(void);
 void mark_selfi_actors(void);
 void lift_scripted_map_boundary(void *body);
 void create_boundary_lift_updater(void);

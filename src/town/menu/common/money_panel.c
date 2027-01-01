@@ -98,10 +98,10 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
         if (widget->text_buffer != NULL && label_buffer != NULL) {
             object->sprite = (SpriteFrameState *)&widget->display_part;
             init_four_anchored_nodes(widget);
-            widget->display_part.next = link_save_heading_draw_nodes(widget->parts);
+            widget->display_part.next = link_menu_parts_by_index(widget->parts);
             init_floating_number_widget_part(widget, owner, x, y);
             register_node(object, draw_tinted_node_sprites_scratch);
-            object->update_callback = lower_value_toward_target;
+            object->update_callback = update_money_panel_entrance;
         } else {
             flag_object_for_removal(widget->text_buffer);
             flag_object_for_removal(widget->label_buffer);

@@ -63,7 +63,7 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *u
             NODE_MARK_REMOVE(body);
             return;
         } else {
-            select_record_entry_and_value(sprite, rising_sprite_entries, 4);
+            select_sprite_source_entry(sprite, rising_sprite_entries, 4);
             body->replayed = 1;
         }
     }
@@ -90,7 +90,7 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
         body->replayed = 0;
         neutral_level = COLOR_NEUTRAL_LEVEL;
         render->color.c.r = render->color.c.g = render->color.c.b = neutral_level;
-        select_record_entry_and_value(render, rising_sprite_entries, 0);
+        select_sprite_source_entry(render, rising_sprite_entries, 0);
         render->scale_x = render->scale_y = ONE;
         render->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render->tpage_abr |= BLEND_ADD_QUARTER;
@@ -156,7 +156,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             body->owner = owner;
             body->update_count = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            select_record_entry_and_value(sprite, countdown_sprite_entries, 0);
+            select_sprite_source_entry(sprite, countdown_sprite_entries, 0);
             sprite->scale_x = ONE;
             sprite->scale_y = ONE * 3;
             sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
@@ -191,7 +191,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     body->owner = owner;
                     body->update_count = 0;
                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
-                    select_record_entry_and_value(sprite, countdown_sprite_entries, 0);
+                    select_sprite_source_entry(sprite, countdown_sprite_entries, 0);
                     sprite->scale_x = ONE;
                     sprite->scale_y = ONE * 3 / 2;
                     sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);

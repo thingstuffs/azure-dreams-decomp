@@ -281,7 +281,7 @@ void *reload_name_entry_record_page(MenuPanelResource *resource, s32 page_start)
 
 /* Retire the old page text and count matching records plus five presets.
  * Rebuild the requested page and return the same panel resource. */
-void *refresh_menu_derived_value(MenuPanelResource *resource, s32 page_start, s32 target_subtype) {
+void *reload_name_entry_familiar_page(MenuPanelResource *resource, s32 page_start, s32 target_subtype) {
     s32 entry_count;
 
     flag_object_for_removal(resource->page_text);
@@ -308,7 +308,7 @@ void reload_name_entry_page(MenuPanelResource *resource, s32 mode, s32 page_star
         reload_name_entry_record_page(resource, page_start);
         return;
     }
-    refresh_menu_derived_value(resource, page_start, target_subtype);
+    reload_name_entry_familiar_page(resource, page_start, target_subtype);
 }
 
 /* Restarts the menu countdown at the saved limit and schedules the parent's item window handler. Disables the menu
@@ -444,9 +444,9 @@ void handle_menu_button_input(MenuProgressState *menu) {
         reload_name_entry_page(&menu->resource, menu->page_mode,
                                (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS,
                                menu->record_subtype);
-        copy_string_to_object_buffer(get_item_view_selection_child(menu->parent),
-                                     menu->resource.page_text +
-                                         (menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES);
+        set_text_editor_text(get_item_view_selection_child(menu->parent),
+                             menu->resource.page_text +
+                                 (menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES);
         return;
     }
 

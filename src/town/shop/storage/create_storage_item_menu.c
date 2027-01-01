@@ -16,16 +16,16 @@
 #include "town/shop.h"
 #include "dungeon/hud/display_setup.h"
 
-ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner) {
+ObjectNodeHeader *create_storage_command_menu(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;
     StorageMenuObject *menu;
     object = alloc_flagged_object_node(0);
     menu = NODE_BODY(object);
     if (object != NULL) {
-        if (alloc_storage_window_resources(menu, 33) != 0) {
+        if (try_alloc_storage_command_menu_resources(menu, 33) != 0) {
             object->sprite = &menu->links;
-            menu->links.next = link_storage_item_menu_parts(menu->parts);
-            init_storage_item_menu_display(menu, owner);
+            menu->links.next = link_storage_command_menu_parts(menu->parts);
+            init_storage_command_menu(menu, owner);
             register_node(object, draw_tinted_node_sprites_scratch);
             return object;
         }

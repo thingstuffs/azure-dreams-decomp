@@ -2,6 +2,6 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 
-s32 forward_context_value_to_handler_a(SceneObjectSet *input_a, s32 input_b) {
+s32 forward_choice_flag_if_entry_flagged_general_store_b(SceneObjectSet *input_a, s32 input_b) {
     return apply_choice_flag_if_entry_flagged(input_a, input_b);
 }

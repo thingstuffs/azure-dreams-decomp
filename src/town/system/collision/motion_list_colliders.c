@@ -20,7 +20,7 @@ void append_motion_list_collider(SceneCollider *collider) {
 
 /* Links the collider into the town_motion_list ring, stores its position and bounds, and makes it active
  * with mode 0. */
-void init_secondary_list_record(SceneCollider *collider, ObjectPosition *position, CollisionBounds *bounds) {
+void init_motion_list_collider(SceneCollider *collider, ObjectPosition *position, CollisionBounds *bounds) {
     prepend_motion_list_collider(collider);
     collider->position = position;
     collider->bounds = bounds;

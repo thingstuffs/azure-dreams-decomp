@@ -10,12 +10,12 @@ struct MessageWindow;
 void wait_for_message_flag(struct MessageWindow *window);
 
 /* wait_for_message_confirm_flag.c */
-void wait_for_message_confirm_flag(struct MessageWindow *window);
+void start_single_column_choice_wait(struct MessageWindow *window);
 
 /* wait_for_message_ready_flag.c */
-void wait_for_message_ready_flag(struct MessageWindow *window);
+void start_two_column_choice_wait(struct MessageWindow *window);
 
 /* wait_for_message_input_flag.c */
-void wait_for_message_input_flag(struct MessageWindow *window);
+void start_timed_choice_wait(struct MessageWindow *window);
 
 #endif

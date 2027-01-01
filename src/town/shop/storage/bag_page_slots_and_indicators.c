@@ -1,10 +1,10 @@
-/* Refresh the storage slots and page entries. Show the left and right markers only when there is a page in that
+/* Refresh the carried item page's slots and entries. Show the left and right markers only when there is a page in that
  * direction. */
 #include "town/shop/storage/bag_page_slots_and_indicators.h"
 #include "town/menu.h"
 
 /* Shows or hides the two page indicators according to the current page and its limit. */
-void update_alternate_storage_page_indicators(AlternateStorageOwner *menu) {
+void refresh_carried_item_page_indicators(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source;
 
     if (menu->source->groups[ITEM_MOVE_MENU_ITEMS].current > 0) {
@@ -29,11 +29,11 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *menu) {
     menu->flags |= SHOP_PAGE_IS_LAST;
 }
 
-/* Refresh the storage menu page: its slots, its previous and next page indicators and the ten entries from part 26
+/* Refresh the carried item page: its slots, its previous and next page indicators and the ten entries from part 26
  * on. */
-void refresh_storage_page_slots_and_indicators(AlternateStorageOwner *menu) {
+void refresh_bag_page_slots_and_indicators(AlternateStorageOwner *menu) {
     fill_paged_menu_slots(menu);
-    update_alternate_storage_page_indicators(menu);
-    populate_record_page_entries(menu);
-    forward_paged_record_data(&menu->parts[ITEM_PART_LABEL_BASE], menu);
+    refresh_carried_item_page_indicators(menu);
+    populate_carried_item_page_names(menu);
+    fill_carried_item_page_labels(&menu->parts[ITEM_PART_LABEL_BASE], menu);
 }

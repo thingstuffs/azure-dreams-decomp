@@ -25,7 +25,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
         }
     }
     bzero(entries, sizeof(entries));
-    collect_selected_record_values(entries, actor);
+    collect_status_items(entries, actor);
     index = 0;
     has_room = slot_count < STATUS_DETAIL_ROWS;
     spell_rows = slot_count;

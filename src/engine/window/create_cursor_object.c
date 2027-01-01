@@ -39,5 +39,5 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     cursor->head.draw.render.draw_callback = NULL;
     prepend_embedded_object_node(owner, &cursor->head);
     render_data->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(render_data, &cursor_sprite_source, 0);
+    select_sprite_source_entry(render_data, &cursor_sprite_source, 0);
 }

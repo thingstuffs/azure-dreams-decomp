@@ -61,10 +61,10 @@ void restore_item_text_before_edit(ItemWindowBody *item_object) {
 }
 
 /*
- * Selects null data when the object byte-pair check passes, or inventory_default_entry_data
+ * Shows the empty name indicator when the name editor holds no nonblank character, and hides it
  * otherwise.
  */
-void select_item_window_entry_data(ItemWindowBody *window_body) {
+void set_empty_name_indicator(ItemWindowBody *window_body) {
     if (has_text_editor_content(window_body->owner_body->children[ITEM_VIEW_SELECTION])) {
         window_body->parts[12]->handler = NULL;
         return;
@@ -139,7 +139,7 @@ void handle_item_window_input(ItemWindowBody *menu) {
         }
     }
 
-    select_item_window_entry_data(menu);
+    set_empty_name_indicator(menu);
 }
 
 void update_text_editor_actions(ItemWindowBody *menu) { handle_item_window_input(menu); }
@@ -223,7 +223,7 @@ void init_small_editor_descriptor(ColorCommand *packet) {
 }
 
 /* Links the item window's parts in the reverse order of item_window_chain_indices and returns the head of the chain. */
-struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
+struct ItemMenuPart *link_item_window_parts(struct ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, item_window_chain_indices, 13);
 }
 
@@ -290,7 +290,7 @@ void init_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts
         parts[part_index]->position->y = (part_index - 6) * 16 - 41;
     }
 
-    select_item_window_entry_data(window);
+    set_empty_name_indicator(window);
     parts[12]->position->x = -12;
     parts[12]->position->y = 23;
 }
@@ -351,7 +351,7 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, ch
     if (obj != NULL) {
         if (alloc_item_window_buffers(window, 13) != 0) {
             obj->sprite = (SpriteFrameState *)&window->draw_root;
-            window->draw_root.next = create_item_window_chain(window->parts);
+            window->draw_root.next = link_item_window_parts(window->parts);
             init_item_window_object(window, parent, item_kind, text);
             register_node(obj, draw_tinted_node_sprites_scratch);
             enable_item_window(obj);

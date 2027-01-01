@@ -4,7 +4,7 @@
 #include "main/data.h"
 
 /* Build and position the shaded slot details panel and place its three fixed graphics. */
-void card_boot_configure_slot_details_pieces(CardBootSlotDetails *panel) {
+void card_boot_init_slot_details_frame(CardBootSlotDetails *panel) {
     CommandSlot *panel_packets;
     CardChoiceDisplayNode *piece;
 

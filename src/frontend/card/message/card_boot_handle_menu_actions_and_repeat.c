@@ -8,8 +8,8 @@
 #include "frontend/card/message_display.h"
 #include "shared/audio_commands.h"
 
-/* Handles menu actions and directional selection with key repeat. */
-void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu) {
+/* Handles the message dialog's confirm button and its left and right choice changes with key repeat. */
+void card_dev_handle_message_dialog_input(CardDevDialogDisplay *menu) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 step;
@@ -65,7 +65,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu) {
             selection = card_server_advance_index_with_directional_clamp(
                 menu->selection, step, card_dev_dialog_layouts[layout_index].choice_count);
             menu->selection = selection;
-            layout_last_row_item(menu);
+            card_dev_update_message_choice_highlight(menu);
         }
     }
 }

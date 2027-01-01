@@ -27,7 +27,7 @@ void update_kewne_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 extern u8 kewne_direction_frames[];
 
 void create_linked_child_object(ActorRecord *parent_state);
-void create_linked_source_object(ActorRecord *source_actor);
+void create_kewne_spell_particle_controller(ActorRecord *source_actor);
 /* The ellipse follows the source node and fades when its action phase changes. */
 typedef struct KewneEllipseEffect {
     s32 center_color;

@@ -7,5 +7,5 @@
 void card_boot_init_slot_details(CardBootSlotDetails *panel, ObjectNodeHeader *parent) {
     card_boot_set_slot_details_owner(&panel->parent, parent);
     init_card_choice_templates_b(&panel->heading, &panel->heading_block, &panel->heading_vector);
-    card_boot_configure_slot_details_pieces(panel);
+    card_boot_init_slot_details_frame(panel);
 }

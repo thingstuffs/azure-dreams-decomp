@@ -8,8 +8,8 @@
 #include "main/data.h"
 
 /* Follow the settings row and mark the cursor when the screen closes. */
-void set_value_output_position(SettingsOwnerLinkedBody *body, ObjectPosition *position,
-                               struct SpriteFrameState *sprite) {
+void update_settings_cursor(SettingsOwnerLinkedBody *body, ObjectPosition *position,
+                            struct SpriteFrameState *sprite) {
     SettingsScreenBody *owner = body->owner;
 
     if (owner->row == 0 && (owner->flags & SETTINGS_ALLOW_PARTY_ATTACK) != 0) {

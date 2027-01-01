@@ -13,7 +13,7 @@
  * asserts print it. */
 
 /* Create or reset the card slot screen for the request and mode; its parts are built by its next update. */
-CardChooser *create_card_dev_chooser(ObjectNodeHeader *request, s32 mode) {
+CardChooser *card_dev_create_or_reset_chooser(ObjectNodeHeader *request, s32 mode) {
     CardChooser *effect = &card_slot_screen_effect_node;
     CardChooserBody *chooser = &effect->body;
     if (card_server_find_active_list_node(effect) == 0) {

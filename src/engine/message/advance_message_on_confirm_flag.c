@@ -4,7 +4,7 @@
 #include "shared/audio_commands.h"
 
 /* On an advance request, queue a fast CD fade and resume the message window. */
-void update_message_confirm_wait(MessageWindow *window) {
+void update_single_column_choice_wait(MessageWindow *window) {
     if (window->advance_requested != 0) {
         SD_Call(AUDIO_FADE_CD_FAST);
         window->message_handler = &update_message_window;

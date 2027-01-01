@@ -52,8 +52,8 @@ void reset_mia_tables_after_countdown(struct TownObjectRecord *, struct ObjectPo
 void apply_actor_status_effect(ActorRecord *actor, s16 status_type);
 
 struct TownPlayerRecord;
-void init_radial_effects_action(struct TownPlayerRecord *player, ObjectPosition *unused_position,
-                                struct SpriteFrameState *sprite);
+void begin_town_fall_while_carrying(struct TownPlayerRecord *player, ObjectPosition *unused_position,
+                                    struct SpriteFrameState *sprite);
 void begin_town_player_throw(struct TownPlayerRecord *player, ObjectPosition *unused_position,
                              struct SpriteFrameState *sprite);
 void init_interaction_fallback_action(struct TownPlayerRecord *player, ObjectPosition *unused_position,

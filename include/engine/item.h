@@ -147,8 +147,8 @@ struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner,
                                                  struct DungeonItemEntry *item);
 
 /* open_view_primary.c */
-struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 list_index,
-                                           struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_non_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index,
+                                                     struct DungeonItemEntry *item);
 
 /* open_view_secondary.c */
 struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index,
@@ -162,7 +162,7 @@ void release_counted_entries(void **entries, s32 count);
 void release_null_terminated_entries(void **entries);
 
 /* resolve_familiar_slot_value.c */
-struct ActorRecord *resolve_familiar_slot_value(int index);
+struct ActorRecord *resolve_familiar_slot_actor(int index);
 
 /* category_sort.c */
 void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *, void *));

@@ -12,7 +12,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor) {
     u8 entry_flags;
     s32 result;
 
-    entry_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
+    entry_index = find_floor_object_at_tile_and_height(sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
     if (entry_index < 0) {
         return TRAP_RESULT_RESTORE_CONTROL;
     }

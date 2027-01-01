@@ -43,6 +43,6 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
     record->node.sprite = (SpriteFrameState *)&body->frame;
     body->frame.next = card_dev_bind_slot_window_template(body->entries);
     card_dev_initialize_slot_window(body, owner, slot_index);
-    record->node.update_callback = card_dev_clear_object_state;
+    record->node.update_callback = card_dev_stop_slot_window_updates;
     return record;
 }

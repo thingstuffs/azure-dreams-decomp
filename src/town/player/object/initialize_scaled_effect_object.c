@@ -14,7 +14,7 @@ void init_scaled_effect_object(TownObjectRecord *object, ObjectPosition *positio
     NODE_HEADER(object)->update_callback = &retire_object_on_check_or_callback;
     object->state_callback = NULL;
     init_and_register_lit_mesh(object, mesh, 0x48);
-    init_scene_node_mode_3(&object->collider.head, position, &scaled_effect_object_bounds);
+    init_scene_collider_face_no_carry(&object->collider.head, position, &scaled_effect_object_bounds);
     mesh->scale[2] = 0xC00;
     mesh->scale[1] = ONE * 3 / 4;
     mesh->scale[0] = ONE * 3 / 4;

@@ -20,8 +20,8 @@ void start_selfi_scene_and_unlink_familiars(void) {
     selfi = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
 
-    selfi->tail.scratch.ghosh_boss.script_active = GHOSH_SCRIPT_ACTIVE;
-    selfi->tail.scratch.ghosh_boss.boss_active = 1;
+    selfi->tail.scratch.selfi.script_active = GHOSH_SCRIPT_ACTIVE;
+    selfi->tail.scratch.selfi.turn_choice_enabled = 1;
 
     __builtin_memcpy(GAME_STATE->log.entries, ghosh_boss_script_log_data, sizeof ghosh_boss_script_log_data);
 
@@ -37,7 +37,7 @@ void start_selfi_scene_and_unlink_familiars(void) {
         ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
 
         if (familiar != NULL) {
-            clear_actor_pending_update_markers(familiar);
+            clear_actor_action_markers_b(familiar);
             unlink_entity_node(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;

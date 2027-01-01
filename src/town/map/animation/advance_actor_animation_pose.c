@@ -31,7 +31,7 @@ enum PosePropPhase {
 
 static __inline__ void update_return_pose(TownObjectRecord *actor, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
+        select_sprite_source_entry(sprite, yorozu_pose_return_sprite_source, 0);
         actor->phase = POSE_PROP_POSES;
     }
 }
@@ -50,14 +50,14 @@ void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *positi
             animation_index = rand() & 7;
             actor->phase = animation_index;
             actor->tail.pose_prop.animation_index = animation_index;
-            select_record_entry_and_value(sprite, animations.entries[actor->phase], 0);
+            select_sprite_source_entry(sprite, animations.entries[actor->phase], 0);
             actor->phase += POSE_PROP_POSES;
         }
         break;
     case POSE_PROP_POSES:
         if (!(sprite->flags & SPRITE_ANIM_DONE))
             return;
-        select_record_entry_and_value(sprite, animations.entries[0], 0);
+        select_sprite_source_entry(sprite, animations.entries[0], 0);
         actor->timer = 0;
         actor->tail.pose_prop.animation_index = 0;
         position->z.w.i = actor->tail.pose_prop.base_height;
@@ -68,7 +68,7 @@ void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *positi
             return;
         actor->timer = 6;
         actor->tail.pose_prop.animation_index = 8;
-        select_record_entry_and_value(sprite, animations.entries[8], 0);
+        select_sprite_source_entry(sprite, animations.entries[8], 0);
         actor->phase = POSE_PROP_BOB;
         break;
     case POSE_PROP_POSE_4:
@@ -100,6 +100,6 @@ void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *positi
     }
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, animations.entries[actor->tail.pose_prop.animation_index], 0);
+        select_sprite_source_entry(sprite, animations.entries[actor->tail.pose_prop.animation_index], 0);
     }
 }

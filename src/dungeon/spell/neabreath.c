@@ -85,7 +85,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, effect_sprite_sources, entry_index);
+        select_sprite_source_entry(sprite, effect_sprite_sources, entry_index);
     }
 }
 
@@ -447,7 +447,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *p
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
         effect->animation_tick = 0;
-        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
+        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
         textured_effect_update_flag = NEABREATH_UPDATED;
         effect->direction_index = FACING_DIRECTION(source->creature.facing);
         effect->spell.phase++;
@@ -653,7 +653,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *p
             particle_sprite->scale_y = effect->impact_step * 0xCC;
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                 COLOR_NEUTRAL_LEVEL;
-            select_record_entry_and_value(particle_sprite, countdown_sprite_entries, 0);
+            select_sprite_source_entry(particle_sprite, countdown_sprite_entries, 0);
         }
 
         effect->impact_step += NEABREATH_IMPACT_STEP;
@@ -711,7 +711,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *p
 
     advance_sprite_animation_and_textures(sprite);
     if (effect->animation_tick++ >= 5) {
-        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
+        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
         effect->animation_tick = 0;
     }
 }

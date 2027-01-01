@@ -321,7 +321,7 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     body->state_index = saved_state_index;
     body->item_slot = item_slot;
     body->variant = variant;
-    body->creation_argument.value = creation_argument;
+    body->creation_argument.spawn_word = creation_argument;
     body->spawn_entry = entry;
     body->shared_animation = 0;
     body->bounds_index = TOWN_BOUNDS_STANDARD;
@@ -544,7 +544,8 @@ void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32
                     (entries->flags & TOWN_SPAWN_OUT_OF_VIEW)) {
                     if (spawn_town_entry_object(entries->callback, entries->facing_index, entries->state_index,
                                                 entries->item_slot, entries->variant, entries->flags & TOWN_SPAWN_HIGH,
-                                                entries->creation_argument.value, entry_x, entry_y, entries) != 0) {
+                                                entries->creation_argument.resource_key_or_address, entry_x, entry_y,
+                                                entries) != 0) {
                         entries->active = 1;
                     }
                     while (!(entries->flags & TOWN_SPAWN_END_MASK)) {
@@ -569,7 +570,7 @@ void set_familiar_sprite_by_subtype_and_flags(TownObjectRecord *owner, SpriteFra
         select_sprite_entry(sprite, shared_animation_sprite_table_index, 0);
         return;
     }
-    select_record_entry_and_value(sprite, town_familiar_sprite_entries[subtype], 0);
+    select_sprite_source_entry(sprite, town_familiar_sprite_entries[subtype], 0);
     if (flags & ACTOR_ELEMENT_WATER) {
         sprite->clut = CLUT_ROWS(4);
         return;
@@ -682,7 +683,7 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
     object = NODE_BODY(created);
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->color.word = COLOR_NEUTRAL;
-    object->creation_argument.value = 0;
+    object->creation_argument.spawn_word = 0;
     object->spawn_entry = NULL;
     object->shared_animation = 0;
 
@@ -700,7 +701,7 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
         town_slot_snapshot = *copy_src;
     }
 
-    init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
+    init_scene_item_collider(&object->collider.head, position, &item_object_bounds);
     if (use_alternate != 0) {
         init_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
     } else {
@@ -821,18 +822,18 @@ void init_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position
     u8 type = mode;
 
     if (type == TOWN_ITEM_STANDARD) {
-        init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
+        init_scene_item_collider(&object->collider.head, position, &item_object_bounds);
         init_optional_object_state(object, position, sprite, item_object_state_handlers);
         object->item.subtype = object->item_slot;
         object->item.kind = object->variant;
     } else if (mode == TOWN_ITEM_NO_HANDLERS) {
-        init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
+        init_scene_collider_face_no_carry(&object->collider.head, position, &item_object_bounds);
         init_optional_object_state(object, position, sprite, NULL);
         object->item.subtype = object->item_slot;
         object->item.kind = object->variant;
     } else {
 
-        init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
+        init_scene_item_collider(&object->collider.head, position, &item_object_bounds);
         init_optional_object_state(object, position, sprite, alternate_item_object_state_handlers);
 
         object->item.subtype = GAME_STATE->town_monster_entries[object->item_slot].subtype;
@@ -1104,7 +1105,7 @@ TownObjectCallback town_object_callbacks[172] = {
     init_shaded_ring_prop_and_map_tiles, /* 147 */
     init_item_effect_sprite, /* 148 */
     init_animated_town_sprite, /* 149 */
-    replace_active_table_callbacks, /* 150 */
+    init_map_sequence_triggers, /* 150 */
     init_random_wander_object, /* 151 */
     spawn_turning_mesh_with_picture_swap, /* 152 */
     spawn_turning_mesh_with_player_push, /* 153 */

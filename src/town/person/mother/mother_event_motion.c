@@ -43,7 +43,7 @@ void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *pos
 
 /* Reset the object callback when the shared countdown expires after a zero check result. */
 void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite,
-                                           s32 check_arg) {
+                                           s32 unused_arg) {
     if (select_object_setup_path(object, motion, sprite) == 0) {
         if (--mother_event_ticks <= 0) {
             start_mother_event_return(object, motion, sprite);

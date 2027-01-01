@@ -32,7 +32,7 @@ void toggle_selected_entry_flag(GridMenuObject *grid) {
 
 /* Sum the prices of the selected entries, buy prices in mode 0 and sell prices otherwise, up to the first empty
  * entry. */
-s32 sum_flagged_entry_prices(DungeonItemEntry *item, s32 mode) {
+s32 sum_selected_shop_item_prices(DungeonItemEntry *item, s32 mode) {
     s32 total;
 
     total = 0;
@@ -53,7 +53,7 @@ s32 sum_flagged_entry_prices(DungeonItemEntry *item, s32 mode) {
 
 /* Set script variable 14 to 1 if the selected items have a nonzero total price, otherwise 0. */
 void set_status_from_flagged_total(GridMenuObject *grid) {
-    if (sum_flagged_entry_prices(grid->entry_base, grid->price_mode) != 0) {
+    if (sum_selected_shop_item_prices(grid->entry_base, grid->price_mode) != 0) {
         runtime_script_state.script_data.variables[SHOP_RESULT_VARIABLE] = 1;
         return;
     }

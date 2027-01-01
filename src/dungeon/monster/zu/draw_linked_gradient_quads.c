@@ -11,7 +11,7 @@
 
 typedef struct {
     PackedScreenPoint xy;
-    s32 z; /* also holds the half width before and the middle x after */
+    s32 projection_scratch; /* also holds the half width before and the middle x after */
 } ScreenPoint;
 
 /*
@@ -35,8 +35,8 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
     for (;;) {
         GameWork *game = &g_game_work;
 
-        screen.z = 8;
-        half = screen.z;
+        screen.projection_scratch = 8;
+        half = screen.projection_scratch;
         effect = body;
         for (i = 1; i >= 0; i--) {
             ends[i].vx = half;
@@ -57,7 +57,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
         for (i = 1; i >= 0; i--) {
-            depth = RotTransPers(&ends[i], &screen.xy.word, &screen.z, &screen.z) - 4;
+            depth = RotTransPers(&ends[i], &screen.xy.word, &screen.projection_scratch, &screen.projection_scratch) - 4;
             if (high.parts.x < screen.xy.parts.x) {
                 high.parts.x = screen.xy.parts.x;
             }
@@ -72,7 +72,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
             }
         }
         if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
-            screen.z = (high.parts.x + low.parts.x) >> 1;
+            screen.projection_scratch = (high.parts.x + low.parts.x) >> 1;
             for (i = 1; i >= 0; i--) {
                 quad = game->draw_buffer->packetCursor;
                 game->draw_buffer->packetCursor = quad + 1;
@@ -80,12 +80,12 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
                     shade = effect->shade;
                     quad->color2.word = quad->color3.word = 0;
                     quad->color0.word = quad->color1.word = shade;
-                    quad->xy0.parts.x = quad->xy1.parts.x = screen.z;
+                    quad->xy0.parts.x = quad->xy1.parts.x = screen.projection_scratch;
                     quad->xy2.parts.x = quad->xy3.parts.x = high.parts.x;
                 } else {
                     quad->color0.word = quad->color1.word = 0;
                     quad->color2.word = quad->color3.word = effect->shade;
-                    quad->xy2.parts.x = quad->xy3.parts.x = screen.z;
+                    quad->xy2.parts.x = quad->xy3.parts.x = screen.projection_scratch;
                     quad->xy0.parts.x = quad->xy1.parts.x = low.parts.x;
                 }
                 SetPolyG4(quad);

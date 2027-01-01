@@ -27,7 +27,7 @@ void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPositio
 
     init_entry = randomized_effect_animation_lists[obj->variant];
     if (init_entry != NULL) {
-        select_record_entry_and_value(sprite, init_entry, 0);
+        select_sprite_source_entry(sprite, init_entry, 0);
     }
 
     register_node(NODE_HEADER(obj), project_sprite_chain);

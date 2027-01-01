@@ -198,7 +198,7 @@ void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value);
 s32 find_sound_entry_or_terminator_index(s32 map_index);
 
 /* camera_tile_transparency.c */
-void append_valid_key_pair(s32 tile_x, s32 tile_y, u32 unused_cell);
+void append_see_through_tile(s32 tile_x, s32 tile_y, u32 unused_cell);
 s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y);
 s32 mark_see_through_rows_along_direction(s16 direction, s16 start_x, s16 start_y);
 void clear_see_through_cells_and_list(void);
@@ -313,8 +313,8 @@ s32 find_shared_range_group(s32 value);
 s32 get_cell_height_limit_group(u16 map_cell);
 
 /* replace_active_table_callbacks.c */
-void replace_active_table_callbacks(TownObjectRecord *object, struct ObjectPosition *unused_position,
-                                    struct SpriteFrameState *unused_sprite);
+void init_map_sequence_triggers(TownObjectRecord *object, struct ObjectPosition *unused_position,
+                                struct SpriteFrameState *unused_sprite);
 
 /* request_event_with_toggled_map_bit.c */
 void request_event_with_toggled_map_bit(void);
@@ -323,7 +323,7 @@ void request_event_with_toggled_map_bit(void);
 void request_town_run_with_toggled_flag(void);
 
 /* retry_sound_sequence_when_ready.c */
-void retry_sound_sequence_when_ready(void);
+void restore_map_music(void);
 
 /* run_map_triggers_or_retire.c */
 void run_map_triggers_or_retire(struct TownObjectRecord *body, ObjectPosition *position);

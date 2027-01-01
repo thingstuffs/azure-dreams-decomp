@@ -5,4 +5,4 @@
 
 /* Installs the object-set table of the scene. */
 
-void init_scene_shared_buffer(void) { sbs44_active_object_sets = scene_initial_object_set_data; }
+void install_sbs44_object_sets(void) { sbs44_active_object_sets = scene_initial_object_set_data; }

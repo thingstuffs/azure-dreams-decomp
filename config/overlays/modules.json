@@ -66425,7 +66425,7 @@
           "symbol": "func_80027254",
           "kind": "function",
           "vma": 2148211000,
-          "basis": "same-image copy of link_save_heading_draw_nodes: home func_80027254, original import func_800B1938 at 0x800B1938; whole-module recertification preserves this address"
+          "basis": "same-image copy of link_menu_parts_by_index: home func_80027254, original import func_800B1938 at 0x800B1938; whole-module recertification preserves this address"
         },
         {
           "symbol": "func_800B1960",

@@ -26,7 +26,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu) {
         if (g_game_work.controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             card_boot_remove_save_menu(NODE_HEADER(menu));
-            init_card_boot_request_object(menu->request, menu->mode);
+            card_boot_create_or_reset_chooser(menu->request, menu->mode);
             return;
         }
         if (g_game_work.controller.pressed & PAD_CROSS) {
@@ -74,5 +74,5 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu) {
     }
 
     card_boot_remove_save_menu(NODE_HEADER(menu));
-    init_card_boot_request_object(menu->request, menu->mode);
+    card_boot_create_or_reset_chooser(menu->request, menu->mode);
 }

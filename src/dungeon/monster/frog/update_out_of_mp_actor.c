@@ -27,9 +27,9 @@ void wait_frog_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = actor_action_frames;
-        select_record_entry_and_value(sprite,
-                                      actor_action_frames[VIEW_DIRECTION(actor->creature.facing)],
-                                      0);
+        select_sprite_source_entry(sprite,
+                                   actor_action_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                   0);
         body->action_phase++;
         return;
     case ACTOR_REST_WAIT:
@@ -69,9 +69,9 @@ void wait_frog_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         sprite->frameTable = actor_action_frames;
-        select_record_entry_and_value(sprite,
-                                      actor_action_frames[VIEW_DIRECTION(actor->creature.facing)],
-                                      0);
+        select_sprite_source_entry(sprite,
+                                   actor_action_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                   0);
         actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;

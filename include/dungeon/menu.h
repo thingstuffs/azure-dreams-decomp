@@ -54,14 +54,14 @@ typedef struct MapMarkerRevealBody {
 struct DungeonMenuSetupBody;
 void noop_hud_dispatch(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
-void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
+void or_record_list_tpage_flags(struct SpritePartTexture *record, s32 flag_mask);
 void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored,
                                    u16 fade_in_delay);
 union CommandSlot *copy_record_list(union CommandSlot *dest, const struct SpritePartTexture *src);
 struct ObjectNodeHeader *get_item_view_menu(struct ObjectNodeHeader *parent);
 struct ObjectNodeHeader *get_item_view_selection_child(struct ObjectNodeHeader *parent);
 char *get_editor_child_text(struct ObjectNodeHeader *node);
-void copy_string_to_object_buffer(struct ObjectNodeHeader *object, char *source);
+void set_text_editor_text(struct ObjectNodeHeader *object, char *source);
 void write_text_and_advance_selection(struct ObjectNodeHeader *node, char *text);
 #include "shared/catalog_text.h"
 void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode);
@@ -73,7 +73,7 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submissionTarget);
 void retire_menu_object(struct ObjectNodeHeader *header);
 void select_active_and_alternate_catalog_values(struct CatalogDisplay *display);
-void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
+void or_record_list_code_flags(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(struct SpritePartTexture *record, s32 flags);
 
 struct SelectionBlinkBody;

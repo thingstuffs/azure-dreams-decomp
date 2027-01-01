@@ -24,7 +24,7 @@ void update_shop_page_edge_flags(struct ShopWindow *window);
 /* Inventory, storage, monster status and shop window helpers. */
 s32 count_selected_inventory_items(struct DungeonItemEntry *entries);
 struct StorageMenuObject;
-s32 alloc_storage_window_resources(struct StorageMenuObject *menu, s32 entry_count);
+s32 try_alloc_storage_command_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
 
 #include "shared/item_menu.h"
 ItemMenuPart *link_monster_status_display_entries(ItemMenuPart **parts);

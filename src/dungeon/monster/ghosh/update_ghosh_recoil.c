@@ -35,7 +35,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             if (body->tail.scratch.ghosh.mode != GHOSH_END_NOT_PENDING) {
                 body->action_phase = 0;
-                body->action_callback.handler = update_main_actor_action_and_facing;
+                body->action_callback.handler = update_ghosh_turn;
                 return;
             }
             body->action_phase = 0;
@@ -107,7 +107,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
                 begin_actor_defeat_with_frames(body, position, sprite, ghosh_defeat_direction_frames);
                 return;
             } else {
-                ActorActionHandler resume = update_main_actor_action_and_facing;
+                ActorActionHandler resume = update_ghosh_turn;
                 body->action_phase = 0;
                 body->action_callback.handler = resume;
                 return;
@@ -127,7 +127,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = update_main_actor_action_and_facing;
+        body->action_callback.handler = update_ghosh_turn;
         return;
     }
 }

@@ -28,8 +28,8 @@ static void populate_paged_entries_with_brightness(ItemMenuPart **entries, Stora
         }
     }
 }
-/* Refresh the alternate storage menu's ten text parts. */
-void populate_record_page_entries(AlternateStorageOwner *menu) {
+/* Refresh the carried item menu's ten item names. */
+void populate_carried_item_page_names(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source;
 
     clear_item_menu_entry_groups_b(menu->parts);

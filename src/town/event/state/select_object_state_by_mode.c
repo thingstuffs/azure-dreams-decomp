@@ -16,7 +16,7 @@ void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *posit
 
     if (mode != 0) {
         sprite->source = alternate_commands;
-        init_scene_node_mode_3(&object->collider.head, position, bounds);
+        init_scene_collider_face_no_carry(&object->collider.head, position, bounds);
         init_optional_object_state(object, position, sprite, NULL);
         return;
     }

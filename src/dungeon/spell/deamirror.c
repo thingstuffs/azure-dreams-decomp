@@ -448,7 +448,7 @@ ObjectNodeHeader *create_spark_burst_effect(ObjectPosition *source_coords) {
         part = node->sprite;
         part->scale_x = part->scale_y = ONE;
         part->color.word = COLOR_NEUTRAL;
-        select_record_entry_and_value(part, spark_sprite_entries, 0);
+        select_sprite_source_entry(part, spark_sprite_entries, 0);
         part->tpage_abr = BLEND_ADD;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         angle = rand();
@@ -537,7 +537,7 @@ ObjectNodeHeader *spawn_ring_effects(ObjectPosition *source_pos, s16 height_limi
             sprite->scale_x = ONE / 2;
             sprite->scale_y = 0x1CCC;
             sprite->color.word = 0;
-            select_record_entry_and_value(sprite, tinted_travel_sprite_data, 0);
+            select_sprite_source_entry(sprite, tinted_travel_sprite_data, 0);
             body = NODE_BODY(effect);
             sprite->angle_x = ANGLE_QUARTER_TURN;
             sprite->angle_y = angle - ANGLE_QUARTER_TURN;
@@ -592,7 +592,7 @@ ObjectNodeHeader *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 he
         render_state->color.word = COLOR_NEUTRAL;
         render_state->scale_x = ONE / 4;
         render_state->scale_y = 0x1CCC;
-        select_record_entry_and_value(render_state, tinted_travel_sprite_data, 0);
+        select_sprite_source_entry(render_state, tinted_travel_sprite_data, 0);
         direction = direction_index;
         render_state->angle_y = (direction << MIRROR_RING_HEADING_SHIFT) - ANGLE_QUARTER_TURN;
         render_state->tpage_abr = BLEND_ADD_QUARTER;

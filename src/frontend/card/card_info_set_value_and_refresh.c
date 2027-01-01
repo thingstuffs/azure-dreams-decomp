@@ -11,7 +11,7 @@ void card_info_set_value_and_refresh(ObjectNodeHeader *object, s32 selected_slot
     if (object != NULL) {
         panel = NODE_BODY(object);
         panel->selected_slot = selected_slot;
-        card_dev_release_slot_detail_texts(panel);
+        card_dev_clear_slot_detail_draw_commands(panel);
         card_build_slot_or_empty_text(panel);
     }
 }

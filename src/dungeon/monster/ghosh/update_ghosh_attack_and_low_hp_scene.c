@@ -65,7 +65,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *pos
 
                 create_scene_brighten_effect();
                 script = ghosh_player_low_hp_script;
-                body->action_callback.handler = update_main_actor_action_and_facing;
+                body->action_callback.handler = update_ghosh_turn;
                 g_dungeon_status.active_actor = NULL;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -91,7 +91,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *pos
                     }
                 }
             } else {
-                body->action_callback.handler = update_main_actor_action_and_facing;
+                body->action_callback.handler = update_ghosh_turn;
                 g_dungeon_status.active_actor = NULL;
                 advance_status_timers(actor);
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

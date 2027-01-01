@@ -12,7 +12,7 @@ s32 run_sbs22_pad28_hooks_or_mark_choice(SceneObjectSet *set, s32 entry_index) {
         set_current_entry_script_flag();
         result = apply_choice_flag_if_unblocked(set, entry_index);
     } else {
-        set_flag_from_indexed_entry(set, entry_index);
+        set_indexed_choice_flag_b(set, entry_index);
         result = 1;
     }
 

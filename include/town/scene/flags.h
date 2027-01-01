@@ -52,9 +52,9 @@ s32 update_scene_action_flags(struct SceneObjectSet *row, s32 entry_index);
 struct TextGlyphBody;
 
 void clear_current_progress_state(void);
-void set_indexed_entry_flag(struct SceneObjectSet *set, s32 entry_index);
+void set_indexed_choice_flag(struct SceneObjectSet *set, s32 entry_index);
 void set_current_progress_state(void);
-s32 replace_record_flag_with_entry_flag(struct SceneObjectSet *set, s32 entry_index);
+s32 replace_entry_flag_with_choice_flag(struct SceneObjectSet *set, s32 entry_index);
 
 extern s16 record_flag_global_guard_flag_id;
 

@@ -11,8 +11,8 @@ void sound_update_voice_modulation_slots(void) {
     s32 slot;
 
     for (slot = 0, channel = audio_channel_controls; slot < AUDIO_CHANNEL_COUNT; slot++, channel++) {
-        sound_step_bipolar_oscillation(channel);
-        sound_step_clamped_signed_ramp(channel);
+        advance_channel_vibrato(channel);
+        advance_channel_portamento(channel);
     }
 
     for (slot = 0; slot < audio_voice_count; slot++) {

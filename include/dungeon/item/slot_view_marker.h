@@ -12,13 +12,13 @@ typedef struct ReverseDirectionParticleBody {
     s16 speed;
 } ReverseDirectionParticleBody;
 
-/* The transition node waits for the action log before turning both markers. */
+/* The transition node waits for the action log before turning both door leaves. */
 typedef struct MarkerTransitionBody {
     u8 pad_00[4];
     s16 transition_parameter;
 } MarkerTransitionBody;
 
-/* Body allocated by create_slot_positioned_effect and advanced by its node callback. */
+/* Body allocated by create_tower_door_leaf and advanced by its node callback. */
 typedef struct SlotViewMarkerBody {
     s16 state;
     s16 rest_angle;

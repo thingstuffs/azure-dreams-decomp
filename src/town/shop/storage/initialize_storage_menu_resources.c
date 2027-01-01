@@ -7,7 +7,7 @@
 #include "town/shop/storage_list_display_setup.h"
 
 /* Initializes object resources and defaults, returning whether the auxiliary allocation succeeds. */
-s32 alloc_storage_menu_resources(StorageMenuObject *menu, s32 entry_count) {
+s32 try_alloc_storage_menu_resources(StorageMenuObject *menu, s32 entry_count) {
     DisplayPositionWords *default_values;
     struct StorageMenuStrips *menu_data;
     s32 success = 0;

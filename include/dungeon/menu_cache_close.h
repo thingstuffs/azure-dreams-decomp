@@ -136,7 +136,7 @@ void init_menu_pair(CachedItemList *list, s32 position,
 s32 create_cached_pair_panel(CachedItemList *list);
 s32 reopen_cached_pair_panel(CachedItemList *list);
 s32 reopen_menu_pair(ObjectNodeHeader *node);
-ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_held_and_floor_item_panel(ObjectNodeHeader *owner);
 CachedMenuRetryResult try_storage_panel_reopen(CachedStoragePanel *panel);
 CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel);
 void update_storage_panel_resume(CachedStoragePanel *panel);

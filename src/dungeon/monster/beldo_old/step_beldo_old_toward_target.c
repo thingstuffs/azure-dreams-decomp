@@ -70,9 +70,9 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                     (beldo_old_generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         } else {
-            if (beldo_old_place_actor_at_directional_neighbor(actor, sprite->tile_x,
-                                                              sprite->tile_y,
-                                                              actor->creature.facing) != NULL) {
+            if (beldo_old_probe_directional_neighbor(actor, sprite->tile_x,
+                                                     sprite->tile_y,
+                                                     actor->creature.facing) != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -122,9 +122,9 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                beldo_old_dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
         beldo_old_select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
     } else if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-        neighbor = beldo_old_place_actor_at_directional_neighbor(actor, sprite->tile_x,
-                                                                 sprite->tile_y,
-                                                                 actor->creature.facing);
+        neighbor = beldo_old_probe_directional_neighbor(actor, sprite->tile_x,
+                                                        sprite->tile_y,
+                                                        actor->creature.facing);
         if (neighbor != NULL &&
             (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             beldo_old_get_actor_height_difference(neighbor, actor) < PATH_STOP_DROP_LIMIT) {

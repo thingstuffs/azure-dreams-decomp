@@ -12,6 +12,6 @@
 #include "slus.h"
 extern void confirm_selected_entry(GridMenuObject *grid);
 
-void refresh_selected_item_name(GridMenuObject *grid);
+void refresh_selected_item_description(GridMenuObject *grid);
 
 #endif

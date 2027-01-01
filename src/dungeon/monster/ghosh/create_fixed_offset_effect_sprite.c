@@ -33,6 +33,6 @@ void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition
         sprite_alias = node->sprite;
         sprite_alias->scale_x = sprite_alias->scale_y = ONE * 5 / 4;
         sprite_alias->color.c.r = sprite_alias->color.c.g = sprite_alias->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite_alias, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(sprite_alias, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

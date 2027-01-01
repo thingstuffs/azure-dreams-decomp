@@ -68,10 +68,10 @@ s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 
             child_state->parent = parent_state;
             child_state->throw_index = index;
             draw_state->scale_x = draw_state->scale_y = ONE;
-            select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
+            select_sprite_source_entry(draw_state, tako_minigame_sprites, 0);
             draw_state->color.word = COLOR_NEUTRAL;
             child_state->interaction_script = tako_empty_interaction_script;
-            init_scene_node_mode_1(&child_state->scene, object->position, tako_target_collision_bounds);
+            init_scene_script_collider(&child_state->scene, object->position, tako_target_collision_bounds);
         }
     }
 

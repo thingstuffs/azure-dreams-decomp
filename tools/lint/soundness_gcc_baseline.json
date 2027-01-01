@@ -150,7 +150,7 @@
     ],
     [
       "src/town/scene/restaurant/motion/set_player_position_record.c",
-      "set_player_position_record",
+      "aim_camera_at_script_xy",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
@@ -313,7 +313,7 @@
     ],
     [
       "src/town/scene/restaurant/motion/set_player_position_record.c",
-      "set_player_position_record",
+      "aim_camera_at_script_xy",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",
       1

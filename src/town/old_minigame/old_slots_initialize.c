@@ -39,7 +39,7 @@ void old_slots_initialize(void) {
         position->x.v = WORLD_UNITS(1120);
         position->y.v = WORLD_UNITS(864);
         parent->interaction_script = interaction_script;
-        func_8023FA58(&parent->scene, position, &devkit_slot_machine_trigger_bounds);
+        old_minigame_init_scene_collider(&parent->scene, position, &devkit_slot_machine_trigger_bounds);
     }
 
     child_handler = old_slots_update_reel_scroll;
@@ -84,7 +84,7 @@ void old_slots_initialize(void) {
         position->y.v = WORLD_UNITS(704);
         position->z.v = 0;
         lever->interaction_script = interaction_script;
-        func_8023FA58(&lever->scene, object->position, town_hud_gauge_collision_bounds);
+        old_minigame_init_scene_collider(&lever->scene, object->position, town_hud_gauge_collision_bounds);
     }
 
     for (i = PAY_LINE_SECOND_HIGH; i >= 0; i--) {

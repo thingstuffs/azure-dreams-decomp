@@ -12,7 +12,7 @@ ObjectNodeHeader *create_animated_selection_menu(s32 initial_id) {
     obj = alloc_flagged_object_node(0);
     if (obj != NULL) {
         menu = NODE_BODY(obj);
-        init_menu_record_value(menu);
+        init_selection_menu_actors(menu);
         menu->selected_index = find_resolved_selection_menu_index(menu, initial_id);
         if (create_animated_selection_menu_entries(menu) == 0) {
             remove_animated_selection_menu(obj);

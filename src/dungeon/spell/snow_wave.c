@@ -666,7 +666,7 @@ static void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, Obje
         body = NODE_BODY(effect);
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
-        select_record_entry_and_value(sprite, sprite_data, 0);
+        select_sprite_source_entry(sprite, sprite_data, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
@@ -742,7 +742,7 @@ static void create_expand_fade_sprite_effect(void) {
         render_data = obj->sprite;
         render_data->color.c.b = (height_or_shade = COLOR_NEUTRAL_LEVEL);
         render_data->color.c.r = render_data->color.c.g = height_or_shade;
-        select_record_entry_and_value(render_data, render_config, 0);
+        select_sprite_source_entry(render_data, render_config, 0);
         render_data->scale_x = render_data->scale_y = ONE / 8;
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->tpage_abr |= BLEND_ADD;

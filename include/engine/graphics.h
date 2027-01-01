@@ -126,7 +126,7 @@ void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, st
                                              struct SpriteFrameState *sprite);
 
 /* copy_processed_vram_tile_backward.c */
-s32 copy_processed_vram_tile_backward(s32 clut_id);
+s32 copy_palette_with_stp_bits(s32 clut_id);
 
 /* decompress_lz.c */
 u8 *decompress_lz(u8 *src, void *output);
@@ -169,7 +169,7 @@ void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue);
 
 /* find_flagged_record_by_id.c */
-struct SpritePartCommand *find_flagged_record_by_id(struct SpritePartCommand *entry, u32 target_id);
+struct SpritePartCommand *find_first_sprite_attachment_by_id(struct SpritePartCommand *entry, u32 target_id);
 
 /* move_glyph_to_grid_position.c */
 void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spacing, s16 base_x, s16 base_y,

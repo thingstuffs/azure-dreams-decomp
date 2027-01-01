@@ -3,6 +3,6 @@
 #include "frontend/card.h"
 
 /* Store the save destination screen that created this panel. */
-void card_sme_set_word(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner) {
+void card_dev_set_save_heading_owner(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner) {
     panel->prefix.owner = owner;
 }

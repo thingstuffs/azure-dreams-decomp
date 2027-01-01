@@ -71,7 +71,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     case PARTICLE_CHAIN_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+        select_sprite_source_entry(sprite, directional_sprite_entries, 0);
         angle = parent->creature.facing;
         particle_effect_active = PARTICLE_ACTIVITY_SEEN;
         effect->direction = FACING_DIRECTION(angle);

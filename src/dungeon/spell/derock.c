@@ -104,7 +104,7 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
         body->ticks = 0;
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
         tilted_sprite_sources = randomized_grayscale_effect_sprite_sources;
-        select_record_entry_and_value(appearance, tilted_sprite_sources, 0);
+        select_sprite_source_entry(appearance, tilted_sprite_sources, 0);
         appearance->scale_x = ONE * 2;
         appearance->scale_y = ONE;
         appearance->angle_z = 3 * ANGLE_QUARTER_TURN;
@@ -160,7 +160,7 @@ void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *so
         body->ticks = 0;
         display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->color.c.b = 0xC0;
-        select_record_entry_and_value(display, &counted_sprite_effect_sprite_sources, 0);
+        select_sprite_source_entry(display, &counted_sprite_effect_sprite_sources, 0);
         display->scale_x = ONE * 2;
         display->scale_y = ONE;
         display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
@@ -209,7 +209,7 @@ ObjectNodeHeader *create_ice_wall_spell_sprite(LaunchedEffectBody *owner, Object
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = ONE * 5 / 4;
-        select_record_entry_and_value(sprite, sprite_effect_with_data_sprite_sources, 0);
+        select_sprite_source_entry(sprite, sprite_effect_with_data_sprite_sources, 0);
         register_node(obj, project_sprite_chain);
 
         position = obj->position;

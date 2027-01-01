@@ -111,7 +111,7 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
             }
         }
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_main_actor_action_and_facing;
+            body->action_callback.handler = update_ghosh_turn;
             on_actor_status_updated(actor);
         }
     }

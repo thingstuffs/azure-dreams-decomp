@@ -47,9 +47,9 @@
 #include "dungeon/monster/turn_handler.h"
 #include "shared/spell_ids.h"
 
-ActorRecord *(*const flame_spawn_entry)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_flame;
+ActorRecord *(*const flame_spawn_entry)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_flame;
 void (*const flame_update_entry)(ActorRecord *actor, ObjectPosition *motion,
-                                 SpriteFrameState *entity) = update_flame_motion_and_facing;
+                                 SpriteFrameState *sprite) = update_flame_motion_and_facing;
 
 /* Creates a Flame actor with three child display objects and initializes its status and tile placement. */
 ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
@@ -2169,7 +2169,7 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, dungeon_resource_buffer.image_pack + flame_transition_effect_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

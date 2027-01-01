@@ -8,7 +8,7 @@
 
 /* Formats the selected card, trying up to seven times while it fails, then shows the success, no card or format
  * failure notice. */
-void card_boot_format_card_and_show_result(CardChooserBody *chooser) {
+void card_dev_format_card_with_retry(CardChooserBody *chooser) {
     s32 retry_status;
     s32 status;
     s32 retries;
@@ -27,17 +27,17 @@ void card_boot_format_card_and_show_result(CardChooserBody *chooser) {
     card_dev_recheck_selected_channel();
     if (status == CARD_STATUS_READY) {
         node = NODE_HEADER(chooser);
-        chooser->resume_input = card_boot_handle_menu_selection_input;
+        chooser->resume_input = card_dev_update_card_chooser_input;
         card_dev_show_format_success_notice(node);
         node->update_callback = card_boot_poll_status_and_dismiss_dialog;
     } else if (status == CARD_STATUS_NO_CARD) {
         node = NODE_HEADER(chooser);
-        chooser->resume_input = card_boot_handle_menu_selection_input;
+        chooser->resume_input = card_dev_update_card_chooser_input;
         card_dev_show_no_memory_card_notice(node);
         node->update_callback = card_sme_resume_input_when_task_done;
     } else {
         node = NODE_HEADER(chooser);
-        chooser->resume_input = card_boot_handle_menu_selection_input;
+        chooser->resume_input = card_dev_update_card_chooser_input;
         card_dev_show_format_failure_notice(node);
         node->update_callback = card_boot_poll_status_and_dismiss_dialog;
     }

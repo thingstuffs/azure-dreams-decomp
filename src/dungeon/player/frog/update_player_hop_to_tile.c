@@ -64,7 +64,7 @@ void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, Spr
             begin_player_trap_trigger(action, motion, sprite, actor);
             return;
         }
-        action->actor.action_callback.player_handler = update_actor_commands_and_facing;
+        action->actor.action_callback.player_handler = handle_player_frog_input;
         return;
     case PLAYER_HOP_HIGH_LAND:
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -73,7 +73,7 @@ void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, Spr
                 begin_player_trap_trigger(action, motion, sprite, actor);
                 return;
             }
-            action->actor.action_callback.player_handler = update_actor_commands_and_facing;
+            action->actor.action_callback.player_handler = handle_player_frog_input;
         }
         return;
     default:

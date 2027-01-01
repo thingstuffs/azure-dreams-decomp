@@ -29,14 +29,14 @@ void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
 /* Run setup and dispatch the request in mode 1. */
 CardChooser *card_boot_open_save_slot_selection(ObjectNodeHeader *request) {
     card_boot_stop_timer_and_init_server();
-    return init_card_boot_request_object(request, CARD_REQUEST_SAVE);
+    return card_boot_create_or_reset_chooser(request, CARD_REQUEST_SAVE);
 }
 
 /* Save and clear the blind flag, then open the card request in mode 2. */
 CardChooser *card_boot_open_request_mode_two(ObjectNodeHeader *request) {
     save_and_clear_actor_blind_flag();
     card_boot_stop_timer_and_init_server();
-    return init_card_boot_request_object(request, CARD_REQUEST_DUNGEON_SAVE);
+    return card_boot_create_or_reset_chooser(request, CARD_REQUEST_DUNGEON_SAVE);
 }
 
 /* Set the projection distance to 512 and the screen centre to (160, 120), then open the chooser in mode 0. */
@@ -45,5 +45,5 @@ CardChooser *card_boot_open_request_at_screen_center(ObjectNodeHeader *request) 
     g_game_work.view.projection_distance = 512;
     SetGeomScreen(512);
     SetGeomOffset(160, 120);
-    return init_card_boot_request_object(request, CARD_REQUEST_MANAGE);
+    return card_boot_create_or_reset_chooser(request, CARD_REQUEST_MANAGE);
 }

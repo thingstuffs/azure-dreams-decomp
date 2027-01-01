@@ -149,7 +149,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
         sprite->flags |= SPRITE_ANIM_PAUSED;
         /* Never true: the mark 0x80 was set just above. So the CD cue for a spell of two casters is never played. */
         if (combined_cast != 0 && !(actor->creature.species & KEWNE_SPECIES_COMBINED_MARK)) {
-            create_linked_source_object(actor);
+            create_kewne_spell_particle_controller(actor);
             create_linked_child_object(actor);
             body->action_phase++;
         } else {

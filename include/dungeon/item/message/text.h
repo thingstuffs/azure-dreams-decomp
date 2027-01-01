@@ -13,7 +13,7 @@ u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest);
 u8 *write_text_byte_and_advance(s8 value, u8 *dest);
 
 /* Copies an address, the operand of SCRIPT_OP_CALL_NATIVE. */
-void *copy_four_text_bytes(u8 *src, u8 *dst);
+void *append_native_call_address(u8 *src, u8 *dst);
 
 struct ActorRecord;
 

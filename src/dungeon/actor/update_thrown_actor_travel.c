@@ -77,7 +77,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
                 return 1;
             }
         }
-        if (check_neighbor_tile_blocking(actor->creature.movement_facing, position, sprite) != 0 &&
+        if (is_next_throw_tile_clear(actor->creature.movement_facing, position, sprite) != 0 &&
             --actor->creature.action_param > 0) {
             sprite->tile_x += dir_step_x[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             sprite->tile_y += dir_step_y[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];

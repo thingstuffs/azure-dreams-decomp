@@ -122,7 +122,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, &dungeon_resource_buffer.image_pack[(&nyuel_cd_effect_resource_offsets)[effect_index]], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

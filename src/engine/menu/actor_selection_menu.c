@@ -52,7 +52,7 @@ void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
 }
 
 /* Lists the primary actor and its familiars in the menu and keeps their count. */
-void init_menu_record_value(AnimatedSelectionMenuBody *menu) {
+void init_selection_menu_actors(AnimatedSelectionMenuBody *menu) {
     menu->count = list_menu_actor_records_with_primary(menu->actors);
 }
 
@@ -81,7 +81,7 @@ s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
 }
 
 /* Return the actor of the selected menu entry. */
-ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object) {
+ActorRecord *get_selected_menu_actor(ObjectNodeHeader *object) {
     AnimatedSelectionMenuBody *menu = NODE_BODY(object);
     int index = menu->selected_index;
     return menu->actors[index];
@@ -89,5 +89,5 @@ ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object) {
 
 /* Return the familiar slot of the selected actor, or two for the primary actor. */
 s32 resolve_selected_menu_entry(ObjectNodeHeader *object) {
-    return get_menu_actor_index(read_selected_menu_entry_word(object));
+    return get_menu_actor_index(get_selected_menu_actor(object));
 }

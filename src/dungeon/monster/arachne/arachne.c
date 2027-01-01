@@ -237,7 +237,7 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_path_script_step(body, position, sprite, actor);
+        advance_arachne_stored_path(body, position, sprite, actor);
         return;
     }
 
@@ -403,8 +403,8 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor) {
+void advance_arachne_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     s32 next_x;
     s32 next_y;
     s32 step_count;
@@ -2239,7 +2239,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, dungeon_resource_buffer.image_pack + arachne_transition_effect_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

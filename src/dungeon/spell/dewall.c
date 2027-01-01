@@ -803,7 +803,7 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
     s32 neutral_color;
     s32 unit_scale;
     u16 caster_z;
-    ObjectNodeHeader *second_spawn;
+    ObjectNodeHeader *sphere_node;
     ActorRecord *target_actor;
     s32 parts_updated;
 
@@ -974,11 +974,11 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
 
     case WATER_PROTECT_ARRIVE:
         advance_dewall_flicker(effect);
-        second_spawn = alloc_flagged_object_node(NODE_WITH_SPRITE);
-        if (second_spawn != NULL) {
+        sphere_node = alloc_flagged_object_node(NODE_WITH_SPRITE);
+        if (sphere_node != NULL) {
             TexturedSparkSphereBody *sphere;
 
-            quad_or_sphere = NODE_BODY(second_spawn);
+            quad_or_sphere = NODE_BODY(sphere_node);
             sphere = quad_or_sphere;
             sphere->timer = 0;
             sphere->owner = caster;
@@ -992,18 +992,18 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
             sphere->unk_1C = 0;
             sphere->current_radius = 64;
             target_position = NODE_HEADER(caster->creature.target)->position;
-            second_spawn->update_callback = update_dewall_sphere_effect;
-            register_node(second_spawn, draw_chained_sphere_meshes);
-            child_sprite = second_spawn->sprite;
+            sphere_node->update_callback = update_dewall_sphere_effect;
+            register_node(sphere_node, draw_chained_sphere_meshes);
+            child_sprite = sphere_node->sprite;
             child_sprite->tpage_abr = BLEND_ADD;
             child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            child_position = second_spawn->position;
+            child_position = sphere_node->position;
             child_position->x.v = target_position->x.v;
             child_position->y.v = target_position->y.v;
             target_actor = caster->creature.target;
             child_position->z.v = target_position->z.v -
                                   (entity_height_offsets[target_actor->creature.species] << 15);
-            child_sprite = second_spawn->sprite;
+            child_sprite = sphere_node->sprite;
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sphere->sprite_source = animated_effect_target_sprite_source;

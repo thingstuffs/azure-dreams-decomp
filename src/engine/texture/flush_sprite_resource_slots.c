@@ -5,7 +5,7 @@
 #include "slus/data.h"
 
 /* Dispatches each occupied slot in mode 1 and clears it. */
-void flush_sprite_resource_slots(void) {
+void flush_pending_sprite_uploads(void) {
     SpriteFrameState **slot = sprite_resource_pointer_slots;
     s32 slots_left;
 

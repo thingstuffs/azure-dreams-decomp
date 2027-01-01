@@ -100,7 +100,7 @@ void create_settings_screen(void) {
                                   settings);
     frame.position.x.w.i = 148;
     frame.position.y.w.i = 68;
-    create_settings_sprite_object(&frame.position, set_value_output_position, menu_right_marker_commands, settings);
+    create_settings_sprite_object(&frame.position, update_settings_cursor, menu_right_marker_commands, settings);
     frame.label.y = 208;
     frame.label.blend_mode = BLEND_RATE_ADD;
     frame.label.flags = 0;

@@ -4,7 +4,7 @@
 #include "engine/resource_type_list_layouts_data.h"
 
 /* Bind the map's geometry blocks and relocate the packed face-list address words. */
-void relocate_resource_type_lists(u8 *data_base, s16 type_index) {
+void relocate_map_geometry(u8 *data_base, s16 type_index) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
     u8 **entry;

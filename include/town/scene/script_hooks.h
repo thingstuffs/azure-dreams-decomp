@@ -14,18 +14,18 @@ s32 sb01_over_push(void);
 
 /* Scene commands used for their effects. The scripts pass four words; a command lists those that it reads. */
 void append_global_town_item(void);
-void set_cherrl_love_flag(void);
+void set_script_flag_cherrl_love_b(void);
 void set_mode_one_pad14_and_entry_state_three(void);
 void enter_mode_4_when_state_2(void);
 void set_scene_xy_beside_nico_by_player_angle(void);
 void set_sbs07_pad29_and_counter_two(void);
-void set_current_entry_value(u8 *place);
+void set_pending_pool_script(u8 *place);
 void set_library_exit_target(void);
 void set_script_flag_sbs14_pad13(void);
 void change_map_to_pool(void);
 void set_sbs11_flags_and_change_map(void);
 void init_object_set_runtime_pointers(void);
-void set_selected_row_from_object_lookup(void);
+void set_selected_dish_from_shop_row(void);
 void store_selected_dish_in_script_var(void);
 void set_script_flag_sbs32_pad12(void);
 void set_script_flag_sbs07_pad24(void);
@@ -42,7 +42,7 @@ s32 store_scene_price_total(void);
 s32 compute_scene_shop_price_total(void);
 struct ObjectNodeHeader *open_meal_menu_shop(void);
 struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void);
-SceneObjectSet *bind_scene_pointer(void);
+SceneObjectSet *install_house_object_sets(void);
 struct ObjectNodeHeader *mcard_func_set(void);
 s32 scr_func_koya_tamago_pal_ld(void);
 

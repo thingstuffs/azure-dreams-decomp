@@ -87,7 +87,7 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent) {
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_data, homing_particle_sprite_entries, 0);
+        select_sprite_source_entry(render_data, homing_particle_sprite_entries, 0);
         render_data->scale_x = render_data->scale_y = ONE;
         register_node(object, project_sprite_chain);
         object_block = object->position;

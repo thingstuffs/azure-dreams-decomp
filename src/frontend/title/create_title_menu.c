@@ -104,11 +104,11 @@ void create_title_menu(void) {
             if (child_index != TITLE_CURSOR_RIGHT) {
                 object->position->x.w.i = -21;
                 object->position->velocity_x.v = WORLD_UNITS(22);
-                select_record_entry_and_value(sprite, title_cursor_left_frames, 0);
+                select_sprite_source_entry(sprite, title_cursor_left_frames, 0);
             } else {
                 object->position->x.w.i = 341;
                 object->position->velocity_x.v = WORLD_UNITS(-22);
-                select_record_entry_and_value(sprite, title_cursor_right_frames, 0);
+                select_sprite_source_entry(sprite, title_cursor_right_frames, 0);
             }
             object->position->velocity_y.v = WORLD_UNITS(-8);
             sprite->scale_x = sprite->scale_y = ONE;

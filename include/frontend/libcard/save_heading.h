@@ -20,7 +20,7 @@ typedef struct CardHeadingDrawState {
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands highlight_packets;
     u8 pad_64[0x18];
-    SpritePartTexture heading_text[5];
+    SpritePartTexture heading_glyphs[5];
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     StorageVector node_vector;

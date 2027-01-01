@@ -10,14 +10,14 @@
 
 /* Waits for the card status: Cross switches card and returns to menu input, a status goes to its handler, a running
  * load shows the wait notice once. */
-void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser) {
+void card_dev_poll_card_chooser_status(CardChooserBody *chooser) {
     s32 state_index;
     void (*next_callback)(CardChooserBody *);
 
     if ((boot_pad_state.held != 0) && ((boot_pad_state.pressed & PAD_CROSS) != 0)) {
         toggle_card_selection_state();
         chooser->wait_notice_state = CARD_WAIT_RELEASE;
-        NODE_HEADER(chooser)->update_callback = card_boot_handle_menu_selection_input;
+        NODE_HEADER(chooser)->update_callback = card_dev_update_card_chooser_input;
         return;
     }
 

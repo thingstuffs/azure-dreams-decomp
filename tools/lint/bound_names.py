@@ -186,12 +186,15 @@ def known_rows(text):
     return [(n, a, int(k), why) for n, a, k, why in (l.split('\t') for l in text.splitlines() if l and not l.startswith(('#', 'name\t')))]
 
 
-def verdict(root, found, known, keys, head, base, write, show):
-    """the known list with a falling number, as one_form.py has it: (exit, lines).  found: [(key, line)]"""
-    sys.path.insert(0, str(root/'tools/lint')); from bare_ids import grown, list_faults, text_at
+def verdict(root, found, known, keys, head, base, write, show, name):
+    """the known list with a falling number, as one_form.py has it: (exit, lines).  found: [(key, line)]; name: the column of the routine, whose row follows when it is renamed"""
+    sys.path.insert(0, str(root/'tools/lint')); from bare_ids import grown, list_faults, renamed, text_at
     p = root/known; text = p.read_text() if p.is_file() else ''; split = lambda t: [(*c[:keys], int(c[keys]), c[keys + 1]) for c in (l.split('\t') for l in t.splitlines() if l and not l.startswith('#') and l != head)]
     rows = split(text); out = list_faults(rows, keys)
-    if base: before = text_at(root, base, known); out += grown(rows, split(before), keys, lambda old, new: False) if before else []
+    at = lambda t, n: {tuple(c[:2]) for c in (l.split('\t') for l in t.splitlines()) if len(c) > 2 and c[2] == n}
+    if base:
+        before = text_at(root, base, known); was = text_at(root, base, 'config/names.tsv'); now = (root/'config/names.tsv').read_text(); same = renamed(root, None, name, base)
+        out += grown(rows, split(before), keys, lambda old, new: same(old, new) and bool(at(was, old[name]) & at(now, new[name]))) if before else []    # the same address: not one routine put right and another one made wrong
     have = collections.Counter(k for k, _ in found); allowed = {r[:keys]: r[keys] for r in rows}; new = [x for x in found if have[x[0]] > allowed.get(x[0], 0)]; gone = [r for r in rows if have[r[:keys]] < r[keys]]
     if write and gone:
         p.write_text('\n'.join([l for l in text.splitlines() if l.startswith('#') or l == head] + ['\t'.join((*r[:keys], str(min(r[keys], have[r[:keys]])), r[-1])) for r in rows if have[r[:keys]]]) + '\n'); gone = []
@@ -204,7 +207,7 @@ def main(argv=None):
     ap.add_argument('--list', action='store_true'); ap.add_argument('--write-known', action='store_true'); a = ap.parse_args(argv); root = a.root.resolve()
     if not (root/'config/names.tsv').is_file(): print('%s holds no config/names.tsv' % root, file=sys.stderr); return 2
     found, n = scan(root)
-    rc, out, new, listed = verdict(root, [((x[0], x[1]), '%s at %s (%s): the source is %s, and here %s: the name says the role of the source' % (x[0], x[1], x[2], x[3], '; '.join('%s is %s' % y for y in x[4][:3]))) for x in found], KNOWN, 2, 'name\taddress\tcount\treason', a.base, a.write_known, a.list)
+    rc, out, new, listed = verdict(root, [((x[0], x[1]), '%s at %s (%s): the source is %s, and here %s: the name says the role of the source' % (x[0], x[1], x[2], x[3], '; '.join('%s is %s' % y for y in x[4][:3]))) for x in found], KNOWN, 2, 'name\taddress\tcount\treason', a.base, a.write_known, a.list, 0)
     if a.list: out += ['%s at %s: the row does not say of which source the place is: not asked' % x for x in scan.unsaid]
     print('\n'.join(out + ['bound names: %d further places, %d names of another role, %d listed, %d new; %d names not asked, their rows name no source' % (n, len(found), listed, new, len(scan.unsaid))])); return rc
 

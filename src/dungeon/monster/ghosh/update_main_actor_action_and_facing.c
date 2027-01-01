@@ -30,8 +30,8 @@
 struct ActorRecord;
 
 /* Run Ghosh's behavior: movement, sleep and hit reactions, and on its turn an attack, spell, wait or path step. */
-void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                         ActorRecord *actor) {
+void update_ghosh_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                       ActorRecord *actor) {
     u16 facing_flags;
     s32 entity_flags;
     s32 push_pending;
@@ -121,7 +121,7 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
         }
         if ((sprite->tile_x == reference_tile_object.tile_x &&
              sprite->tile_y == reference_tile_object.tile_y)) {
-            advance_actor_path(body, position, sprite, actor);
+            choose_ghosh_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
@@ -144,7 +144,7 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
             action_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->creature.action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                advance_actor_path(body, position, sprite, actor);
+                choose_ghosh_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -152,10 +152,10 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
         switch (turn_action_code) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (begin_ghosh_front_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
+            if (try_ghosh_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
-            begin_ghosh_directional_attack(body, position, sprite, actor);
+            begin_ghosh_attack(body, position, sprite, actor);
             return;
         case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
@@ -177,11 +177,11 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(body, position, sprite, ghosh_spell_direction_frames,
-                                     update_main_actor_action_and_facing);
+                                     update_ghosh_turn);
             return;
         case TURN_ACTION_MOVE:
         default:
-            advance_actor_path(body, position, sprite, actor);
+            choose_ghosh_move(body, position, sprite, actor);
             return;
         }
     }

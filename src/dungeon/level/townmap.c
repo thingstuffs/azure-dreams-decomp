@@ -166,7 +166,7 @@ void init_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader 
     body->unk_60 = 0;
     display->color.word = COLOR_NEUTRAL;
     if (mode >= TOWN_MAP_PLAYER_MARKER && mode <= TOWN_MAP_PLACE_CURSOR) {
-        select_record_entry_and_value(display, town_map_marker_sprite_source, 0);
+        select_sprite_source_entry(display, town_map_marker_sprite_source, 0);
     } else {
         display->source = NULL;
     }
@@ -310,8 +310,8 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
         display_record->translation.vy = view_reference_entity.y.w.i / TILE_SIZE - 64;
         return;
     } else if (type_id == TOWN_MAP_PLACE_CURSOR) {
-        s32 selection_index_3;
-        s32 selection_index_4;
+        s32 last_entry_index;
+        s32 selected_index;
         u8 selection_id;
         TownBuildingSlotRectangle *selection_positions;
         s32 buttons;
@@ -327,15 +327,15 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
         } else if (buttons & (PAD_UP | PAD_LEFT)) {
             body->selection--;
             if (body->selection < 0) {
-                selection_index_3 = body->entry_count - 1;
-                body->selection = selection_index_3;
+                last_entry_index = body->entry_count - 1;
+                body->selection = last_entry_index;
             }
             write_town_map_resource_command(selection_ids[body->selection]);
         }
 
-        selection_index_4 = body->selection;
+        selected_index = body->selection;
         selection_positions = town_building_slot_rectangles;
-        selection_id = selection_ids[selection_index_4];
+        selection_id = selection_ids[selected_index];
         body->draw.render.model->translation.vx = selection_positions[selection_id].x - 24;
 
         selection_id = selection_ids[body->selection];

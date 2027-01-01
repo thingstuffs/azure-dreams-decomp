@@ -7,7 +7,7 @@
 
 /* Release a loaded bank. If bank 0 is playing a sequence, stop it and clear the pending selection.
  * The stop itself may start the waiting selection before the clear. */
-void release_enabled_sound_channel(s16 bank_slot) {
+void release_loaded_sound_bank(s16 bank_slot) {
     SoundPlaybackState *status = &sound_playback_state;
     if (status->playback_flags & (SOUND_BANK_LOADED << bank_slot)) {
         if (bank_slot == AUDIO_BANK_SEQUENCE) {

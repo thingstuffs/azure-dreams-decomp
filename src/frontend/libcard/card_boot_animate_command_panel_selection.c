@@ -22,7 +22,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel) {
 
     start = panel->previous_selection;
     delta = panel->selected_entry - start;
-    step = (delta * (panel->animation_tick << 4)) / panel->animation_frames;
+    step = (delta * (panel->transition_tick << 4)) / panel->transition_frames;
     step += 10;
     panel->entries[CARD_COMMAND_MARKER]->block->fields.y = start * 16 + step;
 
@@ -30,7 +30,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel) {
         old_offset = panel->row_offsets[i];
         panel->row_offsets[i] =
             i == panel->selected_entry
-                ? old_offset + (8 - old_offset) / (panel->animation_frames - panel->animation_tick + 1)
+                ? old_offset + (8 - old_offset) / (panel->transition_frames - panel->transition_tick + 1)
                 : step_down(old_offset);
         offset = panel->row_offsets[i];
         panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.x = offset + 36;
@@ -45,7 +45,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel) {
             panel->row_offsets[i] * 4 + MENU_ROW_IDLE_BLUE;
     }
 
-    if (panel->animation_tick < panel->animation_frames) {
-        panel->animation_tick++;
+    if (panel->transition_tick < panel->transition_frames) {
+        panel->transition_tick++;
     }
 }

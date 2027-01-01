@@ -19,7 +19,7 @@ typedef struct TransformSpellState {
     s16 child_updates;
     s16 tile_x;
     s16 tile_y;
-    s16 height;
+    s16 surface_height;
     u8 spawn_kind;
     u8 pad_1d[3];
     ObjectNodeHeader *visual;

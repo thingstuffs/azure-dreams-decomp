@@ -235,7 +235,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
     advance_sprite_animation_and_textures(sprite);
     if (sequence != NULL) {
-        select_record_entry_and_value((sprite), (sequence), 0);
+        select_sprite_source_entry((sprite), (sequence), 0);
     }
 }
 
@@ -254,14 +254,14 @@ void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, Spr
         return;
 
     case 0:
-        init_scene_node_mode_1(&object->collider.head, position, town_map_actor_bounds);
-        select_record_entry_and_value((sprite), (tori_standing_sprite_entries), 0);
+        init_scene_script_collider(&object->collider.head, position, town_map_actor_bounds);
+        select_sprite_source_entry((sprite), (tori_standing_sprite_entries), 0);
         object->phase = TORI_CHOOSE;
         object->creation_argument.script = paired_actor_interaction_script_pointer;
         return;
 
     case 1:
-        select_record_entry_and_value((sprite), (tori_standing_sprite_entries), 0);
+        select_sprite_source_entry((sprite), (tori_standing_sprite_entries), 0);
         object->phase = TORI_CHOOSE;
         break;
     }
@@ -366,9 +366,9 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *positio
     actor->ticks = tick;
     if (tick == 0) {
         if (position->velocity_z.v < 0) {
-            select_record_entry_and_value(sprite, (tori_climb_sprite_entries), 0);
+            select_sprite_source_entry(sprite, (tori_climb_sprite_entries), 0);
         } else {
-            select_record_entry_and_value(sprite, (tori_downward_sprite_entries), 0);
+            select_sprite_source_entry(sprite, (tori_downward_sprite_entries), 0);
         }
     }
     if (position->velocity_x.v == 0) {
@@ -440,7 +440,7 @@ s32 event_tori_in(MotionSource *source) {
             transform->velocity_x.v = (motion_base - (child_index << 16));
             render_state->scale_x = render_state->scale_y = ONE;
             render_state->color.word = color;
-            select_record_entry_and_value(render_state, tori_downward_sprite_entries, 0);
+            select_sprite_source_entry(render_state, tori_downward_sprite_entries, 0);
         }
         x_step += -0x300000;
         child_index -= 1;

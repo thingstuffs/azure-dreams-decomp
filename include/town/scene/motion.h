@@ -30,7 +30,7 @@ void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition 
 /* advance_player_position_by_step.c */
 void advance_player_position_by_step(void);
 s32 nudge_scene_y_in_state_two(void);
-s32 shift_scene_position_in_state_three(void);
+s32 increase_scene_x_if_var_0_is_three(void);
 
 /* old_tako_advance_particle_until_timeout.c */
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
@@ -76,7 +76,7 @@ void scale_scene_position(void);
 void install_birth_step_and_default_script(void);
 
 /* set_player_position_record.c */
-void set_player_position_record(void);
+void aim_camera_at_script_xy(void);
 
 /* shift_scene_position.c */
 void shift_scene_position(void);
@@ -89,7 +89,7 @@ void reset_camera_chase_with_repeated_x(void);
 
 /* old_tako_update_tinted_particle.c */
 struct SpriteFrameState;
-void old_tako_update_tinted_particle(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_tako_update_tinted_animated_particle(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void build_temple_on_temple_lot(void);
 

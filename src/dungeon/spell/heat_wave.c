@@ -237,7 +237,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object) {
 
         sprite_state = object->sprite;
         sprite_state->color.c.r = sprite_state->color.c.g = sprite_state->color.c.b = 0x40;
-        select_record_entry_and_value(sprite_state, spark_sprite_entries, frame_index);
+        select_sprite_source_entry(sprite_state, spark_sprite_entries, frame_index);
 
         sprite_state->scale_x = sprite_state->scale_y = ONE * 2;
         angle_component = body->angle_x_raw;

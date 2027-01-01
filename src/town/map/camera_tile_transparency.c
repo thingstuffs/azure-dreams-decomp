@@ -7,7 +7,7 @@
 #define FADE_SCAN_QUARTER_MASK 0x3FF
 
 /* Adds a map cell to the list of see-through cells unless it is listed or 64 are held, and ends the list. */
-void append_valid_key_pair(s32 tile_x, s32 tile_y, u32 unused_cell) {
+void append_see_through_tile(s32 tile_x, s32 tile_y, u32 unused_cell) {
     TileCoordinateRecord *entry;
 
     if (tile_key_pair_count < 64) {
@@ -74,7 +74,7 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
             tile_entry = *cell;
             if (tile_entry & TOWN_CELL_CAN_FADE) {
                 *cell = tile_entry | TOWN_CELL_SEE_THROUGH;
-                append_valid_key_pair((u16)fwd_x, (u16)fwd_y, tile_entry);
+                append_see_through_tile((u16)fwd_x, (u16)fwd_y, tile_entry);
                 fwd_count++;
                 /* BYTES: The Y steps follow the X steps; the element (dir_step_x + 8)[forward_dir] scales the index again in the loop. */
                 fwd_y += *(u16 *)(forward_offset + (u8 *)(dir_step_x + DIRECTION_COUNT));
@@ -94,7 +94,7 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
             tile_entry = *cell;
             if (tile_entry & TOWN_CELL_CAN_FADE) {
                 *cell = tile_entry | TOWN_CELL_SEE_THROUGH;
-                append_valid_key_pair((u16)rev_x, (u16)rev_y, tile_entry);
+                append_see_through_tile((u16)rev_x, (u16)rev_y, tile_entry);
                 rev_count++;
                 reverse = reverse_dir;
                 rev_x += step_x[reverse];

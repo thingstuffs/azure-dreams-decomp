@@ -132,7 +132,7 @@ void update_cyclone_turn(ActorRecord *body, ObjectPosition *position,
         if (sprite->frameTable != cyclone_move_direction_frames) {
             start_hover_frames(sprite, actor, cyclone_move_direction_frames);
             body->action_data.halves.high = 0;
-            body->tail.scratch.cyclone.correction_count = 0;
+            body->tail.scratch.cyclone.bob_frame = 0;
         }
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
             actor->creature.state_flags &= ~ACTOR_HOVERING;
@@ -151,7 +151,7 @@ void update_cyclone_turn(ActorRecord *body, ObjectPosition *position,
             begin_carried_actor_state(body, position, sprite, actor);
             body->height_offset.w.i -= body->action_data.halves.high;
             body->action_data.halves.high = 0;
-            body->tail.scratch.cyclone.correction_count = 0;
+            body->tail.scratch.cyclone.bob_frame = 0;
             update_carried_monster(body, position, sprite, actor);
             return;
         }

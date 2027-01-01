@@ -14,7 +14,7 @@ extern volatile s32 boot_pad_state;
 extern volatile s32 boot_pressed_buttons;
 
 /* Per-frame menu step: handle the pad's edge/repeat flags, move the cursor and run the post-step hooks. */
-void card_dev_update_menu_input(CardSaveOperationBody *root) {
+void card_dev_update_copy_destination_selection(CardSaveOperationBody *root) {
     s32 direction = 0;
     s32 *repeat_ticks = &root->repeat_ticks;
     s32 held_buttons;
@@ -88,5 +88,5 @@ void card_dev_update_menu_input(CardSaveOperationBody *root) {
         return;
     }
     release_card_screen_parts(NODE_HEADER(root));
-    create_card_dev_chooser(root->request, CARD_REQUEST_MANAGE);
+    card_dev_create_or_reset_chooser(root->request, CARD_REQUEST_MANAGE);
 }

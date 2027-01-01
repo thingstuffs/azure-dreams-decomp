@@ -64,7 +64,7 @@ ActorRecord *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
         camera = &g_game_work;
         direction = NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + spawned_actor->creature.facing);
         frames = spawned_actor->action_data.frames;
-        select_record_entry_and_value(sprite, frames[direction], 0);
+        select_sprite_source_entry(sprite, frames[direction], 0);
         insert_node_before_primary_actor(entity);
         memcpy(spawned_actor->creature.name, salam_actor_name, sizeof(salam_actor_name));
         spawned_actor->creature.state_flags |= ACTOR_REFRESH_GROUND;

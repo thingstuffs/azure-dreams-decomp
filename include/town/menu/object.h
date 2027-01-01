@@ -38,14 +38,14 @@ typedef struct DoorDisplayBody {
 struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
                                                     ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
                                                     DoorDisplayCallback initialize);
-s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin,
-                                 s32 count);
+s32 create_mirrored_door_leaves(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin,
+                                s32 count);
 void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh);
 void init_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position,
                                             struct LitMeshSprite *mesh);
-struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
-                                                       ObjectPosition *origin, s32 part_index);
+struct ObjectNodeHeader *create_single_door_mesh(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
+                                                 ObjectPosition *origin, s32 part_index);
 
 struct DoorTransitionEffect;
 

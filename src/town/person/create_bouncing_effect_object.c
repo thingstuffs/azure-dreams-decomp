@@ -38,7 +38,7 @@ ObjectNodeHeader *create_bouncing_effect_object(ObjectPosition *source_pos) {
     set_bounce_velocity(object_state, position, render_state);
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(render_state, &falling_object_sprite_sources, 0);
+    select_sprite_source_entry(render_state, &falling_object_sprite_sources, 0);
     register_node_if_unregistered(object_state, project_sprite_chain);
     return object;
 }

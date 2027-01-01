@@ -39,7 +39,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *window) {
 }
 
 /* Add the dungeon save parts to an occupied slot window: its graphic, label and small panel. */
-void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
+void card_boot_layout_dungeon_save_badge(CardSlotWindow *window) {
     CardChoiceDisplayNode *target;
 
     target = window->pointers[BOOT_SLOT_DUNGEON_GRAPHIC];
@@ -59,7 +59,7 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     target->block->fields.y = 24;
 }
 
-/* Fills a slot window: prepares its two panels, then lays out an empty or occupied slot, adding the alternate layout
+/* Fills a slot window: prepares its two panels, then lays out an empty or occupied slot, adding the dungeon save parts
  * for a dungeon save. */
 void card_boot_populate_slot_window_display(CardSlotWindow *window) {
     card_boot_set_centered_rectangle_b(window->wide_panel, 128, 24);
@@ -67,7 +67,7 @@ void card_boot_populate_slot_window_display(CardSlotWindow *window) {
     if (card_save_slot_metadata[window->slot_index].marker != 0) {
         card_boot_format_occupied_slot_window(window);
         if (card_save_slot_metadata[window->slot_index].saved_mode.parts.dungeon_save_marker != 0) {
-            card_boot_layout_alternate_slot_window(window);
+            card_boot_layout_dungeon_save_badge(window);
             return;
         }
     } else {

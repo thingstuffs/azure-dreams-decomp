@@ -12,6 +12,6 @@ void update_card_object_and_linked_value(CardDevLinkedValue *body, struct Object
 
     func_80047938(body, position, sprite);
     if (node->flags & NODE_TASK_DONE) {
-        refresh_object_value(node);
+        store_card_result_and_mark_for_removal(node);
     }
 }

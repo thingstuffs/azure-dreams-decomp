@@ -83,5 +83,5 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         set_shop_page_and_selection(menu->window_node, page, selection);
     }
     set_shop_selected_entry(menu->window_node, selection);
-    refresh_selected_item_name_with_fallback(menu);
+    refresh_selected_item_description_by_building_slots(menu);
 }

@@ -119,7 +119,7 @@ char *pack_selected_menu_entries(s32 target_type, s32 position, s32 entry_count)
 char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 target_subtype);
 void *reload_name_entry_character_page(MenuPanelResource *resource, s32 page_start);
 void *reload_name_entry_record_page(MenuPanelResource *resource, s32 page_start);
-void *refresh_menu_derived_value(MenuPanelResource *resource, s32 page_start, s32 target_subtype);
+void *reload_name_entry_familiar_page(MenuPanelResource *resource, s32 page_start, s32 target_subtype);
 void reload_name_entry_page(MenuPanelResource *resource, s32 mode, s32 page_start, s32 target_subtype);
 void reset_menu_countdown_object(MenuProgressState *progress);
 void handle_menu_grid_input(MenuProgressState *menu);

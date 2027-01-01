@@ -466,7 +466,7 @@ void update_wheel_betting_round(BettingGame *game) {
         if (game->timer > 0) {
             break;
         }
-        set_advance_inner_value_callback(betting_display_object);
+        start_money_panel_exit(betting_display_object);
         game->state = WHEEL_RESET;
         game->flags |= WHEEL_ROUND_OVER;
         break;
@@ -485,7 +485,7 @@ void update_wheel_betting_round(BettingGame *game) {
         if (game->bet_units > 0) {
             break;
         }
-        set_advance_inner_value_callback(betting_display_object);
+        start_money_panel_exit(betting_display_object);
         game->bet_units = 0;
         game->state = WHEEL_RESET;
         game->flags |= WHEEL_ROUND_OVER | WHEEL_BET_COUNTED;

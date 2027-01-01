@@ -23,7 +23,7 @@ struct SpriteFrameState;
 #define UPDATE_CYCLONE_HOVER(actor, sprite) {                                        \
     if (!((sprite)->flags & SPRITE_UPDATED_THIS_FRAME) &&                            \
         (sprite)->frameTable == cyclone_move_direction_frames) {                     \
-        s16 bob_tick = (actor)->tail.scratch.cyclone.correction_count++;             \
+        s16 bob_tick = (actor)->tail.scratch.cyclone.bob_frame++;             \
         (actor)->action_data.height += rsin(bob_tick * 0xAA) << 5;                   \
     }                                                                                \
     if (!((actor)->action_state_flags & ACTION_NO_GRAVITY)) {                        \
@@ -141,7 +141,7 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             s32 reset_correction;
 
             reset_correction = body->action_data.height;
-            body->tail.scratch.cyclone.correction_count = 0;
+            body->tail.scratch.cyclone.bob_frame = 0;
             body->action_data.height = 0;
             body->height_offset.v -= reset_correction;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
@@ -163,7 +163,7 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         actor_flags &= ACTOR_HOVERING;
         if (!actor_flags) {
             correction = body->action_data.height;
-            body->tail.scratch.cyclone.correction_count = 0;
+            body->tail.scratch.cyclone.bob_frame = 0;
             body->action_data.height = 0;
             body->height_offset.v -= correction;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {

@@ -19,7 +19,7 @@ int is_lifted_familiar_item(DungeonItemEntry *item) {
 }
 
 /* Returns the familiar of a record index, the lifted one for index 20, as the actor of the menu when it has one there. */
-ActorRecord *resolve_familiar_slot_value(int index) {
+ActorRecord *resolve_familiar_slot_actor(int index) {
     ActorRecord *actor;
     s32 menu_index;
     if (is_lifted_familiar_index(index)) {

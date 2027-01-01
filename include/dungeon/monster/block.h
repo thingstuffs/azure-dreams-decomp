@@ -95,14 +95,14 @@ void init_additive_gray_sprite(ObjectNodeHeader *object, ActorRecord *owner, Obj
 struct ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void update_block_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+void advance_block_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor);
 void begin_block_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                              ActorRecord *actor);
-s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor);
-void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                        ActorRecord *actor);
+s16 try_block_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                     ActorRecord *actor);
+void begin_block_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                        ActorRecord *actor);
 s16 resolve_block_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void walk_block_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -140,8 +140,8 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
 void update_block_replacement(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite,
                               ActorRecord *actor);
 void update_block_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void resume_actor_after_action_flag(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor);
+void finish_block_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                       ActorRecord *actor);
 
 void update_block_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                               ActorRecord *actor);

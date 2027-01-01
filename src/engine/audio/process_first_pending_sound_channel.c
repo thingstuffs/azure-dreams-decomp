@@ -8,7 +8,7 @@ void func_80055CEC(void) {
 }
 
 /* Loads the first of the four sound banks marked as waiting in the top byte of pending_flags and clears its mark. */
-void process_first_pending_sound_channel(void) {
+void load_first_pending_sound_bank(void) {
     u32 bank_slot;
     u32 bank_load_bit;
     u32 pending_bit;

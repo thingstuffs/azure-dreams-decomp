@@ -101,7 +101,7 @@ static __inline__ ObjectNodeHeader *open_item_move_commands(ItemMenuInputObject 
     ObjectNodeHeader *commands;
 
     set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_ITEMS);
-    commands = create_storage_item_menu(task);
+    commands = create_storage_command_menu(task);
     menu->menus[ITEM_MOVE_MENU_COMMANDS] = commands;
     return commands;
 }
@@ -151,7 +151,7 @@ ObjectNodeHeader *open_twin_souko(s32 option) {
 void close_item_move_menu(ItemMenuInputObject *menu) {
     release_carried_item_menu(menu->menus[ITEM_MOVE_MENU_ITEMS]);
     release_storage_owner_menu(menu->menus[ITEM_MOVE_MENU_STORAGE]);
-    release_storage_item_menu(menu->menus[ITEM_MOVE_MENU_COMMANDS]);
+    release_storage_command_menu(menu->menus[ITEM_MOVE_MENU_COMMANDS]);
     NODE_MARK_REMOVE(menu);
     came_bright_set(3);
     obj_disp23_cancel_sw_set(0);

@@ -67,7 +67,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             position->velocity_y.v = -position->velocity_y.v;
         } else {
             sprite->depth_bias = -64;
-            select_record_entry_and_value(sprite, mogura_vertical_frames, 0);
+            select_sprite_source_entry(sprite, mogura_vertical_frames, 0);
         }
         actor->phase = MOLE_TUNNEL_1;
         break;
@@ -81,7 +81,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             if (actor->hole < MOLE_FIRST_RIGHT_PATH) {
                 position->velocity_x.v = -position->velocity_x.v;
             }
-            select_record_entry_and_value(sprite, mogura_horizontal_frames, 0);
+            select_sprite_source_entry(sprite, mogura_horizontal_frames, 0);
             actor->phase = MOLE_TUNNEL_2;
         }
         break;
@@ -136,7 +136,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             sprite->depth_bias = 0;
             actor->interaction_script = "\x01";
             actor->flags |= MOLE_CAN_BE_HIT;
-            init_scene_node_mode_1(&actor->scene, position, minigame_actor_bounds);
+            init_scene_script_collider(&actor->scene, position, minigame_actor_bounds);
             owner->moles_surfaced++;
         }
         if (actor->ticks == 3) {
@@ -170,10 +170,10 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             u16 hole;
 
             if (actor->hole & MOLE_PATH_ENDS_ALONG_X) {
-                select_record_entry_and_value(sprite, mogura_horizontal_frames, 0);
+                select_sprite_source_entry(sprite, mogura_horizontal_frames, 0);
             } else {
                 sprite->depth_bias = 64;
-                select_record_entry_and_value(sprite, mogura_vertical_frames, 0);
+                select_sprite_source_entry(sprite, mogura_vertical_frames, 0);
             }
             actor->flags &= ~MOLE_CAN_BE_HIT;
             owner->flags &= ~MOLE_GAME_NONE_MISSED;

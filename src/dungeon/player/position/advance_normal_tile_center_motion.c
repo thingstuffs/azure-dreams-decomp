@@ -51,7 +51,7 @@ void update_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *moti
         frames_left = g_dungeon_status.movement_frames_left;
         if (((GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) && frames_left == 3) ||
             (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) && frames_left == 6)) {
-            begin_wake_nearby_monsters(&entity->actor, motion, sprite, stats_actor);
+            begin_wake_sleepers_by_room_index(&entity->actor, motion, sprite, stats_actor);
             return;
         }
     }

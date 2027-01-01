@@ -37,7 +37,7 @@ void run_object_scene_frame(void) {
     frame->packetCursor = frame->packets;
     tick_screen_fade_slots();
     update_nodes_and_render_frame();
-    flush_sprite_resource_slots();
+    flush_pending_sprite_uploads();
     DrawSync(GPU_SYNC_WAIT);
     if (!scene_skip_vsync) {
         VSync(animation_tick_scale == ANIMATION_ONE_FIELD ? VSYNC_WAIT_NEXT : VSYNC_WAIT_TWO_FIELDS);

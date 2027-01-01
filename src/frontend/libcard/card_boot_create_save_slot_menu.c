@@ -20,7 +20,7 @@ ObjectNodeHeader *card_boot_create_save_slot_menu(ObjectNodeHeader *request, s32
     if (object != NULL) {
         menu = NODE_BODY(object);
         menu->mode = mode;
-        card_boot_initialize_save_menu_request(menu, request);
+        card_boot_forward_save_screen_request(menu, request);
         card_boot_erase_temporary_file();
         card_boot_refresh_directory_summary();
         menu->backdrop = create_menu_backdrop(object, NULL);

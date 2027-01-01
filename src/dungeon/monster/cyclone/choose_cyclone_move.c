@@ -39,10 +39,10 @@
 void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
     s32 actor_flags;
-    s32 base_angle;
+    s32 confusion_roll_mask_or_heading;
     s32 random_turn;
     s16 limit_turn;
-    s16 turn_index;
+    s16 turn_or_height;
     s16 angle;
     u16 dungeon_flags;
     ActorRecord *target_record;
@@ -82,9 +82,9 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 return;
             }
             property_flags = actor->creature.property_flags;
-            base_angle = ACTOR_CONFUSION_ROLLED;
+            confusion_roll_mask_or_heading = ACTOR_CONFUSION_ROLLED;
             if (property_flags >= 0) {
-                property_flags = base_angle | property_flags;
+                property_flags = confusion_roll_mask_or_heading | property_flags;
                 actor->creature.property_flags = property_flags;
 
                 random_turn = generate_random_value();
@@ -171,21 +171,21 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
     }
 
-    turn_index = 0;
-    for (; turn_index < DIRECTION_COUNT; turn_index++) {
-        base_angle = actor->creature.facing;
+    turn_or_height = 0;
+    for (; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
+        confusion_roll_mask_or_heading = actor->creature.facing;
 
         if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
-            base_angle -= actor_turn_angle_offsets[turn_index];
-            angle = base_angle;
+            confusion_roll_mask_or_heading -= actor_turn_angle_offsets[turn_or_height];
+            angle = confusion_roll_mask_or_heading;
         } else {
-            base_angle += actor_turn_angle_offsets[turn_index];
-            angle = base_angle;
+            confusion_roll_mask_or_heading += actor_turn_angle_offsets[turn_or_height];
+            angle = confusion_roll_mask_or_heading;
         }
         if (check_directional_move_and_terrain(angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             s32 direction;
 
-            if (turn_index >= NEAR_PLAYER_OPTIONS && limit_turn) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_turn) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -206,7 +206,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                                                  : (TILE_OTHER_SIDE_COUNT_MASK));
             break;
         }
-        if (turn_index == 0) {
+        if (turn_or_height == 0) {
             if (reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) {
                 if (move_actor_after_in_turn_order(
                         actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
@@ -215,7 +215,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
         }
     }
-    if (turn_index >= DIRECTION_COUNT) {
+    if (turn_or_height >= DIRECTION_COUNT) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
@@ -231,9 +231,9 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
         return;
     }
-    turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                               actor->creature.ground_height - HEIGHT_STEP);
-    if (turn_index < TERRAIN_NO_FLOOR) {
-        actor->creature.ground_height = turn_index;
+    turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                   actor->creature.ground_height - HEIGHT_STEP);
+    if (turn_or_height < TERRAIN_NO_FLOOR) {
+        actor->creature.ground_height = turn_or_height;
     }
 }

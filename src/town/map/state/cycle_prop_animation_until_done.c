@@ -17,7 +17,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
     case 0:
         if (is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self)) {
             source = self->tail.sprite_prop.activate;
-            select_record_entry_and_value(sprite, source, 0);
+            select_sprite_source_entry(sprite, source, 0);
             self->phase++;
             return;
         }
@@ -25,7 +25,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
     case 1:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             source = self->tail.sprite_prop.after_activation;
-            select_record_entry_and_value(sprite, source, 0);
+            select_sprite_source_entry(sprite, source, 0);
             self->phase++;
             return;
         }
@@ -41,7 +41,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
             return;
         }
         source = self->tail.sprite_prop.reset;
-        select_record_entry_and_value(sprite, source, 0);
+        select_sprite_source_entry(sprite, source, 0);
         self->phase++;
         return;
     case 4:

@@ -34,9 +34,9 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target) {
         return 1;
     }
 
-    trap_index_or_moves = find_entry_at_tile_coordinates(sprite->tile_x,
-                                                         sprite->tile_y,
-                                                         target->creature.ground_height);
+    trap_index_or_moves = find_floor_object_at_tile_and_height(sprite->tile_x,
+                                                               sprite->tile_y,
+                                                               target->creature.ground_height);
     no_trap_queued = 1;
     if (trap_index_or_moves >= 0) {
         entries = floor_objects;

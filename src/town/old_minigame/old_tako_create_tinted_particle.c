@@ -17,7 +17,7 @@ void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
 
     object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
-        object->update_callback = old_tako_update_tinted_particle;
+        object->update_callback = old_tako_update_tinted_animated_particle;
         old_minigame_register_node(object, old_minigame_project_sprite_chain);
         render_data = object->sprite;
         object->position->x.v = x;

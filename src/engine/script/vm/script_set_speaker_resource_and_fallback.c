@@ -7,15 +7,15 @@
 void script_set_speaker_resource_and_fallback(MessageWindow *parser) {
     u8 entry_key;
     u8 entry_value;
-    SpeakerSoundEntry *entry;
+    SpeakerSoundEntry *speaker_resource_state;
 
     entry_key = parser->cursor[0];
     parser->cursor++;
-    entry = find_speaker_resource_state(entry_key);
-    if (entry != NULL) {
+    speaker_resource_state = find_speaker_resource_state(entry_key);
+    if (speaker_resource_state != NULL) {
         entry_value = parser->cursor[0];
-        entry->current = entry_value;
-        entry->fallback = entry_value;
+        speaker_resource_state->current = entry_value;
+        speaker_resource_state->fallback = entry_value;
     }
     parser->cursor++;
 }

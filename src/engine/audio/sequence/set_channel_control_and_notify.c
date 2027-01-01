@@ -15,7 +15,7 @@ void noop_midi_channel_pressure(s32 unused_arg0, s32 unused_arg1) {
 }
 
 /* Stores pitch_bend masked to seven bits at index and calls the notifier with the low byte of value. */
-void set_channel_control_and_notify(u8 index, s32 unused, s32 pitch_bend) {
+void set_channel_pitch_bend_and_notify(u8 index, s32 unused, s32 pitch_bend) {
     audio_channel_controls[index].pitch_bend = pitch_bend & MIDI_DATA_MASK;
     noop_channel_control_notification(1, index, pitch_bend & 0xFF);
 }

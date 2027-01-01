@@ -33,7 +33,7 @@ void set_flag_object_heading_zero(TownObjectRecord *object);
 void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* forward_flag_state_update.c */
-void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void apply_object_setup_update_d(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* increment_flag_object_counter.c */
 void increment_flag_object_counter(TownObjectRecord *object);
@@ -66,7 +66,7 @@ void init_mother_event_object_state(TownObjectRecord *object, ObjectPosition *un
 void init_kewne_follower(TownObjectRecord *object, ObjectPosition *position);
 
 /* initialize_reaction_object_and_clear_flag.c */
-void init_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectPosition *unused_position,
+void init_reaction_and_clear_nico_motion(TownObjectRecord *object, ObjectPosition *unused_position,
                                          SpriteFrameState *sprite);
 
 /* install_object_handler_and_clear_slot_flag.c */
@@ -101,7 +101,7 @@ void reset_person_slot_flag_and_angle(TownObjectRecord *object);
 void init_mee_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* reset_reaction_global_flag_and_angle.c */
-void reset_reaction_global_flag_and_angle(TownObjectRecord *object);
+void clear_nico_motion_and_set_origin_heading(TownObjectRecord *object);
 
 /* create_timed_effect_and_move_to_target.c */
 void create_timed_effect_and_move_to_target(TownObjectRecord *object, ObjectPosition *position,

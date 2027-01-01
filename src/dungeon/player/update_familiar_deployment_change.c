@@ -123,8 +123,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         if (has_pending_dungeon_activity(NULL) != 0) {
             return;
         }
-        load_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype,
-                                                            MONSTER_SLOT_FAMILIAR);
+        load_resource = select_monster_resource_slot(selected_item_record_alias.subject.item->subtype,
+                                                     MONSTER_SLOT_FAMILIAR);
         if (load_resource != NULL) {
             loaded_entity_sprite_resource = begin_sprite_resource_load(selected_item_record_alias.subject.item->subtype,
                                                                        &sprite_resource_completion_flag);
@@ -146,8 +146,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_CREATE:
-        spawn_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype,
-                                                             MONSTER_SLOT_FAMILIAR);
+        spawn_resource = select_monster_resource_slot(selected_item_record_alias.subject.item->subtype,
+                                                      MONSTER_SLOT_FAMILIAR);
         if (spawn_resource != NULL) {
             map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
             new_object = load_monster_code_module(selected_item_record_alias.subject.item->subtype, spawn_resource,

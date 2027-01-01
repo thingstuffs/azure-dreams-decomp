@@ -5,7 +5,7 @@
 #include "main/data.h"
 
 /* Builds four groups of drawing commands sized from the selected layout. */
-CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, CardDevDialogDisplay *layout) {
+CommandSlot *card_dev_build_message_window_packets(CommandSlot *buffer, CardDevDialogDisplay *layout) {
     u8 corner_flags[4];
     s32 i;
     u32 width;

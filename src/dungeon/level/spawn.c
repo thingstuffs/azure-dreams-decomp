@@ -475,7 +475,7 @@ void restore_spawns_and_place_floor_traps(void) {
     for (slot = 0; slot < FLOOR_OBJECT_COUNT; slot++) {
         if (floor_objects[slot].kind == ITEM_KIND_FAMILIAR) {
             species = floor_objects[slot].subtype;
-            resource = find_or_retain_sprite_resource_slot(species, MONSTER_SLOT_FLOOR);
+            resource = select_monster_resource_slot(species, MONSTER_SLOT_FLOOR);
             if (resource != NULL) {
                 actor = load_monster_code_module(species, resource, MONSTER_MODULE_WAIT)(
                     MONSTER_SPAWN_WILD, dungeon_floor_object_positions[slot].x, dungeon_floor_object_positions[slot].y,
@@ -553,17 +553,17 @@ void restore_spawns_and_place_floor_traps(void) {
         dungeon_floor_object_positions[slot].flags = 0;
         set_tile_flags_or_count_occupant(x, y, TILE_HAS_OBJECT);
         source = floor_object_sprite_sources[trap_type];
-        if (FLOOR_SPRITE_IS_LIST(source.word)) {
-            select_record_entry_and_value(&dungeon_floor_object_positions[slot], source.list, 0);
+        if (FLOOR_SPRITE_IS_LIST(source.tagged_address)) {
+            select_sprite_source_entry(&dungeon_floor_object_positions[slot], source.list, 0);
             dungeon_floor_object_positions[slot].flags |= SPRITE_ANIM_PAUSED | FLOOR_OBJECT_ANIMATED;
-            if (source.word & FLOOR_SPRITE_FLAT) {
+            if (source.tagged_address & FLOOR_SPRITE_FLAT) {
                 dungeon_floor_object_positions[slot].flags |= FLOOR_OBJECT_LIES_FLAT;
             }
         } else {
-            if (source.word != 0) {
+            if (source.tagged_address != 0) {
                 FloorObjectSpriteSource picture;
 
-                picture.word = source.word | PSX_KSEG0_BASE;
+                picture.tagged_address = source.tagged_address | PSX_KSEG0_BASE;
                 dungeon_floor_object_positions[slot].sprite_source = picture.part;
             }
             dungeon_floor_object_positions[slot].flags |= SPRITE_ANIM_PAUSED;

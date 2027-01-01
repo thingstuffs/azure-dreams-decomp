@@ -9,7 +9,7 @@
  * Updates four display elements in the selected slot from the owner and layout, creating paired
  * text values with modes one and 0x90 and offsetting the second copy by (-1, +1).
  */
-void update_slot_menu_elements(StorageMenuObject *owner, EntityDisplayLayout *layout, s32 slot_index) {
+void init_storage_command_slot(StorageMenuObject *owner, EntityDisplayLayout *layout, s32 slot_index) {
     ItemMenuPart *element;
 
     element = (owner->parts + slot_index)[0];

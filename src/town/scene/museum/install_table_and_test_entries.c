@@ -8,7 +8,7 @@
 #include "shared/town_building_ids.h"
 
 /* Install the museum object sets. Set F_sbs36_pad08 for a pending library and F_sbs36_pad07 for a finished one. */
-void install_table_and_test_entries(void) {
+void install_museum_sets_and_mark_library_flags(void) {
     museum_active_sets = museum_object_sets;
     if (has_pending_building(TOWN_BUILDING_LIBRARY) != 0) {
         set_script_flag_bit(F_sbs36_pad08);

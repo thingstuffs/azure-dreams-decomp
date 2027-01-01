@@ -14,7 +14,7 @@ void advance_object_counter_and_reset_state(TownObjectRecord *object, ObjectPosi
     object->timer--;
     if (object->timer <= 0) {
         set_direction_animations(object, sprite, entity_countdown_entries);
-        object->handler = &apply_setup_on_timeout_variant_3;
+        object->handler = &run_setup_on_timer_expiry_g;
         object->timer = 10;
     }
 }

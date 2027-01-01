@@ -162,6 +162,6 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
         sprite->flags |= SPRITE_FLIP_X;
     }
     if (anim_script != NULL) {
-        select_record_entry_and_value(sprite, anim_script, 0);
+        select_sprite_source_entry(sprite, anim_script, 0);
     }
 }

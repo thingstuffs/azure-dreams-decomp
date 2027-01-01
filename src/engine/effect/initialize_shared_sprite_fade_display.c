@@ -19,7 +19,7 @@ void init_shared_sprite_fade_display(void) {
     dst->frame_entry = NULL;
     dst->frame_index = 0;
     dst->frame_ticks = 0;
-    select_record_entry_and_value(dst, manager->source, 0);
+    select_sprite_source_entry(dst, manager->source, 0);
     dst->flags = 0;
     dst->tpage_abr = 0;
 

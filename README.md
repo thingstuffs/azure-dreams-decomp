@@ -17,11 +17,11 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 303, from [STATUS.md](STATUS.md):
+As of landing 304, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
-| Registered functions and data rows | 21,641, together 8,264,980 bytes; `make check` compares all of them with the disc |
+| Registered functions and data rows | 21,649, together 8,268,412 bytes; `make check` compares all of them with the disc |
 | Code | 8,006,148 bytes, of which 7,947,272 (99.3%) are C and 58,868 are Sony library code kept as assembler |
 | The executable alone | 225,000 bytes of code, 170,140 of them C and 54,852 library code |
 | Compressed menu program | 58,088 bytes built from C and compared after unpacking |
@@ -102,7 +102,7 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 303, from [its account](docs/landings/accuracy_303.md):
+As of landing 304, from [its account](docs/landings/accuracy_304.md):
 
 | What is open | Count |
 | --- | ---: |

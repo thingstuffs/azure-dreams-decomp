@@ -415,7 +415,7 @@ loop_0:
             if (!(system_update_flags & LOG_PLAYBACK)) {
                 text_end = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, text_end);
                 text_end = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, text_end);
-                text_end = copy_four_text_bytes(clear_counted_action_address, text_end);
+                text_end = append_native_call_address(clear_counted_action_address, text_end);
             }
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(message);
@@ -700,7 +700,7 @@ s32 lower_entity_level(ActorRecord *body, s32 notify_level_loss) {
     if (!(system_update_flags & LOG_PLAYBACK)) {
         message_end = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end);
         message_end = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, message_end);
-        message_end = copy_four_text_bytes(clear_counted_action_address, message_end);
+        message_end = append_native_call_address(clear_counted_action_address, message_end);
     }
     clear_byte_and_advance(message_end);
     display_text_with_fullwidth_adjustment(message_start);

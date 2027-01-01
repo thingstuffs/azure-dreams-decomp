@@ -43,9 +43,9 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     ActorRecord *familiar;
     SpriteFrameState *familiar_sprite;
 
-    if (actor->tail.scratch.beldo.script_queued == 0 &&
+    if (actor->tail.scratch.beldo.automatic_pool_script_queued == 0 &&
         (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
-        actor->tail.scratch.beldo.script_queued = 1;
+        actor->tail.scratch.beldo.automatic_pool_script_queued = 1;
         queue_pool_service_script(beldo_effect_pool_script);
         actor->creature.pending_turn_updates = 0;
         actor->action_phase = 0;

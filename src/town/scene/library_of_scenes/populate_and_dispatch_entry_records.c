@@ -19,7 +19,8 @@ TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpa
 
         if (object_set_flags != 0) {
             /* The scene module keeps its talk script at offset 0x10. */
-            dst->creation_argument.value = (object_set_flags & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
+            dst->creation_argument.resource_key_or_address =
+                (object_set_flags & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
         }
 
         group_bits = SPAWN_KEY_ENTRY(entry_index & SPAWN_ENTRY_INDEX_MASK);

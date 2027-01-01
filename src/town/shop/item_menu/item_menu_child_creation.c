@@ -17,7 +17,7 @@
 #include "engine/node/registration.h"
 
 /* Allocates the menu's display parts, gives 40 of them a shared vector and returns 1, or 0 on failure. */
-static s32 alloc_item_menu_display_parts(ItemMenuObject *object, s32 entry_count) {
+static s32 try_alloc_item_menu_display_parts(ItemMenuObject *object, s32 entry_count) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(object->allocations, entry_count, 12);
 
@@ -40,7 +40,7 @@ ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner) {
     object = (ItemMenuObjectNode *)alloc_flagged_object_node(0);
     menu = &object->menu;
     if (object != NULL) {
-        if (alloc_item_menu_display_parts(menu, ITEM_PART_COUNT) != 0) {
+        if (try_alloc_item_menu_display_parts(menu, ITEM_PART_COUNT) != 0) {
             object->header.sprite = (struct SpriteFrameState *)&object->menu.links;
             menu->links.next = link_item_menu_object_entries(menu->parts);
             init_item_menu_state(menu, owner);

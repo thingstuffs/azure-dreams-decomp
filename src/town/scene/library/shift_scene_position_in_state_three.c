@@ -5,7 +5,7 @@
 #include "town/scene/motion.h"
 
 /* Get the player's position and angle; when script variable 0 is 3, add 0x30 to X and return 1, else 0. */
-s32 shift_scene_position_in_state_three(void) {
+s32 increase_scene_x_if_var_0_is_three(void) {
     ScriptVariableBlock *position;
 
     town_scene_root->services->player_now_pos_get(1);

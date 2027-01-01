@@ -36,8 +36,8 @@
  * call are called only from near by. */
 
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
-void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
-                                      ActorRecord *actor_data) {
+void handle_player_frog_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                              ActorRecord *actor_data) {
     s16 hp_delta;
     s16 input_angle;
     s32 status_flags;
@@ -48,8 +48,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
 
     if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {
         sprite->frameTable = player_frog_direction_frames;
-        select_record_entry_and_value(sprite,
-                                      player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
+        select_sprite_source_entry(sprite,
+                                   player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
         player->actor.action_id = PLAYER_STATE_FROG_IDLE;
         player->actor.action_work.player.input_flags &= ~PLAYER_WAKE_DUE;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -127,7 +127,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                         begin_player_wait(&player->actor, motion, sprite, actor_data);
                         return;
                     case LOG_ACTION_ATTACK:
-                        begin_actor_attack(&player->actor, motion, sprite, actor_data);
+                        begin_player_frog_attack(&player->actor, motion, sprite, actor_data);
                         break;
                     case LOG_ACTION_CALL_HANDLER:
                         actor_command_handlers[command->payload & LOG_SCRIPT_VALUE_MASK]();
@@ -211,7 +211,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
             } else {
                 if (input->controller.held & PAD_CROSS) {
                     player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
-                    if (begin_actor_attack(&player->actor, motion, sprite, actor_data) != 0) {
+                    if (begin_player_frog_attack(&player->actor, motion, sprite, actor_data) != 0) {
                         return;
                     }
                 }
@@ -221,8 +221,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     if (player->actor.action_work.player.input_flags & PLAYER_LANDING_DUE) {
         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
         sprite->frameTable = player_frog_direction_frames;
-        select_record_entry_and_value(sprite,
-                                      player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
+        select_sprite_source_entry(sprite,
+                                   player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
     }
 }
 

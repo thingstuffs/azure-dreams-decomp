@@ -13,6 +13,6 @@ extern MapDisplayEntry map_display_entries[];
 
 /* Scene update callbacks selected by the resource dispatcher. */
 void set_camera_rotation_for_map_scene(void);
-void build_display_entries_for_map_state(void);
+void create_current_map_banner(void);
 
 #endif

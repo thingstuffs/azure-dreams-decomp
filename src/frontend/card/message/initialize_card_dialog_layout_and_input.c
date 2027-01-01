@@ -13,11 +13,11 @@ void init_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct Obje
                                        MenuDisplayNode *unused_template) {
     void (*callback)(CardDevDialogDisplay *);
 
-    card_boot_build_four_layout_command_groups(dialog->command_buffer, dialog);
-    card_boot_position_four_display_items(dialog);
+    card_dev_build_message_window_packets(dialog->command_buffer, dialog);
+    card_dev_position_dialog_text(dialog);
     dialog->selection = card_dev_dialog_layouts[dialog->layout_index].default_choice;
-    layout_last_row_item(dialog);
-    callback = card_boot_handle_menu_actions_and_repeat;
+    card_dev_update_message_choice_highlight(dialog);
+    callback = card_dev_handle_message_dialog_input;
     if (dialog->mode == CARD_DIALOG_PROGRESS) {
         callback = dismiss_card_message_when_result_zero;
     }

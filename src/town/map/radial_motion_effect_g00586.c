@@ -38,7 +38,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
         motion->velocity_x.v = (velocity_x / 16);
         motion->velocity_y.v = (0 - (source_motion->velocity_y.v * ((rand() & 1) + 2))) / 16;
         motion->velocity_z.v = ((~rand() & 1) << 15);
-        select_record_entry_and_value(sprite, &map_animation_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &map_animation_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;

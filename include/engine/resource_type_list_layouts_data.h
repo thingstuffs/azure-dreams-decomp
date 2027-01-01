@@ -10,7 +10,7 @@
 typedef struct ResourceTypeListLayout {
     CdReadCommand *read_command;
     u16 packed_chunk_count;
-    u16 face_list_count; /* their addresses are relative to the block until relocate_resource_type_lists adds it */
+    u16 face_list_count; /* their addresses are relative to the block until relocate_map_geometry adds it */
     u16 cell_faces_word; /* the four offsets lead to the members of MapGrid with the same names */
     u16 vertices_word;
     u16 surface_planes_word;

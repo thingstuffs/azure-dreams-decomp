@@ -4,9 +4,9 @@
 #include "engine/message/callbacks.h"
 #include "engine/message.h"
 
-/* Clear the choice and advance request, then wait for input in update_message_input_wait. */
-void wait_for_message_input_flag(MessageWindow *window) {
+/* Clear the choice and advance request, then wait for input in update_timed_choice_wait. */
+void start_timed_choice_wait(MessageWindow *window) {
     window->choice_selection = 0;
     window->advance_requested = 0;
-    window->message_handler = &update_message_input_wait;
+    window->message_handler = &update_timed_choice_wait;
 }

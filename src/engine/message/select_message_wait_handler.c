@@ -5,7 +5,7 @@
 MessageWindowHandler select_message_wait_handler(MessageWindow *window) {
     if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_STARTING) {
         if (fade_or_stop_cd_by_message_mode(*window->cursor) != 0) {
-            return finish_message_when_idle;
+            return start_message_countdown_when_stream_idle;
         }
         return start_message_countdown;
     }

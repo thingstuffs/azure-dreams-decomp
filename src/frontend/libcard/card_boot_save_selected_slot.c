@@ -25,7 +25,7 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
         card_boot_set_slot_selection_marker(menu->slots[menu->selection], 1);
         if (GAME_STATE->dungeon_save_marker != 0) {
             configure_shared_fade_primitive();
-            NODE_HEADER(menu)->update_callback = release_card_records_and_request_scene_state_three;
+            NODE_HEADER(menu)->update_callback = card_boot_close_save_menu_and_request_title;
         } else {
             SD_Call(AUDIO_MENU_CONFIRM);
             NODE_HEADER(menu)->update_callback = card_boot_update_save_slot_menu_input;

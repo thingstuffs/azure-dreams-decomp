@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 
 /* Sets the set's entry flag if script flag 0x1455 is set, then processes the entry. */
-s32 apply_flagged_choice_marking_when_nico_selro_asa(SceneObjectSet *set, s32 entry_index) {
+s32 process_nico_selro_asa_request_b(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_niko_selro_asa) != 0) {
         set_script_flag_bit(set->entry_flag);
     }

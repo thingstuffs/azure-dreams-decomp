@@ -2,4 +2,4 @@
 #include "town.h"
 
 #include "town/scene/player_home/event_selection.h"
-u8 *get_scene_entry_buffer_c(void) { return home_default_script; }
+u8 *get_home_default_script(void) { return home_default_script; }

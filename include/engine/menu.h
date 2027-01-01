@@ -122,7 +122,7 @@ void remove_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_o
 s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id);
 
 /* flag_object_and_release_inner.c */
-void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused);
+void mark_animated_menu_panel_for_removal(AnimatedMenuPanelNode *obj, s32 unused);
 
 /* handle_animated_selection_menu_cancel.c */
 void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *payload);
@@ -159,7 +159,7 @@ void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu);
 
 /* find_panel_style_commands.c */
 struct SpritePartTexture *find_panel_style_commands(s32 flags);
-s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
+s16 get_last_glyph_x(struct SpritePartTexture *entries);
 
 /* lookup_item_category_mapped_value.c */
 void *get_item_icon(s32 category_index, s32 record_index);

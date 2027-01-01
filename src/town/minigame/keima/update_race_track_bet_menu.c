@@ -171,13 +171,13 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
                                      keima_payout_factors[factor_indices[menu->selection].second] * KEIMA_TICKET_PRICE;
             keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
-            set_advance_inner_value_callback(keima_panel_object);
+            start_money_panel_exit(keima_panel_object);
             menu->state = KEIMA_MENU_CLOSE;
         }
         if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             GAME_STATE->town_money += menu->quantity * KEIMA_TICKET_PRICE;
-            set_advance_inner_value_callback(keima_panel_object);
+            start_money_panel_exit(keima_panel_object);
             set_resident_bit(F_sbs10_pad26);
             set_resident_bit(F_sbs10_pad27); /* the choice was given up */
             menu->state = KEIMA_MENU_BACK;

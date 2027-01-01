@@ -17,7 +17,7 @@ typedef MenuDisplayBlock CardDevMenuPrimitive;
 typedef struct CardDevMenu4Prefix {
     struct CardDevSaveDestinationNode *owner;
     u8 first_payload[0x78];
-    u8 label_payload[0x3C];
+    u8 heading_glyphs[0x3C];
     MenuDisplayBlock frame_block;
     s32 frame_position[3];
     s32 settings[3];
@@ -72,6 +72,6 @@ typedef struct CardDevRowEntry {
     u8 bytes[12];
 } CardDevRowEntry;
 
-void card_dev_mark_row_entry_range(CardDevRowEntry *entries, s32 first, s32 count);
+void card_dev_highlight_dialog_text_range(CardDevRowEntry *entries, s32 first, s32 count);
 
 #endif

@@ -35,7 +35,7 @@ typedef struct MeshTransformScratch {
     s32 normal_clip;
 } MeshTransformScratch;
 
-/* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
+/* Room-collapse work in the static node floor_collapse_node: start_floor_collapse clears its 0x10 words and
  * installs update_floor_collapse as the update callback, which works on the fields below as halfwords. */
 typedef struct FloorCollapseWork {
     s16 phase; /* 0: count down and show the three warnings, then pick the room; 1: lower it; 2: leave the floor */

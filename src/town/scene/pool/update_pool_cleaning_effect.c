@@ -66,7 +66,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                select_record_entry_and_value(sprite, map_animation_sprite_entries, 0);
+                select_sprite_source_entry(sprite, map_animation_sprite_entries, 0);
                 sprite->color.word = POOL_PARTICLE_GRAY;
             }
         }

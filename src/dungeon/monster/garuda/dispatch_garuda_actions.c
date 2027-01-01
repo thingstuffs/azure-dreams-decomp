@@ -93,7 +93,7 @@ static __inline__ void carry_out_garuda_action(enum TurnActionCode action,
 void update_garuda_turn(ActorRecord *body, ObjectPosition *position,
                         SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);
+        follow_turn_path(body, position, sprite, actor, advance_monster_stored_path);
         return;
     }
 

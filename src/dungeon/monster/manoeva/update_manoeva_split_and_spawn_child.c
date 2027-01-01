@@ -98,8 +98,8 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
 
     case MANOEVA_SPLIT_WAIT_TO_SPAWN:
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
-            if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR) == NULL) {
-                if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FAMILIAR) == NULL) {
+            if (select_monster_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR) == NULL) {
+                if (select_monster_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FAMILIAR) == NULL) {
                     return;
                 }
             }

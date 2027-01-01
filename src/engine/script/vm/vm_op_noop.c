@@ -95,7 +95,7 @@ void noop_scene_setup_b(void) {
 }
 
 /* Returns without performing any work. */
-void func_8003B644(void) {
+void noop_void(void) {
 }
 
 /* Returns without performing any work. */
@@ -103,7 +103,7 @@ void noop_scene_resource_setup(void) {
 }
 
 /* Returns without performing any work. */
-void func_8003C064(void) {
+void noop_void_b(void) {
 }
 
 /* Returns without performing any work. */

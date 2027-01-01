@@ -13,5 +13,5 @@ void init_patty_carrying_person(TownObjectRecord *body, ObjectPosition *unused_p
     register_object_slot_with_tables(body, TOWN_PERSON_PATTY, town_slot_8_variant_state_handlers,
                                      town_slot_8_variant_indexed_handlers, town_slot_8_variant_animation_tables,
                                      &town_slot_8_variant_descriptor);
-    create_and_invoke_render_object(body, body->variant);
+    create_attached_variant_sprite(body, body->variant);
 }

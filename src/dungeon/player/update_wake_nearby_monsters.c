@@ -30,8 +30,8 @@ enum PlayerWakeMonstersPhase {
 
 /* Run the player's shout: outside scripted scenes wake the sleepers in the player's room (in a corridor, those in all
  * corridors) and say whether anyone woke, then give back control. */
-void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                 ActorRecord *actor) {
+void update_wake_sleepers_by_room_index(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor) {
     s32 found_match;
     s16 match_result;
     s16 frames_left;

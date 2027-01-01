@@ -21,9 +21,9 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     FloorObjectSpriteSource source;
 
     entry_type = type_id;
-    slot = find_entry_at_tile_coordinates(x, y, z);
+    slot = find_floor_object_at_tile_and_height(x, y, z);
     if (slot < 0) {
-        placement_slot = find_first_free_map_entry();
+        placement_slot = find_first_free_floor_object_slot();
         if ((s16)placement_slot < 0) {
             placement_slot = 0x1F;
         }
@@ -84,7 +84,7 @@ s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ig
         if (trap_position->flags & FLOOR_OBJECT_ANIMATED) {
             s32 trap_type = floor_objects[slot_index].subtype;
 
-            select_record_entry_and_value(trap_position, floor_object_sprite_sources[trap_type].list, 0);
+            select_sprite_source_entry(trap_position, floor_object_sprite_sources[trap_type].list, 0);
             trap_position->flags &= (0xFFFF & ~SPRITE_ANIM_PAUSED);
         }
     }

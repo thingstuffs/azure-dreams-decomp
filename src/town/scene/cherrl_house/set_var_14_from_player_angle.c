@@ -7,7 +7,7 @@ typedef s32 Callback(s32);
 
 /* Request the player's direction, then set variable 14 to variable 0 plus one for values 0 through 2, or zero
  * otherwise. */
-void set_var_14_from_player_angle(void) {
+void set_var_14_after_player_facing_query_b(void) {
     ScriptVariableBlock *state_one;
     ScriptVariableBlock *state_two;
     ScriptVariableBlock *state_zero;

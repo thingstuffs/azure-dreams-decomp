@@ -26,7 +26,7 @@ void drain_audio_commands_and_service_channels(void) {
             audio_dispatch_stream_request(command_code);
             break;
         case AUDIO_PLAY_SEQUENCE:
-            dispatch_audio_command(command_code);
+            dispatch_sequence_command(command_code);
             break;
         case AUDIO_GROUP_COMMON_EFFECT:
         case AUDIO_GROUP_SPECIAL_EFFECT:

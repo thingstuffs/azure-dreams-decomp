@@ -40,5 +40,5 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     flags |= SPRITE_OWN_CLUT;
     render_data->color.word = color;
     render_data->flags = flags;
-    select_record_entry_and_value(render_data, &fading_sprite_entries, 0);
+    select_sprite_source_entry(render_data, &fading_sprite_entries, 0);
 }

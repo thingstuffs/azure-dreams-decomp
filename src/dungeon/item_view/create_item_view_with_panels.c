@@ -41,7 +41,7 @@ struct ObjectNodeHeader *create_item_view_with_panels(ObjectNodeHeader *owner, s
             create_selection_child_object(object, view->item_category, view->item_text);
         for (child_index = 0; child_index < ITEM_VIEW_CHILD_COUNT; child_index++) {
             if (view->children[child_index] == NULL) {
-                release_entity_children(view);
+                release_item_view_children(view);
                 NODE_HEADER(view)->flags |= NODE_REMOVE;
                 object = NULL;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;

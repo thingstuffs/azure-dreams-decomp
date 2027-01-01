@@ -37,40 +37,40 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
     switch ((s16)status_id) {
     case STATUS_SLEEP:
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_1_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_sleep_text, message_buffer);
         break;
     case STATUS_CONFUSION:
         actor->creature.state_flags &= ~ACTOR_CONFUSED;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_2_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_confusion_text, message_buffer);
         break;
     case STATUS_BLIND:
         actor->creature.state_flags &= ~ACTOR_BLIND;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_3_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_blindness_text, message_buffer);
         if (actor->creature.species != MONSTER_PLAYER) {
             refresh_actor_proximity_state(actor);
         }
         break;
     case STATUS_PARALYSIS:
         actor->creature.state_flags &= ~ACTOR_PARALYZED;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_4_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_paralysis_text, message_buffer);
         break;
     case STATUS_POISON:
         actor->creature.state_flags &= ~ACTOR_POISONED;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_5_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_poison_text, message_buffer);
         break;
     case STATUS_MAGIC_BIND:
         actor->creature.state_flags &= ~ACTOR_MAGIC_BOUND;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_6_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_magic_bind_text, message_buffer);
         break;
     case STATUS_SPEED:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_7_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_speed_text, message_buffer);
         break;
     case STATUS_CURSE:
         actor->creature.state_flags &= ~ACTOR_CURSED;
         break;
     case STATUS_ANGER:
         actor->creature.state_flags &= ~ACTOR_ANGRY;
-        SHOW_PARTY_STATUS_END(actor, status_end_action_9_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_anger_text, message_buffer);
         break;
     case STATUS_FROG: {
         s16 slot_kind_or_index;
@@ -96,7 +96,7 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
                 if (entity_flags & ACTOR_PARTY_MEMBER) {
                     slot_kind_or_index = MONSTER_SLOT_FAMILIAR;
                 }
-                resource = find_or_retain_sprite_resource_slot(actor->creature.species, slot_kind_or_index);
+                resource = select_monster_resource_slot(actor->creature.species, slot_kind_or_index);
                 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 actor->creature.state_flags |= ACTOR_UNAVAILABLE;
                 /* Align the party bit with the familiar spawn flag. */
@@ -169,7 +169,7 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
                 actor = created_actor;
             }
         }
-        SHOW_PARTY_STATUS_END(actor, status_end_action_10_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_frog_text, message_buffer);
         break;
     }
     case STATUS_NO_TILE_OCCUPANCY:
@@ -193,7 +193,7 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
                                              : TILE_OTHER_SIDE_COUNT_MASK);
         break;
     case STATUS_BRAINWASH:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_12_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_brainwash_text, message_buffer);
         sprite = NODE_HEADER(actor)->sprite;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                                               (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
@@ -222,21 +222,21 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
         sprite->clut = actor->action_data.halves.high;
         break;
     case STATUS_NO_MP_DRAIN:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_32_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_no_mp_drain_text, message_buffer);
         break;
     case STATUS_FIRE_MIRROR:
     case STATUS_WATER_MIRROR:
     case STATUS_WIND_MIRROR:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_21_to_23_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_mirror_text, message_buffer);
         break;
     case STATUS_FIRE_PROTECT:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_18_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_fire_protect_text, message_buffer);
         break;
     case STATUS_WATER_PROTECT:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_19_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_water_protect_text, message_buffer);
         break;
     case STATUS_WIND_PROTECT:
-        SHOW_PARTY_STATUS_END(actor, status_end_action_20_text, message_buffer);
+        SHOW_PARTY_STATUS_END(actor, status_end_wind_protect_text, message_buffer);
     }
 
     apply_entity_effects(&actor->creature);

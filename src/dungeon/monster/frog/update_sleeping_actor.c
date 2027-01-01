@@ -37,9 +37,9 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
 
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
-            select_record_entry_and_value(sprite,
-                                          direction_table[VIEW_DIRECTION(actor->creature.facing)],
-                                          0);
+            select_sprite_source_entry(sprite,
+                                       direction_table[VIEW_DIRECTION(actor->creature.facing)],
+                                       0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -112,9 +112,9 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
 
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
-            select_record_entry_and_value(sprite,
-                                          direction_table[VIEW_DIRECTION(actor->creature.facing)],
-                                          0);
+            select_sprite_source_entry(sprite,
+                                       direction_table[VIEW_DIRECTION(actor->creature.facing)],
+                                       0);
         } else {
             return;
         }

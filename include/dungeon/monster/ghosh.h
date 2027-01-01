@@ -104,7 +104,7 @@ extern ObjectNodeHeader *ghosh_side_sprite_node;
 extern ObjectNodeHeader *ghosh_boss_node;
 
 /* The script selector sets this halfword and the end command clears it. */
-#define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.ghosh_boss.script_active)
+#define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.selfi.script_active)
 
 /* Directional frames for Selfi's normal stance and Ghosh's recoil. */
 extern u8 ghosh_selfi_direction_frames[];
@@ -149,9 +149,9 @@ void spawn_rising_trail_emitter(void);
 struct GhoshTrailEmitterBody;
 void update_rising_trail_emitter(struct GhoshTrailEmitterBody *body, ObjectPosition *position);
 
-void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor);
-void clear_actor_pending_update_markers(ActorRecord *actor);
+void begin_ghosh_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                        ActorRecord *actor);
+void clear_actor_action_markers_b(ActorRecord *actor);
 void clear_actor_action_markers(ActorRecord *actor);
 void update_selfi_hop(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                       struct ActorRecord *actor);
@@ -170,8 +170,8 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
 s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
-void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                         ActorRecord *actor);
+void update_ghosh_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                       ActorRecord *actor);
 
 void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
                                    ActorRecord *actor);

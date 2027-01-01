@@ -7,7 +7,7 @@
 #include "frontend/card/save.h"
 #include "frontend/card/server_aliases.h"
 
-/* Remember an occupied slot as the copy source and continue menu input. If empty, show the no-save notice and wait
+/* Remember an occupied slot as the copy source and go on to the destination. If empty, show the no-save notice and wait
  * for it to close. */
 void card_dev_select_copy_source(CardSaveOperationBody *menu) {
     void (*next_callback)(CardSaveOperationBody *menu);
@@ -19,7 +19,7 @@ void card_dev_select_copy_source(CardSaveOperationBody *menu) {
     entry_active = card_slot_header_cache[entry_index].marker;
     object_base = NODE_HEADER(menu);
     if (entry_active != 0) {
-        next_callback = card_dev_update_menu_input;
+        next_callback = card_dev_update_copy_destination_selection;
         menu->saved_entry_index = entry_index;
     } else {
         menu->completion_callback = card_dev_handle_load_and_manage_input;

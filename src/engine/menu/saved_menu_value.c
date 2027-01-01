@@ -23,8 +23,9 @@ struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNod
     return create_selection_menu_object(selection);
 }
 
-/* Update and fade the effect parts, then signal completion when the timer expires. */
-void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *position, MenuDisplayNode *gauge) {
+/* Turn, shift and dim the selection menu's display; mark its buffers and node for removal when the timer expires. */
+void update_selection_menu_fade_out(MenuSelectionBody *effect, struct ObjectPosition *position,
+                                    MenuDisplayNode *gauge) {
     MenuDisplayBlock *part;
 
     gauge->vector->position.rotation_y -= 0x40;
@@ -53,7 +54,7 @@ void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object) {
         menu->fade_ticks = 2;
         saved_selection = menu->selected_entry;
         attachment = menu->attachment;
-        NODE_HEADER(menu)->update_callback = fade_effect_parts;
+        NODE_HEADER(menu)->update_callback = update_selection_menu_fade_out;
         selection_menu_saved_value = saved_selection;
         remove_animated_selection_menu(attachment);
         owner = menu->owner;

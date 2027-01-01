@@ -882,8 +882,8 @@ void *create_pulsing_effect_object(void) {
         offset_record_coordinates(glyphs, 168, (s16)((0 - glyphs->offset_y) + 8));
         stagger_sprite_x_offsets_by_step(glyphs, 4);
         set_record_flags_and_negate_x(glyphs, DISPLAY_FACING_TEST);
-        or_record_list_halfword_flags(glyphs, BLEND_ADD);
-        or_flags_into_record_list(glyphs, GPU_CODE_SEMI_TRANS);
+        or_record_list_tpage_flags(glyphs, BLEND_ADD);
+        or_record_list_code_flags(glyphs, GPU_CODE_SEMI_TRANS);
         node->body.glyph_color.word = COLOR_NEUTRAL;
         node->body.command_list[1] = NULL;
     }

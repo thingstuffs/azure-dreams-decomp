@@ -28,7 +28,7 @@ void update_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *mo
     }
     if ((actor->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) &&
         (g_dungeon_status.movement_frames_left == 6)) {
-        begin_wake_nearby_monsters(&actor->actor, motion, sprite, stats_actor);
+        begin_wake_sleepers_by_room_index(&actor->actor, motion, sprite, stats_actor);
         return;
     }
     if (!(actor->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {

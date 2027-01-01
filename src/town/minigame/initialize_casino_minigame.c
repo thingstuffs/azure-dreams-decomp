@@ -68,7 +68,7 @@ s32 create_casino_minigame(void) {
         position->z.v = 0;
         wheel->target = *position;
         wheel->interaction_script = interaction_script;
-        init_scene_node_mode_3(&wheel->scene, &wheel->target, casino_main_model_bounds);
+        init_scene_collider_face_no_carry(&wheel->scene, &wheel->target, casino_main_model_bounds);
     }
 
     for (index = WHEEL_FIELD_TWOFOLD; index >= WHEEL_FIELD_SIXFOLD; index--) {
@@ -100,7 +100,7 @@ s32 create_casino_minigame(void) {
             position->y.v = WORLD_UNITS(864);
             position->z.v = 0;
             panel->interaction_script = interaction_script;
-            init_scene_node_mode_3(&panel->scene, position, casino_field_bounds);
+            init_scene_collider_face_no_carry(&panel->scene, position, casino_field_bounds);
         }
     }
 

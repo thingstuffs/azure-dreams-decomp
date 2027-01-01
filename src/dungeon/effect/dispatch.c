@@ -291,7 +291,7 @@ ObjectNodeHeader *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color
                 position->velocity_y.v += ((rand() & 0x1F) - 0x10) << 14;
                 position->velocity_z.v = ((0 - ((rand() & 0xF) + 0x18)) << 13);
                 sprite = particle->sprite;
-                select_record_entry_and_value(sprite, &secondary_sprite, 0);
+                select_sprite_source_entry(sprite, &secondary_sprite, 0);
                 sprite->color.word = color;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->tpage_abr = blend_mode;
@@ -379,7 +379,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
             transform->z.w.i = z;
             transform->velocity_z.v = initial_velocity_z;
             sprite = effect->sprite;
-            select_record_entry_and_value(sprite, sprite_source, 0);
+            select_sprite_source_entry(sprite, sprite_source, 0);
             sprite_flags = sprite->flags;
             color = COLOR_NEUTRAL;
             sprite->color.word = color;
@@ -430,7 +430,7 @@ static __inline__ void display_collapse_warning(GameState *state, u8 *message, c
     if (!(state->log.head.flags & LOG_PLAYBACK)) {
         cursor = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, cursor);
         cursor = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, cursor);
-        cursor = copy_four_text_bytes(clear_counted_action_address, cursor);
+        cursor = append_native_call_address(clear_counted_action_address, cursor);
     }
     clear_byte_and_advance(cursor);
     display_text_with_fullwidth_adjustment(message);
@@ -719,7 +719,7 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
 #define COLLAPSE_NODE_WORDS 0x10 /* Clear the entire 64-byte collapse node in four-byte words */
 
 /* Create the floor collapse node, whose update routine runs the collapse. */
-void create_record_with_effect_callback(void) {
+void start_floor_collapse(void) {
     ObjectNodeHeader *node =
         init_runtime_node_storage(0, &floor_collapse_node.header, COLLAPSE_NODE_WORDS, &scene_object_list_anchor.next);
 
@@ -1299,8 +1299,9 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
 }
 
 /* Process the midpoint of two objects when it is near the reference position. */
-void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-                                    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z) {
+void start_camera_tracking_of_midpoint_if_near(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
+                                               s16 start_height, s16 end_height, s16 transition_frames,
+                                               s32 view_offset_z) {
     s32 frame_pad[2];
     s32 coord;
     s32 mid_coord;
@@ -1394,7 +1395,7 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
 void run_indexed_callback_list(s16 list_index) {
     IndexedEffectCallbackEntry *entry;
 
-    load_indexed_item_module(special_floor_callback_modules[list_index]);
+    load_floor_callback_module(special_floor_callback_modules[list_index]);
     entry = special_floor_callback_lists[list_index];
     while (entry->callback != NULL) {
         entry->callback(entry->stored_arg0, entry->stored_arg1, entry->stored_arg2, entry->stored_arg3);

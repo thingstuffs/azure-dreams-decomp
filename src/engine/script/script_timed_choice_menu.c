@@ -8,5 +8,5 @@ void script_timed_choice_menu(MessageWindow *window) {
     window->choice_count = *window->cursor;
     window->cursor++;
     window->choice_selection = 0;
-    window->message_handler = wait_for_message_input_flag;
+    window->message_handler = start_timed_choice_wait;
 }

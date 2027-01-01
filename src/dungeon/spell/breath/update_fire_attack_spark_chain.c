@@ -59,7 +59,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
             sprite->scale_x = ONE * 2;
             sprite->scale_y = ONE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            select_record_entry_and_value(sprite, spark_sprite_entries, 0);
+            select_sprite_source_entry(sprite, spark_sprite_entries, 0);
             advance_sprite_animation_and_textures(sprite);
             advance_sprite_animation_and_textures(sprite);
         }
@@ -91,7 +91,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         sprite = particle->sprite;
                         sprite->scale_x = sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+                        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
                     }
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
@@ -120,7 +120,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                             sprite->scale_x = ONE * 2;
                             sprite->scale_y = ONE;
                         }
-                        select_record_entry_and_value(sprite, spark_sprite_entries, 0);
+                        select_sprite_source_entry(sprite, spark_sprite_entries, 0);
                     }
                 }
                 if (effect->chain_index == 4) {

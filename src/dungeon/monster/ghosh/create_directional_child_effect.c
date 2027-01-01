@@ -55,7 +55,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         direction_index >>= DIRECTION_SHIFT;
         direction_index &= DIRECTION_MASK;
         sprite->depth_bias = view_direction_depth_biases[direction_index] * 4;
-        parent_data->tail.scratch.scene_u_boat.state++;
+        parent_data->tail.scratch.scene_u_boat.sprite_copy_count++;
         create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->creature.facing);
     }
 }

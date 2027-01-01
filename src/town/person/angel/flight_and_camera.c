@@ -61,7 +61,7 @@ void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *po
 
 /* Accelerates the person toward lower Y and upward; on the update after Z reaches -2048, runs
  * reset_person_animation_and_script_handler instead. */
-void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_person_flight(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (position->z.v == WORLD_UNITS(-2048)) {
         reset_person_animation_and_script_handler(object, position, sprite);
         return;
@@ -86,10 +86,10 @@ void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *positio
     }
 }
 
-/* Clear the motion ID, set the starting Y and Z speeds and let accelerate_to_lower_limit fly the person from there. */
-void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion) {
+/* Clear the motion ID, set the starting Y and Z speeds and let update_person_flight fly the person from there. */
+void start_person_flight(struct TownObjectRecord *actor, ObjectPosition *motion) {
     object_index_slots[actor->slot].motion_id = 0;
-    actor->handler = accelerate_to_lower_limit;
+    actor->handler = update_person_flight;
     motion->velocity_y.v = WORLD_UNITS(8);
     motion->velocity_z.v = WORLD_UNITS(4);
 }

@@ -17,7 +17,7 @@ typedef struct StorageOwner {
     FrameState cursor; /* +0x14: cursor stream init_storage_cursor starts on part 4 */
     u8 pad_20[0x38];
     ItemMenuPart *chain; /* +0x58: part chain installed by create_storage_owner_menu */
-    ItemMenuPart **parts; /* +0x5C: the 41-part table alloc_storage_menu_resources builds (StorageMenuObject.parts) */
+    ItemMenuPart **parts; /* +0x5C: the 41-part table try_alloc_storage_menu_resources builds (StorageMenuObject.parts) */
 } StorageOwner;
 struct ItemMenuInputObject;
 struct ShopFirstCallbackObject;
@@ -42,13 +42,13 @@ typedef struct StorageMenuObject {
 } StorageMenuObject;
 
 void arrange_storage_item_columns(ItemMenuPart **parts);
-void refresh_storage_page(StorageOwner *storage);
-ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts);
+void clear_stored_item_page_text_and_fill_names(StorageOwner *storage);
+ItemMenuPart *link_storage_command_menu_parts(ItemMenuPart **parts);
 ItemMenuPart *link_storage_owner_menu_parts(ItemMenuPart **parts);
-ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_storage_command_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
 
-void update_storage_display_node(ObjectNodeHeader *node);
+void refresh_stored_item_page_node(ObjectNodeHeader *node);
 
 /* StorageMenuObject indexes button parts directly and choice_ticks relative to the first button. */
 enum StorageChoice {

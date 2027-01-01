@@ -20,8 +20,8 @@ s32 find_smallest_surface_x_at(const FixedVector3 *record) {
 }
 
 /* Use the integer parts of the position to find the greatest qualifying wall X. */
-s32 find_greatest_cell_intersection_at(const FixedVector3 *components) {
-    return find_greatest_cell_intersection(components->x.w.i, components->y.w.i, components->z.w.i);
+s32 find_greatest_surface_x_at(const FixedVector3 *components) {
+    return find_greatest_surface_x_across_tiles(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Use the integer parts of the position to find the smallest qualifying wall Y. */
@@ -409,7 +409,7 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z) 
 
 /* Returns the largest X where nearby map faces turned toward +X cover the given Y and Z, past the start of the
  * 64-unit cell of the query X and up to 20 past the query X itself, or 0 if there is none. */
-s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z) {
+s16 find_greatest_surface_x_across_tiles(s32 x, s32 y, s32 z) {
     s16 query_x = x;
     u16 query_y = y;
     u16 query_z = z;

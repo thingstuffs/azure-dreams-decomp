@@ -20,8 +20,8 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
                                ActorRecord *current_actor);
 void begin_player_wait(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
                        ActorRecord *actor);
-s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                       ActorRecord *actor);
+s16 begin_player_frog_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor);
 s16 has_familiar_with_combined_action(void);
 s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, struct ActorRecord *target);
 s16 check_actor_targetable(ActorRecord *actor);
@@ -42,8 +42,8 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target);
 void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_actor_fade_out(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                           ActorRecord *actor);
-void begin_actor_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                             ActorRecord *actor);
+void begin_frog_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor);
 void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *actor);
 void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

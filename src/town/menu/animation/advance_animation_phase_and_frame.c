@@ -6,8 +6,8 @@
 #include "town/menu/animation.h"
 #include "town/map/display_offset_data.h"
 
-/* Advances the animation phase and frame index, applying the state-one offset transition. */
-void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
+/* Advances the strip's scroll, angle, frame and shade; the scroll speeds up once the watched actor takes flight. */
+void update_animated_strip_display(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
     s32 next_offset;
     s16 offset;
     TownObjectRecord *watched;
@@ -27,7 +27,7 @@ void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosi
         }
         anim->frame++;
         watched = NODE_BODY(town_menu_watched_actor);
-        if (watched->handler == &accelerate_to_lower_limit) {
+        if (watched->handler == &update_person_flight) {
             anim->transition = STRIP_SCROLL_ACCELERATE;
         }
         break;

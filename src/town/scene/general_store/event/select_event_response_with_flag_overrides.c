@@ -10,7 +10,7 @@ u8 *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 en
     void *default_result;
     void *result;
 
-    if (is_scene_anchor_z_below_minus_47() != 0) {
+    if (is_scene_anchor_z_less_than_minus_47() != 0) {
         return scene_result_fallback;
     }
     default_result = update_entry_flags_and_get_response(fur_shop_flag_override_response_entries,

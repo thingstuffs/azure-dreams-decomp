@@ -151,7 +151,7 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
         } else {
             reference_sprite = &reference_tile_object;
             if (!(caster_sprite->flags & SPRITE_OFFSCREEN) && !(reference_sprite->flags & SPRITE_OFFSCREEN)) {
-                process_nearby_object_midpoint(
+                start_camera_tracking_of_midpoint_if_near(
                     reference_sprite, caster_sprite, dungeon_player_actor->actor.creature.ground_height,
                     actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             } else {

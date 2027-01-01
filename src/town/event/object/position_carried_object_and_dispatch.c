@@ -80,6 +80,6 @@ void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollid
         }
     }
     if (dispatched != 0 && is_music_box_item(&object->item) != 0) {
-        retry_sound_sequence_when_ready();
+        restore_map_music();
     }
 }

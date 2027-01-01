@@ -22,6 +22,6 @@ void begin_player_frog_hit_reaction(ActorRecord *body, ObjectPosition *unused_po
     }
     table = player_frog_jump_direction_frames;
     sprite->frameTable = table;
-    select_record_entry_and_value(sprite,
-                                  table[VIEW_DIRECTION(actor->creature.facing)], 0);
+    select_sprite_source_entry(sprite,
+                               table[VIEW_DIRECTION(actor->creature.facing)], 0);
 }

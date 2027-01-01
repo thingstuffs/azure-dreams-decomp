@@ -1253,7 +1253,7 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPositi
     position->y.v = base_y + (y_offset * 0x10);
     advance_sprite_animation_and_textures(sprite_alias);
     if (sprite->flags & SPRITE_ANIM_ENDED) {
-        select_record_entry_and_value(sprite, (shared_sprite_entries), 0);
+        select_sprite_source_entry(sprite, (shared_sprite_entries), 0);
     }
     life = effect->lifetime;
     if (life < 10) {
@@ -1312,7 +1312,7 @@ void create_clown_spiral_effect(ActorRecord *source, ObjectPosition *origin, Spr
         effect_body->base_red = display->color.c.r;
         effect_body->base_green = display->color.c.g;
         effect_body->base_blue = display->color.c.b;
-        select_record_entry_and_value(display, shared_sprite_entries, 0);
+        select_sprite_source_entry(display, shared_sprite_entries, 0);
         display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         display->flags |= SPRITE_OWN_CLUT;
     }
@@ -1454,7 +1454,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, clown_cd_effect_resource_offsets[effect_index] + dungeon_resource_buffer.image_pack, 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

@@ -177,14 +177,14 @@ static __inline__ void advance_player_status(PlayerRecord *player, ActorRecord *
 
     /* The controls follow the frog status: a timer can end it, and it can have begun since the last turn. */
     advance_status_timers(actor);
-    if (player->actor.action_callback.player_handler == update_actor_commands_and_facing) {
+    if (player->actor.action_callback.player_handler == handle_player_frog_input) {
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {
             player->actor.action_callback.player_handler = handle_player_input;
             g_dungeon_status.flags |= TURN_INPUT_HELD;
         }
     } else if (player->actor.action_callback.player_handler == handle_player_input) {
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
-            player->actor.action_callback.player_handler = update_actor_commands_and_facing;
+            player->actor.action_callback.player_handler = handle_player_frog_input;
             g_dungeon_status.flags |= TURN_INPUT_HELD;
         }
     }
@@ -256,11 +256,11 @@ static __inline__ void update_player_sprite(PlayerRecord *player,
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
             SpriteSourceEntry **source_frames = sprite->frameTable;
 
-            select_record_entry_and_value(sprite, source_frames[view_direction], sprite->frame_index);
+            select_sprite_source_entry(sprite, source_frames[view_direction], sprite->frame_index);
         } else {
             u8 *frames = sprite->frameTable;
 
-            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            set_sprite_frame_and_request_upload(
                 sprite, frames[view_direction], sprite->frame_index, /* unused_context */ 1);
         }
         player->actor.sprite_direction = view_direction;
@@ -465,7 +465,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
         /* The floor can collapse when the turn or log limit is exceeded. */
         if (check_floor_collapse_limits() != 0) {
-            create_record_with_effect_callback();
+            start_floor_collapse();
         }
 
         /* Consume a committed turn only once, even if its actions take several frames. */

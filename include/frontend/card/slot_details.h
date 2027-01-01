@@ -35,7 +35,7 @@ typedef struct CardDevInfoNode {
 extern CardDevInfoNode card_dev_info_object;
 
 void init_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
-void init_menu_item_positions(CardDevSlotDetails *panel);
+void card_dev_init_slot_details_frame(CardDevSlotDetails *panel);
 void init_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings);
 /* MAIN and TOWN link the same 21 entries in card_info_panel_draw_order. */
 MenuDisplayNode *card_info_bind_template(CardDevMenuEntry **entries);
@@ -48,7 +48,7 @@ typedef struct {
 
 extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
 
-void card_dev_release_slot_detail_texts(CardDevSlotDetails *details);
+void card_dev_clear_slot_detail_draw_commands(CardDevSlotDetails *details);
 
 extern struct CardChooser card_slot_screen_effect_node;
 

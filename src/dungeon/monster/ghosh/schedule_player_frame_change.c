@@ -35,6 +35,6 @@ void schedule_player_frame_change(void) {
         effect->scale_x = effect->scale_y = ONE;
         effect->color.c.r = effect->color.c.g = effect->color.c.b = 0;
         effect->flags |= SPRITE_HIDDEN;
-        select_record_entry_and_value(effect, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(effect, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

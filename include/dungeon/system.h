@@ -54,7 +54,7 @@ s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, s16 x_c
 s32 display_text_with_fullwidth_adjustment(s8 *text);
 
 s32 find_free_item_slot_and_end_list(void);
-s32 find_last_zero_entry_run_start(void);
+s32 find_last_free_item_run_start(void);
 
 /* Selects the release callback outside town. */
 enum ItemViewMode {
@@ -75,7 +75,7 @@ struct ObjectNodeHeader *create_item_view(struct ObjectNodeHeader *owner, s32 re
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
 s16 player_has_item(s32 item_kind, s32 item_id);
 s32 release_familiar_and_clear_item(struct DungeonItemEntry *familiar_item, s32 extra_cleanup);
-void load_indexed_item_module(s32 entry_index);
+void load_floor_callback_module(s32 entry_index);
 
 #include "shared/entity.h"
 void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos);

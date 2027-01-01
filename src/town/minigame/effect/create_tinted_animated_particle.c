@@ -14,7 +14,7 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z) {
     ObjectNodeHeader *object;
     object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
-        object->update_callback = fade_falling_particle_until_done;
+        object->update_callback = update_tinted_animated_particle;
         register_node(object, project_sprite_chain);
         sprite = object->sprite;
         object->position->x.v = x;

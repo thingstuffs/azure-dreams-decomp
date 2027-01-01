@@ -16,14 +16,14 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
     s32 action_id;
     s32 may_act;
 
-    if (entity_data->tail.scratch.ghosh.relink_enabled != 0) {
+    if (entity_data->tail.scratch.ghosh.turn_choice_enabled != 0) {
         action_state = choose_creature_action_unless_blocked(position, sprite, entity_data, NOTICE_RANGE_TILES,
                                                              FORGET_RANGE_TILES, &entity_data->route_room);
         if (action_state < 0) {
             return 0;
         }
         if ((s16)force_move != 0) {
-            advance_actor_path(entity_data, position, sprite, entity_data);
+            choose_ghosh_move(entity_data, position, sprite, entity_data);
             return 0;
         }
     } else {
@@ -38,7 +38,7 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
         return 0;
 
     case TURN_CHOICE_MOVE:
-        advance_actor_path(actor, position, sprite, entity_data);
+        choose_ghosh_move(actor, position, sprite, entity_data);
         return 0;
 
     case TURN_CHOICE_ACT:

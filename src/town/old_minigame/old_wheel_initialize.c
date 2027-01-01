@@ -68,7 +68,7 @@ void old_wheel_initialize(void) {
         position->z.v = 0;
         *collider_position = *position;
         center->interaction_script = interaction_script;
-        func_8023FA58(scene, collider_position, bounds);
+        old_minigame_init_scene_collider(scene, collider_position, bounds);
     }
 
     child_index = WHEEL_FIELD_TWOFOLD;
@@ -108,7 +108,7 @@ void old_wheel_initialize(void) {
             position->y.v = WORLD_UNITS(864);
             position->z.v = 0;
             panel->interaction_script = interaction_script;
-            func_8023FA58(scene, position, bounds);
+            old_minigame_init_scene_collider(scene, position, bounds);
         }
         child_index--;
     }

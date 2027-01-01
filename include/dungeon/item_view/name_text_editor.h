@@ -50,10 +50,10 @@ s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
 void rebuild_label_glyphs(struct ItemMenuPart **parts, char *text);
 void update_menu_selection_from_input(TextEditorChild *menu);
 void move_text_editor_selection_back(ObjectNodeHeader *node);
-void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress);
+void clear_text_editor_and_reset_cursor(ObjectNodeHeader *objectAddress);
 void step_menu_open_animation(TextEditorChild *editor);
 ColorCommand *init_variant_packet(ColorCommand *packet, s32 variant);
-void set_descriptor_fields_and_flag(ColorCommand *packet);
+void init_text_editor_cursor_marker(ColorCommand *packet);
 struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts);
 void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *block,
                                          StorageVector *position);

@@ -130,7 +130,7 @@ void set_party_command_marker(ObjectNodeHeader *node) {
 
 void resume_party_menu(CachedPartyMenu *menu) {
     enable_selection_panel(menu->command_panel);
-    enable_party_choice_input(menu->actor_choice);
+    enable_party_choice_directions(menu->actor_choice);
     NODE_HEADER(menu)->update_callback = NULL;
     menu->preview_mode = CACHED_PARTY_PREVIEW_CLOSED;
 }
@@ -174,7 +174,7 @@ void schedule_menu_preview(ObjectNodeHeader *node) {
     if (node != NULL) {
         CachedPartyMenu *menu = NODE_BODY(node);
 
-        disable_party_choice_input(menu->actor_choice);
+        disable_party_choice_directions(menu->actor_choice);
         node->update_callback = prepare_party_preview;
         menu->preview_mode = CACHED_PARTY_PREVIEW_DIRECTION;
     }
@@ -194,7 +194,7 @@ void open_party_behavior_panel(CachedPartyMenu *menu) {
 
     menu->behavior_panel = create_familiar_behavior_panel(NODE_HEADER(menu), actor);
     if (menu->behavior_panel != NULL) {
-        disable_party_choice_input(menu->actor_choice);
+        disable_party_choice_directions(menu->actor_choice);
         menu->preview_mode = CACHED_PARTY_PREVIEW_BEHAVIOR;
         NODE_HEADER(menu)->update_callback = NULL;
     }

@@ -7,7 +7,7 @@
 #include "shared/direction.h"
 
 /* Returns the eight-way direction from Beldo's tile to the player's tile. */
-s32 get_script_actor_heading_to_player(void) {
+s32 get_beldo_to_player_octant(void) {
     u16 facing_flags;
     SpriteFrameState *sprite;
 

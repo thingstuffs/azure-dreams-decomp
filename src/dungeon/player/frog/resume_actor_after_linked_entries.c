@@ -11,5 +11,5 @@ void resume_actor_after_linked_entries(ActorRecord *body, ObjectPosition *positi
     advance_party_turn_fractions(actor->creature.next_actor_header);
     advance_non_party_turn_fractions(actor->creature.next_actor_header);
     g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-    body->action_callback.player_handler = update_actor_commands_and_facing;
+    body->action_callback.player_handler = handle_player_frog_input;
 }

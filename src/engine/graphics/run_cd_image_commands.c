@@ -128,7 +128,7 @@ convert_flags:
             if (index_flags_or_relocations > 0) {
                 offset_or_base = (u32)base | PSX_KSEG0_BASE;
                 do {
-                    reloc->data.offset += offset_or_base;
+                    reloc->target.offset += offset_or_base;
                     index_flags_or_relocations--;
                     reloc++;
                 } while (index_flags_or_relocations > 0);

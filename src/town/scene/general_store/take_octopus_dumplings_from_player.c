@@ -11,6 +11,6 @@ void take_octopus_dumplings_from_player(void) {
     }
     lookup_result = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS);
     if (lookup_result != (-1)) {
-        release_lshop_entry_and_compact(lookup_result);
+        remove_carried_item_and_compact_list_b(lookup_result);
     }
 }

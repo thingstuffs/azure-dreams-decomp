@@ -61,7 +61,7 @@ void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectP
     s32 y;
     s32 height;
 
-    attachment = find_flagged_record_by_id(
+    attachment = find_first_sprite_attachment_by_id(
         get_direction_frame_commands(sprite, player->direction_frames, 4), 0);
     if (attachment != NULL) {
         angle = ((u16)player->facing - 3 * ANGLE_QUARTER_TURN) & ANGLE_MASK;

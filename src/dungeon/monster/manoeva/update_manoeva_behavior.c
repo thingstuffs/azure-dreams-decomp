@@ -109,7 +109,7 @@ void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            advance_actor_turn_path(body, position, sprite, actor);
+            choose_manoeva_move(body, position, sprite, actor);
             return;
         }
         action_flags = actor->creature.action_flags;
@@ -120,13 +120,13 @@ void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
                     return;
                 }
             }
-            if ((s16)dispatch_actor_action_state(body, position, sprite, 0) == 0) {
+            if ((s16)resolve_manoeva_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->creature.action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                advance_actor_turn_path(body, position, sprite, actor);
+                choose_manoeva_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -173,7 +173,7 @@ void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
 
         case TURN_ACTION_MOVE:
         default:
-            advance_actor_turn_path(body, position, sprite, actor);
+            choose_manoeva_move(body, position, sprite, actor);
             return;
         }
     }

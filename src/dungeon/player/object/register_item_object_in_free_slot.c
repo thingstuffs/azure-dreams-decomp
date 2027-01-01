@@ -31,7 +31,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
     if (item_record == &held_item_record ||
         item_record == &temporary_item_record ||
         item_record == ((PlayerRecord *)primary_actor_record)->selected_floor_entry) {
-        free_slot = find_last_zero_entry_run_start();
+        free_slot = find_last_free_item_run_start();
         free_entry = find_free_item_slot_and_end_list();
         item_index = (s16)free_slot;
 

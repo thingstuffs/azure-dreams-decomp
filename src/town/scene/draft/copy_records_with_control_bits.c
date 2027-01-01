@@ -12,7 +12,8 @@ TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEnt
     do {
         copy_forward_word_span(dst, src, TOWN_SPAWN_WORDS);
         if (control_bits != 0) {
-            dst->creation_argument.value = (control_bits & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
+            dst->creation_argument.resource_key_or_address =
+                (control_bits & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
         }
         group_bits = SPAWN_KEY_ENTRY((control_bits >> SPAWN_ENTRY_SOURCE_SHIFT) & SPAWN_ENTRY_INDEX_MASK);
         set_number_and_tag = SPAWN_KEY_NUMBER(set_index & SPAWN_SET_NUMBER_MASK);

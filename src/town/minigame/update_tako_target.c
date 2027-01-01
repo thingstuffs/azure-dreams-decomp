@@ -33,11 +33,11 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
     advance_sprite_animation_and_textures(sprite);
     if (target->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == tako_minigame_sprites) {
-            select_record_entry_and_value(sprite, tako_target_alternate_sprite_frames, 0);
+            select_sprite_source_entry(sprite, tako_target_alternate_sprite_frames, 0);
         }
     }
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, tako_minigame_sprites, 0);
+        select_sprite_source_entry(sprite, tako_minigame_sprites, 0);
     }
 
     switch (target->state) {

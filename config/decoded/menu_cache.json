@@ -154,7 +154,7 @@
           "size": 32
         },
         {
-          "name": "count_menu_familiars",
+          "name": "count_unlocked_familiar_slots",
           "address": "0x800214b4",
           "size": 48
         }
@@ -227,7 +227,7 @@
           "size": 32
         },
         {
-          "name": "collect_selected_record_values",
+          "name": "collect_status_items",
           "symbol": "func_800B58B8",
           "address": "0x80017014",
           "size": 96
@@ -360,7 +360,7 @@
       "placement": "fill_display_slots",
       "bindings": {
         "bzero": "0x80069ec8",
-        "collect_selected_record_values": "0x80017014",
+        "collect_status_items": "0x80017014",
         "populate_spell_display_row": "0x80017838",
         "populate_display_row": "0x80017964"
       },
@@ -435,7 +435,7 @@
       },
       "functions": [
         {
-          "name": "get_monster_status_type_data",
+          "name": "get_status_slot_sprite_commands",
           "symbol": "func_800B68AC",
           "address": "0x80018014",
           "size": 28
@@ -1339,12 +1339,12 @@
           "size": 52
         },
         {
-          "name": "request_item_registration_mode_two",
+          "name": "request_item_pick_up",
           "address": "0x8001d604",
           "size": 52
         },
         {
-          "name": "request_item_registration_mode_one",
+          "name": "request_item_put_in",
           "address": "0x8001d638",
           "size": 52
         },
@@ -1781,12 +1781,12 @@
           "size": 176
         },
         {
-          "name": "enable_party_choice_input",
+          "name": "enable_party_choice_directions",
           "address": "0x8002372c",
           "size": 20
         },
         {
-          "name": "disable_party_choice_input",
+          "name": "disable_party_choice_directions",
           "address": "0x80023740",
           "size": 20
         },
@@ -2206,7 +2206,7 @@
           "size": 792
         },
         {
-          "name": "create_storage_display_node",
+          "name": "create_held_and_floor_item_panel",
           "address": "0x80019b34",
           "size": 192
         },
@@ -3248,7 +3248,7 @@
     "append_allocated_node_body": "0x80048fbc",
     "alloc_entry_slots": "0x80049150",
     "set_menu_part_vectors": "0x800491cc",
-    "resolve_familiar_slot_value": "0x800492b0",
+    "resolve_familiar_slot_actor": "0x800492b0",
     "get_familiar_item_actor": "0x80049330",
     "get_item_label_and_text_style": "0x8004ac3c",
     "get_item_icon": "0x8004a658",
@@ -3271,14 +3271,14 @@
     "noop_monster_status_idle": "0x80017cd0",
     "set_monster_status_panel_height": "0x80017cd8",
     "init_positioned_display_templates": "0x80017f0c",
-    "get_monster_status_type_data": "0x80018014",
+    "get_status_slot_sprite_commands": "0x80018014",
     "queue_monster_status_reload": "0x800185a4",
     "release_monster_status_request_handles": "0x800186bc",
     "invoke_body_update": "0x8001da70",
     "link_item_menu_display_entries": "0x8001dd8c",
     "init_item_menu_list_position": "0x8001ddb4",
     "open_familiar_item_view": "0x8004b718",
-    "open_view_primary": "0x8004b660",
+    "open_non_familiar_item_view": "0x8004b660",
     "open_action_menu_item_view": "0x8004b6bc",
     "open_familiar_assignment_item_view": "0x8004b774",
     "get_actor_element_priority": "0x80049984",

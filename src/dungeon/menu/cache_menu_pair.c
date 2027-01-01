@@ -126,7 +126,7 @@ s32 create_cached_pair_panel(CachedItemList *list) {
         list->panels[0] = window;
     } else {
         list->active_panel = ready;
-        window = create_storage_display_node(NODE_HEADER(list));
+        window = create_held_and_floor_item_panel(NODE_HEADER(list));
         list->panels[1] = window;
     }
     if (window == NULL) {
@@ -151,7 +151,7 @@ s32 reopen_cached_pair_panel(CachedItemList *list) {
         list->panels[0] = window;
     } else {
         list->active_panel = ready;
-        window = create_storage_display_node(NODE_HEADER(list));
+        window = create_held_and_floor_item_panel(NODE_HEADER(list));
         list->panels[1] = window;
     }
     if (window == NULL) {

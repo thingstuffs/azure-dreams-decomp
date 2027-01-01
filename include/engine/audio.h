@@ -43,7 +43,7 @@ void update_cd_stream_ramp_and_completion(void);
 void audio_load_sound_effect_bank(s16 record_id);
 
 /* build_record_pointer_table.c */
-void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index);
+void build_sequence_pointer_table(AudioSelectionBlock *block, u32 table_index);
 
 /* check_cd_stream_end.c */
 void check_cd_stream_end(void);
@@ -58,7 +58,7 @@ void dispatch_audio_event(s32 event);
 void key_off_all_voices(s16 unused);
 
 /* release_sound_channel_and_mark_pending.c */
-void release_sound_channel_and_mark_pending(s16 bank_slot);
+void release_sound_bank_and_mark_pending(s16 bank_slot);
 
 /* stop_effect_voices_of_loaded_banks.c */
 void stop_effect_voices_of_loaded_banks(void);
@@ -88,16 +88,16 @@ void init_audio_staging_buffers(void);
 void init_audio_subsystem(void);
 
 /* dispatch_sound_word_unless_disabled.c */
-short dispatch_sound_word_unless_disabled(int sound_command);
+short enqueue_audio_command_unless_dungeon_mode(int sound_command);
 
 /* process_first_pending_sound_channel.c */
-void process_first_pending_sound_channel(void);
+void load_first_pending_sound_bank(void);
 
 /* get_capped_dungeon_floor.c */
 s32 get_capped_dungeon_floor(void);
 
 /* release_enabled_sound_channel.c */
-void release_enabled_sound_channel(s16 bank_slot);
+void release_loaded_sound_bank(s16 bank_slot);
 
 /* reset_cd_stream_positions_and_mix.c */
 void reset_cd_stream_positions_and_mix(void);

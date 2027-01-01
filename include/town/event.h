@@ -48,17 +48,17 @@ s32 test_person_item_response_flag(s32 check_type);
 s32 check_person_query_count_or_flag(s32 slot);
 s32 select_item_response_row_by_resident_state(s32 table_index);
 s32 get_listed_item_price_band(struct DungeonItemEntry *item);
-s32 filter_entry_by_kind(s32 unused, struct DungeonItemEntry *item);
+s32 is_allowed_query_item(s32 unused, struct DungeonItemEntry *item);
 u8 *get_person_item_response_text(s32 person_id, struct DungeonItemEntry *item);
 void increment_query_group_count_capped_at_three(s32 entry_index);
-s32 is_expected_movie_state(void);
+s32 is_place_map_13(void);
 s32 test_nico_kenkatyu(void);
 s32 test_fur_kenkatyu(void);
 struct ObjectNodeHeader *find_active_node_by_update_callback(
     void (*update_callback)(struct TownObjectRecord *, struct ObjectPosition *));
 void remove_carry_item_and_retry_sound(void);
 struct SceneCollider;
-u8 *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object);
+u8 *select_carried_item_response_script(struct SceneCollider *person_collider, TownObjectRecord *object);
 
 /* colored_line_mesh_rendering.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);

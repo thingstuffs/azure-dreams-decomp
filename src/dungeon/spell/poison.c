@@ -119,7 +119,7 @@ static void create_random_offset_sprite_effect(SpiralEffectController *owner, Ob
         spark->owner = owner;
         color = COLOR_NEUTRAL_LEVEL;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
-        select_record_entry_and_value(sprite, rising_sprite_entries, 0);
+        select_sprite_source_entry(sprite, rising_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
@@ -169,7 +169,7 @@ static void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPo
     sprite->angle_z = (0 - ((rcos(motion->angle - game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+        select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
     }
 }
 
@@ -195,7 +195,7 @@ static void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosi
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+        select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
     }
 }
 
@@ -226,7 +226,7 @@ static ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *
         spiral->center_z = position->z.w.i;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+        select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

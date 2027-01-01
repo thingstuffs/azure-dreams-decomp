@@ -91,7 +91,7 @@ typedef struct CollisionOverlap {
     int penetration;
 } CollisionOverlap;
 
-void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch);
+void apply_collider_x_response(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch);
 
 void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch);
 
@@ -99,8 +99,8 @@ void apply_collider_z_response(MovingCollider *collider, ObjectPosition *positio
 
 extern CollisionBounds view_reference_bounds;
 int test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position);
-void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, int y);
-void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, int y);
+void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, int x);
+void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, int x);
 void stop_at_min_y(MovingCollider *collider, ObjectPosition *position, int y);
 void stop_at_max_y(MovingCollider *collider, ObjectPosition *position, int y);
 void stop_at_max_z(MovingCollider *collider, ObjectPosition *position, int height);

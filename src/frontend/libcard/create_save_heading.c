@@ -24,7 +24,7 @@ ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner) {
 
     init_save_heading_draw_state(heading, SAVE_HEADING_COUNT);
     object->sprite = (struct SpriteFrameState *)&heading->display;
-    heading->display.next = link_save_heading_draw_nodes(heading->links);
+    heading->display.next = link_menu_parts_by_index(heading->links);
     prepare_save_heading_layout(heading, owner);
     return object;
 }

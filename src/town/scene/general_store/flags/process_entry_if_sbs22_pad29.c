@@ -13,7 +13,7 @@ s32 process_entry_if_sbs22_pad29(struct SceneObjectSet *set, s32 entryIndex) {
         fur_shop_first_response_used = 0;
         result = apply_choice_flag_if_entry_flagged(set, entryIndex);
     } else {
-        set_flag_from_indexed_entry(set, entryIndex);
+        set_indexed_choice_flag_b(set, entryIndex);
         result = 1;
     }
     return result;

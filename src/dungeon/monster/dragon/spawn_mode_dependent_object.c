@@ -35,7 +35,7 @@
 
 ActorRecord *(*const dragon_spawn_entry)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_dragon;
 void (*const dragon_update_entry)(ActorRecord *entity, ObjectPosition *motion,
-                                  SpriteFrameState *part) = update_monster_motion_and_facing;
+                                  SpriteFrameState *sprite) = update_monster_motion_and_facing;
 
 /* Creates Dragon at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
  * side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep. */
@@ -267,7 +267,7 @@ static __inline__ void carry_out_dragon_action(enum TurnActionCode action,
 void dispatch_monster_actions_without_special(ActorRecord *body, ObjectPosition *position,
                                               SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);
+        follow_turn_path(body, position, sprite, actor, advance_monster_stored_path);
         return;
     }
 
@@ -345,8 +345,8 @@ void dispatch_monster_actions_without_special(ActorRecord *body, ObjectPosition 
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                ActorRecord *actor) {
+void advance_monster_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     s32 next_x;
     s32 next_y;
     s32 step_count;

@@ -64,11 +64,11 @@ ActorRecord *spawn_ghosh_and_companion(s16 spawn_flags, s16 tile_x, s16 tile_y, 
 
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_main_actor_action_and_facing;
-        actor->tail.scratch.ghosh.relink_enabled = 0;
+        actor->action_callback.handler = update_ghosh_turn;
+        actor->tail.scratch.ghosh.turn_choice_enabled = 0;
         /* Reset the low bytes of the callback scratch words. */
         actor->tail.scratch.ghosh.mode = GHOSH_END_NOT_PENDING;
-        actor->tail.scratch.ghosh.state = GHOSH_RETURN_IDLE;
+        actor->tail.scratch.ghosh.return_effect_active = GHOSH_RETURN_IDLE;
         sprite->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
         spawned_actor->creature.carried_item.kind = ITEM_KIND_COIN;

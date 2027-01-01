@@ -48,7 +48,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
         actor->creature.facing += ANGLE_STEP;
         break;
     case PLAYER_EAT_MESSAGE:
-        if (find_flagged_record_by_id(sprite->source, 0) == NULL) {
+        if (find_first_sprite_attachment_by_id(sprite->source, 0) == NULL) {
             return;
         }
         if (player->pending_item_action == &held_item_record) {

@@ -114,8 +114,8 @@ void settle_selection_menu_row_rotations(struct MenuSelectionBody *menu, struct 
                                          struct MenuDisplayNode *gauge);
 
 /* saved_menu_value.c */
-void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position,
-                       struct MenuDisplayNode *gauge);
+void update_selection_menu_fade_out(struct MenuSelectionBody *effect, struct ObjectPosition *position,
+                                    struct MenuDisplayNode *gauge);
 
 /* fade_manager_step_black.c */
 void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *unused_position,
@@ -170,7 +170,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count);
 s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *intersection, s16 target_z);
 
 /* relocate_resource_type_lists.c */
-void relocate_resource_type_lists(u8 *data_base, s16 type_index);
+void relocate_map_geometry(u8 *data_base, s16 type_index);
 
 /* sync_saved_view_vectors.c */
 s32 sync_saved_view_vectors(void);

@@ -7,7 +7,7 @@
 
 /* Closes the card chooser and passes the request on: mode 0 opens the screen that loads, copies or deletes saves, any
  * other mode the screen that saves. */
-void card_boot_open_save_or_load_screen(CardChooserBody *menu) {
+void card_dev_open_selected_request_menu(CardChooserBody *menu) {
     s32 mode;
 
     release_devkit_node_handles(NODE_HEADER(menu));

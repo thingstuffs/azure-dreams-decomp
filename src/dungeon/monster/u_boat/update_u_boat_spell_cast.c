@@ -194,7 +194,7 @@ void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             sprite->frameTable = uboat_direction_frames;
             select_sprite_entry(sprite, uboat_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
                                 U_BOAT_SPELL_RESUME_FRAME);
-            if (body->tail.scratch.u_boat.state == 0) {
+            if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
         }

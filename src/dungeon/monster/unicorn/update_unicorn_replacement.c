@@ -125,7 +125,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, dungeon_resource_buffer.image_pack + unicorn_effect_sprite_record_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

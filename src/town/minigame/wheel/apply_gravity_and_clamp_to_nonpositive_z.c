@@ -7,7 +7,7 @@
 void apply_gravity_and_clamp_to_nonpositive_z(struct TownPlayerRecord *unused_player, ObjectPosition *motion) {
     s32 upperBound;
 
-    upperBound = func_8025E01C(motion);
+    upperBound = old_minigame_query_ground_height(motion);
     if (upperBound > 0) {
         upperBound = 0;
     }

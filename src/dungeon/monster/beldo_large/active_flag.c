@@ -21,7 +21,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* Extracts flag 0x2000 from the supplied word. */
-static __inline__ u16 active_flag(u32 flags) {
+static __inline__ u16 player_side_flag(u32 flags) {
     return flags & ACTOR_PLAYER_SIDE;
 }
 
@@ -62,7 +62,7 @@ void create_scripted_kewne_actor(void) {
         sprite->scale_x = sprite->scale_y = ONE;
         actor->creature.state_flags |= ACTOR_HOVERING;
         actor->action_work.height = 0;
-        player_side = active_flag(actor->creature.state_flags);
+        player_side = player_side_flag(actor->creature.state_flags);
         actor->height_offset.w.i = HOVER_HEIGHT;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;

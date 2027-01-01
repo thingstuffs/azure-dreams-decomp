@@ -41,7 +41,7 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->color.c.b = g_game_work.view.tint.c.b;
     position->z.v += WORLD_UNITS(32);
 
-    init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);
+    init_scene_collider_face_no_carry(&object->collider.head, position, town_lit_mesh_collision_bounds);
 }
 
 /* Turn the object's sprite a little about Z each call and retire the object when it is out of bounds. */

@@ -31,7 +31,7 @@ void change_item_menu_selection(ObjectNodeHeader *object, s32 row_step, s32 tran
 void clear_item_menu_entry_groups(ItemMenuPart **parts);
 
 /* creation.c */
-void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands);
+void init_item_menu_row_panel(struct OutlinedGradientCommands *commands);
 
 /* dispatch_item_menu_entry_callback.c */
 s32 dispatch_item_menu_entry_callback(ItemMenuTransition *transition, struct DungeonItemEntry *callback_arg);

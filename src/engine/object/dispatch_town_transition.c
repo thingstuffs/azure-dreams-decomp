@@ -28,7 +28,7 @@ void dispatch_town_transition(void) {
 
     reset_callback_list(&town_callbacks_before_sound);
     reset_callback_list(&town_callbacks_after_sound);
-    init_circular_list_head();
+    init_scene_collider_list();
     init_town_motion_list();
     clear_town_item_respawn_queue();
     map_runtime_state.loaded_descriptor = NULL;

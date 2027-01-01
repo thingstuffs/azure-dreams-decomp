@@ -1700,7 +1700,7 @@ class PhysicalCensusTests(unittest.TestCase):
         data = bytearray(320)
         base = 0x80400000
         image = dict(container='main', foff=16, size=304, vma=base)
-        names = {'card_dev_init': 'func_80400010', 'create_card_dev_chooser': 'func_80400020'}
+        names = {'card_dev_init': 'func_80400010', 'card_dev_create_or_reset_chooser': 'func_80400020'}
         rows = []
         for i, name in enumerate((
                 'card_dev_open_normal_save_chooser', 'card_dev_open_dungeon_save_chooser', 'card_dev_open_file_management_chooser')):

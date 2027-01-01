@@ -137,7 +137,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             obj->update_callback = keima_sprite_callback;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
-            select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
+            select_sprite_source_entry(sprite, sprite_images.entries[index], 0);
             sprite->clut = -CLUT_ROWS(1);
             obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(4048);
             obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(1040);
@@ -162,7 +162,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->animation_resource = reference_tile_object.animation_resource;
             racer->facing = ANGLE_HALF_TURN;
-            select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
+            select_sprite_source_entry(sprite, town_directional_sprite_entries, 0);
             sprite->color.word = COLOR_NEUTRAL;
             sprite->clut = (index + 1) * 4;
             racer->owner = owner;
@@ -182,7 +182,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->animation_resource = reference_tile_object.animation_resource;
         racer->facing = ANGLE_HALF_TURN;
-        select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
+        select_sprite_source_entry(sprite, town_directional_sprite_entries, 0);
         sprite->color.word = COLOR_NEUTRAL;
         racer->owner = owner;
     }

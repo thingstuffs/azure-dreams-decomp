@@ -31,10 +31,10 @@ void spawn_minigame_player(void) {
     player_node->update_callback = &init_minigame_player_actor;
     player_node->sprite = &reference_tile_object;
     player_node->position = &view_reference_entity;
-    init_circular_list_head();
+    init_scene_collider_list();
     init_scene_list_node(&town_actor_control.collider.head, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();
-    init_secondary_list_record(&town_motion_list, &view_reference_entity, &view_reference_bounds);
+    init_motion_list_collider(&town_motion_list, &view_reference_entity, &view_reference_bounds);
 
     position_entry = map_runtime_state.position;
     view_reference_entity.x.w.i = map_runtime_state.x_offset + position_entry->origin_x;

@@ -28,7 +28,7 @@ s16 beldo_old_check_directional_move_and_terrain(s16, struct SpriteFrameState *,
 s16 beldo_old_compare_monster_neighbor_values(s32, s32, s32, s32); /* 0x8009EB6C, now 0x8009FD7C */
 s16 beldo_old_get_actor_height_difference(struct ActorRecord *, struct ActorRecord *); /* 0x8009EF24, now 0x800A0134 */
 void *beldo_old_find_valid_monster_neighbor(void *, u8, u8); /* 0x8009F09C, now 0x800A02AC */
-void *beldo_old_place_actor_at_directional_neighbor(void *, u8, u8, s16); /* 0x8009F2E0, now 0x800A04F0 */
+void *beldo_old_probe_directional_neighbor(void *, u8, u8, s16); /* 0x8009F2E0, now 0x800A04F0 */
 s16 beldo_old_get_rounded_facing_and_rounding_flag(s32, s32, s32, s32, u16 *); /* 0x8009F608, now 0x800A0818 */
 /* 0x8009FB34, now 0x800A0E6C */
 void beldo_old_select_actor_route_target(struct SpriteFrameState *, s32, struct ActorRecord *, u16 *);

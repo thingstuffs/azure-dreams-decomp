@@ -26,7 +26,7 @@ void (*const snow_shoot_entry)(ImageTintTransitionBody *transition) = update_sno
 enum LauncherSpellPhase {
     LAUNCHER_SPELL_BEGIN = 0, /* load the image */
     LAUNCHER_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the launcher */
-    LAUNCHER_SPELL_WAIT_IMAGE = 2, /* wait until the homing attack has faded out */
+    LAUNCHER_SPELL_WAIT_ATTACK_FADE = 2, /* wait until the homing attack has faded out */
     LAUNCHER_SPELL_RESTORE = 3, /* bring the red and green of the view back */
     LAUNCHER_SPELL_FINISH = 4, /* wait until no part was updated, then remove */
 };
@@ -86,7 +86,7 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         transition->spell.phase++;
         break;
-    case LAUNCHER_SPELL_WAIT_IMAGE:
+    case LAUNCHER_SPELL_WAIT_ATTACK_FADE:
         state_or_frames = 0x10;
         if (homing_attack_pending != HOMING_ATTACK_FINISHED) {
             break;
@@ -289,8 +289,8 @@ ObjectNodeHeader *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading
             sprite = particle->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
-            select_record_entry_and_value(sprite, random_motion_particle_sprite_sources,
-                                          rand() & SNOW_PARTICLE_FRAME_MASK);
+            select_sprite_source_entry(sprite, random_motion_particle_sprite_sources,
+                                       rand() & SNOW_PARTICLE_FRAME_MASK);
 
             body = NODE_BODY(particle);
             body->remaining_ticks = (rand() & 7) + 16;

@@ -3,6 +3,6 @@
 #include "frontend/card.h"
 
 /* Retain the node that owns the command panel. */
-void card_dev_set_word(CardDevCommandPanel *panel, struct ObjectNodeHeader *owner) {
+void card_dev_set_command_panel_owner(CardDevCommandPanel *panel, struct ObjectNodeHeader *owner) {
     panel->owner = owner;
 }

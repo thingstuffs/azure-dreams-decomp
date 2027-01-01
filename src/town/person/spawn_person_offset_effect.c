@@ -47,7 +47,7 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle) {
             0 - (radial_source->velocity_y.v *
                  ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 15;
-        select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &radial_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;

@@ -14,6 +14,6 @@ void init_ground_object_without_state_callback(TownObjectRecord *record_data, Ob
                                                struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
     record_data->state_callback = NULL;
-    init_scene_node_mode_3(&record_data->collider.head, position, &town_default_node_bounds);
+    init_scene_collider_face_no_carry(&record_data->collider.head, position, &town_default_node_bounds);
     position->z.v = 0;
 }

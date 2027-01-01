@@ -217,7 +217,7 @@ void set_record_list_clut(SpritePartTexture *record, s16 clut) {
 }
 
 /* Sets the flags in the texture page word of every record of the list. */
-void or_record_list_halfword_flags(SpritePartTexture *record, s32 flag_mask) {
+void or_record_list_tpage_flags(SpritePartTexture *record, s32 flag_mask) {
     for (;;) {
         record->tpage |= flag_mask;
         if (record->flags < 0) {
@@ -228,7 +228,7 @@ void or_record_list_halfword_flags(SpritePartTexture *record, s32 flag_mask) {
 }
 
 /* Set flags in the second byte of each record through the end marker. */
-void or_flags_into_record_list(SpritePartTexture *record, s32 flags) {
+void or_record_list_code_flags(SpritePartTexture *record, s32 flags) {
     for (;;) {
         record->code |= flags;
         if (record->flags < 0) {
@@ -265,7 +265,7 @@ SpritePartTexture *find_record_list_end(SpritePartTexture *record) {
 }
 
 /* Returns whether the player record's selected_familiar is zero. */
-s32 check_global_record_field_zero(void) {
+s32 is_no_familiar_selected(void) {
     return dungeon_player_actor->selected_familiar == NULL;
 }
 
@@ -275,7 +275,7 @@ s32 is_no_item_held(void) {
 }
 
 /* Return 0 while the player's action is PLAYER_STATE_ITEM_TARGET, else 1. */
-s32 check_current_record_value_not_29(void) {
+s32 is_player_outside_item_target_state(void) {
     return dungeon_player_actor->actor.action_id != PLAYER_STATE_ITEM_TARGET;
 }
 
@@ -287,8 +287,8 @@ enum HudFadeState {
 
 /* Opens and brightens a HUD label after its delay; when its dismissal test holds, closes and darkens it in four
  * steps and removes it with its text buffers. */
-void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
-                                        SpriteFrameState *sprite_arg) {
+void update_hud_label_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite_arg) {
     /* BYTES: As a plain pointer the sprite gets its register saved later in the entry code. */
     struct { SpriteFrameState *sprite; } view = {sprite_arg};
     CommandSlot *record;
@@ -348,7 +348,7 @@ void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosi
 /* A FloatingNumberWidget tint slot colors the offset copy of the text. */
 #define WIDGET_SHADOW_TINT 0x80808 /* Darkens the copy of the text that is its shadow */
 
-/* Build the floating label widget with an optional icon, label text, its shadow, and a shaded box. */
+/* Build the HUD label widget with an optional icon, label text, its shadow, and a shaded box. */
 void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored,
                                    u16 fade_in_delay) {
     s16 label_x;
@@ -390,7 +390,7 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
         widget->projection_mode = 1;
         sprite->scale_x = ONE;
         sprite->color.word = 0;
-        node->update_callback = update_floating_number_widget_fade;
+        node->update_callback = update_hud_label_fade;
         tints = widget->tints;
         register_node(node, transform_linked_quad_batches);
         label_index = label_and_dismissal_or_width & WIDGET_LABEL_MASK;
@@ -431,8 +431,8 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
             offset_record_coordinates(&record->part, offset_x, (s16)(-record->part.offset_y - 9));
             set_record_flags_and_negate_x(&record->part, mirrored != HUD_LAYOUT_NORMAL ? DISPLAY_REVERSE_WINDING
                                                                                        : DISPLAY_FACING_TEST);
-            or_record_list_halfword_flags(&record->part, BLEND_ADD);
-            or_flags_into_record_list(&record->part, GPU_CODE_SEMI_TRANS);
+            or_record_list_tpage_flags(&record->part, BLEND_ADD);
+            or_record_list_code_flags(&record->part, GPU_CODE_SEMI_TRANS);
             tint->word = COLOR_NEUTRAL;
             tint++;
             record += 8;
@@ -497,7 +497,7 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
 /* Corners 2 and 3 form the lower edge of the item backdrop. */
 #define WIDGET_BOX_LOWER_RGB 0x84008 /* Give both lower corners of the item backdrop the same green tint */
 
-/* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
+/* Build the HUD label widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
 void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored,
                                      u16 fade_in_delay) {
     ObjectNodeHeader *node;
@@ -523,7 +523,7 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
         widget->projection_mode = 1;
         sprite->scale_x = ONE;
         sprite->color.word = 0;
-        node->update_callback = update_floating_number_widget_fade;
+        node->update_callback = update_hud_label_fade;
         tints = widget->tints;
         register_node(node, transform_linked_quad_batches);
         widget->dismiss_predicate_id = (s16)dismiss_style >> 8;
@@ -542,8 +542,8 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             widget->slots[slot_index++] = record;
             icon_records = get_item_icon(item->kind, item->subtype);
             record = copy_record_list(record, icon_records);
-            or_record_list_halfword_flags(&icon->part, BLEND_ADD);
-            or_flags_into_record_list(&icon->part, GPU_CODE_SEMI_TRANS);
+            or_record_list_tpage_flags(&icon->part, BLEND_ADD);
+            or_record_list_code_flags(&icon->part, GPU_CODE_SEMI_TRANS);
             tints[0].word = COLOR_NEUTRAL;
             name = get_unused_text_buffer();
             *append_item_name_with_value(item, name) = 0;
@@ -558,8 +558,8 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             offset_record_coordinates(&record->part, offset, (s16)(-record->part.offset_y - 14));
             set_record_flags_and_negate_x(&record->part, mirrored != HUD_LAYOUT_NORMAL ? DISPLAY_REVERSE_WINDING
                                                                                        : DISPLAY_FACING_TEST);
-            or_record_list_halfword_flags(&record->part, BLEND_ADD);
-            or_flags_into_record_list(&record->part, GPU_CODE_SEMI_TRANS);
+            or_record_list_tpage_flags(&record->part, BLEND_ADD);
+            or_record_list_code_flags(&record->part, GPU_CODE_SEMI_TRANS);
             tint->word = COLOR_NEUTRAL;
             tint++;
             strlen(name);
@@ -735,7 +735,7 @@ void create_sprite_chain_effect(ObjectPosition *origin) {
         part = object->sprite;
         part->color.word = COLOR_NEUTRAL;
         part->scale_x = part->scale_y = ONE;
-        select_record_entry_and_value(part, shared_sprite_entries, 0);
+        select_sprite_source_entry(part, shared_sprite_entries, 0);
         counter = NODE_BODY(object);
         counter->ticks_left = 32;
     }

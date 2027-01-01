@@ -323,7 +323,7 @@ static void *create_random_rotation_effect(ColorCyclingBurstEffect *source, Obje
             sprite->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
             break;
         }
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
         sprite->angle_z = rand() % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
@@ -399,7 +399,7 @@ static ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *sour
         }
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD_QUARTER;
-        select_record_entry_and_value(visual, item_projectile_frames, 0);
+        select_sprite_source_entry(visual, item_projectile_frames, 0);
         draw_callback = draw_linked_sprites_clipped;
         angle = visual_template->angle_z;
         visual->scale_x = visual->scale_y = ONE * 5 / 4;
@@ -518,7 +518,7 @@ static ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *own
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
+        select_sprite_source_entry(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
         render_data->angle_z = angle_random % ANGLE_FULL_TURN;
         scale = 0x1400 / burst->duration;
@@ -597,7 +597,7 @@ static ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *ow
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, sprite_entries, entry_index);
+        select_sprite_source_entry(sprite, sprite_entries, entry_index);
 
         sprite->angle_z = rand() % ANGLE_FULL_TURN;
 

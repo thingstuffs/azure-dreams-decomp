@@ -53,7 +53,7 @@ void release_item_menu_object(ItemMenuState *menu_state) {
     NODE_MARK_REMOVE(menu_state);
     release_item_menu_child_object(child);
     schedule_item_menu_child_release(menu_state->display_controller);
-    set_advance_inner_value_callback(menu_state->number_widget);
+    start_money_panel_exit(menu_state->number_widget);
     enqueue_script_message_command();
     check_and_carry_selected_item();
 }

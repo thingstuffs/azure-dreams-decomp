@@ -9,7 +9,7 @@
 /* Links the object's collider with the bounds for its state index, sets it to mode 1 and makes
  * reset_matching_transform_object its state callback. */
 void init_person_transform(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
-    init_secondary_list_record(&object->collider.head, position, person_transform_defaults[(u8)object->state_index]);
+    init_motion_list_collider(&object->collider.head, position, person_transform_defaults[(u8)object->state_index]);
     object->collider.head.mode = COLLIDER_SCRIPT;
     object->state_callback = reset_matching_transform_object;
 }

@@ -14,7 +14,7 @@
 #include "town/shop/state.h"
 #include "town/shop/monster_status_initialization_g00634.h"
 
-s32 alloc_monster_status_parts(ShopFirstCallbackObject *status, s32 entry_count) {
+s32 try_alloc_monster_status_parts(ShopFirstCallbackObject *status, s32 entry_count) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, entry_count, 12);
     status->parts = parts;

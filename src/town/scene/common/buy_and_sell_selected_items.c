@@ -5,11 +5,11 @@
 #include "town/shop/state.h"
 
 /* Buys the selected entries of the list; furniture is left out. */
-void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries) {
+void buy_flagged_entries_c(TownFlaggedSceneEntryTable *entries) {
     apply_shop_transaction(entries->entries, SHOP_TRANSACTION_BUY);
 }
 
 /* Sell the flagged entries that follow the four-byte header. */
-void process_flagged_entries_after_header(DungeonItemEntry *entries) {
+void sell_flagged_entries_c(DungeonItemEntry *entries) {
     apply_shop_transaction(entries + 1, SHOP_TRANSACTION_SELL);
 }

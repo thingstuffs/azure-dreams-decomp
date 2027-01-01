@@ -35,7 +35,7 @@ void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPo
         position->y.v = WORLD_UNITS(560);
         position->z.v = 0;
         body->interaction_script = proximity_triggered_interaction_script_pointer;
-        init_scene_node_mode_1(&body->scene, position, proximity_triggered_object_bounds);
+        init_scene_script_collider(&body->scene, position, proximity_triggered_object_bounds);
     }
     NODE_MARK_REMOVE(caller_data);
 }

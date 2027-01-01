@@ -112,7 +112,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr |= BLEND_ADD;
-        select_record_entry_and_value(sprite, &fading_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &fading_sprite_entries, 0);
         return;
 
     case DEHEAL_PART_ANIMATE:

@@ -8,5 +8,5 @@ void script_wide_choice_menu(MessageWindow *window) {
     window->choice_count = *window->cursor;
     window->cursor++;
     window->choice_selection = 0;
-    window->message_handler = wait_for_message_ready_flag;
+    window->message_handler = start_two_column_choice_wait;
 }

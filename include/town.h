@@ -29,12 +29,12 @@ void begin_airborne_player_action(struct TownPlayerRecord *player, struct Object
 void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
                                       struct SpriteFrameState *sprite);
 
-s32 forward_context_request_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_c(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_d(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_e(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_f(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_g(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice_b(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice_c(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice_d(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice_e(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_unblocked_choice_f(struct SceneObjectSet *set, s32 entry_index);
 void set_scene_entry_flag_k(void);
 void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y);
 void turn_kewne_follower_back_by_quarters(TownObjectRecord *object);

@@ -12,6 +12,6 @@
 void start_timed_actor_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations((actor), sprite, person_clear_shared_flag_entries);
     animated_person_motion_id = 0;
-    actor->handler = &apply_setup_on_timeout_variant_1;
+    actor->handler = &run_setup_on_timer_expiry_b;
     actor->timer = 21;
 }

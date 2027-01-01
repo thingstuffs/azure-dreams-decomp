@@ -18,7 +18,7 @@
  * response; else the unavailable one. */
 u8 *give_gift_once_and_select_response(SceneObjectSet *unused_set, s32 unused_index, s32 unused_code) {
     if (get_script_flag_mask(Ftt_pad79) == 0) {
-        if (count_free_item_slots() != 0) {
+        if (get_remaining_town_item_capacity_d() != 0) {
             set_script_flag_bit(Ftt_pad79);
             append_town_item(&town_map_gift_item_descriptor);
             return town_map_gift_item_response;

@@ -21,7 +21,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor) {
     s32 slot = 0;
 
     do {
-        if (resolve_familiar_slot_value(slot) == actor) {
+        if (resolve_familiar_slot_actor(slot) == actor) {
             s32 index;
 
             for (index = 0; index < CARRIED_ITEM_COUNT; index++) {

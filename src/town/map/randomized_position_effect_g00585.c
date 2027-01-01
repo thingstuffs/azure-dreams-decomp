@@ -25,7 +25,7 @@ struct ObjectNodeHeader *create_fading_sprite_with_random_lifetime(ObjectPositio
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i;
-        select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &radial_sprite_entries, 0);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;

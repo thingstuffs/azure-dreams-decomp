@@ -106,10 +106,10 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             }
         }
     }
-    if (entity->tail.scratch.ghosh.state != GHOSH_RETURN_IDLE) {
-        if (--entity->tail.scratch.ghosh.countdown == 0) {
+    if (entity->tail.scratch.ghosh.return_effect_active != GHOSH_RETURN_IDLE) {
+        if (--entity->tail.scratch.ghosh.return_ticks_left == 0) {
             actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
-            entity->tail.scratch.ghosh.state = GHOSH_RETURN_IDLE;
+            entity->tail.scratch.ghosh.return_effect_active = GHOSH_RETURN_IDLE;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             fade_node = entity->action_data.nodes[0];
             fade_node->flags |= NODE_REMOVE;
@@ -118,7 +118,7 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         choice_callback = entity->action_callback.handler;
-        if (choice_callback == &update_main_actor_action_and_facing) {
+        if (choice_callback == &update_ghosh_turn) {
             choice_callback(entity, position, sprite, actor);
             return;
         }

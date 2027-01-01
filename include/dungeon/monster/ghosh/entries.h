@@ -20,10 +20,10 @@ void store_resident_table_byte(s32 offset, s32 value);
 void end_selfi_scene_and_relink_familiars(void);
 
 /* Path advance and action installation. */
-void advance_actor_path(struct ActorRecord *body, struct ObjectPosition *position,
-                        struct SpriteFrameState *sprite, struct ActorRecord *actor);
-s16 begin_ghosh_front_attack(struct ActorRecord *body, struct ObjectPosition *position,
-                             struct SpriteFrameState *sprite, struct ActorRecord *actor);
+void choose_ghosh_move(struct ActorRecord *body, struct ObjectPosition *position,
+                       struct SpriteFrameState *sprite, struct ActorRecord *actor);
+s16 try_ghosh_attack(struct ActorRecord *body, struct ObjectPosition *position,
+                     struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 extern SpritePartCommand ghosh_conditional_item_sprite_source[];
 

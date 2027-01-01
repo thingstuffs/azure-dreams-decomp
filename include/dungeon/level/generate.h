@@ -97,7 +97,7 @@ extern DungeonGenerationCell generation_border_cell_base_alias[];
 void clear_generation_cell_grid(void);
 void mask_generation_cell_rect(s16 start_x, s16 start_y, s16 rect_width, s16 rect_height, u16 mask);
 void clear_generation_cell_masks(void);
-s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 height);
+s16 find_first_generation_mark_in_rect(s16 start_x, s16 start_y, s16 width, s16 height);
 void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 fill_value);
 void compact_generation_regions(void);
 void clear_generation_region_entries(void);
@@ -120,8 +120,8 @@ void hold_active_actor_for_scene(void);
 void fill_inactive_interior_cells(s16 value);
 s16 generate_floor_layout(void);
 void reset_generation_link_scratch(void);
-s16 search_outward_for_eligible_tile(s16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, u8 *exits, s32 radius,
-                                     s32 filter_arg);
+s16 find_room_slot_for_corridor(s16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, u8 *exits, s32 radius,
+                                s32 filter_arg);
 s32 has_generation_link_within_pair(s16 room_a, s16 room_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks);
 s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets,

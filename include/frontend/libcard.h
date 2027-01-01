@@ -66,7 +66,7 @@ void card_boot_set_slot_details_owner(ObjectNodeHeader **dest, ObjectNodeHeader 
 void start_title_menu_after_transition(void *body);
 
 /* card_boot_configure_slot_details_pieces.c */
-void card_boot_configure_slot_details_pieces(struct CardBootSlotDetails *panel);
+void card_boot_init_slot_details_frame(struct CardBootSlotDetails *panel);
 
 /* card_boot_handle_slot_selection_input.c */
 void card_boot_handle_slot_selection_input(CardSlotMenuState *menu);
@@ -78,7 +78,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel);
 void card_boot_apply_slot_deletion_response(CardSlotMenuState *menu);
 
 /* card_boot_begin_selected_value_transition.c */
-void card_boot_begin_selected_value_transition(ObjectNodeHeader *panel, s32 selected_entry);
+void card_boot_start_command_selection_transition(ObjectNodeHeader *panel, s32 selected_entry);
 
 /* card_boot_bind_command_panel_resources.c */
 void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel);
@@ -171,7 +171,7 @@ void card_boot_initialize_save_heading_layout(struct CardHeadingDrawState *headi
 void card_boot_init_command_panel(CardCommandPanelBody *panel, ObjectNodeHeader *owner);
 
 /* card_boot_layout_five_entry_list.c */
-void card_boot_layout_five_entry_list(struct CardMessageDialogBody *dialog);
+void card_boot_position_dialog_text(struct CardMessageDialogBody *dialog);
 
 /* card_boot_layout_left_right_labels.c */
 void card_boot_layout_left_right_labels(struct CardChoiceOwner *choice);
@@ -342,19 +342,19 @@ CardChooser *card_boot_open_request_at_screen_center(struct ObjectNodeHeader *re
 CardChooser *card_boot_open_request_mode_two(struct ObjectNodeHeader *request);
 
 /* card_boot_clear_slot_words.c */
-void card_boot_clear_slot_words(struct CardBootSlotDetails *panel);
+void card_boot_clear_slot_detail_draw_commands(struct CardBootSlotDetails *panel);
 
 /* card_boot_init_channel_record.c */
 void card_boot_init_channel_record(CardChooserBody *chooser, ObjectNodeHeader *request, s32 mode);
 
 /* init_card_boot_request_object.c */
-struct CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode);
+struct CardChooser *card_boot_create_or_reset_chooser(ObjectNodeHeader *request, s32 mode);
 
 /* card_dev_render_panel_hierarchy.c */
 s16 card_dev_render_panel_hierarchy(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
 
 /* link_save_heading_draw_nodes.c */
-struct ItemMenuPart *link_save_heading_draw_nodes(struct ItemMenuPart **input);
+struct ItemMenuPart *link_menu_parts_by_index(struct ItemMenuPart **input);
 
 /* message_dialog_lifecycle.c */
 void card_boot_measure_five_line_message(CardMenuEntry *entry);
@@ -368,7 +368,7 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *own
 
 /* slot_window_layout.c */
 void card_boot_format_occupied_slot_window(struct CardSlotWindow *window);
-void card_boot_layout_alternate_slot_window(struct CardSlotWindow *window);
+void card_boot_layout_dungeon_save_badge(struct CardSlotWindow *window);
 void card_boot_populate_slot_window_display(struct CardSlotWindow *window);
 
 /* card_boot_destroy_command_panel.c */

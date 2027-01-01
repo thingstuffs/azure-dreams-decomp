@@ -11,7 +11,7 @@ SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, Spri
     SVECTOR attachment_point;
     SpritePartCommand *record;
 
-    record = find_flagged_record_by_id(records, record_id);
+    record = find_first_sprite_attachment_by_id(records, record_id);
     if (record != NULL) {
         transform_sprite_attachment_point(sprite, record, &attachment_point);
         out_vec->vx = attachment_point.vx;

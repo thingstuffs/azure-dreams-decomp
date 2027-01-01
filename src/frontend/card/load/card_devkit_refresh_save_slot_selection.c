@@ -3,8 +3,8 @@
 #include "frontend/card/save.h"
 #include "frontend/card/save_operation.h"
 
-/* Refreshes the five slot highlights and the information panel; outside slot_mode 1 also moves the option row to
- * option_index. */
+/* Refreshes the five slot highlights and the information panel; outside slot_mode 1 also moves the command selection
+ * to option_index. */
 void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
     s32 show_marker;
     s32 i;
@@ -12,7 +12,7 @@ void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
     if (menu->slot_mode == CARD_FOCUS_SLOTS) {
         show_marker = 1;
     } else {
-        card_dev_begin_option_row_transition(menu->options, menu->option_index);
+        card_dev_start_command_selection_transition(menu->options, menu->option_index);
         show_marker = 0;
     }
     i = 0;

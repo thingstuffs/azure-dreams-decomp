@@ -20,7 +20,7 @@ typedef struct FloatingNumberPackets {
 } FloatingNumberPackets;
 
 /* The floating number widget's node body (create_floating_number_widget allocates the node, the
- * initializers below fill the body, lower_value_toward_target and refresh_money_display update it). Its display
+ * initializers below fill the body, update_money_panel_entrance and refresh_money_display update it). Its display
  * part and the four further parts are linked into one draw chain; every part shares the body's display vector. */
 typedef struct FloatingNumberWidgetBody {
     ObjectNodeHeader *owner; /* the creator's node (the shop or item menu), or null for the minigame displays */
@@ -31,7 +31,7 @@ typedef struct FloatingNumberWidgetBody {
     ItemMenuDisplayPosition display_vector; /* 0x20: the display vector of every part */
     u8 pad_2C[0xC];
     ItemMenuPart display_part; /* 0x38: the part the node's sprite slot points at; next heads the chain of parts */
-    ItemMenuPart *parts[4]; /* 0x48: the parts link_save_heading_draw_nodes chains */
+    ItemMenuPart *parts[4]; /* 0x48: the parts link_menu_parts_by_index chains */
     ItemMenuPart part_records[4]; /* 0x58 */
     MenuDisplayBlock part_blocks[4]; /* 0x98 */
 } FloatingNumberWidgetBody;
@@ -51,7 +51,7 @@ extern u8 money_label_text[16];
 void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block,
                                      ItemMenuDisplayPosition *display_position, s32 x, MenuPartCoordinate y_arg);
 
-extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
+extern void update_money_panel_entrance(FloatingNumberWidgetBody *widget);
 #include "dungeon/hud/display_setup.h"
 
 void init_panel_content_and_positions(FloatingNumberWidgetBody *widget);

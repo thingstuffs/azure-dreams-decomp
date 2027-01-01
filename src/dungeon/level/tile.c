@@ -754,7 +754,7 @@ s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition 
 }
 
 /* Checks the neighboring tile in the encoded direction for blocking flags and height. */
-s16 check_neighbor_tile_blocking(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite) {
+s16 is_next_throw_tile_clear(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 tile_flags;
     s32 direction;
     s16 next_x;

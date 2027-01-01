@@ -3,7 +3,7 @@
 #include "common.h"
 
 /* Build the slot details panel and place it and its three trim pieces in the first four of the 21 entries. */
-void init_menu_item_positions(CardDevSlotDetails *panel) {
+void card_dev_init_slot_details_frame(CardDevSlotDetails *panel) {
     CommandSlot *storage = panel->border_packets.slots;
     CardDevMenuEntry *item;
     card_background_build_border_packets(storage, 248, 72);

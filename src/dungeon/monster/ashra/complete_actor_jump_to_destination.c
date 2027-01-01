@@ -21,8 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
-void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                        ActorRecord *actor) {
+void update_monster_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;

@@ -13,8 +13,8 @@ void layout_slot_window_entries(CardDevMenu10 *window) {
 
     if (card_slot_header_cache[window->slot_index].marker != 0) {
         card_dev_layout_occupied_slot_entries(window);
-        if (card_slot_header_cache[window->slot_index].saved_mode.word != 0) {
-            card_dev_layout_option_entries(window);
+        if (card_slot_header_cache[window->slot_index].saved_mode.dev_dungeon_save_marker != 0) {
+            card_dev_layout_dungeon_save_badge(window);
             return;
         }
     } else {

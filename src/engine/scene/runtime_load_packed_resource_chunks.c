@@ -52,7 +52,7 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *output) {
         } while (remaining > 0);
     }
 
-    relocate_resource_type_lists(map_base, entry_id);
+    relocate_map_geometry(map_base, entry_id);
     if (runtime_dispatch_state.mode != SCENE_CATEGORY_DUNGEON) {
         gpu_scratch_ring_size = GPU_RING_AFTER_MAP_BYTES;
     } else {

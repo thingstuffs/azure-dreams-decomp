@@ -544,7 +544,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             spawn_display->scale_x = spawn_display->scale_y = ONE;
             spawn_display->color.c.r = spawn_display->color.c.g = spawn_display->color.c.b =
                 0x14;
-            select_record_entry_and_value(spawn_display, ribbon_sprite_entries, 0);
+            select_sprite_source_entry(spawn_display, ribbon_sprite_entries, 0);
         }
 
         effect_data->timer++;

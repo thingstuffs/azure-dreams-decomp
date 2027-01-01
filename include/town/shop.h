@@ -17,7 +17,7 @@ void init_item_menu_request_state(ItemMenuObject *object, ObjectNodeHeader *owne
 
 s32 count_town_items(void);
 void arrange_ten_objects_in_columns(ItemMenuPart **objects);
-void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table);
+void fill_item_page_icons(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table);
 
 struct ItemMenuPart;
 struct ItemMenuObject;
@@ -30,12 +30,12 @@ s32 is_in_monster_hut_map(void);
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_head);
 
-s32 count_free_item_slots(void);
+s32 get_remaining_town_item_capacity_d(void);
 
 #include "shared/entity.h"
 void update_five_step_fixed_point_ramp(ItemMenuObject *menu);
 void *format_ability_level_text(s32 ability_level, u8 *outputBuffer);
-void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor);
+void collect_status_items(DungeonItemEntry **output, ActorRecord *actor);
 void close_twin_shop(ObjectNodeHeader *shop);
 s32 count_town_items_at_fixed_table(void);
 void ease_rgb_to_neutral_gray(StorageMenuObject *object);
@@ -47,7 +47,7 @@ s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count);
 s32 get_storage_capacity_by_home_rank(void);
 void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);
-void refresh_selected_item_name_with_fallback(GridMenuObject *grid);
+void refresh_selected_item_description_by_building_slots(GridMenuObject *grid);
 void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row);
 void populate_spell_display_row(struct ActorAbility *ability, ItemMenuPart **parts, s32 row_index);
 void fade_shop_change_indicators(struct ShopWindow *window);
@@ -67,7 +67,7 @@ void reset_five_shop_slots(struct ShopWindow *owner);
 void update_current_shop_page(struct ShopWindow *list);
 
 struct FloatingNumberWidgetBody;
-void ease_value_and_remove_node(struct FloatingNumberWidgetBody *widget);
+void update_money_panel_exit(struct FloatingNumberWidgetBody *widget);
 void init_alternate_storage_cursors(AlternateStorageOwner *record);
 
 struct ObjectPosition;
@@ -91,7 +91,7 @@ s32 set_hut_slot_target(s32 entryIndex);
 void set_menu_part_text_at(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y);
 struct ItemMenuInputObject;
 void set_item_move_source_and_destination(struct ItemMenuInputObject *menu, s32 index);
-void update_storage_display(struct StorageOwner *storage);
+void refresh_stored_item_page(struct StorageOwner *storage);
 void position_alternate_storage_cursors_of_node(ObjectNodeHeader *node);
 void position_storage_menu_cursors(ObjectNodeHeader *node);
 
@@ -137,7 +137,7 @@ s32 has_room_for_shop_item(GridMenuObject *grid);
 void fill_storage_page_slots(StorageOwner *storage);
 void show_player_name_title_and_status(struct ActorRecord *actor, ItemMenuPart **parts);
 void update_storage_page_indicators(StorageOwner *control);
-void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *storage);
+void fill_stored_item_page_labels(ItemMenuPart **outputs, StorageOwner *storage);
 
 char *format_gauge_text(char *text, ActorRecord *actor);
 
@@ -145,7 +145,7 @@ void spawn_queued_item_object(struct ObjectPosition *position);
 
 void remove_monster_status_object(struct ObjectNodeHeader *object);
 
-void release_storage_item_menu(struct ObjectNodeHeader *object);
+void release_storage_command_menu(struct ObjectNodeHeader *object);
 
 ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y,
                                                       DungeonItemEntry *item);
@@ -162,7 +162,7 @@ void del_t_item_w_ptr(DungeonItemEntry *item_ptr);
 void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 taken_from_hut);
 s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count);
 
-/* collect_selected_record_values writes into an equipment pointer array supplied by each caller. */
+/* collect_status_items writes into an equipment pointer array supplied by each caller. */
 #define STATUS_EQUIPMENT_CAPACITY 3 /* Allow a weapon, a shield and the player’s additional display item */
 
 #endif

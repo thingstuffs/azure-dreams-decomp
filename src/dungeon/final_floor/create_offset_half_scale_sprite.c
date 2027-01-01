@@ -52,6 +52,6 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16
         render_state = object->sprite;
         render_state->scale_x = render_state->scale_y = ONE / 2;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(render_state, shared_sprite_entries, 0);
+        select_sprite_source_entry(render_state, shared_sprite_entries, 0);
     }
 }

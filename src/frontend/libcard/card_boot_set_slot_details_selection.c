@@ -10,7 +10,7 @@ void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 selected
         panel = NODE_BODY(object);
         panel->selected_slot = selected_slot;
         panel->mode = mode;
-        card_boot_clear_slot_words(panel);
+        card_boot_clear_slot_detail_draw_commands(panel);
         card_boot_refresh_slot_details(panel);
     }
 }

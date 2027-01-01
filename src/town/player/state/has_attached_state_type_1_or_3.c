@@ -3,7 +3,7 @@
 #include "town/system/collision/motion_list_colliders.h"
 
 /* Return true if the selected collider exists and its mode is 1 or 3. */
-s32 has_attached_state_type_1_or_3(SceneCollider *collider) {
+s32 has_selected_script_trigger(SceneCollider *collider) {
     SceneCollider *selected;
 
     selected = collider->selected;

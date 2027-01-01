@@ -30,7 +30,7 @@ enum SequenceSlotState {
 enum SequenceSustain { SEQUENCE_PEDAL_UP = 0, SEQUENCE_PEDAL_DOWN = 1 };
 
 /* Shared 0x9C-byte entry of audio_channel_controls. The modulation loop passes
- * each entry to sound_step_clamped_signed_ramp; start_channel_note uses the
+ * each entry to advance_channel_portamento; start_channel_note uses the
  * same table for note settings. */
 typedef struct AudioChannelControl {
     /* 0x00 */ s32 program; /* program number the sequence gave the channel; start_channel_note keeps its low halfword */
@@ -119,7 +119,7 @@ enum VoiceSlotState {
     VOICE_SLOT_ENV_OFF_SEEN = 2
 };
 
-/* One of the 24 sound voices of audio_voice_records (0x78 bytes): start_voice_on_channel, start_channel_note,
+/* One of the 24 sound voices of audio_voice_records (0x78 bytes): start_effect_tone_on_voice, start_channel_note,
  * audio_configure_explicit_voice and start_sound_effect_program_voices fill it when a note sounds, the volume
  * refreshers read its channel and volumes, audio_update_voice_vibrato steps its vibrato, and the reset loops mark it
  * inactive.  Members keep unk_ names where no reader shows their meaning. */
@@ -281,7 +281,7 @@ typedef union SequenceData {
     PackedSequenceHeader packed;
 } SequenceData;
 
-/* One record of an AudioSelectionBlock: a head and the sequence after it. build_record_pointer_table reads the size and keeps
+/* One record of an AudioSelectionBlock: a head and the sequence after it. build_sequence_pointer_table reads the size and keeps
  * the address of the sequence. The other members are as in all 57 records of the files on the disc. */
 typedef struct AudioSelectionRecord {
     u32 tag; /* "KDT2" */
@@ -418,7 +418,7 @@ void sound_activate_loaded_sequence_slot(s16 slot_index, u8 start_playing, s16 s
 void sound_apply_changed_voice_volume_offsets(void);
 
 /* assign_sound_payload_and_release_channel.c */
-void assign_sound_payload_and_release_channel(u16 event);
+void assign_payload_and_queue_bank_load(u16 event);
 
 /* sound_free_sequence_slot.c */
 void sound_free_sequence_slot(s32 slot_id);
@@ -434,13 +434,13 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
 void sound_reset_sequence_slot_to_idle(s16 slot_index);
 
 /* set_channel_control_and_notify.c */
-void set_channel_control_and_notify(u8 index, s32 unused, s32 pitch_bend);
+void set_channel_pitch_bend_and_notify(u8 index, s32 unused, s32 pitch_bend);
 
 /* sound_step_bipolar_oscillation.c */
-void sound_step_bipolar_oscillation(AudioChannelControl *channel);
+void advance_channel_vibrato(AudioChannelControl *channel);
 
 /* sound_step_clamped_signed_ramp.c */
-void sound_step_clamped_signed_ramp(AudioChannelControl *channel);
+void advance_channel_portamento(AudioChannelControl *channel);
 
 /* tick_sequences_and_service_voices.c */
 long long tick_sequences_and_service_voices(void);

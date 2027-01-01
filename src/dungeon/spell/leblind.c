@@ -507,7 +507,7 @@ spawn_jittered_star_point:
             child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             child_sprite->flags |= SPRITE_OWN_CLUT;
-            select_record_entry_and_value(child_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(child_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
         if ((star_body->phase_ticks & 3) == 1) {
             GrowingTimedSpriteBody *growing;
@@ -534,7 +534,7 @@ spawn_jittered_star_point:
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 child_sprite->clut = CLUT_ID(0, DUNGEON_EFFECT_CLUT_Y);
                 child_sprite->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(child_sprite, directional_sprite_entries, 0);
+                select_sprite_source_entry(child_sprite, directional_sprite_entries, 0);
             }
         }
         if (star_body->phase_ticks >= 0x29) {
@@ -637,7 +637,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
     case CHASING_STAR_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+        select_sprite_source_entry(sprite, directional_sprite_entries, 0);
         facing = (u16)caster->creature.facing;
         linked_point_effect_updated[0] = 1;
         next_state = body->spell.phase;

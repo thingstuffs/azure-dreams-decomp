@@ -7,5 +7,5 @@
 void card_dev_open_dungeon_save_chooser(struct ObjectNodeHeader *request) {
     card_dev_effect_mode = 1;
     card_dev_init();
-    create_card_dev_chooser(request, CARD_REQUEST_DUNGEON_SAVE);
+    card_dev_create_or_reset_chooser(request, CARD_REQUEST_DUNGEON_SAVE);
 }

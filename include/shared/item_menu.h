@@ -74,13 +74,13 @@ typedef union StorageVector {
 typedef StorageVector ItemMenuDisplayPosition;
 
 /* One item-menu display part (rebuild_pointer_pool bank A, 16-byte records). The item-menu object
- * keeps a pointer to an array of 40 part pointers (allocated by alloc_item_menu_display_parts):
+ * keeps a pointer to an array of 40 part pointers (allocated by try_alloc_item_menu_display_parts):
  * parts 0-3 are the panel slots, 4 and 5 the selection cursor pair, 6-35 the item rows,
  * 38 and 39 the side indicators. */
 typedef struct ItemMenuPart {
     void *handler; /* what the part draws: slot handler data, the panel packet, an item label object or indicator data; null hides it */
     ItemMenuPartPosition *position;
-    ItemMenuDisplayPosition *vector; /* shared display vector; alloc_item_menu_display_parts points every part at the object's */
+    ItemMenuDisplayPosition *vector; /* shared display vector; try_alloc_item_menu_display_parts points every part at the object's */
     struct ItemMenuPart *next; /* draw chain built by link_item_menu_object_entries */
 } ItemMenuPart;
 

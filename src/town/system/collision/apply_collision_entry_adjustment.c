@@ -6,7 +6,7 @@
  * Push the collider out in X and stop it there when suppress_x_response is 0; also count the contact and note the
  * other collider on that side.
  */
-void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch) {
+void apply_collider_x_response(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch) {
     int corrected_coord;
     if (scratch->suppress_x_response == 0) {
         corrected_coord = motion->x.v - scratch->x_near;

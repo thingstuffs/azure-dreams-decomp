@@ -10,8 +10,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Move the actor toward the destination tile and finish movement when the timer expires. */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
-                                    ActorRecord *actor) {
+void update_player_frog_walk(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     u16 input_flags;
 
     if (g_dungeon_status.flags & TURN_FAST) {
@@ -39,6 +39,6 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
             begin_player_trap_trigger(player, motion, sprite, actor);
             return;
         }
-        player->actor.action_callback.player_handler = update_actor_commands_and_facing;
+        player->actor.action_callback.player_handler = handle_player_frog_input;
     }
 }

@@ -34,7 +34,7 @@
 
 ActorRecord *(*const grineut_spawn_entry)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_grineut;
 void (*const grineut_update_entry)(ActorRecord *entity, ObjectPosition *motion,
-                                   SpriteFrameState *part) = update_grineut_motion_and_facing;
+                                   SpriteFrameState *sprite) = update_grineut_motion_and_facing;
 
 /* Creates Grineut at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
  * side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep. */

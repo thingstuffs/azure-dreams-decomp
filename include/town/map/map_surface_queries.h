@@ -26,7 +26,7 @@ extern SVECTOR town_default_surface_plane;
 extern s32 town_map_column_extent;
 extern s32 town_map_row_extent;
 
-s16 find_greatest_cell_intersection(s32, s32, s32);
+s16 find_greatest_surface_x_across_tiles(s32, s32, s32);
 s16 find_smallest_surface_y_across_tiles(s32, s32, s32);
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch);
 

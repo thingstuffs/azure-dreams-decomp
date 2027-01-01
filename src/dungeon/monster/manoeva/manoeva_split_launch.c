@@ -65,8 +65,8 @@ void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, 
     if (g_dungeon_status.monster_count >= FLOOR_MONSTER_LIMIT) {
         return;
     }
-    if (!find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) &&
-        !find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
+    if (!select_monster_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) &&
+        !select_monster_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
         return;
     }
 

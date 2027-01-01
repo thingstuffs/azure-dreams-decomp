@@ -274,7 +274,7 @@ void update_player_egg_hatching(
     case PLAYER_HATCH_CREATE_MONSTER:
         spawn_item = player->saved_summoning_item;
         entity_spawn_variant_code = 1;
-        resource_slot = find_or_retain_sprite_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
+        resource_slot = select_monster_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
         summoned = load_monster_code_module(player->saved_summoning_item->subtype, resource_slot, MONSTER_MODULE_WAIT)(
             MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y, actor->creature.ground_height - 32);
         if (summoned == NULL) {
@@ -324,7 +324,7 @@ void update_player_egg_hatching(
                                   monster_species_table[0][summoned->creature.species].name,
                                   write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-            message_end = copy_four_text_bytes(
+            message_end = append_native_call_address(
                 clear_counted_action_address,
                 write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE,
                                             write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end)));

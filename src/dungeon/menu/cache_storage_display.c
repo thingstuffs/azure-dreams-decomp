@@ -356,7 +356,7 @@ void init_storage_parts(CachedStoragePanel *panel) {
     panel->parts[STORAGE_PANEL_PREVIOUS_PAGE]->position->x = -64;
 }
 
-ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner) {
+ObjectNodeHeader *create_held_and_floor_item_panel(ObjectNodeHeader *owner) {
     ObjectNodeHeader *node = alloc_flagged_object_node(0);
 
     if (node != NULL) {

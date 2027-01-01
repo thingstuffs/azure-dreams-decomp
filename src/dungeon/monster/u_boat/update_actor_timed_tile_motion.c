@@ -100,7 +100,7 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
 
         if (sprite->frameTable != anim_table) {
             SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
-            if (body->tail.scratch.u_boat.state == 0) {
+            if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
         }

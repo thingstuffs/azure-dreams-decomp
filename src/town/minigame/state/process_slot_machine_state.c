@@ -69,7 +69,7 @@ static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *m
 
     payout_state->machine = machine;
     payout_state->interaction_script = interaction_script;
-    init_scene_node_mode_1(&payout_state->scene, coin->position, minigame_pickup_bounds);
+    init_scene_script_collider(&payout_state->scene, coin->position, minigame_pickup_bounds);
 }
 
 /* Take a bet, score the stopped reels and release the winnings as pickups.
@@ -168,7 +168,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
             return;
         }
         GAME_STATE->town_money += machine->bet * SLOTS_CREDIT;
-        set_advance_inner_value_callback(slot_bet_display_object);
+        start_money_panel_exit(slot_bet_display_object);
         machine->state = SLOTS_RESET;
         return;
 
@@ -293,7 +293,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         if (coin_counts[SLOTS_ONES] + coin_counts[SLOTS_TENS] + coin_counts[SLOTS_HUNDREDS] == 0) {
             if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
                 machine->bet = SLOTS_NO_BET;
-                set_advance_inner_value_callback(slot_bet_display_object);
+                start_money_panel_exit(slot_bet_display_object);
                 begin_slot_close(machine);
             }
             /* Every live pickup sets this bit again on its next update. */

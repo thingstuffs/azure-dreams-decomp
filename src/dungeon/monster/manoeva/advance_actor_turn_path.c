@@ -4,8 +4,8 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 
 /* Manoeva notices and loses track of the player at shorter ranges. */
-void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position,
-                             SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_manoeva_move(ActorRecord *body, ObjectPosition *position,
+                         SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
     u32 actor_flags;
     /* BYTES: The turn, then the floor height. A second local compiles to other code. */

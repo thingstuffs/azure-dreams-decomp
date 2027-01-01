@@ -15,21 +15,21 @@ struct ObjectNodeHeader;
 
 #include "dungeon/player/familiar_record.h"
 
-extern u8 status_end_action_1_text[];
-extern u8 status_end_action_2_text[];
-extern u8 status_end_action_3_text[];
-extern u8 status_end_action_4_text[];
-extern u8 status_end_action_5_text[];
-extern u8 status_end_action_6_text[];
-extern u8 status_end_action_7_text[];
-extern u8 status_end_action_9_text[];
-extern u8 status_end_action_10_text[];
-extern u8 status_end_action_12_text[];
-extern u8 status_end_action_32_text[];
-extern u8 status_end_action_21_to_23_text[];
-extern u8 status_end_action_18_text[];
-extern u8 status_end_action_19_text[];
-extern u8 status_end_action_20_text[];
+extern u8 status_end_sleep_text[];
+extern u8 status_end_confusion_text[];
+extern u8 status_end_blindness_text[];
+extern u8 status_end_paralysis_text[];
+extern u8 status_end_poison_text[];
+extern u8 status_end_magic_bind_text[];
+extern u8 status_end_speed_text[];
+extern u8 status_end_anger_text[];
+extern u8 status_end_frog_text[];
+extern u8 status_end_brainwash_text[];
+extern u8 status_end_no_mp_drain_text[];
+extern u8 status_end_mirror_text[];
+extern u8 status_end_fire_protect_text[];
+extern u8 status_end_water_protect_text[];
+extern u8 status_end_wind_protect_text[];
 
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item/message/text.h"

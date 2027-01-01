@@ -378,13 +378,13 @@ retry_position:
 
     entity->creature.property_flags &= ~ACTOR_MOTION_HELD;
     do {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, player_attack_frame_groups[entry_index], 0, 0);
         equipped_actor_sprite_sources[entry_index] = sprite->source;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, player_unarmed_attack_frames[entry_index], 0, 0);
         unequipped_actor_sprite_sources[entry_index] = sprite->source;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, player_attack_followup_frames[entry_index], 0, 0);
         attack_followup_actor_sprite_sources[entry_index] = sprite->source;
         entry_index--;
@@ -393,11 +393,11 @@ retry_position:
 
     if (get_entity_effect_value(&entity->creature, STATUS_FROG) != 0) {
         sprite->frameTable = player_frog_direction_frames;
-        select_record_entry_and_value(sprite,
-                                      player_frog_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
-                                      0);
+        select_sprite_source_entry(sprite,
+                                   player_frog_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
+                                   0);
     } else {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, 0xB0, 0, 1);
+        set_sprite_frame_and_request_upload(sprite, 0xB0, 0, 1);
         sprite->frameTable = player_wait_frames;
     }
     bind_angle = &player->actor.creature.facing;

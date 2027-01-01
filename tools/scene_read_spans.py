@@ -442,7 +442,7 @@ CALLBACK_MODULE_READERS = {
     'run_indexed_callback_list': (
         0xe25f4, 152, '2d2c66c1e6bb1a97202a481c0664ab7911c8288aa62bf44f480ba645ac54ec2e',
     ),
-    'load_indexed_item_module': (
+    'load_floor_callback_module': (
         0xd7a24, 64, '4901d7f158e7259e3987afbfbb28d2de2f05688f05b2e09f8c0aa0ebbc41589a',
     ),
 }
@@ -544,7 +544,7 @@ TRAINED_BALL_READERS = {
     'update_familiar_summoning': (
         0xb02b0, 960, '5e16459f69a24cbd19090c8bcc113e023f0483ebb9cbfbcb15049c68a8fd4caa',
     ),
-    'find_or_retain_sprite_resource_slot': (
+    'select_monster_resource_slot': (
         0xbbeb8, 464, '2b4b1b31eb2e5e7488b473e7f3247b68e57c4c9ae09194937a539abda57fcc71',
     ),
     'load_monster_code_module': (
@@ -1375,7 +1375,7 @@ def read_floor_package_selectors(executable, floor_reads, read):
     address, size, digest = FLOOR_PACKAGE_LOOKUP
     check_reader(executable_reader(executable)(address, size), size, digest, 'load_indexed_resource_package')
     start, size, digest = FLOOR_PACKAGE_CREATOR
-    check_reader(read('dungeon', start, size), size, digest, 'create_circular_segment_object')
+    check_reader(read('dungeon', start, size), size, digest, 'create_background_cylinder')
     # Both generated branches reduce a nonnegative input modulo 24, then add 3.
     selected = set(range(3, 27))
     for group in range(2):

@@ -15,7 +15,7 @@ s32 start_actor_fade_effect(void) {
     if (fade_node == NULL) {
         return 0;
     }
-    actor->tail.scratch.ghosh.state = GHOSH_RETURN_ACTIVE;
-    actor->tail.scratch.ghosh.countdown = 60;
+    actor->tail.scratch.ghosh.return_effect_active = GHOSH_RETURN_ACTIVE;
+    actor->tail.scratch.ghosh.return_ticks_left = 60;
     return 1;
 }

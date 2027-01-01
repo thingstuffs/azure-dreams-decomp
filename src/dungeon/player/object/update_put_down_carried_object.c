@@ -39,7 +39,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             return;
         }
         if (state == PLAYER_PUT_DOWN_RELEASE) {
-            if (find_flagged_record_by_id(sprite->source, 0) == NULL) {
+            if (find_first_sprite_attachment_by_id(sprite->source, 0) == NULL) {
                 target = action->carried_or_pushed_object;
                 player_put_down_target = target;
                 /* The carried kind byte is -1 on a dropped-item body: read it signed. */

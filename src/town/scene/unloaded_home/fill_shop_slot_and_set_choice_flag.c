@@ -28,6 +28,6 @@ s32 fill_shop_slot_and_set_choice_flag(SceneObjectSet *set, s32 slot_index) {
 
     scene_progress_event_entry->progress.shop_value = entry_id;
     scene_choice_index = entry_id;
-    set_flag_from_indexed_entry(set, slot_index);
+    set_indexed_choice_flag_b(set, slot_index);
     return 0;
 }

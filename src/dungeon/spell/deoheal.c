@@ -95,7 +95,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
         effect = NODE_BODY(obj);
         effect->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
 
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->clut = CLUT_ID(DEOHEAL_CLUT_X, EFFECT_PALETTE_ROW_Y);
@@ -132,7 +132,7 @@ void update_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosi
     position->z.w.i = body->origin_z + body->height_offset;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
     }
 }
 
@@ -161,7 +161,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &shared_sprite_entries, frame % 16);
+        select_sprite_source_entry(sprite, &shared_sprite_entries, frame % 16);
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(node, project_sprite_chain);
         position = node->position;

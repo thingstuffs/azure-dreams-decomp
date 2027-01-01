@@ -375,7 +375,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
         part = node->sprite;
         part->scale_x = part->scale_y = ONE / 2;
         part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(part, directional_sprite_entries, 0);
+        select_sprite_source_entry(part, directional_sprite_entries, 0);
     }
 }
 

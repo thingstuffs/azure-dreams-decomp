@@ -8,7 +8,7 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Carries out Manoeva's turn choice to wait or move and returns 0; returns 1 when the caller should go on to act. */
-s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+s32 resolve_manoeva_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 s32 unused_force_state) {
     ActorRecord *saved_actor;
     s32 choice_or_may_continue;
@@ -27,7 +27,7 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
             update_actor_status_and_mp(saved_actor);
             return 0;
         case TURN_CHOICE_MOVE:
-            advance_actor_turn_path(saved_actor, position, sprite, saved_actor);
+            choose_manoeva_move(saved_actor, position, sprite, saved_actor);
             return 0;
         case TURN_CHOICE_ACT:
             saved_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

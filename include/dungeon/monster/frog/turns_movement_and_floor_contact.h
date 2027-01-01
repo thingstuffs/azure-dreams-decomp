@@ -25,7 +25,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern ActorActionHandler actor_contact_callbacks[];
+extern ActorActionHandler frog_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 /* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,

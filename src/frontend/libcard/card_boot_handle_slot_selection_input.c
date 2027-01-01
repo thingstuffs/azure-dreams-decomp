@@ -28,7 +28,7 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu) {
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
-            init_card_boot_request_object(menu->request, CARD_REQUEST_MANAGE);
+            card_boot_create_or_reset_chooser(menu->request, CARD_REQUEST_MANAGE);
             return;
         }
         if (pressed_buttons & PAD_CROSS) {
@@ -88,7 +88,7 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu) {
     if (update_status != CARD_STATUS_PENDING) {
         if (update_status != CARD_STATUS_READY) {
             card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
-            init_card_boot_request_object(menu->request, CARD_REQUEST_MANAGE);
+            card_boot_create_or_reset_chooser(menu->request, CARD_REQUEST_MANAGE);
         }
     }
 

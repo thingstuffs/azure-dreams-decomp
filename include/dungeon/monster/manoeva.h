@@ -38,7 +38,7 @@ typedef struct ManoevaTerrainEffectBody {
 } ManoevaTerrainEffectBody;
 
 /* Actor state dispatch. Callers pass the last argument, but it is unused. */
-s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+s32 resolve_manoeva_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
     /* PAD: Bytes 0x00-0x1F keep the body layout. Nothing uses them after the node is cleared. */
@@ -47,8 +47,8 @@ typedef struct ManoevaParticleBurstBody {
 } ManoevaParticleBurstBody;
 enum ManoevaTintPhase {
     MANOEVA_TINT_TO_NEUTRAL = 0,
-    MANOEVA_TINT_WAIT_FOR_OPAQUE = 1,
-    MANOEVA_TINT_HOLD_OPAQUE = 2,
+    MANOEVA_TINT_WAIT_FOR_PALETTE_SWITCH = 1,
+    MANOEVA_TINT_WAIT_FOR_WATCH_VALUE = 2,
     MANOEVA_TINT_BLACKOUT = 3
 };
 
@@ -61,7 +61,7 @@ typedef struct TimedColorTransitionState {
     s16 phase;
 } TimedColorTransitionState;
 
-void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_manoeva_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite,
                                 s16 attachment_id);
 void update_manoeva_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);

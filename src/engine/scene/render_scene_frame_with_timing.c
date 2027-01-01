@@ -51,7 +51,7 @@ void run_scene_frame_with_timing(void) {
     if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
         DrawSync(GPU_SYNC_WAIT);
     }
-    flush_sprite_resource_slots();
+    flush_pending_sprite_uploads();
     DrawSync(GPU_SYNC_WAIT);
     frame_ticks = GetRCnt(1) + 255;
     log_flags = GAME_STATE->log.head.flags;

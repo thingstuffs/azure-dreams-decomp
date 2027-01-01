@@ -27,7 +27,7 @@ s16 is_monster_bank_cached(s32 entry_id) {
 
 /* Returns the resource slot for a monster: a set one for summons and two special species, else a matching or free
  * one, or NULL. */
-MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
+MonsterResourceSlot *select_monster_resource_slot(s32 requested_id, s32 requested_type) {
     MonsterResourceSlot *reserved_slot;
     s32 slot_type;
     s32 match_id;

@@ -58,7 +58,7 @@ void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_stored_entity_path(body, position, sprite, actor);
+        advance_monster_stored_path(body, position, sprite, actor);
         return;
     }
 

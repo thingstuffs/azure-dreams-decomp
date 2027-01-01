@@ -99,7 +99,7 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
 void save_tile_surfaces_and_hold_actors(s32 input_x, s32 center_y);
 void restore_saved_map_tile_region(void);
 struct LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
-void draw_buffered_textured_quad_pair(struct RECT *cell_rect, LitMeshFace *face);
+void draw_mt_burn_cell_texture(struct RECT *cell_rect, LitMeshFace *face);
 void build_shaded_textured_quad(s32 y_offset, struct RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
 void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
 s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position,

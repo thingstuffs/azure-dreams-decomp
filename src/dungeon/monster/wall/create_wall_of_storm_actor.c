@@ -57,7 +57,7 @@ ActorRecord *spawn_wall_of_storm(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
         graphics = object->sprite;
         graphics->tile_x = saved_x;
         graphics->tile_y = saved_y;
-        select_record_entry_and_value(graphics, wall_of_storm_sprite_sources, 0);
+        select_sprite_source_entry(graphics, wall_of_storm_sprite_sources, 0);
         graphics->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         graphics->scale_x = ONE * 3 / 2;
         graphics->scale_y = ONE * 2;

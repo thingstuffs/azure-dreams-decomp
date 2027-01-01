@@ -18,7 +18,7 @@ ObjectNodeHeader *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 sele
 
     if (node != NULL) {
         sub = NODE_BODY(node);
-        if (alloc_shop_window_widgets(sub, 0x1F) != 0) {
+        if (try_alloc_shop_window_widgets(sub, 0x1F) != 0) {
             node->sprite = (SpriteFrameState *)&sub->links;
             sub->links.next = link_shop_nodes_in_configured_order(sub->widgets);
             init_shop_window(sub, parent, selected_index, item_count, page_index, last_page, item_base, display_mode);

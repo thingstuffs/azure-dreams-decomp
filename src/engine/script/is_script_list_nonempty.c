@@ -1,6 +1,6 @@
 #include "engine/message/data.h"
 #include "engine/script.h"
 
-void is_script_list_nonempty(void) {
+void check_runtime_window_list(void) {
     is_list_nonempty(&runtime_script_state);
 }

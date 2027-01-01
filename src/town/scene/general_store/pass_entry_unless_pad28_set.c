@@ -10,7 +10,7 @@ s32 pass_entry_unless_pad28_set(struct SceneObjectSet *set, s32 entry_index) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad28) == 0) {
-        set_flag_from_indexed_entry(set, entry_index);
+        set_indexed_choice_flag_b(set, entry_index);
         return 1;
     }
 

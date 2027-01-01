@@ -12,7 +12,7 @@ u8 *select_response_by_selector_and_flags(SceneObjectSet *set, s32 entry_index, 
     u8 *response;
 
     if (person_id == TOWN_PERSON_FUR) {
-        if (is_scene_anchor_z_below_minus_47() != 0) {
+        if (is_scene_anchor_z_less_than_minus_47() != 0) {
             if (get_script_flag_mask(F_sbs22_pad28) != 0) {
                 return fur_shop_below_threshold_response;
             }

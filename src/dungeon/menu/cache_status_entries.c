@@ -13,7 +13,7 @@
 #define CACHED_STATUS_TEMPLATE_COUNT 4
 #define CACHED_STATUS_ICON_COUNT 2
 
-const u8 menu_opening_icon_order[4] = { 5, 3 };
+const u8 menu_opening_icon_parameters[4] = { 5, 3 };
 
 SpritePartCommand *cached_opening_status_template_by_type[CACHED_STATUS_TEMPLATE_COUNT] = {
     &cached_opening_status_templates[0],
@@ -61,7 +61,7 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 opening_step) {
 
     for (index = 0; index < CACHED_STATUS_ICON_COUNT; index++) {
         entry = parts[index + DUNGEON_STATUS_ICON_BASE];
-        entry_id = select_opening_icon_frame(opening_step, menu_opening_icon_order[index]);
+        entry_id = select_opening_icon_frame(opening_step, menu_opening_icon_parameters[index]);
         if (index == 0 && opening_step == STATUS_LAST_SPACING_STEP) {
             entry_id--;
         }
@@ -128,7 +128,7 @@ void init_status_state(ShopFirstCallbackObject *status, ActorRecord *actor, s32 
     status->unk_0C = 0;
     status->opening_step = STATUS_FIRST_SPACING_STEP;
     status->first_callback = update_status_opening;
-    status->texture = get_monster_status_type_data(status->slot_index);
+    status->texture = get_status_slot_sprite_commands(status->slot_index);
     queue_monster_status_reload(status);
 }
 

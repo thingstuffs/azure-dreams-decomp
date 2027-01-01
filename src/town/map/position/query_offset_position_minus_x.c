@@ -9,7 +9,7 @@ s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset
     sum.position.x.v = vector->x + entries[entry_index].x;
     sum.position.y.v = vector->y + entries[entry_index].y;
     sum.position.z.v = vector->z + entries[entry_index].z;
-    result = find_greatest_cell_intersection_at(&sum.position);
+    result = find_greatest_surface_x_at(&sum.position);
 
     if (result == 0) {
         return 0;

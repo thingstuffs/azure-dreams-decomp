@@ -188,7 +188,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
     /* Check for a wake request before resetting the action and centering on the tile. */
     if (player->actor.action_id != ACTOR_STATE_NO_OP &&
         (player->actor.action_work.player.input_flags & PLAYER_WAKE_DUE)) {
-        begin_wake_nearby_monsters(&player->actor, motion, sprite, actor);
+        begin_wake_sleepers_by_room_index(&player->actor, motion, sprite, actor);
         return;
     }
     player->actor.action_id = ACTOR_STATE_NO_OP;

@@ -174,7 +174,7 @@ ObjectNodeHeader *create_actor_value_popup(s32 flags_or_letter, ActorRecord *act
         }
         offset_record_coordinates(glyphs, 128 - ((last_glyph_record->offset_x + 136) / 2),
                                   (s16)((0 - popup->glyphs[0].offset_y) - 4));
-        or_record_list_halfword_flags(glyphs, BLEND_ADD);
+        or_record_list_tpage_flags(glyphs, BLEND_ADD);
     }
     return object;
 }

@@ -34,7 +34,7 @@ void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *
     SpriteFrameState *child_sprite;
     ObjectPosition *child_pos;
 
-    NODE_HEADER(parent_core)->update_callback = spin_object_until_outside_bounds;
+    NODE_HEADER(parent_core)->update_callback = update_map_effect_angle_or_remove;
     angle = rand();
     random_value = angle;
     angle >>= 12;
@@ -52,7 +52,7 @@ void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *
     for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
         child_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
-            child_obj->update_callback = retire_record_when_status_clear;
+            child_obj->update_callback = remove_mesh_when_spawn_inactive;
             register_node(child_obj, draw_linked_lit_meshes);
             spawn_entry = parent_core->spawn_entry;
             child_core = NODE_BODY(child_obj);
@@ -74,7 +74,8 @@ void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *
             particle_y = position->y.v;
             child_pos->z.v = 0;
             child_pos->y.v = particle_y;
-            init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_bounds[child_index]);
+            init_scene_collider_face_no_carry(&child_core->collider.head, child_pos,
+                                              map_particle_part_bounds[child_index]);
         }
     }
 

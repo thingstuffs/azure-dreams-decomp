@@ -2489,11 +2489,11 @@ def checked_status_portraits(root, disc_root, retail, executable, lists):
         return []
     image, _ = decoded_images.reproduce(disc_root, menu)
     units = {fn['name']: unit for unit in menu['units'] for fn in unit.get('functions', [])}
-    for name in ('get_monster_status_type_data', 'fill_cd_read_descriptor', 'set_monster_status_cd_read_target',
+    for name in ('get_status_slot_sprite_commands', 'fill_cd_read_descriptor', 'set_monster_status_cd_read_target',
                  'get_monster_status_species_code', 'queue_monster_status_reload', 'complete_display_transfer'):
         if name not in units:
             raise ValueError(f'missing decoded status portrait reader {name}')
-    binding = units['get_monster_status_type_data']['bindings']['shop_monster_type_sprite_commands']
+    binding = units['get_status_slot_sprite_commands']['bindings']['shop_monster_type_sprite_commands']
     table = decoded_images.number(binding) - decoded_images.number(menu['address'])
     if not 0 <= table <= len(image) - 16 or table % 4:
         raise ValueError('status portrait pointer table is outside the decoded menu')
@@ -2698,7 +2698,7 @@ def card_layout_rows(rows, values):
 def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
     """Relate the dialog layouts to the parallel table of four strings per row."""
     # src/frontend/card/message/card_boot_build_four_layout_command_groups.c
-    draw = card.reader('card_boot_build_four_layout_command_groups', 412,
+    draw = card.reader('card_dev_build_message_window_packets', 412,
                        'c0b321fd0eee2f548dc0e03a09657fdc0a300065d5c8fb606bf0486c874b9ff1')
     ids = card.source(draw, 8, 4, 'card_dialog_frame_flags')
     quad = card.source(draw, 0xe0, 24)
@@ -2706,11 +2706,11 @@ def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
     if layout != card.named('card_dev_dialog_layouts') or indexed_card_load(card, draw, 0x68, 36, 1) != layout+1:
         raise ValueError('displaced card layout dimensions')
     # src/frontend/card/message/card_boot_position_four_display_items.c
-    display = card.reader('card_boot_position_four_display_items', 244,
+    display = card.reader('card_dev_position_dialog_text', 244,
                           'a32cbbffdb099f85262445da71c601a9eeb85b1c7c7ed0277b6e58b8af1cb30c')
     items = card.source(display, 0x18, 16, 'card_layout_text_items')
     # src/frontend/card/layout_last_row_item.c:12-17 and src/frontend/card/message/initialize_card_dialog_layout_and_input.c:16-20
-    last = card.reader('layout_last_row_item', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
+    last = card.reader('card_dev_update_message_choice_highlight', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
     init = card.reader('func_80402F04', 128, '5b0363195901c77cff29b4b6188a1fdd5b09f92c5dac0352c99f4235079ba105')
     if (card.source(last, 0x50, 16) != items or indexed_card_load(card, last, 0x20, 36, 1) != layout+1
             or indexed_card_load(card, last, 0x2c, 36, 1) != layout+2
@@ -2794,7 +2794,7 @@ def card_label_spans(card, *, control=False, structural=None, opaque=None):
     titles = indexed_card_load(card, title, 0x30, 35, 8)
     selected = card.reader('card_dev_layout_occupied_slot_entries', 332,
                            '904b938d4040f9e52975ee60a7d188fa3d3100354dc4ce4b7dabe0a0d56d5d57')
-    option = card.reader('card_dev_layout_option_entries', 176,
+    option = card.reader('card_dev_layout_dungeon_save_badge', 176,
                          '56b1526bd2163201a6d61493cf49f3d38b0123e107726b015dabbf40b573b34a')
     before = [card.source(selected, 0x68, 3), card.source(option, 0x20, 7, 'card_dev_slot_option_text')]
     slot, lines = strings(titles, 2, before, 'card_window_slot_assert_format')
@@ -2927,7 +2927,7 @@ def card_entry_spans(card):
         target = int(card.names[name].removeprefix('func_'), 16)
         return (3 << 26) | (target >> 2 & 0x3ffffff)
 
-    calls = (call('card_dev_init'), call('create_card_dev_chooser'))
+    calls = (call('card_dev_init'), call('card_dev_create_or_reset_chooser'))
     adapters = []
     for at, row in sorted(card.rows.items()):
         if row['size'] != 64:
@@ -2973,7 +2973,7 @@ def card_cursor_spans(card, *, control=False):
     # src/frontend/card/card_boot_update_slot_outputs.c:14-28. Both slots test selected then enabled.
     setup = card.reader('card_dev_init_slot_pair', 80,
                         '9312f6245154c81231964e6594fb70c746c459f0c04d2e31654e225eafd33f5a')
-    card.reader('card_boot_update_slot_outputs', 228,
+    card.reader('card_dev_set_paired_choice_animations', 228,
                 '02358654d7fa726f8e20572c6f202ec6cabbfec3b999dec48913897c15786fbe')
     enabled = card.source(setup, 0x1c, 8, 'card_dev_initial_slot_enabled_flags')
     selected = card.source(setup, 0x24, 8, 'card_dev_initial_slot_update_flags')

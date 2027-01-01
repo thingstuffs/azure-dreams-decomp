@@ -31,7 +31,7 @@ ObjectNodeHeader *create_randomized_offset_effect(ObjectPosition *source, u32 an
         motion->velocity_x.v = -(source->velocity_x.v * ((rand() & 1) + 2)) / 16;
         motion->velocity_y.v = -(source->velocity_y.v * ((rand() & 1) + 2)) / 16;
         motion->velocity_z.v = (~rand() & 1) << 15;
-        select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
+        select_sprite_source_entry(appearance, &radial_sprite_entries, 0);
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_CHANNEL_MAX;
         appearance->scale_x = appearance->scale_y = ONE;
         appearance->tpage_abr = BLEND_ADD_QUARTER;

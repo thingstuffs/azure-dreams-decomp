@@ -9,7 +9,7 @@
 u8 *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *dialogue;
 
-    if (is_scene_anchor_z_below_minus_47() != 0) {
+    if (is_scene_anchor_z_less_than_minus_47() != 0) {
 
         return scene_result_fallback;
     }

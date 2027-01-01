@@ -286,7 +286,7 @@ typedef struct ActorRecord {
             } flame;
             struct {
                 unsigned char pad_A8[4];
-                /* 0x0AC */ short correction_count;
+                /* 0x0AC */ short bob_frame;
                 /* 0x0AE */ short timer;
                 /* 0x0B0 */ short base_clut;
                 /* 0x0B2 */ short offset; /* spell height or target distance in tiles */
@@ -313,7 +313,7 @@ typedef struct ActorRecord {
                 /* 0x0A8 */ short ticks;
                 /* 0x0AA */ short unk_AA;
                 /* 0x0AC */ struct ObjectNodeHeader *effect;
-                /* 0x0B0 */ unsigned char state;
+                /* 0x0B0 */ unsigned char sprite_copy_count;
                 /* 0x0B1 */ unsigned char step;
                 /* 0x0B2 */ unsigned char substep;
                 /* 0x0B3 */ unsigned char phase;
@@ -357,20 +357,20 @@ typedef struct ActorRecord {
                 /* 0x0AE */ unsigned char action_delay;
                 /* 0x0AF */ unsigned char script_active;
                 /* 0x0B0 */ unsigned char state;
-                /* 0x0B1 */ unsigned char step;
+                /* 0x0B1 */ unsigned char opening_script_queued;
             } beldo_large;
             struct {
                 unsigned char pad_A8[8];
-                /* 0x0B0 */ unsigned short boss_active;
+                /* 0x0B0 */ unsigned short turn_choice_enabled;
                 /* 0x0B2 */ short script_active;
-            } ghosh_boss;
+            } selfi;
             struct {
                 /* 0x0A8 */ short unk_A8;
                 /* 0x0AA */ short unk_AA;
                 /* 0x0AC */ short script_index;
-                /* 0x0AE */ unsigned short relink_enabled;
-                /* 0x0B0 */ unsigned char state;
-                /* 0x0B1 */ unsigned char countdown;
+                /* 0x0AE */ unsigned short turn_choice_enabled;
+                /* 0x0B0 */ unsigned char return_effect_active;
+                /* 0x0B1 */ unsigned char return_ticks_left;
                 /* 0x0B2 */ unsigned char script_active;
                 /* 0x0B3 */ unsigned char phase;
                 /* 0x0B4 */ unsigned char mode; /* 1 while the death holds one pending action, until the end script starts; else 0 */
@@ -378,7 +378,7 @@ typedef struct ActorRecord {
             struct { /* the U-Boat of the scene before the fight with Ghosh */
                 unsigned char pad_A8[4];
                 /* 0x0AC */ struct ObjectNodeHeader *effect; /* the node made by create_tracked_fade_sprite; no reader found */
-                /* 0x0B0 */ unsigned char state; /* counts the effects of create_directional_child_effect; no reader found */
+                /* 0x0B0 */ unsigned char sprite_copy_count; /* counts the effects of create_directional_child_effect; no reader found */
                 unsigned char pad_B1[3];
                 /* 0x0B4 */ short path_step;
                 /* 0x0B6 */ signed char submerged; /* 1 from its creation until it has surfaced; only written */
@@ -409,7 +409,7 @@ typedef struct ActorRecord {
                 unsigned char pad_A8[16];
                 /* 0x0B8 */ short script_index; /* selects rise or descent in the motion callback */
                 /* 0x0BA */ unsigned char script_active;
-                /* 0x0BB */ unsigned char script_queued;
+                /* 0x0BB */ unsigned char automatic_pool_script_queued;
             } beldo;
             struct {
                 /* 0x0A8 */ struct SentinelSpriteNode *effect; /* item-use effect, kept at the actor until its animation ends */
@@ -417,8 +417,8 @@ typedef struct ActorRecord {
             } killer;
             struct {
                 unsigned char pad_A8[4];
-                /* 0x0AC */ unsigned char mode;
-                /* 0x0AD */ signed char action_marker;
+                /* 0x0AC */ unsigned char ice_status;
+                /* 0x0AD */ signed char ice_tile_blocked;
             } glacier;
             struct {
                 unsigned char pad_A8[4];

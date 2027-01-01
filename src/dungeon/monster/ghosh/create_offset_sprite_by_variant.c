@@ -47,9 +47,9 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         sprite_alias->scale_x = sprite_alias->scale_y = ONE * 5 / 4;
         sprite_alias->color.c.r = sprite_alias->color.c.g = sprite_alias->color.c.b = COLOR_NEUTRAL_LEVEL;
         if (variant == GHOSH_IMPACT_DEFAULT) {
-            select_record_entry_and_value(sprite_alias, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(sprite_alias, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         } else {
-            select_record_entry_and_value(sprite_alias, rising_sprite_entries, 0);
+            select_sprite_source_entry(sprite_alias, rising_sprite_entries, 0);
         }
     }
 }

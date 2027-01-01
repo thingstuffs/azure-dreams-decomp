@@ -4,5 +4,5 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 void init_sbs09_scene(void);
-s16 get_high_display_best_score(void);
+s16 get_mole_best_score(void);
 #endif

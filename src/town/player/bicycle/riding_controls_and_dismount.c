@@ -93,7 +93,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     }
     direction = view_relative_angle_sector(entity->display_facing);
     if (entity->facing_sector != direction) {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, entity->direction_frames[direction], sprite->frame_index, 0);
         entity->facing_sector = direction;
     }

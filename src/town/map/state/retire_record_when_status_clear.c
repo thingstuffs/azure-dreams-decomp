@@ -8,7 +8,7 @@
 #include "town/scene/list_setup.h"
 
 /* When the spawn entry is inactive, unlink the object from the scene and draw lists and mark it for removal. */
-void retire_record_when_status_clear(TownObjectRecord *object) {
+void remove_mesh_when_spawn_inactive(TownObjectRecord *object) {
 
     if (object->spawn_entry->active == 0) {
         unlink_scene_list_node(&object->collider.head);

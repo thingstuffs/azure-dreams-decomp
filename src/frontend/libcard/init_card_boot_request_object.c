@@ -9,7 +9,7 @@
 #include "shared/object_node_flags.h"
 
 /* Create or reset the shared node and initialize its request and mode. */
-CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) {
+CardChooser *card_boot_create_or_reset_chooser(ObjectNodeHeader *request, s32 mode) {
     CardChooser *node = &card_boot_chooser_node;
     CardChooserBody *chooser = &node->body;
 

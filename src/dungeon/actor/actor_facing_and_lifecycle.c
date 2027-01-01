@@ -43,8 +43,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         if (body->sprite_direction != direction) {
             if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
-                select_record_entry_and_value(sprite, frames[direction],
-                                              sprite->frame_index);
+                select_sprite_source_entry(sprite, frames[direction],
+                                           sprite->frame_index);
                 body->sprite_direction = direction;
             } else {
                 u8 *frames = sprite->frameTable;
@@ -80,8 +80,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
             direction = VIEW_DIRECTION(actor->creature.facing);
             if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
-                select_record_entry_and_value(sprite, frames[direction],
-                                              sprite->frame_index);
+                select_sprite_source_entry(sprite, frames[direction],
+                                           sprite->frame_index);
             } else {
                 u8 *frames = sprite->frameTable;
                 set_sprite_group_frame(sprite, frames[direction],

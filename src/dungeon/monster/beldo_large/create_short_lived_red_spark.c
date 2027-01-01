@@ -53,6 +53,6 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite_flags |= SPRITE_OWN_CLUT;
         sprite->flags = sprite_flags;
-        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

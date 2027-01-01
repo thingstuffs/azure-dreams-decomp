@@ -40,15 +40,15 @@ u8 *select_response_by_deepest_floor(struct SceneObjectSet *set, s32 entry_index
 void reset_sbs11_flags_and_counter(void);
 s32 count_event_and_check_three_reached(void);
 
-s32 check_counter_threshold(void);
-void subtract_threshold_from_counter(void);
+s32 can_afford_scene_item(void);
+void subtract_scene_item_price(void);
 
 s32 select_carpenter_building_and_query_price(void);
 s32 get_selected_building_price(void);
 
 s32 set_indexed_entry_flag_when_dac_flag_set(struct SceneObjectSet *set, s32 entry_index);
 
-s32 apply_flagged_choice_marking_when_nico_selro_asa(struct SceneObjectSet *set, s32 entry_index);
+s32 process_nico_selro_asa_request_b(struct SceneObjectSet *set, s32 entry_index);
 
 /* Map-exit callback invoked by change_map. */
 struct MapRuntimeState;
@@ -241,7 +241,7 @@ s32 apply_entry_selfi_got_egg(SquareSceneEntry *set, s32 entry_index);
 s32 apply_entry_selfi_all_talk(SquareSceneEntry *set, s32 entry_index);
 u8 *select_square_entry_or_fallback(SquareSceneEntry *set, s32 unused, s32 selection);
 u8 *select_square_entry_or_alternate(SquareSceneEntry *set, s32 unused, s32 selection);
-s32 flag_entry_if_record_eleven(SquareSceneEntry *set, s32 entry_index);
+s32 set_choice_flag_if_theater_built(SquareSceneEntry *set, s32 entry_index);
 extern SceneChoice square_gate_choices[4];
 extern SceneChoice square_progress_choices[6];
 extern SceneChoice square_flag_choices[17];
@@ -252,8 +252,8 @@ extern SceneChoice square_record_choices[4];
 #include "shared/sprite_frame_state.h"
 struct SceneCollider;
 struct CollisionBounds;
-void init_secondary_list_record(struct SceneCollider *collider, ObjectPosition *position,
-                                struct CollisionBounds *bounds);
+void init_motion_list_collider(struct SceneCollider *collider, ObjectPosition *position,
+                               struct CollisionBounds *bounds);
 
 struct SceneCollider *find_overlapping_active_node(struct SceneCollider *origin);
 
@@ -283,8 +283,8 @@ TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index);
 TownSpawnEntry *build_home_triple_slot_spawn_offsets(void);
 struct SceneCollider;
 struct CollisionBounds;
-void init_scene_node_mode_3(struct SceneCollider *collider, struct ObjectPosition *position,
-                            struct CollisionBounds *bounds);
+void init_scene_collider_face_no_carry(struct SceneCollider *collider, struct ObjectPosition *position,
+                                       struct CollisionBounds *bounds);
 void copy_spawn_xy_offsets(TownSpawnEntry *dest, const struct UnsignedPair16 *src);
 void copy_words(void *dst, void *src, s32 count);
 s32 find_carried_item_index(s32 item_kind, s32 item_id);
@@ -293,7 +293,7 @@ void take_octopus_dumplings_from_player(void);
 u8 *select_response_with_override_fallback(struct SceneObjectSet *set, s32 unused, s32 selection);
 TownSpawnEntry *fill_home_pair_slot_spawn_offsets(void);
 TownSpawnEntry *fill_home_single_slot_spawn_offsets(void);
-void process_flagged_entries_after_header(DungeonItemEntry *entries);
+void sell_flagged_entries_c(DungeonItemEntry *entries);
 /* Mode passed to load_record_list_by_mode after testing the two shop flags. */
 enum SceneListMode { SCENE_LIST_BY_ROW = 0, SCENE_LIST_OVERRIDE = 2 };
 
@@ -301,8 +301,8 @@ void load_record_list_by_mode(s32 table_index, s32 mode);
 
 u8 *select_town_response_by_pad89_and_chappie(void);
 
-void init_scene_node_mode_1(struct SceneCollider *collider, struct ObjectPosition *position,
-                            struct CollisionBounds *bounds);
+void init_scene_script_collider(struct SceneCollider *collider, struct ObjectPosition *position,
+                                struct CollisionBounds *bounds);
 
 #include "shared/town_object.h"
 s32 advance_counter_modulo_eight(void);
@@ -310,8 +310,8 @@ void advance_town_events_and_dispatch_entry(void);
 s32 mark_floor_reached_and_apply_choice(struct SceneObjectSet *set, s32 entry_index);
 void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
-void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPosition *position,
-                            struct CollisionBounds *bounds);
+void init_scene_item_collider(struct SceneCollider *collider, struct ObjectPosition *position,
+                              struct CollisionBounds *bounds);
 void set_dispatch_mode_two(void);
 s32 find_eligible_entry(struct SceneObjectSet *set);
 s32 get_deepest_floor_value(void);
@@ -335,7 +335,7 @@ struct ScenePositionEntry;
 void update_script_flags_by_key(struct ScenePositionEntry *entryTable, struct SceneObjectSet *set, s32 entryKey);
 s32 find_entry_index_or_assert(struct ScenePositionEntry *entries, s32 key);
 u8 *find_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct SceneObjectSet *set, s32 lookup_key);
-void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries);
+void buy_flagged_entries_c(TownFlaggedSceneEntryTable *entries);
 u8 *select_fallback_when_below_threshold(u8 *script);
 
 struct SceneObjectSet *select_first_sets_by_pad00_and_sekkyo_end(struct SceneObjectSet *(**getter_out)(void));
@@ -349,10 +349,10 @@ s32 find_eight_byte_entry_or_assert(struct ScenePositionEntry *entries, s32 entr
 struct DungeonItemEntry;
 struct DungeonItemEntry *init_fifteen_meal_items(struct DungeonItemEntry *records);
 
-s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 price_mode);
+s32 sum_selected_item_prices(DungeonItemEntry *item, s32 price_mode);
 void update_dependent_script_flags(s16 source_flag, s16 repeat_flag, s16 target_flag);
 
-void init_circular_list_head(void);
+void init_scene_collider_list(void);
 void init_town_motion_list(void);
 TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpawnEntry *src, s32 object_set_flags,
                                                     s32 set_index);
@@ -461,7 +461,7 @@ s32 store_lookup_in_state_9_entry(struct SceneObjectSet *set, s32 entry_index);
 s32 store_lookup_in_state_7_entry(struct SceneObjectSet *set, s32 entry_index);
 s32 store_mode_2_selection_in_entry(struct SceneObjectSet *set, s32 entry_index);
 s32 store_state_selected_entry_pointer(struct SceneObjectSet *set, s32 entry_index);
-s32 store_value_in_state_1_record(struct SceneObjectSet *set, s32 record_index);
+s32 store_home_spawns_without_selection(struct SceneObjectSet *set, s32 record_index);
 
 /* Scene routines reached from other files under another name or through a table; declared here so the
  * definitions see one prototype. */

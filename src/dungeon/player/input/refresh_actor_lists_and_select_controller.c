@@ -6,7 +6,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Install the player controller selected by the carrying flag and return it to the caller. */
-PlayerActionHandler refresh_actor_lists_and_select_controller(
+PlayerActionHandler advance_turn_fractions_and_set_input_handler(
     ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     PlayerActionHandler next_ptr;
     advance_party_turn_fractions(actor->creature.next_actor_header);

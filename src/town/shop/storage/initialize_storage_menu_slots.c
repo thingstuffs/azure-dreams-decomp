@@ -6,9 +6,9 @@
 #include "town/data.h"
 #include "town/shop/storage_list_display_setup.h"
 
-/* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
- * the display. */
-void init_storage_menu_slots(AlternateStorageOwner *menu) {
+/* Sets up the display parts of the carried item menu: frames, strips, cursor pair, item columns and cursor, then
+ * refreshes the display. */
+void init_carried_item_menu_slots(AlternateStorageOwner *menu) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
@@ -29,5 +29,5 @@ void init_storage_menu_slots(AlternateStorageOwner *menu) {
     position_item_menu_side_indicators_b(menu->parts);
     arrange_ten_objects_in_columns(&menu->parts[ITEM_PART_LABEL_BASE]);
     init_alternate_storage_cursors(menu);
-    refresh_storage_page_slots_and_indicators(menu);
+    refresh_bag_page_slots_and_indicators(menu);
 }

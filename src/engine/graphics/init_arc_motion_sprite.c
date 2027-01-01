@@ -23,7 +23,7 @@ void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner) 
 
     sprite = object->sprite;
     sprite->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(sprite, arc_motion_sprite_source, 0);
+    select_sprite_source_entry(sprite, arc_motion_sprite_source, 0);
 
     sprite->scale_x = sprite->scale_y = ONE;
     register_node(object, draw_linked_sprites);

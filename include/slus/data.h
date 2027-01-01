@@ -27,7 +27,7 @@ struct RECT;
 /* Data declarations. */
 /* Packed default color shared by the resident primitive builders. */
 extern SpriteColor shared_primitive_color;
-/* Resident slots registered by register_sprite_slot and drained by flush_sprite_resource_slots. */
+/* Resident slots registered by register_sprite_slot and drained by flush_pending_sprite_uploads. */
 extern SpriteFrameState *sprite_resource_pointer_slots[4];
 extern MovieListNode town_callbacks_before_sound;
 extern MovieListNode town_callbacks_after_sound;

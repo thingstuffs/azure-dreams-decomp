@@ -11,7 +11,7 @@ void init_audio_subsystem(void) {
     set_audio_timer_state(1);
     set_audio_entry_count(SPU_VOICE_COUNT);
     noop_audio_init_hook(audio_init_hook_data, 1, 1);
-    set_sound_flag_update_suppression(0);
+    set_voice_cleanup_suppressed(0);
     set_spu_reverb_mode(SPU_REV_MODE_STUDIO_C);
     SpuClearReverbWorkArea(SPU_REV_MODE_STUDIO_C);
     enable_spu_reverb();

@@ -86,8 +86,8 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         actor->action_timer = 14;
-        actor->tail.scratch.glacier.mode = GLACIER_ICE_PENDING;
-        actor->tail.scratch.glacier.action_marker = 0;
+        actor->tail.scratch.glacier.ice_status = GLACIER_ICE_PENDING;
+        actor->tail.scratch.glacier.ice_tile_blocked = 0;
         actor->action_phase++;
         play_sound_if_enabled(AUDIO_ICE_OR_TELEPORT);
         return;
@@ -138,7 +138,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                 sprite->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+                select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
             }
         }
 
@@ -166,7 +166,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
         if (actor->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
             directions = glacier_direction_offsets;
-            actor->tail.scratch.glacier.action_marker = 0;
+            actor->tail.scratch.glacier.ice_tile_blocked = 0;
             x = motion->x.w.i +
                 (directions[FACING_DIRECTION(entity->creature.facing)].x << TILE_SHIFT);
             y = motion->y.w.i +
@@ -174,37 +174,37 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
             if (is_position_blocked_or_without_floor(x, y,
                                                      motion->z.w.i) != 0) {
-                actor->tail.scratch.glacier.action_marker = 1;
+                actor->tail.scratch.glacier.ice_tile_blocked = 1;
             }
-            if (actor->tail.scratch.glacier.action_marker == 0) {
+            if (actor->tail.scratch.glacier.ice_tile_blocked == 0) {
                 get_offset_map_cell_value_and_flags(animation->tile_x,
                                                     animation->tile_y,
                                                     FACING_DIRECTION(entity->creature.facing),
                                                     &collision_flags);
                 if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
-                    actor->tail.scratch.glacier.action_marker = 1;
+                    actor->tail.scratch.glacier.ice_tile_blocked = 1;
                 }
             }
-            if (actor->tail.scratch.glacier.action_marker == 0) {
+            if (actor->tail.scratch.glacier.ice_tile_blocked == 0) {
                 if (find_wall_or_rock_on_tile(entity,
                                               animation->tile_x +
                                                   directions[FACING_DIRECTION(entity->creature.facing)].x,
                                               animation->tile_y +
                                                   directions[FACING_DIRECTION(entity->creature.facing)].y,
                                               motion->z.w.i) != NULL) {
-                    actor->tail.scratch.glacier.action_marker = 1;
+                    actor->tail.scratch.glacier.ice_tile_blocked = 1;
                 }
             }
-            if (actor->tail.scratch.glacier.action_marker == 0) {
+            if (actor->tail.scratch.glacier.ice_tile_blocked == 0) {
                 floor_height = sample_terrain_surface_height(x, y,
                                                              motion->z.w.i - HEIGHT_STEP);
                 if (floor_height >= TERRAIN_NO_FLOOR ||
                     floor_height > motion->z.w.i + HEIGHT_STEP ||
                     floor_height < motion->z.w.i - HEIGHT_STEP) {
-                    actor->tail.scratch.glacier.action_marker = 1;
+                    actor->tail.scratch.glacier.ice_tile_blocked = 1;
                 }
             }
-            if (actor->tail.scratch.glacier.action_marker == 0) {
+            if (actor->tail.scratch.glacier.ice_tile_blocked == 0) {
                 create_glacier_ice(actor, motion, animation);
             }
         }
@@ -226,7 +226,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                                 0);
         }
         actor->action_timer = 0;
-        if (actor->tail.scratch.glacier.action_marker == 0) {
+        if (actor->tail.scratch.glacier.ice_tile_blocked == 0) {
             actor->action_phase++;
             return;
         }
@@ -269,7 +269,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         return;
 
     case GLACIER_ICE_WAIT_ICE:
-        if ((s8)actor->tail.scratch.glacier.mode != GLACIER_ICE_REMOVED) {
+        if ((s8)actor->tail.scratch.glacier.ice_status != GLACIER_ICE_REMOVED) {
             return;
         }
         actor->action_timer = 0;

@@ -51,7 +51,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->draw_commands = panel->text_buffers[CARD_TEXT_FIXED];
     widget->block->fields.x = 188;
     widget->block->fields.y = 272;
-    if (card_slot_header_cache[panel->selected_slot].saved_mode.word != 0) {
+    if (card_slot_header_cache[panel->selected_slot].saved_mode.dev_dungeon_save_marker != 0) {
         widget = &panel->entries[CARD_DETAIL_FLOOR]->display;
         card_server_strcpy(text_buf, card_slot_extra_detail_prefix_strings[0]);
         card_server_format_fullwidth_decimal(card_slot_header_cache[panel->selected_slot].dungeon_floor, number_buf);

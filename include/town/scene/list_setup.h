@@ -27,8 +27,8 @@ s32 prepend_scene_list_node(SceneCollider *collider);
 void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position,
                           struct CollisionBounds *bounds);
 void unlink_scene_list_node(SceneCollider *node_record);
-void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPosition *position,
-                            struct CollisionBounds *bounds);
+void init_scene_collider_face_and_stand(struct SceneCollider *collider, struct ObjectPosition *position,
+                                        struct CollisionBounds *bounds);
 
 extern u8 devkit_setup_assert_format[];
 extern u8 devkit_setup_assert_filename[];

@@ -535,7 +535,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
         sprite->scale_y += 0x50;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_in;
     } else {
-        end_frame = effect->unk_02;
+        end_frame = effect->frame_limit_or_age;
         fade_out = ((end_frame - frame) << 7) / (end_frame - peak_frame);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
@@ -575,7 +575,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     draw_wave_sprite_in_draw_area(effect, effect->flash_state, &draw_area, &draw_pos, 1, 1);
 
     effect->frame++;
-    if (effect->frame == effect->unk_02) {
+    if (effect->frame == effect->frame_limit_or_age) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -595,14 +595,14 @@ void update_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameState
         intensity = (current * 0x60) / target;
         sprite->color.c.b = intensity;
     } else {
-        limit = particle->unk_02;
+        limit = particle->frame_limit_or_age;
         intensity = ((limit - current) * 0x60) / (limit - target);
         sprite->color.c.b = intensity;
     }
     sprite->color.c.r = sprite->color.c.g = intensity;
 
     particle->frame++;
-    if (particle->frame >= particle->unk_02) {
+    if (particle->frame >= particle->frame_limit_or_age) {
         NODE_MARK_REMOVE(particle);
     }
 }
@@ -627,7 +627,7 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     wave_effect_update_flag = WAVE_PARTS_ACTIVE;
     wave->rotation_angle += 0xC8;
 
-    if (wave->unk_02 < 0x32) {
+    if (wave->frame_limit_or_age < 0x32) {
         for (level_index = 0; level_index < WAVE_LEVEL_COUNT; level_index++) {
             wave->levels[level_index]++;
         }
@@ -640,7 +640,7 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
         }
     }
 
-    frame = wave->unk_02;
+    frame = wave->frame_limit_or_age;
     if (frame < 0x15) {
         intensity = (frame * 6) - 0x79;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
@@ -686,9 +686,9 @@ void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *positio
     target_sprite->scale_x = saved_scale_x;
     target_sprite->scale_y = saved_scale_y;
 
-    wave->unk_02++;
-    if (wave->unk_02 >= 0x65) {
-        wave->unk_02 = 0;
+    wave->frame_limit_or_age++;
+    if (wave->frame_limit_or_age >= 0x65) {
+        wave->frame_limit_or_age = 0;
         wave->phase++;
         target_sprite->flags &= ~SPRITE_HIDDEN;
         wave->source->timed_wave_done = one;
@@ -927,7 +927,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                 spawned_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (spawned_node != NULL) {
                     particle_state = NODE_BODY(spawned_node);
-                    particle_state->unk_02 = 80;
+                    particle_state->frame_limit_or_age = 80;
                     particle_state->peak_frame = 20;
                     particle_state->frame = 0;
                     particle_state->parent = parent;
@@ -1038,7 +1038,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             spawned_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (spawned_node != NULL) {
                 particle_state = NODE_BODY(spawned_node);
-                particle_state->unk_02 = 20;
+                particle_state->frame_limit_or_age = 20;
                 particle_state->peak_frame = 10;
                 particle_state->frame = 0;
                 spawned_node->update_callback = update_grayscale_fade;

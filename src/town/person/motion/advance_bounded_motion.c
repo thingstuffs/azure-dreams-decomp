@@ -23,7 +23,7 @@ void update_bounded_motion(TownObjectRecord *entity, ObjectPosition *position, S
 
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
-    position->z.w.i = get_clamped_transform_coordinate(position);
+    position->z.w.i = get_clamped_ground_height(position);
 
     angle = ANGLE_QUARTER_TURN - entity->heading;
     quadrant = (angle / ANGLE_QUARTER_TURN) & 3;

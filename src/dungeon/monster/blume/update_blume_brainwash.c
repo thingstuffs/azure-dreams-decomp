@@ -171,7 +171,7 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                 render->color.c.b = 0;
                 render->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                 render->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(render, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+                select_sprite_source_entry(render, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
             }
         }
 

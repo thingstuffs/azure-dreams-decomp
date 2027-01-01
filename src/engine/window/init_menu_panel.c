@@ -20,7 +20,7 @@ void init_menu_panel(AnimatedMenuPanelBody *panel, s32 style_flags, const char *
     panel->label = label;
     requested_size = (s16)requested_size;
     if (requested_size == -1) {
-        resolved_size = read_terminal_tagged_entry_value(label) + 0x20;
+        resolved_size = get_last_glyph_x(label) + 0x20;
     }
     init_menu_record_from_template(panel, panel->template_buffer, resolved_size, panel->flags & 1);
     panel->background = panel->template_buffer;

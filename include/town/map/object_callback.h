@@ -25,7 +25,7 @@ struct TownRangeEntry {
 struct ObjectPosition;
 extern TownRangeEntry map_active_callbacks[];
 
-s32 trigger_effect_when_in_range(TownRangeEntry *entry);
+s32 trigger_map_sequence_when_in_range(TownRangeEntry *entry);
 s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry);
 
 #include "town/map/town_map_calls.h"

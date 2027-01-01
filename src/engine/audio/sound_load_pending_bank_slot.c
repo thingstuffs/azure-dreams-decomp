@@ -17,7 +17,7 @@ void sound_load_pending_bank_slot(s16 entry_id) {
         index_or_error = 0x01010000;
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else if (transfer_sound_slot_body_to_spu(audio_bank_owner_payloads[index_or_error], entry_id) == -1) {
-        release_enabled_sound_channel(entry_id);
+        release_loaded_sound_bank(entry_id);
         index_or_error = 0x01020000;
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else {

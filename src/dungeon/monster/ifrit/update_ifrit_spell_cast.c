@@ -183,7 +183,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                 if (effect != NULL) {
                     register_node(effect, project_sprite_chain);
                     effect_state = NODE_BODY(effect);
-                    effect->update_callback = tick_object_motion_and_expire;
+                    effect->update_callback = update_ifrit_particle;
                     effect->position->x.w.i =
                         position->x.w.i + delta.vx;
                     effect->position->y.w.i =
@@ -209,7 +209,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                 effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != NULL) {
                     register_node(effect, project_sprite_chain);
-                    effect->update_callback = tick_object_motion_and_expire;
+                    effect->update_callback = update_ifrit_particle;
                     effect->position->x.w.i =
                         position->x.w.i + delta.vx + (rand() & 0xF) - 8;
                     effect->position->y.w.i =

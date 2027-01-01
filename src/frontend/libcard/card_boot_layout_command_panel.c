@@ -13,8 +13,8 @@ void card_boot_layout_command_panel(CardCommandPanelBody *panel) {
     s32 middle_x;
     s32 row_index;
 
-    panel->animation_frames = 1;
-    panel->animation_tick = 1;
+    panel->transition_frames = 1;
+    panel->transition_tick = 1;
     card_boot_format_command_panel_labels(panel);
     card_boot_set_centered_rectangle(&panel->highlight_packets, 54, 16);
     card_boot_bind_command_panel_resources(panel);

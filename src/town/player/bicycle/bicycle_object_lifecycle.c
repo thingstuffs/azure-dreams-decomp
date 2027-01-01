@@ -84,8 +84,8 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
         direction_index = quantize_heading_to_sector(entity->heading, entity->direction_count);
         if (entity->direction_index != direction_index) {
-            select_record_entry_and_value(sprite, entity->direction_animations[direction_index].frames,
-                                          sprite->frame_index);
+            select_sprite_source_entry(sprite, entity->direction_animations[direction_index].frames,
+                                       sprite->frame_index);
             entity->direction_index = direction_index;
         }
 
@@ -144,7 +144,7 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->y.v = view_reference_entity.y.v;
     motion->z.v = view_reference_entity.z.v;
     set_player_sprite_group_callback(TOWN_ANIM_GROUP_BICYCLE, take_pending_sprite_command);
-    set_flagged_entry_values(bicycle_flagged_entry_lists, store_pending_value_and_get_source);
+    set_flagged_entry_values(bicycle_flagged_entry_lists, save_sprite_command_and_jump_to_reference_sprite);
     update_bicycle_position_and_heading(object, same_object, motion, sprite);
 }
 

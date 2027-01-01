@@ -48,7 +48,7 @@
  * a damage guard, and a message ends the spell. The other routines are that copy, its trail, the sparks and the
  * flash. The bank's message and what stands before it are data of the disc. */
 
-/* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
+/* Body of the grey sprite that create_positioned_render_effect places at the projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
 typedef struct PositionedRenderEffectBody {
@@ -552,7 +552,7 @@ static void create_random_offset_effect(ResolvedItemProjectile *projectile, Obje
         render_style->color.c.r = render_style->color.c.g = render_style->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_style->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render_style->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_style, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(render_style, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }
 
@@ -710,8 +710,8 @@ static __inline__ void finish_dark_wave_projectile(ResolvedItemProjectile *effec
 
 /* Cycle the projectile's colour as it flies to its target and bursts there. Without a target it flies on until its
  * range runs out or it comes over a gap in the floor. */
-static void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position,
-                                              SpriteFrameState *sprite) {
+static void update_dark_wave_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position,
+                                                   SpriteFrameState *sprite) {
     /* The spell controller checks this flag while waiting for the last effects. */
     shaded_effect_update_flag = SHADED_PARTS_UPDATED;
     if (effect->phase >= ITEM_PROJECTILE_BEGIN && effect->phase <= ITEM_PROJECTILE_HIT) {
@@ -809,7 +809,7 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *po
     case RESOLVED_EFFECT_INIT:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+        select_sprite_source_entry(sprite, directional_sprite_entries, 0);
         shaded_effect_update_flag = SHADED_PARTS_UPDATED;
         effect_state->direction = FACING_DIRECTION(owner->creature.facing);
         effect_state->spell.phase++;
@@ -859,7 +859,7 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *po
             *node_sprite = *owner_sprite;
             node_sprite->tpage_abr = BLEND_ADD;
             node_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            node->update_callback = update_item_projectile_and_bursts;
+            node->update_callback = update_dark_wave_projectile_and_bursts;
             register_node(node, project_sprite_chain);
             SELECT_VIEW_FRAMES(node_sprite, directional_projectile_frame_indices, owner->creature.facing);
             node_position = node->position;

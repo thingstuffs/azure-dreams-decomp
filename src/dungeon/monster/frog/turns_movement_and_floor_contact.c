@@ -52,7 +52,7 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
     if (callback != NULL) {
         callback(entity, position, sprite, entity);
     }
-    actor_contact_callbacks[entity->action_id](entity, position, sprite, entity);
+    frog_callbacks[entity->action_id](entity, position, sprite, entity);
 
     if (previous_turn_updates != entity->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(entity, position, sprite, entity);
@@ -65,9 +65,9 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
         if (entity->sprite_direction != compare_direction) {
             SpriteSourceEntry **direction_table = sprite->frameTable;
             if (direction_table != NULL) {
-                select_record_entry_and_value(sprite,
-                                              direction_table[compare_direction],
-                                              sprite->frame_index);
+                select_sprite_source_entry(sprite,
+                                           direction_table[compare_direction],
+                                           sprite->frame_index);
             }
             entity->sprite_direction = lookup_direction;
         }
@@ -104,7 +104,7 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
             entity->action_state_flags |= FROG_HOP_FRAMES;
             sprite->frameTable = actor_movement_frames;
             hop_direction = VIEW_DIRECTION(actor->creature.facing);
-            select_record_entry_and_value(sprite, actor_movement_frames[hop_direction], 0);
+            select_sprite_source_entry(sprite, actor_movement_frames[hop_direction], 0);
         }
 
         if (entity->action_work.parts.ticks == 0) {
@@ -219,9 +219,9 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
                 anim_table = actor_action_frames;
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
-                    select_record_entry_and_value(sprite,
-                                                  anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                                                  0);
+                    select_sprite_source_entry(sprite,
+                                               anim_table[VIEW_DIRECTION(actor->creature.facing)],
+                                               0);
                 }
                 body->action_id = ACTOR_STATE_NO_OP;
             }
@@ -300,9 +300,9 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         }
     }
     sprite->frameTable = anim_table;
-    select_record_entry_and_value(sprite,
-                                  anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                                  0);
+    select_sprite_source_entry(sprite,
+                               anim_table[VIEW_DIRECTION(actor->creature.facing)],
+                               0);
 }
 
 /* Advance the actor along its queued path and update movement timing. */
@@ -324,9 +324,9 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
         anim_table = sprite->frameTable;
         if (anim_table != actor_movement_frames) {
             sprite->frameTable = actor_movement_frames;
-            select_record_entry_and_value(sprite, actor_movement_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+            select_sprite_source_entry(sprite, actor_movement_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            select_record_entry_and_value(
+            select_sprite_source_entry(
                 sprite,
                 actor_movement_frames[VIEW_DIRECTION(actor->creature.facing)],
                 0);
@@ -363,7 +363,7 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
             ((g_dungeon_status.flags & TURN_FAST) || (sprite->flags & SPRITE_OFFSCREEN))) {
             body->action_id = ACTOR_STATE_WALK;
         } else {
-            begin_actor_hop_to_tile(body, position, sprite, actor);
+            begin_frog_hop_to_tile(body, position, sprite, actor);
         }
         body->action_callback.handler = NULL;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
@@ -470,10 +470,10 @@ void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, Sprite
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its substate, and selects movement frames from the actor heading
  * relative to the camera.
  */
-void begin_actor_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                             ActorRecord *actor) {
+void begin_frog_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = ACTOR_HOP_TAKE_OFF;
     sprite->frameTable = actor_movement_frames;
-    select_record_entry_and_value(sprite, actor_movement_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+    select_sprite_source_entry(sprite, actor_movement_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
 }

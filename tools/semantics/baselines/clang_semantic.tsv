@@ -73,9 +73,9 @@ class	file	function	message	sites	lines
 -Wcomma	src/engine/camera/camera_shake.c	apply_camera_shake	possible misuse of comma operator here	1	29
 -Wcomma	src/engine/resource/resource_directory.c	has_speaker_resource_data	possible misuse of comma operator here	1	11
 -Wcomma	src/frontend/card/init_card_background_object.c	init_card_background_object	possible misuse of comma operator here	2	55,56
--Wcomma	src/frontend/card/memory.c	create_card_dev_chooser	possible misuse of comma operator here	1	17
+-Wcomma	src/frontend/card/memory.c	card_dev_create_or_reset_chooser	possible misuse of comma operator here	1	17
 -Wcomma	src/town/devkit/init_card_dev_slot_screen_object.c	init_card_dev_slot_screen_object	possible misuse of comma operator here	1	21
--Wcomma	src/town/event/item_query_checks_g01145.c	select_response_text	possible misuse of comma operator here	1	235
+-Wcomma	src/town/event/item_query_checks_g01145.c	select_carried_item_response_script	possible misuse of comma operator here	1	235
 -Wcomma	src/town/event/motion/update_actor_with_controlled_motion.c	update_actor_with_controlled_motion	possible misuse of comma operator here	3	36,37,38
 -Wcomma	src/town/map/check_build_building_land_no.c	CheckBuildBuildingLandNo	possible misuse of comma operator here	1	90
 -Wcomma	src/town/map/camera_tile_transparency.c	mark_see_through_rows_along_direction	possible misuse of comma operator here	1	222

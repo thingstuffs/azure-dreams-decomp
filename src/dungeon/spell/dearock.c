@@ -126,7 +126,7 @@ ObjectNodeHeader *create_vertical_acceleration_sprite(LaunchedProjectileSpellBod
         body->update_limit = update_limit;
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
+        select_sprite_source_entry(sprite, wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(object, project_sprite_chain);
         transform = object->position;
@@ -337,7 +337,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         body->update_limit = update_limit;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
+        select_sprite_source_entry(sprite, wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(effect, project_sprite_chain);
         position = effect->position;
@@ -355,7 +355,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             body->update_limit = update_limit;
             sprite = effect->sprite;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-            select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
+            select_sprite_source_entry(sprite, &animated_sprite_burst_frames, 0);
             sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->tpage_abr |= BLEND_ADD_QUARTER;

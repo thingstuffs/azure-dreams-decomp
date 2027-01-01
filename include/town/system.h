@@ -55,7 +55,7 @@ void play_overlay_height_sound(void);
 /* entry_selection.c */
 struct GridMenuObject;
 void toggle_selected_entry_flag(struct GridMenuObject *grid);
-s32 sum_flagged_entry_prices(struct DungeonItemEntry *item, s32 mode);
+s32 sum_selected_shop_item_prices(struct DungeonItemEntry *item, s32 mode);
 
 /* buy_and_sell_flagged_entries.c */
 void buy_flagged_entries(struct DungeonItemEntry *entries);

@@ -35,7 +35,7 @@ void advance_player_landing_recovery(ActorRecord *body, ObjectPosition *position
             sprite_flags = sprite->flags;
             sprite->flags = sprite_flags & ~SPRITE_ANIM_PAUSED;
             if ((sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) || has_action_input_without_modifier()) {
-                body->action_callback.player_handler = update_actor_commands_and_facing;
+                body->action_callback.player_handler = handle_player_frog_input;
             }
         }
         return;

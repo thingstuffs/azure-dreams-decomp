@@ -6,7 +6,7 @@
 #include "shared/object_flags.h"
 
 /* Refresh the linked value and request removal. */
-void refresh_object_value(ObjectNodeHeader *node) {
+void store_card_result_and_mark_for_removal(ObjectNodeHeader *node) {
     if (node != NULL) {
         CardDevLinkedValue *body = NODE_BODY(node);
 

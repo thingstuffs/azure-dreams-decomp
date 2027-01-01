@@ -49,7 +49,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
     } else {
         parent_sprite = NODE_HEADER(actor->creature.target)->sprite;
-        if (find_flagged_record_by_id(parent_sprite->source, 0) == NULL) {
+        if (find_first_sprite_attachment_by_id(parent_sprite->source, 0) == NULL) {
             return 0;
         }
         body->action_phase++;

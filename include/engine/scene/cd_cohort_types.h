@@ -36,7 +36,7 @@ typedef struct CdQueueEntry {
      * for a ReadN descriptor, and callback for a function called with the payload pointer. Cancellation buffers
      * only a ReadN at the queue head and drops other entries. */
     union {
-        void *value;
+        void *raw_command_argument;
         u32 sector;
         CdReadCommand *read;
         void (*callback)(void *);

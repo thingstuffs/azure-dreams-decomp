@@ -409,7 +409,7 @@ void update_shrink_and_defeat_effect(ScalingImpactBody *effect, ObjectPosition *
             }
             sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             sprite->flags |= SPRITE_OWN_CLUT;
-            select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
     }
     timer = effect->ticks_left;
@@ -768,7 +768,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             particle_work->accel_z = 0x10000;
 
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b = brightness;
-            select_record_entry_and_value(particle_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(particle_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
         next_iteration = iteration + 1;
         iteration = next_iteration;
@@ -1203,7 +1203,7 @@ void create_impact_particle_at_offset(
         }
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }
 

@@ -163,7 +163,7 @@ void mark_tiles_in_view_direction(void);
 /* View of the wave particle body used by this overlay's update callbacks. */
 typedef struct ParticleState {
     s16 phase;
-    s16 unk_02; /* for a wave that expands or fades the number of its frames, for the distorted target the frames so far */
+    s16 frame_limit_or_age; /* for a wave that expands or fades the number of its frames, for the distorted target the frames so far */
     s16 frame;
     u8 pad_06[0x4];
     s16 peak_frame;
@@ -202,7 +202,7 @@ void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position);
 
 void apply_wind_protection_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *caster);
 
-void append_coordinate_record(s32 x, s32 y, s32 height, s32 fade_with_height);
+void append_dungeon_see_through_tile(s32 x, s32 y, s32 height, s32 fade_with_height);
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
 
 /* Spell state for movement toward a target and its delayed attack. */

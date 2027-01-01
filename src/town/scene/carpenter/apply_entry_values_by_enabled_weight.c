@@ -10,7 +10,7 @@ s32 apply_entry_values_by_enabled_weight(SceneObjectSet *row, s32 entry_index) {
     s32 result;
 
     if (sum_enabled_building_weights() >= 2) {
-        return replace_record_flag_with_entry_flag(row, entry_index);
+        return replace_entry_flag_with_choice_flag(row, entry_index);
     }
     result = 0;
     if (sum_enabled_building_weights() > 0) {

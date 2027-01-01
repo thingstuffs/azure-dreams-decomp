@@ -15,8 +15,8 @@ void submit_control_command_six(void) {
     Control_CD(CdlReadN, &fusion_read_descriptor, NULL);
 }
 
-/* Queue a CD read from the indexed eight-byte item module descriptor and wait for the CD queue to empty. */
-void load_indexed_item_module(s32 entry_index) {
+/* Queue a CD read from the indexed eight-byte floor callback module descriptor and wait for the CD queue to empty. */
+void load_floor_callback_module(s32 entry_index) {
     Control_CD(CdlReadN, &item_module_read_descriptors[(s16)entry_index], NULL);
     drain_cd_command_queue();
 }

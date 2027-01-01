@@ -50,6 +50,6 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
     }
 }

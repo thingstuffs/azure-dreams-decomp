@@ -86,7 +86,7 @@ ObjectNodeHeader *create_colored_offset_sprite(FacingTravelSpell *owner, ObjectP
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr |= BLEND_ADD;
         render_state->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_state, shared_sprite_entries, 0);
+        select_sprite_source_entry(render_state, shared_sprite_entries, 0);
         render_state->angle_z = rand() % ANGLE_FULL_TURN;
         render_state->scale_x = render_state->scale_y = ONE * 3 / 4;
         register_node(object, project_sprite_chain);
@@ -120,13 +120,13 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
 
     effect->owner->child_updates++;
     effect->frame++;
-    effect->tick++;
+    effect->color_tick++;
     effect->tip_band_angle += 0x80;
     effect->ring_band_angle += 0x80;
     if (effect->frame < 8) {
         effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         target_sprite = NODE_HEADER(effect->target)->sprite;
-        in_cycle = effect->tick % 7 + 1;
+        in_cycle = effect->color_tick % 7 + 1;
         cycle_or_end = in_cycle;
         red_or_blue = cycle_or_end / 4;
         in_half = cycle_or_end / 2;
@@ -143,7 +143,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
         sprite->color.c.b = in_blue * ((effect->frame * 3) << 3);
     } else if (effect->frame < 0x28) {
         effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
-        cycle = effect->tick % 7 + 1;
+        cycle = effect->color_tick % 7 + 1;
         target_sprite = NODE_HEADER(effect->target)->sprite;
         red = cycle / 4;
         green = (cycle / 2) % 2;
@@ -159,7 +159,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
         if (effect->frame < 0x30) {
             effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             target_sprite = NODE_HEADER(effect->target)->sprite;
-            out_cycle = effect->tick % 7 + 1;
+            out_cycle = effect->color_tick % 7 + 1;
             out_color = out_cycle;
             fade_out_red.v = out_color / 4;
             cycle_or_end = 0x30;
@@ -449,7 +449,7 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
         body->frame = 0;
         variant = source->color_tick;
         body->duration = 48;
-        body->tick = variant;
+        body->color_tick = variant;
         body->tip_band_angle = rand() % ANGLE_FULL_TURN;
         body->ring_band_angle = rand() % ANGLE_FULL_TURN;
         body->target = source->target;
@@ -576,7 +576,7 @@ ObjectNodeHeader *spawn_owner_random_variant_effect(FacingTravelSpell *owner, Ob
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         render->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render, sprite_entries, 0);
+        select_sprite_source_entry(render, sprite_entries, 0);
         render->angle_z = rand() % ANGLE_FULL_TURN;
         render->scale_x = render->scale_y = ONE / 4;
         register_node(obj, draw_linked_sprites_clipped);
@@ -622,7 +622,7 @@ ObjectNodeHeader *spawn_owned_spinning_effect(FacingTravelSpell *owner, ObjectPo
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         render->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render, seven_color_sprite_data, 0);
+        select_sprite_source_entry(render, seven_color_sprite_data, 0);
         render->angle_z = rand() % ANGLE_FULL_TURN;
         render->scale_x = render->scale_y = ONE / 4;
         register_node(obj, draw_linked_sprites_clipped);

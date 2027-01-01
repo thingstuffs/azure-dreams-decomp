@@ -51,7 +51,7 @@ typedef struct SourceLinkedFadeEffectBody {
 void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor);
 ActorRecord *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
                                           struct SpritePartCommand *sprite_source);
-void create_record_with_effect_callback(void);
+void start_floor_collapse(void);
 struct ActorRecord;
 ObjectNodeHeader *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code,
                                            u16 callback_mode);
@@ -60,16 +60,17 @@ void update_manoeva_item_disguise_arrival(ActorRecord *body, ObjectPosition *pos
 void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                            ActorRecord *actor);
 void spawn_ground_burst_for_tile(ObjectPosition *origin);
-void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-                                    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z);
+void start_camera_tracking_of_midpoint_if_near(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
+                                               s16 start_height, s16 end_height, s16 transition_frames,
+                                               s32 view_offset_z);
 void run_indexed_callback_list(s16 list_index);
 void spawn_directed_and_scattered_particles(s32 x, s32 y, s32 z);
 ObjectNodeHeader *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound);
 
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
                                    ActorRecord *actor);
-void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position,
-                               SpriteFrameState *sprite);
+void update_directed_or_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position,
+                                           SpriteFrameState *sprite);
 
 struct PointRecord;
 struct ObjectPosition;

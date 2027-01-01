@@ -15,7 +15,7 @@ s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s
     u8 flags;
 
     offset_index = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
-    record_index = find_entry_at_tile_coordinates(
+    record_index = find_floor_object_at_tile_and_height(
         dir_step_x[offset_index] + origin_x,
         dir_step_y[offset_index] + origin_y, ground_height);
     if (record_index >= 0) {

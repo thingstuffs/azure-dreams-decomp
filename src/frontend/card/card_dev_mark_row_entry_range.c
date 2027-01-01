@@ -4,7 +4,7 @@
 #include "engine/text.h"
 
 /* Applies mode 1 to the whole row, then mode 0 to `count` entries starting at `first`. */
-void card_dev_mark_row_entry_range(CardDevRowEntry *entries, s32 first, s32 count) {
+void card_dev_highlight_dialog_text_range(CardDevRowEntry *entries, s32 first, s32 count) {
     s32 i;
 
     card_server_set_style_for_tagged_glyph_entries(entries, CARD_TEXT_NORMAL);

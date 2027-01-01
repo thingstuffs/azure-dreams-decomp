@@ -70,7 +70,8 @@ struct CdReadCommand;
 void file_load_com(struct CdReadCommand *descriptor);
 
 /* find_last_flagged_record_by_id.c */
-struct SpritePartCommand *find_last_flagged_record_by_id(struct SpritePartCommand *entry, s32 target_id, u16 *idx_out);
+struct SpritePartCommand *find_last_sprite_attachment_by_id(struct SpritePartCommand *entry, s32 target_id,
+                                                            u16 *idx_out);
 
 /* has_enough_available_nodes.c */
 s32 has_enough_available_nodes(s32 limit);

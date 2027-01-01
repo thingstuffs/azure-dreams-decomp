@@ -11,15 +11,15 @@
 #include "shared/item_ids.h"
 
 /* Closes an item view and releases its children and panels; a text entered for Kewne is saved as Kewne's name. */
-void release_entity_children(ItemViewBody *view) {
+void release_item_view_children(ItemViewBody *view) {
     s32 species;
 
     close_item_window(view->children[ITEM_VIEW_WINDOW]);
     retire_menu_object(view->children[ITEM_VIEW_MENU]);
     remove_selection_child_object(view->children[ITEM_VIEW_SELECTION]);
-    flag_object_and_release_inner(view->panels[0], 0);
-    flag_object_and_release_inner(view->panels[1], 0);
-    flag_object_and_release_inner(view->panels[2], 0);
+    mark_animated_menu_panel_for_removal(view->panels[0], 0);
+    mark_animated_menu_panel_for_removal(view->panels[1], 0);
+    mark_animated_menu_panel_for_removal(view->panels[2], 0);
     if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
         set_menu_display_flag_unless_switched_off();
     }

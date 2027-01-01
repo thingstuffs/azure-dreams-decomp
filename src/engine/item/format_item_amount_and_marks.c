@@ -38,7 +38,7 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
     if (name_format == ITEM_FORMAT_FAMILIAR) {
         s32 familiar_slot = item->flags & FAMILIAR_RECORD_MASK;
         if ((familiar_slot < FAMILIAR_RECORD_COUNT) && (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN)) {
-            ActorRecord *entry = resolve_familiar_slot_value(familiar_slot);
+            ActorRecord *entry = resolve_familiar_slot_actor(familiar_slot);
             if (entry->creature.hp == 0) {
                 text[0] = GLYPH_BAD_MARK;
             }

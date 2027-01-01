@@ -47,7 +47,7 @@ typedef struct DoorTransitionEffect {
     s16 half_height;
 } DoorTransitionEffect;
 
-/* Body of the resource display object advanced by update_animation_phase_and_frame. */
+/* Body of the resource display object advanced by update_animated_strip_display. */
 typedef struct MenuAnimationPhaseObject {
     /* 0x00 */ s16 frame;
     /* 0x02 */ s16 transition;
@@ -76,7 +76,7 @@ enum StripResource {
 
 void invoke_body_update(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center);
-void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
+void update_animated_strip_display(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 
 void draw_textured_sprite_quad(struct DoorTransitionEffect *effect, struct ObjectPosition *position);
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position,

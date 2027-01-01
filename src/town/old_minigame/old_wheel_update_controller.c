@@ -352,7 +352,7 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_PAY_OUT:
         if (--game->timer <= 0) {
-            old_minigame_set_advance_inner_value_callback(betting_round_handle[0]);
+            old_minigame_start_money_panel_exit(betting_round_handle[0]);
             game->state = WHEEL_RESET;
             game->flags |= WHEEL_ROUND_OVER;
         }
@@ -364,7 +364,7 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         game->bet_units -= 2;
         if (game->bet_units <= 0) {
-            old_minigame_set_advance_inner_value_callback(betting_round_handle[0]);
+            old_minigame_start_money_panel_exit(betting_round_handle[0]);
             game->bet_units = 0;
             game->state = WHEEL_RESET;
             game->flags |= WHEEL_ROUND_OVER | WHEEL_BET_COUNTED;

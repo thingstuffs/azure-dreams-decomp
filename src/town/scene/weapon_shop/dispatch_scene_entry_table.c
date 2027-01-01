@@ -4,7 +4,7 @@
 #include "town.h"
 #include "town/scene.h"
 
-/* Passes weapon_shop_registered_scene_entries to process_flagged_entries_after_header. */
-void dispatch_scene_entry_table(void) {
-    process_flagged_entries_after_header(weapon_shop_registered_scene_entries.entries);
+/* Passes weapon_shop_registered_scene_entries to sell_flagged_entries_c. */
+void sell_selected_weapon_shop_items(void) {
+    sell_flagged_entries_c(weapon_shop_registered_scene_entries.entries);
 }

@@ -50,7 +50,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite_entries = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_data, sprite_entries, 0);
+        select_sprite_source_entry(render_data, sprite_entries, 0);
         sound = sound_id;
         if (sound != 0) {
             play_sound_if_enabled(sound);

@@ -19,7 +19,7 @@ void select_player_frame_for_facing(void *body, ObjectPosition *unused_position,
     if (reference_sprite->frame_index == 2) {
         u8 *facing_frames = reference_sprite->frameTable;
         u8 direction_entry = facing_frames[VIEW_DIRECTION(primary_actor->creature.facing)];
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             reference_sprite, direction_entry, 4, 1);
         NODE_MARK_REMOVE(body);
     }

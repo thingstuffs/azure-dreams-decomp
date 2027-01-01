@@ -453,7 +453,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPos
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, fading_sprite_entries, 0);
+        select_sprite_source_entry(sprite, fading_sprite_entries, 0);
     }
 }
 

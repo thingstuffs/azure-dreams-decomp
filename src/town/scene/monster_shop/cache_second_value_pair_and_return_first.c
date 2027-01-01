@@ -7,7 +7,7 @@
 #include "town/scene.h"
 
 /* Save the shop's selected index in shop_scene_selected_index and return the shop's result. */
-s32 cache_second_value_pair_and_return_first(void) {
+s32 cache_goods_shop_index_and_return_result(void) {
     GridMenuObject *shop;
 
     shop = NODE_BODY(shop_scene_registration_handle);

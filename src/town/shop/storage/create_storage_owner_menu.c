@@ -22,7 +22,7 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner) {
     object = alloc_flagged_object_node(0);
     menu = NODE_BODY(object);
     if (object != NULL) {
-        if (alloc_storage_menu_resources(menu, 41) != 0) {
+        if (try_alloc_storage_menu_resources(menu, 41) != 0) {
             object->sprite = &menu->links;
             menu->links.next = link_storage_owner_menu_parts(menu->parts);
             init_storage_owner_menu_display(menu, owner);

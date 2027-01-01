@@ -80,9 +80,9 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         if (body->sprite_direction != direction) {
             SpriteSourceEntry **frames = body->action_data.frames;
 
-            select_record_entry_and_value(sprite,
-                                          frames[direction],
-                                          sprite->frame_index);
+            select_sprite_source_entry(sprite,
+                                       frames[direction],
+                                       sprite->frame_index);
             body->sprite_direction = direction;
         }
 

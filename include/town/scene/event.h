@@ -41,7 +41,7 @@ void init_okami_give_cape_state(void);
 void restore_pending_town_event(void);
 void init_nico_house_sets_and_default_script(void);
 void update_sbs48_pad15_flag(void);
-void install_table_and_test_entries(void);
+void install_museum_sets_and_mark_library_flags(void);
 void init_restaurant_entries_and_default_script(void);
 void init_vivian_outing_sets_and_script(void);
 void update_cherrl_door_and_nurse_flags(void);
@@ -55,7 +55,7 @@ void bind_shop_object_set_and_clear_pad07(void);
 
 s32 check_event_value_in_list(s32 target_value);
 s32 forward_context_request_to_handler(struct SceneObjectSet *set, s32 entry_index);
-s32 forward_square_pad48_choice_flag(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_choice_flag_if_entry_flagged_c(struct SceneObjectSet *set, s32 entry_index);
 u8 *select_response_setting_nico_and_ghosh(struct SceneObjectSet *set, s32 unused, s32 person_id);
 u8 *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id);
 void set_ending_event_state(void);

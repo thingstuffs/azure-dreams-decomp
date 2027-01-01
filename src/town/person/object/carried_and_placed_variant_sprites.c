@@ -11,7 +11,7 @@
 
 /* Create a child with the indexed sprite and register it for drawing. If the owner's first animation list is the
  * default, position the child immediately relative to the owner. Otherwise mark it for removal. */
-ObjectNodeHeader *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
+ObjectNodeHeader *create_attached_variant_sprite(TownObjectRecord *owner, s32 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     TownObjectRecord *child_body;
@@ -25,7 +25,7 @@ ObjectNodeHeader *create_and_invoke_render_object(TownObjectRecord *owner, s32 r
     position = object->position;
     render_data = object->sprite;
     child_body->parent = owner;
-    object->update_callback = update_entity_relative_position;
+    object->update_callback = update_attached_variant_sprite;
     render_data->scale_x = render_data->scale_y = ONE;
     render_data->color.word = COLOR_NEUTRAL;
     child_body->slot = resource_index;
@@ -37,8 +37,8 @@ ObjectNodeHeader *create_and_invoke_render_object(TownObjectRecord *owner, s32 r
 
 /* Keep a child object placed from its parent's heading and sprite offset; remove it once the parent leaves its
  * default animations. */
-void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *position,
-                                     SpriteFrameState *unused_sprite) {
+void update_attached_variant_sprite(TownObjectRecord *entity, ObjectPosition *position,
+                                    SpriteFrameState *unused_sprite) {
     SpritePartCommand *source_part;
     TownObjectRecord *owner;
     ObjectPosition *base_pos;
@@ -49,7 +49,7 @@ void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *p
     state_header = NODE_HEADER(owner);
     base_pos = state_header->position;
     owner_sprite = state_header->sprite;
-    if (is_default_object_data(owner) == 0) {
+    if (has_default_first_animation_list(owner) == 0) {
         unlink_node_if_registered(entity);
         clear_object_slot_and_mark_removed(entity);
         return;
@@ -76,7 +76,7 @@ void init_variant_sprite_and_collider(TownObjectRecord *object, ObjectPosition *
     table_index = object->variant;
     object->slot = table_index;
     sprite->source = variant_object_sprite_sources[table_index];
-    init_scene_node_mode_3(&object->collider.head, position, &flat_object_bounds);
+    init_scene_collider_face_no_carry(&object->collider.head, position, &flat_object_bounds);
     init_optional_object_state(object, position, sprite, NULL);
     NODE_HEADER(object)->update_callback = &invoke_object_handler;
 }

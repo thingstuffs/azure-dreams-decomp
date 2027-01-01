@@ -81,7 +81,7 @@ typedef struct ItemViewBody {
 } ItemViewBody;
 
 void set_item_data_from_lookup(ItemViewBody *view, struct DungeonItemEntry *descriptor, char *item_text);
-void release_entity_children(ItemViewBody *view);
+void release_item_view_children(ItemViewBody *view);
 void release_entity_and_flag_removal(ItemViewBody *view);
 
 void clear_dungeon_menu_flag(void);

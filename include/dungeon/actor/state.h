@@ -11,7 +11,7 @@ void update_actor_status_and_mp(ActorRecord *entity);
 
 struct SpriteFrameState;
 struct ActorRecord;
-void create_circular_segment_object(s16 package_index);
+void create_background_cylinder(s16 package_index);
 void begin_salaman_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 struct ObjectPosition;

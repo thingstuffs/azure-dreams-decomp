@@ -19,7 +19,7 @@ u8 *select_entry_response_and_set_flag(SceneObjectSet *set, s32 entry_index) {
     if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_EYE_GLASSES) == 0) {
         response = library_eyeglasses_missing_response;
     } else {
-        set_indexed_entry_flag(set, entry_index);
+        set_indexed_choice_flag(set, entry_index);
         response = library_eyeglasses_held_response;
     }
     return response;

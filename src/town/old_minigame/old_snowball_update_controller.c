@@ -131,7 +131,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
             town_motion_state.y.v += (WORLD_UNITS(SNOWBALL_MAX_Y) - town_motion_state.y.v) >> 1;
         }
         player->facing = next_twirl_facing(player->facing);
-        height_or_slot = func_8025E01C(&town_motion_state);
+        height_or_slot = old_minigame_query_ground_height(&town_motion_state);
         if (town_motion_state.z.w.i < height_or_slot) {
             break;
         }

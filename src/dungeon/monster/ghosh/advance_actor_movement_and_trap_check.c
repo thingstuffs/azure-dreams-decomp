@@ -12,7 +12,7 @@ void walk_actor_to_tile_without_mp_cost(ActorRecord *body, ObjectPosition *posit
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_main_actor_action_and_facing;
+            body->action_callback.handler = update_ghosh_turn;
             body->height_offset.v = 0;
         }
     }

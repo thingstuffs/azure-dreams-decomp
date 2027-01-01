@@ -9,7 +9,7 @@ typedef struct CardSaveSlot {
     /* UNION: card_boot_load_save_and_clear_marker clears the first halfword alone, as in the save image; the devkit card
      * screens (layout_slot_window_entries, card_build_selected_slot_details) test the word whole. */
     union {
-        s32 word; /* nonzero when the save was made in the dungeon */
+        s32 dev_dungeon_save_marker; /* nonzero when the save was made in the dungeon */
         struct {
             s16 dungeon_save_marker;
             s16 dungeon_exit_pending;

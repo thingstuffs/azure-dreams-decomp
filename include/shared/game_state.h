@@ -190,7 +190,7 @@ typedef struct GameState {
     ResourceCategoryPair item_data_keys[20]; /* 0x3564 */
     s32 keima_best_time;          /* 0x35B4 */
     u8 unk_35B8[4];
-    s16 high_display_best_score;  /* 0x35BC */
+    s16 mole_best_score;  /* 0x35BC */
     s16 tako_best_score;          /* 0x35BE */
     s16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */

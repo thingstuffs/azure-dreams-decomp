@@ -52,7 +52,7 @@ void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
 void set_audio_channel_program(unsigned char entry_index, unsigned char program);
 void sort_signed_word_array(int count, int *words);
-int read_audio_channel_control(int unused_0, short entry_index);
+int audio_get_channel_volume(int unused_0, short entry_index);
 
 /* reset_story_mode_and_item_flags.c */
 void reset_story_mode_and_item_flags(void);

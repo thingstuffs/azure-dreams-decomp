@@ -182,7 +182,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             body->action_timer = U_BOAT_SCOUTING_FINISH_TICKS;
             body->action_phase++;
-            if (body->tail.scratch.u_boat.state != 0) {
+            if (body->tail.scratch.u_boat.sprite_copy_count != 0) {
                 return;
             }
             create_owner_linked_directional_object(body, position, sprite);

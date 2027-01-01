@@ -7,7 +7,7 @@
 
 /* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
  * the display. */
-void init_storage_owner_menu_parts(StorageMenuObject *obj) {
+void init_stored_item_menu_slots(StorageMenuObject *obj) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
@@ -28,7 +28,7 @@ void init_storage_owner_menu_parts(StorageMenuObject *obj) {
     position_item_menu_side_indicators_c(obj->parts);
     arrange_ten_objects_in_columns_b(&obj->parts[ITEM_PART_LABEL_BASE]);
     init_storage_cursor(obj);
-    update_storage_display(obj);
+    refresh_stored_item_page(obj);
 }
 
 /* Binds the storage menu object to its owner node and gives it update_storage_open_ramp as its update. */
@@ -42,5 +42,5 @@ void bind_storage_display_object(StorageMenuObject *object, ObjectNodeHeader *ow
 void init_storage_owner_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner) {
     bind_storage_display_object(object, owner);
     init_storage_display_links(&object->links, &object->display, &object->position);
-    init_storage_owner_menu_parts(object);
+    init_stored_item_menu_slots(object);
 }

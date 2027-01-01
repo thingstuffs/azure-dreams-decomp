@@ -40,8 +40,8 @@ struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *own
 }
 
 /* Create objects with descending indices until allocation fails or index zero is reached. */
-s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin,
-                                 s32 count) {
+s32 create_mirrored_door_leaves(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin,
+                                s32 count) {
     s32 index;
     index = count;
     do {
@@ -106,8 +106,8 @@ void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPositio
 
 /* Creates a display object with the default update (flag_inactive_object_or_run_callback) and setup
  * (init_door_mesh_to_follow_heading). */
-struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
-                                                       ObjectPosition *origin, s32 part_index) {
+struct ObjectNodeHeader *create_single_door_mesh(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
+                                                 ObjectPosition *origin, s32 part_index) {
     return create_door_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback,
                                       init_door_mesh_to_follow_heading);
 }

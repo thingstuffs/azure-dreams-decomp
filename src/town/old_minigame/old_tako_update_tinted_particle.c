@@ -10,7 +10,7 @@
 
 /* Move and tint the particle only while its Z speed is nonzero. Mark it for removal when the animation
  * loops or ends. */
-void old_tako_update_tinted_particle(void *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void old_tako_update_tinted_animated_particle(void *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 velocity;
     u8 brightness;
     __typeof__(position->z.v) previous_z;

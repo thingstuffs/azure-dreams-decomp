@@ -79,8 +79,8 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         if (menu_action->open != create_animated_selection_menu_owner) {
             if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
                 sprite->frameTable = player_frog_direction_frames;
-                select_record_entry_and_value(sprite,
-                                              player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+                select_sprite_source_entry(sprite,
+                                           player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             } else {
                 if (actor->creature.state_flags & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;

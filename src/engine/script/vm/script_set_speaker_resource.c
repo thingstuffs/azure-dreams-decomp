@@ -6,13 +6,13 @@
 /* Opcode 0x1C: Set the given speaker's current display resource. */
 void script_set_speaker_resource(MessageWindow *parser) {
     u8 entry_key;
-    SpeakerSoundEntry *entry;
+    SpeakerSoundEntry *speaker_resource_state;
 
     entry_key = parser->cursor[0];
     parser->cursor++;
-    entry = find_speaker_resource_state(entry_key);
-    if (entry != NULL) {
-        entry->current = parser->cursor[0];
+    speaker_resource_state = find_speaker_resource_state(entry_key);
+    if (speaker_resource_state != NULL) {
+        speaker_resource_state->current = parser->cursor[0];
     }
     parser->cursor++;
 }

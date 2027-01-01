@@ -53,6 +53,6 @@ void create_returning_sprite_effect(
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         body->color.word = color;
         body->initial_color = color;
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
     }
 }

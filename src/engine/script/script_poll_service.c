@@ -7,6 +7,6 @@ void script_poll_service(MessageWindow *window) {
     u8 service_index = *cursor;
 
     window->cursor = cursor + 1;
-    window->message_handler = run_message_opcode_handler;
+    window->message_handler = poll_message_service;
     window->service_index = service_index;
 }

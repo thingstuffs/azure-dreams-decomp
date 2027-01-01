@@ -154,7 +154,7 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
 }
 
 /* Collect equipped items and the player's additional display item. */
-void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor) {
+void collect_status_items(DungeonItemEntry **output, ActorRecord *actor) {
     DungeonItemEntry **write_ptr;
     DungeonItemEntry *additional_item;
     DungeonItemEntry *weapon;
@@ -211,7 +211,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     ItemMenuPart **row_display;
 
     bzero(equipment_rows.entries, 0xC);
-    collect_selected_record_values(equipment_rows.entries, actor);
+    collect_status_items(equipment_rows.entries, actor);
     row_index = 0;
     for (; row_index < STATUS_EQUIPMENT_ROWS; row_index++) {
         row_display = display + row_index;

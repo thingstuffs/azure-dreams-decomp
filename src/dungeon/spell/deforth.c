@@ -342,7 +342,7 @@ static void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosit
             return;
         }
 
-        select_record_entry_and_value(sprite, flash_sprite_entries, 0);
+        select_sprite_source_entry(sprite, flash_sprite_entries, 0);
         if (sprite->color.c.r != 0) {
             sprite->color.c.r = 0;
             sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
@@ -399,7 +399,7 @@ static ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &flash_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &flash_sprite_entries, 0);
         visual->angle_z = rand() % ANGLE_FULL_TURN;
         visual->scale_x = visual->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
@@ -438,7 +438,7 @@ static void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPo
     position->y.v = position->velocity_y.v + (((rsin(motion->angle) >> 4) * motion->wave_offset) << 8);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, &shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &shared_sprite_entries, 0);
     }
 }
 
@@ -482,7 +482,7 @@ static void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, Object
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
 
         random_angle = rand();
         sprite->angle_z = random_angle % ANGLE_FULL_TURN;

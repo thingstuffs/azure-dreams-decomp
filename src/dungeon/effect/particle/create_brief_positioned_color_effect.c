@@ -35,7 +35,7 @@ void create_brief_positioned_color_effect(ObjectNodeHeader *source, u32 color) {
         effect->body.color = render->color.word = *color_ptr;
         render->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render->flags |= SPRITE_OWN_CLUT;
-        effects_select_record_entry_and_value(render, positioned_effect_source, 0);
+        effects_select_sprite_source_entry(render, positioned_effect_source, 0);
         active_particle_emitter_count[0]++;
     }
 }

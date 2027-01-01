@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-void load_weapon_shop_sound_sequence_11(void);
-void load_scene_sound_sequence_11(void);
+void load_indoor_sound_sequence_h(void);
+void load_indoor_sound_sequence_c(void);
 void change_map_to_town_from_fur_shop(void);
 
 #endif

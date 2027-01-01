@@ -18,7 +18,7 @@ ObjectNodeHeader *card_boot_create_slot_selection_menu(ObjectNodeHeader *request
 
     object = init_scene_object_in_buffer(0, &card_boot_slot_selection_menu_node, 0x1C);
     menu = NODE_BODY(object);
-    card_boot_initialize_slot_menu_request(menu, request);
+    card_boot_forward_load_and_manage_screen_request(menu, request);
     card_boot_erase_temporary_file();
     card_boot_refresh_directory_summary();
     menu->slot_focus = CARD_FOCUS_SLOTS;

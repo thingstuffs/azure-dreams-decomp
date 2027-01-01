@@ -2,6 +2,6 @@
 #include "engine/object.h"
 #include "engine/script.h"
 
-void set_script_record_byte(s32 value) {
-    runtime_set_record_byte_three(&runtime_script_state, value);
+void set_runtime_script_text_speed(s32 text_speed) {
+    set_script_controller_text_speed(&runtime_script_state, text_speed);
 }

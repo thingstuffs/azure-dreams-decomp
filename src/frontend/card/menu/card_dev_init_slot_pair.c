@@ -8,6 +8,7 @@
 void card_dev_init_slot_pair(CardDevSlotMenu *panel) {
     card_dev_layout_choice_pair_sprites(panel);
     card_dev_layout_choice_pair_cursors(panel);
-    card_boot_update_slot_outputs(panel, card_dev_initial_slot_enabled_flags, card_dev_initial_slot_update_flags);
+    card_dev_set_paired_choice_animations(panel, card_dev_initial_slot_enabled_flags,
+                                          card_dev_initial_slot_update_flags);
     card_dev_refresh_slot_pair_display(panel);
 }

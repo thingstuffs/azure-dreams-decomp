@@ -4,8 +4,8 @@
 
 /* A scripted Ghosh that knows the player heads for a formation tile, whichever side it is on, unless an action
  * is pending or it is blind or confused. */
-void advance_actor_path(ActorRecord *body, ObjectPosition *position,
-                        SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_ghosh_move(ActorRecord *body, ObjectPosition *position,
+                       SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
     u32 actor_flags;
     /* BYTES: The turn, then the floor height. A second local compiles to other code. */
@@ -14,7 +14,7 @@ void advance_actor_path(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            begin_ghosh_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+            try_ghosh_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

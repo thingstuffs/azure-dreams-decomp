@@ -113,7 +113,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *position, SpriteF
             position->velocity_y.v = -position->velocity_y.v;
         } else {
             sprite->depth_bias = -64;
-            old_minigame_select_record_entry_and_value(sprite, old_mole_vertical_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_mole_vertical_frames, 0);
         }
         mole->phase = MOLE_TUNNEL_1;
         break;
@@ -127,7 +127,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *position, SpriteF
             if (mole->hole < MOLE_FIRST_RIGHT_PATH) {
                 position->velocity_x.v = -position->velocity_x.v;
             }
-            old_minigame_select_record_entry_and_value(sprite, old_mole_horizontal_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_mole_horizontal_frames, 0);
             mole->phase = MOLE_TUNNEL_2;
         }
         break;
@@ -175,7 +175,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *position, SpriteF
             sprite->depth_bias = 0;
             mole->interaction_script = devkit_mole_empty_interaction_script;
             mole->flags |= MOLE_CAN_BE_HIT;
-            func_8023FA58(&mole->scene, position, old_mole_bounds);
+            old_minigame_init_scene_collider(&mole->scene, position, old_mole_bounds);
             controller->moles_surfaced++;
         }
         if (mole->ticks == MOLE_RESET_TICKS_LEFT) {
@@ -211,10 +211,10 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *position, SpriteF
         }
 
         if (mole->hole & MOLE_PATH_ENDS_ALONG_X) {
-            old_minigame_select_record_entry_and_value(sprite, old_mole_horizontal_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_mole_horizontal_frames, 0);
         } else {
             sprite->depth_bias = 64;
-            old_minigame_select_record_entry_and_value(sprite, old_mole_vertical_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_mole_vertical_frames, 0);
         }
 
         mole->flags &= ~MOLE_CAN_BE_HIT;

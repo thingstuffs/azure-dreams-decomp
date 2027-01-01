@@ -46,13 +46,13 @@ void init_midpoint_tracking(struct TownCameraState *camera);
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* retire_record_when_status_clear.c */
-void retire_record_when_status_clear(TownObjectRecord *object);
+void remove_mesh_when_spawn_inactive(TownObjectRecord *object);
 
 /* select_building_and_toggle_scene_flag.c */
 void select_building_and_toggle_scene_flag(s8 building_id);
 
 /* spin_object_until_outside_bounds.c */
-void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position);
+void update_map_effect_angle_or_remove(TownObjectRecord *object, ObjectPosition *position);
 
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *body, ObjectPosition *unused_position, SpriteFrameState *sprite);

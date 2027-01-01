@@ -99,6 +99,6 @@ void init_person_object(TownObjectRecord *object, ObjectPosition *position, Spri
     object->roam_range_x = 64;
     object->roam_range_y = 64;
     clear_animation_hold_and_select_sprite_frame(object, sprite, **object->animation_tables.lists, 0);
-    init_scene_node_mode_1(&object->collider.head, position, &person_default_collision_bounds);
+    init_scene_script_collider(&object->collider.head, position, &person_default_collision_bounds);
     dispatch_object_state(object, position, sprite);
 }

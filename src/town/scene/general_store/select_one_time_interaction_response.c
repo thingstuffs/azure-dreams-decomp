@@ -10,7 +10,7 @@ u8 *select_one_time_interaction_response(SceneObjectSet *set, s32 entry_index, s
     void *default_response;
     void *response;
 
-    if (is_scene_anchor_z_below_minus_47() != 0) {
+    if (is_scene_anchor_z_less_than_minus_47() != 0) {
 
         return fur_shop_latched_below_threshold_response;
     }

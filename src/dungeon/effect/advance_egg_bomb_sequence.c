@@ -56,7 +56,7 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(
-            egg_bomb->item.subtype, find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED),
+            egg_bomb->item.subtype, select_monster_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED),
             MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {

@@ -6,7 +6,7 @@
 #include "engine/text.h"
 
 /* Places the extra sprite, text line and packet list the slot window shows when the slot's saved mode is not zero. */
-void card_dev_layout_option_entries(CardDevMenu10 *window) {
+void card_dev_layout_dungeon_save_badge(CardDevMenu10 *window) {
     CardDevMenuEntry *entry;
 
     entry = window->entries[DEV_SLOT_DUNGEON_GRAPHIC];

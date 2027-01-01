@@ -11,6 +11,6 @@
 void init_mother_event_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations((object), sprite, mother_event_default_entries);
     mother_event_reset_byte = 0;
-    object->handler = &forward_mother_event_update;
+    object->handler = &apply_object_setup_update_b;
     object->heading = 0;
 }

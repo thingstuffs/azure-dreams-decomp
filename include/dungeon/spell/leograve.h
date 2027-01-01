@@ -71,7 +71,7 @@ typedef struct OrbitProjectileBody {
     s16 polar_angle;
     s16 azimuth;
     s16 negative_x;     /* set when the target lies below the start in x */
-    ObjectNodeHeader *slots[3];     /* the three radial effects created for it */
+    ObjectNodeHeader *trail_nodes[3];     /* the three radial effects created for it */
 } OrbitProjectileBody;
 
 /* The sprite moves outward at a fixed angle as it grows. When its delay ends, it passes the spell and target

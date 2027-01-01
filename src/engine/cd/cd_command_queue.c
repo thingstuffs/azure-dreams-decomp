@@ -90,7 +90,7 @@ CdQueueEntry *enqueue_cd_command_record(s16 entry_type, void *entry_value, void 
 
     write_index = cd_command_write_index;
     cd_command_records[write_index].command = entry_type;
-    cd_command_records[write_index].argument.value = entry_value;
+    cd_command_records[write_index].argument.raw_command_argument = entry_value;
     cd_command_records[write_index].parameters.command.stream_flag = CD_STREAM_ALLOW_READY;
     if ((entry_type & CD_COMMAND_MASK) == CD_QUEUE_CALLBACK) {
         /* BYTES: the member named directly changes how the address of the entry is computed. */

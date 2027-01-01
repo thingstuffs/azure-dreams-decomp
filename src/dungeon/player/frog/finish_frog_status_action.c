@@ -24,7 +24,7 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, Spri
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         sprite->frameTable = player_frog_direction_frames;
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             sprite,
             player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
             0);
@@ -45,6 +45,6 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         body->action_timer = 8;
-        body->action_callback.player_handler = update_actor_commands_and_facing;
+        body->action_callback.player_handler = handle_player_frog_input;
     }
 }

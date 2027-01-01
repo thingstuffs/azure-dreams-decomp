@@ -7,7 +7,7 @@
 
 /* Subtract the color step, move the particle, mark it for removal if its lifetime expires, then advance its
  * animation. */
-void tick_object_motion_and_expire(ActorImpactEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_ifrit_particle(ActorImpactEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->color.word -= body->color_step;
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;

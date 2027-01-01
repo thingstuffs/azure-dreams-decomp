@@ -59,7 +59,7 @@ typedef struct RadialBandBody {
     FacingTravelSpell *owner;
     u8 pad_04[0x2];
     s16 frame;
-    s16 tick;
+    s16 color_tick;
     u16 duration;
     s16 tip_band_angle;
     s16 ring_band_angle;

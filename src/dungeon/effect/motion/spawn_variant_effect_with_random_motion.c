@@ -37,7 +37,7 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
     if (effect == NULL) {
         return;
     }
-    effect->update_callback = &update_scattered_particle;
+    effect->update_callback = &update_directed_or_scattered_particle;
     register_node(effect, project_sprite_chain);
     motion = effect->position;
     motion->x.w.i = pos_x;
@@ -51,7 +51,7 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
         motion->velocity_y.w.i = (rand() & 0x1F) - 0x10;
         motion->velocity_z.w.i = -8 - (rand() & 0x1F);
         effect_data->sprite_entries = random_motion_sprite_data_c;
-        select_record_entry_and_value(sprite, &random_motion_sprite_data_c, 0);
+        select_sprite_source_entry(sprite, &random_motion_sprite_data_c, 0);
         break;
     case RANDOM_MOTION_DIAGONAL_NEGATIVE_OFFSET:
         sprite->source = random_motion_variant_1_sprite_commands;
@@ -69,7 +69,7 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
         break;
     case RANDOM_MOTION_ALONG_VIEW:
         effect_data->sprite_entries = random_motion_sprite_data_a;
-        select_record_entry_and_value(sprite, &random_motion_sprite_data_a, 0);
+        select_sprite_source_entry(sprite, &random_motion_sprite_data_a, 0);
         motion->velocity_x.v = (rcos(view->camera_rotation.parts.viewAngle) << 7);
         velocity_y = rsin(view->camera_rotation.parts.viewAngle) << 7;
         motion->velocity_y.v = velocity_y;
@@ -77,7 +77,7 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
         break;
     case RANDOM_MOTION_AGAINST_VIEW:
         effect_data->sprite_entries = random_motion_sprite_data_b;
-        select_record_entry_and_value(sprite, &random_motion_sprite_data_b, 0);
+        select_sprite_source_entry(sprite, &random_motion_sprite_data_b, 0);
         motion->velocity_x.v = ((0 - rcos(view->camera_rotation.parts.viewAngle)) << 7);
         velocity_y = (0 - rsin(view->camera_rotation.parts.viewAngle)) << 7;
         motion->velocity_y.v = velocity_y;

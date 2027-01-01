@@ -7,6 +7,6 @@
 #include "town/data.h"
 
 /* Copy the script variable TOWN_VAR_ROW into carpenter_cached_row_index. */
-void cache_player_lookup_index(void) {
+void cache_carpenter_row_from_script(void) {
     carpenter_cached_row_index = town_scene_root->position->variables[TOWN_VAR_ROW];
 }

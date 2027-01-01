@@ -43,8 +43,8 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
 
 #include "engine/scene.h"
 
-/* Body of the floating number / icon widget (alloc_list_node flags 0x12): build_hud_button_label_widget and
- * build_item_icon_and_name_widget create it, install update_floating_number_widget_fade and register
+/* Body of the HUD label widget (alloc_list_node flags 0x12): build_hud_button_label_widget and
+ * build_item_icon_and_name_widget create it, install update_hud_label_fade and register
  * transform_linked_quad_batches, which reads the first three members as its batch head. */
 typedef struct FloatingNumberWidget {
     CommandSlot **command_list;
@@ -64,8 +64,8 @@ typedef struct FloatingNumberWidget {
                             * marks its two lists of glyphs with COMMAND_SLOT_WITH_NOTICE. */
 } FloatingNumberWidget;
 
-void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
-                                        struct SpriteFrameState *sprite_arg);
+void update_hud_label_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
+                           struct SpriteFrameState *sprite_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
  * command list that transform_linked_quad_batches walks (QuadBatch.commands points to lists of CommandSlot). */

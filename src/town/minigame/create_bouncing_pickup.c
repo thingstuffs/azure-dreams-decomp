@@ -28,6 +28,6 @@ void create_bouncing_pickup(BettingCoin *coin, ObjectPosition *source_motion) {
         part->color.word = COLOR_NEUTRAL;
         part->flags |= SPRITE_HIDDEN;
         payload->interaction_script = interaction_script;
-        init_scene_node_mode_1(&payload->scene, allocated->position, casino_pickup_bounds);
+        init_scene_script_collider(&payload->scene, allocated->position, casino_pickup_bounds);
     }
 }

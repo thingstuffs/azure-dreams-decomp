@@ -27,7 +27,7 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
     if (entity_ref->action_callback.handler != NULL) {
         entity_ref->action_callback.handler(entity_ref, position, sprite, entity_ref);
     }
-    actor_brightness_callbacks[entity_ref->action_id](entity_ref, position, sprite, entity_ref);
+    volcano_rock_callbacks[entity_ref->action_id](entity_ref, position, sprite, entity_ref);
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
             advance_sprite_animation_and_textures(sprite);

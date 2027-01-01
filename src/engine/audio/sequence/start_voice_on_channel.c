@@ -9,8 +9,8 @@
 #include "engine/audio/bank_table.h"
 
 /* Start an effect tone on the requested SPU voice. Return its index or VOICE_SLOT_NONE. */
-s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
-                           s16 left_gain, s16 right_gain) {
+s16 start_effect_tone_on_voice(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
+                               s16 left_gain, s16 right_gain) {
     SpuVoiceAttr voice_request;
     s32 voice_index;
     SoundBankData *bank_data;

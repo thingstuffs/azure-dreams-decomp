@@ -19,7 +19,8 @@ void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPositi
 
     object_index_slots[object->slot].motion_id = 0;
     spawn_entry = object->spawn_entry;
-    if (spawn_entry != NULL && SPAWN_WORD_IS_KEY(creation_argument = spawn_entry->creation_argument.value)) {
+    if (spawn_entry != NULL &&
+        SPAWN_WORD_IS_KEY(creation_argument = spawn_entry->creation_argument.resource_key_or_address)) {
         u32 table_select = (creation_argument >> OBJECT_SET_BANK_SHIFT) & 1;
         u32 record_index = (creation_argument >> OBJECT_SET_GROUP_SHIFT) & OBJECT_SET_GROUP_MASK;
 

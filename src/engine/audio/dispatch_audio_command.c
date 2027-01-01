@@ -6,7 +6,7 @@
 #include "engine/audio/commands.h"
 #include "shared/audio_commands.h"
 
-void dispatch_audio_command(s32 code) {
+void dispatch_sequence_command(s32 code) {
     u16 packed_code = code;
     u8 control;
     SoundPlaybackState *state;

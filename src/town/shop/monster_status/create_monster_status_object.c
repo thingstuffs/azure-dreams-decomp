@@ -17,7 +17,7 @@ ObjectNodeHeader *create_monster_status_object(struct ActorRecord *actor, s32 sl
     object = alloc_flagged_object_node(0);
     status = NODE_BODY(object);
     if (object != NULL) {
-        if (alloc_monster_status_parts(status, TOWN_STATUS_PART_COUNT) != 0) {
+        if (try_alloc_monster_status_parts(status, TOWN_STATUS_PART_COUNT) != 0) {
             object->sprite = (struct SpriteFrameState *)&status->display;
             status->display.next = link_monster_status_display_entries(status->parts);
             init_monster_status_object(status, actor, slot_index, x, y, z);

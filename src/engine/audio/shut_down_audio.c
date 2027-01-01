@@ -5,7 +5,7 @@
 #include "slus.h"
 #include "engine/audio.h"
 
-/* Stops active playback, releases all four channels, and runs audio cleanup. */
+/* Stops active playback, releases all four sound banks, and runs audio cleanup. */
 void shut_down_audio(void) {
     s16 bank_slot;
 
@@ -16,7 +16,7 @@ void shut_down_audio(void) {
     key_off_all_voices(0);
 
     for (bank_slot = 0; bank_slot < 4; bank_slot++) {
-        release_enabled_sound_channel(bank_slot);
+        release_loaded_sound_bank(bank_slot);
     }
 
     audio_reset_and_release_sequence_banks();

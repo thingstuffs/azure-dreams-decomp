@@ -20,7 +20,7 @@
  * call are called only from near by. */
 
 /* Build the outline and gradient fill for the item menu row panel. */
-void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands) {
+void init_item_menu_row_panel(struct OutlinedGradientCommands *commands) {
     init_packet_pair_and_gradient(commands, &item_menu_gradient_panel_rectangle);
 }
 
@@ -31,7 +31,7 @@ void init_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHead
     transition->item_index = item_index;
     transition->motion.entry_count = entry_count;
     transition->entry_ids = entry_ids;
-    init_item_menu_sub_record_pair(&transition->row_panel);
+    init_item_menu_row_panel(&transition->row_panel);
 }
 
 /* Initialize a list object's configuration, position, and display entries. */
@@ -43,8 +43,8 @@ void init_item_menu_list_display(ItemMenuTransition *list_display, ObjectNodeHea
     init_item_menu_list_entries(list_display);
 }
 
-/* Allocates menu display entries, copies the default vector, and shares it among the entries on success. */
-static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 entry_count) {
+/* Allocates the item list's display parts, copies the default vector, and shares it among the parts on success. */
+static s32 try_alloc_item_menu_list_parts(ItemMenuTransition *transition, s32 entry_count) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(transition->allocations, entry_count, 8);
 
@@ -59,7 +59,7 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 e
     return success;
 }
 
-/* Creates a linked item menu display at the requested position and cleans up if resource loading fails. */
+/* Creates a linked item menu display at the requested position and cleans up if the allocation fails. */
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 item_index,
                                                      s32 entry_count, u8 *entry_ids) {
     ObjectNodeHeader *object;
@@ -68,7 +68,7 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
     object = alloc_list_node(0, &parent->next);
     if (object != NULL) {
         payload = NODE_BODY(object);
-        if (load_item_menu_display_resource(payload, ITEM_ROW_PART_COUNT) != 0) {
+        if (try_alloc_item_menu_list_parts(payload, ITEM_ROW_PART_COUNT) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
             payload->position_links.next = link_item_menu_display_entries(payload->parts);
             init_item_menu_list_display(payload, parent, item_index, entry_count, x, y, entry_ids);

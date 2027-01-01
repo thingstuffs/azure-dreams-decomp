@@ -24,7 +24,7 @@ void update_carried_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         direction_frames = uboat_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
-        if (body->tail.scratch.u_boat.state == 0) {
+        if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
             create_owner_linked_directional_object(body, position, sprite);
         }
     }

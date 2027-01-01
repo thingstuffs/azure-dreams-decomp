@@ -3,7 +3,7 @@
 #include "town/shop.h"
 
 /* Build amount and status labels for up to ten items on the current page. Leave unused slots untouched. */
-void fill_ten_paged_entry_slots(ItemMenuPart **outputs, StoragePage *page_info, DungeonItemEntry **entries_base) {
+void fill_item_page_labels(ItemMenuPart **outputs, StoragePage *page_info, DungeonItemEntry **entries_base) {
     s32 i;
     s32 entry_index = page_info->current * ITEM_MENU_PAGE_SIZE;
 

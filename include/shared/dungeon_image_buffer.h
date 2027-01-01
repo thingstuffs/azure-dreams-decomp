@@ -17,7 +17,7 @@ typedef struct FloorSpawnTables {
  * UNION: the load that filled the area last decides. A sprite sheet: register_and_upload_three_slot_sprite_resource uploads the one that is here,
  * register_and_upload_sprite_resource the one at sprite_resource_image_buffer, which points here except while a replacement loads
  * its new familiar. Or the spawn tables of the floor, which load_floor_spawn_tables copies out at once. Or, as bytes, the
- * image pack of a monster's second scene: select_record_entry_and_value reads a record at an offset the monster files add.
+ * image pack of a monster's second scene: select_sprite_source_entry reads a record at an offset the monster files add.
  * Or the nodes of the bomb traps: for each explosion the timer first, then its four rays (create_bomb_trap_explosion). */
 typedef union DungeonLoadArea {
     SpriteSheetImage sheet;

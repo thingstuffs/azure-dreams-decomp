@@ -884,7 +884,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         transform->velocity_z.w.i = rand() & 7;
         sprite = effect->sprite;
         sprite->color.word = COLOR_NEUTRAL;
-        select_record_entry_and_value(sprite, &falling_fading_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &falling_fading_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

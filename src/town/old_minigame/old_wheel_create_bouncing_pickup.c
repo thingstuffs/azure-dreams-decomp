@@ -28,6 +28,6 @@ void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *
         part->color.word = COLOR_NEUTRAL;
         part->flags |= SPRITE_HIDDEN;
         payload->interaction_script = interaction_script;
-        func_8023FA58(&payload->scene, object->position, old_wheel_pickup_bounds);
+        old_minigame_init_scene_collider(&payload->scene, object->position, old_wheel_pickup_bounds);
     }
 }

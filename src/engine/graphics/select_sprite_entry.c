@@ -9,7 +9,7 @@
 #include "slus.h"
 
 /* Select the indexed sprite source, copy the first entry's tick count and clear SPRITE_ANIM_DONE. */
-void select_record_entry_and_value(void *sprite_alias, void *entry_table, short index) {
+void select_sprite_source_entry(void *sprite_alias, void *entry_table, short index) {
     SpriteFrameState *sprite = sprite_alias;
     SpriteSourceEntry *frames = entry_table;
     SpriteSourceEntry *entry;
@@ -34,7 +34,7 @@ void select_sprite_entry(SpriteFrameState *sprite, s16 table_index, s16 entry_in
 }
 
 /* Set SPRITE_DOUBLE_OFFSETS on the sprite, then select the sprite entry given by index and offset. */
-void select_sprite_entry_with_flag(SpriteFrameState *sprite, short index, short offset) {
+void select_sprite_entry_with_double_offsets(SpriteFrameState *sprite, short index, short offset) {
     sprite->flags |= SPRITE_DOUBLE_OFFSETS;
     select_sprite_entry(sprite, index, offset);
 }

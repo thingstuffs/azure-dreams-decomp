@@ -11,6 +11,6 @@ void prepend_motion_list_collider(SceneCollider *collider);
 void append_motion_list_collider(SceneCollider *collider);
 
 void update_record_overlap_node(SceneCollider *collider);
-s32 has_attached_state_type_1_or_3(SceneCollider *collider);
+s32 has_selected_script_trigger(SceneCollider *collider);
 
 #endif

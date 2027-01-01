@@ -2,7 +2,6 @@
 # places: 8154
 monster	index	name	count	reason
 arachne	0x01	func_80173614	1	a routine inside a file of several: no row of its own in config/names.tsv
-ashra	0x10	complete_actor_jump_to_destination	1	goes with its fold: two sources do the same work
 ashra	0x16	finish_arachne_fall	1	goes with its fold: two sources do the same work
 ashra	frame	update_entity_facing_motion_and_ground	1	an old name of a further place: its source has the name of the role
 barong	0x10	update_actor_hop_action	1	an old name of a further place: its source has the name of the role
@@ -17,7 +16,6 @@ beldo	0x12	advance_overlay_actor_action	1	an old name of a further place: its so
 beldo	0x12	advance_variant_actor_action	1	an old name of a further place: its source has the name of the role
 beldo	0x14	func_800AB89C	1	no source of the dungeon stands at this address
 beldo_large	0x08	start_beldo_transition_script	1	does more: it starts the scene that ends the fight
-block	0x16	resume_actor_after_action_flag	1	goes with its fold: two sources do the same work
 clown	0x12	update_actor_motion_variant	1	an old name of a further place: its source has the name of the role
 death	0x16	finish_clown_fall	1	goes with its fold: two sources do the same work
 dreamin	0x12	advance_ability_action	1	an old name of a further place: its source has the name of the role
@@ -51,13 +49,13 @@ mandara	0x12	update_item_slot_action	1	an old name of a further place: its sourc
 manoeva_item_disguise	0x05	unlink_and_remove_actor	1	the item disguise leaves the floor at once
 manoeva_item_disguise	frame	update_manoeva_item_disguise_motion	1	it updates no facing
 maximum	frame	update_entity_facing_motion_and_ground	1	an old name of a further place: its source has the name of the role
-metal	0x16	resume_actor_after_action_flag	1	goes with its fold: two sources do the same work
+metal	0x16	finish_block_fall	1	goes with its fold: two sources do the same work
 noise	0x0D	update_sleeping_block	1	goes with its fold: two sources do the same work
 noise	0x12	advance_ability_action_and_reset_state	1	an old name of a further place: its source has the name of the role
 noise	0x12	update_ability_actor_action	1	an old name of a further place: its source has the name of the role
 noise	0x12	update_actor_ability_action	1	an old name of a further place: its source has the name of the role
-noise	0x16	resume_actor_after_action_flag	1	goes with its fold: two sources do the same work
-nyuel	0x12	update_actor_spell_action	1	made for Volcano: one slot of Nyuel takes it too
+noise	0x16	finish_block_fall	1	goes with its fold: two sources do the same work
+nyuel	0x12	update_volcano_spell_cast	1	made for Volcano: one slot of Nyuel takes it too
 nyuel	0x16	finish_clown_fall	1	goes with its fold: two sources do the same work
 picket	0x12	update_action_movement_landing_and_recovery	1	an old name of a further place: its source has the name of the role
 picket	0x12	update_picket_move_action_slot_a	1	an old name of a further place: its source has the name of the role
@@ -104,11 +102,9 @@ tyrant	0x12	advance_actor_animation_and_reset_motion	1	an old name of a further 
 tyrant	0x12	advance_actor_animation_and_reset_movement	1	an old name of a further place: its source has the name of the role
 tyrant	0x12	advance_the_actor_animation_state_reset_movement_finishes_at_8015_a_9_d_4	1	an old name of a further place: its source has the name of the role
 tyrant	0x17	advance_eight_step_sink_animation	1	an old name of a further place: its source has the name of the role
-unicorn	0x10	complete_actor_jump_to_destination	1	goes with its fold: two sources do the same work
 univern	0x08	create_anchored_directional_object	1	the name of the file: the routine has no row of its own in config/names.tsv
 univern	0x08	func_80173614	1	a routine inside a file of several: no row of its own in config/names.tsv
 viper	0x10	hop_monster_to_tile_and_finish_move	1	goes with its fold: two sources do the same work
-volcano	0x12	update_actor_spell_action	1	made for Volcano: one slot of Nyuel takes it too
 zu	0x12	advance_item_action_variant_b	1	an old name of a further place: its source has the name of the role
 zu	0x12	update_actor_ability_action_and_effects	1	an old name of a further place: its source has the name of the role
 zu	0x12	update_actor_item_target_action	1	an old name of a further place: its source has the name of the role

@@ -2,6 +2,6 @@
 #include "town/shop.h"
 #include "town/shop/storage_menu.h"
 
-void update_storage_display_node(ObjectNodeHeader *node) {
-    update_storage_display(NODE_BODY(node));
+void refresh_stored_item_page_node(ObjectNodeHeader *node) {
+    refresh_stored_item_page(NODE_BODY(node));
 }

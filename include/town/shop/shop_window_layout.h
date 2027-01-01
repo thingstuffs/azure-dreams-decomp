@@ -40,9 +40,9 @@ typedef struct ShopWindow {
     /* 0x34 */ ShopPanelCommands header_record; /* the header panel's command list (build_shop_panel_records) */
     /* 0x94 */ MenuDisplayBlock display; /* the window's display block (init_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
-    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (alloc_shop_window_widgets) */
+    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (try_alloc_shop_window_widgets) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
-    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle alloc_shop_window_widgets stores */
+    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle try_alloc_shop_window_widgets stores */
     /* 0xD0 */ void *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 

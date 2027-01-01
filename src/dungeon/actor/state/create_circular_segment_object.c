@@ -13,7 +13,7 @@
 
 /* Load the package if needed and create the background cylinder. Use CYLINDER_SUMMIT_ROTATE
  * on the story summit, CYLINDER_SCROLL in the second tower and CYLINDER_ROTATE elsewhere. */
-void create_circular_segment_object(s16 package_index) {
+void create_background_cylinder(s16 package_index) {
     s8 *loaded_index;
     s32 mode;
     ObjectPhaseBody *obj_state;

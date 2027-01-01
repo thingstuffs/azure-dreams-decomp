@@ -17,7 +17,7 @@ char *format_fullwidth_decimal(u32 value, char *out) {
         digit++;
     } while (value != 0);
 
-    digit = reverse_buffer_bytes(digits, digit_count);
+    digit = reverse_bytes_b(digits, digit_count);
     do {
         *out++ = FULLWIDTH_ALNUM_LEAD;
         *out++ = *digit++ + SJIS_DIGIT_ZERO_TRAIL;

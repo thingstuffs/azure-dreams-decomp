@@ -42,9 +42,9 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
     s32 signed_height;
     s32 height_offset;
 
-    if (body->tail.scratch.beldo_large.step == 0 && !(GAME_STATE->log.head.flags & LOG_PLAYBACK) &&
+    if (body->tail.scratch.beldo_large.opening_script_queued == 0 && !(GAME_STATE->log.head.flags & LOG_PLAYBACK) &&
         (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
-        body->tail.scratch.beldo_large.step = 1;
+        body->tail.scratch.beldo_large.opening_script_queued = 1;
         queue_pool_service_script(beldo_first_update_pool_script);
         body->creature.pending_turn_updates = 0;
         body->action_phase = 0;

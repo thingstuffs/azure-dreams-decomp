@@ -54,9 +54,9 @@ s32 old_snowball_initialize(void) {
         actor = NODE_BODY(node);
         actor->sequence = root;
         render_state->scale_x = render_state->scale_y = ONE;
-        old_minigame_select_record_entry_and_value(render_state, collection_actor_jump_frames, 0);
+        old_minigame_select_sprite_source_entry(render_state, collection_actor_jump_frames, 0);
         render_state->color.word = COLOR_NEUTRAL;
-        func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
+        old_minigame_init_scene_node_mode_2(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }
 
     column_index = SNOWBALL_LAST_ROUND;

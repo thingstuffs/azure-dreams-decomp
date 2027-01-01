@@ -29,7 +29,7 @@ struct ScriptController;
 s32 is_list_nonempty(struct ScriptController *controller);
 
 /* is_script_list_nonempty.c */
-void is_script_list_nonempty(void);
+void check_runtime_window_list(void);
 
 /* script_end_message.c */
 void script_end_message(struct MessageWindow *window);
@@ -119,7 +119,7 @@ void set_script_address(u8 *script);
 void set_script_record_buffer(u8 *commands);
 
 /* set_script_record_byte.c */
-void set_script_record_byte(s32 value);
+void set_runtime_script_text_speed(s32 value);
 
 /* start_script.c */
 void start_script(u8 *script);

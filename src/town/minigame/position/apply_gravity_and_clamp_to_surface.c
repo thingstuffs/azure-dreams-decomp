@@ -6,7 +6,7 @@
 void apply_gravity_and_clamp_to_surface(s32 unused, ObjectPosition *position) {
     s32 ground_height;
 
-    ground_height = func_8025E01C(position);
+    ground_height = old_minigame_query_ground_height(position);
     position->velocity_z.v += 0x1D000;
     if (ground_height < position->z.w.i) {
         position->z.w.i = ground_height;

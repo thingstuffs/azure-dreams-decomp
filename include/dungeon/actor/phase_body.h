@@ -10,7 +10,7 @@ enum CylinderMotion {
     CYLINDER_ROTATE_AND_OSCILLATE = 3
 };
 
-/* Payload allocated by create_circular_segment_object and updated by update_object_phase_counters. */
+/* Payload allocated by create_background_cylinder and updated by update_object_phase_counters. */
 typedef struct ObjectPhaseBody {
     u16 ticks;
     s16 state;

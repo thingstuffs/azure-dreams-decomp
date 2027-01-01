@@ -29,7 +29,7 @@ ObjectNodeHeader *create_random_rotation_effect_sprite(struct OrbitBurstSpell *o
         body = NODE_BODY(object);
         body->owner = owner;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(visual, orbit_burst_effect_sprite_entries, 0);
+        select_sprite_source_entry(visual, orbit_burst_effect_sprite_entries, 0);
         visual->scale_x = visual->scale_y = ONE;
         random_value = rand();
         visual->angle_z = (random_value % 4096);

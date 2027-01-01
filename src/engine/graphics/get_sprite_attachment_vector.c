@@ -13,7 +13,7 @@ SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, Sprite
     u16 part_index_offset;
     SpritePartCommand *entry;
 
-    entry = find_last_flagged_record_by_id(table, entry_id, &part_index_offset);
+    entry = find_last_sprite_attachment_by_id(table, entry_id, &part_index_offset);
     if (entry != NULL) {
         transform_sprite_attachment_point(sprite, entry, &vector);
         out_vec->vx = vector.vx;

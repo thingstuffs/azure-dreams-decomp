@@ -66,13 +66,13 @@ struct ObjectNodeHeader *create_monster_status_object(struct ActorRecord *actor,
 ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner);
 
 /* initialize_storage_menu_slots.c */
-void init_storage_menu_slots(struct AlternateStorageOwner *menu);
+void init_carried_item_menu_slots(struct AlternateStorageOwner *menu);
 
 /* initialize_item_menu_object_slots.c */
 void init_item_menu_object_slots(ItemMenuObject *object);
 
 /* initialize_storage_menu_resources.c */
-s32 alloc_storage_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
+s32 try_alloc_storage_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
 
 /* ease_paired_objects_to_presets.c */
 struct ItemMenuInputObject;
@@ -98,7 +98,7 @@ void append_town_item(const DungeonItemEntry *item);
 void apply_shop_object_slot_colors(ObjectNodeHeader *node);
 
 /* set_advance_inner_value_callback.c */
-void set_advance_inner_value_callback(ObjectNodeHeader *object);
+void start_money_panel_exit(ObjectNodeHeader *object);
 
 /* start_closing_item_move_menu.c */
 void start_closing_item_move_menu(ObjectNodeHeader *object);

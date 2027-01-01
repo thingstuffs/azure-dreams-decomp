@@ -5,7 +5,7 @@
 /* Interpolate toward the saved coordinates, then snap and restore heading on expiry. */
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position,
                                           SpriteFrameState *sprite) {
-    position->z.w.i = get_clamped_transform_coordinate(position);
+    position->z.w.i = get_clamped_ground_height(position);
     if (--object->timer <= 0) {
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;

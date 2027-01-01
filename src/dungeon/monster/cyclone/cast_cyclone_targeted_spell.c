@@ -248,7 +248,7 @@ void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             u32 child_flags;
 
             removal_flags = object_removal_flags;
-            body->tail.scratch.cyclone.correction_count = 0;
+            body->tail.scratch.cyclone.bob_frame = 0;
             body->action_data.height = 0;
             body->height_offset.v = 0;
             child = body->action_work.effect_node;

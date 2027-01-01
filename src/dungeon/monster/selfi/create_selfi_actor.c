@@ -62,7 +62,7 @@ ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor_alias->route_room = ROUTE_ROOM_NONE;
         actor_alias->action_callback.handler = update_selfi_turn;
         actor_alias->action_phase = 0;
-        actor_alias->tail.scratch.ghosh_boss.boss_active = 0;
+        actor_alias->tail.scratch.selfi.turn_choice_enabled = 0;
         sprite->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(actor_alias, position, sprite, spawned_actor);
     }

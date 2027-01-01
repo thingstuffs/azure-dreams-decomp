@@ -1240,7 +1240,7 @@ address, selection rule or bound in the tool can change the derived claims.
   the descriptors and tables and leave the transfer payloads uninterpreted.
 - **Dungeon callback modules.** Both loaded floor modules supply track
   records whose nonzero callback selectors pass through
-  `run_indexed_callback_list` to `load_indexed_item_module`. The census
+  `run_indexed_callback_list` to `load_floor_callback_module`. The census
   checks both floor dispatch bodies and the indexed reader chain against
   the disc, follows the selectors to the packed read descriptors and
   verifies each selected sector extent. Compiled code, compiled data and
@@ -1258,7 +1258,7 @@ address, selection rule or bound in the tool can change the derived claims.
   former untyped holes belong entirely to consumed compressed inputs.
 - **Dungeon floor graphics packages.** Both loaded floor builders pass the
   track record's graphics index or a generated index from 3 through 26 to
-  `create_circular_segment_object`. On an index change, the creator passes
+  `create_background_cylinder`. On an index change, the creator passes
   it through the resident package table to `file_load_com`. The census
   checks both builders, the creator and the resident readers, then
   verifies the selected sector extents. Each package has two compressed

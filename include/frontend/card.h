@@ -114,10 +114,10 @@ CommandSlot *card_background_init_selected_prims(CommandSlot *slot);
 void card_background_layout_entries(struct CardBackgroundBody *background);
 
 /* card_background_set_word.c */
-void card_background_set_word(struct CardBackgroundBody *background, struct ObjectNodeHeader *owner);
+void card_background_set_owner(struct CardBackgroundBody *background, struct ObjectNodeHeader *owner);
 
 /* card_boot_update_slot_outputs.c */
-void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *changed);
+void card_dev_set_paired_choice_animations(CardDevSlotMenu *panel, s32 *enabled, s32 *changed);
 
 /* card_build_selected_slot_details.c */
 void card_build_selected_slot_details(struct CardDevSlotDetails *panel);
@@ -130,7 +130,7 @@ void card_boot_update_paired_choice_animations(struct ObjectNodeHeader *base_add
 s32 card_dev_start_load_after_clear(void);
 
 /* card_dev_begin_option_row_transition.c */
-void card_dev_begin_option_row_transition(ObjectNodeHeader *object, s32 target_row);
+void card_dev_start_command_selection_transition(ObjectNodeHeader *object, s32 target_row);
 
 /* card_dev_bind_panel_template.c */
 MenuDisplayNode *card_dev_bind_panel_template(CardMenuDisplayNode **entries);
@@ -154,7 +154,7 @@ void card_dev_cache_slot_summary(void);
 s32 card_dev_calc_remaining_8k_blocks(s32 entry_count);
 
 /* card_dev_clear_object_state.c */
-void card_dev_clear_object_state(CardDevMenu10 *window);
+void card_dev_stop_slot_window_updates(CardDevMenu10 *window);
 
 /* card_dev_clear_op_no_card.c */
 s32 card_dev_clear_op_no_card(void);
@@ -256,7 +256,7 @@ void card_dev_advance_slot_stream_pair(CardDevSlotMenu *panel);
 void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector);
 
 /* card_dev_layout_option_entries.c */
-void card_dev_layout_option_entries(CardDevMenu10 *window);
+void card_dev_layout_dungeon_save_badge(CardDevMenu10 *window);
 
 /* card_dev_layout_occupied_slot_entries.c */
 void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window);
@@ -304,13 +304,13 @@ void release_card_screen_parts(ObjectNodeHeader *node);
 void card_dev_release_slot_window_texts(CardDevMenu10 *window);
 
 /* card_dev_refresh_slot_outputs.c */
-void card_dev_refresh_slot_outputs(ObjectNodeHeader *node, s32 *enabled, s32 *changed);
+void card_dev_update_paired_choice_animations(ObjectNodeHeader *node, s32 *enabled, s32 *changed);
 
 /* card_dev_reset_object_tint.c */
 void card_dev_reset_object_tint(CardDevSlotWindow *window);
 
 /* card_dev_run_init_hook.c */
-void card_dev_run_init_hook(CardSaveOperationBody *menu, struct ObjectNodeHeader *request);
+void card_dev_forward_load_screen_request(CardSaveOperationBody *menu, struct ObjectNodeHeader *request);
 
 /* card_dev_erase_temp_slot_file.c */
 void card_dev_erase_temp_slot_file(void);
@@ -325,13 +325,13 @@ void card_dev_prompt_delete_or_report_empty_slot(CardSaveOperationBody *task);
 void card_dev_select_background_draw_commands(struct CardBackgroundBody *background);
 
 /* card_dev_set_object_value.c */
-void card_dev_set_object_value(CardSaveOperationBody *menu, struct ObjectNodeHeader *request);
+void card_dev_set_slot_menu_request(CardSaveOperationBody *menu, struct ObjectNodeHeader *request);
 
 /* cardslot.c */
 void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection);
 
 /* card_dev_set_word.c */
-void card_dev_set_word(CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
+void card_dev_set_command_panel_owner(CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 
 /* card_dev_show_copy_failure_notice.c */
 void card_dev_show_copy_failure_notice(struct ObjectNodeHeader *owner);
@@ -400,13 +400,13 @@ void card_dev_start_loaded_game_scene(CardSaveOperationBody *menu);
 void card_dev_store_save_xor_checksum(CardDevSaveWork *save);
 
 /* card_dev_store_word.c */
-void card_dev_store_word(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
+void card_boot_set_command_panel_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 
 /* card_dev_update_save_destination_highlight.c */
 void card_dev_update_save_destination_highlight(CardDevSaveDestinationScreen *screen);
 
 /* card_dev_update_menu_input.c */
-void card_dev_update_menu_input(CardSaveOperationBody *root);
+void card_dev_update_copy_destination_selection(CardSaveOperationBody *root);
 
 /* card_dev_update_save_slot_selection.c */
 void card_dev_update_save_slot_selection(CardSaveOperationBody *menu);
@@ -449,14 +449,14 @@ void card_boot_build_slot_path(char *dest, s32 suffix_index);
 void card_info_set_value_and_refresh(struct ObjectNodeHeader *object, s32 selected_slot);
 
 /* card_save_request.c */
-void card_boot_set_save_menu_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request);
-void card_boot_initialize_save_menu_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request);
+void card_boot_store_save_screen_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request);
+void card_boot_forward_save_screen_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request);
 
 /* slot_menu_request.c */
-void card_boot_initialize_slot_menu_request(struct CardSlotMenuState *menu, struct ObjectNodeHeader *request);
+void card_boot_forward_load_and_manage_screen_request(struct CardSlotMenuState *menu, struct ObjectNodeHeader *request);
 
 /* save_menu_completion.c */
-void release_card_records_and_request_scene_state_three(CardSaveMenuBody *menu);
+void card_boot_close_save_menu_and_request_title(CardSaveMenuBody *menu);
 void card_boot_refresh_five_slot_objects(CardSaveMenuBody *menu);
 
 /* slot_window_refresh.c */
@@ -473,7 +473,7 @@ void card_sme_resume_input_when_task_done(CardChooserBody *menu);
 void card_sme_release_entry_text(CardDevMenu4 *panel);
 
 /* card_sme_set_word.c */
-void card_sme_set_word(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner);
+void card_dev_set_save_heading_owner(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner);
 
 /* center_card_dialog_frame.c */
 void center_card_dialog_frame(CardDevDialogDisplay *dialog);
@@ -483,7 +483,7 @@ void card_dev_reset_operation_and_drain_events(void);
 
 /* dismiss_card_message_when_result_zero.c */
 void dismiss_card_message_when_result_zero(struct CardDevDialogDisplay *dialog);
-void layout_last_row_item(CardDevDialogDisplay *dialog);
+void card_dev_update_message_choice_highlight(CardDevDialogDisplay *dialog);
 
 /* layout_slot_window_entries.c */
 void layout_slot_window_entries(CardDevMenu10 *window);
@@ -492,11 +492,11 @@ void layout_slot_window_entries(CardDevMenu10 *window);
 void card_dev_release_dialog_texts(CardDevDialogDisplay *dialog);
 
 /* set_value_output_position.c */
-void set_value_output_position(struct SettingsOwnerLinkedBody *body, ObjectPosition *position,
-                               struct SpriteFrameState *sprite);
+void update_settings_cursor(struct SettingsOwnerLinkedBody *body, ObjectPosition *position,
+                            struct SpriteFrameState *sprite);
 
 /* find_text_word_bounds.c */
-void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *chars_before_out);
+void card_dev_measure_dialog_choice_word(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *chars_before_out);
 
 /* card_dev_start_slot_load_or_report_empty.c */
 void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task);
@@ -529,7 +529,8 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
 void init_menu_entry_pointers(struct CardDevDialogDisplay *dialog, s32 entry_count);
 
 /* init_menu_row_entry.c */
-ColorCommand *init_menu_row_entry(CardDevDialogDisplay *unused_dialog, ColorCommand *command, s32 glyph_count);
+ColorCommand *card_dev_build_choice_highlight_packet(CardDevDialogDisplay *unused_dialog, ColorCommand *command,
+                                                     s32 glyph_count);
 
 /* mark_node_for_removal.c */
 void mark_node_for_removal(unsigned short *node_body);
@@ -549,7 +550,7 @@ typedef struct CardDevAllocatedObject {
 } CardDevAllocatedObject;
 
 CardDevAllocatedObject *create_card_object(s32 unused, s32 *result_slot, s32 init_index);
-void refresh_object_value(ObjectNodeHeader *node);
+void store_card_result_and_mark_for_removal(ObjectNodeHeader *node);
 
 /* card_dev_recheck_selected_channel.c */
 void card_dev_recheck_selected_channel(void);
@@ -615,7 +616,7 @@ struct CardSaveOperationBody;
 
 /* card_dev_show_please_wait_notice at 0x8040311C. */
 
-/* card_dev_begin_option_row_transition at 0x80403D7C. */
+/* card_dev_start_command_selection_transition at 0x80403D7C. */
 
 /* card_dev_show_delete_failure_notice at 0x804033C4. */
 

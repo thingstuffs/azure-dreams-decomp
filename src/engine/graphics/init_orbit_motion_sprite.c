@@ -29,7 +29,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner
 
     render_state = object->sprite;
     render_state->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(render_state, orbit_motion_sprite_source, 0);
+    select_sprite_source_entry(render_state, orbit_motion_sprite_source, 0);
 
     render_state->scale_x = render_state->scale_y = ONE;
     register_node(object, draw_linked_sprites);

@@ -54,7 +54,7 @@ void update_u_boat_surface(ActorRecord *body, ObjectPosition *position, SpriteFr
                 body->action_timer = 5;
                 body->action_phase++;
                 body->tail.scratch.u_boat.step++;
-                if (body->tail.scratch.u_boat.state == 0) {
+                if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                     create_owner_linked_directional_object(body, position, sprite);
                 }
             }

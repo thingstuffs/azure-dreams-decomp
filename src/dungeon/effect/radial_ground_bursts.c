@@ -88,7 +88,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin) {
                 velocity_y = motion->velocity_y.v;
                 effect_state->acceleration_z = 0x2000;
                 effect_state->acceleration_y = -velocity_y >> 6;
-                select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+                select_sprite_source_entry(sprite, directional_sprite_entries, 0);
                 sprite->color.word = COLOR_NEUTRAL;
                 sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;

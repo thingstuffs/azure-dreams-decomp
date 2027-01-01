@@ -54,7 +54,7 @@ ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spaw
         sprite->tile_y = saved_tile_y;
         sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, volcano_rock_sprite_sources, 0);
+        select_sprite_source_entry(sprite, volcano_rock_sprite_sources, 0);
         object->update_callback = &update_volcano_rock;
         entity->action_callback.handler = update_volcano_rock_turn;
         sprite->room_index =

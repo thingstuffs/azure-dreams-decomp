@@ -119,7 +119,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
                 return NULL;
             }
-            resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
+            resource_slot = select_monster_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
                 return NULL;
             }
@@ -139,7 +139,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             return NULL;
 
         case ENTITY_LOAD_REPLACE:
-            resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
+            resource_slot = select_monster_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
                 return NULL;
             }
@@ -196,8 +196,8 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
         switch (entity_load_phase) {
         case ENTITY_LOAD_BEGIN:
             load_kind = MONSTER_SLOT_FAMILIAR;
-            resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species - 1,
-                                                                load_kind);
+            resource_slot = select_monster_resource_slot(entity->creature.species - 1,
+                                                         load_kind);
             if (resource_slot != NULL) {
                 entity->creature.species--;
                 set_packed_2bit_flag(entity->creature.species, CATALOG_MARK_AVAILABLE);
@@ -223,7 +223,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             break;
 
         case ENTITY_LOAD_REPLACE:
-            resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_FAMILIAR);
+            resource_slot = select_monster_resource_slot(entity->creature.species, MONSTER_SLOT_FAMILIAR);
             if (resource_slot == NULL) {
                 return NULL;
             }

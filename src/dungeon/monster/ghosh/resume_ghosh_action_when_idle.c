@@ -28,7 +28,7 @@ void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_pos
             body->tail.scratch.ghosh.mode = GHOSH_END_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             body->action_phase = 0;
-            body->action_callback.handler = update_main_actor_action_and_facing;
+            body->action_callback.handler = update_ghosh_turn;
         }
     }
 }

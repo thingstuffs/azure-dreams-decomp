@@ -12,8 +12,8 @@ void set_sprite_animation_frame(SpriteFrameState *sprite, s16 frame_group, s16 f
     u16 frame_value;
     u8 divisor;
 
-    texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, frame_group,
-                                                                                               frame_index, slot_index);
+    set_sprite_frame_and_request_upload(sprite, frame_group,
+                                        frame_index, slot_index);
     register_sprite_slot(sprite, slot_index);
 
     frame = sprite->frame_entry;

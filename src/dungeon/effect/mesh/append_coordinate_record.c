@@ -4,7 +4,7 @@
 #include "slus/owned_800448BC.h"
 
 /* Append a new tile only if fewer than 64 are listed. Store its height for height-based fading or 0x8000 otherwise. */
-void append_coordinate_record(s32 x, s32 y, s32 height, s32 fade_with_height) {
+void append_dungeon_see_through_tile(s32 x, s32 y, s32 height, s32 fade_with_height) {
     s32 has_room;
     s16 record_x;
     s16 record_y;

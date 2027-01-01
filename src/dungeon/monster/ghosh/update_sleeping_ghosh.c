@@ -116,7 +116,7 @@ void update_sleeping_ghosh(ActorRecord *body, ObjectPosition *position, SpriteFr
         dir_table_2 = ghosh_wake_direction_frames;
         SELECT_VIEW_FRAMES(sprite, dir_table_2, actor->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = update_main_actor_action_and_facing;
+            body->action_callback.handler = update_ghosh_turn;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -127,7 +127,7 @@ void update_sleeping_ghosh(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_main_actor_action_and_facing;
+        body->action_callback.handler = update_ghosh_turn;
         break;
     default:
         return;

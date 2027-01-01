@@ -48,7 +48,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
     sequence = NULL;
     work = &devkit_game_work;
     player = &devkit_player_record;
-    floor_height = func_8025E01C(position);
+    floor_height = old_minigame_query_ground_height(position);
     if (actor->state < SNOWBALL_ACTOR_END) {
         sequence = actor->sequence;
         if (sequence->state == SNOWBALL_END) {
@@ -64,7 +64,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
     case SNOWBALL_ACTOR_PLACE:
         position->x.v = WORLD_UNITS(928);
         position->y.v = WORLD_UNITS(480);
-        position->z.w.i = func_8025E01C(position);
+        position->z.w.i = old_minigame_query_ground_height(position);
         actor->timer = 64;
         actor->scene.active = 0;
         actor->state = SNOWBALL_ACTOR_WALK_DOWN;
@@ -87,7 +87,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
             actor->state = SNOWBALL_ACTOR_TURN;
         }
         if (animation_descriptor != NULL) {
-            old_minigame_select_record_entry_and_value(sprite, animation_descriptor, 0);
+            old_minigame_select_sprite_source_entry(sprite, animation_descriptor, 0);
         }
         return;
     case SNOWBALL_ACTOR_TURN:
@@ -221,8 +221,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
                         follower->timer = 120;
                         follower->source = position;
                         spawned_object->update_callback = old_snowball_update_follower;
-                        old_minigame_select_record_entry_and_value(follower_sprite, collection_follower_sprite_frames,
-                                                                   (s16)(loop_index * 4));
+                        old_minigame_select_sprite_source_entry(follower_sprite, collection_follower_sprite_frames,
+                                                                (s16)(loop_index * 4));
                     }
                 } while (--loop_index >= 0);
             } else {
@@ -344,6 +344,6 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
         return;
     }
     if (animation_descriptor != NULL) {
-        old_minigame_select_record_entry_and_value(sprite, animation_descriptor, 0);
+        old_minigame_select_sprite_source_entry(sprite, animation_descriptor, 0);
     }
 }

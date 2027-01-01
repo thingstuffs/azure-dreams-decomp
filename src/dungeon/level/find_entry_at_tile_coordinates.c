@@ -7,7 +7,7 @@
 #include "shared/item_ids.h"
 
 /* Returns the index of the active floor object at the tile, less than 64 height units away, or -1. */
-s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
+s16 find_floor_object_at_tile_and_height(s16 x, s16 y, s16 z) {
     s32 rv;
     u16 flags;
     s32 i;

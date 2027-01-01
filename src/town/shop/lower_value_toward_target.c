@@ -4,7 +4,7 @@
 #include "town/menu/common/money_panel.h"
 
 /* Lowers the display part's x toward the widget's target, or snaps to it and switches callbacks. */
-void lower_value_toward_target(FloatingNumberWidgetBody *widget) {
+void update_money_panel_entrance(FloatingNumberWidgetBody *widget) {
     ItemMenuPartPosition *position;
     s32 target_value;
     s32 current_value;

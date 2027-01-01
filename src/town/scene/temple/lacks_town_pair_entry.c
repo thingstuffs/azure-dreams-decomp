@@ -5,4 +5,4 @@
 #include "modules/town_ovl_4d9100.h"
 #include "shared/town_building_ids.h"
 
-s32 lacks_town_pair_entry(void) { return (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME) == 0); }
+s32 is_base_player_home_absent(void) { return (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME) == 0); }

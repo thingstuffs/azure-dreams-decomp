@@ -188,7 +188,7 @@ s32 request_item_heat_up(CachedPagedMenu *menu) {
 }
 
 /* Publish the item and player-action code before closing the menu. */
-s32 request_item_registration_mode_two(CachedPagedMenu *menu) {
+s32 request_item_pick_up(CachedPagedMenu *menu) {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
     selection->request = MENU_REQUEST_PICK_UP;
@@ -198,7 +198,7 @@ s32 request_item_registration_mode_two(CachedPagedMenu *menu) {
 }
 
 /* Publish the item and player-action code before closing the menu. */
-s32 request_item_registration_mode_one(CachedPagedMenu *menu) {
+s32 request_item_put_in(CachedPagedMenu *menu) {
     DungeonMenuItemSelection *selection = &selected_item_record_alias;
     DungeonItemEntry *item = menu->item;
     selection->request = MENU_REQUEST_PUT_IN;
@@ -296,8 +296,8 @@ CachedPagedMenuAction cached_paged_menu_actions[PAGED_ACTION_COUNT] = {
     request_item_unequip,
     request_item_heat_up,
     open_paged_familiar_prompt,
-    request_item_registration_mode_two,
-    request_item_registration_mode_one,
+    request_item_pick_up,
+    request_item_put_in,
     request_marked_item_use,
     request_familiar_target,
     request_item_use,
@@ -589,7 +589,7 @@ ObjectNodeHeader *open_paged_item_view(CachedPagedMenu *menu) {
         if (item->kind == ITEM_KIND_FAMILIAR) {
             return open_familiar_item_view(owner, menu->list_position, item);
         }
-        return open_view_primary(owner, menu->list_position, item);
+        return open_non_familiar_item_view(owner, menu->list_position, item);
     }
     if (menu->owner_action == PAGED_OWNER_ACTION_NODE) {
         view = open_action_menu_item_view(owner, menu->list_position, menu->item);

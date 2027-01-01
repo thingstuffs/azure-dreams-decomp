@@ -161,7 +161,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
                                              RIBBON_SAMPLE_COUNT;
                 }
                 sprite->depth_bias = 0;
-                select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+                select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
                 for (endpoint = 0; endpoint < RIBBON_EDGE_VERTICES; endpoint++) {
                     for (axis = 0; axis < 3; axis++) {
                         segment->vertices[endpoint][axis] = ribbon_vertices[ribbon->ribbon_index][row][endpoint][axis];

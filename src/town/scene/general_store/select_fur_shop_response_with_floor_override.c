@@ -9,7 +9,7 @@
 u8 *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
-    if (is_scene_anchor_z_below_minus_47() != 0) {
+    if (is_scene_anchor_z_less_than_minus_47() != 0) {
         return scene_result_fallback;
     }
     result = update_entry_flags_and_get_response(fur_shop_depth_override_response_entries,

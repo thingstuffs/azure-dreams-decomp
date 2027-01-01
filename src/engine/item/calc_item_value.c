@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* The coin category takes its price from the item supplied by the value dispatcher. */
-int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *item) {
+int get_coin_value_adapter(s32 unused_value, struct DungeonItemEntry *item) {
     return get_coin_value(item);
 }
 

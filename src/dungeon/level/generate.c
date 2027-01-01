@@ -86,7 +86,7 @@ void clear_dungeon_room_flags(void) {
 
 /* Returns the first nonzero generation mark in the rectangle, 0 if it is clear, or -1 if it touches or crosses the
  * map's edge. */
-s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 height) {
+s16 find_first_generation_mark_in_rect(s16 start_x, s16 start_y, s16 width, s16 height) {
     MapGrid *config;
     s32 row;
     s32 rows_left;
@@ -456,7 +456,7 @@ s16 find_lowest_eligible_surface(s16 rect_index, s16 *out_x, s16 *out_y, s16 che
 }
 
 /* Returns the first unvisited frontier tile's surface height and coordinates, or 512. */
-s16 find_unvisited_frontier_cell_in_room(s16 record_id, s16 *out_x, s16 *out_y, s32 search_mode) {
+s16 find_unvisited_frontier_cell_in_room(s16 record_id, s16 *out_x, s16 *out_y, s32 unused) {
     s16 rows_left;
     s16 cols_left;
     s16 y;
@@ -794,7 +794,7 @@ void build_dungeon_floor(void) {
         clear_dungeon_room_flags();
         tracks = floor_track_configuration_records;
         track = &tracks[track_no];
-        create_circular_segment_object(track->package_index);
+        create_background_cylinder(track->package_index);
         file_load_com(floor_track_resource_descriptors[track->table_index]);
         runtime_load_packed_resource_chunks(track->resource_layout_id, floor_resource_buffer);
         clear_generation_cell_grid();
@@ -810,14 +810,14 @@ void build_dungeon_floor(void) {
         }
     } else {
         if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) {
-            create_circular_segment_object(floor_resource_variant % FLOOR_VARIANT_COUNT + FLOOR_VARIANT_PACKAGE_BASE);
+            create_background_cylinder(floor_resource_variant % FLOOR_VARIANT_COUNT + FLOOR_VARIANT_PACKAGE_BASE);
             variant_descriptor = floor_variant_resource_descriptors[floor_resource_variant % FLOOR_VARIANT_COUNT];
         } else {
             s32 random_remainder;
 
             random_remainder = generate_random_value() & 0xFFFF;
             random_remainder %= FLOOR_VARIANT_COUNT;
-            create_circular_segment_object((s16)(random_remainder + FLOOR_VARIANT_PACKAGE_BASE));
+            create_background_cylinder((s16)(random_remainder + FLOOR_VARIANT_PACKAGE_BASE));
             variant_descriptor = floor_variant_resource_descriptors[random_remainder];
         }
 
@@ -1358,7 +1358,7 @@ s16 generate_floor_layout(void) {
                     start_y = (s16)(ry - 2);
                     padded_width = (s16)(width + 9);
                     padded_height = (s16)(height + 4);
-                    if (find_first_nonzero_rectangle_field(start_x, start_y, padded_width, padded_height) ==
+                    if (find_first_generation_mark_in_rect(start_x, start_y, padded_width, padded_height) ==
                         GENERATION_FREE) {
                         dungeon_rooms[k].active = ROOM_ORDINARY;
                         fill_generation_cell_marks(start_x, start_y, padded_width, padded_height, k + 1);
@@ -1440,7 +1440,7 @@ s16 generate_floor_layout(void) {
                 if (*exit_slot != 0) {
                     to_dir = direction;
                     reset_generation_link_scratch();
-                    next_room = search_outward_for_eligible_tile(&to_dir, ox, oy, slot_marks, exits, 1, from_room);
+                    next_room = find_room_slot_for_corridor(&to_dir, ox, oy, slot_marks, exits, 1, from_room);
                     if (next_room >= 0) {
                         u8 *other_sides;
                         s32 link_index;
@@ -1533,17 +1533,17 @@ void reset_generation_link_scratch(void) {
     }
 }
 
-/* Failure sentinel returned by search_outward_for_eligible_tile. */
+/* Failure sentinel returned by find_room_slot_for_corridor. */
 #define ROOM_SEARCH_FAILED (-1) /* Stop searching when no eligible destination room can be reached */
 
 /* C89 default promotions keep the public final argument a word while this
  * definition gives the filter its original signed-halfword view. */
 /* Search outward for a slot with links left and no direct link to the source room. Track blocked paths
  * and update the facing on a side turn. Return the slot index or -1. */
-s16 search_outward_for_eligible_tile(facing, origin_x, origin_y, tiles, exits, radius, filter_arg)
+s16 find_room_slot_for_corridor(facing, origin_x, origin_y, room_marks, exits, radius, filter_arg)
 s16 *facing;
 s32 origin_x, origin_y;
-s8 *tiles;
+s8 *room_marks;
 u8 *exits;
 s32 radius;
 s16 filter_arg;
@@ -1593,7 +1593,7 @@ s16 filter_arg;
         ((s16)y < generation_room_rows) && (generation_blocked_direction_marks[facing_high >> 17] == 0)) {
         room_slot = x + (s16)y * generation_room_columns;
         room_index = room_slot;
-        room_mark = tiles[room_index];
+        room_mark = room_marks[room_index];
         if (room_mark > ROOM_LINK_EMPTY) {
             if (has_generation_link_within_pair(room_index, filter_arg) == 0) {
                 return room_index;
@@ -1648,7 +1648,7 @@ s16 filter_arg;
                         if (*blocked == 0) {
                             room_slot = next_x + (s16)next_y * generation_room_columns;
                             room_index = room_slot;
-                            map_base = tiles;
+                            map_base = room_marks;
                             room_mark = map_base[room_index];
                             if (room_mark == ROOM_LINK_EMPTY) {
                                 continue;
@@ -1670,8 +1670,8 @@ s16 filter_arg;
     }
 
     if (failures < 3) {
-        return search_outward_for_eligible_tile(facing, (s16)start_x, (s16)start_y, tiles, exits,
-                                                (s16)(saved_radius + 1), (s16)saved_from_room);
+        return find_room_slot_for_corridor(facing, (s16)start_x, (s16)start_y, room_marks, exits,
+                                           (s16)(saved_radius + 1), (s16)saved_from_room);
     }
     return ROOM_SEARCH_FAILED;
 }

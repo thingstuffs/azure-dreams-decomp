@@ -16,7 +16,7 @@ extern u8 devkit_runtime_scene_entry_indices[];
 
 typedef struct DevSlot {
     s32 flags;
-    s32 unk_04;
+    s32 slot_value;
 } DevSlot;
 
 extern TownLookupList devkit_callback_lookup_bytes;

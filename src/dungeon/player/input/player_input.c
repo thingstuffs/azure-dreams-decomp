@@ -219,7 +219,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
     if (action_state != ACTOR_STATE_NO_OP) {
         if (action_state != PLAYER_STATE_IDLE_POSE) {
             if (player->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) {
-                begin_wake_nearby_monsters(&player->actor, motion, sprite, actor);
+                begin_wake_sleepers_by_room_index(&player->actor, motion, sprite, actor);
                 return;
             }
             reset_player_at_tile(&player->actor, motion, sprite);

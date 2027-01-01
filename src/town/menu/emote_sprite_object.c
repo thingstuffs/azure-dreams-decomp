@@ -19,14 +19,14 @@
 /* Select the first emote sprite, add its collider to the scene using flat_object_bounds and install the common
  * state handlers. */
 void init_emote_sprite_and_scene(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    select_record_entry_and_value(sprite, &emote_sprite_entries, 0);
+    select_sprite_source_entry(sprite, &emote_sprite_entries, 0);
     init_scene_list_node(&object->collider.head, position, &flat_object_bounds);
     init_optional_object_state(object, position, sprite, common_object_state_handlers);
 }
 
 /* Select the first emote sprite and set up the standard event update with a no-op state callback. */
 void init_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    select_record_entry_and_value(sprite, &emote_sprite_entries, 0);
+    select_sprite_source_entry(sprite, &emote_sprite_entries, 0);
     init_optional_object_state(object, position, sprite, NULL);
 }
 

@@ -24,7 +24,7 @@ void dispatch_audio_event(s32 event) {
 
     switch (event_bits & AUDIO_EVENT_GROUP_MASK) {
     case AUDIO_LOAD_BANK_GROUP:
-        assign_sound_payload_and_release_channel(packed_event);
+        assign_payload_and_queue_bank_load(packed_event);
         break;
     case AUDIO_MARKERS_GROUP:
         select_marker_table(packed_event);

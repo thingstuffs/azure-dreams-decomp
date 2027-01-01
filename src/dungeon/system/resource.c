@@ -180,14 +180,15 @@ void run_town_object_script(SceneCollider *collider) {
     u16 data_offset;
 
     spawn_entry = object->spawn_entry;
-    if ((spawn_entry != NULL) &&
-        (tag_mask = spawn_entry->creation_argument.value & SPAWN_WORD_KEY, tag_mask == SPAWN_WORD_KEY)) {
+    if ((spawn_entry != NULL) && (tag_mask = spawn_entry->creation_argument.resource_key_or_address & SPAWN_WORD_KEY,
+                                  tag_mask == SPAWN_WORD_KEY)) {
         town_resource_context.slot = object->slot;
-        bank = (spawn_entry->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
+        bank =
+            (spawn_entry->creation_argument.resource_key_or_address >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
-        group = (spawn_entry->creation_argument.value & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
+        group = (spawn_entry->creation_argument.resource_key_or_address & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
         town_resource_context.entry_index = group;
-        resource_id = (spawn_entry->creation_argument.value & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
+        resource_id = (spawn_entry->creation_argument.resource_key_or_address & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
         town_resource_context.resource_id = resource_id;
         callback_word = spawn_entry->callback.word;
         if ((callback_word & tag_mask) == tag_mask) {
@@ -196,7 +197,7 @@ void run_town_object_script(SceneCollider *collider) {
                 (spawn_entry->callback.word & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
         }
         ensure_resource_at_front(bank, group, resource_id);
-        data_offset = spawn_entry->creation_argument.value;
+        data_offset = spawn_entry->creation_argument.resource_key_or_address;
         script = LOADED_IMAGE_BASE + data_offset;
     } else {
         script = object->creation_argument.script;

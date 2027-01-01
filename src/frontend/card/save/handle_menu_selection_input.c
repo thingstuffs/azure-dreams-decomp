@@ -29,7 +29,7 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
         if (pressed_buttons & PAD_CROSS) {
             card_server_SD_Call(AUDIO_CANCEL);
             card_dev_release_save_destination_parts(NODE_HEADER(screen));
-            create_card_dev_chooser(screen->request, screen->mode);
+            card_dev_create_or_reset_chooser(screen->request, screen->mode);
             return;
         }
         if (pressed_buttons & PAD_CIRCLE) {
@@ -80,5 +80,5 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
         return;
     }
     card_dev_release_save_destination_parts(NODE_HEADER(screen));
-    create_card_dev_chooser(screen->request, screen->mode);
+    card_dev_create_or_reset_chooser(screen->request, screen->mode);
 }

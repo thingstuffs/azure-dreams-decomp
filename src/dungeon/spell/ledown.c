@@ -736,7 +736,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
     ObjectNodeHeader *owner_object;
     ObjectPosition *owner_motion;
     u16 owner_z;
-    ActorRecord *target_3;
+    ActorRecord *aim_target;
     u16 end_previous_angle;
     u16 end_angle;
     u16 previous_angle;
@@ -790,13 +790,13 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= PULSING_SPRITE_REGISTERED;
         }
-        target_3 = owner->creature.target;
-        if (target_3 != NULL) {
+        aim_target = owner->creature.target;
+        if (aim_target != NULL) {
             SpriteFrameState *caster_render;
             s32 aim_lift;
 
-            target_motion_m = NODE_HEADER(target_3)->position;
-            kind_or_shade = target_3->creature.species;
+            target_motion_m = NODE_HEADER(aim_target)->position;
+            kind_or_shade = aim_target->creature.species;
             aim_lift = entity_height_offsets[kind_or_shade] + 64;
             effect->target_height = target_motion_m->z.w.i - aim_lift;
             caster_render = NODE_HEADER(owner)->sprite;

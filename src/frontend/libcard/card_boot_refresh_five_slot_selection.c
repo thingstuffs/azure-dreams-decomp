@@ -13,7 +13,7 @@ void card_boot_refresh_five_slot_selection(CardSlotMenuState *menu) {
     if (menu->slot_focus == CARD_FOCUS_SLOTS) {
         highlight = 1;
     } else {
-        card_boot_begin_selected_value_transition(menu->command_panel, menu->selected_command);
+        card_boot_start_command_selection_transition(menu->command_panel, menu->selected_command);
         highlight = 0;
     }
     for (i = 0; i < CARD_SLOT_COUNT; i++) {

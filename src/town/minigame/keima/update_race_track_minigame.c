@@ -381,7 +381,7 @@ void update_race_track_minigame(KeimaState *game) {
             if (keima_selection_mask != KEIMA_NO_SELECTION) {
                 /* Pay the balance and begin closing the money display. */
                 GAME_STATE->town_money += keima_payout_remaining;
-                set_advance_inner_value_callback(race_track_payout_widget);
+                start_money_panel_exit(race_track_payout_widget);
             }
             next_race_stage(game, KEIMA_STAY_TICKS);
         }

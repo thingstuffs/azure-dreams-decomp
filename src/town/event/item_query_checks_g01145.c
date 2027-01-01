@@ -124,7 +124,7 @@ s32 get_listed_item_price_band(DungeonItemEntry *item) {
 
 /* Return 0 for a Healing Herb and for town items other than the Music Box and Octopus Dumplings, and 1 for anything
  * else. */
-s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
+s32 is_allowed_query_item(s32 unused, DungeonItemEntry *item) {
     s32 k = item->kind;
 
     if (k == ITEM_KIND_TOWN_ITEM) {
@@ -152,7 +152,7 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
     s32 column;
 
     table_index = find_sentinel_table_value_index(person_id);
-    if ((table_index != -1) && (filter_entry_by_kind(person_id, item) != 0)) {
+    if ((table_index != -1) && (is_allowed_query_item(person_id, item) != 0)) {
         if ((item->kind == ITEM_KIND_TOWN_ITEM) && (person_id == TOWN_PERSON_FUR)) {
             if (item->subtype == ITEM_OCTOPUS_DUMPLINGS) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
@@ -186,7 +186,7 @@ void increment_query_group_count_capped_at_three(s32 entry_index) {
     }
 }
 
-s32 is_expected_movie_state(void) {
+s32 is_place_map_13(void) {
     return map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 13;
 }
 
@@ -223,7 +223,7 @@ struct ObjectNodeHeader *find_active_node_by_update_callback(
 }
 
 /* Detach a carried mode 4 object or town item and schedule its removal. For the Music Box, call
- * retry_sound_sequence_when_ready first. */
+ * restore_map_music first. */
 void remove_carry_item_and_retry_sound(void) {
     TownPlayerRecord *player;
     ObjectNodeHeader *node;
@@ -235,14 +235,14 @@ void remove_carry_item_and_retry_sound(void) {
                                     node->sprite) != NULL) &&
         ((carried = player->carried_object) != NULL) &&
         (carried->item.kind == ITEM_KIND_TOWN_ITEM) && (carried->item.subtype == ITEM_MUSIC_BOX)) {
-        retry_sound_sequence_when_ready();
+        restore_map_music();
     }
     plt_carry_item_del_ext();
 }
 
 /* Choose a person's response script for a carried object. Wreath has a separate script and Weedy has special text
  * for the toy duck. Return zero if there is no response. */
-u8 *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
+u8 *select_carried_item_response_script(struct SceneCollider *person_collider, TownObjectRecord *object) {
     TownObjectRecord *person = (TownObjectRecord *)person_collider;
     s32 person_id;
     void (*update)();

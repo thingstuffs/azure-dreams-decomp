@@ -67,7 +67,7 @@ typedef struct ViewColorFlashState {
 
 u8 *append_value_sign(s32 value, u8 *buffer);
 struct ItemMenuPart;
-struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts);
+struct ItemMenuPart *link_item_window_parts(struct ItemMenuPart **parts);
 struct DungeonItemEntry;
 u8 *append_item_name_with_affixes(struct DungeonItemEntry *item, u8 *text);
 void create_view_color_flash(s32 target_color, s16 with_sound);
@@ -111,7 +111,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte);
 
 struct ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag);
-struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
+struct MonsterResourceSlot *select_monster_resource_slot(s32 requested_id, s32 requested_type);
 
 s32 retain_spawn_resource(s32 species, s16 slot_type);
 

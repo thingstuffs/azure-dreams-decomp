@@ -8,7 +8,7 @@
 
 typedef struct {
     TownPositionQueryScratch work;
-    SVECTOR *item;
+    SVECTOR *normal;
 } WorkArea;
 
 #include "town/map.h"
@@ -35,22 +35,22 @@ s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets
                 radius = abs(offsets[item_index].y);
             }
             probe.work.position.z = origin->z - (radius * 2);
-            find_min_qualifying_plane_height_at(&probe.work.position, &probe.item);
-            if (sign_of_q12_dot_product(offsets, item_index, probe.item) < 0) {
-                correction = (probe.item->vx * (-offsets[item_index].x / 0x10000) +
-                              probe.item->vy * (-offsets[item_index].y / 0x10000)) /
-                             probe.item->vz;
+            find_min_qualifying_plane_height_at(&probe.work.position, &probe.normal);
+            if (sign_of_q12_dot_product(offsets, item_index, probe.normal) < 0) {
+                correction = (probe.normal->vx * (-offsets[item_index].x / 0x10000) +
+                              probe.normal->vy * (-offsets[item_index].y / 0x10000)) /
+                             probe.normal->vz;
             } else {
                 correction = 0;
             }
             probe.work.position.z = origin->z + offsets[item_index].z + (correction << 16);
-            probe_height = find_min_qualifying_plane_height_at(&probe.work.position, &probe.item);
+            probe_height = find_min_qualifying_plane_height_at(&probe.work.position, &probe.normal);
             if (probe_height != 0x7FFF) {
                 probe_height -= offsets[item_index].z / 0x10000 + correction;
             }
             if (probe_height < min_value) {
                 min_value = probe_height;
-                *best_plane = probe.item;
+                *best_plane = probe.normal;
             }
         }
     }

@@ -30,8 +30,8 @@ struct SpriteFrameState;
 
 void update_dreamin_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                                         ActorRecord *actor);
+void begin_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 /* ActorRecord.action_state_flags of this monster. */
 #define DREAMIN_HYPNOSIS_CHOSEN 0x8000 /* the next attack is DREAMIN_STATE_HYPNOSIS */

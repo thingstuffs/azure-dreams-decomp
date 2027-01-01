@@ -7,7 +7,7 @@
 #include "town/shop/storage_menu.h"
 
 /* Builds the storage menu's parts with the default vector and allocates its data block. Returns 1 if both succeed. */
-s32 alloc_storage_window_resources(StorageMenuObject *menu, s32 entry_count) {
+s32 try_alloc_storage_command_menu_resources(StorageMenuObject *menu, s32 entry_count) {
     DisplayPositionWords *defaults;
     void **allocations;
     ItemMenuPart **parts;

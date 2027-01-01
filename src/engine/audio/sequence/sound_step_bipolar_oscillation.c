@@ -2,7 +2,7 @@
 #include "engine/audio/sequence.h"
 
 /* Step the enabled oscillation between its limits, or reset its value to zero. */
-void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
+void advance_channel_vibrato(AudioChannelControl *channel) {
     s32 next_offset;
     s32 lower_limit;
 

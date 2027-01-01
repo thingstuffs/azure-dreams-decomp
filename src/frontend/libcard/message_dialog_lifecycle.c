@@ -61,7 +61,7 @@ void card_boot_activate_message_dialog(CardMessageDialogBody *dialog) {
     void (*callback)(CardMessageDialogBody *);
 
     card_boot_build_message_window_packets(dialog->window_packets, dialog);
-    card_boot_layout_five_entry_list(dialog);
+    card_boot_position_dialog_text(dialog);
     dialog->selected_choice = card_menu_entry_values[dialog->entry_index].default_choice;
     card_boot_update_message_choice_highlight(dialog);
     if (dialog->mode == CARD_DIALOG_PROGRESS) {

@@ -51,7 +51,7 @@ static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *m
 
     payout_body->machine = machine;
     payout_body->interaction_script = interaction_script;
-    func_8023FA58(&payout_body->scene, coin->position, &falling_object_bounds);
+    old_minigame_init_scene_collider(&payout_body->scene, coin->position, &falling_object_bounds);
 }
 
 /* Take a bet, score the stopped reels and release the winnings as pickups.
@@ -149,7 +149,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
             return;
         }
         scene_value_total += machine->bet * SLOTS_CREDIT;
-        old_minigame_set_advance_inner_value_callback(slot_machine_bet_effect[0]);
+        old_minigame_start_money_panel_exit(slot_machine_bet_effect[0]);
         machine->state = SLOTS_RESET;
         return;
 
@@ -271,7 +271,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
                 ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
 
                 machine->bet = SLOTS_NO_BET;
-                old_minigame_set_advance_inner_value_callback(bet_effect);
+                old_minigame_start_money_panel_exit(bet_effect);
                 begin_slot_close(machine);
             }
             /* Every live pickup sets this bit again on its next update. */

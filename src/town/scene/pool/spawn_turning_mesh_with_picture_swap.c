@@ -43,7 +43,7 @@ void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectP
         interaction_script = cursor_animation_interaction_script_pointer[0];
         position->z.v = WORLD_UNITS(-64);
         body->interaction_script = interaction_script;
-        init_scene_node_mode_1(&body->scene, position, cursor_animation_object_bounds);
+        init_scene_script_collider(&body->scene, position, cursor_animation_object_bounds);
     }
     NODE_MARK_REMOVE(caller_data);
 }

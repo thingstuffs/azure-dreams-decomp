@@ -110,7 +110,7 @@ call_tile:
             reloc = image_command_data(commands, command->header.source);
             for (index_flags_or_relocations = entry->args.relocation_count; index_flags_or_relocations > 0;
                  index_flags_or_relocations--) {
-                reloc->data.address = image_command_data(commands, reloc->data.offset);
+                reloc->target.address = image_command_data(commands, reloc->target.offset);
             }
         }
         next_offset = entry->header.next;

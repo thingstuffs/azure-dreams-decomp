@@ -35,13 +35,13 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         if (ribbon->ribbon_index == TARGET_RIBBON_RED) {
-            select_record_entry_and_value(render_state, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(render_state, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
         if (ribbon->ribbon_index == TARGET_RIBBON_GREEN) {
-            select_record_entry_and_value(render_state, &moving_sprite_entries, 0);
+            select_sprite_source_entry(render_state, &moving_sprite_entries, 0);
         }
         if (ribbon->ribbon_index == TARGET_RIBBON_BLUE) {
-            select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
+            select_sprite_source_entry(render_state, &rising_sprite_entries, 0);
         }
     }
 }

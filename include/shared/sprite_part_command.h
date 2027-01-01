@@ -35,7 +35,7 @@ typedef void *(*SpritePartCallback)();
 typedef struct SpritePartCommand {
     unsigned char flags, code;
     signed char offset_x, offset_y; /* signed offsets of the part from the sprite origin */
-    unsigned short tpage, clut; /* with SPRITE_PART_CALLBACK, clut is the number of the attachment point (find_flagged_record_by_id) */
+    unsigned short tpage, clut; /* with SPRITE_PART_CALLBACK, clut is the number of the attachment point (find_first_sprite_attachment_by_id) */
     /* UNION: SPRITE_PART_CALLBACK in the flags of the command says which member it holds. draw_transformed_sprite_parts,
      * draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite and draw_rotated_effect_quads walk the command list
      * of a sprite, test the flag of each command first, and read the texture bytes when it is clear and the callback

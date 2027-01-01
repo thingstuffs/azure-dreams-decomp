@@ -200,7 +200,7 @@ void create_converging_fading_sprite(
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         body->color.word = color;
         body->initial_color = color;
-        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_sprite_entries, 0);
     }
 }
 
@@ -2106,7 +2106,7 @@ void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, Spr
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, dungeon_resource_buffer.image_pack + snowman_cd_effect_resource_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;

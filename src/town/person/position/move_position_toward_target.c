@@ -31,5 +31,5 @@ void move_position_toward_target(TownObjectRecord *object, ObjectPosition *posit
     }
 
     position->z.w.i -= 64;
-    position->z.w.i = get_clamped_transform_coordinate(position);
+    position->z.w.i = get_clamped_ground_height(position);
 }

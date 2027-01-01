@@ -97,7 +97,7 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
         return;
 
     case MIDI_PITCH_BEND:
-        set_channel_control_and_notify(channel, event_data, second_data & 0xFF);
+        set_channel_pitch_bend_and_notify(channel, event_data, second_data & 0xFF);
         return;
 
     case MIDI_PROGRAM_CHANGE:

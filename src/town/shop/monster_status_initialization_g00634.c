@@ -4,7 +4,7 @@
 #include "town/shop/monster_status/monster_status_opening.h"
 
 /* Returns the sprite commands of the monster status display for the index. */
-SpritePartCommand *get_monster_status_type_data(s32 index) {
+SpritePartCommand *get_status_slot_sprite_commands(s32 index) {
     return shop_monster_type_sprite_commands[index];
 }
 
@@ -16,7 +16,7 @@ void init_monster_status_state(ShopFirstCallbackObject *status, struct ActorReco
     status->unk_0C = 0;
     status->opening_step = STATUS_FIRST_SPACING_STEP;
     status->first_callback = update_monster_status_opening;
-    status->texture = get_monster_status_type_data(status->slot_index);
+    status->texture = get_status_slot_sprite_commands(status->slot_index);
     queue_monster_status_reload(status);
 }
 

@@ -113,7 +113,7 @@ typedef union CommandSlot {
 } CommandSlot;
 
 /* An address in the list that transform_linked_quad_batches draws (QuadBatch.commands) may stand there without its top
- * bit. When a floating number widget has faded out, update_floating_number_widget_fade calls noop_release_notification, an
+ * bit. When a HUD label widget has faded out, update_hud_label_fade calls noop_release_notification, an
  * empty routine in this game, for the slots marked so. create_pulsing_effect_object marks its text too, but nothing reads the
  * mark there. The drawer puts the bit back on its own copy, never in the list. */
 #define COMMAND_SLOT_WITH_NOTICE(slot) ((CommandSlot *)((unsigned long)(slot) & 0x7FFFFFFF))

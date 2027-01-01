@@ -4,12 +4,12 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Returns a fallback when the scene anchor's Z is below -47; else Fur gets the love reply or a floor-based one,
+/* Returns a fallback when the scene anchor's Z is less than -47; else Fur gets the love reply or a floor-based one,
  * others a fixed reply. */
 u8 *select_fur_love_response_for_fur(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
-    if (is_scene_anchor_z_below_minus_47() != 0) {
+    if (is_scene_anchor_z_less_than_minus_47() != 0) {
         return scene_result_fallback;
     }
     if (person_id == TOWN_PERSON_FUR) {

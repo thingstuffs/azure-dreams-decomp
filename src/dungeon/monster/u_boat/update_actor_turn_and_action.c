@@ -83,10 +83,10 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 sprite->frame_ticks = 1;
                 body->action_count = 0;
                 body->action_work.parts.high = 0;
-                if (body->tail.scratch.u_boat.state == 0) {
+                if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                     create_owner_linked_directional_object(body, position, sprite);
                 }
-            } else if (body->tail.scratch.u_boat.state == 0) {
+            } else if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
             if (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {

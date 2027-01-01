@@ -990,7 +990,7 @@ enum {
 };
 
 /* Volcano resumes the animation on the release tick. */
-void update_actor_spell_action(ActorRecord *body, ObjectPosition *position,
+void update_volcano_spell_cast(ActorRecord *body, ObjectPosition *position,
                                SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
@@ -1641,7 +1641,7 @@ void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_
             render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x60;
             render_data->flags = set_flags(render_data->flags, SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             render_data->tpage_abr = set_flags(render_data->tpage_abr, BLEND_ADD);
-            select_record_entry_and_value(render_data, sprite_entry, 0);
+            select_sprite_source_entry(render_data, sprite_entry, 0);
             advance_sprite_animation_and_textures(render_data);
             render_data->angle_z = rand() % ANGLE_FULL_TURN;
             render_data->scale_x = render_data->scale_y = ONE;
@@ -1702,7 +1702,7 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, volcano_rock_sprite_sources, 0);
+        select_sprite_source_entry(sprite, volcano_rock_sprite_sources, 0);
         advance_sprite_animation_and_textures(sprite);
         sprite->scale_x = sprite->scale_y = ONE / 2;
         register_node(effect, project_sprite_chain);

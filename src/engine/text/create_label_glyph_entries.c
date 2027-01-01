@@ -14,7 +14,7 @@ SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style)
     entries = alloc_node_body(0x100);
     if (entries != NULL) {
         if (decode_fullwidth_text(entries, text, glyph_style) != NULL) {
-            if (count_tagged_records(entries) < 0x16) {
+            if (count_sprite_part_commands(entries) < 0x16) {
                 return entries;
             }
             puts(text);

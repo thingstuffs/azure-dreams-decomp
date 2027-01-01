@@ -2,8 +2,8 @@
 #include "engine/menu.h"
 #include "town/shop.h"
 
-/* Fills ten output slots from the current page of records, zeroing unused slots. */
-void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table) {
+/* Sets the ten item icons from the current page of the item list, clearing unused ones. */
+void fill_item_page_icons(ItemMenuPart **part_table, StoragePage *page_info, DungeonItemEntry **record_table) {
     s32 slot;
     s32 page;
     s32 record_index;

@@ -38,7 +38,7 @@ void spawn_cascading_trail_emitter(void) {
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_HIDDEN;
-        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         play_sound_if_enabled(AUDIO_SPELL_CAST);
     }
 }

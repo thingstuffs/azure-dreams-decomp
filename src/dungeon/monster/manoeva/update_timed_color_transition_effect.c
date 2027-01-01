@@ -29,7 +29,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
         body->phase++;
         break;
 
-    case MANOEVA_TINT_WAIT_FOR_OPAQUE:
+    case MANOEVA_TINT_WAIT_FOR_PALETTE_SWITCH:
         sprite->color.c.cd--;
         if (sprite->color.c.cd != 0) {
             break;
@@ -42,7 +42,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
         body->phase++;
         break;
 
-    case MANOEVA_TINT_HOLD_OPAQUE:
+    case MANOEVA_TINT_WAIT_FOR_WATCH_VALUE:
         if (*body->watch != 0x14) {
             break;
         }

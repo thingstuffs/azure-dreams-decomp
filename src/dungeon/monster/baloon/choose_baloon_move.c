@@ -36,7 +36,7 @@
  */
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
-    s32 attempt;
+    s32 turn_or_height;
     u32 turn_flags;
     u32 actor_flags;
     s32 move_direction;
@@ -166,19 +166,19 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
         }
     }
 
-    for (attempt = 0; attempt < DIRECTION_COUNT; attempt++) {
+    for (turn_or_height = 0; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
         base_angle = actor->creature.facing;
         if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
-            s32 angle_delta = actor_turn_angle_offsets[attempt];
+            s32 angle_delta = actor_turn_angle_offsets[turn_or_height];
 
             move_angle = base_angle - angle_delta;
         } else {
-            s32 angle_delta = actor_turn_angle_offsets[attempt];
+            s32 angle_delta = actor_turn_angle_offsets[turn_or_height];
 
             move_angle = base_angle + angle_delta;
         }
         if (check_directional_move_and_terrain(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-            if (attempt >= NEAR_PLAYER_OPTIONS && limit_detour) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_detour) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -201,14 +201,14 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                                                  : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
-        if (attempt == 0 &&
+        if (turn_or_height == 0 &&
             (reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) &&
             move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) !=
                 0) {
             return;
         }
     }
-    if (attempt >= DIRECTION_COUNT) {
+    if (turn_or_height >= DIRECTION_COUNT) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
@@ -222,9 +222,9 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
-    attempt = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                            actor->creature.ground_height - HEIGHT_STEP);
-    if (attempt < TERRAIN_NO_FLOOR) {
-        actor->creature.ground_height = attempt;
+    turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                   actor->creature.ground_height - HEIGHT_STEP);
+    if (turn_or_height < TERRAIN_NO_FLOOR) {
+        actor->creature.ground_height = turn_or_height;
     }
 }

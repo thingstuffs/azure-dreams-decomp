@@ -8,7 +8,7 @@
 #include "town/menu.h"
 
 /* Clear the object's linked flag and mark completion, or advance its wrapped angle. */
-void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position) {
+void update_map_effect_angle_or_remove(TownObjectRecord *object, ObjectPosition *position) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {

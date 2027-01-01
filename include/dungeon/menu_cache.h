@@ -33,7 +33,7 @@ s32 list_menu_actor_records(struct ActorRecord **records, s32 include_primary);
 s32 list_menu_actor_records_with_primary(struct ActorRecord **records);
 s32 list_menu_linked_actor_records(struct ActorRecord **records);
 s32 get_familiar_menu_state_mask(void);
-s32 count_menu_familiars(void);
+s32 count_unlocked_familiar_slots(void);
 
 s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count);
 ItemMenuPart *link_menu_entries(ItemMenuPart **entries);

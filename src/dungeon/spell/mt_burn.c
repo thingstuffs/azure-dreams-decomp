@@ -179,7 +179,7 @@ void update_mt_burn_spell(SevenBySevenTileSpellBody *body) {
             rect.rect.w = cell_size;
             rect.rect.h = cell_size;
             cell_face = row[col_index];
-            draw_buffered_textured_quad_pair(&rect.rect, cell_face);
+            draw_mt_burn_cell_texture(&rect.rect, cell_face);
             col_index++;
         }
         row += MT_BURN_ROW_STRIDE;
@@ -1032,7 +1032,7 @@ LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_he
 }
 
 /* Renders data with the active buffer offset between ordering-table commands. */
-void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face) {
+void draw_mt_burn_cell_texture(RECT *cell_rect, LitMeshFace *face) {
     DR_AREA *start_packet;
     DR_AREA *end_packet;
     s16 is_lower_buffer;

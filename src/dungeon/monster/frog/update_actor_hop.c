@@ -68,7 +68,7 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             animation_table = actor_action_frames;
             sprite->frameTable = animation_table;
-            select_record_entry_and_value(sprite, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0);
+            select_sprite_source_entry(sprite, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0);
             body->action_phase++;
         }
     /* fallthrough */

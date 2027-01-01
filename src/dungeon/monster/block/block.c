@@ -306,7 +306,7 @@ void update_block_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 actor_flags;
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_actor_stored_path(body, position, sprite, actor);
+        advance_block_stored_path(body, position, sprite, actor);
         return;
     }
     if (actor->creature.mp == 0) {
@@ -372,8 +372,8 @@ void update_block_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_begin_adjacent_actor_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED)
-                begin_unchecked_directional_attack(body, position, sprite, actor);
+            if (try_block_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED)
+                begin_block_attack(body, position, sprite, actor);
             return;
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
@@ -416,7 +416,7 @@ void update_block_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+void advance_block_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor) {
     s32 step_count;
     s32 tile_mask;
@@ -506,7 +506,7 @@ void choose_monster_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_begin_adjacent_actor_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+            try_block_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -626,8 +626,8 @@ void begin_block_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position,
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
-s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor) {
+s16 try_block_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                     ActorRecord *actor) {
     ActorRecord *neighbor;
     u16 status_flags;
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
@@ -674,8 +674,8 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
 
 /* Claims an action slot, enters the attack state with the normal facing frames, and prepares the target
  * and damage. */
-void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                        ActorRecord *actor) {
+void begin_block_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                        ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -1924,7 +1924,7 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(
+        select_sprite_source_entry(
             effect_sprite, block_cd_effect_resource_offsets[effect_index] + dungeon_resource_buffer.image_pack, 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
@@ -1995,8 +1995,8 @@ void update_block_floor_trap(ActorRecord *body, ObjectPosition *position, Sprite
  * Runs check_grounded_and_enable_hover and installs update_block_turn when it returns
  * nonzero.
  */
-void resume_actor_after_action_flag(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor) {
+void finish_block_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                       ActorRecord *actor) {
     if (check_grounded_and_enable_hover(body, position, sprite, actor) != 0)
         body->action_callback.handler = update_block_turn;
 }

@@ -100,7 +100,7 @@ void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *posi
             appearance_type == uboat_periscope_frames ||
             appearance_type == uboat_dive_frames) {
             NODE_MARK_REMOVE(body);
-            saved_actor->tail.scratch.u_boat.state--;
+            saved_actor->tail.scratch.u_boat.sprite_copy_count--;
             return;
         }
         if (get_entity_effect_value(&owner_actor->creature, STATUS_FROG) == 0) {

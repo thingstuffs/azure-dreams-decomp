@@ -4,6 +4,6 @@
 #include "town/scene.h"
 
 /* Ask the object-set selector to scan the choices again. */
-void enable_global_entry_processing(void) {
+void request_town_map_rescan(void) {
     town_map_rescan_requested = 1;
 }

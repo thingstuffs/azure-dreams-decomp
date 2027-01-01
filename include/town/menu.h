@@ -14,7 +14,7 @@ void copy_vertex_xyz(struct SVECTOR *dst, const struct SVECTOR *src);
 struct ItemMenuObject;
 
 struct ShopWindow;
-s32 alloc_shop_window_widgets(struct ShopWindow *, s32);
+s32 try_alloc_shop_window_widgets(struct ShopWindow *, s32);
 
 /* Shared town object, menu, catalog and effect routines. */
 struct ObjectPosition;
@@ -30,7 +30,7 @@ void position_storage_menu_cursor_pair(struct StorageMenuObject *object);
 
 #include "town/shop/storage_menu.h"
 void arrange_ten_objects_in_menu_columns(ItemMenuPart **objects);
-void refresh_storage_page_slots_and_indicators(AlternateStorageOwner *menu);
+void refresh_bag_page_slots_and_indicators(AlternateStorageOwner *menu);
 
 struct ObjectPosition;
 struct IntVector3;

@@ -110,7 +110,7 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
     if (object != NULL) {
         sprite = object->sprite;
         object->update_callback = follow_selection_and_blink_sprite;
-        select_record_entry_and_value(sprite, &menu_effect_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &menu_effect_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL_FT4;
         sprite->tpage_abr = BLEND_ADD;
@@ -386,7 +386,7 @@ void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosit
     if (preview->direction != direction) {
         preview->direction = direction;
         frames = sprite->frameTable;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, frames[direction], sprite->frame_index, 2);
     }
     step_actor_animation(sprite, 2);
@@ -669,7 +669,7 @@ void update_selection_menu_controller(SelectionController *controller) {
             species = MONSTER_KEWNE_FIRST_VISIT;
         }
 
-        factory = load_monster_code_module(species, find_or_retain_sprite_resource_slot(species, MONSTER_SLOT_FAMILIAR),
+        factory = load_monster_code_module(species, select_monster_resource_slot(species, MONSTER_SLOT_FAMILIAR),
                                            MONSTER_MODULE_WAIT);
         drain_cd_command_queue();
         preview_actor = factory(MONSTER_SPAWN_FAMILIAR, 0, 0, source->creature.ground_height);

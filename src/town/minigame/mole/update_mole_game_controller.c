@@ -87,7 +87,7 @@ void update_mole_game_controller(MoleGameController *controller) {
                     actor->hole = hole;
                     mole_sprite->scale_x = mole_sprite->scale_y = ONE;
                     mole_sprite->depth_bias = -256;
-                    select_record_entry_and_value(mole_sprite, spawn_controller_actor_frames, 0);
+                    select_sprite_source_entry(mole_sprite, spawn_controller_actor_frames, 0);
                     mole_sprite->color.word = COLOR_NEUTRAL;
                 }
                 controller->flags |= MOLE_GAME_MOLE_ALIVE;
@@ -163,12 +163,12 @@ void update_mole_game_controller(MoleGameController *controller) {
         tw_sd_sq_ld_call(TOWN_SEQUENCE_AFTER_GAME, AUDIO_PLAY_SEQUENCE);
         clear_resident_bit(F_t_attack_enable);
         zero = 0;
-        if (GAME_STATE->high_display_best_score < controller->score) {
+        if (GAME_STATE->mole_best_score < controller->score) {
             s32 disc_sector;
             disc_sector = DISC_TOWN_SOUND;
             sound_set_cd_cue_parameters(zero, disc_sector, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
-            GAME_STATE->high_display_best_score = controller->score;
+            GAME_STATE->mole_best_score = controller->score;
             set_resident_bit(F_sbs09_pad06); /* a new best score */
         } else {
             s32 disc_sector;

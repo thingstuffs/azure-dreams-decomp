@@ -264,7 +264,7 @@ void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *
                         link->source = position;
                         link->timer = 120;
                         particle->update_callback = update_callback;
-                        select_record_entry_and_value(follower_sprite, snowball_actor_sprites, index * 4);
+                        select_sprite_source_entry(follower_sprite, snowball_actor_sprites, index * 4);
                     }
                     index--;
                 }
@@ -425,6 +425,6 @@ void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *
     }
 
     if (frames != NULL) {
-        select_record_entry_and_value(sprite, frames, 0);
+        select_sprite_source_entry(sprite, frames, 0);
     }
 }

@@ -13,7 +13,7 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-void refresh_storage_page(StorageOwner *storage) {
+void clear_stored_item_page_text_and_fill_names(StorageOwner *storage) {
     clear_item_menu_entry_groups_c(storage->parts);
     populate_paged_entries_with_brightness(&storage->parts[ITEM_PART_NAME_BASE],
                                            &storage->owner->groups[ITEM_MOVE_MENU_STORAGE],

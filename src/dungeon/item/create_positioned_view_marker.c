@@ -93,7 +93,7 @@ void create_positioned_view_marker(s16 x, s16 y) {
         tint = g_game_work.view.tint.word;
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->color.word = tint;
-        select_record_entry_and_value(render_state, ribbon_sprite_entries, 0);
+        select_sprite_source_entry(render_state, ribbon_sprite_entries, 0);
         render_state->tpage_abr = BLEND_ADD;
         render_state->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = object->position;
@@ -126,9 +126,9 @@ enum MarkerState {
     MARKER_RETURN_FAST = 20, /* Select the rest angle without starting a new seek or shake */
 };
 
-/* Turns and shakes the marker, with slot zero handling the CD cues. If it stops off its rest angle and the player's
+/* Turns and shakes the door leaf, with slot zero handling the CD cues. If it stops off its rest angle and the player's
  * tile Y is below 61, starts the return turn and blocks tile (31, 62). */
-void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
+void update_tower_door_leaf(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
     DungeonGenerationCell *cells = map->cells;
@@ -230,7 +230,7 @@ struct ObjectPosition;
 
 /* Creates a turning lit mesh 192 above the ground at this point and stores it in its slot; the one of slot 1 is
  * turned half around. */
-void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
+void create_tower_door_leaf(s32 x, s32 y, s32 slot) {
     ObjectNodeHeader *object;
     LitMeshSprite *mesh;
     ObjectPosition *position;
@@ -240,7 +240,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
-        object->update_callback = update_view_marker_turn_and_block_cell;
+        object->update_callback = update_tower_door_leaf;
         register_node(object, draw_linked_lit_meshes);
         color = default_textured_quad_color[0];
         mesh = (LitMeshSprite *)object->sprite;
@@ -264,8 +264,8 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
     }
 }
 
-/* At log repeat count 3, cursor 0, sets the turn state of both view markers and removes itself. */
-void trigger_view_marker_rotation(MarkerTransitionBody *transition) {
+/* At log repeat count 3, cursor 0, sets the turn state of both door leaves and removes itself. */
+void trigger_tower_door_return(MarkerTransitionBody *transition) {
     SlotViewMarkerBody **state_slot;
     SlotViewMarkerBody **state_table;
     SlotViewMarkerBody *marker;
@@ -294,8 +294,8 @@ void trigger_view_marker_rotation(MarkerTransitionBody *transition) {
     }
 }
 
-/* Starts the marker turn: puts both markers in state 17, sets up the scripted log and blocks three map cells. */
-void start_view_marker_transition(void) {
+/* Starts the door turn: puts both door leaves in state 17, sets up the scripted log and blocks three map cells. */
+void start_tower_door_transition(void) {
     SlotViewMarkerBody **state_slot;
     SlotViewMarkerBody *marker;
     DungeonGenerationCell *cells;
@@ -331,7 +331,7 @@ void start_view_marker_transition(void) {
         GameState *game;
         MarkerTransitionBody *transition = NODE_BODY(effect);
 
-        effect->update_callback = trigger_view_marker_rotation;
+        effect->update_callback = trigger_tower_door_return;
         transition->transition_parameter = 0x38;
         game = GAME_STATE;
         if (!(game->log.head.flags & LOG_PLAYBACK)) {

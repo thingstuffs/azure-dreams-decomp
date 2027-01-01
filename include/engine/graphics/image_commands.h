@@ -63,7 +63,7 @@ typedef struct {
     union {
         u32 offset;
         u8 *address;
-    } data;
+    } target;
 } CdImageRelocation;
 
 void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute);

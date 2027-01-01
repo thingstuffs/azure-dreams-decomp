@@ -64,7 +64,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
         return 0;
 
     case GHOSH_ACTOR_ADVANCE_PATH:
-        advance_actor_path(actor, position, sprite, actor);
+        choose_ghosh_move(actor, position, sprite, actor);
         return 0;
 
     case GHOSH_ACTOR_IDLE:

@@ -99,8 +99,8 @@ void begin_town_player_carry(TownPlayerRecord *player, ObjectPosition *unused_po
 
 /* Sets the step sound timer to six and updates the player's facing if a direction is held. Selects the interaction
  * frames and starts update_actor_position_and_interaction. */
-void init_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position,
-                                            SpriteFrameState *sprite) {
+void begin_town_walk_while_carrying(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
@@ -123,7 +123,8 @@ void begin_town_player_fall(TownPlayerRecord *player, ObjectPosition *unused_pos
 }
 
 /* Selects action_object_direction_frames and installs update_actor_movement_with_radial_effects. */
-void init_radial_effects_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_fall_while_carrying(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_with_radial_effects;
 }

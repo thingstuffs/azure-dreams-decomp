@@ -94,13 +94,13 @@ typedef struct LinkedGraphicTrailBody {
 
 ObjectNodeHeader *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite);
 
-void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
-                                      ActorRecord *actor_data);
+void handle_player_frog_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                              ActorRecord *actor_data);
 
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor);
 
-extern ActorActionHandler actor_brightness_callbacks[];
+extern ActorActionHandler volcano_rock_callbacks[];
 extern ActorActionHandler actor_facing_callbacks[];
 
 /* Linked copies of update_monster_motion_and_facing. */

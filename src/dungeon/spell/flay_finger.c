@@ -505,14 +505,14 @@ static __inline__ void init_tint_spark(ObjectNodeHeader *particle, TintParticleS
         if (origin == TINT_MIDPOINT) {
             set_tint_brightness(sprite, brightness);
         }
-        select_record_entry_and_value(sprite, &timed_projectile_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &timed_projectile_sprite_entries, 0);
     } else {
         sprite->scale_x = sprite->scale_y = ONE * 2;
         sprite->tpage_abr = BLEND_ADD;
         if (origin == TINT_MIDPOINT) {
             set_tint_brightness(sprite, brightness);
         }
-        select_record_entry_and_value(sprite, high_particle_sprite_entries, 0);
+        select_sprite_source_entry(sprite, high_particle_sprite_entries, 0);
     }
     if (origin == TINT_ATTACHMENT) {
         set_tint_brightness(sprite, brightness);
@@ -741,9 +741,9 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *posi
                     particle_sprite->scale_x = particle_sprite->scale_y = ONE;
                     set_tint_brightness(particle_sprite, COLOR_NEUTRAL_LEVEL);
                     if (particle_index != 0) {
-                        select_record_entry_and_value(particle_sprite, high_particle_sprite_entries, 0);
+                        select_sprite_source_entry(particle_sprite, high_particle_sprite_entries, 0);
                     } else {
-                        select_record_entry_and_value(particle_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+                        select_sprite_source_entry(particle_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
                     }
                 }
             } while (++particle_index < TINT_SPRITE_COUNT);

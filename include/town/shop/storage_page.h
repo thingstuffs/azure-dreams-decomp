@@ -53,8 +53,8 @@ typedef struct AlternateStorageOwner {
     unsigned char pad_70[0x38];
     struct ItemMenuPart **parts;
 } AlternateStorageOwner;
-void fill_ten_paged_entry_slots(struct ItemMenuPart **outputs, StoragePage *page_info,
-                                struct DungeonItemEntry **entries_base);
+void fill_item_page_labels(struct ItemMenuPart **outputs, StoragePage *page_info,
+                           struct DungeonItemEntry **entries_base);
 void position_alternate_storage_cursors(AlternateStorageOwner *object);
 
 #endif

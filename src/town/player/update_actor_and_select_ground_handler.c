@@ -22,7 +22,7 @@ void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosi
     threshold = query_capped_surface_height(position, &position_query_scratch);
     if (position->z.w.i >= threshold) {
         set_height_and_slope_velocity((position), threshold, &position_query_scratch);
-        start_ground_motion_adjust(player, position, sprite);
+        start_player_bounce(player, position, sprite);
         return;
     }
     add_vertical_gravity(position);

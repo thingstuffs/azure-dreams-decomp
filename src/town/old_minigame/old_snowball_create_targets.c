@@ -34,7 +34,7 @@ void old_snowball_create_targets(TownCollectionSequence *owner) {
             sprite->color.word = 0;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            old_minigame_select_record_entry_and_value(sprite, old_snowball_target_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_snowball_target_frames, 0);
         }
     }
 }

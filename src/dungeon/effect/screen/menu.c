@@ -780,7 +780,7 @@ ObjectNodeHeader *create_familiar_selection_marker(ActorRecord **entity_ref) {
         transform->x.w.i = view_reference_entity.x.w.i;
         transform->y.w.i = view_reference_entity.y.w.i;
         transform->z.w.i = (*entity_ref)->creature.ground_height;
-        select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
+        select_sprite_source_entry(sprite, menu_effect_sprite_entries, 0);
 
         color = COLOR_NEUTRAL_FT4;
         sprite->scale_x = sprite->scale_y = 256;
@@ -1021,7 +1021,7 @@ struct ObjectNodeHeader *create_item_target_selector(DungeonItemEntry *selection
             } else if (part_index == ITEM_PART_OVERLAY) {
                 sprite->source = item_target_selector_sprite_commands;
             } else {
-                select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
+                select_sprite_source_entry(sprite, menu_effect_sprite_entries, 0);
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             }
 
@@ -1828,7 +1828,7 @@ struct ObjectNodeHeader *create_five_point_effect(s16 tile_x, s16 tile_y, s16 po
         render_data->color.word = COLOR_NEUTRAL;
         render_data->depth_bias = 8;
         body = NODE_BODY(effect);
-        select_record_entry_and_value(body->animation_header, sprite_sources, 0);
+        select_sprite_source_entry(body->animation_header, sprite_sources, 0);
         body->scale_x = body->scale_y = scale;
         body->initial_color.word = COLOR_NEUTRAL;
         angle = -ANGLE_QUARTER_TURN;

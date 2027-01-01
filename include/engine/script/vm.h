@@ -153,9 +153,9 @@ void script_nop_22(void);
 void script_nop_2d(void);
 void noop_scene_setup_a(void);
 void noop_scene_setup_b(void);
-void func_8003B644(void);
+void noop_void(void);
 void noop_scene_resource_setup(void);
-void func_8003C064(void);
+void noop_void_b(void);
 void noop_after_fade_ramp_completion(struct FadeManagerBody *manager, struct ObjectPosition *position,
                                      struct SpriteFrameState *sprite);
 

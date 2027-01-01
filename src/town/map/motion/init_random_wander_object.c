@@ -17,7 +17,7 @@ void init_random_wander_object(TownObjectRecord *body, ObjectPosition *position,
     body->state_callback = NULL;
     register_node(NODE_HEADER(body), project_sprite_chain);
     body->tail.wander.direction = 2;
-    init_scene_node_mode_1(&body->collider.head, position, town_map_actor_bounds);
-    select_record_entry_and_value(sprite, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
+    init_scene_script_collider(&body->collider.head, position, town_map_actor_bounds);
+    select_sprite_source_entry(sprite, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
     body->creation_argument.script = random_wander_interaction_script_pointer;
 }

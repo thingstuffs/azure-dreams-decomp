@@ -4,7 +4,7 @@
 
 /* Passes the draw commands of the three texts to card_server_noop_release_notification and clears them, then clears
  * those of the details and icons. */
-void card_dev_release_slot_detail_texts(CardDevSlotDetails *details) {
+void card_dev_clear_slot_detail_draw_commands(CardDevSlotDetails *details) {
     s32 i;
 
     for (i = 0; i < 3; i++) {

@@ -13,7 +13,7 @@ void process_goods_and_charge_price(void) {
     GameState *game;
 
     process_flagged_goods_entries();
-    process_lshop_entries_default(town_event_records);
+    buy_flagged_entries_b(town_event_records);
     game = town_scene_root->town_state;
     game->town_money -= scene_price;
 }

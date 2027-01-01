@@ -197,14 +197,14 @@ ObjectNodeHeader *create_party_actor_choice(ObjectNodeHeader *owner, s32 actor_i
     return node;
 }
 
-void enable_party_choice_input(ObjectNodeHeader *node) {
+void enable_party_choice_directions(ObjectNodeHeader *node) {
     if (node != NULL) {
         CachedPartyChoice *choice = NODE_BODY(node);
         choice->directional_enabled = 1;
     }
 }
 
-void disable_party_choice_input(ObjectNodeHeader *node) {
+void disable_party_choice_directions(ObjectNodeHeader *node) {
     if (node != NULL) {
         CachedPartyChoice *choice = NODE_BODY(node);
         choice->directional_enabled = 0;

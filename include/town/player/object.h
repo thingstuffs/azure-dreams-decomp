@@ -12,8 +12,8 @@ struct SpriteFrameState;
 struct TownObject;
 
 /* start_ground_motion_adjust.c */
-void start_ground_motion_adjust(struct TownPlayerRecord *player, ObjectPosition *position,
-                                struct SpriteFrameState *unused_sprite);
+void start_player_bounce(struct TownPlayerRecord *player, ObjectPosition *position,
+                         struct SpriteFrameState *unused_sprite);
 
 /* clear_object_velocity.c */
 void clear_object_velocity(ObjectPosition *motion);

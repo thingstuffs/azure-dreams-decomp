@@ -17,8 +17,8 @@ typedef struct Pos Pos;
 /* Starts the frog's attack: aims it, records it and makes Koh the active actor.
  * BUG: a confused Koh turns at random for the aim and once more here for the leap, so the frog can leap one way while
  * a monster in the other direction, that of the aim, loses hit points. */
-s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                       ActorRecord *actor) {
+s16 begin_player_frog_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     if (actor->creature.state_flags & ACTOR_CONFUSED) {

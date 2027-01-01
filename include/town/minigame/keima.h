@@ -115,7 +115,7 @@ enum KeimaRunnerState {
 typedef struct KeimaPathActor {
     KeimaState *owner;
     s32 speed;
-    s32 flags;
+    s32 landing_effect_flags;
     s32 impulse_x;
     s32 impulse_y;
     MinigameProgressPair16 progress; /* completed laps and current course rectangle */

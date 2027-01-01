@@ -14,7 +14,7 @@ s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry) {
     if ((entry->outer_range_x < (x_distance >> 16)) ||
         (y_distance > entry->outer_range_y)) {
         town_sd_sq_callagain();
-        entry->callback = trigger_effect_when_in_range;
+        entry->callback = trigger_map_sequence_when_in_range;
 
         return 1;
     }

@@ -11,7 +11,7 @@ void start_short_animation_on_timeout(TownObjectRecord *actor, ObjectPosition *u
     actor->timer--;
     if (actor->timer <= 0) {
         set_direction_animations(actor, sprite, actor_state_switch_heading_entries);
-        actor->handler = &apply_setup_on_timeout_variant_2;
+        actor->handler = &run_setup_on_timer_expiry_c;
         actor->timer = 5;
     }
 }

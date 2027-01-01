@@ -3,7 +3,7 @@
 
 #include "shared/sprite_source.h"
 
-/* Sprite source table of eight-byte entries; select_record_entry_and_value picks one by its index. */
+/* Sprite source table of eight-byte entries; select_sprite_source_entry picks one by its index. */
 extern SpriteSourceEntry effect_sprite_sources[];
 /* The same selector uses entry zero here; no table extent is claimed. */
 extern SpriteSourceEntry secondary_sprite;

@@ -2,7 +2,7 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 
-/* Sets the object's pointer to ease_value_and_remove_node. */
-void set_advance_inner_value_callback(ObjectNodeHeader *object) {
-    object->update_callback = &ease_value_and_remove_node;
+/* Sets the object's pointer to update_money_panel_exit. */
+void start_money_panel_exit(ObjectNodeHeader *object) {
+    object->update_callback = &update_money_panel_exit;
 }

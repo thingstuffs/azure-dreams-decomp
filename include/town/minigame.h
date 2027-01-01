@@ -68,7 +68,7 @@ enum SlotStripPhase {
 
 struct KeimaState;
 
-/* KeimaGallopMotion.state in run_timed_value_decrease */
+/* KeimaGallopMotion.state in update_race_gallop_y_motion */
 enum KeimaSlideState {
     KEIMA_SLIDE_WAIT_GALLOP = 0,
     KEIMA_SLIDE_MOVE = 1,
@@ -101,7 +101,7 @@ void create_slot_machine_objects(void);
 struct PairedIndicators;
 s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators, struct ObjectPosition *unused_position,
                                  struct SpriteFrameState *unused_sprite);
-void fade_falling_particle_until_done(void *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_tinted_animated_particle(void *effect, ObjectPosition *position, SpriteFrameState *sprite);
 struct GymMeshWork;
 struct LitMeshSprite;
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
@@ -113,7 +113,7 @@ struct TextGlyphBody;
 void update_linked_four_column_number(struct TextGlyphBody *sprite_object);
 void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim);
 void update_slot_reel(SlotReelBody *reel);
-void run_timed_value_decrease(KeimaGallopMotion *sequence, ObjectPosition *position);
+void update_race_gallop_y_motion(KeimaGallopMotion *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
 s32 create_casino_minigame(void);

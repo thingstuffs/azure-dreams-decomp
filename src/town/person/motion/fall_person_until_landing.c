@@ -12,9 +12,9 @@ void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *positio
     s16 limit;
 
     position->z.v += position->velocity_z.v;
-    limit = get_clamped_transform_coordinate(position);
+    limit = get_clamped_ground_height(position);
     if (limit < position->z.w.i) {
-        limit = get_clamped_transform_coordinate(position);
+        limit = get_clamped_ground_height(position);
         position->z.w.i = limit;
         reset_person_animation_and_script_handler(object, position, sprite);
         return;

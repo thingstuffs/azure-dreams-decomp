@@ -885,7 +885,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
                 return;
             }
         }
-        if (check_neighbor_tile_blocking(object_data->movement_facing, motion, sprite) != 0) {
+        if (is_next_throw_tile_clear(object_data->movement_facing, motion, sprite) != 0) {
             steps_left = object_data->travel_steps - 1;
             object_data->travel_steps = steps_left;
             if (steps_left > 0) {

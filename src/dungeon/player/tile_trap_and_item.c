@@ -93,7 +93,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         display_text_with_fullwidth_adjustment(message_start);
         return 1;
     }
-    free_item_index = find_last_zero_entry_run_start();
+    free_item_index = find_last_free_item_run_start();
     free_list_index = find_free_item_slot_and_end_list();
     if ((GAME_STATE->log.head.flags & LOG_PLAYBACK) == 0) {
         if ((game_work->controller.held & PAD_CIRCLE) != 0) {
@@ -203,7 +203,7 @@ s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_positio
     s16 entry_index;
     s32 failed;
 
-    entry_index = find_entry_at_tile_coordinates(
+    entry_index = find_floor_object_at_tile_and_height(
         sprite->tile_x,
         sprite->tile_y,
         actor->creature.ground_height);

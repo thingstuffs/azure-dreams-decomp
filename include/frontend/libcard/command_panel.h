@@ -26,8 +26,8 @@ typedef struct CardCommandPanelBody {
     u8 pad_64[0x18];
     u8 row_offsets[CARD_COMMAND_ROWS];
     u8 pad_7F;
-    s32 animation_frames;
-    s32 animation_tick;
+    s32 transition_frames;
+    s32 transition_tick;
     s32 selected_entry;
     s32 previous_selection;
     SpritePartTexture label_text[CARD_COMMAND_ROWS][6];

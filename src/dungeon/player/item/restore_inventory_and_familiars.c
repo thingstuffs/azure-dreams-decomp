@@ -88,7 +88,7 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
             }
             if (slot != 0) {
                 slot--;
-                resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_FAMILIAR);
+                resource = select_monster_resource_slot(item->subtype, MONSTER_SLOT_FAMILIAR);
                 if (resource != NULL) {
                     if (find_valid_nearby_position(NULL, base_x, base_y, &place_x, &place_y) == 0) {
                         do {

@@ -55,7 +55,7 @@ typedef struct TownSpawnEntry {
      * of the object, or for a door the address of its InputRecord or of a table of them. So value is as wide as an address.
      * map_change: the row of a door (callback 0x50) with variant 0, which change_door_map reads as one InputRecord. */
     union {
-        unsigned long value;
+        unsigned long resource_key_or_address;
         void (*routine)(struct TownSpawnEntry *slot);
         const struct InputRecord *map_change;
     } creation_argument;

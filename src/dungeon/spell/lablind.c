@@ -131,7 +131,7 @@ void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, Obje
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             sprite->flags |= SPRITE_OWN_CLUT;
-            select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+            select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
         effect->timer--;
         if (effect->timer <= 0) {
@@ -178,7 +178,7 @@ void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, Obje
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                 sprite->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+                select_sprite_source_entry(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
             }
         }
         if ((effect->timer & LABLIND_EMISSION_MASK) == LABLIND_EMIT_EXPANDING) {
@@ -203,7 +203,7 @@ void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, Obje
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 sprite->clut = CLUT_ID(0, DUNGEON_EFFECT_CLUT_Y);
                 sprite->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+                select_sprite_source_entry(sprite, directional_sprite_entries, 0);
             }
         }
         if (effect->timer >= 41) {
@@ -268,7 +268,7 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *pos
     case ATTACHED_MOTION_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
+        select_sprite_source_entry(sprite, directional_sprite_entries, 0);
         angle = caster->creature.facing;
         moving_particle_effect_updated = LABLIND_PART_ACTIVE;
         body->direction = FACING_DIRECTION(angle);

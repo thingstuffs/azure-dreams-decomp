@@ -42,14 +42,14 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     coords->z.w.i = position->z.w.i;
     render->scale_x = render->scale_y = ONE;
     render->color.word = COLOR_NEUTRAL;
-    item_object->creation_argument.value = 0;
+    item_object->creation_argument.spawn_word = 0;
     item_object->spawn_entry = NULL;
     item_object->shared_animation = 0;
     item_object->item.subtype = config->subtype;
     item_object->item.kind = config->kind;
     item_object->item.amount = config->amount;
     item_object->item.flags = config->flags;
-    init_scene_node_mode_4(&item_object->collider.head, coords, &item_object_bounds);
+    init_scene_item_collider(&item_object->collider.head, coords, &item_object_bounds);
     init_optional_object_state(item_object, coords, render, item_object_state_handlers);
     type = item_object->item.kind;
     if (type == ITEM_KIND_EGG) {

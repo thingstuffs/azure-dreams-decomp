@@ -4,8 +4,8 @@
 #include "frontend/card/server_imports.h"
 #include "engine/text.h"
 
-/* Position and update four display items using the selected table row. */
-void card_boot_position_four_display_items(CardDevDialogDisplay *dialog) {
+/* Position the dialog's four text rows and bind the draw commands of their text. */
+void card_dev_position_dialog_text(CardDevDialogDisplay *dialog) {
     s32 item_index;
     CardChoiceDisplayNode *item;
 

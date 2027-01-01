@@ -67,10 +67,10 @@ s32 old_tako_initialize(void) {
             target->throw_index = i;
             target_sprite->scale_y = scale;
             target_sprite->scale_x = scale;
-            old_minigame_select_record_entry_and_value(target_sprite, old_tako_idle_sprite_entries, 0);
+            old_minigame_select_sprite_source_entry(target_sprite, old_tako_idle_sprite_entries, 0);
             target_sprite->color.word = COLOR_NEUTRAL;
             target->interaction_script = old_tako_empty_interaction_script;
-            func_8023FA58(&target->scene, obj->position, old_tako_target_bounds);
+            old_minigame_init_scene_collider(&target->scene, obj->position, old_tako_target_bounds);
         }
         i--;
     } while (i >= 0);

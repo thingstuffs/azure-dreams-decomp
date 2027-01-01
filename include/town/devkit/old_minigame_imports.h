@@ -50,7 +50,7 @@ struct LitMeshSprite;
 struct SpriteFrameState;
 
 /* Imported declarations, one per address. */
-void old_minigame_select_record_entry_and_value(struct SpriteFrameState *sprite, void *, s32); /* 0x80034A1C */
+void old_minigame_select_sprite_source_entry(struct SpriteFrameState *sprite, void *, s32); /* 0x80034A1C */
 void old_minigame_set_packed_2bit_flag(s32, s32); /* 0x800351A8 */
 struct ObjectNodeHeader *old_minigame_allocate_flagged_object_node(s32); /* 0x800373DC */
 struct ObjectNodeHeader *old_minigame_allocate_list_node(s32, void *); /* 0x800374FC, now 0x8003FD64 */
@@ -95,11 +95,11 @@ s32 old_minigame_rand(void); /* 0x80071494, now 0x80069EF8 */
 #endif
 /* 0x80232868 */
 struct ObjectNodeHeader *old_minigame_create_floating_number_widget(struct ObjectNodeHeader *owner, s32 x, s32 y);
-void old_minigame_set_advance_inner_value_callback(struct ObjectNodeHeader *object); /* 0x80232A08 */
+void old_minigame_start_money_panel_exit(struct ObjectNodeHeader *object); /* 0x80232A08 */
 #ifndef AZ_FOREIGN_LOCAL_FUNC_8023FA58
-void func_8023FA58(void *, void *, void *);
+void old_minigame_init_scene_collider(void *, void *, void *);
 #endif
-void func_8023FAE8(void *, void *, void *);
+void old_minigame_init_scene_node_mode_2(void *, void *, void *);
 struct SceneCollider;
 void old_minigame_unlink_scene_list_node(struct SceneCollider *node); /* 0x8023FB18 */
 s32 old_minigame_offset_boxes_overlap(struct CollisionBounds *pickup_bounds, struct ObjectPosition *pickup,

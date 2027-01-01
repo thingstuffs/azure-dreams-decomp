@@ -356,7 +356,7 @@ void create_animated_strip_display(s16 resource_index) {
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
-        object->update_callback = update_animation_phase_and_frame;
+        object->update_callback = update_animated_strip_display;
         register_node(object, emit_linked_segment_chain);
         object->sprite->source = town_strip_display_sources[resource_index];
         sprite = object->sprite;

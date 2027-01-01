@@ -80,7 +80,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         body = NODE_BODY(effect);
         body->owner = owner;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = intensity;
-        select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
+        select_sprite_source_entry(render_state, &rising_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = ONE * 3 / 2;
         render_state->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
@@ -253,7 +253,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         body = NODE_BODY(obj);
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
+        select_sprite_source_entry(sprite, shrinking_gray_sprite_animation_list, 0);
         sprite->scale_x = sprite->scale_y = ONE * 4;
         sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;

@@ -57,7 +57,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             sprite->depth_bias = 0;
             sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             sprite->flags |= SPRITE_OWN_CLUT;
-            select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+            select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
         }
     }
 }

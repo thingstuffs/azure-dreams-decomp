@@ -146,7 +146,7 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
             if (window->active == 0) {
 fallback:
                 if (is_list_nonempty(controller) == 0) {
-                    dispatch_sound_word_unless_disabled(AUDIO_FADE_CD_FAST);
+                    enqueue_audio_command_unless_dungeon_mode(AUDIO_FADE_CD_FAST);
                     reset_script_controller_for_mode(controller, controller->window_mode);
                     create_default_window_object(controller);
                 }

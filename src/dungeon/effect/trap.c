@@ -94,7 +94,7 @@ ObjectNodeHeader *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, s
         sprite = effect->sprite;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, owned_tile_center_sprite_sources, 0);
+        select_sprite_source_entry(sprite, owned_tile_center_sprite_sources, 0);
         body = NODE_BODY(effect);
         body->owner = owner;
         owner->creature.property_flags |= ACTOR_MOTION_HELD;
@@ -379,7 +379,7 @@ void update_bomb_trap_ray_damage(FivePartTargetEffectBody *effect) {
                                                ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                                                effect->direction << DIRECTION_SHIFT, NULL, 3);
     }
-    entry_index = find_entry_at_tile_coordinates(effect->x, effect->y, effect->z);
+    entry_index = find_floor_object_at_tile_and_height(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
         if (floor_objects[entry_index].subtype == TRAP_ID_BOMB) {
             spring_bomb_trap(NULL, entry_index);
@@ -1712,7 +1712,7 @@ void update_monster_den_sequence(MonsterDenEventBody *den_event) {
                                                                           FLOOR_SPAWN_INDEX_MASK];
                     monster_type = monster_entry->species;
                     monster_level = monster_entry->level;
-                    resource_slot = find_or_retain_sprite_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
+                    resource_slot = select_monster_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
                     if (resource_slot != NULL) {
                         u32 *experience_table;
                         areas = dungeon_rooms;

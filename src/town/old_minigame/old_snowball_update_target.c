@@ -59,7 +59,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
         s16 ground_height;
 
         position->velocity_z.v += WORLD_UNITS(4);
-        ground_height = func_8025E01C(position);
+        ground_height = old_minigame_query_ground_height(position);
         if (ground_height < position->z.v) {
             position->z.v = ground_height;
             position->velocity_z.v = -position->velocity_z.v >> 3;
@@ -87,7 +87,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
         s16 ground_height;
 
         position->velocity_z.v += WORLD_UNITS(4);
-        ground_height = func_8025E01C(position);
+        ground_height = old_minigame_query_ground_height(position);
         if (ground_height < position->z.v) {
             position->z.v = ground_height;
             position->velocity_z.v = -position->velocity_z.v >> 3;
@@ -135,7 +135,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
     }
 
     if (next_frames != NULL) {
-        old_minigame_select_record_entry_and_value(sprite, next_frames, 0);
+        old_minigame_select_sprite_source_entry(sprite, next_frames, 0);
         sprite->flags &= ~SPRITE_ANIM_DONE;
     }
 }

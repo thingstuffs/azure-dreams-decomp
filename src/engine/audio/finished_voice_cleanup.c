@@ -7,7 +7,7 @@
 #include "slus/data.h"
 
 /* A nonzero value stops the freeing of finished sound voices. */
-void set_sound_flag_update_suppression(short value) {
+void set_voice_cleanup_suppressed(short value) {
     audio_voice_drain_suppressed[0] = value;
 }
 
@@ -46,6 +46,6 @@ void key_off_finished_sound_voices(void) {
 }
 
 /* Invokes key_off_finished_sound_voices with no arguments. */
-void flush_pending_sound_voice_flags(void) {
+void release_finished_voices(void) {
     key_off_finished_sound_voices();
 }

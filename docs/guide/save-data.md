@@ -191,7 +191,7 @@ last until the console is switched off.
 | `0x3564` | 80 | s16 pairs × 20 | The item of each such name: kind, number | (0, 0) is a free entry |
 | `0x35B4` | 4 | s32 | Best lap time of the race | In 1/30 second. **Lower is better.** 0 becomes 600 (20 seconds) when the race starts. From 30,000 on the screen shows an overflow text |
 | `0x35B8` | 4 | | unknown | |
-| `0x35BC` | 2 | s16 | Best score, mole game (`high_display_best_score` in the source) | Raised to 20 by its scene |
+| `0x35BC` | 2 | s16 | Best score, mole game (`mole_best_score` in the source) | Raised to 20 by its scene |
 | `0x35BE` | 2 | s16 | Best score, tako game | Raised to 40 by its scene; talk tests for 51 |
 | `0x35C0` | 2 | s16 | Best score, snowball | Raised to 30 by its scene; 64 is a perfect game |
 | `0x35C2` | 2 | s16 | Best score, gym | Raised to 20 when the game starts; the score stops at 9,999. **A higher record makes the game faster**, see [Oddities](oddities.md) |

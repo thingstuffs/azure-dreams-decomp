@@ -14,7 +14,7 @@ s32 retain_spawn_resource(s32 species, s16 slot_type) {
     if (resource_id == MONSTER_KEWNE_FIRST_VISIT) {
         resource_id = MONSTER_KEWNE;
     }
-    entry = find_or_retain_sprite_resource_slot(resource_id, slot_type);
+    entry = select_monster_resource_slot(resource_id, slot_type);
     if (entry != NULL) {
         entry->resource_id = resource_id;
         entry->ref_count++;

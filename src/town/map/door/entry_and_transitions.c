@@ -77,7 +77,7 @@ void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unuse
     TownSpawnEntry *spawn_entry = object->spawn_entry;
     u8 part_index = object->state_index;
 
-    if (create_default_display_object(object, spawn_entry, origin, part_index) != NULL) {
+    if (create_single_door_mesh(object, spawn_entry, origin, part_index) != NULL) {
         object->state_callback = &check_door_entry_and_open;
     }
 }
@@ -253,7 +253,7 @@ void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *
                                     SpriteFrameState *unused_sprite) {
     s16 remaining_parts;
 
-    remaining_parts = create_display_object_series(entity, entity->spawn_entry, origin, entity->work_90);
+    remaining_parts = create_mirrored_door_leaves(entity, entity->spawn_entry, origin, entity->work_90);
     entity->work_90 = remaining_parts;
     if (remaining_parts == 0) {
         entity->state_callback = &start_door_entry_or_wait;

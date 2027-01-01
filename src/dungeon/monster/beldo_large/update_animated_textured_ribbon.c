@@ -44,10 +44,10 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     for (i = 1; i < RIBBON_LAST_SAMPLE; i++) {
         for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
             for (axis = 0; axis < 3; axis++) {
-                ribbon_vertices[effect->segment_index][i][vertex_index][axis] =
-                    ribbon_vertices[effect->segment_index][0][vertex_index][axis] +
-                    (ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][vertex_index][axis] -
-                     ribbon_vertices[effect->segment_index][0][vertex_index][axis]) *
+                ribbon_vertices[effect->strip_index][i][vertex_index][axis] =
+                    ribbon_vertices[effect->strip_index][0][vertex_index][axis] +
+                    (ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][vertex_index][axis] -
+                     ribbon_vertices[effect->strip_index][0][vertex_index][axis]) *
                         i / RIBBON_SEGMENT_COUNT;
             }
         }
@@ -88,15 +88,15 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             memcpy(&segment->texture, ribbon_texture_command, sizeof(segment->texture));
             texture = &segment->texture;
             render_data->source = texture;
-            texture->rect.u0 += effect->segment_index * 4;
+            texture->rect.u0 += effect->strip_index * 4;
             texture = render_data->source;
             texture->rect.v0 += (effect->frame_counter & RIBBON_FRAME_MASK) * 8;
             for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
                 for (axis = 0; axis < 3; axis++) {
                     segment->vertices[vertex_index][axis] =
-                        ribbon_vertices[effect->segment_index][row][1 - vertex_index][axis];
+                        ribbon_vertices[effect->strip_index][row][1 - vertex_index][axis];
                     segment->vertices[vertex_index + RIBBON_EDGE_VERTICES][axis] =
-                        ribbon_vertices[effect->segment_index][row + 1][1 - vertex_index][axis];
+                        ribbon_vertices[effect->strip_index][row + 1][1 - vertex_index][axis];
                 }
             }
         }

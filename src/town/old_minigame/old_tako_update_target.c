@@ -17,7 +17,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
     TakoMinigameState *controller;
     TakoProjectileBody projectile;
     TakoRoundTiming *round;
-    TakoThrowTiming *effect_entry;
+    TakoThrowTiming *throw_timing;
     u16 controller_flags;
     s32 target_mode;
     s32 i;
@@ -50,12 +50,12 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
 
     if (target->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == old_tako_idle_sprite_entries) {
-            old_minigame_select_record_entry_and_value(sprite, old_tako_target_throw_frames, 0);
+            old_minigame_select_sprite_source_entry(sprite, old_tako_target_throw_frames, 0);
         }
     }
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        old_minigame_select_record_entry_and_value(sprite, old_tako_idle_sprite_entries, 0);
+        old_minigame_select_sprite_source_entry(sprite, old_tako_idle_sprite_entries, 0);
     }
 
     target_mode = target->state;
@@ -90,10 +90,10 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
             break;
         }
         round = &old_tako_timing_table[controller->timing_pattern][controller->round];
-        effect_entry = &round->throws[target->throw_index];
-        projectile.timer = effect_entry->timer;
-        projectile.velocity_x = effect_entry->velocity_x;
-        projectile.acceleration_x = effect_entry->acceleration_x;
+        throw_timing = &round->throws[target->throw_index];
+        projectile.timer = throw_timing->timer;
+        projectile.velocity_x = throw_timing->velocity_x;
+        projectile.acceleration_x = throw_timing->acceleration_x;
         projectile.phase = TAKO_SHOT_WIND_UP;
         projectile.flags = 0;
         projectile.target = target;

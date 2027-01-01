@@ -62,7 +62,7 @@ void old_mole_update_controller(MoleGameController *self) {
                     mole->controller = self;
                     mole_sprite->scale_x = mole_sprite->scale_y = ONE;
                     mole_sprite->depth_bias = -256;
-                    old_minigame_select_record_entry_and_value(mole_sprite, old_mole_spawn_frames, 0);
+                    old_minigame_select_sprite_source_entry(mole_sprite, old_mole_spawn_frames, 0);
                     mole_sprite->color.word = COLOR_NEUTRAL;
                 }
                 self->flags |= MOLE_GAME_MOLE_ALIVE;

@@ -192,12 +192,12 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *position
         if (position->velocity_z.v >= 0) {
             position->velocity_z.v = 0;
         }
-        if (actor->flags & KEIMA_LANDING_DUST) {
+        if (actor->landing_effect_flags & KEIMA_LANDING_DUST) {
             spawn_person_radial_effects(position);
         }
-        actor->flags &= ~KEIMA_LANDING_DUST;
+        actor->landing_effect_flags &= ~KEIMA_LANDING_DUST;
     } else {
-        actor->flags |= KEIMA_LANDING_DUST;
+        actor->landing_effect_flags |= KEIMA_LANDING_DUST;
     }
     speed = actor->speed;
     if (speed < -WORLD_UNITS(1)) {

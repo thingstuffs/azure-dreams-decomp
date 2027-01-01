@@ -49,10 +49,10 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
         entity_spawn_variant_code = 1;
         source_entity = source_ref;
 
-        slot = find_or_retain_sprite_resource_slot(source_entity->creature.species, MONSTER_SLOT_FLOOR);
+        slot = select_monster_resource_slot(source_entity->creature.species, MONSTER_SLOT_FLOOR);
         monster_slot = slot;
         if (!((monster_slot != NULL) && (monster_slot->resource_id != MONSTER_RESOURCE_FREE))) {
-            slot = find_or_retain_sprite_resource_slot(source_entity->creature.species, MONSTER_SLOT_FAMILIAR);
+            slot = select_monster_resource_slot(source_entity->creature.species, MONSTER_SLOT_FAMILIAR);
             monster_slot = slot;
             result = NULL;
             if (monster_slot == NULL) {

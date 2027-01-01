@@ -85,12 +85,12 @@ void spawn_town_player(void) {
     render = &reference_tile_object;
     zero_words(render, SPRITE_FRAME_STATE_WORDS);
     render->animation_resource = loaded_sprite_bundle_attributes;
-    init_circular_list_head();
+    init_scene_collider_list();
 
     bounds = &view_reference_bounds;
     init_scene_list_node(&town_actor_control.collider.head, player_position, bounds);
     init_town_motion_list();
-    init_secondary_list_record(&town_motion_list, player_position, bounds);
+    init_motion_list_collider(&town_motion_list, player_position, bounds);
 
     map_state = &map_runtime_state;
     if (map_state->scene_selector == SCENE_PLACE && map_state->map_index == 55) {
@@ -252,7 +252,7 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
     motion_collider = &town_motion_list;
     motion_collider->angle = owner->facing;
     update_record_overlap_node(motion_collider);
-    if (has_attached_state_type_1_or_3(motion_collider) != 0) {
+    if (has_selected_script_trigger(motion_collider) != 0) {
         owner->carried_object = NULL;
         run_town_object_script(motion_collider->selected);
 
@@ -355,7 +355,7 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
     }
     direction = view_relative_angle_sector(player->display_facing);
     if (player->facing_sector != direction) {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+        set_sprite_frame_and_request_upload(
             sprite, player->direction_frames[direction], sprite->frame_index, 0);
         player->facing_sector = direction;
     }

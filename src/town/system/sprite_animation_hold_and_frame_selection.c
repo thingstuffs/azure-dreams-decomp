@@ -19,7 +19,7 @@ void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, stru
                                                   TownAnimationSource frames_or_group, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {
-        select_record_entry_and_value(sprite, frames_or_group.frames, frame_index);
+        select_sprite_source_entry(sprite, frames_or_group.frames, frame_index);
         return;
     }
     select_sprite_entry(sprite, frames_or_group.group, frame_index);

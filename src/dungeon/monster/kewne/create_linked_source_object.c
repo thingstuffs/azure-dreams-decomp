@@ -10,7 +10,7 @@
 /* This placement of update_linked_particle_effect_state updates the new controller. */
 
 /* The controller follows the source position and starts with its facing. */
-void create_linked_source_object(ActorRecord *source_actor) {
+void create_kewne_spell_particle_controller(ActorRecord *source_actor) {
     ObjectNodeHeader *controller;
     LinkedParticleEffectBody *body;
 

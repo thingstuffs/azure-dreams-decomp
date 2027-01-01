@@ -53,7 +53,7 @@ ActorRecord *spawn_wall_of_fire(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heig
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
-        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
+        select_sprite_source_entry(sprite, wall_of_fire_sprite_entries, 0);
         object->update_callback = &update_wall_of_fire;
         actor->action_callback.handler = &update_wall_of_fire_turn;
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);

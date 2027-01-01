@@ -35,13 +35,13 @@ void reset_and_release_audio_sequence_banks(void) {
 }
 
 /* Forward the low bytes of three values to set_cd_ext_reverb_or_mix. */
-void submit_audio_driver_byte_command(s32 first, s32 second, s32 third) {
-    set_cd_ext_reverb_or_mix(first, second, third);
+void set_audio_input_mix_or_reverb(s32 external_input, s32 use_reverb, s32 enabled) {
+    set_cd_ext_reverb_or_mix(external_input, use_reverb, enabled);
 }
 
 /* Forward a byte code and two signed halfword values to set_spu_cd_or_ext_volume. */
-void submit_audio_driver_scaled_pair(unsigned char code, short first, short second) {
-    set_spu_cd_or_ext_volume(code, first, second);
+void set_audio_input_volume(unsigned char external_input, short left_volume, short right_volume) {
+    set_spu_cd_or_ext_volume(external_input, left_volume, right_volume);
 }
 
 /* Forward the value as a signed halfword to key_off_all_voices. */

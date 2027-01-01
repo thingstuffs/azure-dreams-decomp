@@ -5,7 +5,7 @@
 #include "town/scene.h"
 #include "town/shop/grid_menu.h"
 
-/* Computes scene_price from town_event_records using sum_flagged_terminated_entries in mode 1. */
+/* Computes scene_price from town_event_records using sum_selected_item_prices in mode 1. */
 s32 store_price_from_entries(void) {
-    return scene_price = sum_flagged_terminated_entries(town_event_records, SHOP_PRICE_SELL);
+    return scene_price = sum_selected_item_prices(town_event_records, SHOP_PRICE_SELL);
 }

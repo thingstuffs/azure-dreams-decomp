@@ -142,7 +142,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD;
         visual->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(visual, &shared_sprite_entries, 0);
+        select_sprite_source_entry(visual, &shared_sprite_entries, 0);
         visual->scale_x = visual->scale_y = ONE;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -242,7 +242,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_state, &rotating_particle_sprite_entries, 0);
+        select_sprite_source_entry(render_state, &rotating_particle_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = ONE;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -338,12 +338,12 @@ void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *pos
     s32 node_index;
 
     for (node_index = 0; node_index < ORBIT_TRAIL_COUNT; node_index++) {
-        if (projectile->slots[node_index] != NULL) {
-            projectile->slots[node_index]->flags |= NODE_REMOVE;
+        if (projectile->trail_nodes[node_index] != NULL) {
+            projectile->trail_nodes[node_index]->flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
         }
     }
-    select_record_entry_and_value(sprite, rising_sprite_entries, 0);
+    select_sprite_source_entry(sprite, rising_sprite_entries, 0);
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xC0;
     sprite->scale_x = sprite->scale_y = ONE / 2;
     sprite->flags |= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -496,7 +496,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *source, ObjectPosit
         }
 
         for (slot_index = 0; slot_index < ORBIT_TRAIL_COUNT; slot_index++) {
-            projectile->slots[slot_index] = create_orbit_projectile_trail(projectile, endpoints, slot_index);
+            projectile->trail_nodes[slot_index] = create_orbit_projectile_trail(projectile, endpoints, slot_index);
         }
 
         return effect;
@@ -581,7 +581,7 @@ void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *s
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, shared_effect_sprite_entries, 0);
+        select_sprite_source_entry(sprite, shared_effect_sprite_entries, 0);
         sprite->angle_z = rand() % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = 0x400;
         register_node(effect, project_sprite_chain);

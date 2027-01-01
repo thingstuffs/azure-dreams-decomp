@@ -113,7 +113,7 @@ void update_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *position, str
                                 ActorRecord *actor);
 void update_pushed_volcano(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+void update_volcano_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor);
 void update_volcano_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void remove_defeated_volcano(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

@@ -9,11 +9,11 @@
  * countdown. */
 void card_dev_handle_format_answer(CardChooserBody *chooser) {
     if (chooser->format_answer != 0) {
-        NODE_HEADER(chooser)->update_callback = card_boot_handle_menu_selection_input;
+        NODE_HEADER(chooser)->update_callback = card_dev_update_card_chooser_input;
         return;
     }
     chooser->format_countdown = 1;
     card_dev_show_formatting_progress(NODE_HEADER(chooser), &chooser->wait_notice_state);
     chooser->wait_notice_state = CARD_WAIT_HOLD;
-    NODE_HEADER(chooser)->update_callback = decrement_card_menu_countdown;
+    NODE_HEADER(chooser)->update_callback = card_dev_wait_before_formatting_card;
 }

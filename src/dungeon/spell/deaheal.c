@@ -103,7 +103,7 @@ static void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectP
     random_value = rand();
     sprite->angle_z = random_value % ANGLE_FULL_TURN;
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, coordinate_effect_sprite_data, 0);
+        select_sprite_source_entry(sprite, coordinate_effect_sprite_data, 0);
     }
 }
 
@@ -122,7 +122,7 @@ static ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *o
         owner_slot = NODE_BODY(obj);
         *owner_slot = owner;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(render_data, coordinate_effect_sprite_data, 0);
+        select_sprite_source_entry(render_data, coordinate_effect_sprite_data, 0);
         render_data->scale_x = render_data->scale_y = ONE / 2;
         render_data->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         render_data->flags |= SPRITE_OWN_CLUT;
@@ -160,7 +160,7 @@ static ObjectNodeHeader *create_black_animated_sprite(struct OrbitRingSpell *own
         owner_slot = NODE_BODY(object);
         *owner_slot = owner;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
-        select_record_entry_and_value(render_state, ribbon_sprite_entries, 0);
+        select_sprite_source_entry(render_state, ribbon_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
@@ -195,7 +195,7 @@ static void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectP
     position->z.w.i = ring->base_z + ring->height;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(sprite, &fading_sprite_entries, 0);
+        select_sprite_source_entry(sprite, &fading_sprite_entries, 0);
     }
 }
 
@@ -226,7 +226,7 @@ static ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owne
         sprite->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &fading_sprite_entries, frame_index % 5);
+        select_sprite_source_entry(sprite, &fading_sprite_entries, frame_index % 5);
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
         position = effect->position;

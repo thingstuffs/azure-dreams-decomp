@@ -64,7 +64,7 @@ typedef struct TownObjectRecord {
      * mode; change_door_map reads map_change if the variant of the door (+0x96) is 0, else it chooses one of map_changes.
      * find_door_keyed_node compares the stored address with the one it is given, whatever the variant; it reads map_change for that. */
     /* 0x48 */ union TownObjectArgument {
-        s32 value;
+        s32 spawn_word;
         u8 *script;
         struct InputRecord *map_change;
         struct InputRecord **map_changes;

@@ -58,9 +58,9 @@ s32 create_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         object->position->z.v = WORLD_UNITS(32);
         actor->sequence = sequence;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, snowball_actor_jump_animation, 0);
+        select_sprite_source_entry(sprite, snowball_actor_jump_animation, 0);
         sprite->color.word = COLOR_NEUTRAL;
-        init_scene_node_mode_2(&actor->scene, object->position, &snowball_actor_collision_bounds);
+        init_scene_collider_face_and_stand(&actor->scene, object->position, &snowball_actor_collision_bounds);
     }
 
     index = SNOWBALL_LAST_ROUND;

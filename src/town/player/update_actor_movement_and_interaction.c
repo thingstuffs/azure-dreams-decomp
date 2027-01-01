@@ -49,7 +49,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            init_radial_effects_action(actor, position, sprite);
+            begin_town_fall_while_carrying(actor, position, sprite);
             return;
         }
     } else {
@@ -94,8 +94,8 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
                     actor->carried_object = NULL;
                 }
             }
-            response_script = select_response_text(town_actor_control.collider.head.selected,
-                                                   actor->carried_object);
+            response_script = select_carried_item_response_script(town_actor_control.collider.head.selected,
+                                                                  actor->carried_object);
             if (response_script != NULL) {
                 call_script(response_script);
             } else {
@@ -105,7 +105,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             return;
         }
         if (input->controller.held & PAD_DIRECTIONS) {
-            init_actor_position_interaction_action(actor, (position), sprite);
+            begin_town_walk_while_carrying(actor, (position), sprite);
         }
     }
 }

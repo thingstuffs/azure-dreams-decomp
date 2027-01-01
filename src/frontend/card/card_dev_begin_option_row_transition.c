@@ -5,7 +5,7 @@
 
 /* Starts a transition of a card menu panel from its current target row to the given one; does nothing without a
  * panel. */
-void card_dev_begin_option_row_transition(ObjectNodeHeader *object, s32 target_row) {
+void card_dev_start_command_selection_transition(ObjectNodeHeader *object, s32 target_row) {
     s32 start_row;
 
     if (object != NULL) {

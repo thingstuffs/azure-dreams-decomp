@@ -13,7 +13,7 @@
 
 /* Card chooser input: left or right picks the card, Circle confirms, Cross leaves. Also tracks which cards are
  * present and reports their status. */
-void card_boot_handle_menu_selection_input(CardChooserBody *menu) {
+void card_dev_update_card_chooser_input(CardChooserBody *menu) {
     s32 state_changed[2];
     CardChooserPresence *card_presence;
     s32 held_buttons;
@@ -39,7 +39,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu) {
             card_server_SD_Call(AUDIO_ACCEPT);
             set_card_selection_state(menu->selected_channel);
             menu->status_callback_index = 0;
-            NODE_HEADER(menu)->update_callback = card_boot_poll_card_status_and_dispatch;
+            NODE_HEADER(menu)->update_callback = card_dev_poll_card_chooser_status;
             return;
         } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
             if (held_buttons & PAD_LEFT) {
@@ -67,7 +67,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu) {
     state_changed[0] = card_presence->present[0] != menu->card_presence.present[0];
     state_changed[1] = card_presence->present[1] != menu->card_presence.present[1];
     __builtin_memcpy(&menu->card_presence, card_presence, sizeof(menu->card_presence));
-    card_dev_refresh_slot_outputs(menu->choices, card_presence->present, state_changed);
+    card_dev_update_paired_choice_animations(menu->choices, card_presence->present, state_changed);
     card_server_card_diagnostic_printf(dev_card_first_status_format,
                                        dev_card_channel_status_names[card_presence->present[0]]);
     card_server_card_diagnostic_printf(dev_card_second_status_format,

@@ -28,7 +28,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-static __inline__ void start_saber_item_animation(SpriteFrameState *sprite) {
+static __inline__ void start_saber_spell_effect_animation(SpriteFrameState *sprite) {
     u8 effect_group = saber_spell_effect_frames[0];
 
     sprite->frameTable = saber_spell_effect_frames;
@@ -174,7 +174,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 register_node(effect_handle, project_sprite_chain);
-                start_saber_item_animation(effect_sprite);
+                start_saber_spell_effect_animation(effect_sprite);
                 effect_sprite->tpage_abr = BLEND_ADD;
                 effect_sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                 effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

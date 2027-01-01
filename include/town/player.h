@@ -31,8 +31,9 @@ void set_noop_player_action(struct TownPlayerRecord *out_ptr, struct ObjectPosit
 s32 draw_player_with_terrain_overlay(struct TownPlayerRecord *unused_player, struct ObjectPosition *unused_position,
                                      struct SpriteFrameState *unused_sprite);
 void *take_pending_sprite_command(void);
-void *store_pending_value_and_get_source(void *unused_0, struct ObjectPosition *unused_position,
-                                         struct SpriteFrameState *unused_sprite, struct SpritePartCommand *part);
+void *save_sprite_command_and_jump_to_reference_sprite(void *unused_0, struct ObjectPosition *unused_position,
+                                                       struct SpriteFrameState *unused_sprite,
+                                                       struct SpritePartCommand *part);
 void dispatch_deferred_callback(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                 struct SpriteFrameState *sprite, s32 unused_value);
 void dispatch_state_callback_by_mode(struct TownPlayerRecord *player, struct ObjectPosition *position,

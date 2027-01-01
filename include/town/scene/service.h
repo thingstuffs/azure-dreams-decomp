@@ -35,7 +35,7 @@ extern struct DungeonItemEntry square_scene_sale_item;
 
 s32 get_item_buy_money_from_scene_record(void);
 
-void call_service_2cc_with_zero(void);
+void call_koya_into_exe_with_zero(void);
 
 struct MotionSource;
 extern struct MotionSource vivian_outing_service_270_input;

@@ -2,7 +2,7 @@
 #include "engine/audio/sequence.h"
 
 /* Set the track's end offset to its start plus its length. */
-static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step) {
+static inline void set_track_end_position(SequenceTrack *track, s32 position, s32 step) {
     track->end_position = position + step;
 }
 
@@ -18,6 +18,6 @@ s32 find_track_and_set_bounds(SequenceTrack *track) {
     }
     track->length = read_big_endian_word(track);
     track->track_start_position = track->position;
-    playback_set_next(track, track->position, track->length);
+    set_track_end_position(track, track->position, track->length);
     return 0;
 }

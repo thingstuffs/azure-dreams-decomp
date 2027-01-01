@@ -1,7 +1,7 @@
 #include "engine/message.h"
 
 /* Run the selected handler and advance the state callback on a nonzero result. */
-void run_message_opcode_handler(MessageWindow *window) {
+void poll_message_service(MessageWindow *window) {
     ScriptController *controller = window->controller;
     s32 result;
 

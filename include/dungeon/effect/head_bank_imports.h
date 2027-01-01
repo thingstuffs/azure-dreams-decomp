@@ -7,7 +7,7 @@
  * constructor, and the callback it installs calls the initializer just before that constructor. The prefix
  * effects_ marks a routine of that build whose function is known; the comment beside its declaration gives the
  * address. The names with 0x70 are linked from places at 0x7FFExxxx, from where a call cannot reach 0x80xxxxxx:
- * func_7003A7C4 is effects_select_record_entry_and_value and func_7003CF18 is effects_alloc_flagged_object_node.
+ * func_7003A7C4 is effects_select_sprite_source_entry and func_7003CF18 is effects_alloc_flagged_object_node.
  * foreign-program: dungeon 0x0-0x15000
  */
 #include "common.h"
@@ -53,7 +53,7 @@ void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, 
                    struct SpriteFrameState *);
 void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
                    struct SpriteFrameState *);
-void effects_select_record_entry_and_value(struct SpriteFrameState *, void *, u32); /* 0x8003A7C4 */
+void effects_select_sprite_source_entry(struct SpriteFrameState *, void *, u32); /* 0x8003A7C4 */
 struct TimedEmitterNode;
 struct TimedEmitterNode *effects_alloc_flagged_object_node(u32); /* 0x8003CF18 */
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */

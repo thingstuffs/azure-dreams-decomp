@@ -53,6 +53,14 @@ def refs(b):
     return out
 
 
+# a table is called at the action of the actor: table[actor->action_id](...), or its entry is put in a variable first, which is called after it
+CALL = re.compile(r'(?:\b(?P<var>\w+)\s*=\s*)?(?:\([^();]*\)\s*)?\(?\s*\b(?P<table>\w+)\s*\)?\s*\[\s*\w+->action_id\s*\]\s*(?:\(|(?P<read>;))')
+
+def called_tables(text):
+    """the matches of CALL whose entry is called in the same routine"""
+    return [m for m in CALL.finditer(text) if not m['read'] or m['var'] and re.search(r'\b%s\s*\)?\s*\(' % m['var'], text[m.end():].split('\n}', 1)[0])]
+
+
 def tables(root, disc):
     """[(monster, slot, index or -1, name, source)] of every callback table, and what could not be read"""
     sys.path[:0] = [str(root/'tools/lint')]; import slot_copies as S
@@ -80,12 +88,12 @@ def tables(root, disc):
     for e in N.E.values(): kids[e['home']].append(e)
     for p in sorted((root/'src/dungeon').rglob('*.c')):
         t = p.read_text(errors='replace'); q = str(p.relative_to(root))
-        for m in re.finditer(r'\b(\w+)\s*\)?\s*\[\s*\w+->action_id\s*\]\s*\(', t):
+        for m in called_tables(t):
             fn = [x for x in re.finditer(r'^(?![ \t#/*}])[^\n;={}]*?\b(\w+)\s*\([^;{}]*\)\s*\{', t[:m.start()], re.M)][-1][1]
-            table = {a for a, rows in N.rows.items() for c in rows if c[2] == m[1]}; h = where.get((q, fn))
-            if not table or not h: unread.append('%s: %s' % (q, 'no address of ' + (m[1] if not table else fn))); continue
+            table = {a for a, rows in N.rows.items() for c in rows if c[2] == m['table']}; h = where.get((q, fn))
+            if not table or not h: unread.append('%s: %s' % (q, 'no address of ' + (m['table'] if not table else fn))); continue
             f, n, row = h; body = refs(disc[f:f + n]); k = [i for i, (_, x) in enumerate(body) if x in table]
-            if not k: unread.append('%s: %s does not name %s' % (q, fn, m[1])); continue
+            if not k: unread.append('%s: %s does not name %s' % (q, fn, m['table'])); continue
             vma = next((a for a, rows in N.rows.items() for c in rows if c[2] == fn), 0); folder = q.split('/')[-2] if '/monster/' in q else ''; got = []
             for pf, pv in [(e['foff'], e['vma']) for e in kids.get(row, ())] or [(f, vma)]:
                 r = refs(disc[pf:pf + n]); s = S.place(pf); monster = str(kinds.get(s[0], s[0])) if s else NAMED.get(folder, folder) if pf < 0x100000 else folder
@@ -122,7 +130,7 @@ def main(argv=None):
     rows, unread, n = scan(root, disc.read_bytes()); p = root/KNOWN; asked = places(p.read_text()) if p.is_file() else None; more = ['not read: ' + u for u in unread]
     if a.table: a.table.write_text('monster\tindex\tname\tsource\tslots\tfollows\n' + ''.join('\t'.join((*r[:5], 'yes' if r[5] else 'no')) + '\n' for r in rows))
     bad = [((r[0], r[1], r[2]), '%s: index %s of %s is %s: the form is %s' % (r[3], r[1], r[0], r[2], FRAME if r[1] == 'frame' else FORM.get(int(r[1], 16) - (SECOND_HALF.get(r[0], 0) if int(r[1], 16) >= SECOND_HALF.get(r[0], 99) else 0), 'a name with the monster'))) for r in rows if not r[5]]
-    rc, out, new, listed = verdict(root, bad, KNOWN, 3, 'monster\tindex\tname\tcount\treason', a.base, a.write_known, a.list)
+    rc, out, new, listed = verdict(root, bad, KNOWN, 3, 'monster\tindex\tname\tcount\treason', a.base, a.write_known, a.list, 2)
     if asked is None and p.is_file(): more.append('%s has no line `# places: %d`' % (KNOWN, n))
     if asked and n < asked: more.append('%d callbacks were asked, now %d: a table is no longer read' % (asked, n))
     if a.base:

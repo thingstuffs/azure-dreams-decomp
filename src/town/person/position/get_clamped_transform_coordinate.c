@@ -4,7 +4,7 @@
 #include "town/person.h"
 
 /* Return the queried height, clamped to at most zero. */
-s32 get_clamped_transform_coordinate(ObjectPosition *position) {
+s32 get_clamped_ground_height(ObjectPosition *position) {
     s16 result;
 
     result = query_ground_height(position);

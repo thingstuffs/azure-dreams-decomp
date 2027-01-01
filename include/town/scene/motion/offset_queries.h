@@ -3,7 +3,7 @@
 
 #include "town/scene/motion.h"
 #include "shared/vector.h"
-s16 func_8025E01C(ObjectPosition *position); /* 0x8025E01C */
+s16 old_minigame_query_ground_height(ObjectPosition *position); /* 0x8025E01C */
 short max_sampled_position_minus_x_offset(ObjectPosition *position);
 short max_sampled_position_minus_y_offset(ObjectPosition *position);
 

@@ -11,6 +11,6 @@
 void update_pushed_ghosh(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_linked_actor_motion(body, position, sprite, actor) != 0) {
         check_actor_floor_trap(sprite, actor);
-        body->action_callback.handler = &update_main_actor_action_and_facing;
+        body->action_callback.handler = &update_ghosh_turn;
     }
 }

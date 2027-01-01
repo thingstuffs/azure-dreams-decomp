@@ -47,7 +47,7 @@ void create_slot_machine_objects(void) {
         position->x.v = WORLD_UNITS(1120);
         position->y.v = WORLD_UNITS(864);
         parent_state->interaction_script = interaction_script;
-        init_scene_node_mode_3(&parent_state->scene, position, slot_machine_trigger_bounds);
+        init_scene_collider_face_no_carry(&parent_state->scene, position, slot_machine_trigger_bounds);
     }
 
     child_index = SLOT_REEL_RIGHT;
@@ -92,7 +92,7 @@ void create_slot_machine_objects(void) {
         position->y.v = WORLD_UNITS(704);
         position->z.v = 0;
         lever->interaction_script = interaction_script;
-        init_scene_node_mode_3(&lever->scene, node->position, slot_machine_lit_mesh_bounds);
+        init_scene_collider_face_no_carry(&lever->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
     for (child_index = PAY_LINE_SECOND_HIGH; child_index >= 0; child_index--) {

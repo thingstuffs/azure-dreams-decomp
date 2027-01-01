@@ -75,7 +75,7 @@ int set_flag_and_return_success(int *flag);
 void init_packet_pair_from_record(struct ColorCommand *line, const struct RECT *rect);
 int advance_index_with_single_wrap(int index, int delta, int limit);
 #include "slus/menu_count_template.h"
-int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *item);
+int get_coin_value_adapter(s32 unused_value, struct DungeonItemEntry *item);
 s32 get_item_sell_money(struct DungeonItemEntry *item);
 s32 get_item_buy_money(struct DungeonItemEntry *item);
 void clear_item_data_slot_keys(void);
@@ -112,8 +112,8 @@ void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *back
 void *link_menu_backdrop_display_nodes(struct MenuDisplayNode **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
-void init_menu_record_value(struct AnimatedSelectionMenuBody *menu);
-struct ActorRecord *read_selected_menu_entry_word(struct ObjectNodeHeader *object);
+void init_selection_menu_actors(struct AnimatedSelectionMenuBody *menu);
+struct ActorRecord *get_selected_menu_actor(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
 void handle_selection_menu_object_input(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position,
                                         struct MenuDisplayNode *unused_gauge);
@@ -155,8 +155,8 @@ void run_enabled_sound_sequence_update(void);
 void audio_disable_mono_mix(void);
 void noop_audio_init_hook(char *unused_table, s16 unused_1, s16 unused_2);
 void shut_down_spu_audio(void);
-void set_sound_flag_update_suppression(short value);
-void flush_pending_sound_voice_flags(void);
+void set_voice_cleanup_suppressed(short value);
+void release_finished_voices(void);
 void enable_spu_reverb(void);
 int set_reverb_depth(short left_depth, short right_depth);
 int read_sequence_tempo_step(void);
@@ -169,8 +169,8 @@ void func_8005C998(void);
 void func_8005C9A0(void);
 void set_spu_master_volume_pair(s16 first, s16 second);
 void reset_and_release_audio_sequence_banks(void);
-void submit_audio_driver_byte_command(s32 first, s32 second, s32 third);
-void submit_audio_driver_scaled_pair(unsigned char code, short first, short second);
+void set_audio_input_mix_or_reverb(s32 first, s32 second, s32 third);
+void set_audio_input_volume(unsigned char code, short first, short second);
 void key_off_all_configured_voices(s32 value);
 
 void set_scene_phase_callback(void (*update)(void));
@@ -278,7 +278,7 @@ s16 claim_free_sequence_slot(union SequenceData *header, s32 bank_slot);
 
 int main(void);
 
-int count_tagged_records(struct SpritePartTexture *commands);
+int count_sprite_part_commands(struct SpritePartTexture *commands);
 
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *bind_sprite_resource_slot_record(struct ObjectNodeHeader *node, short entry_id);

@@ -223,7 +223,7 @@ static ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, 
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &wall_of_storm_sprite_sources, rand() % WALL_OF_STORM_START_FRAMES);
+        select_sprite_source_entry(sprite, &wall_of_storm_sprite_sources, rand() % WALL_OF_STORM_START_FRAMES);
         register_node(object, transform_effect_tag);
         object_transform = object->position;
         *object_transform = *transform;
@@ -308,7 +308,7 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 target->z.w.i = primary_actor_record->creature.ground_height - HEIGHT_STEP;
                 height_result = get_surface_height_at_record(target);
                 target->z.w.i = height_result;
-                spell->height = height_result;
+                spell->surface_height = height_result;
                 get_offset_map_cell_value_and_flags(spell->tile_x - 1, spell->tile_y, MAP_DIR_POS_X,
                                                     &facing_and_tile_flags[1]);
                 if (facing_and_tile_flags[1] & TILE_OCCUPANT_COUNT_MASK) {
@@ -381,9 +381,9 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
     case WALL_OF_STORM_SPELL_GROW:
         if (spell->ticks >= 49) {
             if (spell->spawn_kind != WALL_SPAWN_NONE) {
-                init_monster_from_stats(
-                    created_actor = spawn_wall_of_storm(spell->spawn_kind, spell->tile_x, spell->tile_y, spell->height),
-                    MONSTER_WALL_OF_STORM);
+                init_monster_from_stats(created_actor = spawn_wall_of_storm(spell->spawn_kind, spell->tile_x,
+                                                                            spell->tile_y, spell->surface_height),
+                                        MONSTER_WALL_OF_STORM);
                 hp_roll = generate_random_value();
                 power = spell->spell.variant;
                 hit_points = (power >> 1) + (power * 2) + (hp_roll & 3) + 0x10;
@@ -393,8 +393,8 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 }
                 created_actor->creature.hp = stored_hp;
                 created_actor->creature.max_hp = stored_hp;
-                select_record_entry_and_value(NODE_HEADER(created_actor)->sprite, wall_of_storm_sprite_sources,
-                                              spell->visual->sprite->frame_index);
+                select_sprite_source_entry(NODE_HEADER(created_actor)->sprite, wall_of_storm_sprite_sources,
+                                           spell->visual->sprite->frame_index);
             }
             visual = spell->visual;
             if (visual != NULL) {

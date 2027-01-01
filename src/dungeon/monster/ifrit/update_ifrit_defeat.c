@@ -50,7 +50,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node != NULL) {
                 register_node(node, project_sprite_chain);
-                node->update_callback = tick_object_motion_and_expire;
+                node->update_callback = update_ifrit_particle;
                 node->position->x.w.i = position->x.w.i + (rand() & 0x3F) - 0x20;
                 node->position->y.w.i = position->y.w.i + (rand() & 0x3F) - 0x20;
                 node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_height + 96) - 16;

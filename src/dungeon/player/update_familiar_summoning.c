@@ -65,7 +65,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_REQUEST:
-        load_slot = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
+        load_slot = select_monster_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
         if (load_slot == NULL) {
             previous_state = body->action_phase;
             body->action_phase = previous_state + 1;
@@ -87,7 +87,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_CREATE:
-        spawn_slot = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
+        spawn_slot = select_monster_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
         if (spawn_slot == NULL) {
             return;
         }

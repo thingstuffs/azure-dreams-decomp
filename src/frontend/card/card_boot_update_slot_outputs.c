@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Update or clear each changed slot's cursor according to card presence. Refresh the pair if either slot changed. */
-void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *changed) {
+void card_dev_set_paired_choice_animations(CardDevSlotMenu *panel, s32 *enabled, s32 *changed) {
     s32 slot;
     s32 updated;
     CardMenuDisplayNode *output;

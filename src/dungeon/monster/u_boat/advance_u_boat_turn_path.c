@@ -38,7 +38,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
         if ((body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) &&
             (sprite->frameTable != uboat_direction_frames)) {
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
-            if (body->tail.scratch.u_boat.state == 0) {
+            if (body->tail.scratch.u_boat.sprite_copy_count == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
         }

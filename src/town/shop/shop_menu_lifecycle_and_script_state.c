@@ -59,7 +59,7 @@ void close_shop(ShopMenu *shop) {
     list_node = shop->grid.window_node;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     set_shop_fade_out_callback(list_node);
-    set_advance_inner_value_callback(shop->grid.money_widget);
+    start_money_panel_exit(shop->grid.money_widget);
     runtime_script_state.script_data.variables[SHOP_SELECTION_VARIABLE] = shop->grid.selected_index;
     restore_shop_script_state(shop);
 }

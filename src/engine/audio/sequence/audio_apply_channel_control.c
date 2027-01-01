@@ -302,7 +302,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 con
 }
 
 /* Return the word at offset 0xC in the selected table entry. */
-int read_audio_channel_control(int unused_0, short entry_index) {
+int audio_get_channel_volume(int unused_0, short entry_index) {
     return audio_channel_controls[entry_index].volume;
 }
 

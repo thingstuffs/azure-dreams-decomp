@@ -16,7 +16,7 @@ u8 *select_response_checking_free_slots(struct SceneObjectSet *request, s32 unus
     data_base = town_map_free_slot_check_response_entries;
     result = update_entry_flags_and_get_response(data_base, scene_dispatch_required_flags, request, person_id);
     if (person_id == TOWN_PERSON_SELFI) {
-        if (count_free_item_slots() != 0) {
+        if (get_remaining_town_item_capacity_d() != 0) {
             return result;
         }
         return town_map_no_free_slots_response;

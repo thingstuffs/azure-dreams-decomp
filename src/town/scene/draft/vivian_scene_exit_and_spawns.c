@@ -4,7 +4,7 @@
 #include "town/scene/image_links.h"
 
 /* The data of the small scene 22: the exit door and one object. The door leads to map 0x16 of area 0xB. */
-const SmallScene22Data D_80016CC0 = {
+const SmallScene22Data small_scene_22_data = {
     { { 0, TOWN_SPAWN_LIST_END }, 0, { SCRIPT_OP_END_MESSAGE }, { 0, TOWN_SPAWN_LIST_END }, { SCRIPT_OP_END_MESSAGE, 1, 0, 0, 0xF0, 3 }, { 0 }, { 0x16000, vivian_scene_dev_asset_path } },
     0,
     { 0 },

@@ -598,8 +598,8 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
         ((PlayerRecord *)primary_actor_record)->selected_floor_entry = NULL;
         return;
     } else {
-        map_index_bits = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->creature.ground_height)
-                         << 16;
+        map_index_bits =
+            find_floor_object_at_tile_and_height(sprite->tile_x, sprite->tile_y, actor->creature.ground_height) << 16;
         map_index = map_index_bits >> 16;
         if (map_index >= 0) {
             map_base = floor_objects;

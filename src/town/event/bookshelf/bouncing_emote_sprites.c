@@ -34,7 +34,7 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     load_emote_launch_velocity(object_state, transform, sprite);
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(sprite, sprite_entries, 0);
+    select_sprite_source_entry(sprite, sprite_entries, 0);
     register_node_if_unregistered(object_state, project_sprite_chain);
     return object;
 }

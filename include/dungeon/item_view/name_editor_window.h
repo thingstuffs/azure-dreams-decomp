@@ -52,7 +52,7 @@ void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index);
 s32 text_editor_returns_zero(ItemWindowBody *menu);
 void restore_item_text_before_edit(ItemWindowBody *item_object);
 s32 store_item_text_if_changed(ItemWindowBody *window);
-void select_item_window_entry_data(ItemWindowBody *window_body);
+void set_empty_name_indicator(ItemWindowBody *window_body);
 s32 is_final_action_text_empty(ItemWindowBody *window);
 void handle_item_window_input(ItemWindowBody *menu);
 void update_text_editor_actions(ItemWindowBody *menu);

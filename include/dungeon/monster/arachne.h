@@ -134,8 +134,8 @@ extern u8 arachne_cue_seek_done[];
 struct ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 #include "dungeon/monster/turn_dispatch.h"
-void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-                                    ActorRecord *actor);
+void advance_arachne_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor);
 void begin_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                                ActorRecord *actor);
 s16 try_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

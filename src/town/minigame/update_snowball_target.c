@@ -149,7 +149,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *position
     }
 
     if (next_frames != NULL) {
-        select_record_entry_and_value(sprite, next_frames, 0);
+        select_sprite_source_entry(sprite, next_frames, 0);
         sprite->flags &= ~SPRITE_ANIM_DONE;
     }
 }

@@ -8,7 +8,7 @@
  * restore_spawns_and_place_floor_traps adds the bit before it stores it; 0 for none. The marks lie in bits that do not change
  * which memory the address reaches. */
 typedef union FloorObjectSpriteSource {
-    s32 word;
+    s32 tagged_address;
     struct SpriteSourceEntry *list;
     struct SpritePartTexture *part;
 } FloorObjectSpriteSource;

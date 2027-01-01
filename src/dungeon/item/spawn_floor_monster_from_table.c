@@ -98,7 +98,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         if (monster_type == FLOOR_SPAWN_EMPTY) {
             return;
         }
-        resource_slot = find_or_retain_sprite_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
+        resource_slot = select_monster_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
         if (resource_slot == NULL) {
             continue;
         }

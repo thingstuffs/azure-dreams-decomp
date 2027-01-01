@@ -26,8 +26,8 @@ void init_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *posi
     position->x.v = WORLD_UNITS(3872);
     position->y.v = WORLD_UNITS(608);
     position->z.v = 0;
-    init_scene_node_mode_1(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
-    select_record_entry_and_value(sprite, &nearby_activation_actor_sprite_sources[0], 0);
+    init_scene_script_collider(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
+    select_sprite_source_entry(sprite, &nearby_activation_actor_sprite_sources[0], 0);
     object->creation_argument.script = nearby_activation_interaction_script_pointer[0];
     child = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (child != NULL) {

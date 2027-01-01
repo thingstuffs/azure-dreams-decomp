@@ -38,9 +38,9 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
             if (tile->flags & TILE_CAN_FADE) {
                 first_count++;
                 tile->flags |= TILE_SEE_THROUGH;
-                append_coordinate_record((u16)first_x, (u16)first_y,
-                                         round_sampled_height_to_cell_boundary(first_x, first_y),
-                                         tile->flags & TILE_FADE_WITH_HEIGHT);
+                append_dungeon_see_through_tile((u16)first_x, (u16)first_y,
+                                                round_sampled_height_to_cell_boundary(first_x, first_y),
+                                                tile->flags & TILE_FADE_WITH_HEIGHT);
                 first_x += dir_step_x[plus_dir];
                 first_y += dir_step_y[plus_dir];
             } else {
@@ -59,9 +59,9 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
             if (tile->flags & TILE_CAN_FADE) {
                 second_count++;
                 tile->flags |= TILE_SEE_THROUGH;
-                append_coordinate_record((u16)second_x, (u16)second_y,
-                                         round_sampled_height_to_cell_boundary(second_x, second_y),
-                                         tile->flags & TILE_FADE_WITH_HEIGHT);
+                append_dungeon_see_through_tile((u16)second_x, (u16)second_y,
+                                                round_sampled_height_to_cell_boundary(second_x, second_y),
+                                                tile->flags & TILE_FADE_WITH_HEIGHT);
                 second_x += dir_step_x[minus_dir];
                 second_y += dir_step_y[minus_dir];
             } else {

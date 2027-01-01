@@ -6,7 +6,7 @@
 #include "engine/text.h"
 
 /* Positions five entries in a vertical list and initializes their values from the selected table. */
-void card_boot_layout_five_entry_list(CardMessageDialogBody *dialog) {
+void card_boot_position_dialog_text(CardMessageDialogBody *dialog) {
     s32 entry_index;
     CardChoiceDisplayNode *entry;
 

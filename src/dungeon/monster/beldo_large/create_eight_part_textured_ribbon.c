@@ -41,7 +41,7 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
                 effect->ticks_remaining -= 2;
             }
             effect->action_timer = actor->action_timer;
-            effect->segment_index = segment;
+            effect->strip_index = segment;
             effect->frame_counter = 0;
             effect->view_reference_position = effect_position;
             object->update_callback = update_animated_textured_ribbon;
@@ -82,19 +82,19 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             effect->base_red = sprite->color.c.r;
             effect->base_green = sprite->color.c.g;
             effect->base_blue = sprite->color.c.b;
-            select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
-            ribbon_vertices[effect->segment_index][0][0][0] = effect->vertices[2][0];
-            ribbon_vertices[effect->segment_index][0][0][1] = effect->vertices[2][1];
-            ribbon_vertices[effect->segment_index][0][0][2] = effect->vertices[2][2];
-            ribbon_vertices[effect->segment_index][0][1][0] = effect->vertices[3][0];
-            ribbon_vertices[effect->segment_index][0][1][1] = effect->vertices[3][1];
-            ribbon_vertices[effect->segment_index][0][1][2] = effect->vertices[3][2];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][0][0] = effect->vertices[0][0];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][0][1] = effect->vertices[0][1];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][0][2] = effect->vertices[0][2];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][1][0] = effect->vertices[1][0];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][1][1] = effect->vertices[1][1];
-            ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][1][2] = effect->vertices[1][2];
+            select_sprite_source_entry(sprite, ribbon_sprite_entries, 0);
+            ribbon_vertices[effect->strip_index][0][0][0] = effect->vertices[2][0];
+            ribbon_vertices[effect->strip_index][0][0][1] = effect->vertices[2][1];
+            ribbon_vertices[effect->strip_index][0][0][2] = effect->vertices[2][2];
+            ribbon_vertices[effect->strip_index][0][1][0] = effect->vertices[3][0];
+            ribbon_vertices[effect->strip_index][0][1][1] = effect->vertices[3][1];
+            ribbon_vertices[effect->strip_index][0][1][2] = effect->vertices[3][2];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][0][0] = effect->vertices[0][0];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][0][1] = effect->vertices[0][1];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][0][2] = effect->vertices[0][2];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][1][0] = effect->vertices[1][0];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][1][1] = effect->vertices[1][1];
+            ribbon_vertices[effect->strip_index][RIBBON_LAST_SAMPLE][1][2] = effect->vertices[1][2];
         }
     }
 }

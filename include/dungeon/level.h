@@ -10,12 +10,12 @@ struct SpriteFrameState;
 #include "shared/sprite_frame_state.h"
 
 void noop_bank_selector(s32 selector);
-s32 find_first_free_map_entry(void);
+s32 find_first_free_floor_object_slot(void);
 s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
                                   u32 source_height, s32 height_offset);
 s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
                             s16 initial_height);
-s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z);
+s16 find_floor_object_at_tile_and_height(s16 x, s16 y, s16 z);
 s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
 s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
 

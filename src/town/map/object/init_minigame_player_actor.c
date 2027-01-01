@@ -21,6 +21,6 @@ void init_minigame_player_actor(TownPlayerRecord *player, struct ObjectPosition 
     sprite->frameTable = minigame_player_direction_frames;
     store_entry_and_set_frame(minigame_player_direction_frames, player, sprite);
     unlink_node_if_registered(player);
-    set_town_sprite_group_callback(0x24, store_pending_value_and_get_source);
+    set_town_sprite_group_callback(0x24, save_sprite_command_and_jump_to_reference_sprite);
     set_player_sprite_group_callback(TOWN_ANIM_GROUP_COURSE, take_pending_sprite_command);
 }

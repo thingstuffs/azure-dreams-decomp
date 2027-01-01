@@ -57,7 +57,7 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
     case KDT_PITCH_BEND: {
         s32 next_byte = read_sequence_byte(track);
         operand = next_byte;
-        set_channel_control_and_notify(track->channel, 0, next_byte & KDT_VALUE_MASK);
+        set_channel_pitch_bend_and_notify(track->channel, 0, next_byte & KDT_VALUE_MASK);
         break;
     }
     case KDT_PROGRAM: {

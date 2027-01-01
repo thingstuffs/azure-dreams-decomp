@@ -4,6 +4,6 @@
 #include "frontend/card.h"
 
 /* Refresh the choice panel stored after its node header. */
-void card_dev_refresh_slot_outputs(ObjectNodeHeader *node, s32 *enabled, s32 *changed) {
-    card_boot_update_slot_outputs(NODE_BODY(node), enabled, changed);
+void card_dev_update_paired_choice_animations(ObjectNodeHeader *node, s32 *enabled, s32 *changed) {
+    card_dev_set_paired_choice_animations(NODE_BODY(node), enabled, changed);
 }

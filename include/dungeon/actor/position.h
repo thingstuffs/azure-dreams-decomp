@@ -42,8 +42,8 @@ extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
 /* move_actor_to_destination_tile.c */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
-                                    ActorRecord *actor);
+void update_player_frog_walk(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                             ActorRecord *actor);
 
 /* The status panel above a familiar uses projection 0 from the cleared node.
  * Its batch points to commands and tints below. Low HP and MP flash tints 1 and 2. */

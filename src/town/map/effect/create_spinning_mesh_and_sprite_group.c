@@ -33,7 +33,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
     SpriteFrameState *sprite;
     ObjectPosition *child_pos;
 
-    NODE_HEADER(parent)->update_callback = spin_object_until_outside_bounds;
+    NODE_HEADER(parent)->update_callback = update_map_effect_angle_or_remove;
     parent->work_66 = rand() % ANGLE_FULL_TURN;
     parent->work_97 = rand() % 9 + 12;
     active_child_index = parent->work_66 / ANGLE_STEP % MAP_PARTICLE_PART_COUNT;
@@ -67,7 +67,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
             } else {
                 child_pos->z.v = 0;
             }
-            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_bounds[child_index]);
+            init_scene_collider_face_no_carry(&child->collider.head, child_pos, map_particle_part_bounds[child_index]);
         }
     }
 

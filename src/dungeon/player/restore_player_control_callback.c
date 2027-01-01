@@ -12,7 +12,7 @@ void restore_player_control_callback(ActorRecord *body_arg, ActorRecord *actor) 
     ActorRecord *body = body_arg;
 
     if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
-        body->action_callback.player_handler = update_actor_commands_and_facing;
+        body->action_callback.player_handler = handle_player_frog_input;
     } else {
 
         s32 source_flags;

@@ -42,7 +42,7 @@ typedef struct MoleGameController {
 
 /* Body of a mole node: update_mole_game_controller allocates it, stores its hole and the controller and
  * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
- * the two routines use are named; the node is a scene list node (init_scene_node_mode_1). */
+ * the two routines use are named; the node is a scene list node (init_scene_script_collider). */
 typedef struct MoleActorBody {
     SceneCollider scene;
     u8 pad_18[0x30];

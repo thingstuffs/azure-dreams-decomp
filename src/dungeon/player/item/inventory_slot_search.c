@@ -6,7 +6,7 @@
 #include "shared/item_ids.h"
 
 /* Find the first slot of the last run of empty item slots, or return -1 if there is none. */
-s32 find_last_zero_entry_run_start(void) {
+s32 find_last_free_item_run_start(void) {
     s32 run_start;
     s32 entry_index;
 

@@ -33,8 +33,8 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *pos
                                    ActorRecord *target);
 s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite,
                            ActorRecord *actor);
-void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
-                                ActorRecord *actor);
+void begin_wake_sleepers_by_room_index(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                       ActorRecord *actor);
 void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite,
                                       s32 target_x, s16 target_y);
 void clear_player_linked_action_flags(void);

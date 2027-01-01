@@ -23,7 +23,7 @@ ObjectNodeHeader *create_effect_sprite_at(ObjectPosition *origin) {
         object->update_callback = retire_finished_sprite_effect;
         appearance = object->sprite;
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(appearance, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(appearance, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         appearance->scale_x = appearance->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
         position = object->position;

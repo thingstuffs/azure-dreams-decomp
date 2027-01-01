@@ -135,7 +135,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             if (abs(scratch->y_near) >= abs(scratch->z_near) && abs(scratch->x_near) >= abs(scratch->z_near)) {
                 apply_collider_z_response(collider, position, scratch);
             } else {
-                apply_collision_entry_adjustment(collider, position, scratch);
+                apply_collider_x_response(collider, position, scratch);
             }
         } else if (abs(scratch->y_near) >= abs(scratch->z_near)) {
             apply_collider_z_response(collider, position, scratch);

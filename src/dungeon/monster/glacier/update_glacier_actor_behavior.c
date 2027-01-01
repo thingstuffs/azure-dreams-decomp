@@ -243,7 +243,7 @@ void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
                 }
                 object_sprite = idle_effect->sprite;
                 object_sprite->flags |= SPRITE_HIDDEN;
-                select_record_entry_and_value(object_sprite, &secondary_sprite, 0);
+                select_sprite_source_entry(object_sprite, &secondary_sprite, 0);
             }
         }
     }

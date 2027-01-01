@@ -92,7 +92,7 @@ void move_text_editor_selection_back(ObjectNodeHeader *node) {
 }
 
 /* Clears the edited text, rebuilds its glyphs, and moves the selection and the cursor back to the first character. */
-void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress) {
+void clear_text_editor_and_reset_cursor(ObjectNodeHeader *objectAddress) {
     TextEditorChild *editor;
 
     editor = NODE_BODY(objectAddress);
@@ -120,7 +120,7 @@ void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
 }
 
 /* Replaces the edited text with the given string and rebuilds the label that shows it. */
-void copy_string_to_object_buffer(ObjectNodeHeader *object, char *source) {
+void set_text_editor_text(ObjectNodeHeader *object, char *source) {
     TextEditorChild *textData = NODE_BODY(object);
 
     memset(textData->text, 0, (text_editor_pair_limits[textData->list_index] << 1) | 1);
@@ -165,7 +165,7 @@ ColorCommand *init_variant_packet(ColorCommand *packet, s32 variant) {
 
 /* Sets the selection marker descriptor's geometry and payload 0x8040F0, preserving flags and setting
    its end bit. */
-void set_descriptor_fields_and_flag(ColorCommand *packet) {
+void init_text_editor_cursor_marker(ColorCommand *packet) {
     s32 color_source;
     s32 color;
 
@@ -233,13 +233,13 @@ void init_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
 void init_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
-    s32 isType13;
+    s32 is_familiar;
 
     child->item_category = type_code;
-    isType13 = type_code == ITEM_KIND_FAMILIAR;
-    child->list_index = isType13;
-    init_variant_packet(&child->variant_marker, isType13);
-    set_descriptor_fields_and_flag(&child->selection_marker);
+    is_familiar = type_code == ITEM_KIND_FAMILIAR;
+    child->list_index = is_familiar;
+    init_variant_packet(&child->variant_marker, is_familiar);
+    init_text_editor_cursor_marker(&child->selection_marker);
     child->text = text;
     child->parent = parent;
     NODE_HEADER(child)->update_callback = step_menu_open_animation;

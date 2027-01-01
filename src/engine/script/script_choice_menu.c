@@ -9,5 +9,5 @@ void script_choice_menu(MessageWindow *window) {
     window->choice_count = *window->cursor;
     window->cursor++;
     window->choice_selection = 0;
-    window->message_handler = wait_for_message_confirm_flag;
+    window->message_handler = start_single_column_choice_wait;
 }

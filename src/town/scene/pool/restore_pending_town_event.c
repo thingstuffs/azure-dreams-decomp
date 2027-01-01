@@ -25,7 +25,7 @@ void restore_pending_town_event(void) {
     root = town_scene_root;
     root->position->default_script = pending_event_default_script;
     /* In the pool scene the saved entry holds the place where a pool script goes on at the next visit: the script
-     * stores it through set_current_entry_value and this routine takes it. TownResourceContext.entry_index selects
+     * stores it through set_pending_pool_script and this routine takes it. TownResourceContext.entry_index selects
      * the entry. */
     pending = root->event_data[root->entry_index].pending_script;
     if (pending != NULL) {

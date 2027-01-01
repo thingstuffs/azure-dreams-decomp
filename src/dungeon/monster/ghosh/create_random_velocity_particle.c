@@ -59,6 +59,6 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         display->color.c.r = display->color.c.g = display->color.c.b = GHOSH_PARTICLE_GRAY;
         display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         display->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(display, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        select_sprite_source_entry(display, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

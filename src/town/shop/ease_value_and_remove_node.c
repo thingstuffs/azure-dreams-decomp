@@ -7,7 +7,7 @@
 #include "town/menu/common/money_panel.h"
 
 /* Slide the money panel out, then release both buffers and the widget. */
-void ease_value_and_remove_node(FloatingNumberWidgetBody *widget) {
+void update_money_panel_exit(FloatingNumberWidgetBody *widget) {
     ItemMenuPartPosition *position;
     u16 old_x;
     s32 next_x;

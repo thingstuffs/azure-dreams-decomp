@@ -19,7 +19,7 @@ void set_map_height_and_init_reversed_collider(TownObjectRecord *object_data, Ob
     } else {
         motion->z.v = WORLD_UNITS(-32);
     }
-    init_scene_node_mode_1(&object_data->collider.head, motion, get_transform_entry_by_index(0));
+    init_scene_script_collider(&object_data->collider.head, motion, get_transform_entry_by_index(0));
     object_data->state_callback = select_collision_bounds_by_angle;
     object_data->collider.head.angle = (object_data->heading - ANGLE_HALF_TURN) & ANGLE_MASK;
 }

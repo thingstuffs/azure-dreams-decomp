@@ -34,7 +34,7 @@ void create_snowball_targets(TownCollectionSequence *owner) {
             sprite->color.word = 0;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            select_record_entry_and_value(sprite, snowball_target_sprite_sources, 0);
+            select_sprite_source_entry(sprite, snowball_target_sprite_sources, 0);
         }
     }
 }

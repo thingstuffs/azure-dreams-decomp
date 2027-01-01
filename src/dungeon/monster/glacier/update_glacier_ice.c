@@ -321,7 +321,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *position, Sprite
         return;
 
     case ICE_BLOCK_REMOVE:
-        effect_owner->tail.scratch.glacier.mode = GLACIER_ICE_REMOVED;
+        effect_owner->tail.scratch.glacier.ice_status = GLACIER_ICE_REMOVED;
         NODE_MARK_REMOVE(effect);
 
     /* fallthrough */

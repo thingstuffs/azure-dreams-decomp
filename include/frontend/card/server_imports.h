@@ -30,7 +30,7 @@ struct ObjectNodeHeader;
 
 struct CardChooserBody;
 void release_devkit_node_handles(struct ObjectNodeHeader *node);
-CardChooser *create_card_dev_chooser(struct ObjectNodeHeader *request, s32 mode);
+CardChooser *card_dev_create_or_reset_chooser(struct ObjectNodeHeader *request, s32 mode);
 
 /* The first sets the glyph style of a list of glyphs up to its last one, the second that of one glyph. */
 struct CardDevRowEntry;

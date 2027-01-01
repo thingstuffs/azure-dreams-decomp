@@ -8,7 +8,7 @@ extern u16 audio_command_queue[33];
 
 s32 pop_audio_queue(void);
 void clear_audio_command_queue(void);
-void dispatch_audio_command(s32 code);
+void dispatch_sequence_command(s32 code);
 
 void dispatch_audio_mix_action(s32 action);
 

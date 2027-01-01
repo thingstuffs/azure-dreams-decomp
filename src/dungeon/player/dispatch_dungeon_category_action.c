@@ -34,8 +34,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item,
     action_index = item->subtype - 1;
     if (item->kind == ITEM_KIND_TRAP) {
         sprite = NODE_HEADER(actor)->sprite;
-        trap_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y,
-                                                    actor->creature.ground_height);
+        trap_index = find_floor_object_at_tile_and_height(sprite->tile_x, sprite->tile_y,
+                                                          actor->creature.ground_height);
         if (trap_index < 0) {
             return -1;
         }
