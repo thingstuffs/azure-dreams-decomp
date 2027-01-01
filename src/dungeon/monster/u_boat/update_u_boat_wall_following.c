@@ -24,7 +24,7 @@ static __inline__ void reveal_u_boat_map(ActorRecord *body, SpriteFrameState *sp
     actor->creature.facing &= ~(ANGLE_QUARTER_TURN - 1);
     body->action_phase++;
     sprite->flags |= SPRITE_HIDDEN;
-    body->height_offset.parts.high = 0;
+    body->height_offset.w.i = 0;
     body->tail.scratch.u_boat.step = U_BOAT_RETURN_RESTORE;
     body->action_timer = 0;
     body->action_work.parts.high = 0;

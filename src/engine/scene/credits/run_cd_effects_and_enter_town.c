@@ -35,9 +35,9 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child1 != NULL) {
-            controller->child1->flags |= NODE_REMOVE;
-            controller->child1 = NULL;
+        if (controller->sine_motion_node != NULL) {
+            controller->sine_motion_node->flags |= NODE_REMOVE;
+            controller->sine_motion_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -47,9 +47,9 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child3 != NULL) {
-            controller->child3->flags |= NODE_REMOVE;
-            controller->child3 = NULL;
+        if (controller->color_fade_node != NULL) {
+            controller->color_fade_node->flags |= NODE_REMOVE;
+            controller->color_fade_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -67,7 +67,7 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             return;
         }
         trigger_staged_motion_effect(controller->staged_motion_node);
-        trigger_sine_motion_effect(controller->child1);
+        trigger_sine_motion_effect(controller->sine_motion_node);
         trigger_timed_animation_sequence(controller->cue_sequence_node);
         controller->timer = 0;
         controller->state++;
@@ -92,14 +92,14 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             return;
         }
         trigger_staged_motion_effect(controller->staged_motion_node);
-        trigger_sine_motion_effect(controller->child1);
+        trigger_sine_motion_effect(controller->sine_motion_node);
         controller->state++;
         return;
     case CUE_SIGNAL_COLOR_FADE:
         if (controller->timer != 0x1CCF) {
             return;
         }
-        trigger_color_fade_effect(controller->child3);
+        trigger_color_fade_effect(controller->color_fade_node);
         controller->timer = 0;
         controller->state++;
         return;
@@ -123,9 +123,9 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child1 != NULL) {
-            controller->child1->flags |= NODE_REMOVE;
-            controller->child1 = NULL;
+        if (controller->sine_motion_node != NULL) {
+            controller->sine_motion_node->flags |= NODE_REMOVE;
+            controller->sine_motion_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -135,9 +135,9 @@ void run_cd_effects_and_enter_town(Controller *controller) {
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child3 != NULL) {
-            controller->child3->flags |= NODE_REMOVE;
-            controller->child3 = NULL;
+        if (controller->color_fade_node != NULL) {
+            controller->color_fade_node->flags |= NODE_REMOVE;
+            controller->color_fade_node = NULL;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }

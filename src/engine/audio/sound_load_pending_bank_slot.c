@@ -22,6 +22,6 @@ void sound_load_pending_bank_slot(s16 entry_id) {
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else {
         sound_check_or_wait_for_spu_transfer(1);
-        sound_playback_state.flags00 |= (SOUND_BANK_LOADED << entry_index);
+        sound_playback_state.playback_flags |= (SOUND_BANK_LOADED << entry_index);
     }
 }

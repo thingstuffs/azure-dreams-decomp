@@ -15,11 +15,11 @@ extern u16 tint_effect_update_count[];
 extern s16 tint_effect_live_count;
 extern u8 tinted_travel_sprite_data[];
 void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *, ObjectPosition *);
-void *create_target_tint_and_spark_emitter(TrackingEffect *, ObjectPosition *, s16, ActorRecord *);
+ObjectNodeHeader *create_target_tint_and_spark_emitter(TrackingEffect *, ObjectPosition *, s16, ActorRecord *);
 void update_sprite_every_other_tick(SparkBurstEffectBody *, struct ObjectPosition *, SpriteFrameState *);
-void *create_spark_burst_effect(ObjectPosition *);
+ObjectNodeHeader *create_spark_burst_effect(ObjectPosition *);
 
-void *spawn_ring_effects(ObjectPosition *, s16);
+ObjectNodeHeader *spawn_ring_effects(ObjectPosition *, s16);
 struct TravelSpriteEffectBody;
 void move_and_fade_effect(struct TravelSpriteEffectBody *, ObjectPosition *, SpriteFrameState *);
 struct JitteredSparkEffectBody;

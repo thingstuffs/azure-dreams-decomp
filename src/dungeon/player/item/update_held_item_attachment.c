@@ -30,11 +30,11 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     phase = effect->phase;
     position_updated = 0;
     switch (phase) {
-    case 0:
+    case HELD_BEGIN_APPROACH:
         effect->approach_ticks = 6;
         effect->phase++;
     /* fallthrough */
-    case 1:
+    case HELD_TRACK_ATTACHMENT:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != NULL &&
@@ -60,15 +60,15 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 position->z.w.i = effect->target_position->z.w.i +
                                   offsets.vz;
             }
-            if (effect->attachment_mode == 0) {
-                effect->attachment_mode = 1;
+            if (effect->attachment_mode == HELD_HIDE_UNTIL_ATTACHED) {
+                effect->attachment_mode = HELD_REMOVE_IF_MISSING_UNLESS_PULSING;
             }
             position_updated = 1;
         } else {
             attachment_mode = effect->attachment_mode;
-            if (attachment_mode == 0) {
+            if (attachment_mode == HELD_HIDE_UNTIL_ATTACHED) {
                 sprite->scale_x = 0;
-            } else if (attachment_mode == 1) {
+            } else if (attachment_mode == HELD_REMOVE_IF_MISSING_UNLESS_PULSING) {
                 if (effect->pulse == 0) {
                     NODE_MARK_REMOVE(effect);
                 }

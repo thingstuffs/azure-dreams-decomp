@@ -13,6 +13,6 @@ void reapply_dungeon_camera_targets(void) {
     g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
     ghosh_camera_rotation_target.x = dungeon_camera_targets.rotation.x;
     target_rotation->y = dungeon_camera_targets.rotation.y;
-    queue_view_slot(1);
+    queue_view_slot(CAMERA_PAIR_ROTATION);
     set_camera_targets(NULL, target_rotation, 10);
 }

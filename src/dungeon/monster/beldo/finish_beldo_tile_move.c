@@ -19,6 +19,6 @@ void walk_beldo_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrame
         body->action_callback.handler = update_beldo_turn;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }

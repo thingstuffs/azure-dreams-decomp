@@ -64,12 +64,12 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
 
         /* BUG: Overruns clear the DevkitMinigameDrawBuffer cursor. Exact fits leave it one past. */
         old_minigame_SetDrawMode(draw_mode, 0, 0, old_minigame_GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-        primitive->color0.word = line->colors[0].word;
-        primitive->color1.word = line->colors[1].word;
+        primitive->vertices[0].color.word = line->colors[0].word;
+        primitive->vertices[1].color.word = line->colors[1].word;
         old_minigame_SetLineG2(primitive);
         old_minigame_SetSemiTrans(primitive, 1);
-        primitive->xy0 = screen_coords[0];
-        primitive->xy1 = screen_coords[1];
+        primitive->vertices[0].xy = screen_coords[0];
+        primitive->vertices[1].xy = screen_coords[1];
         ot_slot = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
         addPrim(&(*render_root)->buckets[ot_slot], primitive);
         addPrim(&(*render_root)->buckets[ot_slot], draw_mode);

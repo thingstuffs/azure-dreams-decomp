@@ -8,7 +8,7 @@ void sound_step_clamped_signed_ramp(AudioChannelControl *channel) {
     u16 upper_limit;
 
     if (channel->portamento_time != 0) {
-        if (channel->portamento_rising != 0) {
+        if (channel->portamento_rising != GLIDE_DOWN) {
             upper_limit = channel->portamento_span;
             if (((s16)channel->portamento_offset + channel->portamento_step) < upper_limit) {
                 channel->portamento_offset += channel->portamento_step;

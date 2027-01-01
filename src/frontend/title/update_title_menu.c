@@ -45,8 +45,8 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
     GameWork *input = &g_game_work;
     u16 menu_flags;
 
-    frames_left = menu->counter - 1;
-    menu->counter = frames_left;
+    frames_left = menu->frames_remaining - 1;
+    menu->frames_remaining = frames_left;
 
     switch (menu->state) {
     case TITLE_FADE_IN:
@@ -70,7 +70,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             return;
         }
         position->y.v = 0;
-        menu->counter = 105;
+        menu->frames_remaining = 105;
         menu->state = TITLE_PICTURE_WAITS;
         return;
 
@@ -90,7 +90,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             cursor_body = NODE_BODY(menu->cursors[slot]);
             cursor_body->state = TITLE_MARK_FLIES_IN;
         }
-        menu->counter = 95;
+        menu->frames_remaining = 95;
         menu->state = TITLE_ENTRIES_SLIDE;
         return;
 
@@ -98,16 +98,16 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         if (input->controller.held != 0) {
             menu->state = TITLE_SHOW_ENTRIES;
         }
-        if ((s16)menu->counter > 0) {
+        if ((s16)menu->frames_remaining > 0) {
             return;
         }
-        menu->counter = 1800;
+        menu->frames_remaining = 1800;
         menu->state = TITLE_CHOOSE;
         return;
 
     case TITLE_CHOOSE:
         if (input->controller.held != 0) {
-            menu->counter = 1800;
+            menu->frames_remaining = 1800;
         }
         if (input->controller.pressed & PAD_UP) {
             menu->selected_item = (menu->selected_item + TITLE_LAST_ITEM) % TITLE_ITEM_COUNT;
@@ -116,11 +116,11 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         }
         if (input->controller.pressed & (PAD_CROSS | PAD_START)) {
             SD_Call(menu->selected_item == TITLE_CHOICE_SETTINGS ? 1314 : AUDIO_TITLE_CONFIRM);
-            menu->counter = 96;
+            menu->frames_remaining = 96;
             menu->state = TITLE_CHOSEN;
             return;
         }
-        if ((s16)menu->counter > 0) {
+        if ((s16)menu->frames_remaining > 0) {
             return;
         }
         menu->state = TITLE_START_DEMO;
@@ -155,7 +155,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             cursor_body = NODE_BODY(menu->cursors[slot]);
             cursor_body->state = TITLE_MARK_AT_ENTRY;
         }
-        menu->counter = 1800;
+        menu->frames_remaining = 1800;
         menu->state = TITLE_CHOOSE;
         return;
 
@@ -164,7 +164,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             return;
         }
         menu_flags = menu->flags;
-        animation_tick_scale = 2;
+        animation_tick_scale = ANIMATION_TWO_FIELDS;
         menu->flags = menu_flags | TITLE_REMOVE_CHILDREN;
         switch (menu->selected_item) {
         case TITLE_CHOICE_TRANSITION:
@@ -194,7 +194,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
 
     case TITLE_CLOSE:
         /* BYTES: The scale is stored before the mark. With NODE_MARK_REMOVE the mark comes first. */
-        animation_tick_scale = 2;
+        animation_tick_scale = ANIMATION_TWO_FIELDS;
         NODE_SET_REMOVE(menu);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -202,8 +202,8 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
     case TITLE_START_DEMO: {
         u8 next_demo;
         u16 title_flags;
-        animation_tick_scale = 2;
-        switch (attract_scene_index[0] & 7) {
+        animation_tick_scale = ANIMATION_TWO_FIELDS;
+        switch (attract_scene_index[0] & ATTRACT_INDEX_MASK) {
         case ATTRACT_MOVIE_ONE_FIRST:
         case ATTRACT_MOVIE_ONE_REPEAT:
             request_scene_dispatch_state(SCENE_ATTRACT_MOVIE_1);

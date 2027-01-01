@@ -26,7 +26,7 @@ void update_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *pos
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = sprite->color.c.b + 8;
     }
 
-    if ((obj->timer -= 8) <= 0) {
+    if ((obj->lifetime_eighths -= 8) <= 0) {
         NODE_MARK_REMOVE(obj);
     }
 }

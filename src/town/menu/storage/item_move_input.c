@@ -16,8 +16,8 @@
  * Inferred to be one original file, not proven: the routines stand side by side on the disc, and those that others
  * call are called only from near by. */
 
-/* Move the selected item and return 0. A full destination gives 2 in preset 0 or 1 otherwise. An empty source gives
- * 4 and a familiar in preset 0 gives 3. */
+/* Move the selected item and return 0. A full destination gives 2 when the carried list is active and 1 otherwise.
+ * An empty source gives 4. A familiar gives 3 when the carried list is active. */
 s32 move_item_to_list(ItemMenuInputObject *menu) {
     DungeonItemEntry *new_item;
     s32 dest_capacity;
@@ -30,7 +30,7 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
     dest_capacity = get_item_list_capacity(menu->destination_index);
     if (menu->groups[menu->destination_index].count >= dest_capacity) {
         move_status = 1;
-        if (menu->preset == 0) {
+        if (menu->active_list == ITEM_MOVE_MENU_ITEMS) {
             move_status = 2;
         }
     } else {
@@ -38,8 +38,8 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
         if (menu->groups[source_index].count == 0) {
             move_status = 4;
         } else {
-            selected_item = menu->lists[source_index][menu->groups[source_index].position];
-            if (menu->preset == 0 && selected_item->kind == ITEM_KIND_FAMILIAR) {
+            selected_item = menu->lists[source_index][menu->groups[source_index].selected_index];
+            if (menu->active_list == ITEM_MOVE_MENU_ITEMS && selected_item->kind == ITEM_KIND_FAMILIAR) {
                 move_status = 3;
             } else {
                 dest_slot = menu->lists[menu->destination_index] +
@@ -50,7 +50,7 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
                 dest_slot[0] = new_item;
                 dest_slot[1] = NULL;
                 source_group = menu->source_index;
-                remove_selected_entry_from_list(menu->lists[source_group], menu->groups[source_group].position);
+                remove_selected_entry_from_list(menu->lists[source_group], menu->groups[source_group].selected_index);
                 menu->groups[menu->source_index].count--;
                 set_group_last_page_index(&menu->groups[menu->source_index]);
                 menu->groups[menu->destination_index].count++;

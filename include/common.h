@@ -81,6 +81,8 @@ extern GteState g_gte;
 /* FLAG lanes that feed the bit-31 error summary (psx-spx: bits 30..23, 18..13). */
 #define GTE_FLAG_ERROR_MASK 0x7F87E000u
 
+enum GteMacShift { GTE_MAC_FULL = 0, GTE_MAC_SHIFT_12 = 12 };
+
 /* MAC1 to MAC3 take the 44-bit accumulator: the overflow flag is set, then the value is shifted right arithmetically by `sh`. */
 static __inline__ s32 gte_port_setmac(int i, long long v, int sh) {
     if (v > 0x7FFFFFFFFFFLL) {
@@ -169,12 +171,15 @@ static __inline__ u32 gte_port_divide(u32 h, u32 sz3) {
     return n > 0x1FFFFu ? 0x1FFFFu : n;
 }
 
+enum GteInputVector { GTE_INPUT_V0 = 0, GTE_INPUT_V1 = 1, GTE_INPUT_V2 = 2 };
+enum GteScreenSlot { GTE_SXY_OLDEST = 0, GTE_SXY_MIDDLE = 1, GTE_SXY_NEWEST = 2 };
+
 /* One RTPS pass over V[vi]: rotate+translate, push SZ and SXY, depth-cue IR0. */
 static __inline__ void gte_port_rtps_one(int vi) {
     s32 sz3, sx, sy;
     u32 q;
     s32 ir0;
-    gte_port_matvec(g_gte.rt, g_gte.v[vi], g_gte.tr, 12, 0);
+    gte_port_matvec(g_gte.rt, g_gte.v[vi], g_gte.tr, GTE_MAC_SHIFT_12, 0);
     sz3 = g_gte.mac[3];
     g_gte.sz[0] = g_gte.sz[1];
     g_gte.sz[1] = g_gte.sz[2];
@@ -204,12 +209,12 @@ static __inline__ void gte_port_rtps_one(int vi) {
         g_gte.flag |= 1u << 13;
         sy = 1023;
     }
-    g_gte.sx[0] = g_gte.sx[1];
-    g_gte.sy[0] = g_gte.sy[1];
-    g_gte.sx[1] = g_gte.sx[2];
-    g_gte.sy[1] = g_gte.sy[2];
-    g_gte.sx[2] = (s16)sx;
-    g_gte.sy[2] = (s16)sy;
+    g_gte.sx[GTE_SXY_OLDEST] = g_gte.sx[GTE_SXY_MIDDLE];
+    g_gte.sy[GTE_SXY_OLDEST] = g_gte.sy[GTE_SXY_MIDDLE];
+    g_gte.sx[GTE_SXY_MIDDLE] = g_gte.sx[GTE_SXY_NEWEST];
+    g_gte.sy[GTE_SXY_MIDDLE] = g_gte.sy[GTE_SXY_NEWEST];
+    g_gte.sx[GTE_SXY_NEWEST] = (s16)sx;
+    g_gte.sy[GTE_SXY_NEWEST] = (s16)sy;
     ir0 = (s32)(gte_port_setmac0((long long)q * g_gte.dqa + g_gte.dqb) >> 12);
     if (ir0 < 0) {
         g_gte.flag |= 1u << 12;
@@ -247,11 +252,11 @@ static __inline__ void gte_port_push_rgb(void) {
 static __inline__ void gte_port_ncs(int depth_cue) {
     int i;
     gte_port_begin();
-    gte_port_matvec(g_gte.llm, g_gte.v[0], (const s32 *)0, 12, 1);
-    gte_port_matvec(g_gte.lcm, &g_gte.ir[1], g_gte.bk, 12, 1);
+    gte_port_matvec(g_gte.llm, g_gte.v[GTE_INPUT_V0], (const s32 *)0, GTE_MAC_SHIFT_12, 1);
+    gte_port_matvec(g_gte.lcm, &g_gte.ir[1], g_gte.bk, GTE_MAC_SHIFT_12, 1);
     for (i = 0; i < 3; i++) {
         gte_port_setmac(i + 1,
-                        ((long long)g_gte.rgbc[i] * g_gte.ir[i + 1]) << 4, 0);
+                        ((long long)g_gte.rgbc[i] * g_gte.ir[i + 1]) << 4, GTE_MAC_FULL);
     }
     if (depth_cue) {
         /* IR = ((FC << 12) - MAC) >> 12, saturated with lm=0 (hardware forces
@@ -264,11 +269,11 @@ static __inline__ void gte_port_ncs(int depth_cue) {
             gte_port_setmac(i + 1,
                             (long long)g_gte.ir[i + 1] * g_gte.ir[0] +
                                 g_gte.mac[i + 1],
-                            0);
+                            GTE_MAC_FULL);
         }
     }
     for (i = 0; i < 3; i++) {
-        gte_port_setmac(i + 1, (long long)g_gte.mac[i + 1], 12);
+        gte_port_setmac(i + 1, (long long)g_gte.mac[i + 1], GTE_MAC_SHIFT_12);
     }
     gte_port_push_rgb();
     gte_port_end();
@@ -319,20 +324,20 @@ static __inline__ void gte_port_stsv(void *p) {
 }
 
 /* -- transfers ---------------------------------------------------------- */
-#define gte_ldv0(r0)            gte_port_ldv(0, (const void *)(r0))
-#define gte_ldv3(r0, r1, r2)    (gte_port_ldv(0, (const void *)(r0)), \
-                                 gte_port_ldv(1, (const void *)(r1)), \
-                                 gte_port_ldv(2, (const void *)(r2)))
+#define gte_ldv0(r0)            gte_port_ldv(GTE_INPUT_V0, (const void *)(r0))
+#define gte_ldv3(r0, r1, r2)    (gte_port_ldv(GTE_INPUT_V0, (const void *)(r0)), \
+                                 gte_port_ldv(GTE_INPUT_V1, (const void *)(r1)), \
+                                 gte_port_ldv(GTE_INPUT_V2, (const void *)(r2)))
 #define gte_ldrgb(r0)           gte_port_ldrgb((const void *)(r0))
 #define gte_ldir0(r0)           (g_gte.ir[0] = (s16)(r0))
 
 /* -- commands ----------------------------------------------------------- */
 #define gte_rtv0tr()            (gte_port_begin(), \
-                                 gte_port_matvec(g_gte.rt, g_gte.v[0], g_gte.tr, 12, 0), \
+                                 gte_port_matvec(g_gte.rt, g_gte.v[GTE_INPUT_V0], g_gte.tr, GTE_MAC_SHIFT_12, 0), \
                                  gte_port_end())
-#define gte_rtps()              (gte_port_begin(), gte_port_rtps_one(0), gte_port_end())
-#define gte_rtpt()              (gte_port_begin(), gte_port_rtps_one(0), \
-                                 gte_port_rtps_one(1), gte_port_rtps_one(2), \
+#define gte_rtps()              (gte_port_begin(), gte_port_rtps_one(GTE_INPUT_V0), gte_port_end())
+#define gte_rtpt()              (gte_port_begin(), gte_port_rtps_one(GTE_INPUT_V0), \
+                                 gte_port_rtps_one(GTE_INPUT_V1), gte_port_rtps_one(GTE_INPUT_V2), \
                                  gte_port_end())
 /* _b variants (no leading nops) -- see the MIPS arm for when these are correct. The
  * nops are a hardware hazard cover with no portable meaning, so on this arm the
@@ -342,12 +347,12 @@ static __inline__ void gte_port_stsv(void *p) {
 #define gte_ncds_b()            gte_ncds()
 #define gte_nclip()             (gte_port_begin(), \
                                  gte_port_setmac0( \
-                                     (long long)g_gte.sx[0] * g_gte.sy[1] \
-                                   + (long long)g_gte.sx[1] * g_gte.sy[2] \
-                                   + (long long)g_gte.sx[2] * g_gte.sy[0] \
-                                   - (long long)g_gte.sx[0] * g_gte.sy[2] \
-                                   - (long long)g_gte.sx[1] * g_gte.sy[0] \
-                                   - (long long)g_gte.sx[2] * g_gte.sy[1]), \
+                                     (long long)g_gte.sx[GTE_SXY_OLDEST] * g_gte.sy[GTE_SXY_MIDDLE] \
+                                   + (long long)g_gte.sx[GTE_SXY_MIDDLE] * g_gte.sy[GTE_SXY_NEWEST] \
+                                   + (long long)g_gte.sx[GTE_SXY_NEWEST] * g_gte.sy[GTE_SXY_OLDEST] \
+                                   - (long long)g_gte.sx[GTE_SXY_OLDEST] * g_gte.sy[GTE_SXY_NEWEST] \
+                                   - (long long)g_gte.sx[GTE_SXY_MIDDLE] * g_gte.sy[GTE_SXY_OLDEST] \
+                                   - (long long)g_gte.sx[GTE_SXY_NEWEST] * g_gte.sy[GTE_SXY_MIDDLE]), \
                                  gte_port_end())
 #define gte_avsz3()             (gte_port_begin(), \
                                  gte_port_avsz3(), \
@@ -357,13 +362,13 @@ static __inline__ void gte_port_stsv(void *p) {
 
 /* -- stores ------------------------------------------------------------- */
 #define gte_stsv(r0)            gte_port_stsv((void *)(r0))
-#define gte_stsxy(r0)           (*(u32 *)(void *)(r0) = gte_port_sxy(2))
-#define gte_stsxy3_g3(r0)       (*(u32 *)(void *)((char *)(void *)(r0) + 8) = gte_port_sxy(0), \
-                                 *(u32 *)(void *)((char *)(void *)(r0) + 16) = gte_port_sxy(1), \
-                                 *(u32 *)(void *)((char *)(void *)(r0) + 24) = gte_port_sxy(2))
-#define gte_stsxy3(r0, r1, r2)  (*(u32 *)(void *)(r0) = gte_port_sxy(0), \
-                                 *(u32 *)(void *)(r1) = gte_port_sxy(1), \
-                                 *(u32 *)(void *)(r2) = gte_port_sxy(2))
+#define gte_stsxy(r0)           (*(u32 *)(void *)(r0) = gte_port_sxy(GTE_SXY_NEWEST))
+#define gte_stsxy3_g3(r0)       (*(u32 *)(void *)((char *)(void *)(r0) + 8) = gte_port_sxy(GTE_SXY_OLDEST), \
+                                 *(u32 *)(void *)((char *)(void *)(r0) + 16) = gte_port_sxy(GTE_SXY_MIDDLE), \
+                                 *(u32 *)(void *)((char *)(void *)(r0) + 24) = gte_port_sxy(GTE_SXY_NEWEST))
+#define gte_stsxy3(r0, r1, r2)  (*(u32 *)(void *)(r0) = gte_port_sxy(GTE_SXY_OLDEST), \
+                                 *(u32 *)(void *)(r1) = gte_port_sxy(GTE_SXY_MIDDLE), \
+                                 *(u32 *)(void *)(r2) = gte_port_sxy(GTE_SXY_NEWEST))
 #define gte_stotz(r0)           (*(u32 *)(void *)(r0) = (u32)g_gte.otz)
 #define gte_stopz(r0)           (*(s32 *)(void *)(r0) = g_gte.mac[0])
 #define gte_stszotz(r0)         (*(s32 *)(void *)(r0) = (s32)g_gte.sz[3] >> 2)

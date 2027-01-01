@@ -19,6 +19,11 @@
 void spawn_rising_fire_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                              s16 offset_y, s16 offset_z);
 
+enum BreathChainPhase {
+    BREATH_CHAIN_FLY = 0,
+    BREATH_CHAIN_FINISH_DELAY = 1
+};
+
 /* Moves one link of the spark chain and leaves particles behind. At the target it bursts; link 4 also hits with a
  * fire attack and darkens the target for a while. */
 void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, ObjectPosition *position) {
@@ -32,7 +37,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
     ObjectPosition *target_position;
     ObjectNodeHeader *particle;
 
-    if (effect->state == 0) {
+    if (effect->state == BREATH_CHAIN_FLY) {
         if (!(effect->chain_index & 1)) {
             spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
                                     -0x20 - (rand() & 0x1F));
@@ -123,7 +128,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                                                            ACTOR_ELEMENT_FIRE, (effect->direction << DIRECTION_SHIFT),
                                                            effect->caster, 2);
                     if (effect->chain_index == 4) {
-                        effect->state = 1;
+                        effect->state = BREATH_CHAIN_FINISH_DELAY;
                         target = effect->target;
                         target_sprite = NODE_HEADER(target)->sprite;
                         target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
@@ -138,7 +143,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                     return;
                 }
             } else {
-                effect->state = 1;
+                effect->state = BREATH_CHAIN_FINISH_DELAY;
             }
         }
 
@@ -153,7 +158,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
         }
     }
     state = effect->state;
-    if (state == 1) {
+    if (state == BREATH_CHAIN_FINISH_DELAY) {
         effect->timer++;
         if (effect->timer >= 21) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {

@@ -9,6 +9,6 @@ void toggle_card_selection_state(void) {
     card_dev_drain_software_events();
     card_server__card_wait(0);
     card_server__card_wait(1);
-    card_selected_channel = 0x10 - card_selected_channel;
+    card_selected_channel = DEV_CARD_PORT_TWO - card_selected_channel;
     card_dev_start_info_request(card_selected_channel);
 }

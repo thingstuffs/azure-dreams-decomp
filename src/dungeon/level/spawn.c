@@ -1,3 +1,4 @@
+/* Choose and place floor items, restore monsters, set traps and create the floor label sprites. */
 #include "script_symbols.h"
 #include "dungeon/player/object/experience.h"
 #include "shared/monster_ids.h"
@@ -11,7 +12,6 @@
 #include "dungeon/level/tile_flags.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_state.h"
-/* Floor item selection and placement, saved monster restoration, traps, and floor label sprites. */
 #include "shared/object_node.h"
 #include "dungeon/level/spawn.h"
 #include "engine/util.h"
@@ -214,12 +214,9 @@ s16 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 u
                 return FLOOR_PICK_SPECIAL;
             }
         }
-        select_weighted_floor_item(out_group, out_index);
-        return FLOOR_PICK_WEIGHTED;
-    } else {
-        select_weighted_floor_item(out_group, out_index);
-        return FLOOR_PICK_WEIGHTED;
     }
+    select_weighted_floor_item(out_group, out_index);
+    return FLOOR_PICK_WEIGHTED;
 }
 
 /* Sets an item's parameter and flags from category-specific random rolls. */
@@ -464,7 +461,7 @@ void restore_spawns_and_place_floor_traps(void) {
     s32 trap_budget;
     s32 trap_cost;
     FloorObjectSpriteSource source;
-    void *resource;
+    MonsterResourceSlot *resource;
     ActorRecord *actor;
     s16 species;
     u8 trap_type;

@@ -52,8 +52,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         opening_view_work = &g_game_work;
         opening_view_work->view.slot[VIEW_SLOT_POSITION].callback =
             opening_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-        queue_view_slot(1);
-        queue_view_slot(0);
+        queue_view_slot(CAMERA_PAIR_ROTATION);
+        queue_view_slot(CAMERA_PAIR_POSITION);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 10);
         return;
     }
@@ -107,8 +107,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         focus_view_work = &g_game_work;
         focus_view_work->view.slot[VIEW_SLOT_POSITION].callback =
             focus_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-        queue_view_slot(1);
-        queue_view_slot(0);
+        queue_view_slot(CAMERA_PAIR_ROTATION);
+        queue_view_slot(CAMERA_PAIR_POSITION);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 10);
         return;
     }
@@ -134,8 +134,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         turn_view_work = &g_game_work;
         turn_view_work->view.slot[VIEW_SLOT_POSITION].callback =
             turn_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-        queue_view_slot(1);
-        queue_view_slot(0);
+        queue_view_slot(CAMERA_PAIR_ROTATION);
+        queue_view_slot(CAMERA_PAIR_POSITION);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 2);
         break;
     }
@@ -158,8 +158,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             orbit_view_work = &g_game_work;
             orbit_view_work->view.slot[VIEW_SLOT_POSITION].callback =
                 orbit_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-            queue_view_slot(1);
-            queue_view_slot(0);
+            queue_view_slot(CAMERA_PAIR_ROTATION);
+            queue_view_slot(CAMERA_PAIR_POSITION);
             set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 4);
         }
 

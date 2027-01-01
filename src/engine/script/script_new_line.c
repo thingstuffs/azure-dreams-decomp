@@ -6,7 +6,7 @@ void script_new_line(MessageWindow *window) {
     window->column = 0;
     if (window->row < window->row_count - 1) {
         window->row++;
-        if (window->text_advance_mode == 1) {
+        if (window->text_advance_mode == MESSAGE_TEXT_HELD_SKIP) {
             window->countdown = 0;
             window->message_handler = decrement_countdown_and_switch;
         }

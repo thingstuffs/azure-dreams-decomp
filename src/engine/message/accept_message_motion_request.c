@@ -30,8 +30,8 @@ s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, 
                     (type = header->update_callback) != message_motion_type_a &&
                     type != message_motion_type_b) {
                     TownPlayerRecord *player = body;
-                    player->target_x = target_x;
-                    player->target_y = target_y;
+                    player->target_x_or_item_subtype = target_x;
+                    player->target_y_or_item_kind = target_y;
                 } else {
                     TownObjectRecord *person = body;
                     person->target_x = target_x;

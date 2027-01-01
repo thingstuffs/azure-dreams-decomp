@@ -367,7 +367,6 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
     s32 raised_z;
     ObjectPosition *source_position;
     s32 index;
-    s32 next_state;
     s32 ring_height;
     s16 terrain_height;
     s32 target_x;
@@ -423,9 +422,9 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
             position->z.w.i -= 64;
         }
 
-        if (!(body->flags & 1)) {
+        if (!(body->ring_draw_flags & DEOHEAL_RING_DRAW_REQUESTED)) {
             register_node(NODE_HEADER(body), draw_radial_target_rings);
-            body->flags |= 1;
+            body->ring_draw_flags |= DEOHEAL_RING_DRAW_REQUESTED;
         }
         if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
             break;
@@ -460,50 +459,49 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
                     (destination->z.w.i - position->z.w.i) /
                     body->duration;
             }
-            next_state = (u16)body->spell.phase + 1;
-            goto reset_state;
-        }
-
-        tile_x = caster_node->sprite->tile_x;
-        tile_y = caster_node->sprite->tile_y;
-        final_x = tile_x;
-        end_tile_y = tile_y;
-
-        while (index < SPELL_ASTRAY_TILE_LIMIT) {
-            if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y),
-                                                      caster->creature.ground_height,
-                                                      body->direction << DIRECTION_SHIFT) != 0) {
-                break;
-            }
-            terrain_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[body->direction]),
-                                                           tile_center(tile_y + dir_step_y[body->direction]),
-                                                           caster->creature.ground_height - HEIGHT_STEP);
-            if (terrain_height > TERRAIN_NO_FLOOR ||
-                (s16)(terrain_height - caster->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
-                break;
-            }
-            tile_x += dir_step_x[body->direction];
-            tile_y += dir_step_y[body->direction];
+            body->spell.phase++;
+        } else {
+            tile_x = caster_node->sprite->tile_x;
+            tile_y = caster_node->sprite->tile_y;
             final_x = tile_x;
             end_tile_y = tile_y;
-            index++;
+
+            while (index < SPELL_ASTRAY_TILE_LIMIT) {
+                if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y),
+                                                          caster->creature.ground_height,
+                                                          body->direction << DIRECTION_SHIFT) != 0) {
+                    break;
+                }
+                terrain_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[body->direction]),
+                                                               tile_center(tile_y + dir_step_y[body->direction]),
+                                                               caster->creature.ground_height - HEIGHT_STEP);
+                if (terrain_height > TERRAIN_NO_FLOOR ||
+                    (s16)(terrain_height - caster->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
+                    break;
+                }
+                tile_x += dir_step_x[body->direction];
+                tile_y += dir_step_y[body->direction];
+                final_x = tile_x;
+                end_tile_y = tile_y;
+                index++;
+            }
+
+            destination = &flight_work.destination;
+            target_x = (final_x << TILE_SHIFT) + ((dir_step_x[body->direction] + 1) << 5);
+            destination->x.w.i = target_x;
+            target_y = (end_tile_y << TILE_SHIFT) + ((dir_step_y[body->direction] + 1) << 5);
+            destination->y.w.i = target_y;
+            destination->z.w.i = position->z.w.i + 32;
+            flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
+            flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
+            flight_work.offset.vz = abs(destination->z.w.i - position->z.w.i);
+
+            SET_DEOHEAL_DURATION(body->duration, flight_work.offset, index);
+            position->velocity_x.v = (destination->x.v - position->x.v) / body->duration;
+            position->velocity_y.v = (destination->y.v - position->y.v) / body->duration;
+            position->velocity_z.v = (destination->z.v - position->z.v) / body->duration;
+            body->spell.phase = RADIAL_TARGET_FLY_ASTRAY;
         }
-
-        destination = &flight_work.destination;
-        target_x = (final_x << TILE_SHIFT) + ((dir_step_x[body->direction] + 1) << 5);
-        destination->x.w.i = target_x;
-        target_y = (end_tile_y << TILE_SHIFT) + ((dir_step_y[body->direction] + 1) << 5);
-        destination->y.w.i = target_y;
-        destination->z.w.i = position->z.w.i + 32;
-        flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
-        flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
-        flight_work.offset.vz = abs(destination->z.w.i - position->z.w.i);
-
-        SET_DEOHEAL_DURATION(body->duration, flight_work.offset, index);
-        position->velocity_x.v = (destination->x.v - position->x.v) / body->duration;
-        position->velocity_y.v = (destination->y.v - position->y.v) / body->duration;
-        position->velocity_z.v = (destination->z.v - position->z.v) / body->duration;
-        body->spell.phase = RADIAL_TARGET_FLY_ASTRAY;
         body->timer = 0;
         body->phase_ticks = 0;
         break;
@@ -622,9 +620,7 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
         if (body->timer < 8) {
             break;
         }
-        next_state = RADIAL_TARGET_WAIT_PARTS;
-reset_state:
-        body->spell.phase = next_state;
+        body->spell.phase = RADIAL_TARGET_WAIT_PARTS;
         body->timer = 0;
         body->phase_ticks = 0;
     }

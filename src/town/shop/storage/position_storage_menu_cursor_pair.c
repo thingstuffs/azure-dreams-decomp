@@ -8,7 +8,7 @@ void position_storage_menu_cursor_pair(StorageMenuObject *object) {
     s32 column;
     ItemMenuPart **parts;
 
-    digit = object->owner_body->groups[1].position % ITEM_MENU_PAGE_SIZE;
+    digit = object->owner_body->groups[ITEM_MOVE_MENU_STORAGE].selected_index % ITEM_MENU_PAGE_SIZE;
     column = digit / 5;
     object->parts[ITEM_PART_CURSOR]->position->x = (column << 7) - 56;
     object->parts[ITEM_PART_CURSOR]->position->y = ((digit - (column * 5)) << 4) + 8;

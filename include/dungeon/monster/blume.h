@@ -13,6 +13,11 @@
 extern u8 blume_direction_frames[];
 extern u8 blume_sleep_direction_frames[];
 
+enum BlumeGroundContact {
+    BLUME_AIRBORNE = 0,
+    BLUME_GROUND_HIT = 1,
+};
+
 typedef struct DirectionalParticlesAndResetActorBody {
     /* PAD: Bytes 0x00-0x95, 0x9A, 0x9C-0x9D, 0xA0-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
@@ -35,7 +40,7 @@ typedef struct GrowingCollidingEffectBody {
     s16 phase_latch;
     u8 pad_1C[0x8];
     s16 ticks_left;
-    s16 tick_count; /* updates in flight, for the animation; then the 20 ticks of the fade */
+    s16 animation_ticks_or_fade_duration; /* updates in flight, for the animation; then the 20 ticks of the fade */
     u8 pad_28[0x38];
     s32 velocity_x;
     s32 velocity_y;

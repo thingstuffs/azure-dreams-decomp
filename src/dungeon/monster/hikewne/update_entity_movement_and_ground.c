@@ -52,7 +52,7 @@ static __inline__ void apply_hikewne_motion(ActorRecord *body, ObjectPosition *m
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.v += motion->velocity_z.v;
 }
 
 static __inline__ void update_visible_hikewne_sprite(ActorRecord *body, SpriteFrameState *sprite,
@@ -97,7 +97,7 @@ static __inline__ void update_offscreen_hikewne_sprite(SpriteFrameState *sprite)
 
 /* While Hikewne does not hover, move any remaining 16.16 bob into the offset and clear it. */
 static __inline__ void fold_hikewne_bob(ActorRecord *body) {
-    body->height_offset.value -= body->action_work.height;
+    body->height_offset.v -= body->action_work.height;
     body->action_count = 0;
     body->action_work.height = 0;
 }
@@ -114,8 +114,8 @@ static __inline__ void resolve_hikewne_landing(ActorRecord *body, ObjectPosition
     ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                                                  actor->creature.ground_height - HEIGHT_STEP) -
                    actor->creature.ground_height;
-    if (ground_delta < body->height_offset.parts.high) {
-        body->height_offset.parts.high = ground_delta;
+    if (ground_delta < body->height_offset.w.i) {
+        body->height_offset.w.i = ground_delta;
         body->fall_ticks = 0;
         motion->velocity_z.v = 0;
         actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -151,10 +151,10 @@ static __inline__ void adjust_hikewne_hover(ActorRecord *body) {
     }
 
     /* Up is negative. Leave the height unchanged between the two edges. */
-    if (body->height_offset.parts.high > lower_edge) {
-        body->height_offset.parts.high -= HOVER_STEP;
-    } else if (body->height_offset.parts.high < lower_edge - HOVER_BAND) {
-        body->height_offset.parts.high += HOVER_STEP;
+    if (body->height_offset.w.i > lower_edge) {
+        body->height_offset.w.i -= HOVER_STEP;
+    } else if (body->height_offset.w.i < lower_edge - HOVER_BAND) {
+        body->height_offset.w.i += HOVER_STEP;
     }
 }
 
@@ -192,7 +192,7 @@ static __inline__ void refresh_hikewne_ground(ActorRecord *body, const SpriteFra
                                                tile_center(sprite->tile_y),
                                                actor->creature.ground_height - HEIGHT_STEP);
     if (new_ground < TERRAIN_NO_FLOOR) {
-        body->height_offset.parts.high += actor->creature.ground_height - new_ground;
+        body->height_offset.w.i += actor->creature.ground_height - new_ground;
         actor->creature.ground_height = new_ground;
     }
 }
@@ -247,7 +247,7 @@ void update_hikewne_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
     /* Refresh the floor if requested, then subtract the bob to get world Z. */
     refresh_hikewne_ground(body, sprite, actor);
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i -
                       body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

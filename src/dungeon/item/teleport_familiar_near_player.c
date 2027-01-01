@@ -14,8 +14,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Puts an actor on a free tile near the player, or leaves it on its own when there is none, and creates the task that
- * sets its ground height when the teleport is over. */
-void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
+ * sets its ground height again after 32 ticks. */
+ObjectNodeHeader *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
     s16 tile_x;
     s16 tile_y;
     s32 tile_mask;

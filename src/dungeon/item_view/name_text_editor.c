@@ -37,7 +37,7 @@ s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
  */
 void rebuild_label_glyphs(ItemMenuPart **parts, char *text) {
     release_menu_part_handle(parts);
-    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(text, 0);
+    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(text, GLYPH_BASE_STYLE);
 }
 
 /* Moves the text cursor back with L1 and forward with R1, repeating while held and wrapping at the ends. */
@@ -157,7 +157,7 @@ ColorCommand *init_variant_packet(ColorCommand *packet, s32 variant) {
     packet->x = -33;
     packet->y = 5;
     packet->color = color;
-    packet->width = (variant == 1) ? 66 : 90;
+    packet->width = (variant == EDITOR_FAMILIAR_NAME_LAYOUT) ? 66 : 90;
     packet->height = 22;
     packet->flags = DISPLAY_LAST;
     return packet;
@@ -226,7 +226,7 @@ void init_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts
     parts[EDITOR_PART_CURSOR]->handler = &child->selection_marker;
     position_text_editor_cursor(parts, 0);
     parts[EDITOR_PART_VARIANT]->handler = &child->variant_marker;
-    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(child->text, 0);
+    parts[EDITOR_PART_TEXT]->handler = create_label_glyph_entries(child->text, GLYPH_BASE_STYLE);
     parts[EDITOR_PART_TEXT]->position->x = 104;
     parts[EDITOR_PART_TEXT]->position->y = 136;
 }

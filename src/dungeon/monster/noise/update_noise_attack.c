@@ -76,11 +76,11 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 effect = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 particle_body = NODE_BODY(effect);
                 if (effect != NULL) {
-                    particle_body->remaining = 0x19;
-                    particle_body->initial_count = 0x19;
+                    particle_body->visual.ticks_remaining = 25;
+                    particle_body->visual.secondary_ticks = 25;
                     effect->update_callback = damp_and_fade_effect_sprite;
-                    particle_body->anchor = motion;
-                    particle_body->facing = actor->creature.facing;
+                    particle_body->visual.reference_position = motion;
+                    particle_body->visual.source_facing_angle = actor->creature.facing;
                     effect_sprite = effect->sprite;
                     *effect_sprite = *sprite;
                     effect_sprite->scale_x = effect_sprite->scale_y = 0;
@@ -102,8 +102,10 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     }
                     effect_motion->velocity_z.v = ((13 - body->action_timer) << 17) - 0x180000;
                     particle_body->initial_value = 0xC000;
-                    effect_motion->velocity_x.v = steps[FACING_DIRECTION(particle_body->facing)].x << 17;
-                    effect_motion->velocity_y.v = steps[FACING_DIRECTION(particle_body->facing)].y << 17;
+                    effect_motion->velocity_x.v = steps[FACING_DIRECTION(particle_body->visual.source_facing_angle)].x
+                                                  << 17;
+                    effect_motion->velocity_y.v = steps[FACING_DIRECTION(particle_body->visual.source_facing_angle)].y
+                                                  << 17;
                     effect_motion->velocity_x.v += ((rand() & 0x3FFF) << 4) - 0x20000;
                     effect_motion->velocity_y.v += ((rand() & 0x3FFF) << 4) - 0x20000;
                     effect_motion->velocity_z.v += ((rand() & 0x3FFF) << 6) - 0x80000;
@@ -116,7 +118,7 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     position.vz = motion->z.w.i;
                     effect_sprite->depth_bias =
                         (effect_depth - RotTransPers(&position, screen_xy, &depth_cue, &projection_flags)) -
-                        (view_direction_depth_biases[VIEW_DIRECTION(particle_body->facing)] * 2);
+                        (view_direction_depth_biases[VIEW_DIRECTION(particle_body->visual.source_facing_angle)] * 2);
                 }
             }
         }

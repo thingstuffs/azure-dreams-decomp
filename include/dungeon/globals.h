@@ -7,7 +7,7 @@
 #include "sdk/libgte_matrix.h"
 
 extern s16 teleport_hue_by_class[];
-extern u8 linked_graphic_sprite_entries;
+extern SpritePartCommand linked_graphic_sprite_entries[];
 extern s32 particle_object_flags;
 extern u8 player_alternate_motion_frames[];
 extern u8 player_put_down_frames[];

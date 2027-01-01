@@ -112,7 +112,7 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
         body = NODE_BODY(*object_cursor);
         body->selection = 0;
         body->entry_count = entry_count;
-        body->entries = entries;
+        body->lot_ids = entries;
         init_town_map_object_state(count, linked, *object_cursor++, *resource_cursor++);
     }
     town_map_status = TOWN_MAP_INPUT;
@@ -177,7 +177,7 @@ void init_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader 
     }
     if (mode == TOWN_MAP_PLACE_CURSOR) {
         body->selection = 0;
-        town_map_selection = *body->entries;
+        town_map_selection = *body->lot_ids;
     }
     body->update = update_town_map_countdown;
     body->timer = town_map_countdown_ticks[mode];
@@ -193,6 +193,7 @@ void run_map_object_callback(TownMapBody *body, ObjectPosition *position, Sprite
     update(body, position, sprite);
 }
 
+/* On the first tick below zero, install the next map update and run it immediately. */
 void update_town_map_countdown(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     body->timer--;
     if (body->timer < 0) {
@@ -264,7 +265,7 @@ void lower_town_map_x_rotation_to_input(TownMapBody *body) {
    selection. */
 void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *input = &g_game_work;
-    u8 *selection_ids = body->entries;
+    u8 *selection_ids = body->lot_ids;
     WindowModel *display_record;
     s16 type_id;
 

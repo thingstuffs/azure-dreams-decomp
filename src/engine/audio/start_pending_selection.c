@@ -40,7 +40,7 @@ void start_pending_selection(void) {
     }
     is_ready = is_sound_bank_loaded(AUDIO_BANK_SEQUENCE);
     if (!is_ready) {
-        sound_playback_state.flags04 |= SOUND_SEQUENCE_WAITS_FOR_BANK;
+        sound_playback_state.pending_flags |= SOUND_SEQUENCE_WAITS_FOR_BANK;
         return;
     }
     volume_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
@@ -62,8 +62,8 @@ void start_pending_selection(void) {
         audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection],
         AUDIO_BANK_SEQUENCE);
     sound_playback_state.pending_selection = SOUND_SELECTION_NONE;
-    sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PAUSED;
-    sound_playback_state.flags04 &= ~SOUND_SEQUENCE_WAITS_FOR_BANK;
+    sound_playback_state.playback_flags &= ~SOUND_SEQUENCE_PAUSED;
+    sound_playback_state.pending_flags &= ~SOUND_SEQUENCE_WAITS_FOR_BANK;
     if (mode_bits != AUDIO_OP_PLAY) {
         sound_sequence_task.fade_mode = SOUND_FADE_UP;
         sound_sequence_task.fade_level = 0;
@@ -81,7 +81,7 @@ void start_pending_selection(void) {
     } else {
         audio_sequence_task_phase = SOUND_FADE_DONE;
     }
-    sound_playback_state.flags00 |= SOUND_SEQUENCE_PLAYING;
+    sound_playback_state.playback_flags |= SOUND_SEQUENCE_PLAYING;
     apply_scaled_sound_slot_volume();
     sound_activate_loaded_sequence_slot(sound_playback_state.sequence_slot, 1, 1);
 }

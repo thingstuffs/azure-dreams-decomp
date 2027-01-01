@@ -21,7 +21,7 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
     obj = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != NULL) {
         body = NODE_BODY(obj);
-        body->timer = duration;
+        body->lifetime_eighths = duration;
         obj->update_callback = update_beldo_large_particle;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;

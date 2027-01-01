@@ -28,7 +28,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
     s16 ticks_2;
 
     owner_data = effect->owner;
-    source_position = effect->source;
+    source_position = effect->owner_position;
     depth_bias = NODE_HEADER(owner_data)->sprite->depth_bias;
 
     angle = sprite->angle_z + 400;

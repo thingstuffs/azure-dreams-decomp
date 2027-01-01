@@ -18,7 +18,7 @@ s16 claim_free_sequence_slot(SequenceData *header, s32 bank_slot) {
     slot = audio_sequence_slots;
     while (slot_index < 8) {
         if (slot->bank_slot == free_id) {
-            slot->data = header;
+            slot->sequence_start = header;
             slot->bank_slot = bank_slot;
             slot->state = SEQUENCE_SLOT_LOADED;
             return slot_index;

@@ -21,7 +21,7 @@ void start_beldo_scene_unlink_familiars(void) {
     game->log.head.repeat = 0;
     game->log.head.write_index = 0;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    game->log.data = beldo_entry_log_script_pointers[3];
+    game->log.active_entries = beldo_entry_log_script_pointers[3];
     beldo_effect_stream = beldo_effect_scripts[0];
     actor->tail.scratch.beldo.script_index = 0;
 

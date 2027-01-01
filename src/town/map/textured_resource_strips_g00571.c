@@ -62,7 +62,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     sprite->color.c.cd = commands->code;
 
     forward_angle = reverse_angle =
-        (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
+        (u8)object->strip_angle + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
     x = rcos(forward_angle) * 6 - offset_x;
     y = rsin(forward_angle) * 6 - offset_y;
     for (;;) {
@@ -204,7 +204,7 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
 
     visible_count = 0;
     strip_index = 0;
-    offset_z = anim->offset;
+    offset_z = anim->strip_z_offset;
     base_shade = anim->base_shade;
     draw_state->vertices[0].vz = draw_state->vertices[1].vz = offset_z - 25088;
     draw_state->vertices[2].vz = draw_state->vertices[3].vz = offset_z - 21504;
@@ -373,7 +373,7 @@ void create_animated_strip_display(s16 resource_index) {
         anim = NODE_BODY(object);
         anim->resource_index = resource_index;
         anim->transition = STRIP_SCROLL_STEADY;
-        anim->step = 0;
+        anim->display_y_delta = 0;
         anim->strip_scroll_step = 0x80;
     }
 }

@@ -11,7 +11,7 @@
 #include "dungeon/actor/effect.h"
 #include "engine/graphics/sprite_scratch.h"
 
-/* SPRITE_PART_LAST occupies the sign bit of the command byte. */
+/* SPRITE_PART_LAST is the high bit of the part's flags byte. */
 static __inline__ s32 is_last_sprite_part(s8 flags) {
     return flags < 0;
 }
@@ -24,17 +24,13 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
     s16 top_x;
     s16 edge_y;
     s16 bottom_left_x;
-    s32 matrix_xx;
-    s32 matrix_yy;
-    s32 color2;
-    s32 color3;
     u32 depth;
     u32 ot_depth;
     SpriteQuadScratch *scratch;
     MATRIX *projection_matrix;
     SpritePartCommand *part;
     GameWork *render_state;
-    POLY_GT4 *packet;
+    ShadedSpriteQuadPacket *packet;
     GpuContext *render_root;
 
     scratch = SPRITE_SCRATCH;
@@ -49,19 +45,19 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
-    packet = (POLY_GT4 *)render_root->packetCursor;
+    packet = (ShadedSpriteQuadPacket *)render_root->packetCursor;
     scratch->sort_depth =
         RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
     projection_matrix = &sprite_projection_matrix;
-    projection_matrix->t[2] = depth * 4;
+    projection_matrix->t[2] = depth * SPRITE_Z_PER_OTZ;
     ot_depth = depth - (depth_bias + 10);
     scratch->sort_depth = ot_depth;
     if (ot_depth < 470U) {
         PushMatrix();
-        scratch->screen_origin.point.x -= 160;
-        scratch->screen_origin.point.y -= 120;
+        scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+        scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
         scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
@@ -151,59 +147,40 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
                     scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                     scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                     if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
-                        packet->clut = sprite->clut;
+                        packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->clut =
-                            (sprite->clut + part->clut);
+                        packet->tex0.halves.attr = sprite->clut + part->clut;
                     }
-                    /* BYTES: A temporary changes the UV store. */
-                    *(u16 *)&packet->u0 =
-                        scratch->uv_v_start + scratch->uv_u_start;
-                    /* BYTES: A temporary changes the UV store. */
-                    *(u16 *)&packet->u1 =
-                        scratch->uv_v_start + scratch->uv_u_extent;
+                    packet->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+                    packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->tpage =
-                            (sprite->tpage_abr + (part->tpage & ~BLEND_MASK));
+                        packet->tex1.halves.attr = sprite->tpage_abr + (part->tpage & ~BLEND_MASK);
                     } else {
-                        packet->tpage =
-                            part->tpage;
+                        packet->tex1.halves.attr = part->tpage;
                     }
-                    /* BYTES: A temporary changes the UV store. */
-                    *(u16 *)&packet->u2 =
-                        scratch->uv_v_extent | scratch->uv_u_start;
-                    /* BYTES: A temporary changes the UV store. */
-                    *(u16 *)&packet->u3 =
-                        scratch->uv_v_extent | scratch->uv_u_extent;
-                    matrix_xx = scratch->matrix_50.m[0][0];
-                    if (matrix_xx >= SPRITE_UV_TRIM_SCALE) {
-                        packet->u1 = packet->u3--;
+                    packet->tex2.halves.uv = scratch->uv_v_extent | scratch->uv_u_start;
+                    packet->tex3.halves.uv = scratch->uv_v_extent | scratch->uv_u_extent;
+                    if (scratch->matrix_50.m[0][0] >= SPRITE_UV_TRIM_SCALE) {
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    matrix_yy = scratch->matrix_50.m[1][1];
-                    if (matrix_yy >= SPRITE_UV_TRIM_SCALE) {
-                        packet->v2 = packet->v3--;
+                    if (scratch->matrix_50.m[1][1] >= SPRITE_UV_TRIM_SCALE) {
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     if (packet->x0 > packet->x3) {
-                        packet->u1 = packet->u3--;
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
                     if (packet->y0 > packet->y3) {
-                        packet->v2 = packet->v3--;
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
-                    /* BYTES: Copying zero changes the color clear. */
-                    *(u32 *)&packet->r0 = 0;
-                    /* BYTES: Copying zero changes the color clear. */
-                    *(u32 *)&packet->r1 = 0;
-                    color2 = sprite->color.word;
-                    /* BYTES: A word copy changes the color store. */
-                    *(u32 *)&packet->r2 = color2;
-                    color3 = sprite->color.word;
+                    packet->color0.word = 0;
+                    packet->color1.word = 0;
+                    packet->color2.word = sprite->color.word;
+                    packet->color3.word = sprite->color.word;
                     setlen(packet, GPU_POLY_GT4_LENGTH);
-                    packet->code = GPU_POLY_GT4;
-                    /* BYTES: A word copy changes the color store. */
-                    *(u32 *)&packet->r3 = color3;
+                    packet->color0.c.cd = GPU_POLY_GT4;
                     if ((scratch->sprite_flags & SPRITE_SEMI_TRANS) &&
                         (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS)) {
-                        packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
+                        packet->color0.c.cd = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
                     }
                     addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
                     packet++;

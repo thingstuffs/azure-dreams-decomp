@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F43F800_P08_H
 #define DUNGEON_OVL_7F43F800_P08_H
 #include "common.h"
+#include "dungeon/monster/action_effects.h"
 #include "dungeon/monster/noise/behavior.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -19,20 +20,6 @@
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/depth_projection_work.h"
-
-/* Lifetime, direction, and anchor fields for the timed Noise visual node. */
-typedef struct TimedActorVisualEffectBody {
-    /* PAD: The 160 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
-    u8 pad_00[0x94];
-    s16 direction;
-    s16 ticks_remaining;
-    u8 pad_98[0x6];
-    s16 secondary_ticks;
-    u8 pad_A0[0x2];
-    s16 use_linked_position;
-    u8 pad_A4[0x4];
-    ObjectPosition *reference_position;
-} TimedActorVisualEffectBody;
 
 /* TimedActorVisualEffectBody.use_linked_position selects the flute effect anchor. */
 enum NoiseAnchor {

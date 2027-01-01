@@ -18,8 +18,8 @@ void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unus
         sprite_pack_frame_id = g_game_work.frame_counter;
     }
 
-    width_words = (tile->width_minus_one + 1) >> 1;
-    height = tile->height_minus_one + 1;
+    width_words = (tile->data.texture.width + 1) >> 1;
+    height = tile->data.texture.height + 1;
 
     if (sprite_pack_y_cursor + height >= 256) {
         sprite_pack_x_cursor += sprite_pack_max_x_step;
@@ -32,8 +32,8 @@ void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unus
         sprite_pack_max_x_step = 0;
     }
 
-    tile->image_x = sprite_pack_x_cursor << 1;
-    tile->image_y = sprite_pack_y_cursor;
+    tile->data.texture.u0 = sprite_pack_x_cursor << 1;
+    tile->data.texture.v0 = sprite_pack_y_cursor;
 
     if (sprite_pack_max_x_step < width_words) {
         sprite_pack_max_x_step = width_words;

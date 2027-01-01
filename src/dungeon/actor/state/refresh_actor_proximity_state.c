@@ -18,7 +18,7 @@ void refresh_actor_proximity_state(ActorRecord *actor) {
         SpriteFrameState *sprite = &reference_tile_object;
 
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
-        update_actors_player_awareness(3, 6);
+        update_actors_player_awareness(NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
         return;
     } else {
         SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;

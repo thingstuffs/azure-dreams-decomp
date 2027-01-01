@@ -12,7 +12,7 @@ void walk_golem_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrame
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_golem_turn;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
         }
     }
 }

@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
 s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
                              struct DroppedObjectMotionBody *thrown) {
     s32 slot;
-    void *message_end;
+    u8 *message_end;
     void *message_start;
     ActorRecord *slot_entry;
 

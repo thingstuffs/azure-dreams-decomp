@@ -14,7 +14,7 @@ void card_boot_handle_format_answer(CardFormatOperationBody *operation) {
     } else {
         operation->format_countdown = 1;
         card_boot_show_formatting_progress(NODE_HEADER(operation), &operation->wait_notice_state);
-        operation->wait_notice_state = 1;
+        operation->wait_notice_state = CARD_WAIT_HOLD;
         handler = card_boot_wait_before_formatting_card;
     }
     NODE_HEADER(operation)->update_callback = handler;

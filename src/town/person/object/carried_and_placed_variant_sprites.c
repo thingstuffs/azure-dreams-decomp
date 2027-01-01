@@ -11,7 +11,7 @@
 
 /* Create a child with the indexed sprite and register it for drawing. If the owner's first animation list is the
  * default, position the child immediately relative to the owner. Otherwise mark it for removal. */
-void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
+ObjectNodeHeader *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     TownObjectRecord *child_body;

@@ -12,7 +12,7 @@ typedef struct EffectDirectionOffsets {
 /* Direction offsets as a packed type, so that a copy is read unaligned; used by Ghosh and Beldo effects and by
  * move_actor_beside_player. */
 typedef struct {
-    SignedPair16 pair[8];
+    EffectDirectionOffsets table;
 } __attribute__((packed)) PackedDirectionOffsets;
 
 #endif

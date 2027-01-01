@@ -10,8 +10,9 @@
 #include "town/shop/shop_window_layout.h"
 
 /* Allocate and initialize a paged item-list node, returning null on failure. */
-void *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index,
-                                  s32 last_page, DungeonItemEntry *item_base, s32 display_mode) {
+ObjectNodeHeader *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count,
+                                              s32 page_index, s32 last_page, DungeonItemEntry *item_base,
+                                              s32 display_mode) {
     ObjectNodeHeader *node = alloc_flagged_object_node(0);
     ShopWindow *sub;
 

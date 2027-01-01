@@ -180,7 +180,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
         if (velocity_component > WORLD_UNITS(-4)) {
             position->velocity_y.v = WORLD_UNITS(-4);
         }
-        sequence->angle -= sequence->angle_step >> 4;
+        sequence->angle -= sequence->curve_strength >> 4;
         if (position->z.v > 0) {
             sequence_flags = sequence->flags;
             if (!(sequence_flags & TOWN_COLLECTION_IN_GUTTER)) {
@@ -338,7 +338,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
         }
         break;
     case SNOWBALL_ACTOR_REMOVE:
-        old_minigame_unlink_scene_list_node(actor);
+        old_minigame_unlink_scene_list_node(&actor->scene);
         NODE_SET_REMOVE(actor);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         return;

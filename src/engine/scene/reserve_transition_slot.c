@@ -13,7 +13,7 @@ s16 reserve_transition_slot(s16 fade_type, s16 duration) {
             slot->type = fade_type;
             slot->elapsed_frames = 0;
             slot->duration = duration;
-            slot->blend_mode = 0;
+            slot->blend_mode = SCREEN_FADE_SUBTRACT;
             return slot_index;
         }
     }

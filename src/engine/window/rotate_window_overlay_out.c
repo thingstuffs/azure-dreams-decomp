@@ -13,6 +13,6 @@ void rotate_window_overlay_out(WindowOverlayBody *overlay) {
     if (overlay->head.draw.render.model->rotation.vy > ANGLE_QUARTER_TURN) {
         unlink_node(NODE_HEADER(overlay));
         overlay->handler = noop_after_cursor_extent_completion;
-        overlay->head.parent->finished[overlay->head.index] = 1;
+        overlay->head.parent->finished[overlay->head.index] = WINDOW_CHILD_SIGNALED;
     }
 }

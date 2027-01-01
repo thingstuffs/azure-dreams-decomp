@@ -16,6 +16,8 @@ enum TownEntryFlags {
     TOWN_ENTRY_CLEAR_PLACE_MAP = 0xFFFE /* Clear the place bit while preserving the other entry flags */
 };
 
+#define DUNGEON_ENTRY_USE_SPAWN_TILE 0x1
+
 /* SlotTransitionState.status_flags */
 #define SCENE_IS_LOADING 0x1 /* from the end of the fade out to the next fade in: the wait for the disc is animated */
 #define SCENE_LOADING_STILL 0x2 /* no animation; the soft reset clears it, nothing that sets it was found */

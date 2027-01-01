@@ -137,22 +137,22 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
         position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         ((terrain_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                          actor->creature.ground_height - HEIGHT_STEP)),
          terrain_height < TERRAIN_NO_FLOOR)) {
-        height_offset = body->height_offset.parts.high;
+        height_offset = body->height_offset.w.i;
         signed_height = actor->creature.ground_height;
         height = actor->creature.ground_height;
         if (height_offset + signed_height < terrain_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (terrain_height >= signed_height) {
-                body->height_offset.value = 0;
+                body->height_offset.v = 0;
             } else {
-                body->height_offset.parts.high = terrain_height - height;
+                body->height_offset.w.i = terrain_height - height;
             }
             position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -163,7 +163,7 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
             actor->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
             terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                            actor->creature.ground_height - HEIGHT_STEP);
-            body->height_offset.parts.high += actor->creature.ground_height - terrain_height;
+            body->height_offset.w.i += actor->creature.ground_height - terrain_height;
             actor->creature.ground_height = terrain_height;
         }
     } else {
@@ -172,6 +172,6 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
 
     position->z.w.i = body->tail.scratch.beldo_large.shake_step +
                       (actor->creature.ground_height +
-                       body->height_offset.parts.high);
+                       body->height_offset.w.i);
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

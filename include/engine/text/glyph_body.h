@@ -4,8 +4,10 @@
 #include "common.h"
 
 /* TextGlyphBody.flags. */
-#define TEXT_SEMI_TRANS 0x1 /* drawn semi-transparent, mixed by blend_mode */
-#define TEXT_HIDDEN 0x2     /* not drawn */
+enum TextGlyphFlags {
+    TEXT_SEMI_TRANS = 0x1, /* Blend glyphs using blend_mode. */
+    TEXT_HIDDEN = 0x2      /* Leave glyphs out of the ordering table. */
+};
 
 /* Node body of one line of text. build_text_glyph_sprites draws the text at the place given; state, timer and value
  * belong to the routine that updates the node. */

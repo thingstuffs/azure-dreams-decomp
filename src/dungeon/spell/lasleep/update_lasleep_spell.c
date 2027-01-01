@@ -31,7 +31,7 @@
 #include "shared/actor_property_flags.h"
 
 static __inline__ void advance_orb_pulse(PulsingOrbSpell *spell) {
-    if (++spell->pulse_ticks >= spell->pulse_period) {
+    if (++spell->pulse_ticks >= spell->pulse_half_period) {
         spell->pulse_ticks = 0;
         spell->shrinking ^= PULSE_SHRINK;
     }
@@ -140,7 +140,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         spell->timer = 0;
         spell->shrinking = PULSE_EXPAND;
         spell->pulse_ticks = 0;
-        spell->pulse_period = 5;
+        spell->pulse_half_period = 5;
         spell->pulse_step = 200;
         spell->effect.phase++;
         spell->initial_ticks = spell->flight_ticks;

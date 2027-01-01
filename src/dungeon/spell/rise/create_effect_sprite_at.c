@@ -12,11 +12,11 @@
 
 /* Creates a double-size effect sprite at the given point, handled by retire_finished_sprite_effect. Returns it, or 0
  * if none could be allocated. */
-void *create_effect_sprite_at(ObjectPosition *origin) {
+ObjectNodeHeader *create_effect_sprite_at(ObjectPosition *origin) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    void *result; /* The return value is kept in the separate local result to match the original. */
+    ObjectNodeHeader *result; /* The return value is kept in the separate local result to match the original. */
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {

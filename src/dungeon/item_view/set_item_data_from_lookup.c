@@ -20,11 +20,12 @@ void set_item_data_from_lookup(ItemViewBody *view, DungeonItemEntry *descriptor,
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);
 
-        name_text = slot != NULL ? slot->bytes : NULL;
+        name_text = slot != NULL ? slot->unidentified_name : NULL;
         if (slot == NULL) {
             ItemRecord *records = itemCategoryTable[descriptor->kind].records.full;
             view->original_text = records[descriptor->subtype].unidentified_name;
-            name_text = get_or_create_item_data(descriptor->kind, descriptor->subtype);
+            slot = get_or_create_item_data(descriptor->kind, descriptor->subtype);
+            name_text = slot != NULL ? slot->unidentified_name : NULL;
             view->item_text = name_text;
             strncpy(name_text, view->original_text, 12);
             return;

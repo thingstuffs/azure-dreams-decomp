@@ -14,7 +14,7 @@ void create_owner_color_sprite(ObjectNodeHeader *source, u32 color) {
     ObjectPosition *position;
     u32 packed_color;
 
-    effect = effects_alloc_flagged_object_node(18);
+    effect = effects_alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != NULL) {
         render = effect->header.sprite;
         effect->header.update_callback = spawn_odd_tick_emitter_effects;

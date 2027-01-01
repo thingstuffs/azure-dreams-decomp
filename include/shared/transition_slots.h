@@ -8,6 +8,12 @@ enum ScreenFadeType {
     SCREEN_FADE_OUT = 6 /* the cover gets stronger */
 };
 
+/* TransitionSlot.blend_mode */
+enum ScreenFadeBlend {
+    SCREEN_FADE_SUBTRACT = 0,
+    SCREEN_FADE_ADD = 1
+};
+
 /* runtime_transition_slots: eight 8-byte slots just below the global work block.
  * reserve_transition_slot(type, duration) takes the last free slot and returns its index, -1 if all are used.
  * tick_screen_fade_slots draws a step of each fade and frees the slot when the fade is over. */

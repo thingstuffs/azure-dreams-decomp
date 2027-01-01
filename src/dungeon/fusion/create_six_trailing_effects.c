@@ -12,7 +12,7 @@
 #include "shared/monster_ids.h"
 
 /* Create and link up to six objects with source-relative positions and initialized render data. */
-void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite) {
     SVECTOR position_offset;
     s32 object_index;
 

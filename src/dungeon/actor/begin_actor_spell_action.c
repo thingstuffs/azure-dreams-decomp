@@ -72,14 +72,14 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
                     property_flags |= ACTOR_CONFUSION_ROLLED;
                     object->creature.property_flags = property_flags;
-                    object->creature.facing += (generate_random_value() & 7) << 9;
+                    object->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
                 }
             }
 
             action_flags = &object->creature.action_flags;
             if (!(*action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_code = *action_flags;
-                action_code &= 0x3FFF;
+                action_code &= ACTOR_ACTION_CODE_MASK;
                 slot_or_spell = action_code;
                 slot_or_spell--;
                 type_table = spell_definitions;

@@ -36,6 +36,11 @@ typedef struct TownMapFallingObject {
     s16 state;
 } TownMapFallingObject;
 
+enum TownRainPhase {
+    TOWN_RAIN_STEADY = 0,
+    TOWN_RAIN_TAPER = 1,
+};
+
 typedef struct TownMapSpawnState {
     u16 origin_x;
     u16 origin_y;

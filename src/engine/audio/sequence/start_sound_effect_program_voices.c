@@ -74,7 +74,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
             if (voice_slot == (VOICE_SLOT_NONE)) {
                 voice_slot = 0;
                 while (1) {
-                    if (audio_voice_records[voice_slot].active == 0) {
+                    if (audio_voice_records[voice_slot].slot_state == VOICE_SLOT_FREE) {
                         break;
                     }
                     voice_slot += 1;
@@ -129,7 +129,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 audio_voice_records[voice_slot].tone_index = tone_id;
                 audio_voice_records[voice_slot].note = note_pitch >> 8;
                 audio_voice_records[voice_slot].channel = VOICE_EFFECT_CHANNEL;
-                audio_voice_records[voice_slot].active = 1;
+                audio_voice_records[voice_slot].slot_state = VOICE_SLOT_IN_USE;
                 audio_voice_records[voice_slot].program_volume = program->mvol;
                 audio_voice_records[voice_slot].program_pan = program->mpan;
                 audio_voice_records[voice_slot].tone_volume = tone->vol;

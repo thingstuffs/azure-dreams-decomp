@@ -34,7 +34,6 @@ struct FrameNode;
 struct FrameState;
 struct ItemMenuPart;
 struct SpriteBundle;
-struct AnimatedPanelLink;
 struct MenuSelectionWidgets;
 struct MenuDisplayNode;
 
@@ -88,7 +87,7 @@ void create_node_without_callback(unsigned long unused_value);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
-void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text);
+struct ObjectNodeHeader *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text);
 void init_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output);
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
@@ -110,7 +109,7 @@ void clear_card_server_initialized_flag(void);
 #include "slus/resource_transition_task.h"
 struct SevenEntryMenuBackdropBody;
 void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *backdrop);
-void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries);
+void *link_menu_backdrop_display_nodes(struct MenuDisplayNode **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
 void init_menu_record_value(struct AnimatedSelectionMenuBody *menu);

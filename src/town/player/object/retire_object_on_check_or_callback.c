@@ -18,7 +18,7 @@ void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *
     S_800A9590_Callback callback;
 
     if (classify_object_by_spawn_flags_and_window(body, position) != TOWN_BOUNDS_KEEP) {
-        unlink_scene_list_node(body);
+        unlink_scene_list_node(&body->collider.head);
         spawn_entry = body->spawn_entry;
         if (spawn_entry != NULL) {
             spawn_entry->active = 0;

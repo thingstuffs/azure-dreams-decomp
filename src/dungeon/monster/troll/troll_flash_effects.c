@@ -42,7 +42,7 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
     u16 remainingCount;
 
     remainingCount = countdownState->remaining_count - 1;
-    scaledRemaining = ((remainingCount << 16) >> 9) / countdownState->divisor;
+    scaledRemaining = ((remainingCount << 16) >> 9) / countdownState->fade_duration;
     countdownState->remaining_count = remainingCount;
     sprite->color.c.r = scaledRemaining;
     sprite->color.c.b = scaledRemaining;
@@ -178,7 +178,6 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     u32 miss_mask;
     u32 property_flags;
     s32 effect_x;
-    s16 *x_entry;
     s32 x_offset;
     s32 target_x;
     u32 y_table_addr;
@@ -186,7 +185,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     s32 y_offset;
     s32 effect_coord;
     s32 grid_x_bits;
-    s32 tile_facing_or_address;
+    s32 tile_coord;
     s32 grid_y;
     s32 scaled_x;
     s32 scaled_y;
@@ -236,7 +235,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     if (actor->creature.target == NULL) {
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
-        tile_facing_or_address = (u8)actor->creature.target_tile_y;
+        tile_coord = (u8)actor->creature.target_tile_y;
     } else {
         property_flags = actor->creature.property_flags;
         miss_mask = ACTOR_ATTACK_MISSED;
@@ -245,19 +244,13 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
                 effect_state->vector_z.w.frac = 0;
 
-            tile_facing_or_address = (u16)actor->creature.facing;
             tracked_target = actor->creature.target;
             effect_x = coords->x.w.i;
-            tile_facing_or_address = (u32)tile_facing_or_address >> 7;
-            tile_facing_or_address &= 0x1C;
-            tile_facing_or_address += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-            x_entry = (s16 *)tile_facing_or_address; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             target_coords = NODE_HEADER(tracked_target)->position;
-            x_offset = *x_entry;
+            x_offset = direction_table[FACING_DIRECTION(actor->creature.facing)].x;
             target_x = target_coords->x.w.i;
-            x_offset <<= 4;
             delta_x = target_x - effect_x;
-            delta_x -= x_offset;
+            delta_x -= x_offset * 16;
             effect_state->vector_x.w.i = delta_x / 2;
 
             y_table_addr = (u16)actor->creature.facing;
@@ -285,20 +278,20 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
 
-        tile_facing_or_address = (u8)actor->creature.target_tile_y;
-    };
+        tile_coord = (u8)actor->creature.target_tile_y;
+    }
     grid_x_bits = (u8)actor->creature.target_tile_x;
-    tile_facing_or_address <<= 24;
-    grid_y = tile_facing_or_address >> 24;
+    tile_coord <<= 24;
+    grid_y = tile_coord >> 24;
     grid_x_bits <<= 24;
-    tile_facing_or_address = grid_x_bits >> 24;
+    tile_coord = grid_x_bits >> 24;
     if (grid_x_bits < 0) {
-        tile_facing_or_address = -tile_facing_or_address;
+        tile_coord = -tile_coord;
     }
     if ((s16)grid_y < 0) {
         grid_y = -grid_y;
     }
-    scaled_x = tile_facing_or_address << 16;
+    scaled_x = tile_coord << 16;
     target_y_delta_or_origin = coords->x.w.i;
     scaled_x >>= 10;
     target_y_delta_or_origin -= TILE_SIZE / 2;
@@ -333,7 +326,7 @@ void create_troll_ranged_target_effect(ActorRecord *body, ObjectPosition *source
     }
     effect_state = NODE_BODY(effect);
     effect_state->remaining_count = 0xa;
-    effect_state->divisor = 0xa;
+    effect_state->fade_duration = 10;
     effect->update_callback = update_normalized_gray_fade;
     effect_state->facing = actor->creature.facing;
     effect_sprite = effect->sprite;

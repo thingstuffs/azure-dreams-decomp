@@ -1,3 +1,4 @@
+/* Dungeon effects include teleport meshes, particle bursts, floor collapse, sprite grids and camera tracking. */
 #include "shared/item_ids.h"
 #include "dungeon/effect.h"
 #include "engine/entity.h"
@@ -91,8 +92,8 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     s16 depth_bias = depth_offset;
     MeshTransformScratch *scratch;
     s32 shade_base;
-    void *depth_cue_out;
-    void *flags_out;
+    s32 *depth_cue_out;
+    s32 *flags_out;
     TeleportMesh *descriptor;
     PackedQuadVertex *vertices;
     TeleportMeshFace *face;
@@ -145,16 +146,19 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
         scratch->vertices[1].packed.z = vertices[face->v1].z;
         scratch->vertices[2].packed.z = vertices[face->v2].z;
 
-        scratch->vertex0_depth = RotTransPers(&scratch->vertices[0].vector, &prim->xy0.word, depth_cue_out, flags_out);
-        scratch->vertex1_depth = RotTransPers(&scratch->vertices[1].vector, &prim->xy1.word, depth_cue_out, flags_out);
-        scratch->vertex2_depth = RotTransPers(&scratch->vertices[2].vector, &prim->xy2.word, depth_cue_out, flags_out);
+        scratch->vertex_depth[0] =
+            RotTransPers(&scratch->vertices[0].vector, &prim->xy0.word, depth_cue_out, flags_out);
+        scratch->vertex_depth[1] =
+            RotTransPers(&scratch->vertices[1].vector, &prim->xy1.word, depth_cue_out, flags_out);
+        scratch->vertex_depth[2] =
+            RotTransPers(&scratch->vertices[2].vector, &prim->xy2.word, depth_cue_out, flags_out);
         scratch->normal_clip = NormalClip(prim->xy0.word, prim->xy1.word, prim->xy2.word);
 
         if (scratch->normal_clip > 0) {
-            scratch->vertex0_depth -= depth_bias;
-            scratch->vertex1_depth -= depth_bias;
-            scratch->vertex2_depth -= depth_bias;
-            if ((u32)scratch->vertex0_depth < GPU_ORDER_DEPTH_COUNT) {
+            scratch->vertex_depth[0] -= depth_bias;
+            scratch->vertex_depth[1] -= depth_bias;
+            scratch->vertex_depth[2] -= depth_bias;
+            if ((u32)scratch->vertex_depth[0] < GPU_ORDER_DEPTH_COUNT) {
                 s32 second_delta;
                 s32 third_delta;
                 s32 depth_or_saturation;
@@ -162,7 +166,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 depth_or_saturation = TELEPORT_SATURATION_BASE;
                 shade_base = body->shade_offset;
                 depth_or_saturation -= shade_base;
-                depth_or_saturation -= (scratch->origin_depth - scratch->vertex0_depth) << 5;
+                depth_or_saturation -= (scratch->origin_depth - scratch->vertex_depth[0]) << 5;
                 if (depth_or_saturation < TELEPORT_SATURATION_MIN) {
                     depth_or_saturation = TELEPORT_SATURATION_MIN;
                 } else if (depth_or_saturation >= TELEPORT_SATURATION_LIMIT) {
@@ -175,7 +179,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 shade_base = TELEPORT_SATURATION_BASE;
                 saturation_or_shade_offset = body->shade_offset;
                 second_delta = scratch->origin_depth;
-                depth_or_saturation = scratch->vertex1_depth;
+                depth_or_saturation = scratch->vertex_depth[1];
                 shade_base -= saturation_or_shade_offset;
                 second_delta -= depth_or_saturation;
                 second_delta <<= 5;
@@ -191,7 +195,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 shade_base = TELEPORT_SATURATION_BASE;
                 saturation_or_shade_offset = body->shade_offset;
                 third_delta = scratch->origin_depth;
-                depth_or_saturation = scratch->vertex2_depth;
+                depth_or_saturation = scratch->vertex_depth[2];
                 shade_base -= saturation_or_shade_offset;
                 third_delta -= depth_or_saturation;
                 third_delta <<= 5;
@@ -206,12 +210,12 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
                 SetPolyG3(prim);
                 prim->color0.c.cd |= GPU_CODE_SEMI_TRANS;
-                AddPrim(scratch->ordering_table + scratch->vertex0_depth, prim);
+                AddPrim(scratch->ordering_table + scratch->vertex_depth[0], prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
                 draw_pair = (DrawModeAndTriangle *)prim;
                 SetDrawMode(&draw_pair->mode, 0, GPU_DITHER_OFF, 0, NULL);
-                AddPrim(scratch->ordering_table + scratch->vertex0_depth, &draw_pair->mode);
+                AddPrim(scratch->ordering_table + scratch->vertex_depth[0], &draw_pair->mode);
                 prim = &draw_pair->triangle;
             }
         }
@@ -251,7 +255,8 @@ void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *
 }
 
 /* Spawn a burst of randomized particles and return the first particle. */
-void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound) {
+ObjectNodeHeader *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode,
+                                                  s16 play_sound) {
     s32 alloc_flags;
     s32 particle_index;
     s32 remaining;
@@ -259,7 +264,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
     SpriteFrameState *sprite;
     ObjectNodeHeader *particle;
     DampedParticleBurstBody *particle_state;
-    void *first_particle;
+    ObjectNodeHeader *first_particle;
 
     first_particle = NULL;
     if (play_sound != BURST_SOUND_OFF) {
@@ -409,7 +414,7 @@ enum {
     COLLAPSE_SECOND_DELAY = 64,
     COLLAPSE_WHOLE_FLOOR = -1,
     COLLAPSE_INTERIOR_START = 1,
-    COLLAPSE_INTERIOR_END = 63,
+    COLLAPSE_INTERIOR_END = DUNGEON_INTERIOR_END,
     COLLAPSE_EXTRA_PASSES = 16
 };
 
@@ -602,14 +607,14 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
                 if (actor->creature.species == MONSTER_PLAYER) {
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                     start_collapse_teleport(actor, 0);
-                    target = collapse_familiar(0);
-                    start_familiar_teleport(target, 0);
-                    target = collapse_familiar(1);
-                    start_familiar_teleport(target, 1);
+                    target = collapse_familiar(COLLAR_SLOT_RED);
+                    start_familiar_teleport(target, COLLAR_SLOT_RED);
+                    target = collapse_familiar(COLLAR_SLOT_BLUE);
+                    start_familiar_teleport(target, COLLAR_SLOT_BLUE);
                     collapse->player_in_room = 1;
                 } else if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                     if (collapse->player_in_room == 0) {
-                        teleport_familiar_near_player(actor, collapse_familiar(0) != actor);
+                        teleport_familiar_near_player(actor, collapse_familiar(COLLAR_SLOT_RED) != actor);
                     }
                 } else {
                     if (collapse->player_in_room != 0) {
@@ -1282,7 +1287,7 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
             destination = &effect_saved_position;
             x_offset_index = FACING_DIRECTION(actor->creature.facing);
             x_offset = (s16)direction_x_offsets[x_offset_index] / 2;
-            destination->x.w.i = source_x - -x_offset;
+            destination->x.w.i = source_x + x_offset;
             y_offset_index = FACING_DIRECTION(actor->creature.facing);
             destination->y.w.i = source_pos->y.w.i + (s16)direction_y_offsets[y_offset_index] / 2;
             destination->z.w.i = source_pos->z.w.i;

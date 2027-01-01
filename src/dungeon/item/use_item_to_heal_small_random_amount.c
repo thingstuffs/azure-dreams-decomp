@@ -28,7 +28,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     s16 stat_gap;
     s16 feed_result;
     s32 stat_gain;
-    void *effect_text;
+    u8 *effect_text;
 
     if (target == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
@@ -58,7 +58,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     target->creature.hp_delta = stat_gain;
 
     if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        void *message_target;
+        ActorRecord *message_target;
         void *message_start;
 
         effect_text = get_unused_text_buffer();

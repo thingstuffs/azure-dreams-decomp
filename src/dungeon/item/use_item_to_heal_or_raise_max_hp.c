@@ -27,7 +27,7 @@
 /* effect_state selects the HP item popup and recovery message. */
 enum HealItemResult {
     HEAL_ITEM_ALREADY_FULL = -1, /* HP is full and the item gives no bonus. Show the fallback message */
-    HEAL_ITEM_RECOVERY = 0, /* Missing HP come back; above this the maximum rises */
+    HEAL_ITEM_RECOVERY = 0, /* Restore missing HP without a bonus to maximum HP. */
     HEAL_ITEM_MAX_HP_BONUS = 1, /* Try to raise maximum HP and flash the bonus popup */
 };
 

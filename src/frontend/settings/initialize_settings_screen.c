@@ -54,7 +54,7 @@ void create_settings_screen(void) {
 
     settings = NULL;
     copy_rectangle(&frame.rectangle, settings_palette_rect);
-    animation_tick_scale = 1;
+    animation_tick_scale = ANIMATION_ONE_FIELD;
     levels = volume_slider_levels;
     levels[SLIDER_SEQUENCE] = SETTINGS_VOLUME_LEVEL(saved_sequence_volume_scale);
     levels[SLIDER_EFFECTS] = SETTINGS_VOLUME_LEVEL(saved_voice_gain_scale);
@@ -124,7 +124,7 @@ void create_settings_screen(void) {
     }
     frame.label.y -= 6;
     for (item_index = 0; item_index < SETTINGS_TOP_CHOICES; item_index++) {
-        frame.label.selector = 0;
+        frame.label.flag_mask_index = 0;
         frame.label.choice_index = item_index;
         frame.label.x = item_index * 64 + 190;
         frame.label.text = settings_top_choice_label_pointers[item_index];
@@ -168,19 +168,19 @@ void create_settings_screen(void) {
     frame.panel.panel.height = 8;
     frame.panel.panel.width = 64;
     frame.panel.panel.flags = 0;
-    frame.panel.index = CHANNEL_BLUE;
+    frame.panel.slider_index = CHANNEL_BLUE;
     do {
-        frame.panel.panel.color = 0xFF << (frame.panel.index * 8);
-        frame.panel.panel.y = (frame.panel.index * 12) + 126;
+        frame.panel.panel.color = 0xFF << (frame.panel.slider_index * 8);
+        frame.panel.panel.y = (frame.panel.slider_index * 12) + 126;
         create_settings_value_entry(update_color_channel_entry, &frame.panel);
-    } while (--frame.panel.index >= 0);
+    } while (--frame.panel.slider_index >= 0);
     frame.panel.panel.height = 8;
     frame.panel.panel.color = COLOR_WHITE;
     frame.panel.panel.blend_mode = BLEND_RATE_HALF;
     frame.panel.panel.flags = 0;
-    frame.panel.index = SLIDER_CD;
+    frame.panel.slider_index = SLIDER_CD;
     do {
-        frame.panel.panel.y = ((frame.panel.index + 1) * 12) + 64;
+        frame.panel.panel.y = ((frame.panel.slider_index + 1) * 12) + 64;
         create_settings_value_entry(update_volume_slider_entry, &frame.panel);
-    } while (--frame.panel.index >= 0);
+    } while (--frame.panel.slider_index >= 0);
 }

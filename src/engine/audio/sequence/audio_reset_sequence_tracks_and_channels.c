@@ -39,9 +39,9 @@ void audio_reset_sequence_tracks_and_channels(void) {
     for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
         if (audio_voice_records[entry_index].channel < AUDIO_CHANNEL_COUNT) {
             audio_voice_records[entry_index].index = entry_index;
-            audio_voice_records[entry_index].active = 0;
+            audio_voice_records[entry_index].slot_state = VOICE_SLOT_FREE;
             audio_voice_records[entry_index].pan = AUDIO_PAN_CENTER;
-            audio_voice_records[entry_index].sustain_hold = 0;
+            audio_voice_records[entry_index].sustain_hold = SEQUENCE_PEDAL_UP;
             audio_voice_records[entry_index].vibrato_phase = 0;
             audio_voice_records[entry_index].vibrato_delay_ticks = 0;
             audio_voice_records[entry_index].vibrato_ramp_ticks = 0;
@@ -66,7 +66,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
     for (entry_index = 0; entry_index < AUDIO_CHANNEL_COUNT; entry_index++) {
         audio_channel_controls[entry_index].volume = AUDIO_LEVEL_MAX;
         audio_channel_controls[entry_index].pan = AUDIO_PAN_CENTER;
-        audio_channel_controls[entry_index].sustain_hold = 0;
+        audio_channel_controls[entry_index].sustain_hold = SEQUENCE_PEDAL_UP;
         audio_channel_controls[entry_index].pitch_bend = PITCH_BEND_CENTER;
         audio_channel_controls[entry_index].expression = AUDIO_LEVEL_MAX;
         audio_channel_controls[entry_index].f20 = 0x7F;

@@ -121,7 +121,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
             s32 kind;
             s32 reward_units;
             kind = coin->kind;
-            reward_units = rewards_by_kind.values[kind];
+            reward_units = rewards_by_kind.reward_thousands_by_kind[kind];
             product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);
@@ -147,7 +147,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
             s32 kind;
             s32 reward_units;
             kind = coin->kind;
-            reward_units = rewards_by_kind.values[kind];
+            reward_units = rewards_by_kind.reward_thousands_by_kind[kind];
             product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);
@@ -172,7 +172,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
             s32 kind;
             s32 reward_units;
             kind = coin->kind;
-            reward_units = rewards_by_kind.values[kind];
+            reward_units = rewards_by_kind.reward_thousands_by_kind[kind];
             product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);

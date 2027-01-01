@@ -20,8 +20,8 @@ typedef struct MenuRingAnimationState {
     u8 pad_04[4];
     s16 timer;
     u8 pad_0A[6];
-    s32 radius_a, delta_a;
-    s32 radius_b, delta_b;
+    s32 lit_radius, lit_radius_step;
+    s32 black_radius, black_radius_step;
     s16 shade;
 } MenuRingAnimationState;
 struct ObjectNodeHeader;
@@ -34,8 +34,8 @@ struct ObjectNodeHeader;
 typedef struct DoorTransitionEffect {
     u16 angle_x, angle_y, angle_z;
     u8 pad_06[2];
-    s16 extent, finished;
-    s32 timer;
+    s16 spin_scale, finished;
+    s32 intensity_phase;
     s16 intensity;
     s16 brightness;
     MATRIX matrices[2];
@@ -52,12 +52,12 @@ typedef struct MenuAnimationPhaseObject {
     /* 0x00 */ s16 frame;
     /* 0x02 */ s16 transition;
     /* 0x04 */ u8 pad_04[2];
-    /* 0x06 */ u16 phase;
-    /* 0x08 */ u16 offset;
+    /* 0x06 */ u16 strip_angle;
+    /* 0x08 */ u16 strip_z_offset;
     /* 0x0A */ u8 pad_0A[2];
     /* 0x0C */ s16 resource_index;
     /* 0x0E */ u8 pad_0E[4];
-    /* 0x12 */ u16 step;
+    /* 0x12 */ s16 display_y_delta;
     /* 0x14 */ s16 strip_scroll_step;
     /* 0x16 */ s16 base_shade;
 } MenuAnimationPhaseObject;

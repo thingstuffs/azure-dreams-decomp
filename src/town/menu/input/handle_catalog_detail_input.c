@@ -11,7 +11,7 @@
 static __inline__ void set_catalog_grid_position(CatalogDisplay *display) {
     /* The last page has one entry in each column. */
     if (display->selected_entry == CATALOG_LAST_PAGE_RIGHT) {
-        display->column_index = 1;
+        display->column_index = CATALOG_RIGHT_COLUMN;
         display->row_index = 0;
         display->page_index = display->selected_entry >> CATALOG_PAGE_SHIFT;
     } else {

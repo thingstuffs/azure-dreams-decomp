@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_H
 #define DUNGEON_ACTOR_H
+#include "shared/sprite_part_command.h"
 #include "dungeon/actor/salam_particles.h"
 struct ActorRecord;
 #include "common.h"
@@ -141,7 +142,7 @@ void update_volcano_rock_defeat(ActorRecord *body, ObjectPosition *position, Spr
                                 ActorRecord *actor);
 void update_wall_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused);
+ObjectNodeHeader *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused);
 
 struct QuadBatch;
 s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPosition *initial_position,
@@ -151,12 +152,13 @@ s16 get_clamped_defense_bonus(ActorRecord *entity);
 
 u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration);
 
-void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor,
-                                             SpriteFrameState *source_sprite);
-void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 is_fusion_result);
+ObjectNodeHeader *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos,
+                                                         ActorRecord *actor, SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id,
+                                              s16 is_fusion_result);
 
-extern u8 angular_effect_ellipse_source[9];
-extern u8 angular_effect_sprite_source[9];
+extern struct DungeonParameters angular_effect_ellipse_source;
+extern SpritePartCommand angular_effect_sprite_source[];
 extern u8 dungeon_actor_returned_to_town_tail_message[36];
 extern u8 feed_large_mp_gain_text[];
 extern u8 feed_medium_mp_gain_text[];

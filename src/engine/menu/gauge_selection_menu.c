@@ -31,7 +31,7 @@ void *link_selection_menu_entries(struct MenuSelectionWidgets *entries) {
 /* Creates a gauge with its selection menu; the owner node is returned even if the menu fails. The flags word is set
  * through object_removal_flags on purpose; the plain form does not match.
  */
-void *create_selection_menu_object(s32 selection) {
+ObjectNodeHeader *create_selection_menu_object(s32 selection) {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *object;
     MenuSelectionBody *menu;

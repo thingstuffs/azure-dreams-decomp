@@ -32,9 +32,9 @@ u8 *expand_text_control_codes(const u8 *src, u8 *dst) {
         byte_test = byte_test < 0x80;
         if (table_mode != 0) {
             index = *src;
-            *dst++ = text_glyph_pair_table_pointer[(index * 2) - 2];
+            *dst++ = text_glyph_pair_table_pointer[index - 1].first;
             src++;
-            *dst++ = text_glyph_pair_table_pointer[(index * 2) - 1];
+            *dst++ = text_glyph_pair_table_pointer[index - 1].second;
         } else {
             if (!byte_test) {
                 *dst = raw_byte;

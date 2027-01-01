@@ -24,7 +24,7 @@ s32 try_begin_actor_sleep(ActorRecord *actor, ObjectPosition *unused_position, S
     }
 
     actor->action_id = ACTOR_STATE_ASLEEP;
-    actor->action_phase = 0;
+    actor->action_phase = ACTOR_REST_BEGIN;
     actor->action_callback.handler = NULL;
     if (direction_frames != NULL) {
         SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);

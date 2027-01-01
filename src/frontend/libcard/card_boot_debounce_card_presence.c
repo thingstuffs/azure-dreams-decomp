@@ -3,7 +3,7 @@
 #include "main.h"
 
 /* Updates the indexed flag after four consecutive repeats of a nonzero state. */
-s32 *card_boot_debounce_card_presence(void) {
+struct CardChooserPresence *card_boot_debounce_card_presence(void) {
     s32 event;
     s32 channel;
 
@@ -21,22 +21,22 @@ s32 *card_boot_debounce_card_presence(void) {
 
             repeat_count = &card_presence_repeats[channel];
             if (*repeat_count >= 4) {
-                card_presence_flags[channel] = 1;
+                card_presence_flags.present[channel] = CARD_PORT_PRESENT;
                 *repeat_count = 0;
                 card_last_presence_event[channel] = 0;
             }
         } else {
             s32 *repeat_count;
 
-            card_slot_completion_flags[channel] = 0;
+            card_slot_completion_flags[channel] = BOOT_CARD_LOAD_NEEDED;
             repeat_count = &card_presence_repeats[channel];
             if (*repeat_count >= 4) {
-                card_presence_flags[channel] = 0;
+                card_presence_flags.present[channel] = CARD_PORT_ABSENT;
                 *repeat_count = 0;
                 card_last_presence_event[channel] = 0;
             }
         }
         card_boot_toggle_channel();
     }
-    return card_presence_flags;
+    return &card_presence_flags;
 }

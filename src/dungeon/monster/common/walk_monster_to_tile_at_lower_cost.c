@@ -19,7 +19,7 @@ void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *posit
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_nyuel_turn;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
         }
     }
 }

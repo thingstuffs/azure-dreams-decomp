@@ -59,20 +59,15 @@ void update_active_nodes_and_render_frame(void) {
 
 /* Queue draw settings and one 14-line strip each in two buckets of the current ordering table. */
 void queue_framebuffer_strip_quads(void) {
-    POLY_F4 *quad;
-    s32 color_or_x;
-    POLY_F4 *quad_6;
-    POLY_F4 *quad_5;
-    POLY_F4 *quad_4;
-    s32 color_or_x_2;
-    POLY_F4 *quad_3;
-    s32 use_alternate;
-    POLY_F4 *quad_2;
+    DisplayFlatPacket *quad;
+    DisplayFlatPacket *quad_5;
+    DisplayFlatPacket *quad_2;
+    DisplayFlatPacket *quad_4;
     GpuRectBuffer draw_area;
     u8 alternate_buffer;
     s16 saved_alternate;
-    u16 strip_y;
-    u16 other_strip_y;
+    s16 strip_y;
+    s16 other_strip_y;
     void *packet;
     GameWork *work;
 
@@ -88,52 +83,31 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
     packet += DR_PRIO_BYTES;
     quad = packet;
-    color_or_x = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
-    *(u32 *)&quad->red = color_or_x; /* BYTES: Channel stores change the quad setup. */
-    color_or_x = 1;
-    quad->x2 = color_or_x;
-    quad->x0 = color_or_x;
-    color_or_x = 256;
-    quad->x1 = quad->x3 = color_or_x;
+    quad->color.word = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
+    quad->xy0.parts.x = quad->xy2.parts.x = 1;
+    quad->xy1.parts.x = quad->xy3.parts.x = 256;
     work = &g_game_work;
     saved_alternate = alternate_buffer != 0;
-    quad_6 = packet;
-    if (saved_alternate != 0) {
-        quad_6->y1 = OVERLAY_BUFFER_HEIGHT;
-    } else {
-        quad_6->y1 = 448;
-    }
+    quad->xy1.parts.y = saved_alternate ? OVERLAY_BUFFER_HEIGHT : 448;
     quad_5 = packet;
-    strip_y = quad_5->y1;
+    strip_y = quad_5->xy1.parts.y;
     setlen(quad_5, GPU_POLY_F4_LENGTH);
-    quad_5->y0 = strip_y;
-    quad_5->y3 = strip_y + 14;
-    quad_5->y2 = strip_y + 14;
+    quad_5->xy0.parts.y = strip_y;
+    quad_5->xy2.parts.y = quad_5->xy3.parts.y = strip_y + 14;
     AddPrim(&work->draw_buffer->orderTag[496], packet);
-    packet += sizeof(POLY_F4);
-    quad_4 = packet;
-    color_or_x_2 = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
-    *(u32 *)&quad_4->red = color_or_x_2; /* BYTES: Channel stores change the quad setup. */
-    color_or_x_2 = 1;
-    quad_4->x2 = color_or_x_2;
-    quad_4->x0 = color_or_x_2;
-    color_or_x_2 = 256;
-    quad_4->x1 = quad_4->x3 = color_or_x_2;
-    quad_3 = packet;
-    use_alternate = saved_alternate;
-    if (use_alternate != 0) {
-        quad_3->y1 = OVERLAY_BUFFER_HEIGHT;
-    } else {
-        quad_3->y1 = 448;
-    }
+    packet += sizeof(DisplayFlatPacket);
     quad_2 = packet;
-    other_strip_y = quad_2->y1;
-    setlen(quad_2, GPU_POLY_F4_LENGTH);
-    quad_2->y0 = other_strip_y;
-    quad_2->y3 = other_strip_y + 14;
-    quad_2->y2 = other_strip_y + 14;
+    quad_2->color.word = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
+    quad_2->xy0.parts.x = quad_2->xy2.parts.x = 1;
+    quad_2->xy1.parts.x = quad_2->xy3.parts.x = 256;
+    quad_2->xy1.parts.y = saved_alternate ? OVERLAY_BUFFER_HEIGHT : 448;
+    quad_4 = packet;
+    other_strip_y = quad_4->xy1.parts.y;
+    setlen(quad_4, GPU_POLY_F4_LENGTH);
+    quad_4->xy0.parts.y = other_strip_y;
+    quad_4->xy2.parts.y = quad_4->xy3.parts.y = other_strip_y + 14;
     AddPrim(&work->draw_buffer->orderTag[464], packet);
-    packet += sizeof(POLY_F4);
+    packet += sizeof(DisplayFlatPacket);
     SetPriority(packet, 0, 1);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += DR_PRIO_BYTES;

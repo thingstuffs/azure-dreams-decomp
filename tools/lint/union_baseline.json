@@ -110,7 +110,7 @@
   "src/dungeon/spell/deaforth.c::fade_out_red.fade_out_red",
   "src/dungeon/spell/deaforth.c::wide_product.wide_product",
   "src/dungeon/spell/deaforth.c::wide_product.wide_product#2",
-  "src/dungeon/effect/travel/tint_and_advance_effect.c::ot_entry.ot_entry",
+  "src/dungeon/spell/deamirror.c::ot_entry.ot_entry",
   "src/dungeon/menu/draw_floor_map_dots.c::entryFlag.entryFlag",
   "src/dungeon/menu/draw_floor_map_dots.c::entryType.entryType",
   "src/dungeon/menu/draw_floor_map_dots.c::kind.kind",

@@ -25,7 +25,7 @@ typedef struct MenuDisplayNode {
  * a floating number or a prompt in the dungeon. They load it from the stack before they copy the default block, as
  * a record argument is; a plain s32 is loaded only where it is stored. */
 typedef struct MenuPartCoordinate {
-    s32 value;
+    s32 coordinate;
 } MenuPartCoordinate;
 
 #endif

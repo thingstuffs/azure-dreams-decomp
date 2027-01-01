@@ -70,7 +70,7 @@ ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_u_boat_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = HOVER_HEIGHT;
+        actor->height_offset.w.i = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
 
         actor->tail.scratch.u_boat.submerged = U_BOAT_SURFACED;

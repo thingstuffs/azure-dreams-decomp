@@ -27,7 +27,7 @@ void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *
         group = (records[index].flags >> OBJECT_SET_GROUP_SHIFT) & OBJECT_SET_GROUP_MASK;
         bank = (records[index].flags >> OBJECT_SET_BANK_SHIFT) & 1;
         building = &town_scene_root->banks[bank][group];
-        if (building->marked != 0 || bank != 0) {
+        if (building->referenced_by_lot != 0 || bank != 0) {
             if (records[index].cd_header != NULL) {
                 town_scene_root->object_set_index = index;
                 choice = find_eligible_entry(&records[index]);

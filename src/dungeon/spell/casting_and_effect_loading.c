@@ -125,10 +125,10 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
         effect_state->caster = actor;
         effect_state->context = spell_context;
         effect_state->spell_id = effect_id;
-        active_spell_parameters[0] = effect_id;
+        active_spell_parameters.spell_id = effect_id;
         variant = ability->effective_level;
         effect_state->variant = variant;
-        active_spell_parameters[1] = variant;
+        active_spell_parameters.effective_level = variant;
         if (mode == SPELL_CAST_NORMAL) {
             actor_position = NODE_HEADER(actor)->position;
             effect_position = effect->position;

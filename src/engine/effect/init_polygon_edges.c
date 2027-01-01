@@ -35,8 +35,8 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             if (top_y < min_y) {
                 min_y = top_y;
             }
-            edge->error = edge->remaining = vertices[bottom].vy - top_y;
-            edge->error_dec = edge->remaining << 7;
+            edge->error = edge->remaining_y = vertices[bottom].vy - top_y;
+            edge->error_dec = edge->remaining_y << 7;
             edge->x_inc = vertices[bottom].vx - edge->x;
             edge->remaining_x = __builtin_abs(edge->x_inc);
             edge->error_inc = edge->remaining_x << 7;

@@ -62,7 +62,7 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         break;
     }
-    effect->owner->child3 = NULL;
+    effect->owner->color_fade_node = NULL;
     effect->owner->finished += 1;
     NODE_SET_REMOVE(effect);
     object_removal_flags |= OBJECT_REMOVE_PENDING;

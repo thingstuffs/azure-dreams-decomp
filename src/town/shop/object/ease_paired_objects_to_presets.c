@@ -27,7 +27,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state) {
     depth_offset = index;
     for (; index < 2; index++) {
         links = (ItemMenuDisplayLinks *)pair_state->menus[index]->sprite;
-        preset = presets[pair_state->preset][index];
+        preset = presets[pair_state->active_list][index];
         depth = links->display->depth;
         delta = preset * 0x28 + 0x200;
         delta -= depth;
@@ -37,7 +37,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state) {
         links->display->depth = depth + (delta >> 1);
         /* BYTES: Indexing the depths changes the offset kept across the loop. */
         *(s32 *)((u8 *)depths + depth_offset) = links->display->depth;
-        preset = presets[pair_state->preset][index];
+        preset = presets[pair_state->active_list][index];
         shade = links->display->color.c.r;
         delta = shades[preset].c.r - shade;
         if (preset == 0) {

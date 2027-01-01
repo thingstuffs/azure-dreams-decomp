@@ -55,7 +55,8 @@ void draw_segmented_motion_lines(FlashLineBody *body,
         scratch->point[0].vz = scratch->point[2].vz = body->vector_z.w.i * index / segments;
         scratch->point[1].vz = scratch->point[3].vz = body->vector_z.w.i * (index + 1) / segments;
         scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1], &scratch->point[2], &scratch->point[3],
-                                     &line->first_xy, &line->second_xy, &line->first_xy, &line->second_xy,
+                                     &line->first_xy.word, &line->second_xy.word,
+                                     &line->first_xy.word, &line->second_xy.word,
                                      &scratch->projection, &scratch->projection_flags) -
                          saved_depth_bias - 6;
         if (scratch->flags & 8) {

@@ -57,20 +57,20 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
     void (*callback)(unsigned short *);
 
     if (owner->flags & TITLE_REMOVE_CHILDREN) {
-        effect->phase = 0xFF;
+        effect->phase = TITLE_FLARE_STOP;
     }
     if (owner->state >= TITLE_PICTURE_WAITS) {
-        effect->phase = 0xFF;
+        effect->phase = TITLE_FLARE_STOP;
         return;
     }
     switch (effect->phase) {
-    case 0:
+    case TITLE_FLARE_BRIGHTEN:
         effect->color += 0x20202;
         if (owner->state == TITLE_PICTURE_SLIDES) {
             effect->phase++;
         }
         break;
-    case 1:
+    case TITLE_FLARE_ROTATE:
         phase_frame = ++effect->ticks;
         if (phase_frame < 128) {
             if (!(phase_frame & 3)) {
@@ -87,12 +87,12 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
             color_step_or_index = grayscale_step(color_step_or_index);
             effect->color = fade_rgb - color_step_or_index;
         } else {
-            effect->phase = 0xFF;
+            effect->phase = TITLE_FLARE_STOP;
             effect->color = 0;
         }
         effect->angle -= 12;
         break;
-    case 0xFF:
+    case TITLE_FLARE_STOP:
         NODE_MARK_REMOVE(effect);
         return;
     default:

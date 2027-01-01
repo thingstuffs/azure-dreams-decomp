@@ -147,21 +147,21 @@ flags_done:
         (body->fall_ticks)++;
     }
 
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         (floor_height = sample_terrain_surface_height(
              position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         ground_height = actor->creature.ground_height;
-        if (body->height_offset.parts.high + ground_height < floor_height) {
+        if (body->height_offset.w.i + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
         } else if (floor_height >= ground_height) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         } else {
-            body->height_offset.parts.high = floor_height - actor->creature.ground_height;
+            body->height_offset.w.i = floor_height - actor->creature.ground_height;
             position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
@@ -171,7 +171,7 @@ flags_done:
             floor_height =
                 sample_terrain_surface_height(tile_center(sprite_alias->tile_x), tile_center(sprite_alias->tile_y),
                                               actor->creature.ground_height - HEIGHT_STEP);
-            body->height_offset.parts.high +=
+            body->height_offset.w.i +=
                 actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
         }
@@ -179,6 +179,6 @@ flags_done:
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
     position->z.w.i =
-        actor->creature.ground_height + body->height_offset.parts.high;
+        actor->creature.ground_height + body->height_offset.w.i;
     sprite_alias->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

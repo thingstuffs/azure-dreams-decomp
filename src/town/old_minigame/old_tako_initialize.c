@@ -90,7 +90,7 @@ s32 old_tako_initialize(void) {
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = y;
             label->color = COLOR_NEUTRAL;
-            label->text = score_text_sets[TAKO_TEXT_LABELS].entries[i];
+            label->text = score_text_sets[TAKO_TEXT_LABELS].row_text[i];
             label->owner = controller;
         }
         i--;
@@ -104,8 +104,8 @@ s32 old_tako_initialize(void) {
         char *dst_second;
 
         text_char = copy_src[i];
-        dst_first = score_text_sets[1].entries[TAKO_ROW_SHOTS];
-        dst_second = score_text_sets[1].entries[TAKO_ROW_SCORE];
+        dst_first = score_text_sets[1].row_text[TAKO_ROW_SHOTS];
+        dst_second = score_text_sets[1].row_text[TAKO_ROW_SCORE];
         dst_first += i;
         dst_second += i;
         i--;
@@ -126,7 +126,7 @@ s32 old_tako_initialize(void) {
             label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = label_y;
             label->color = COLOR_NEUTRAL;
-            label->text = score_text_sets[1].entries[i];
+            label->text = score_text_sets[1].row_text[i];
             switch (i) {
             case TAKO_ROW_SHOTS:
                 label->number = &controller->shots_launched;

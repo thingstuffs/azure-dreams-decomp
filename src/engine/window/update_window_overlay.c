@@ -19,7 +19,7 @@ void update_window_overlay(WindowOverlayBody *overlay, ObjectPosition *position,
         child_state = parent->child_state[overlay->head.index];
 
         if (child_state == remove) {
-            parent->finished[overlay->head.index] = 1;
+            parent->finished[overlay->head.index] = WINDOW_CHILD_SIGNALED;
             clear_word(&overlay->head.draw.render.model->in_use);
             unlink_owner_list_node(&overlay->head.owner_link);
             node = NODE_HEADER(overlay);

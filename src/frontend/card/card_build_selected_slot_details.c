@@ -39,7 +39,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget = &panel->entries[CARD_DETAIL_TITLE]->display;
     card_server_format_fullwidth_decimal(panel->selected_slot + 1, text_buf);
     card_server_strcat(text_buf, card_slot_title_separator_text);
-    card_server_strcat(text_buf, card_slot_header_cache[panel->selected_slot].title);
+    card_server_strcat(text_buf, card_slot_header_cache[panel->selected_slot].player_name);
     slot_text = panel->text_buffers[CARD_TEXT_TITLE];
     card_server_decode_fullwidth_text(slot_text, text_buf, CARD_TEXT_NORMAL);
     widget->draw_commands = slot_text;
@@ -108,8 +108,8 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     card_server_build_positioned_text_glyphs(footer_text, footer_buf, CARD_TEXT_NORMAL);
     icon_index = 0;
     bit_one = 1;
-    icon_table = card_slot_status_icon_payloads;
-    inactive_icon = icon_table + 10;
+    icon_table = card_slot_status_icon_payloads.active;
+    inactive_icon = &card_slot_status_icon_payloads.inactive;
     icon_y = 176;
     icon_x = 56;
     icon_cursor = icon_table;

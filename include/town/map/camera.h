@@ -25,8 +25,13 @@ struct TownCameraState {
     /* 0x34 */ s32 idle_calls;
 };
 
+typedef struct SavedCameraCallbacks {
+    TownCameraCallback select_target;
+    TownCameraCallback track_target;
+} SavedCameraCallbacks;
+
 extern TownCameraState town_camera_chase_state;
-extern TownCameraCallback saved_camera_callbacks[2];
+extern SavedCameraCallbacks saved_camera_callbacks;
 extern ObjectPosition town_position_reference_state; /* the player position the camera follows, with its velocity */
 extern ObjectPosition camera_chase_override_target;
 

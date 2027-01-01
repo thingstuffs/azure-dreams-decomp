@@ -6,10 +6,10 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 #include "slus.h"
 
-/* Count itself in its owner's busy count, animate the sprite and remove it when the animation loops or ends. */
+/* Increment the owner's child_updates, animate the sprite and remove it when the animation loops or ends. */
 void animate_sprite_once_marking_owner_busy(LinkedCounterSpriteBody *body, ObjectPosition *unused_position,
                                             SpriteFrameState *sprite) {
-    body->owner->busy += 1;
+    body->owner->child_updates += 1;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);

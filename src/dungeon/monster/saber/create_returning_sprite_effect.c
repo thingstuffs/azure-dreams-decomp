@@ -33,12 +33,12 @@ void create_returning_sprite_effect(
         body->origin_x = origin->position->x.w.i;
         body->origin_y = origin->position->y.w.i;
         body->origin_z = origin->position->z.w.i;
-        body->step[0] = -(offset_x << 16) / (duration / 8) / 2;
-        body->step[1] = -(offset_y << 16) / (duration / 8) / 2;
-        body->step[2] = -(offset_z << 16) / (duration / 8) / 2;
-        body->step_delta[0] = -(offset_x << 16) / (duration / 8) / 4;
-        body->step_delta[1] = -(offset_y << 16) / (duration / 8) / 4;
-        body->step_delta[2] = -(offset_z << 16) / (duration / 8) / 4;
+        body->velocity_x = -(offset_x << 16) / (duration / 8) / 2;
+        body->velocity_y = -(offset_y << 16) / (duration / 8) / 2;
+        body->velocity_z = -(offset_z << 16) / (duration / 8) / 2;
+        body->acceleration_x = -(offset_x << 16) / (duration / 8) / 4;
+        body->acceleration_y = -(offset_y << 16) / (duration / 8) / 4;
+        body->acceleration_z = -(offset_z << 16) / (duration / 8) / 4;
 
         body->effect_id = effect_id;
         body->fade = duration;

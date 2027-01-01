@@ -27,8 +27,8 @@ typedef struct {
 
 /* One flag-dependency row of an object set (8 bytes). update_flag_dependencies_and_clear_sources goes through the rows: it clears
  * repeat_flag, sets target_flag if source_flag is on (but clears it while the flag scene_dependency_ids[1] is off),
- * and then clears source_flag. resolve_entry_flag and update_entry_flags_and_get_response read a row by the selector of a position
- * entry. An earlier version of these routines works on pairs (FlagPairObjectSet). */
+ * and then clears source_flag. resolve_entry_flag and update_entry_flags_and_get_response read a row using
+ * ScenePositionEntry.flag_row_index. An earlier version of these routines works on pairs (FlagPairObjectSet). */
 typedef struct TownFlagDependency {
     s16 source_flag;
     s16 repeat_flag;

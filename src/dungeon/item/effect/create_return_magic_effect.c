@@ -5,7 +5,7 @@
 #include "dungeon/item/effect.h"
 
 /* Creates the Return Magic sacrifice effect for the actor and counts a pending action. Returns the object, or NULL. */
-void *create_return_magic_effect(ActorRecord *actor) {
+ObjectNodeHeader *create_return_magic_effect(ActorRecord *actor) {
     ObjectNodeHeader *object;
     ReturnMagicEffectBody *body;
 

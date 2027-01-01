@@ -4,6 +4,8 @@
 #include "town/scene/collision.h"
 #include "shared/entity.h"
 
+struct MenuLineBody;
+
 extern s16 gym_lane;
 extern s16 gym_lane_delay;
 extern s16 gym_lane_positions[];
@@ -72,7 +74,7 @@ typedef struct GymScoreObject {
     u8 pad_04[0x4C];
     s16 state;
     s16 timer;
-    s16 target;
+    s16 target_lane;
 } GymScoreObject;
 
 void update_gym_minigame(GymState *state_obj);
@@ -82,7 +84,7 @@ extern CollisionBounds gym_phase_sprite_collision_bounds;
 extern s16 gym_view_reference_x;
 extern char *gym_score_text_buffer_pointers[2];
 extern char *gym_finish_banner_text_pointer;
-void gym_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void gym_object_callback(struct MenuLineBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* The player lane and the target lane both index gym_lane_positions. */
 enum GymLane {

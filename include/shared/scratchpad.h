@@ -35,7 +35,7 @@ enum TerrainQueryLimit {
  * coordinates from the two halves. is_point_in_quad tests the whole word for zero and takes the angle of a corner from
  * the halves. */
 typedef union {
-    u32 word; /* packed X/Y halfwords copied from the vertex */
+    u32 packed_xy; /* packed X/Y halfwords copied from the vertex */
     struct {
         s16 x; /* corner X relative to the query point, in world units */
         s16 y; /* corner Y relative to the query point, in world units */
@@ -48,10 +48,7 @@ typedef union {
 typedef struct TerrainQueryScratch {
     SpriteQuadScratch drawer; /* the caller's, left alone by the query */
     TerrainQueryFields query;
-    TerrainQueryCorner p0; /* first corner relative to the query point */
-    TerrainQueryCorner p1; /* second corner relative to the query point */
-    TerrainQueryCorner p2; /* third corner relative to the query point */
-    TerrainQueryCorner p3; /* fourth corner relative to the query point */
+    TerrainQueryCorner corners[4]; /* Face vertices 0, 1, 3, 2 relative to the query. */
     ScratchQuadTurnOutput turn;
 } TerrainQueryScratch;
 
@@ -86,7 +83,7 @@ typedef struct FilteredGlyphScratch {
     } cell;
     u16 out_words[3];
     u16 pad_16E;
-    u16 word;
+    u16 packed_glyph_pixels;
     u16 first_neighbor; /* bit numbers in neighbor_mask, when exactly two are set */
     u16 second_neighbor;
     u8 neighbor_mask; /* the set pixels around this one, one bit each */

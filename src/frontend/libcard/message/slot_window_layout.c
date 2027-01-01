@@ -6,7 +6,6 @@
 #include "engine/util.h"
 #include "main/data.h"
 
-#define CARD_WINDOW_TOWER_COUNT 4
 #define CARD_WINDOW_DUNGEON_LABEL 3
 
 /* Lay out an occupied slot window: its graphic, the save's title, the tower entry count and the wide panel. */
@@ -20,15 +19,15 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *window) {
     entry->draw_commands = &card_boot_occupied_slot_display_payload;
 
     entry = window->pointers[BOOT_SLOT_TITLE];
-    entry->draw_commands = decode_fullwidth_text(window->title_glyphs,
-                                                 card_save_slot_metadata[window->slot_index].title, GLYPH_LABEL_STYLE);
+    entry->draw_commands = decode_fullwidth_text(
+        window->title_glyphs, card_save_slot_metadata[window->slot_index].player_name, GLYPH_LABEL_STYLE);
     entry->block->fields.x = 240;
     entry->block->fields.y = 145;
 
-    entry = window->pointers[CARD_WINDOW_TOWER_COUNT];
+    entry = window->pointers[BOOT_SLOT_TOWER_COUNT];
     format_int_space_padded(card_save_slot_metadata[window->slot_index].tower_entry_count, 4, count_text);
     convert_string_digits_to_small_glyphs(count_text);
-    entry->draw_commands = build_positioned_text_glyphs(window->value_glyphs, count_text, GLYPH_LABEL_STYLE);
+    entry->draw_commands = build_positioned_text_glyphs(window->tower_count_glyphs, count_text, GLYPH_LABEL_STYLE);
     entry->block->fields.x = 327;
     entry->block->fields.y = 145;
 
@@ -48,7 +47,7 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     target->draw_commands = &card_boot_alternate_slot_display_payload;
 
     target = window->pointers[CARD_WINDOW_DUNGEON_LABEL];
-    target->draw_commands = decode_fullwidth_text(window->alternate_glyphs, card_alternate_slot_label_message,
+    target->draw_commands = decode_fullwidth_text(window->dungeon_label_glyphs, card_alternate_slot_label_message,
                                                   GLYPH_LABEL_STYLE);
     target->block->fields.x = 376;
     target->block->fields.y = 144;

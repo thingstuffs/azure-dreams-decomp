@@ -13,7 +13,7 @@ struct SpriteFrameState;
 #include "engine/graphics/sprite_animation.h"
 
 /* create_linked_zukan_task.c */
-void *create_linked_zukan_task(struct ObjectNodeHeader *parent);
+struct ObjectNodeHeader *create_linked_zukan_task(struct ObjectNodeHeader *parent);
 
 /* insert_active_node_after.c */
 void insert_active_node_after(struct ObjectNodeHeader *anchor, struct ObjectNodeHeader *node);

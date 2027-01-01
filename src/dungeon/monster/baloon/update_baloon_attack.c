@@ -44,7 +44,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        if (body->height_offset.parts.high !=
+        if (body->height_offset.w.i !=
             (s16)(sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                 actor->creature.ground_height - HEIGHT_STEP) -
                   actor->creature.ground_height)) {
@@ -89,8 +89,8 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
 
-        if (body->height_offset.parts.high > HOVER_HEIGHT) {
-            body->height_offset.parts.high -= 4;
+        if (body->height_offset.w.i > HOVER_HEIGHT) {
+            body->height_offset.w.i -= 4;
             return;
         }
         body->action_phase++;

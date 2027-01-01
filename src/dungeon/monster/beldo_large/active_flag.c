@@ -63,7 +63,7 @@ void create_scripted_kewne_actor(void) {
         actor->creature.state_flags |= ACTOR_HOVERING;
         actor->action_work.height = 0;
         player_side = active_flag(actor->creature.state_flags);
-        actor->height_offset.parts.high = HOVER_HEIGHT;
+        actor->height_offset.w.i = HOVER_HEIGHT;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;
         cell_mask = TILE_OTHER_SIDE_COUNT_MASK;

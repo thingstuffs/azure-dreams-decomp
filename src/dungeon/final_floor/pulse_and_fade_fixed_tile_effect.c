@@ -6,7 +6,7 @@
 
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 
-/* Pulses and spins the sprite of the fixed tile effect until beldo_pulse_fade_trigger is set, then fades it out and
+/* The sprite spins throughout. When beldo_pulse_fade_trigger is set, the effect stops pulsing, fades the sprite and
  * removes it. */
 void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, ObjectPosition *unused_position,
                                       SpriteFrameState *sprite) {
@@ -14,9 +14,9 @@ void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, Obje
     s16 pulse_color;
     u8 fade_color;
 
-    if (body->phase == 0) {
+    if (body->phase == FIXED_TILE_PULSE) {
         pulse = rsin(body->angle << 7) >> 6;
-        pulse_color = pulse + 0x80;
+        pulse_color = pulse + COLOR_NEUTRAL_LEVEL;
         pulse >>= 1;
         pulse_color += pulse;
         sprite->color.c.g = pulse_color;

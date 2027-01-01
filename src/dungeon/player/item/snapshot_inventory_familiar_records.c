@@ -11,9 +11,7 @@
 /* Clear the saved species bytes, then snapshot each familiar referenced by an inventory item with a populated slot. */
 void snapshot_inventory_familiar_records(void) {
     TownSlotSnapshot *slot;
-    u8 *item_flags;
-    void **slot_table;
-    s32 familiar_kind;
+    DungeonItemEntry *item;
     void *linked_slot;
     s32 count;
     u32 slot_index;
@@ -24,20 +22,15 @@ void snapshot_inventory_familiar_records(void) {
         slot++;
     }
 
-    count = 0;
-    familiar_kind = ITEM_KIND_FAMILIAR;
-    slot_table = familiar_record_slots;
-    item_flags = &GAME_STATE->items[0].flags;
-loop_1:
-    if (item_flags[-2] == familiar_kind) {
-        slot_index = item_flags[0] & FAMILIAR_RECORD_MASK;
-        linked_slot = slot_table[slot_index];
-        if (linked_slot != NULL) {
-            build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
+    item = GAME_STATE->items;
+    for (count = 0; count < CARRIED_ITEM_COUNT; count++) {
+        if (item->kind == ITEM_KIND_FAMILIAR) {
+            slot_index = item->flags & FAMILIAR_RECORD_MASK;
+            linked_slot = familiar_record_slots[slot_index];
+            if (linked_slot != NULL) {
+                build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
+            }
         }
+        item++;
     }
-    count++;
-    item_flags += 4;
-    if (count < CARRIED_ITEM_COUNT)
-        goto loop_1;
 }

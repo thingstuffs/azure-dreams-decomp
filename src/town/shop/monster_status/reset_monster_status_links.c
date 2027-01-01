@@ -10,6 +10,6 @@ void reset_monster_status_links(ShopFirstCallbackObject *status) {
     for (slotIndex = TOWN_STATUS_OPENING_BASE; slotIndex < 0x16; slotIndex++) {
         status->parts[slotIndex]->handler = NULL;
     }
-    status->parts[TOWN_STATUS_PANEL]->handler = status->pad_18;
+    status->parts[TOWN_STATUS_PANEL]->handler = &status->panel;
     set_monster_status_panel_height(status->parts[TOWN_STATUS_PANEL]->handler, 0);
 }

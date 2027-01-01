@@ -62,7 +62,7 @@ ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_garuda_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        body->height_offset.parts.high = -24;
+        body->height_offset.w.i = -GARUDA_MIN_CLEARANCE;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
     return actor;

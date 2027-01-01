@@ -15,9 +15,10 @@
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;
-void func_7003A7C4(void *, void *, u32);
+void func_7003A7C4(struct SpriteFrameState *, void *, u32);
 void *func_7003CF18(u32);
-void effects_register_node(struct ObjectNodeHeader *node, s32 (*draw_callback)()); /* 0x80040A18 */
+void effects_register_node(struct ObjectNodeHeader *node,
+                           s32 (*draw_callback)(void *, struct ObjectPosition *, struct SpriteFrameState *)); /* 0x80040A18 */
 /* 0x8004136C */
 s32 effects_project_sprite_chain(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 effects_rsin(s32); /* 0x8006DC5C */
@@ -47,8 +48,9 @@ void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, 
                    struct SpriteFrameState *);
 void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
                    struct SpriteFrameState *);
-void effects_select_record_entry_and_value(void *, void *, u32); /* 0x8003A7C4 */
-void *effects_alloc_flagged_object_node(u32); /* 0x8003CF18 */
+void effects_select_record_entry_and_value(struct SpriteFrameState *, void *, u32); /* 0x8003A7C4 */
+struct TimedEmitterNode;
+struct TimedEmitterNode *effects_alloc_flagged_object_node(u32); /* 0x8003CF18 */
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */
 void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position,
                                         struct SpriteFrameState *sprite);

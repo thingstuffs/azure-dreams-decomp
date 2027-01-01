@@ -8,8 +8,8 @@ typedef struct {
     u32 unk0;
     u8 status;
     u8 read_completion_count; /* sector reads that ended well; counted, not read */
-    u16 counter1;
-    u16 counter2;
+    u16 retry_window_count;
+    u16 cumulative_retry_count;
     u16 flags;
 } SlusCdDriverPrefix;
 

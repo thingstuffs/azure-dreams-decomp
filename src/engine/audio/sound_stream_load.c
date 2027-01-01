@@ -77,8 +77,8 @@ s32 load_sound_set(s16 sound_set_index) {
 /* Return the disc sector where playing the CD cue that is set starts, 32 before the first sector of its sound;
  * callers seek there in advance. */
 int get_stream_cue_seek_sector(void) {
-    int *cue = read_sound_stream_cue_pointer();
-    int sector_offset = cue[CD_CUE_CHANNEL_AND_START] & 0xFFFFFF;
+    CdCueParameters *cue = read_sound_stream_cue_pointer();
+    int sector_offset = cue->channel_and_start & CD_CUE_SECTOR_MASK;
     sector_offset -= 0x20;
-    return sector_offset + cue[CD_CUE_BASE_SECTOR];
+    return sector_offset + cue->base_sector;
 }

@@ -1,3 +1,4 @@
+/* Light and dim the three fusion preview markers from left to right, advancing every two ticks. */
 #include "dungeon/menu_cache_fusion.h"
 #include "engine/graphics.h"
 #include "engine/node/registration.h"

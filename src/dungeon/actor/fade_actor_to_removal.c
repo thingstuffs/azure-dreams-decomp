@@ -17,7 +17,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Once no action is pending, fade the actor to dark gray and remove it. Return 1 when removed, else 0. */
+/* Once no action is pending, fade toward dark gray. Return 1 and remove the actor when the fade ends or the sprite is off screen, otherwise return 0. */
 s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                           ActorRecord *actor) {
 
@@ -58,7 +58,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
     sprite->color.c.g = green + ((0x20 - green) / fade_frames);
     sprite->color.c.b = blue + ((0x20 - blue) / body->action_timer);
     body->action_timer--;
-    if (!((body->action_timer > 0) && ((sprite->flags & SPRITE_OFFSCREEN) == 0))) {
+    if (body->action_timer <= 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
         owner = g_dungeon_status.pending_display_owner;
         if (owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner);

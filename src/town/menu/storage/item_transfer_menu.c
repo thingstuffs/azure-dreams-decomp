@@ -46,15 +46,15 @@ DungeonItemEntry **create_item_pointer_list(ItemMenuInputObject *menu) {
     s32 storage_capacity;
 
     storage_list = alloc_node_body(0x100);
-    menu->lists[1] = storage_list;
+    menu->lists[ITEM_MOVE_MENU_STORAGE] = storage_list;
     if (storage_list != NULL) {
         storage_capacity = get_storage_capacity_by_home_rank();
         menu->storage_capacity = storage_capacity;
         collect_storage_item_pointers(menu->lists[ITEM_MOVE_MENU_STORAGE], storage_capacity);
-        menu->groups[1].count = count_nonzero_entries(menu->lists[1]);
-        set_group_last_page_index(&menu->groups[1]);
+        menu->groups[ITEM_MOVE_MENU_STORAGE].count = count_nonzero_entries(menu->lists[ITEM_MOVE_MENU_STORAGE]);
+        set_group_last_page_index(&menu->groups[ITEM_MOVE_MENU_STORAGE]);
     }
-    return menu->lists[1];
+    return menu->lists[ITEM_MOVE_MENU_STORAGE];
 }
 
 /* Copies the listed items back into the storage, up to the first empty entry, and clears the rest of the slots that
@@ -64,7 +64,7 @@ void write_back_item_table(ItemMenuInputObject *menu) {
     DungeonItemEntry *item;
     s32 i;
 
-    if (menu->lists[1] != NULL) {
+    if (menu->lists[ITEM_MOVE_MENU_STORAGE] != NULL) {
         for (i = 0; i < menu->storage_capacity; i++) {
             item = menu->lists[ITEM_MOVE_MENU_STORAGE][i];
             if (item == NULL) {
@@ -73,7 +73,7 @@ void write_back_item_table(ItemMenuInputObject *menu) {
             saved_items[i] = *item;
         }
         for (i = 0; i < menu->storage_capacity; i++) {
-            if (menu->lists[1][i] == NULL) {
+            if (menu->lists[ITEM_MOVE_MENU_STORAGE][i] == NULL) {
                 break;
             }
             GAME_STATE->storage_items[i] = saved_items[i];
@@ -81,7 +81,7 @@ void write_back_item_table(ItemMenuInputObject *menu) {
         for (; i < menu->storage_capacity; i++) {
             CLEAR_ITEM_ENTRY(&GAME_STATE->storage_items[i]);
         }
-        flag_object_for_removal(menu->lists[1]);
+        flag_object_for_removal(menu->lists[ITEM_MOVE_MENU_STORAGE]);
     }
 }
 
@@ -89,12 +89,12 @@ void write_back_item_table(ItemMenuInputObject *menu) {
 void init_item_list_group(ItemMenuInputObject *menu) {
     menu->lists[ITEM_MOVE_MENU_ITEMS] = GAME_STATE->item_list;
     menu->groups[ITEM_MOVE_MENU_ITEMS].count = count_town_items_at_fixed_table_b();
-    set_group_last_page_index(&menu->groups[0]);
+    set_group_last_page_index(&menu->groups[ITEM_MOVE_MENU_ITEMS]);
 }
 
 /* Open the storage transfer screen with command, carried-item and storage menus. Return the task or null if setup
  * fails. */
-void *open_twin_souko(s32 option) {
+ObjectNodeHeader *open_twin_souko(s32 option) {
     ObjectNodeHeader *command_menu;
     ItemMenuObjectNode *items_menu;
     ObjectNodeHeader *storage_menu;
@@ -106,7 +106,7 @@ void *open_twin_souko(s32 option) {
     if (task == NULL ||
         (init_item_list_group(menu),
          create_item_pointer_list(menu) != NULL &&
-             (set_item_move_source_and_destination(menu, 0),
+             (set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_ITEMS),
               command_menu = create_storage_item_menu(task),
               menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
               command_menu != NULL) &&

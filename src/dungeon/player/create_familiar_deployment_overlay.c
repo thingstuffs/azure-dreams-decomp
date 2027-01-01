@@ -12,8 +12,9 @@
 #include "engine/node/registration.h"
 
 /* Create a sprite effect at the supplied position and attach it to its owner. */
-void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite) {
-    ObjectNodeHeader *owner_node = owner_body - NODE_HEADER_BYTES;
+void create_familiar_deployment_overlay(ActorRecord *owner_body, ObjectPosition *source_pos,
+                                        SpriteFrameState *source_sprite) {
+    ObjectNodeHeader *owner_node = NODE_HEADER(owner_body);
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     FamiliarDeploymentOverlayBody *effect_state;

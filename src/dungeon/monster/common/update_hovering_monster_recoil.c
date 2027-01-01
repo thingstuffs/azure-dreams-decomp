@@ -111,7 +111,7 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         actor->creature.state_flags |= ACTOR_HOVERING;

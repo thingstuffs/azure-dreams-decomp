@@ -1,3 +1,4 @@
+/* Resolve dungeon attacks, draw full-screen fades and update the packed height map. */
 #include "dungeon/level.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
@@ -55,31 +56,32 @@ typedef struct S_8003E2D8 S_8003E2D8;
 /* Draw a full-screen fade and mark the effect complete when its countdown ends. */
 void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     DR_MODE *mode;
-    s32 intensity;
-    s16 color_value;
+    s16 intensity;
     void *packet;
-    TILE *tile;
+    struct {
+        u32 tag;
+        SpriteColor color;
+        RECT rect;
+    } *tile;
     GameWork *render_context;
 
     packet = g_game_work.draw_buffer->packetCursor;
     tile = packet;
     g_game_work.draw_buffer->packetCursor = tile + 1;
-    tile->w = 320;
-    tile->x0 = 0;
-    tile->y0 = 0;
-    tile->h = OVERLAY_BUFFER_HEIGHT;
+    tile->rect.w = 320;
+    tile->rect.x = 0;
+    tile->rect.y = 0;
+    tile->rect.h = OVERLAY_BUFFER_HEIGHT;
     intensity = (0xC0 / sprite->depth_bias) * sprite->frame_ticks;
-    color_value = intensity;
     render_context = &g_game_work;
     if (sprite->frame_index != FULLSCREEN_FADE_RED) {
-        tile->r0 = tile->g0 = tile->b0 = color_value;
+        tile->color.c.r = tile->color.c.g = tile->color.c.b = intensity;
     } else {
-        /* BYTES: The color and command are stored together before SetTile. */
-        *(s32 *)&tile->r0 = color_value;
+        tile->color.word = intensity;
     }
     SetTile(packet);
     tile = packet;
-    tile->code |= GPU_CODE_SEMI_TRANS;
+    tile->color.c.cd |= GPU_CODE_SEMI_TRANS;
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], tile);
 
     packet = render_context->draw_buffer->packetCursor;
@@ -158,8 +160,8 @@ void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *targ
 
 /* Resolve an attack on the attacker's target and return the target on a hit, else 0; with no target, the player's
  * swing can reveal a hidden trap. */
-void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 attack_facing,
-                                        s16 distance) {
+ActorRecord *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite,
+                                               s16 attack_facing, s16 distance) {
     ActorRecord *target;
     u8 *message;
     u8 *cursor;
@@ -211,7 +213,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (species >= 0) {
         target_sprite = NODE_HEADER(target)->sprite;
         if (!(sprite->flags & target_sprite->flags & SPRITE_OFFSCREEN) ||
-            (attacker->creature.species == MONSTER_STEALTH && attacker->action_data.halves.high != 0 &&
+            (attacker->creature.species == MONSTER_STEALTH && attacker->action_data.halves.high != STEALTH_VISIBLE &&
              !(target_sprite->flags & SPRITE_OFFSCREEN))) {
             cursor = append_entity_display_text(attacker, cursor);
             cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, cursor);
@@ -426,9 +428,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if ((check_diagonal_side_height(FACING_DIRECTION(actor->creature.facing), sprite->tile_x, sprite->tile_y,
-                                        actor->creature.ground_height - HEIGHT_STEP)
-             << 16) != 0) {
+        if (check_diagonal_side_height(FACING_DIRECTION(actor->creature.facing), sprite->tile_x, sprite->tile_y,
+                                       actor->creature.ground_height - HEIGHT_STEP) != 0) {
             target = find_eligible_actor_at_tile_and_height(
                 actor, (u16)(sprite->tile_x + (u16)dir_step_x[direction_index] * saved_range_tiles),
                 (u16)(sprite->tile_y + (u16)dir_step_y[direction_index] * saved_range_tiles),
@@ -471,7 +472,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
         }
     }
     if ((target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 &&
-        (s16)value < 0x80) {
+        (s16)value < ACCURACY_FULL) {
         return target;
     }
     value = generate_random_value();
@@ -830,7 +831,7 @@ void update_packed_map_levels(void) {
             }
         }
     } else {
-        for (x_end_or_direction = 7; x_end_or_direction >= 0; x_end_or_direction--) {
+        for (x_end_or_direction = DIRECTION_COUNT - 1; x_end_or_direction >= 0; x_end_or_direction--) {
             x = reference_tile_object.tile_x + dir_step_x[x_end_or_direction];
             y = reference_tile_object.tile_y + dir_step_y[x_end_or_direction];
             index = (y << grid->shiftX) + x;
@@ -906,7 +907,6 @@ void refresh_packed_grid_nibbles(void) {
                         nibble = packed_input & 0xF0;
                     }
                     if (nibble != 0) {
-                        s32 level_bits;
                         s32 packed_pair;
                         s32 raw_level;
                         s32 level;
@@ -924,8 +924,7 @@ void refresh_packed_grid_nibbles(void) {
                                 clamped_level = 1;
                             }
                         }
-                        level_bits = clamped_level << 16;
-                        level = level_bits >> 16;
+                        level = clamped_level;
                         packed_output = *cursor;
                         if (col_index & 1) {
                             packed_pair = packed_output | (level << 4);
@@ -1037,10 +1036,8 @@ void pack_and_submit_cell_height_levels(void) {
                     odd_column_2 = column & 1;
                     if (odd_column_2) {
                         write_ptr += 1;
-                        next_column = column + 1;
-                    } else {
-                        next_column = column + 1;
                     }
+                    next_column = column + 1;
                     column = next_column;
                     next_column <<= 16;
                     next_column >>= 16;

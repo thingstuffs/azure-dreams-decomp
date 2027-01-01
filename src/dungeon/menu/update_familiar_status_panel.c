@@ -33,7 +33,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     s32 mode;
 
     frame_count = panel->frame_count;
-    color = panel->tint_list;
+    color = panel->batch.tints;
     actor = panel->actor;
     base_phase = frame_count & STATUS_PULSE_MASK;
     phase = base_phase;
@@ -62,7 +62,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     mode = panel->mode;
     panel->frame_count++;
     switch (mode) {
-    case 0: {
+    case FAMILIAR_PANEL_TRACK: {
         u16 anim_offset = sprite->angle_y;
         if (anim_offset != 0) {
             sprite->angle_y = anim_offset + 0x80;
@@ -73,7 +73,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
         }
         sprite->frame_index = 0;
     } break;
-    case 1: {
+    case FAMILIAR_PANEL_CLOSE: {
         s16 signed_offset = sprite->angle_y;
         u16 anim_offset = sprite->angle_y;
         if (signed_offset >= -0x3FF) {

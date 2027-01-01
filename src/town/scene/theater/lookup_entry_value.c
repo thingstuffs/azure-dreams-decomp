@@ -9,5 +9,5 @@ u8 *find_theater_entry_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 
     ScenePositionEntry *table_base = theater_entry_value_response_entries;
     s32 entry_index = find_eight_byte_entry_or_assert(table_base, lookup_key);
 
-    return table_base[entry_index].result;
+    return table_base[entry_index].response;
 }

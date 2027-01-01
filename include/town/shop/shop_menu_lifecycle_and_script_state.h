@@ -21,6 +21,6 @@ typedef struct ShopMenu {
 
 void save_shop_script_state(struct ShopMenu *shop);
 void restore_shop_script_state(struct ShopMenu *shop);
-struct ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, DungeonItemEntry *items);
+struct ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 multi_select_mode, DungeonItemEntry *items);
 
 #endif

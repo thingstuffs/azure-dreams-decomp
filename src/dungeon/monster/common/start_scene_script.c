@@ -11,5 +11,5 @@ void start_scene_script(s32 entry_index) {
     game->log.head.repeat = 0;
     game->log.head.write_index = 0;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    game->log.data = beldo_entry_log_script_pointers[entry_index];
+    game->log.active_entries = beldo_entry_log_script_pointers[entry_index];
 }

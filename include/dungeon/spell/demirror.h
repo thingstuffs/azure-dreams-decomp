@@ -36,11 +36,11 @@ struct RadialSequenceBody {
     ObjectNodeHeader *ring;
     Fixed1616 height;
     u8 pad_30[0x28];
-    s16 near_cue_played; /* the sound of the last four tiles has started */
+    s16 near_cue_requested; /* requested the cue within four tiles of the target, even if sound was disabled */
 };
 
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *, SpriteFrameState *);
-void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);
+ObjectNodeHeader *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);
 void update_offset_particle_emitter(struct GradientLineParticleBody *, ObjectPosition *, SpriteFrameState *);
 
 /* Fragment body shared by the creator, rotation update and linked draw.
@@ -50,7 +50,7 @@ typedef struct RadialQuadBody {
     s16 frames_left;
     u8 pad_1C[0x14];
     RotatingQuadVertex vertices[4];
-    SpriteColor colors[2];
+    SpriteColor edge_01, edge_23;
 } RadialQuadBody;
 
 void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrameState *);

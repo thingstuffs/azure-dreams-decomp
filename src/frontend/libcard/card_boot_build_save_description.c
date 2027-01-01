@@ -10,7 +10,7 @@
  * count. */
 void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     u8 number_buffer[16];
-    char **text_fragments;
+    CardSaveDescriptionParts *text_fragments;
     char *output_text_target;
     char *suffix_text_target;
     char *append_target;
@@ -18,19 +18,19 @@ void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     s32 tower_entry_count;
 
     output_text_target = save->title_and_reserved;
-    text_fragments = card_save_description_fragments;
-    strcpy(output_text_target, text_fragments[0]);
+    text_fragments = &card_save_description_fragments;
+    strcpy(output_text_target, text_fragments->slot_prefix);
     format_fullwidth_decimal(index + 1, number_buffer);
     strcat(output_text_target, number_buffer);
-    strcat(output_text_target, text_fragments[3]);
+    strcat(output_text_target, text_fragments->name_separator);
     strcat(output_text_target, GAME_STATE->player_name);
-    strcat(output_text_target, text_fragments[3]);
+    strcat(output_text_target, text_fragments->name_separator);
 
     append_target = output_text_target;
     if (GAME_STATE->dungeon_save_marker != 0) {
-        selected_text = text_fragments[1];
+        selected_text = text_fragments->dungeon;
     } else {
-        selected_text = text_fragments[2];
+        selected_text = text_fragments->town;
     }
     strcat(append_target, selected_text);
 

@@ -21,8 +21,8 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *position,
     ObjectIndexSlot *movement_state;
     object_index_slots[actor->slot].motion_id = 0;
     actor->sub_callback = &move_player_to_target_on_ground;
-    distance = estimate_vector_length((actor->target_x << 16) - position->x.v,
-                                      (actor->target_y << 16) - position->y.v);
+    distance = estimate_vector_length((actor->target_x_or_item_subtype << 16) - position->x.v,
+                                      (actor->target_y_or_item_kind << 16) - position->y.v);
     if (distance < 0) {
         distance += 0x1FFFF;
     }
@@ -31,8 +31,8 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *position,
     actor->timer = base_ticks;
     speed_modifier = movement_state->motion_param;
     if (speed_modifier == (-0x80)) {
-        position->x.v = actor->target_x << 16;
-        position->y.v = actor->target_y << 16;
+        position->x.v = actor->target_x_or_item_subtype << 16;
+        position->y.v = actor->target_y_or_item_kind << 16;
         position->z.w.i -= 128;
         position->z.w.i = query_ground_height(position);
         stand_player_and_schedule_mode_dispatch(actor, (position), sprite);

@@ -78,14 +78,14 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
             if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
                 property_flags |= ACTOR_CONFUSION_ROLLED;
                 self->creature.property_flags = property_flags;
-                self->creature.facing += (generate_random_value() & 7) << 9;
+                self->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         }
 
         action_flags = &self->creature.action_flags;
         if (!(*action_flags & ACTOR_ACTION_AUTOMATIC)) {
             action_word = *action_flags;
-            action_code = action_word & 0x3FFF;
+            action_code = action_word & ACTOR_ACTION_CODE_MASK;
             entry_index = action_code - 1;
             spell_table = spell_definitions;
             entry_index = self->creature.abilities[entry_index].id;

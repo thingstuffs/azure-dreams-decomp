@@ -20,8 +20,8 @@ s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 duration)
 
     if ((entity->creature.species != MONSTER_PLAYER) &&
         ((entity->creature.abilities[0].id || entity->creature.abilities[1].id) ||
-         (entity->creature.abilities[2].id != 0))) {
-        third_ability_id = entity->creature.abilities[2].id;
+         (entity->creature.abilities[ACTOR_LAST_ABILITY_SLOT].id != 0))) {
+        third_ability_id = entity->creature.abilities[ACTOR_LAST_ABILITY_SLOT].id;
         if ((entity->creature.abilities[0].id + entity->creature.abilities[1].id + third_ability_id) != 0) {
             sample = generate_random_value() & 0xFFFF;
             if (entity->creature.luck != 0) {

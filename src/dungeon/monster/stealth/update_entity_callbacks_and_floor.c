@@ -138,17 +138,17 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         body->fall_ticks++;
     }
 
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         sample_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor->creature.ground_height - HEIGHT_STEP);
         if (sample_height < TERRAIN_NO_FLOOR) {
             base_height = actor->creature.ground_height;
-            if ((body->height_offset.parts.high + base_height) < sample_height) {
+            if ((body->height_offset.w.i + base_height) < sample_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (sample_height >= base_height) {
-                    body->height_offset.value = 0;
+                    body->height_offset.v = 0;
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
@@ -156,7 +156,7 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
-                    body->height_offset.parts.high = sample_height - actor->creature.ground_height;
+                    body->height_offset.w.i = sample_height - actor->creature.ground_height;
                 }
             }
             state_flags = actor->creature.state_flags;
@@ -165,16 +165,16 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
                 sample_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                               tile_center(sprite->tile_y),
                                                               actor->creature.ground_height - HEIGHT_STEP);
-                body->height_offset.parts.high += actor->creature.ground_height - sample_height;
+                body->height_offset.w.i += actor->creature.ground_height - sample_height;
                 actor->creature.ground_height = sample_height;
             }
-            position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high;
+            position->z.w.i = actor->creature.ground_height + body->height_offset.w.i;
             sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
             return;
         }
     }
     actor->creature.state_flags &= ~ACTOR_GROUNDED;
 
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high;
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

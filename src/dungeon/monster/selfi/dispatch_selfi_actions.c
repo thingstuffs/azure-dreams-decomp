@@ -50,7 +50,7 @@ void update_selfi_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             begin_carried_actor_state(body, position, sprite, actor);
             install_selfi_action_handler(body, position, sprite, actor);
             SELECT_VIEW_FRAMES(sprite, ghosh_selfi_direction_frames, actor->creature.facing);
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             return;
         }
     }

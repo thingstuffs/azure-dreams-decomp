@@ -1,3 +1,4 @@
+/* Combine two familiars for the fusion preview or apply the result and remove the donor. */
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/player.h"
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -50,9 +51,7 @@ static __inline__ ActorRecord *other_actor(s32 side, ActorRecord *result, ActorR
     return side != RESULT_SIDE ? result : donor;
 }
 
-enum SpellForm { FIRE_FORM = 1, WATER_FORM, WIND_FORM };
-
-static __inline__ s32 spell_variant(s32 id, enum SpellForm form) {
+static __inline__ s32 spell_variant(s32 id, enum SpellElementPosition form) {
     return (id - 1) / 3 * 3 + form;
 }
 
@@ -222,11 +221,11 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
             if (!(spell_definitions[merged[i].id].element_flags &
                   ACTOR_ELEMENT_MASK & result->creature.property_flags)) {
                 if (result->creature.property_flags & ACTOR_ELEMENT_FIRE) {
-                    merged[i].id = spell_variant(merged[i].id, FIRE_FORM);
+                    merged[i].id = spell_variant(merged[i].id, SPELL_FIRE_POSITION);
                 } else if (result->creature.property_flags & ACTOR_ELEMENT_WATER) {
-                    merged[i].id = spell_variant(merged[i].id, WATER_FORM);
+                    merged[i].id = spell_variant(merged[i].id, SPELL_WATER_POSITION);
                 } else if (result->creature.property_flags & ACTOR_ELEMENT_WIND) {
-                    merged[i].id = spell_variant(merged[i].id, WIND_FORM);
+                    merged[i].id = spell_variant(merged[i].id, SPELL_WIND_POSITION);
                 }
             }
         }

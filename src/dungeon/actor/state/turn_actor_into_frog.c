@@ -15,7 +15,7 @@
 
 /* Turns the actor into a frog, saving a monster's species and update routine. The player instead lets go of what is
  * carried. */
-void *turn_actor_into_frog(ActorRecord *body) {
+ActorRecord *turn_actor_into_frog(ActorRecord *body) {
     SpriteFrameState *sprite;
     PlayerRecord *player;
     void *entity_arg;
@@ -42,7 +42,7 @@ void *turn_actor_into_frog(ActorRecord *body) {
         }
 
         if ((body->creature.species == MONSTER_PULUNPA) &&
-            (body->action_data.bytes[3] != 0) &&
+            (body->action_data.pulunpa.alternate_variant != 0) &&
             (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0)) {
             player = dungeon_player_actor;
             player->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;

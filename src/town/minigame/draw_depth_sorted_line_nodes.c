@@ -30,10 +30,10 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
             line_prim->color.word = indicators->blink_color;
             SetLineF2(line_prim);
             SetSemiTrans(line_prim, GPU_SEMITRANS_ON);
-            first_depth = RotTransPers(&indicators->first, &line_prim->first_xy,
+            first_depth = RotTransPers(&indicators->first, &line_prim->first_xy.word,
                                        &cue_and_flags[0], gte_flags);
             avg_depth = (first_depth +
-                         RotTransPers(&indicators->second, &line_prim->second_xy, &cue_and_flags[0], gte_flags)) >>
+                         RotTransPers(&indicators->second, &line_prim->second_xy.word, &cue_and_flags[0], gte_flags)) >>
                         1;
             if ((u16)avg_depth < GPU_ORDER_DEPTH_LIMIT) {
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], line_prim);

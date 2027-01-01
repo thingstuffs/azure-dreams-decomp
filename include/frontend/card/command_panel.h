@@ -22,8 +22,8 @@ typedef struct CardDevCommandPanel {
     struct ObjectNodeHeader *owner;
     u8 highlight_packets[0x78];
     u8 row_offsets[CARD_OPTION_COUNT];
-    s32 frames;
-    s32 frame;
+    s32 transition_frames;
+    s32 transition_tick;
     s32 target_row;
     s32 start_row;
     u8 labels[CARD_OPTION_COUNT][0x3C];

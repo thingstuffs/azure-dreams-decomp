@@ -54,8 +54,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
                 effect->ticks_left = 0;
             }
         }
-        effect->tick_count++;
-        if (!(effect->tick_count & 3)) {
+        effect->animation_ticks_or_fade_duration++;
+        if (!(effect->animation_ticks_or_fade_duration & 3)) {
             advance_sprite_animation_and_textures(sprite);
         }
         sprite->scale_x += 0x64;
@@ -81,7 +81,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
             effect->phase_latch = phase;
             effect->ticks_left = 20;
-            effect->tick_count = 20;
+            effect->animation_ticks_or_fade_duration = 20;
             effect->velocity_x = effect->velocity_y = 0;
         }
         sprite->scale_x += 0xC8;
@@ -107,7 +107,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
                 effect->ticks_left = 0;
             }
         }
-        fade_level = (effect->ticks_left << 7) / effect->tick_count;
+        fade_level = (effect->ticks_left << 7) / effect->animation_ticks_or_fade_duration;
         sprite->color.c.b = 0;
         sprite->color.c.r = sprite->color.c.g = fade_level;
         effect->ticks_left--;

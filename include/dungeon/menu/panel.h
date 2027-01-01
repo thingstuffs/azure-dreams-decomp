@@ -53,10 +53,7 @@ typedef struct FloatingNumberWidget {
     s16 x;
     s16 y;
     u8 pad0E[2];
-    u32 box_color0;
-    u32 box_color1;
-    u32 box_color2;
-    u32 box_color3;
+    u32 box_colors[4];
     s16 fade_state; /* HUD_FADE_IN, then HUD_FADE_HOLD; HUD_FADE_OUT once the dismiss predicate holds */
     s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
     s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
@@ -66,11 +63,6 @@ typedef struct FloatingNumberWidget {
     CommandSlot *slots[6]; /* Up to five linked entries and the cleared terminating slot. build_item_icon_and_name_widget
                             * marks its two lists of glyphs with COMMAND_SLOT_WITH_NOTICE. */
 } FloatingNumberWidget;
-
-typedef struct FloatingNumberWidgetNode {
-    ObjectNodeHeader header;
-    FloatingNumberWidget body;
-} FloatingNumberWidgetNode;
 
 void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
                                         struct SpriteFrameState *sprite_arg);

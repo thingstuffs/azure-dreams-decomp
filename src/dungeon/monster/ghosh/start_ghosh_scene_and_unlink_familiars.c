@@ -39,7 +39,7 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     active_object = ghosh_actor_node;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     lookup_key = actor_direction_dispatch_key;
-    game->log.data = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
+    game->log.active_entries = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
     ghosh_sprite = active_object->sprite;
     spell_effect_selector_cache = SPELL_CACHE_INVALID;
     ghosh_body = NODE_BODY(active_object);

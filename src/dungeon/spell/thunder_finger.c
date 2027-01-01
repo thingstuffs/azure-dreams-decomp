@@ -17,6 +17,7 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/screen/menu.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/spell/thunder_finger.h"
 #include "dungeon/system.h"
@@ -203,7 +204,7 @@ static void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPos
  * player's action_state_flags change nothing: that member has 16 bits and the mask lies above them. */
 void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
-    PaletteControl *ellipse_colors;
+    DungeonParameters *ellipse_colors;
     GpuRectBuffer ellipse_rect;
     s16 clip_rect[4];
     s16 destination_xy[2];
@@ -228,12 +229,12 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     case PHASE_SETUP: /* set the ellipse colours and draw it, then fall into the wait */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
         reference_tile_object.depth_bias = 6;
-        transition_ellipse_parameters.center_r = 0;
-        transition_ellipse_parameters.center_g = 0;
-        transition_ellipse_parameters.center_b = 0;
-        transition_ellipse_parameters.outer_r = COLOR_CHANNEL_MAX;
-        transition_ellipse_parameters.outer_g = COLOR_CHANNEL_MAX;
-        transition_ellipse_parameters.outer_b = COLOR_CHANNEL_MAX;
+        transition_ellipse_parameters.center_color.c.r = 0;
+        transition_ellipse_parameters.center_color.c.g = 0;
+        transition_ellipse_parameters.center_color.c.b = 0;
+        transition_ellipse_parameters.outer_color.c.r = COLOR_CHANNEL_MAX;
+        transition_ellipse_parameters.outer_color.c.g = COLOR_CHANNEL_MAX;
+        transition_ellipse_parameters.outer_color.c.b = COLOR_CHANNEL_MAX;
         ellipse_rect.words[0] = RECT_WORD(832, 256);
         ellipse_rect.words[1] = RECT_WORD(64, 64);
         draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
@@ -546,38 +547,38 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         if (!(body->countdown & 1)) {
             ellipse_colors = &transition_ellipse_parameters;
             gray_level = 0;
-            ellipse_colors->center_r = gray_level;
-            ellipse_colors->center_g = gray_level;
-            ellipse_colors->center_b = gray_level;
+            ellipse_colors->center_color.c.r = gray_level;
+            ellipse_colors->center_color.c.g = gray_level;
+            ellipse_colors->center_color.c.b = gray_level;
             gray_level = COLOR_CHANNEL_MAX;
         } else {
             ellipse_colors = &transition_ellipse_parameters;
             gray_level = 0x60;
-            ellipse_colors->center_r = gray_level;
-            ellipse_colors->center_g = gray_level;
-            ellipse_colors->center_b = gray_level;
+            ellipse_colors->center_color.c.r = gray_level;
+            ellipse_colors->center_color.c.g = gray_level;
+            ellipse_colors->center_color.c.b = gray_level;
             gray_level = 0x20;
         }
-        ellipse_colors->outer_r = gray_level;
-        ellipse_colors->outer_g = gray_level;
-        ellipse_colors->outer_b = gray_level;
+        ellipse_colors->outer_color.c.r = gray_level;
+        ellipse_colors->outer_color.c.g = gray_level;
+        ellipse_colors->outer_color.c.b = gray_level;
         ellipse_rect = (GpuRectBuffer){ { RECT_WORD(896, 320), RECT_WORD(64, 64) } };
         draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         if (body->ticks >= 15) {
             if (!(body->countdown & 1)) {
-                transition_ellipse_parameters.center_r = 0;
-                transition_ellipse_parameters.center_g = 0;
-                transition_ellipse_parameters.center_b = 0;
-                transition_ellipse_parameters.outer_r = FINGER_ELLIPSE_PULSE;
-                transition_ellipse_parameters.outer_g = FINGER_ELLIPSE_PULSE;
-                transition_ellipse_parameters.outer_b = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.center_color.c.r = 0;
+                transition_ellipse_parameters.center_color.c.g = 0;
+                transition_ellipse_parameters.center_color.c.b = 0;
+                transition_ellipse_parameters.outer_color.c.r = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.outer_color.c.g = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.outer_color.c.b = FINGER_ELLIPSE_PULSE;
             } else {
-                transition_ellipse_parameters.center_r = FINGER_ELLIPSE_PULSE;
-                transition_ellipse_parameters.center_g = FINGER_ELLIPSE_PULSE;
-                transition_ellipse_parameters.center_b = FINGER_ELLIPSE_PULSE;
-                transition_ellipse_parameters.outer_r = 0;
-                transition_ellipse_parameters.outer_g = 0;
-                transition_ellipse_parameters.outer_b = 0;
+                transition_ellipse_parameters.center_color.c.r = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.center_color.c.g = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.center_color.c.b = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.outer_color.c.r = 0;
+                transition_ellipse_parameters.outer_color.c.g = 0;
+                transition_ellipse_parameters.outer_color.c.b = 0;
             }
             ellipse_rect.words[0] = RECT_WORD(896, 384);
             ellipse_rect.words[1] = RECT_WORD(64, 64);

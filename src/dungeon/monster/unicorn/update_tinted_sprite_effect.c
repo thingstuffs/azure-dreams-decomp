@@ -70,7 +70,7 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     position->y.v = effect->center_y + (rsin(effect->angle) * 0x280);
     position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
-    if ((effect->remaining_ticks < 17) && (effect->pulse_state == 0) && !(rand() & 0xF)) {
+    if ((effect->remaining_ticks < 17) && (effect->suppress_sparks == 0) && !(rand() & 0xF)) {
         create_tinted_sprite_effect_at(effect, position, sprite);
     }
     life = effect->remaining_ticks;

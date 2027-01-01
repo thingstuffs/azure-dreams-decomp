@@ -105,10 +105,10 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             }
         }
     }
-    if (entity->tail.scratch.ghosh.state != 0) {
+    if (entity->tail.scratch.ghosh.state != GHOSH_RETURN_IDLE) {
         if (--entity->tail.scratch.ghosh.countdown == 0) {
             actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
-            entity->tail.scratch.ghosh.state = 0;
+            entity->tail.scratch.ghosh.state = GHOSH_RETURN_IDLE;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             fade_node = entity->action_data.nodes[0];
             fade_node->flags |= NODE_REMOVE;
@@ -174,19 +174,19 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
             entity->fall_ticks++;
         }
-        entity->height_offset.value += position->velocity_z.v;
+        entity->height_offset.v += position->velocity_z.v;
         if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
             floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                          actor->creature.ground_height - HEIGHT_STEP);
             if (floor_height < TERRAIN_NO_FLOOR) {
                 base_height = actor->creature.ground_height;
-                if ((entity->height_offset.parts.high + base_height) < floor_height) {
+                if ((entity->height_offset.w.i + base_height) < floor_height) {
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                 } else {
                     if (floor_height >= base_height) {
-                        entity->height_offset.value = 0;
+                        entity->height_offset.v = 0;
                     } else {
-                        entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
+                        entity->height_offset.w.i = floor_height - actor->creature.ground_height;
                     }
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -197,16 +197,16 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                     floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                                  tile_center(sprite->tile_y),
                                                                  actor->creature.ground_height - HEIGHT_STEP);
-                    entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                    entity->height_offset.w.i += actor->creature.ground_height - floor_height;
                     actor->creature.ground_height = floor_height;
                 }
-                position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+                position->z.w.i = actor->creature.ground_height + entity->height_offset.w.i;
                 sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
                 return;
             }
         }
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+        position->z.w.i = actor->creature.ground_height + entity->height_offset.w.i;
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

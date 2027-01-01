@@ -13,7 +13,7 @@
 #include "shared/direction.h"
 
 /* Creates one sprite of a ring around the given center; its angle, height, shade and scale follow from the index. */
-void *create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
+ObjectNodeHeader *create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
     u8 color_index;
     s32 orbit_index;
     s16 scale;

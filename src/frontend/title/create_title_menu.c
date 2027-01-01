@@ -35,13 +35,13 @@ void create_title_menu(void) {
     ObjectNodeHeader *object;
     MenuLineBody *selection_bar;
 
-    animation_tick_scale = 1;
+    animation_tick_scale = ANIMATION_ONE_FIELD;
     object = alloc_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = update_title_menu;
         register_node(object, draw_title_background);
-        parent_state->counter = 0x708;
+        parent_state->frames_remaining = 1800;
         object->position->y.w.i = 240;
         parent_state->fade.elapsed_frames = 0;
         parent_state->fade.duration = 64;
@@ -70,7 +70,7 @@ void create_title_menu(void) {
             sprite->color.word = COLOR_NEUTRAL;
             sprite->source = sprite_source;
             child_state->owner = parent_state;
-            child_state->index = child_index;
+            child_state->item_or_cursor_side = child_index;
             child_state->ticks = start_delay;
         }
         start_delay -= 30;
@@ -114,7 +114,7 @@ void create_title_menu(void) {
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
             child_state->owner = parent_state;
-            child_state->index = child_index;
+            child_state->item_or_cursor_side = child_index;
         }
     }
     object = alloc_flagged_object_node(NODE_PLAIN_SPRITE);

@@ -7,5 +7,5 @@
 void card_dev_open_file_management_chooser(struct ObjectNodeHeader *request) {
     card_dev_effect_mode = 1;
     card_dev_init();
-    create_card_dev_chooser(request, 0);
+    create_card_dev_chooser(request, CARD_REQUEST_MANAGE);
 }

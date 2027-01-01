@@ -38,7 +38,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
     u8 tile_y;
     SpriteFrameState *parent_sprite;
     ObjectPosition *parent_position;
-    void *parent_body;
+    ActorRecord *parent_body;
     ActorRecord *carrier;
 
     sprite->depth_bias = 0;
@@ -80,7 +80,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high = 0;
+            body->height_offset.w.i = 0;
             actor->creature.ground_height = ground_height;
         }
         if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) != 0) {
@@ -108,7 +108,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         position->y.w.i = lift_jitter_offsets[1] + (parent_position->y.w.i + offset.vy);
         parent_height = actor->creature.target->creature.ground_height;
         actor->creature.ground_height = parent_height;
-        body->height_offset.parts.high = ((parent_position->z.w.i + offset.vz) - parent_height) + 8;
+        body->height_offset.w.i = ((parent_position->z.w.i + offset.vz) - parent_height) + 8;
         sprite->depth_bias = 16;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         carrier = actor->creature.target;

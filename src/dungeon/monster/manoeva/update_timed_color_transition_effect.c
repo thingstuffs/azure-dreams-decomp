@@ -17,7 +17,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
     ObjectNodeHeader *effect;
 
     switch (body->phase) {
-    case 0:
+    case MANOEVA_TINT_TO_NEUTRAL:
         sprite->color.c.cd++;
         sprite->color.c.r += (COLOR_NEUTRAL_LEVEL - sprite->color.c.r) / sprite->color.c.cd;
         sprite->color.c.g += (COLOR_NEUTRAL_LEVEL - sprite->color.c.g) / sprite->color.c.cd;
@@ -29,7 +29,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
         body->phase++;
         break;
 
-    case 1:
+    case MANOEVA_TINT_WAIT_FOR_OPAQUE:
         sprite->color.c.cd--;
         if (sprite->color.c.cd != 0) {
             break;
@@ -42,7 +42,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
         body->phase++;
         break;
 
-    case 2:
+    case MANOEVA_TINT_HOLD_OPAQUE:
         if (*body->watch != 0x14) {
             break;
         }
@@ -55,7 +55,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *body, s32 u
         body->phase++;
         break;
 
-    case 3:
+    case MANOEVA_TINT_BLACKOUT:
         if (sprite->color.c.cd < 8) {
             sprite->color.c.cd++;
             sprite->color.c.r = sprite->color.c.g =

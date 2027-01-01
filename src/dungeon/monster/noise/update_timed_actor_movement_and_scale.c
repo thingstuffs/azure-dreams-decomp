@@ -39,7 +39,7 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         s32 current_y;
         s16 scale_frame;
 
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         frames_left = body->action_count;
         if (frames_left != 0) {
             target_x = tile_origin(sprite->tile_x);
@@ -52,7 +52,7 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_data.height = (-rsin(frames_left * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         scale_frame = body->action_count;
         switch (scale_frame) {
         case 5:
@@ -74,7 +74,7 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         }
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase += 1;

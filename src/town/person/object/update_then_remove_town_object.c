@@ -12,7 +12,7 @@
 void update_then_remove_town_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object_index_slots[object->slot].motion_id = 0;
     reset_person_animation_and_script_handler(object, position, sprite);
-    unlink_scene_list_node(object);
+    unlink_scene_list_node(&object->collider.head);
     unlink_node_if_registered(object);
     clear_object_slot_and_mark_removed(object);
 }

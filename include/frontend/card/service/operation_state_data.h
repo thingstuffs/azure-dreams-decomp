@@ -4,6 +4,10 @@
 #include "common.h"
 
 extern s32 card_ui_operation_state;
+enum DevCardLoadCache {
+    DEV_CARD_LOAD_NEEDED = 0,
+    DEV_CARD_LOAD_DONE = 1
+};
 extern s32 dev_card_channel_completion_flags[2];
 
 #endif

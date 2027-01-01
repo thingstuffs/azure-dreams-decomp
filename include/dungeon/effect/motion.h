@@ -12,7 +12,7 @@ void create_brief_positioned_color_effect(struct ObjectNodeHeader *source, u32 c
 void create_short_positioned_color_effect(struct ObjectNodeHeader *source, u32 color);
 void create_medium_positioned_color_effect(struct ObjectNodeHeader *source, u32 color);
 void create_long_positioned_color_effect(struct ObjectNodeHeader *source, u32 color);
-void *create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
+struct ObjectNodeHeader *create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
 s32 draw_counter_rotating_cylinders(struct OrbitBurstSpell *spell, struct ObjectPosition *center,
                                     struct SpriteFrameState *sprite);
 void spawn_jittered_child_effect(struct ObjectNodeHeader *source, s16 direction, s32 point_color, s16 brightness,
@@ -34,6 +34,12 @@ typedef struct ItemDropEffectBody {
     s16 grid_x;
     s16 grid_y;
 } ItemDropEffectBody;
+
+enum ItemDropPhase {
+    ITEM_DROP_BEGIN = 0,
+    ITEM_DROP_ARC = 1,
+    ITEM_DROP_TRY_PLACE = 2
+};
 
 void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -90,8 +96,6 @@ struct ObjectNodeHeader;
 struct ObjectNodeHeader *create_effect_at_coordinates(struct OrbitBurstSpell *owner,
                                                       struct ObjectPosition *source_coords);
 struct DelayedSpellSprite;
-void update_delayed_sprite_animation(struct DelayedSpellSprite *body, ObjectPosition *unused_position,
-                                     SpriteFrameState *sprite);
 void animate_sprite_once_marking_owner_busy(LinkedCounterSpriteBody *body, ObjectPosition *unused_position,
                                             SpriteFrameState *sprite);
 
@@ -146,16 +150,17 @@ s32 random_below_limit(s32 limit);
 s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position);
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct ObjectPosition *position);
+struct ObjectNodeHeader *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner,
+                                                              struct ObjectPosition *position);
 void update_flight_sprite_at_random_rate(LinkedCounterSpriteBody *body, ObjectPosition *unused_position,
                                          SpriteFrameState *sprite);
 
-void *create_effect_sprite_at(struct ObjectPosition *origin);
+struct ObjectNodeHeader *create_effect_sprite_at(struct ObjectPosition *origin);
 void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
 s32 draw_orbit_burst_by_phase(struct OrbitBurstSpell *spell, struct ObjectPosition *position,
                               struct SpriteFrameState *sprite);
 
-extern u8 paired_sequence_ellipse_parameters[];
+extern struct DungeonParameters paired_sequence_ellipse_parameters;
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];

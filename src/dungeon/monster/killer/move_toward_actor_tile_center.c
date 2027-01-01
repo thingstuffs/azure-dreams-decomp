@@ -48,7 +48,7 @@ void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase++;
                         /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (body->action_data.halves.low != 0) {
             s32 target_x;
             s32 x_origin;
@@ -65,11 +65,11 @@ void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                                      body->action_data.halves.low;
             body->action_work.height = -rsin(body->action_data.halves.low * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_data.halves.low--;
         if (body->action_data.halves.low < 0) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }

@@ -47,30 +47,6 @@ enum FallingParticlePhase {
     FALLING_PARTICLE_END = 0xFF, /* also when there is no floor below */
 };
 
-typedef struct FallingParticleEffectBody {
-    FallingParticleFieldSpellBody *owner;
-    u8 pad_04[0x8];
-    SVECTOR tail; /* far end of the streak draw_gradient_line_chain projects */
-    u8 pad_14[0x8];
-    Fixed1616 pos_x;
-    Fixed1616 pos_y;
-    Fixed1616 pos_z;
-    Fixed1616 velocity_x;
-    u8 pad_2C[0x4];
-    Fixed1616 velocity_z;
-    u8 pad_34[0x14];
-    s16 ticks_left;
-    u8 pad_4A[0x2];
-    s16 phase;
-} FallingParticleEffectBody;
-
-/* particle node body passed to drop_particle_to_terrain_and_spawn_impact */
-
-/* Body of the impact node a falling particle leaves on the ground: the owner whose flags the node's update callback sets. */
-typedef struct FallingParticleImpactBody {
-    void *owner;
-} FallingParticleImpactBody;
-
 /* spell.phase of the spell with the field of particles. */
 enum ParticleFieldSpellPhase {
     PARTICLE_FIELD_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then play the CD cue */
@@ -339,8 +315,8 @@ static void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody 
 
 /* Writes the packed start and end colors into the line primitive. */
 static __inline__ void init_line_colors(GradientLinePacket *line, u32 color0, u32 color1) {
-    line->color0.word = color0;
-    line->color1.word = color1;
+    line->vertices[0].color.word = color0;
+    line->vertices[1].color.word = color1;
 }
 
 /* Draw depth-sorted gradient lines for the linked nodes. This function also exists in the town as
@@ -369,8 +345,9 @@ static s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct Obje
         endpoint.vx = body->pos_x.w.i;
         endpoint.vy = body->pos_y.w.i;
         endpoint.vz = body->pos_z.w.i;
-        start_depth = RotTransPers(&endpoint, &line->xy0, &projection_param, &projection_flags);
-        mean_depth = (start_depth + RotTransPers(&body->tail, &line->xy1, &projection_param, &projection_flags)) >> 1;
+        start_depth = RotTransPers(&endpoint, &line->vertices[0].xy, &projection_param, &projection_flags);
+        mean_depth =
+            (start_depth + RotTransPers(&body->tail, &line->vertices[1].xy, &projection_param, &projection_flags)) >> 1;
         zero = 0;
         if ((u16)mean_depth < GPU_ORDER_DEPTH_LIMIT) {
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);

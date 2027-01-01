@@ -44,7 +44,7 @@ void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_count;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (frames_left != 0) {
             s32 x_offset;
             x_step = sprite->tile_x;
@@ -59,12 +59,12 @@ void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - y_offset) << 16) / body->action_count;
             body->action_data.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
-        height = body->height_offset.value;
+        height = body->height_offset.v;
         height += body->action_data.height;
         next_frame = --body->action_count;
-        body->height_offset.value = height;
+        body->height_offset.v = height;
         if (next_frame < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

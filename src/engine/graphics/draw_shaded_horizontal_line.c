@@ -10,9 +10,9 @@
 
 /* Draw a shaded horizontal line with dimmer translucent lines above and below. */
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step) {
-    FlatLineXYPacket *center_line;
-    FlatLineXYPacket *upper_line;
-    FlatLineXYPacket *lower_line;
+    FlatLinePacket *center_line;
+    FlatLinePacket *upper_line;
+    FlatLinePacket *lower_line;
     s16 red_green;
     s16 blue;
 
@@ -31,20 +31,20 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step) {
     center_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = center_line + 1;
     center_line->tag.len = GPU_LINE_F2_LENGTH;
-    center_line->code = GPU_LINE_F2;
-    center_line->r0 = red_green;
-    center_line->g0 = red_green;
-    center_line->b0 = blue;
+    center_line->color.c.cd = GPU_LINE_F2;
+    center_line->color.c.r = red_green;
+    center_line->color.c.g = red_green;
+    center_line->color.c.b = blue;
     if (x > 0) {
-        center_line->x0 = 0;
-        center_line->y0 = y;
-        center_line->x1 = x + width - 1;
-        center_line->y1 = y;
+        center_line->first_xy.parts.x = 0;
+        center_line->first_xy.parts.y = y;
+        center_line->second_xy.parts.x = x + width - 1;
+        center_line->second_xy.parts.y = y;
     } else {
-        center_line->x0 = x;
-        center_line->y0 = y;
-        center_line->x1 = x + width - 1;
-        center_line->y1 = y;
+        center_line->first_xy.parts.x = x;
+        center_line->first_xy.parts.y = y;
+        center_line->second_xy.parts.x = x + width - 1;
+        center_line->second_xy.parts.y = y;
     }
     addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], center_line);
 
@@ -56,40 +56,40 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step) {
     upper_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = upper_line + 1;
     upper_line->tag.len = GPU_LINE_F2_LENGTH;
-    upper_line->code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
-    upper_line->r0 = red_green;
-    upper_line->g0 = red_green;
-    upper_line->b0 = blue;
+    upper_line->color.c.cd = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
+    upper_line->color.c.r = red_green;
+    upper_line->color.c.g = red_green;
+    upper_line->color.c.b = blue;
     if (x > 0) {
-        upper_line->x0 = 0;
-        upper_line->y0 = y - 1;
-        upper_line->x1 = x + width - 1;
-        upper_line->y1 = y - 1;
+        upper_line->first_xy.parts.x = 0;
+        upper_line->first_xy.parts.y = y - 1;
+        upper_line->second_xy.parts.x = x + width - 1;
+        upper_line->second_xy.parts.y = y - 1;
     } else {
-        upper_line->x0 = x;
-        upper_line->y0 = y - 1;
-        upper_line->x1 = x + width - 1;
-        upper_line->y1 = y - 1;
+        upper_line->first_xy.parts.x = x;
+        upper_line->first_xy.parts.y = y - 1;
+        upper_line->second_xy.parts.x = x + width - 1;
+        upper_line->second_xy.parts.y = y - 1;
     }
     addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], upper_line);
 
     lower_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = lower_line + 1;
     lower_line->tag.len = GPU_LINE_F2_LENGTH;
-    lower_line->code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
-    lower_line->r0 = red_green;
-    lower_line->g0 = red_green;
-    lower_line->b0 = blue;
+    lower_line->color.c.cd = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
+    lower_line->color.c.r = red_green;
+    lower_line->color.c.g = red_green;
+    lower_line->color.c.b = blue;
     if (x > 0) {
-        lower_line->x0 = 0;
-        lower_line->y0 = y + 1;
-        lower_line->x1 = x + width - 1;
-        lower_line->y1 = y + 1;
+        lower_line->first_xy.parts.x = 0;
+        lower_line->first_xy.parts.y = y + 1;
+        lower_line->second_xy.parts.x = x + width - 1;
+        lower_line->second_xy.parts.y = y + 1;
     } else {
-        lower_line->x0 = x;
-        lower_line->y0 = y + 1;
-        lower_line->x1 = x + width - 1;
-        lower_line->y1 = y + 1;
+        lower_line->first_xy.parts.x = x;
+        lower_line->first_xy.parts.y = y + 1;
+        lower_line->second_xy.parts.x = x + width - 1;
+        lower_line->second_xy.parts.y = y + 1;
     }
     addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], lower_line);
 }

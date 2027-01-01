@@ -59,9 +59,10 @@ extern u8 packed_tile_heights[];
 
 extern u16 dungeon_status_flags_alias;
 
-extern u8 battle_message_buffers[];
+extern u8 battle_message_buffers[][312];
 
 s32 child_particle_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+extern u8 coordinate_effect_sprite_data[];
 extern SpriteSourceEntry countdown_sprite_entries[];
 extern SpriteSourceEntry directional_effect_entries[];
 extern s16 linked_effect_chain_count[6];
@@ -98,6 +99,7 @@ extern u8 item_projectile_frames[9];
 extern SpriteSourceEntry random_motion_sprite_data_a[];
 extern SpriteSourceEntry random_motion_sprite_data_b[];
 extern SpriteSourceEntry random_motion_sprite_data_c[];
+extern SpritePartCommand randomly_rotated_effect_sprite_commands[];
 
 extern u8 familiar_removed_during_change;
 extern u8 player_damage_frames[];
@@ -388,6 +390,7 @@ extern char *empty_mp_actor_status_label;
 extern SpriteSourceEntry orbit_burst_effect_sprite_entries[];
 extern char *positive_status_7_label;
 extern SpritePartTexture pulsing_bolt_burst_part_texture;
+extern s16 pulsing_bolt_effect_updated;
 extern SpritePartTexture pulsing_bolt_spell_part_texture;
 extern u8 pulsing_effect_text[];
 extern SpritePartTexture pulsing_orb_fade_part_textures[];

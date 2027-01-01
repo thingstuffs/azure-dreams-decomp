@@ -64,13 +64,13 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16
 /* blit_tile_block_with_origin.c */
 void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst);
 
-/* build_current_event_entry_list.c */
+/* map_read_lists.c */
 void build_current_event_entry_list(void);
 
 /* build_land_building.c */
 void BuildLandBuilding(s32 lot, s16 building_id);
 
-/* build_map_variant_entry_list.c */
+/* map_read_lists.c */
 void build_map_variant_entry_list(void);
 
 /* check_build_building_land_no.c */
@@ -114,7 +114,7 @@ void request_town_below_selected_building(void);
 /* clear_view_gray_command.c */
 void clear_view_gray_command(void);
 
-/* copy_position_integer_parts.c */
+/* shaded_quad_rings.c */
 void copy_position_integer_parts(SVECTOR *destination, const ObjectPosition *position);
 
 /* load_building_slot_states.c */
@@ -154,7 +154,7 @@ void noop_door_state(void);
 void update_door_open_angle(TownObjectRecord *door);
 void tick_door_open_countdown(TownObjectRecord *object);
 void update_door_close_angle(TownObjectRecord *door);
-void *find_door_keyed_node(struct InputRecord *map_change);
+struct ObjectNodeHeader *find_door_keyed_node(struct InputRecord *map_change);
 void door_open_demo_set_sub(struct InputRecord *map_change, s16 open_ticks);
 void door_open_demo_set(struct InputRecord *map_change);
 void door_atari_on_off(struct InputRecord *map_change, s16 entry_phase);
@@ -181,7 +181,7 @@ s32 can_player_use_door(TownObjectRecord *object, TownObjectRecord *collision_bo
 s32 draw_randomized_white_points(struct TownObjectRecord *object, struct ObjectPosition *position,
                                  struct SpriteFrameState *unused_sprite);
 
-/* draw_shaded_quad_ring.c */
+/* shaded_quad_rings.c */
 void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position);
 
 /* event_fountain_chk.c */
@@ -217,7 +217,7 @@ void increase_town_map_y_angle_then_release(TownMapBody *body);
 s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position,
                                      struct SpriteFrameState *unused_sprite);
 
-/* initialize_building_graphics.c */
+/* building_graphics_setup.c */
 void init_building_graphics(void);
 
 /* initialize_building_region_resources.c */
@@ -294,17 +294,17 @@ s32 event_tori_in(struct MotionSource *source);
 /* load_and_apply_town_building_tiles.c */
 void load_and_apply_town_building_tiles(void);
 
-/* draw_linked_shaded_quad_rings.c */
+/* shaded_quad_rings.c */
 s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* queue_adjacent_shaded_quads.c */
+/* shaded_quad_rings.c */
 void queue_adjacent_shaded_quads(struct SpriteLinkedScratch *strip);
 
 /* radial_motion_effect_g00586.c */
 void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32 count);
 
 /* randomized_position_effect_g00585.c */
-void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position);
+struct ObjectNodeHeader *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position);
 void spawn_effects_at_random_offsets(const ObjectPosition *origin, const IntVector3 *spread, s32 count);
 
 /* cell_model_range_groups.c */
@@ -331,7 +331,7 @@ void run_map_triggers_or_retire(struct TownObjectRecord *body, ObjectPosition *p
 /* update_town_camera_and_view.c */
 void update_town_camera_and_view(void);
 
-/* scene_below.c */
+/* building_graphics_setup.c */
 void init_building_scene_assets(void);
 
 /* restore_view_offset_after_player_action.c */
@@ -350,8 +350,9 @@ void draw_shaded_map_tiles(void);
 void draw_empty_map_cell_quads(u8 *packet_limit);
 
 /* town_sound_selection.c */
-void copy_selected_sound_pair(s16 *output);
-s16 *build_town_sound_selection(s32 unused, s32 map_index);
+struct TownPendingSound;
+void copy_selected_sound_pair(struct TownPendingSound *output);
+struct TownPendingSound *build_town_sound_selection(s32 unused, s32 map_index);
 void load_town_sound_selection(void);
 void apply_town_sound_selection(void);
 

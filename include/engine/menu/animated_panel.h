@@ -16,12 +16,7 @@ extern MenuPanelStyle menu_mask_value_records[13];
 
 /* A display entry of a panel or a backdrop. A panel links its entries in the order of an index table, a backdrop in
  * the reverse order. */
-typedef struct AnimatedPanelLink {
-    void *draw_commands;
-    MenuDisplayBlock *block;
-    DisplayPositionWords *vector;
-    struct AnimatedPanelLink *next;
-} AnimatedPanelLink;
+typedef MenuDisplayNode AnimatedPanelLink;
 
 typedef struct AnimatedPanelElement {
     MenuDisplayBlock block;
@@ -30,7 +25,13 @@ typedef struct AnimatedPanelElement {
 
 /* The panel builds the label background in a separate node body. */
 typedef struct {
-    u8 background_commands[0x60];
+    struct {
+        u8 header[2];
+        u8 x_bits;
+        u8 middle[7];
+        u8 width;
+        u8 last_byte;
+    } background_commands[8];
 } Template96;
 
 typedef struct AnimatedMenuPanelBody {
@@ -44,7 +45,7 @@ typedef struct AnimatedMenuPanelBody {
     struct SpritePartTexture *label;
     struct SpritePartTexture *style_commands;
     AnimatedPanelElement elements[4];
-    DisplayPositionWords vector;
+    StorageVector vector;
 } AnimatedMenuPanelBody;
 typedef struct AnimatedMenuPanelNode {
     ObjectNodeHeader header;

@@ -19,7 +19,7 @@ void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
 
     element = window->entries[DEV_SLOT_TITLE];
     element->display.draw_commands = card_server_decode_fullwidth_text(
-        window->title_text, card_slot_header_cache[window->slot_index].title, CARD_TEXT_NORMAL);
+        window->title_text, card_slot_header_cache[window->slot_index].player_name, CARD_TEXT_NORMAL);
     element->display.block->fields.x = 240;
     element->display.block->fields.y = 145;
 
@@ -33,8 +33,8 @@ void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
     card_server_format_int_space_padded(card_slot_header_cache[window->slot_index].tower_entry_count, 4,
                                         formatted_value);
     card_server_convert_string_digits_to_small_glyphs(formatted_value);
-    element->display.draw_commands = card_server_build_positioned_text_glyphs(window->value_text, formatted_value,
-                                                                              CARD_TEXT_NORMAL);
+    element->display.draw_commands =
+        card_server_build_positioned_text_glyphs(window->tower_count_glyphs, formatted_value, CARD_TEXT_NORMAL);
     element->display.block->fields.x = 319;
     element->display.block->fields.y = 145;
 

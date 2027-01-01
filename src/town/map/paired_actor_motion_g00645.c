@@ -227,7 +227,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         break;
 
     case TORI_REMOVE:
-        unlink_scene_list_node(actor);
+        unlink_scene_list_node(&actor->collider.head);
         unlink_node_if_registered(actor);
         NODE_MARK_REMOVE(actor);
     }

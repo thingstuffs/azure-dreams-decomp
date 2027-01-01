@@ -18,7 +18,7 @@ s32 begin_return_magic_for_player_and_familiars(void) {
         return 0;
     }
 
-    for (slot_index = 1; slot_index >= 0; slot_index--) {
+    for (slot_index = COLLAR_SLOT_BLUE; slot_index >= COLLAR_SLOT_RED; slot_index--) {
         familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
         if (familiar != NULL) {
             create_orbiting_teleport_effect(familiar, teleport_hue_by_class[get_entity_class(familiar)],

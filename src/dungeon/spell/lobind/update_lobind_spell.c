@@ -106,13 +106,13 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
                 trail_body = NODE_BODY(particle);
                 particle->position->z.w.i = position->z.w.i +
                                             (rand() & 0xf) - 8;
-                trail_body->motion.target_x = position->x.v;
-                trail_body->motion.target_y = position->y.v;
-                trail_body->motion.target_z = position->z.v;
-                trail_body->motion.vel_x = position->velocity_x.v;
-                trail_body->motion.vel_y = position->velocity_y.v;
-                trail_body->motion.vel_z = position->velocity_z.v;
-                trail_body->motion.ticks_left = effect->ticks_left;
+                trail_body->target_x = position->x.v;
+                trail_body->target_y = position->y.v;
+                trail_body->target_z = position->z.v;
+                trail_body->vel_x = position->velocity_x.v;
+                trail_body->vel_y = position->velocity_y.v;
+                trail_body->vel_z = position->velocity_z.v;
+                trail_body->ticks_left = effect->ticks_left;
 
                 render_data->scale_x = render_data->scale_y = ONE;
                 render_data->tpage_abr = BLEND_ADD;
@@ -124,7 +124,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
                 render_data->frame_ticks = 0;
-                trail_body->motion.owner = effect;
+                trail_body->owner = effect;
                 trail_body->state = 0;
             }
             index_tiles_or_target_coord--;

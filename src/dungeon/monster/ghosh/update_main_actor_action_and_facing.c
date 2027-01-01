@@ -104,7 +104,7 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
             begin_carried_actor_state(body, position, sprite, actor);
             update_carried_actor_until_set_down(body, position, sprite, actor);
             SELECT_VIEW_FRAMES(sprite, ghosh_idle_direction_frames, actor->creature.facing);
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             return;
         }
         if (can_entity_gain_level(actor) != 0) {

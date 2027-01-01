@@ -1,0 +1,24 @@
+{
+  "module": "dungeon_deorock_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "deorock.c",
+    "module_index": 134248
+  },
+  "members": [
+    "dungeon/func_8189E820",
+    "dungeon/func_8189E934",
+    "dungeon/func_8189EA64",
+    "dungeon/func_8189EBBC",
+    "dungeon/func_8189ECF0"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x18BE800..0x18C4800 is loaded as one unit to 0x80024000 (load record native_ovl_18be820_map), and its first word points to update_deorock_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x18BE820..0x18BF478 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

@@ -106,7 +106,7 @@ void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, 
         position->velocity_x.v = 0;
         actor->action_count = 0;
         actor->action_work.parts.high = 0;
-        actor->height_offset.parts.high = HOVER_HEIGHT;
+        actor->height_offset.w.i = HOVER_HEIGHT;
         break;
     case GHOSH_SCENE_SET_OFF:
         if (actor->action_timer++ < 7) {
@@ -120,7 +120,7 @@ void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, 
         path_start = ghosh_motion_path;
         path_step = path_start + actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES;
         start_direction = path_step[GHOSH_FLIGHT_COMMAND_BYTE] & DIRECTION_MASK;
-        start_vector = &direction_vectors.pair[start_direction];
+        start_vector = &direction_vectors.table.entries[start_direction];
         position->velocity_x.w.i = start_vector->x * 0x10;
         position->velocity_y.w.i = start_vector->y * 0x10;
         scripted_actor->creature.facing = start_direction << DIRECTION_SHIFT;
@@ -133,7 +133,7 @@ void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, 
             path_direction = path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES +
                                         GHOSH_FLIGHT_COMMAND_BYTE] &
                              DIRECTION_MASK;
-            path_vector = &direction_vectors.pair[path_direction];
+            path_vector = &direction_vectors.table.entries[path_direction];
             position->velocity_x.w.i = path_vector->x * 0x10;
             position->velocity_y.w.i = path_vector->y * 0x10;
             path_angle = path_direction << DIRECTION_SHIFT;
@@ -212,7 +212,7 @@ void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, 
     case GHOSH_SCENE_HOVER_AGAIN:
         actor->action_work.height += rsin(actor->action_count++ * 0x55) * 16;
         position->z.w.i = scripted_actor->creature.ground_height +
-                          actor->height_offset.parts.high - actor->action_work.parts.high;
+                          actor->height_offset.w.i - actor->action_work.parts.high;
         break;
     case GHOSH_SCENE_SET_DRIVE_FRAMES:
         if (++actor->action_timer < 3) {

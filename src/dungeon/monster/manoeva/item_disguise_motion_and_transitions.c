@@ -121,19 +121,19 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
         actor->fall_ticks++;
     }
 
-    actor->height_offset.value += position->velocity_z.v;
+    actor->height_offset.v += position->velocity_z.v;
 
     if (!(actor->action_state_flags & ACTION_NO_LANDING) &&
         (ground_height = sample_terrain_surface_height(
              position->x.w.i, position->y.w.i, actor_alias->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         old_height = actor_alias->creature.ground_height;
-        if ((actor->height_offset.parts.high + actor_alias->creature.ground_height) < ground_height) {
+        if ((actor->height_offset.w.i + actor_alias->creature.ground_height) < ground_height) {
             actor_alias->creature.state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= actor_alias->creature.ground_height) {
-                actor->height_offset.value = 0;
+                actor->height_offset.v = 0;
             } else {
-                actor->height_offset.parts.high = ground_height - old_height;
+                actor->height_offset.w.i = ground_height - old_height;
             }
             actor->fall_ticks = 0;
             position->velocity_z.v = 0;
@@ -143,13 +143,13 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
             actor_alias->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                           actor_alias->creature.ground_height - HEIGHT_STEP);
-            actor->height_offset.parts.high += actor_alias->creature.ground_height - ground_height;
+            actor->height_offset.w.i += actor_alias->creature.ground_height - ground_height;
             actor_alias->creature.ground_height = ground_height;
         }
     } else {
         actor_alias->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = actor_alias->creature.ground_height + actor->height_offset.parts.high;
+    position->z.w.i = actor_alias->creature.ground_height + actor->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

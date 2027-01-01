@@ -26,7 +26,7 @@ s16 draw_screen_fade_increasing_intensity(TransitionSlot *fade) {
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = BLEND_RATE_ADD;
-    if (fade->blend_mode == 0) {
+    if (fade->blend_mode == SCREEN_FADE_SUBTRACT) {
         blend_mode = BLEND_RATE_SUBTRACT;
     }
     SetDrawMode(tpage, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, NULL);

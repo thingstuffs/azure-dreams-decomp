@@ -43,7 +43,7 @@ void update_sleeping_kraken(ActorRecord *body, ObjectPosition *position, SpriteF
     part_anim = body_part->entries;
     switch (rest_phase) {
     case ACTOR_REST_BEGIN:
-        body->height_offset.value += 0x80000;
+        body->height_offset.v += WORLD_UNITS(8);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

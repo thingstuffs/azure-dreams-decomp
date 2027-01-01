@@ -28,6 +28,6 @@ void walk_salaman_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }

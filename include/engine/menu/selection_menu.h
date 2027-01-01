@@ -27,7 +27,7 @@ struct OutlinedGradientCommands;
 typedef struct MenuSelectionBody {
     /* The step of the menu, run each tick: first the gauge ramp, then the menu input. */
     void (*callback)(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
-    void (*saved_callback)();
+    void (*saved_callback)(struct MenuSelectionBody *, struct ObjectPosition *, struct MenuDisplayNode *);
     s32 fade_ticks;
     s32 repeat_ticks;
     s32 animation_frames;
@@ -35,7 +35,7 @@ typedef struct MenuSelectionBody {
     s32 previous_selection;
     s32 selected_entry;
     s32 selected_actor_slot;
-    void (*pending_callback)();
+    void (*pending_callback)(struct MenuSelectionBody *, struct ObjectPosition *, struct MenuDisplayNode *);
     struct ObjectNodeHeader *attachment;
     struct OutlinedGradientCommands *secondary_draw_commands;
     MenuDisplayBlock gauge_block;

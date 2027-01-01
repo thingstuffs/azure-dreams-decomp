@@ -24,7 +24,7 @@
 
 /* Apply immediate flags, occupancy changes or frog transformation, then recalculate stats. A stand-in given frog
  * status fades out instead. */
-void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
+void apply_actor_status_effect(ActorRecord *actor, s16 status_type) {
     s32 clear_mask;
     s32 enable_clear_mask;
     s32 set_mask;
@@ -37,7 +37,7 @@ void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
     u8 tile_y;
     SpriteFrameState *target_sprite;
 
-    switch ((s16)status_type) {
+    switch (status_type) {
     case STATUS_SLEEP:
         actor->creature.state_flags |= ACTOR_ASLEEP;
         break;

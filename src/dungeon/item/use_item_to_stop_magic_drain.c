@@ -23,8 +23,7 @@ struct ObjectNodeHeader;
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 
-/* Uses an item against MP drain: a monster that takes it is spared the drain for 16 turns. The player's use is
- * deferred. */
+/* Defer player use. After feeding, try to stop MP drain for 16 turns. Full status slots can block the effect. */
 s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind) {
     if (target == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
@@ -47,7 +46,7 @@ s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s1
          * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
          * test.
          */
-        if (set_or_clear_actor_status_slot(target, STATUS_NO_MP_DRAIN, 16) << 16) {
+        if (set_or_clear_actor_status_slot(target, STATUS_NO_MP_DRAIN, 16) != 0) {
             if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 display_message_after_actor_name(target, magic_drain_stop_message);
             }

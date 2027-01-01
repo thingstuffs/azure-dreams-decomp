@@ -22,14 +22,14 @@ struct ObjectNodeHeader;
 
 #include "shared/sprite_source.h"
 #include "dungeon/actor/position.h"
-#include "dungeon/spell/deorock/storm_wall_sprites.h"
+#include "dungeon/spell/deorock.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/effect.h"
 
 /* Creates a wall monster on a tile, on the player's side if the kind is 1. It starts as a Wall of Ice; the caller
  * gives it its species. Returns its actor record, or NULL. */
-void *spawn_wall_of_storm(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
+ActorRecord *spawn_wall_of_storm(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *graphics;
     ObjectPosition *position;

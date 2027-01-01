@@ -15,7 +15,7 @@
 #include "shared/item_ids.h"
 
 /* Copies an item into a slot and creates a saved actor record for ITEM_KIND_FAMILIAR entries. */
-static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonItemEntry *source_entry) {
+static DungeonItemEntry *add_item_and_create_familiar_record(s32 slot_index, const DungeonItemEntry *source_entry) {
     s32 record_index;
     GameState *game;
     DungeonItemEntry *entry;
@@ -46,10 +46,10 @@ static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonIt
 }
 
 /* Creates an item in a free slot, returning NULL when no slot is available. The id comes before the kind. */
-void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags) {
+DungeonItemEntry *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags) {
     DungeonItemEntry item;
     s32 slot;
-    void *result;
+    DungeonItemEntry *result;
 
     slot = get_item_chk();
     if (slot == -1) {

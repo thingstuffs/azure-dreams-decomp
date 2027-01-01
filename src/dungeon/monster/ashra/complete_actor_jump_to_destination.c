@@ -42,7 +42,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *posit
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->tail.scratch.ashra.jump_height;
+        body->height_offset.v -= body->tail.scratch.ashra.jump_height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -61,9 +61,9 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *posit
             body->tail.scratch.ashra.jump_height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
-        body->height_offset.value += body->tail.scratch.ashra.jump_height;
+        body->height_offset.v += body->tail.scratch.ashra.jump_height;
         if (body->action_timer < 2) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

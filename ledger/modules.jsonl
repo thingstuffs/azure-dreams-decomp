@@ -537,14 +537,6 @@
 {"id": "town/func_80098F98", "container": "town", "module": "player_motion.c", "module_index": 6, "confidence": "weak"}
 {"id": "town/func_80098FC8", "container": "town", "module": "player_motion.c", "module_index": 6, "confidence": "weak"}
 {"id": "town/func_80098FF8", "container": "town", "module": "player_motion.c", "module_index": 6, "confidence": "weak"}
-{"id": "town/func_80099330", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_800993F0", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_800994DC", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_800995F8", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_80099668", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_800996A8", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_8009973C", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
-{"id": "town/func_80099894", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
 {"id": "town/func_8009990C", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
 {"id": "town/func_8009994C", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
 {"id": "town/func_8009999C", "container": "town", "module": "player_effects.c", "module_index": 7, "confidence": "weak"}
@@ -806,9 +798,6 @@
 {"id": "town/func_800A96BC", "container": "town", "module": "player_event.c", "module_index": 16, "confidence": "weak"}
 {"id": "town/func_800A9744", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
 {"id": "town/func_800A998C", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
-{"id": "town/func_800A9D78", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
-{"id": "town/func_800A9DF4", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
-{"id": "town/func_800A9E58", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
 {"id": "town/func_800A9E84", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
 {"id": "town/func_800A9F90", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
 {"id": "town/func_800AA014", "container": "town", "module": "town_emotes.c", "module_index": 17, "confidence": "strong"}
@@ -864,10 +853,6 @@
 {"id": "town/func_800AE4A0", "container": "town", "module": "person_interaction.c", "module_index": 20, "confidence": "weak"}
 {"id": "town/func_800AE614", "container": "town", "module": "person_interaction.c", "module_index": 20, "confidence": "weak"}
 {"id": "town/func_800AECF4", "container": "town", "module": "town_draw.c", "module_index": 21, "confidence": "weak"}
-{"id": "town/func_800B01B4", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
-{"id": "town/func_800B0208", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
-{"id": "town/func_800B023C", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
-{"id": "town/func_800B02BC", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
 {"id": "town/func_800B0620", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
 {"id": "town/func_800B0930", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
 {"id": "town/func_800B0BAC", "container": "town", "module": "shop.c", "module_index": 22, "confidence": "strong"}
@@ -997,8 +982,6 @@
 {"id": "town/func_800B92AC", "container": "town", "module": "monster_status.c", "module_index": 28, "confidence": "strong"}
 {"id": "town/func_800B9534", "container": "town", "module": "monster_status.c", "module_index": 28, "confidence": "strong"}
 {"id": "town/func_800B97F4", "container": "town", "module": "monster_status.c", "module_index": 28, "confidence": "strong"}
-{"id": "town/func_800B9858", "container": "town", "module": "town_building.c", "module_index": 29, "confidence": "strong"}
-{"id": "town/func_800B998C", "container": "town", "module": "town_building.c", "module_index": 29, "confidence": "strong"}
 {"id": "town/func_800B9B58", "container": "town", "module": "town_building.c", "module_index": 29, "confidence": "strong"}
 {"id": "town/func_800B9BB4", "container": "town", "module": "town_building.c", "module_index": 29, "confidence": "strong"}
 {"id": "town/func_800B9CC0", "container": "town", "module": "town_building.c", "module_index": 29, "confidence": "strong"}
@@ -1037,8 +1020,6 @@
 {"id": "town/func_800BBC9C", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
 {"id": "town/func_800BBCD0", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
 {"id": "town/func_800BBD0C", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
-{"id": "town/func_800BBD48", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
-{"id": "town/func_800BBD9C", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
 {"id": "town/func_800BC078", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
 {"id": "town/func_800BC0D0", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
 {"id": "town/func_800BC130", "container": "town", "module": "town_environment.c", "module_index": 30, "confidence": "weak"}
@@ -1178,8 +1159,6 @@
 {"id": "town/func_800C5488", "container": "town", "module": "person_transform.c", "module_index": 41, "confidence": "weak"}
 {"id": "town/func_800C5520", "container": "town", "module": "person_idle_dispatch.c", "module_index": 42, "confidence": "strong"}
 {"id": "town/func_800C5550", "container": "town", "module": "person_idle_dispatch.c", "module_index": 42, "confidence": "strong"}
-{"id": "town/func_800C55AC", "container": "town", "module": "person.c", "module_index": 42, "confidence": "strong"}
-{"id": "town/func_800C55D4", "container": "town", "module": "person.c", "module_index": 42, "confidence": "strong"}
 {"id": "town/func_800C56BC", "container": "town", "module": "person.c", "module_index": 42, "confidence": "strong"}
 {"id": "town/func_800C5724", "container": "town", "module": "person.c", "module_index": 42, "confidence": "strong"}
 {"id": "town/func_800C57B4", "container": "town", "module": "person.c", "module_index": 42, "confidence": "strong"}
@@ -1332,8 +1311,6 @@
 {"id": "town/func_800CE7E8", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
 {"id": "town/func_800CE84C", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
 {"id": "town/func_800CE888", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
-{"id": "town/func_800CE910", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
-{"id": "town/func_800CEA50", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
 {"id": "town/func_800CECBC", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
 {"id": "town/func_800CED50", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
 {"id": "town/func_800CEEE4", "container": "town", "module": "person_scene.c", "module_index": 48, "confidence": "weak"}
@@ -1476,9 +1453,6 @@
 {"id": "town/func_8032DD24", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
 {"id": "town/func_8032DD44", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
 {"id": "town/func_8032DDF4", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
-{"id": "town/func_8032DE14", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
-{"id": "town/func_8032DE74", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
-{"id": "town/func_8032DEAC", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
 {"id": "town/func_8032DEE4", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
 {"id": "town/func_8032DF04", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
 {"id": "town/func_8032DF60", "container": "town", "module": "ovl_2ad7fc.c", "module_index": 4, "confidence": "weak"}
@@ -2552,9 +2526,6 @@
 {"id": "town/func_8096E320", "container": "town", "module": "ovl_8e97f8.c", "module_index": 92, "confidence": "strong"}
 {"id": "town/func_8096E3F8", "container": "town", "module": "ovl_8e97f8.c", "module_index": 92, "confidence": "strong"}
 {"id": "dungeon/func_80084340", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_8008557C", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_80086110", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_8008629C", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_800869DC", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_80086D08", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_80086DB4", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
@@ -2585,9 +2556,6 @@
 {"id": "dungeon/func_80088DA4", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_80088FA0", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_800892E0", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_80089368", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_80089CC8", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
-{"id": "dungeon/func_80089F8C", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_8008A118", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_8008A2B4", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
 {"id": "dungeon/func_8008A31C", "container": "dungeon", "module": "player_control.c", "module_index": 0, "confidence": "strong"}
@@ -2630,9 +2598,6 @@
 {"id": "dungeon/func_8008F228", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_8008F6D4", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_8008F744", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
-{"id": "dungeon/func_8008F774", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
-{"id": "dungeon/func_8008F814", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
-{"id": "dungeon/func_8008FD04", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_8008FD80", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_8008FDD8", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_8008FF58", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
@@ -2642,8 +2607,6 @@
 {"id": "dungeon/func_8009069C", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_80090928", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
 {"id": "dungeon/func_800909A0", "container": "dungeon", "module": "player_actions.c", "module_index": 1, "confidence": "weak"}
-{"id": "dungeon/func_80090C24", "container": "dungeon", "module": "actor_control.c", "module_index": 2, "confidence": "strong"}
-{"id": "dungeon/func_80091258", "container": "dungeon", "module": "actor_control.c", "module_index": 2, "confidence": "strong"}
 {"id": "dungeon/func_800912F4", "container": "dungeon", "module": "actor_control.c", "module_index": 2, "confidence": "strong"}
 {"id": "dungeon/func_80091360", "container": "dungeon", "module": "actor_control.c", "module_index": 2, "confidence": "strong"}
 {"id": "dungeon/func_80091380", "container": "dungeon", "module": "actor_control.c", "module_index": 2, "confidence": "strong"}
@@ -3749,7 +3712,6 @@
 {"id": "dungeon/func_81820800", "container": "dungeon", "module": "ovl_1840800.c", "module_index": 144, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1840800.membership.json", "reviewer": "orchestrator-r106"}
 {"id": "dungeon/func_81820DB4", "container": "dungeon", "module": "ovl_1840800.c", "module_index": 144, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1840800.membership.json", "reviewer": "orchestrator-r106"}
 {"id": "dungeon/func_8182121C", "container": "dungeon", "module": "ovl_1840800.c", "module_index": 144, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1840800.membership.json", "reviewer": "orchestrator-r106"}
-{"id": "dungeon/func_8182718C", "container": "dungeon", "module": "ovl_184718c.c", "module_index": 145, "confidence": "weak"}
 {"id": "dungeon/func_8182C800", "container": "dungeon", "module": "ovl_184c800.c", "module_index": 146, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_184c800.membership.json", "evidence": "docs/evidence/dungeon_ovl_184c800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_8182D544", "container": "dungeon", "module": "ovl_184c800.c", "module_index": 146, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_184c800.membership.json", "evidence": "docs/evidence/dungeon_ovl_184c800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_8182D698", "container": "dungeon", "module": "ovl_184c800.c", "module_index": 146, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_184c800.membership.json", "evidence": "docs/evidence/dungeon_ovl_184c800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
@@ -3835,16 +3797,6 @@
 {"id": "dungeon/func_81898824", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong"}
 {"id": "dungeon/func_81898DCC", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong"}
 {"id": "dungeon/func_81898EBC", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong"}
-{"id": "dungeon/func_8189E820", "container": "dungeon", "module": "ovl_18be820.c", "module_index": 165, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18be820.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4828", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A48C4", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4948", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4A30", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4A64", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4B40", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4CA0", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4E74", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818A4ED0", "container": "dungeon", "module": "ovl_18c4828.c", "module_index": 166, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818AA83C", "container": "dungeon", "module": "ovl_18ca83c.c", "module_index": 167, "confidence": "strong"}
 {"id": "dungeon/func_818AABB8", "container": "dungeon", "module": "ovl_18ca83c.c", "module_index": 167, "confidence": "strong"}
 {"id": "dungeon/func_818AAE60", "container": "dungeon", "module": "ovl_18ca83c.c", "module_index": 167, "confidence": "strong"}
@@ -3886,18 +3838,12 @@
 {"id": "dungeon/func_818D4B94", "container": "dungeon", "module": "ovl_18f4800.c", "module_index": 174, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18f4800.membership.json", "reviewer": "orchestrator-r106"}
 {"id": "dungeon/func_818D4D48", "container": "dungeon", "module": "ovl_18f4800.c", "module_index": 174, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18f4800.membership.json", "reviewer": "orchestrator-r106"}
 {"id": "dungeon/func_818D4E68", "container": "dungeon", "module": "ovl_18f4800.c", "module_index": 174, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18f4800.membership.json", "reviewer": "orchestrator-r106"}
-{"id": "dungeon/func_818DA800", "container": "dungeon", "module": "ovl_18fa800.c", "module_index": 175, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18fa800.membership.json", "reviewer": "orchestrator-r106"}
-{"id": "dungeon/func_818DAD38", "container": "dungeon", "module": "ovl_18fa800.c", "module_index": 175, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18fa800.membership.json", "reviewer": "orchestrator-r106"}
-{"id": "dungeon/func_818DAE84", "container": "dungeon", "module": "ovl_18fa800.c", "module_index": 175, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18fa800.membership.json", "reviewer": "orchestrator-r106"}
 {"id": "dungeon/func_818E0800", "container": "dungeon", "module": "ovl_190081c.c", "module_index": 176, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190081c.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818E0D94", "container": "dungeon", "module": "ovl_190081c.c", "module_index": 176, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190081c.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818E6800", "container": "dungeon", "module": "ovl_190681c.c", "module_index": 177, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190681c.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818E6F98", "container": "dungeon", "module": "ovl_1906f98.c", "module_index": 177, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1906f98.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818EC800", "container": "dungeon", "module": "ovl_190c800.c", "module_index": 178, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190c800.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818ED25C", "container": "dungeon", "module": "ovl_190c800.c", "module_index": 178, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190c800.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F2800", "container": "dungeon", "module": "ovl_191284c.c", "module_index": 179, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_191284c.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F30EC", "container": "dungeon", "module": "ovl_191284c.c", "module_index": 179, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_191284c.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F34E4", "container": "dungeon", "module": "ovl_19134e4.c", "module_index": 179, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_19134e4.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818F8800", "container": "dungeon", "module": "ovl_1918800.c", "module_index": 180, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_1918800.membership.json", "evidence": "docs/evidence/dungeon_ovl_1918800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_818F94D4", "container": "dungeon", "module": "ovl_1918800.c", "module_index": 180, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_1918800.membership.json", "evidence": "docs/evidence/dungeon_ovl_1918800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_818F9E48", "container": "dungeon", "module": "ovl_1918800.c", "module_index": 180, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_1918800.membership.json", "evidence": "docs/evidence/dungeon_ovl_1918800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
@@ -3935,7 +3881,6 @@
 {"id": "dungeon/func_8191CD78", "container": "dungeon", "module": "ovl_193c848.c", "module_index": 186, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_193c848.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_81940800", "container": "dungeon", "module": "ovl_1960800.c", "module_index": 189, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1960800.membership.json", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_81941338", "container": "dungeon", "module": "ovl_1960800.c", "module_index": 189, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1960800.membership.json", "reviewer": "orchestrator-r112"}
-{"id": "dungeon/func_81946800", "container": "dungeon", "module": "ovl_1966800.c", "module_index": 190, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_1966800.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_8194C81C", "container": "dungeon", "module": "ovl_7e6b7800.c", "module_index": 183, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e6b7800.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_8195281C", "container": "dungeon", "module": "ovl_197281c.c", "module_index": 192, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_197281c.membership.json", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_81952B4C", "container": "dungeon", "module": "ovl_197281c.c", "module_index": 192, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_197281c.membership.json", "reviewer": "orchestrator-r112"}
@@ -5161,9 +5106,6 @@
 {"id": "dungeon/func_81898B70", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18b8824.membership.json"}
 {"id": "dungeon/func_81898C1C", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18b8824.membership.json"}
 {"id": "dungeon/func_81898D50", "container": "dungeon", "module": "ovl_18b8824.c", "module_index": 164, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18b8824.membership.json"}
-{"id": "dungeon/func_8189E934", "container": "dungeon", "module": "ovl_7e765800.c", "module_index": 170, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e765800.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_8189EA64", "container": "dungeon", "module": "ovl_7e765800.c", "module_index": 170, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e765800.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_8189EBBC", "container": "dungeon", "module": "ovl_7e765800.c", "module_index": 170, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e765800.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818AA8D8", "container": "dungeon", "module": "ovl_18ca83c.c", "module_index": 167, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18ca83c.membership.json"}
 {"id": "dungeon/func_818B08EC", "container": "dungeon", "module": "ovl_18d0850.c", "module_index": 168, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18d0850.membership.json"}
 {"id": "dungeon/func_818B0AE0", "container": "dungeon", "module": "ovl_18d0850.c", "module_index": 168, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_18d0850.membership.json"}
@@ -5175,8 +5117,6 @@
 {"id": "dungeon/func_818ED8C0", "container": "dungeon", "module": "ovl_7e717800.c", "module_index": 174, "confidence": "weak"}
 {"id": "dungeon/func_818ED9F0", "container": "dungeon", "module": "ovl_7e717800.c", "module_index": 174, "confidence": "weak"}
 {"id": "dungeon/func_818EDB60", "container": "dungeon", "module": "ovl_7e717800.c", "module_index": 174, "confidence": "weak"}
-{"id": "dungeon/func_818F336C", "container": "dungeon", "module": "ovl_7e711800.c", "module_index": 175, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e711800.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F33BC", "container": "dungeon", "module": "ovl_7e711800.c", "module_index": 175, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e711800.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818F9B98", "container": "dungeon", "module": "ovl_1918800.c", "module_index": 180, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_1918800.membership.json", "evidence": "docs/evidence/dungeon_ovl_1918800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_818F9D8C", "container": "dungeon", "module": "ovl_1918800.c", "module_index": 180, "confidence": "strong", "basis": "docs/evidence/dungeon_ovl_1918800.membership.json", "evidence": "docs/evidence/dungeon_ovl_1918800.membership.json", "review": "pending", "reviewer": "orchestrator-r112"}
 {"id": "dungeon/func_818FECCC", "container": "dungeon", "module": "ovl_7e705800.c", "module_index": 177, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_7e705800.membership.json", "reviewer": "orchestrator-r120"}
@@ -6949,8 +6889,6 @@
 {"id": "dungeon/func_819A0D64", "container": "dungeon", "module": "ovl_19c088c.c", "module_index": 203, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_19c088c.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818ED6D4", "container": "dungeon", "module": "ovl_190d6a4.c", "module_index": 174, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190d6a4.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_818ED7A0", "container": "dungeon", "module": "ovl_190d6a4.c", "module_index": 174, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_190d6a4.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F3098", "container": "dungeon", "module": "ovl_191284c.c", "module_index": 179, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_191284c.membership.json", "reviewer": "orchestrator-r120"}
-{"id": "dungeon/func_818F333C", "container": "dungeon", "module": "ovl_191284c.c", "module_index": 179, "confidence": "strong", "evidence": "docs/evidence/dungeon_ovl_191284c.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "town/func_8046F4A0", "container": "town", "module": "ovl_3ef1c8.c", "module_index": 15, "confidence": "strong", "reviewer": "pending", "evidence": "docs/evidence/town_admit_3ef1c8.membership.json"}
 {"id": "town/func_8046F570", "container": "town", "module": "ovl_3ef1c8.c", "module_index": 15, "confidence": "strong", "reviewer": "pending", "evidence": "docs/evidence/town_admit_3ef1c8.membership.json"}
 {"id": "town/func_8046F820", "container": "town", "module": "ovl_3ef1c8.c", "module_index": 15, "confidence": "strong", "reviewer": "pending", "evidence": "docs/evidence/town_admit_3ef1c8.membership.json"}
@@ -7765,9 +7703,6 @@
 {"id": "dungeon/func_800D7328", "container": "dungeon", "module": "node_layout.c", "module_index": 134248, "confidence": "strong"}
 {"id": "dungeon/func_800D7364", "container": "dungeon", "module": "node_layout.c", "module_index": 134248, "confidence": "strong"}
 {"id": "dungeon/func_800D7484", "container": "dungeon", "module": "node_layout.c", "module_index": 134248, "confidence": "strong"}
-{"id": "town/func_800B0098", "container": "town", "module": "selected_entry_total.c", "module_index": 134249, "confidence": "strong"}
-{"id": "town/func_800B00C8", "container": "town", "module": "selected_entry_total.c", "module_index": 134249, "confidence": "strong"}
-{"id": "town/func_800B016C", "container": "town", "module": "selected_entry_total.c", "module_index": 134249, "confidence": "strong"}
 {"id": "town/func_800B4CA0", "container": "town", "module": "item_move_input.c", "module_index": 134250, "confidence": "strong"}
 {"id": "town/func_800B4E78", "container": "town", "module": "item_move_input.c", "module_index": 134250, "confidence": "strong"}
 {"id": "town/func_800B4EAC", "container": "town", "module": "item_move_input.c", "module_index": 134250, "confidence": "strong"}
@@ -7830,3 +7765,75 @@
 {"id": "dungeon/func_81923534", "container": "dungeon", "module": "dark_wave.c", "module_index": 134245, "confidence": "strong"}
 {"id": "dungeon/func_8192365C", "container": "dungeon", "module": "dark_wave.c", "module_index": 134245, "confidence": "strong"}
 {"id": "dungeon/func_81923DD0", "container": "dungeon", "module": "dark_wave.c", "module_index": 134245, "confidence": "strong"}
+{"id": "dungeon/func_818DA800", "container": "dungeon", "module": "labind.c", "module_index": 134246, "confidence": "strong"}
+{"id": "dungeon/func_818DAD38", "container": "dungeon", "module": "labind.c", "module_index": 134246, "confidence": "strong"}
+{"id": "dungeon/func_818DAE84", "container": "dungeon", "module": "labind.c", "module_index": 134246, "confidence": "strong"}
+{"id": "dungeon/func_818DAF14", "container": "dungeon", "module": "labind.c", "module_index": 134246, "confidence": "strong"}
+{"id": "dungeon/func_81946800", "container": "dungeon", "module": "flame_sword.c", "module_index": 134247, "confidence": "strong"}
+{"id": "dungeon/func_81946B74", "container": "dungeon", "module": "flame_sword.c", "module_index": 134247, "confidence": "strong"}
+{"id": "dungeon/func_81947288", "container": "dungeon", "module": "flame_sword.c", "module_index": 134247, "confidence": "strong"}
+{"id": "dungeon/func_8189E820", "container": "dungeon", "module": "deorock.c", "module_index": 134248, "confidence": "strong"}
+{"id": "dungeon/func_8189E934", "container": "dungeon", "module": "deorock.c", "module_index": 134248, "confidence": "strong"}
+{"id": "dungeon/func_8189EA64", "container": "dungeon", "module": "deorock.c", "module_index": 134248, "confidence": "strong"}
+{"id": "dungeon/func_8189EBBC", "container": "dungeon", "module": "deorock.c", "module_index": 134248, "confidence": "strong"}
+{"id": "dungeon/func_8189ECF0", "container": "dungeon", "module": "deorock.c", "module_index": 134248, "confidence": "strong"}
+{"id": "dungeon/func_818F2800", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F3098", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F30EC", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F333C", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F336C", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F33BC", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F34E4", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_818F37A4", "container": "dungeon", "module": "lesleep.c", "module_index": 134249, "confidence": "strong"}
+{"id": "dungeon/func_81826804", "container": "dungeon", "module": "sled.c", "module_index": 134250, "confidence": "strong"}
+{"id": "dungeon/func_8182718C", "container": "dungeon", "module": "sled.c", "module_index": 134250, "confidence": "strong"}
+{"id": "dungeon/func_818A4828", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A48C4", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4948", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4A30", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4A64", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4B40", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4CA0", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4E74", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4ED0", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_818A4FD4", "container": "dungeon", "module": "deaheal.c", "module_index": 134251, "confidence": "strong"}
+{"id": "dungeon/func_80089368", "container": "dungeon", "module": "carrying.c", "module_index": 134257, "confidence": "strong"}
+{"id": "dungeon/func_80089CC8", "container": "dungeon", "module": "carrying.c", "module_index": 134257, "confidence": "strong"}
+{"id": "dungeon/func_80089F8C", "container": "dungeon", "module": "carrying.c", "module_index": 134257, "confidence": "strong"}
+{"id": "dungeon/func_8008F774", "container": "dungeon", "module": "tile_trap_and_item.c", "module_index": 134258, "confidence": "strong"}
+{"id": "dungeon/func_8008F814", "container": "dungeon", "module": "tile_trap_and_item.c", "module_index": 134258, "confidence": "strong"}
+{"id": "dungeon/func_8008FD04", "container": "dungeon", "module": "tile_trap_and_item.c", "module_index": 134258, "confidence": "strong"}
+{"id": "dungeon/func_80090C24", "container": "dungeon", "module": "frog_input.c", "module_index": 134259, "confidence": "strong"}
+{"id": "dungeon/func_80091258", "container": "dungeon", "module": "frog_input.c", "module_index": 134259, "confidence": "strong"}
+{"id": "town/func_80099330", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_800993F0", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_800994DC", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_800995F8", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_80099668", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_800996A8", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_8009973C", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_80099894", "container": "town", "module": "motion_bounds.c", "module_index": 134260, "confidence": "strong"}
+{"id": "town/func_800A9D78", "container": "town", "module": "emote_sprite_object.c", "module_index": 134261, "confidence": "strong"}
+{"id": "town/func_800A9DF4", "container": "town", "module": "emote_sprite_object.c", "module_index": 134261, "confidence": "strong"}
+{"id": "town/func_800A9E58", "container": "town", "module": "emote_sprite_object.c", "module_index": 134261, "confidence": "strong"}
+{"id": "town/func_800B0098", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B00C8", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B016C", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B01B4", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B0208", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B023C", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800B02BC", "container": "town", "module": "entry_selection.c", "module_index": 134262, "confidence": "strong"}
+{"id": "town/func_800BBD48", "container": "town", "module": "map_read_lists.c", "module_index": 134263, "confidence": "strong"}
+{"id": "town/func_800BBD9C", "container": "town", "module": "map_read_lists.c", "module_index": 134263, "confidence": "strong"}
+{"id": "town/func_800C55AC", "container": "town", "module": "facing_animation.c", "module_index": 134264, "confidence": "strong"}
+{"id": "town/func_800C55D4", "container": "town", "module": "facing_animation.c", "module_index": 134264, "confidence": "strong"}
+{"id": "town/func_800CE910", "container": "town", "module": "jump_motion.c", "module_index": 134265, "confidence": "strong"}
+{"id": "town/func_800CEA50", "container": "town", "module": "jump_motion.c", "module_index": 134265, "confidence": "strong"}
+{"id": "town/func_8032DE14", "container": "town", "module": "gift_response.c", "module_index": 134266, "confidence": "strong"}
+{"id": "town/func_8032DE74", "container": "town", "module": "gift_response.c", "module_index": 134266, "confidence": "strong"}
+{"id": "town/func_8032DEAC", "container": "town", "module": "gift_response.c", "module_index": 134266, "confidence": "strong"}
+{"id": "dungeon/func_8008557C", "container": "dungeon", "module": "player_input.c", "module_index": 134267, "confidence": "strong"}
+{"id": "dungeon/func_80086110", "container": "dungeon", "module": "player_input.c", "module_index": 134267, "confidence": "strong"}
+{"id": "dungeon/func_8008629C", "container": "dungeon", "module": "player_input.c", "module_index": 134267, "confidence": "strong"}
+{"id": "town/func_800B9858", "container": "town", "module": "building_graphics_setup.c", "module_index": 134268, "confidence": "strong"}
+{"id": "town/func_800B998C", "container": "town", "module": "building_graphics_setup.c", "module_index": 134268, "confidence": "strong"}

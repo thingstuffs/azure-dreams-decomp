@@ -101,10 +101,10 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
     actor->creature.pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
-    height_offset = body->height_offset.parts.high;
+    height_offset = body->height_offset.w.i;
     bob_offset = body->action_work.parts.high;
     body->action_work.parts.high = 0;
     body->action_count = 0;
-    body->height_offset.parts.high = height_offset - bob_offset;
+    body->height_offset.w.i = height_offset - bob_offset;
     return action_mode;
 }

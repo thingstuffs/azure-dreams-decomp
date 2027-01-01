@@ -21,6 +21,13 @@ typedef struct WindowNodeHead {
     RuntimeLinkedNode owner_link; /* prepend_embedded_object_node links the window into its controller's list here */
 } WindowNodeHead;
 
+/* WindowNodeHead.finished */
+enum WindowChildSignal {
+    WINDOW_CHILD_PENDING = 0,
+    WINDOW_CHILD_SIGNALED = 1,
+    WINDOW_CHILD_REQUEST_CLOSE = 0xFF
+};
+
 /* child_state: what a window asks of a child */
 enum WindowPartState {
     WINDOW_PART_CLOSE = 0xFE,  /* fade out or shrink, and end the cursors */

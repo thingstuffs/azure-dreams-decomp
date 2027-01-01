@@ -26,7 +26,7 @@ enum GenerationCellMark {
 #define FLOOR_STEP_TOP 9
 #define FLOOR_STEP_COUNT 10
 #define FLOOR_STEP_HEIGHT 32
-#define HOLE_DEPTH 96
+#define PILLAR_BASE_DEPTH 96 /* the model of a pillar starts this far below the floor and ends as far above it */
 #define CELL_HEIGHT_BORDER 1024 /* cells along the edge of the map */
 #define CELL_HEIGHT_FILLED 0x4000 /* cells that no room and no corridor took */
 
@@ -48,8 +48,8 @@ enum GenerationCellKind {
     CELL_KIND_FLOOR_ALTERNATE = 0x1D, /* every second floor tile, plus the height step */
     CELL_KIND_FLOOR_EXIT = 0x27, /* floor in front of a way out: ten kinds for each of the four sides */
     CELL_KIND_EDGE_EXIT = 0x4F, /* the way out through the edge: five kinds for each of the four sides, two steps each */
-    CELL_KIND_HOLE = 0x63, /* plus half the height step */
-    CELL_KIND_HOLE_LAST = 0x67,
+    CELL_KIND_PILLAR = 0x63, /* floor with a pillar, plus half the height step */
+    CELL_KIND_PILLAR_LAST = 0x67,
     CELL_KIND_CORRIDOR = 0x68, /* The first pass marks the corridor with flags set to 1. The second sets its height. */
     CELL_KIND_DECOR_A = 0x6B, /* Begin decorated floor range A for the large-amount hook */
     CELL_KIND_DECOR_A_LAST = 0x6F, /* End decorated floor range A for the large-amount hook */

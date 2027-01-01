@@ -53,7 +53,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
         if (gym_lane_delay != 0) {
             break;
         }
-        if (obj->target != gym_lane) {
+        if (obj->target_lane != gym_lane) {
             break;
         }
 

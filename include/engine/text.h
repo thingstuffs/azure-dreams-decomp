@@ -37,6 +37,10 @@ void format_decimal_field_space_padded(s32 value, s32 width, char *buf);
 char *format_int_zero_padded(int value, unsigned short width, char *buf);
 
 /* format_reversed_unsigned_decimal.c */
+enum DecimalPadding {
+    DECIMAL_PAD_SPACE = ' ',
+    DECIMAL_PAD_ZERO = '0'
+};
 char *format_reversed_unsigned_decimal(u32 value, s32 width, char *buf, s32 pad);
 
 /* get_glyph_vram_rectangle.c */

@@ -47,7 +47,7 @@ extern u16 old_mole_hit_scale_x_table[6];
 extern u16 old_mole_hit_scale_y_table[6];
 extern u8 devkit_mole_empty_interaction_script[];
 void D_8052BC80(TextGlyphBody *);
-extern u8 old_mole_bounds[];
+extern CollisionBounds old_mole_bounds[];
 
 extern struct SpritePartCommand old_tako_split_negative_y_sprite_source[1];
 extern struct SpritePartCommand old_tako_split_positive_y_sprite_source[1];

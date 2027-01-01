@@ -18,7 +18,7 @@
 /* Feeds the actor: restores MP by gain mode and item, up to its maximum, and returns the mode used (0 if anorexia
  * refuses the food). */
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
-    void *message;
+    u8 *message;
     s32 mp_fixed;
     void *base_message;
     s32 old_mp_fixed;

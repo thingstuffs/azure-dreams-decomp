@@ -1,6 +1,7 @@
 /* Kewne's attack ellipse: its drawing and the particles that trail it. */
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/kewne/kewne_ellipse_ring.h"
@@ -234,7 +235,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
     s32 sine;
     s32 prev_cosine;
     s32 prev_sine;
-    POLY_GT4 *prim;
+    ShadedSpriteQuadPacket *prim;
     s32 x, y;
 
     angle = (s16)start_segment << 7;
@@ -249,14 +250,12 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         prev_sine = sine;
         sine = rsin(angle) >> 4;
 
-        /* BYTES: Storing the channels one by one adds stores; SetPolyGT4 then writes the code byte. */
-        *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = *color_b_ptr;
-        /* BYTES: Storing the color by member changes the compiled unit. */
-        *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = *color_a_ptr;
+        prim->color0.word = prim->color1.word = *color_b_ptr;
+        prim->color2.word = prim->color3.word = *color_a_ptr;
         SetPolyGT4(prim);
-        prim->u0 = prim->u2 = 1;
-        prim->u1 = prim->u3 = 2;
-        prim->v2 = prim->v3 = prim->v0 = prim->v1 = 251;
+        prim->tex0.bytes.u = prim->tex2.bytes.u = 1;
+        prim->tex1.bytes.u = prim->tex3.bytes.u = 2;
+        prim->tex2.bytes.v = prim->tex3.bytes.v = prim->tex0.bytes.v = prim->tex1.bytes.v = 251;
         x = project_ring_coordinate(radius_b_x, prev_cosine, center_x);
         prim->x0 = x;
         y = project_ring_coordinate(radius_b_y, prev_sine, center_y);
@@ -273,7 +272,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         prim->x3 = x;
         y = project_ring_coordinate(radius_a_y, sine, center_y);
         prim->y3 = y;
-        prim->tpage = 0x133;
+        prim->tex1.halves.attr = 0x133;
         AddPrim(draw_bucket, prim);
         prim++;
     }

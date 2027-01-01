@@ -32,27 +32,20 @@ typedef struct LaunchedProjectileSpellBody {
     s16 timer;
     s16 duration;
     s16 child_updates;
-    s16 x;
-    s16 y;
-    s16 z;
+    s16 tile_x;
+    s16 tile_y;
+    s16 surface_height;
     u8 spawn_kind;
 } LaunchedProjectileSpellBody;
 
-typedef struct AnimatedSpriteBurstBody {
+/* Shared by the falling sprite, the burst sprites and the expanding rings.
+ * A ring expires at its limit. The falling sprite and main burst expire when their counts exceed their limits. */
+typedef struct DearockChildBody {
     LaunchedProjectileSpellBody *counter_state;
     s16 update_count;
     s16 update_limit;
-} AnimatedSpriteBurstBody;
-typedef struct VerticalAccelerationSpriteBody {
-    LaunchedProjectileSpellBody *owner;
-    s16 update_count;
-    s16 update_limit;
-} VerticalAccelerationSpriteBody;
-typedef struct TimedTransformCopyEffectBody {
-    LaunchedProjectileSpellBody *linked_counter;
-    s16 frame;
-    s16 frame_limit;
-} TimedTransformCopyEffectBody;
+} DearockChildBody;
+
 /* Flat polyline, three screen points and the GPU end marker. */
 typedef struct ThreePointLinePacket {
     GpuLinkTag tag;
@@ -73,17 +66,17 @@ typedef struct AcceleratingSpinSpriteBody {
 void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *position,
                                        SpriteFrameState *sprite);
 void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit);
-void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *position,
+void accelerate_and_expire_animated_sprite(DearockChildBody *step_state, ObjectPosition *position,
                                            SpriteFrameState *sprite);
 void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform,
                                           s16 update_limit);
-void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
-s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, struct ObjectPosition *position,
+void expire_counted_child_effect(DearockChildBody *counter_state);
+s32 draw_expanding_red_ring(DearockChildBody *effect, struct ObjectPosition *position,
                             struct SpriteFrameState *unused_sprite);
 void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit, s16 z_offset);
-void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosition *position,
+void animate_sprite_and_emit_red_rings(DearockChildBody *body, ObjectPosition *position,
                                        SpriteFrameState *sprite);
-void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position,
+void step_sprite_height_and_animation(DearockChildBody *body, ObjectPosition *position,
                                       SpriteFrameState *sprite);
 void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 update_limit);
 void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *position,

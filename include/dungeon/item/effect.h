@@ -85,10 +85,11 @@ enum OrbitParticleLight {
 struct ObjectNodeHeader *create_return_magic_ascent_effect(struct ObjectNodeHeader *source);
 
 /* create_orbiting_teleport_effect.c */
-void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode);
+struct ObjectNodeHeader *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot,
+                                                         s16 effect_mode);
 
 /* create_return_magic_effect.c */
-void *create_return_magic_effect(struct ActorRecord *actor);
+struct ObjectNodeHeader *create_return_magic_effect(struct ActorRecord *actor);
 
 /* create_timed_paired_particle_emitter.c */
 void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor);

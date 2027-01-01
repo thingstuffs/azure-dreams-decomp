@@ -64,10 +64,10 @@ void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_work.height = 0;
-        body->height_offset.parts.high -= 8;
+        body->height_offset.w.i -= 8;
         body->action_phase++;
         body->tail.scratch.baloon.height =
-            position->z.w.i + body->height_offset.parts.high;
+            position->z.w.i + body->height_offset.w.i;
         return;
 
     case BALOON_TELEPORT_BEGIN:
@@ -188,7 +188,7 @@ void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteF
                                                       -512);
         appear_height -= 17;
         position->z.w.i = appear_height;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         body->action_work.height = 0;
         actor->creature.ground_height = -512;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
@@ -206,7 +206,7 @@ void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteF
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
 

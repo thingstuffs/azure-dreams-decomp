@@ -1,3 +1,4 @@
+/* Select a carried familiar and a collar, update the status panel and open the assignment menu. */
 #include "script_symbols.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/menu_cache_stats.h"
@@ -122,7 +123,7 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt) {
             SD_Call(AUDIO_ACCEPT);
             if (prompt->actor_count != 0) {
                 if (begin_familiar_assignment(prompt) == NULL) {
-                    void (*previous)() = NODE_HEADER(prompt)->update_callback;
+                    void (*previous)(CachedFamiliarPrompt *prompt) = NODE_HEADER(prompt)->update_callback;
 
                     NODE_HEADER(prompt)->update_callback = retry_familiar_assignment;
                     prompt->previous_update = previous;
@@ -193,6 +194,7 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt) {
     }
 }
 
+/* For an occupied collar, return the first list index that maps to its slot. Keep the current index if the collar is empty or no entry matches. */
 s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors) {
     if (get_cached_player_familiar(slot) != NULL) {
         s32 index;

@@ -1,3 +1,4 @@
+/* Keep the actors in turn order and track tile occupancy. Check neighboring terrain and actors for movement, lifting and throwing. */
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
@@ -458,7 +459,7 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
     s32 tile_or_world_y;
     s32 center_x;
     u32 target_x;
-    u32 step;
+    u16 step;
     u32 tile_y;
     s16 clearance_result;
     s32 coord_or_height;
@@ -467,15 +468,11 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
     short *x_step;
     short *y_step;
     u16 height;
-    u32 target_y_u16;
+    u32 target_y;
     u32 center_y;
     u8 direction_arg;
-    s16 direction_copy;
     s32 query_tile_x;
-    s32 y_or_direction;
-    u16 *cell_flags_out;
-    u16 sprite_tile_x;
-    u16 sprite_tile_y;
+    s32 query_tile_y;
 
     /* The movement flags select one of eight tile offsets. */
     direction_bits = (move_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
@@ -484,95 +481,81 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
     x_steps = dir_step_x;
     x_step = x_steps + direction;
     coord_or_height = sprite->tile_x;
-    step = (u16)*x_step;
-    direction_copy = direction_arg;
+    step = *x_step;
     target_x = coord_or_height + step;
     map_limits = &g_game_work.map;
     next_x = target_x & 0xFFFF;
-    if (next_x != 0) {
-        if (((1 << map_limits->shiftX) - 1) >= next_x) {
-            y_step = &dir_step_y[direction];
-            coord_or_height = sprite->tile_y;
-            step = (u16)*y_step;
-            tile_or_world_y = coord_or_height + step;
-            coord_or_height = tile_or_world_y & 0xFFFF;
-            if (coord_or_height != 0) {
-                if (((1 << map_limits->shiftY) - 1) >= coord_or_height) {
-                    sprite_tile_x = sprite->tile_x;
-                    sprite_tile_y = sprite->tile_y;
-                    coord_or_height = sprite_tile_x;
-                    tile_y = sprite_tile_y;
-                    height = body->creature.ground_height;
-                    coord_or_height <<= TILE_SHIFT;
-                    center_x = coord_or_height + TILE_SIZE / 2;
-                    query_tile_x = (s16)center_x >> TILE_SHIFT;
-                    tile_y <<= TILE_SHIFT;
-                    center_y = tile_y + TILE_SIZE / 2;
-                    y_or_direction = (s16)center_y >> TILE_SHIFT;
-                    coord_or_height = (s16)(height - height_offset);
-                    clearance_result = clearance_word_coords(direction_copy, query_tile_x, y_or_direction,
-                                                             coord_or_height);
-                    if (clearance_result != 0) {
-                        y_or_direction = direction;
-                        cell_flags_out = &cell_flags;
-                        target_x = direction_x_offsets[direction] + center_x;
-                        tile_or_world_y = direction_y_offsets[direction] + center_y;
-                        get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y,
-                                                            y_or_direction, cell_flags_out);
-                        if ((cell_flags & (TILE_BLOCKED | TILE_HOLY_BEAM)) != 0) {
-                            clearance_result = MOVE_BLOCKED;
-                            return MOVE_BLOCKED;
-                        }
-                    } else {
-                        clearance_result = MOVE_BLOCKED;
-                        return MOVE_BLOCKED;
-                    }
-                    if (!((sprite->room_index >= 0) ||
-                          (room_index = find_active_room_at_tile((sprite->tile_x + (u16)*x_step) & 0xFFFF,
-                                                                 (sprite->tile_y + (u16)*y_step) & 0xFFFF),
-                           (room_index < 0)) ||
-                          !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) ||
-                          (clearance_result = MOVE_BLOCKED, ((body->creature.state_flags & ACTOR_PLAYER_SIDE) != 0)))) {
-                        return MOVE_BLOCKED;
-                    }
-                    if (cell_flags & TILE_OCCUPANT_COUNT_MASK) {
-                        target_x &= 0xFFFF;
-                        if (cell_flags & TILE_CHECK_HEIGHT) {
-                            u16 sample_x;
-                            sample_x = target_x;
-                            /* BYTES: target_x has 16 bits already. Without writing it back, it and sprite swap registers. */
-                            target_x = sample_x;
-                            target_y_u16 = tile_or_world_y & 0xFFFF;
-                            sampled_height = sample_terrain_surface_height(
-                                sample_x, target_y_u16, height - height_offset);
-                            query_tile_x = target_x >> TILE_SHIFT;
-                            y_or_direction = target_y_u16 >> TILE_SHIFT;
-                            target_height = sampled_height;
-                            if (target_height > TERRAIN_NO_FLOOR) {
-                                target_height = body->creature.ground_height;
-                            }
-                            if (find_eligible_actor_at_tile_and_height(body, query_tile_x, y_or_direction,
-                                                                       target_height) != NULL) {
-                                return MOVE_OCCUPIED;
-                            }
-                        } else {
-                            return MOVE_OCCUPIED;
-                        }
-                    } else {
-                        sampled_height = sample_terrain_surface_height(
-                            target_x, tile_or_world_y, height - height_offset);
-                    }
-                } else {
-                    return DIRECTIONAL_MOVE_UNAVAILABLE;
-                }
-            } else {
-                return DIRECTIONAL_MOVE_UNAVAILABLE;
+    if (next_x == 0 || next_x > (1 << map_limits->shiftX) - 1) {
+        return DIRECTIONAL_MOVE_UNAVAILABLE;
+    }
+
+    y_step = &dir_step_y[direction];
+    coord_or_height = sprite->tile_y;
+    step = *y_step;
+    tile_or_world_y = coord_or_height + step;
+    coord_or_height = tile_or_world_y & 0xFFFF;
+    if (coord_or_height == 0 || coord_or_height > (1 << map_limits->shiftY) - 1) {
+        return DIRECTIONAL_MOVE_UNAVAILABLE;
+    }
+
+    coord_or_height = sprite->tile_x;
+    tile_y = sprite->tile_y;
+    height = body->creature.ground_height;
+    coord_or_height <<= TILE_SHIFT;
+    center_x = coord_or_height + TILE_SIZE / 2;
+    query_tile_x = (s16)center_x >> TILE_SHIFT;
+    tile_y <<= TILE_SHIFT;
+    center_y = tile_y + TILE_SIZE / 2;
+    query_tile_y = (s16)center_y >> TILE_SHIFT;
+    coord_or_height = (s16)(height - height_offset);
+    clearance_result = clearance_word_coords(direction_arg, query_tile_x, query_tile_y, coord_or_height);
+    if (!clearance_result) {
+        return MOVE_BLOCKED;
+    }
+
+    target_x = direction_x_offsets[direction] + center_x;
+    tile_or_world_y = direction_y_offsets[direction] + center_y;
+    get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, direction, &cell_flags);
+    if ((cell_flags & (TILE_BLOCKED | TILE_HOLY_BEAM)) != 0) {
+        return MOVE_BLOCKED;
+    }
+
+    if (sprite->room_index < 0) {
+        u16 step_x = *x_step;
+        u16 step_y = *y_step;
+
+        room_index = find_active_room_at_tile((sprite->tile_x + step_x) & 0xFFFF,
+                                              (sprite->tile_y + step_y) & 0xFFFF);
+        if (room_index >= 0 && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) &&
+            !(body->creature.state_flags & ACTOR_PLAYER_SIDE)) {
+            return MOVE_BLOCKED;
+        }
+    }
+
+    if (cell_flags & TILE_OCCUPANT_COUNT_MASK) {
+        if (cell_flags & TILE_CHECK_HEIGHT) {
+            target_x &= 0xFFFF;
+            target_y = tile_or_world_y & 0xFFFF;
+            sampled_height = sample_terrain_surface_height(
+                target_x, target_y, height - height_offset);
+            query_tile_x = target_x >> TILE_SHIFT;
+            query_tile_y = target_y >> TILE_SHIFT;
+            target_height = sampled_height;
+            if (target_height > TERRAIN_NO_FLOOR) {
+                target_height = body->creature.ground_height;
+            }
+            if (find_eligible_actor_at_tile_and_height(body, query_tile_x, query_tile_y,
+                                                       target_height) != NULL) {
+                return MOVE_OCCUPIED;
             }
         } else {
-            return DIRECTIONAL_MOVE_UNAVAILABLE;
+            return MOVE_OCCUPIED;
         }
     } else {
-        return DIRECTIONAL_MOVE_UNAVAILABLE;
+        target_x &= 0xFFFF;
+        target_y = tile_or_world_y & 0xFFFF;
+        sampled_height = sample_terrain_surface_height(
+            target_x, target_y, height - height_offset);
     }
     if (sampled_height > TERRAIN_NO_FLOOR) {
         return DIRECTIONAL_MOVE_UNAVAILABLE;
@@ -703,7 +686,6 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
         }
     }
     return 0;
-    return 1;
 }
 
 /* Returns how many tiles a throw travels: to an occupied tile, short of an obstacle, or max_steps + 1. May set up a
@@ -958,7 +940,7 @@ void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
         if (created == NULL) {
             return LIFT_TARGET_NOT_CREATED;
         }
-        created->body.source_actor = actor;
+        created->body.carrier_or_attack_target = actor;
         if (actor == *active_source) {
             item_word = *(s32 *)entry;
             created->body.item = &held_item_record;

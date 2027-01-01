@@ -42,7 +42,7 @@ void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, 
         body->action_phase++;
         return;
     case KEWNE_IDLE_POSE_LAND:
-        if (body->height_offset.parts.high == 0) {
+        if (body->height_offset.w.i == 0) {
             u8 *frame;
             u8 *animation_table = kewne_idle_pose_direction_frames;
             sprite->frameTable = animation_table;

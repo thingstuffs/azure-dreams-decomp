@@ -1,3 +1,4 @@
+/* Open the fusion preview or explain why fusion is unavailable. Release the panels when the menu closes. */
 #include "engine/cd.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor/state.h"
@@ -75,8 +76,8 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index) 
 }
 
 /* When the owner's selection menu is ready, mark this menu for removal. */
-void *ensure_fusion_close(CachedFusionMenu *menu) {
-    void *selection = ensure_selection_menu_and_register_draw(menu->owner);
+ObjectNodeHeader *ensure_fusion_close(CachedFusionMenu *menu) {
+    ObjectNodeHeader *selection = ensure_selection_menu_and_register_draw(menu->owner);
 
     if (selection != NULL) {
         NODE_MARK_REMOVE(menu);

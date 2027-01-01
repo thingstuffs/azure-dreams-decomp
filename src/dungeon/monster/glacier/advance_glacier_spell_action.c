@@ -162,7 +162,7 @@ void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
 
         effect_object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (effect_object != NULL) {
-            SpellCastEffectBody *effect_state;
+            TimedActorVisualEffectBody *effect_state;
             SpriteFrameState *effect_sprite;
             ObjectPosition *effect_position;
             SpriteFrameState *owner_sprite;
@@ -171,7 +171,7 @@ void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             effect_state->ticks_remaining = 15;
             effect_object->update_callback = &update_timed_effect_depth_against_owner;
             effect_state->reference_position = position;
-            effect_state->facing = actor->creature.facing;
+            effect_state->source_facing_angle = actor->creature.facing;
             effect_sprite = effect_object->sprite;
             *effect_sprite = *sprite;
             effect_sprite->scale_x = effect_sprite->scale_y = ONE;

@@ -21,7 +21,7 @@ struct ObjectNodeHeader;
 
 /* Creates a wall monster on a tile, on the player's side if spawn_kind is 1. It starts as a Wall of Ice; the caller
  * sets the same species again with its stats. Returns its actor record, or NULL. */
-void *spawn_wall_of_ice(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
+ActorRecord *spawn_wall_of_ice(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *sprite;
     ObjectPosition *position;

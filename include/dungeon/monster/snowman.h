@@ -16,6 +16,7 @@ struct ObjectPosition;
 #include "shared/gpu_packets.h"
 #include "dungeon/actor.h"
 #include "common.h"
+#include "dungeon/monster/action_effects.h"
 #include "dungeon/monster/direction_offset.h"
 #include "shared/sprite_part_command.h"
 #include "shared/game_work.h"
@@ -47,28 +48,6 @@ struct ObjectPosition;
 
 struct SpriteFrameState;
 struct ObjectPosition;
-
-/* The converging sprite retains the origin and integrates its own velocity and acceleration. */
-typedef struct SnowmanConvergingSpriteBody {
-    SpriteColor base_color;
-    u8 pad_04[4];
-    s32 initial_color;
-    u8 pad_0C[8];
-    s16 effect_id;
-    u8 pad_16[0x1C];
-    s16 remaining;
-    s16 duration;
-    s16 target_x;
-    s16 target_y;
-    s16 target_z;
-    u8 pad_3C[4];
-    s32 velocity_x;
-    s32 velocity_y;
-    s32 velocity_z;
-    s32 acceleration_x;
-    s32 acceleration_y;
-    s32 acceleration_z;
-} SnowmanConvergingSpriteBody;
 
 typedef EffectDirectionOffsets SnowmanDirectionTable;
 
@@ -127,7 +106,7 @@ extern u8 snowman_cue_seek_done[];
 struct PointRecord;
 s32 draw_snowman_point_chain(struct PointRecord *point, struct ObjectPosition *position,
                              struct SpriteFrameState *unused_sprite);
-void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPosition *position,
+void move_and_shrink_fading_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                    struct SpriteFrameState *sprite);
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration,

@@ -198,7 +198,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (body->action_timer >= 10) {
             motion->velocity_z.v += WORLD_UNITS(1);
         } else {
-            motion->velocity_z.v = -body->height_offset.parts.high << 13;
+            motion->velocity_z.v = -body->height_offset.w.i << 13;
         }
         if (body->action_timer > 0 && !(actor_sprite->flags & SPRITE_OFFSCREEN)) {
             return;

@@ -157,13 +157,13 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                     scr->matrix_D0.t[2] = 0;
                     scr->sort_depth =
                         RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
-                    projection_matrix->t[2] = scr->sort_depth * 4;
+                    projection_matrix->t[2] = scr->sort_depth * SPRITE_Z_PER_OTZ;
                     scr->sort_depth -= 4;
                     if (scr->sort_depth >= GPU_ORDER_DEPTH_LIMIT) {
                         continue;
                     }
-                    scr->screen_origin.point.x -= 160;
-                    scr->screen_origin.point.y -= 120;
+                    scr->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+                    scr->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
 
                     scr->angles.vx = sprite->angle_x + (camera.vx >> 1);
                     scr->angles.vz = game_base->view.view_rotation_offset.vz + (sprite->angle_z - camera.vy);
@@ -249,10 +249,10 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                                         scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
                                     scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word,
                                                                    &scr->depth_cue, &scr->gte_flag);
-                                    projection_matrix->t[2] = scr->sort_depth * 4;
+                                    projection_matrix->t[2] = scr->sort_depth * SPRITE_Z_PER_OTZ;
                                     scr->sort_depth -= 3;
-                                    scr->screen_origin.point.x -= 160;
-                                    scr->screen_origin.point.y -= 120;
+                                    scr->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+                                    scr->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
                                     shadow_scale.vz = ((shadow_scale.vz - scr->position.vz) << 5) + ONE;
                                     if (shadow_scale.vz < 0) {
                                         shadow_scale.vz = 0;

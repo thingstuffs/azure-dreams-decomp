@@ -39,7 +39,7 @@ struct GroundTrailParticle {
     u16 height; /* terrain height reference resampled beneath the child, in integer world units */
     s16 timer; /* phase countdown in updates; a negative prior value advances the phase */
     s16 hit_state; /* target/blend control: negative skips the hit pause; positive selects render blend mode 1 */
-    s16 state; /* child phase; 0 drifts, phases below 2 rise/transform, 2 fades, 3 retires */
+    s16 motion_phase; /* child phase; 0 drifts, phases below 2 rise/transform, 2 fades, 3 retires */
 };
 
 /* Twenty-byte flat triangle allocated at the frame packet cursor by draw_jittered_triangle_trails.

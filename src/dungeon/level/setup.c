@@ -1,3 +1,4 @@
+/* Dungeon entry state, floor setup, player initialization, and opening camera movement. */
 #include "script_symbols.h"
 #include "shared/monster_ids.h"
 #include "dungeon/actor.h"
@@ -14,7 +15,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
-/* Dungeon entry state, floor setup, player initialization, and opening camera movement. */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/monster_resource_slots.h"
 #include "dungeon/menu/state.h"
@@ -56,7 +56,7 @@ static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y) {
 void init_dungeon_view(void) {
     GameWork *render_data = &g_game_work;
     GameView *render_state = &render_data->view;
-    void *light_matrix;
+    MATRIX *light_matrix;
 
     render_state->projection_distance = 512;
     SetGeomScreen(512);
@@ -313,17 +313,14 @@ void spawn_dungeon_player_and_init_camera(void) {
     dispatch = &runtime_dispatch_state;
 
     do {
-        if (!(dispatch->entry_flags & 1)) {
+        if (!(dispatch->entry_flags & DUNGEON_ENTRY_USE_SPAWN_TILE)) {
 retry_position:
             do {
             } while (select_dungeon_spawn_tile(&pos_x, &pos_y) < 0);
             if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY ||
-                test_resident_bit(F_veldil_dungeon_deatta) != 0) {
+                test_resident_bit(F_veldil_dungeon_deatta) != 0 ||
+                current_dungeon_floor != BELDO_ENCOUNTER_FLOOR) {
                 position_alias = position;
-                break;
-            }
-            position_alias = position;
-            if (current_dungeon_floor != BELDO_ENCOUNTER_FLOOR) {
                 break;
             }
             spawn_height_byte = sample_terrain_surface_height(tile_center(pos_x), tile_center(pos_y), TERRAIN_FROM_TOP);
@@ -428,8 +425,8 @@ retry_position:
     __builtin_memcpy(entity->creature.name, GAME_STATE->player_name, sizeof(entity->creature.name));
     entity->creature.pending_experience_low = 0;
     entity->creature.pending_experience_high = 0;
-    player->unk_DC[0] = object_color;
-    player->unk_DC[1] = object_color;
+    player->object_color_words[0] = object_color;
+    player->object_color_words[1] = object_color;
 
     pitch_presets = camera_pitch_presets;
     tile_x = sprite->tile_x;
@@ -630,7 +627,7 @@ void reset_monster_resource_slots(void) {
         record->cache_index = record_id;
         record_id += 1;
         record++;
-    } while (next_count < 4);
+    } while (next_count < MONSTER_CACHE_FLOOR_SLOTS);
     count = 0;
     record_type = MONSTER_SLOT_FAMILIAR;
     do {
@@ -650,27 +647,27 @@ void reset_monster_resource_slots(void) {
     record->factory = NULL;
 }
 
-/* Clears monster_resource_cache_ids[0..6], the cached sprite id of each monster resource slot. */
+/* Clear all seven entries in the monster code cache ID table. A queued read for a floor monster or familiar stores the negated species ID. */
 void clear_monster_resource_cache_ids(void) {
     s32 byte_index;
-    for (byte_index = 6; byte_index >= 0; byte_index--) {
+    for (byte_index = MONSTER_CACHE_SUMMONED; byte_index >= 0; byte_index--) {
         monster_resource_cache_ids[byte_index] = 0;
     }
 }
 
 /* Clear x and y together and z separately, leaving each vector's pad intact. */
 void clear_saved_view_vectors(void) {
-    SVECTOR *vectors = saved_view_vectors.v;
+    SavedViewVectors *vectors = &saved_view_vectors;
     s32 *words = (s32 *)vectors; /* BYTES: one word store clears x and y of a vector; two halfword stores compile differently */
 
     words[0] = 0;
-    vectors[0].vz = 0;
+    vectors->view_offset.vz = 0;
     words[2] = 0;
-    vectors[1].vz = 0;
+    vectors->view_rotation_offset.vz = 0;
     words[4] = 0;
-    vectors[2].vz = 0;
+    vectors->camera_position.vz = 0;
     words[6] = 0;
-    vectors[3].vz = 0;
+    vectors->camera_rotation.vz = 0;
 }
 
 /* Initial state_flags of the carried player record. */

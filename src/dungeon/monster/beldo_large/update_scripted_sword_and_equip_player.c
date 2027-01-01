@@ -15,7 +15,7 @@ void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, Obje
     ObjectPosition *object_position = object->position;
     ActorRecord *actor = NODE_BODY(object);
 
-    if (action->phase == 0) {
+    if (action->phase == SWORD_FOLLOW_KEWNE) {
         s16 *direction_offsets = beldo_large_direction_offsets;
 
         position->x.v = object_position->x.v;

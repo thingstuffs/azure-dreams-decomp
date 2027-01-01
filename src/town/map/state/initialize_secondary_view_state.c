@@ -11,12 +11,12 @@ void init_secondary_view_state(MapSecondaryCallbackState *view_state) {
     u16 initial_y;
 
     initial_x = g_game_work.view.view_offset.parts.vx;
-    view_state->target_x = initial_x;
-    view_state->saved_x = initial_x;
+    view_state->target_xy.parts.x = initial_x;
+    view_state->saved_xy.parts.x = initial_x;
 
     initial_y = g_game_work.view.view_offset.parts.vy;
-    view_state->target_y = initial_y;
-    view_state->saved_y = initial_y;
+    view_state->target_xy.parts.y = initial_y;
+    view_state->saved_xy.parts.y = initial_y;
 
     g_game_work.view.view_offset.parts.vz = 1024;
     view_state->target_z = 1024;

@@ -33,7 +33,8 @@ s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *item, s16
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if (entity->creature.species >= 1 && entity->creature.species <= MONSTER_FROG && !ITEM_TARGET_IS_RESUMED(entity)) {
+    if (entity->creature.species >= MONSTER_HIKEWNE && entity->creature.species <= MONSTER_FROG &&
+        !ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
         was_mp_empty = (entity->creature.state_flags >> 3) & 1;
         if (feed_actor_restore_mp(

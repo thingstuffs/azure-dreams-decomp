@@ -1,10 +1,11 @@
+/* Move and rotate the dungeon HUD, switch display styles and update the individual slots. */
 #include "shared/audio_commands.h"
 #include "dungeon/hud/display_updates.h"
 #include "dungeon/menu.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/hud/display_setup.h"
 
-#define HUD_STYLE_COUNT 3
+#define HUD_STYLE_COUNT (TOWER_HUD_OFF + 1)
 
 static __inline__ void install_menu_display_chain(DungeonMenuSetupBody *menu, s32 use_alt_order) {
     dungeon_menu_object->sprite = (SpriteFrameState *)link_indexed_entry_chain(
@@ -109,8 +110,8 @@ void set_menu_display_flags_from_cycle_index(DungeonMenuSetupBody *menu) {
 
     menu->switched_off = 0;
     state_or_flags = *menu->cycle_index_ptr;
-    flag_value = 1;
-    if (state_or_flags == 0) {
+    flag_value = TOWER_HUD_ROTATION_CLEAR; /* The off branch reuses this 1 for switched_off. */
+    if (state_or_flags == TOWER_HUD_ROTATION_SET) {
         state_or_flags = menu->target_display_flags;
         state_or_flags |= HUD_DISPLAY_ROTATED_VISIBLE;
     } else if (state_or_flags == flag_value) {

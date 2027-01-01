@@ -16,9 +16,9 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
 
     slot = buffer;
     memcpy(corner_flags, card_dialog_frame_flags, sizeof(corner_flags));
-    i = layout->layout_index * 4;
-    width = card_dev_dialog_layouts[i] * 12;
-    height = card_dev_dialog_layouts[i + 1] * 17;
+    i = layout->layout_index;
+    width = card_dev_dialog_layouts[i].columns * 12;
+    height = card_dev_dialog_layouts[i].line_count * 17;
     outer_width = width + 10;
     layout->width = width + 8;
     layout->height = height + 8;

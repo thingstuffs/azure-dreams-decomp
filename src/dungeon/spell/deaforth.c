@@ -447,7 +447,7 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
         body = NODE_BODY(obj);
         body->owner = source->owner;
         body->frame = 0;
-        variant = source->variant;
+        variant = source->color_tick;
         body->duration = 48;
         body->tick = variant;
         body->tip_band_angle = rand() % 0x1000;
@@ -472,9 +472,9 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *p
     s32 variant;
 
     obj->owner->child_updates++;
-    next_tick = obj->variant + 1;
+    next_tick = obj->color_tick + 1;
     obj->elapsed_ticks++;
-    obj->variant = next_tick;
+    obj->color_tick = next_tick;
     variant = next_tick;
     variant %= 7;
     variant_index = variant + 1;
@@ -569,7 +569,7 @@ ObjectNodeHeader *spawn_owner_random_variant_effect(FacingTravelSpell *owner, Ob
         part->elapsed_ticks = 0;
         roll = rand();
         sprite_entries = &seven_color_sprite_data;
-        part->variant = roll % 7;
+        part->color_tick = roll % 7;
         part->duration = owner->duration;
         part->target = owner->target;
         render = obj->sprite;
@@ -800,11 +800,12 @@ void update_deaforth_spell(FacingTravelSpell *body, ObjectPosition *position, Sp
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
-        if (body->timer < body->duration) {
-            break;
+        if (body->timer >= body->duration) {
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+            body->timer = 0;
+            body->spell.phase++;
         }
-        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        goto advance_phase;
+        break;
     case SEVEN_COLOR_ARRIVE:
         if (body->timer >= 16) {
             body->timer = 0;
@@ -812,13 +813,11 @@ void update_deaforth_spell(FacingTravelSpell *body, ObjectPosition *position, Sp
         }
         break;
     case SEVEN_COLOR_HEAL:
-        if (body->timer < 48) {
-            break;
+        if (body->timer >= 48) {
+            apply_random_hp_gain(owner->creature.target, body->spell.variant, owner);
+            body->timer = 0;
+            body->spell.phase++;
         }
-        apply_random_hp_gain(owner->creature.target, body->spell.variant, owner);
-advance_phase:
-        body->timer = 0;
-        body->spell.phase++;
         break;
     case SEVEN_COLOR_WAIT_PARTS:
         if (body->child_updates != 0) {

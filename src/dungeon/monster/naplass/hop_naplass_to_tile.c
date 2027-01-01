@@ -43,7 +43,7 @@ void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         jump_ticks = body->action_timer;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (jump_ticks != 0) {
             s32 target_x;
             s32 current_x;
@@ -62,9 +62,9 @@ void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         if (body->action_timer < 2) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

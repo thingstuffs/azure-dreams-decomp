@@ -25,10 +25,10 @@ s32 poll_selected_card_slot(void) {
         switch (operation) {
         case CARD_OPERATION_INFO:
             slot_flag = &dev_card_channel_completion_flags[0];
-            if (card_selected_channel != 0) {
+            if (card_selected_channel != DEV_CARD_PORT_ONE) {
                 slot_flag = &dev_card_channel_completion_flags[1];
             }
-            if (*slot_flag != 0) {
+            if (*slot_flag != DEV_CARD_LOAD_NEEDED) {
                 card_ui_operation_state = CARD_OPERATION_NONE;
                 status = CARD_STATUS_READY;
             } else if (((card_server__card_status(0) & 1) != 0) ||
@@ -45,13 +45,13 @@ s32 poll_selected_card_slot(void) {
         case CARD_OPERATION_LOAD:
             selected_channel = card_selected_channel;
             completion_flag = dev_card_channel_completion_flags;
-            if (selected_channel != 0) {
+            if (selected_channel != DEV_CARD_PORT_ONE) {
                 completion_flag++;
                 status = CARD_STATUS_CHANGED;
             } else {
                 status = CARD_STATUS_CHANGED;
             }
-            *completion_flag = 1;
+            *completion_flag = DEV_CARD_LOAD_DONE;
             card_ui_operation_state = CARD_OPERATION_NONE;
             break;
         default:

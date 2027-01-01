@@ -7,8 +7,7 @@
 #include "town/map/state.h"
 #include "engine/script.h"
 
-/* Changes a town prop's animation on each use by the player: one use plays source 1 and then 2, the next plays
- * source 0. */
+/* One use plays activate, then after_activation once the animation finishes. The next use plays reset. */
 void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unused_position,
                                      SpriteFrameState *sprite) {
     SpriteSourceEntry *source;
@@ -17,7 +16,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
     switch (self->phase) {
     case 0:
         if (is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self)) {
-            source = self->tail.sprite_prop.sources[1];
+            source = self->tail.sprite_prop.activate;
             select_record_entry_and_value(sprite, source, 0);
             self->phase++;
             return;
@@ -25,7 +24,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
         return;
     case 1:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            source = self->tail.sprite_prop.sources[2];
+            source = self->tail.sprite_prop.after_activation;
             select_record_entry_and_value(sprite, source, 0);
             self->phase++;
             return;
@@ -41,7 +40,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
         if (!(is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self))) {
             return;
         }
-        source = self->tail.sprite_prop.sources[0];
+        source = self->tail.sprite_prop.reset;
         select_record_entry_and_value(sprite, source, 0);
         self->phase++;
         return;

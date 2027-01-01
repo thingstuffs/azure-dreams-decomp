@@ -49,7 +49,7 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
             indicators->second_target_z = -176;
         }
 
-        for (child_index = 1; child_index >= 0; child_index--) {
+        for (child_index = PAY_LINE_LOW_X; child_index >= PAY_LINE_HIGH_X; child_index--) {
             child_obj = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (child_obj != NULL) {
                 child_state = NODE_BODY(child_obj);
@@ -86,7 +86,7 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
     } else {
         indicators->blink_color = COLOR_WHITE;
     }
-    if (indicators->owner->bet >= indicators->threshold) {
+    if (indicators->owner->bet >= indicators->minimum_bet) {
         s32 first_step = (indicators->first_target_z - indicators->first.vz) >> 1;
         s32 second_step = (indicators->second_target_z - indicators->second.vz) >> 1;
 

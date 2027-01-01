@@ -1,3 +1,4 @@
+/* Ask whether to leave the floor from a marked tile, or show a notice when no item action is available. */
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/menu_cache_close.h"
@@ -44,9 +45,9 @@ void init_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner) {
         menu->selected_item = selected;
     }
     if (menu->held_item != NULL) {
-        menu->selected_slot = 0;
+        menu->selected_slot = ITEM_ACTION_HELD;
     } else {
-        menu->selected_slot = 1;
+        menu->selected_slot = ITEM_ACTION_FLOOR;
     }
 }
 
@@ -55,11 +56,11 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
 
     if (node != NULL) {
         CachedItemActionMenu *menu = NODE_BODY(node);
-        void *callback;
+        void (*callback)(CachedItemActionMenu *);
 
         clear_win_sw0_resident_bit();
         init_item_action(menu, owner);
-        if (menu->selected_item != NULL && menu->selected_slot == 1 &&
+        if (menu->selected_item != NULL && menu->selected_slot == ITEM_ACTION_FLOOR &&
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
             set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
             call_message_mode_handler();
@@ -77,6 +78,7 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
     return node;
 }
 
+/* The first answer requests a floor exit. Either answer removes this notice without closing a parent menu. */
 void poll_item_action_notice(CachedItemActionMenu *menu) {
     s32 result = poll_window_switch_flags();
 

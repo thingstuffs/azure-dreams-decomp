@@ -22,7 +22,6 @@
 /* Uses a defense item: raises defense by 1 if it is not lowered, and restores 1 point of lowered defense. The
  * player's use is deferred. */
 s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
-    u32 current_stat_copy;
     u8 current_stat;
     u8 stat;
 
@@ -51,8 +50,7 @@ s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *item, s1
     }
 
     current_stat = entity->creature.current_defense;
-    current_stat_copy = current_stat & 0xFF;
-    if (current_stat_copy < ACTOR_STAT_MAX && current_stat_copy < entity->creature.base_defense) {
+    if (current_stat < ACTOR_STAT_MAX && current_stat < entity->creature.base_defense) {
         entity->creature.current_defense = current_stat + 1;
     }
 

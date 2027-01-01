@@ -85,7 +85,7 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
         } else {
             actor->fall_ticks = 0;
         }
-        actor->height_offset.value += position->velocity_z.v;
+        actor->height_offset.v += position->velocity_z.v;
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             facing = VIEW_DIRECTION(actor_base->creature.facing);
@@ -134,10 +134,10 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
                         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor_base->creature.ground_height - HEIGHT_STEP) -
                         actor_base->creature.ground_height;
-                    if (actor->height_offset.parts.high > (hover_ground_offset + HOVER_HEIGHT)) {
-                        actor->height_offset.parts.high -= HOVER_STEP;
-                    } else if (actor->height_offset.parts.high < (hover_ground_offset - 42)) {
-                        actor->height_offset.parts.high += HOVER_STEP;
+                    if (actor->height_offset.w.i > (hover_ground_offset + HOVER_HEIGHT)) {
+                        actor->height_offset.w.i -= HOVER_STEP;
+                    } else if (actor->height_offset.w.i < (hover_ground_offset - 42)) {
+                        actor->height_offset.w.i += HOVER_STEP;
                     }
                 }
             } else {
@@ -147,8 +147,8 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
                     ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                   actor_base->creature.ground_height - HEIGHT_STEP);
                     ground_offset_2 = ground_height - actor_base->creature.ground_height;
-                    if (ground_offset_2 < actor->height_offset.parts.high) {
-                        actor->height_offset.parts.high = ground_offset_2;
+                    if (ground_offset_2 < actor->height_offset.w.i) {
+                        actor->height_offset.w.i = ground_offset_2;
                         actor->fall_ticks = 0;
                         position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -162,14 +162,14 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
             actor_base->creature.state_flags &= ~ACTOR_GROUNDED;
             if (!(actor_base->creature.state_flags & ACTOR_HOVERING)) {
                 actor->tail.scratch.kid.bob_frame = 0;
-                actor->height_offset.parts.high -= bob_offset;
+                actor->height_offset.w.i -= bob_offset;
                 bob_offset = 0;
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                     hidden_ground_height = sample_terrain_surface_height(
                         position->x.w.i, position->y.w.i, actor_base->creature.ground_height - HEIGHT_STEP);
                     hidden_landing_offset = hidden_ground_height - actor_base->creature.ground_height;
-                    if (hidden_landing_offset < actor->height_offset.parts.high) {
-                        actor->height_offset.parts.high = hidden_landing_offset;
+                    if (hidden_landing_offset < actor->height_offset.w.i) {
+                        actor->height_offset.w.i = hidden_landing_offset;
                         actor->fall_ticks = 0;
                         position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -196,11 +196,11 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
                         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor_base->creature.ground_height - HEIGHT_STEP) -
                         actor_base->creature.ground_height;
-                    height_offset = actor->height_offset.parts.high;
+                    height_offset = actor->height_offset.w.i;
                     if (height_offset > (hidden_hover_offset + HOVER_HEIGHT)) {
-                        actor->height_offset.parts.high -= HOVER_STEP;
+                        actor->height_offset.w.i -= HOVER_STEP;
                     } else if (height_offset < (hidden_hover_offset - 42)) {
-                        actor->height_offset.parts.high += HOVER_STEP;
+                        actor->height_offset.w.i += HOVER_STEP;
                     }
                 }
             }
@@ -213,11 +213,11 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *position, 
                                                         tile_center(sprite->tile_y),
                                                         actor_base->creature.ground_height - HEIGHT_STEP);
             if (tile_height < TERRAIN_NO_FLOOR) {
-                actor->height_offset.parts.high += actor_base->creature.ground_height - tile_height;
+                actor->height_offset.w.i += actor_base->creature.ground_height - tile_height;
                 actor_base->creature.ground_height = tile_height;
             }
         }
-        position->z.w.i = actor_base->creature.ground_height + actor->height_offset.parts.high + bob_offset;
+        position->z.w.i = actor_base->creature.ground_height + actor->height_offset.w.i + bob_offset;
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

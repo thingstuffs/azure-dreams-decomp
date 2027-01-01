@@ -32,7 +32,7 @@ void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition 
 /* start_jump_after_delay.c */
 void start_jump_after_delay(struct TownObjectRecord *object, ObjectPosition *motion);
 
-/* get_facing_sector.c */
+/* facing_animation.c */
 u32 get_facing_sector(s32 angle);
 
 /* initialize_object_animation_and_facing.c */
@@ -56,11 +56,11 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords);
 /* move_person_toward_sample.c */
 void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *position);
 
-/* update_person_jump_at_speed_10.c */
+/* jump_motion.c */
 void update_person_jump_at_speed_10(TownObjectRecord *jump_state, struct ObjectPosition *position,
                                     struct SpriteFrameState *sprite);
 
-/* update_jump_motion.c */
+/* jump_motion.c */
 void update_jump_motion(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite,
                         s16 jump_velocity);
 

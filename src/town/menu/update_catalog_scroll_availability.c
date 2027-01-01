@@ -9,14 +9,14 @@ void update_catalog_scroll_availability(CatalogDisplay *display) {
     unsigned char flags;
 
     if (catalog_scroll_offset != 0) {
-        display->scroll_direction_mask |= 1;
+        display->scroll_direction_mask |= CATALOG_CAN_SCROLL_UP;
     } else {
-        display->scroll_direction_mask &= 0xFE;
+        display->scroll_direction_mask &= ~CATALOG_CAN_SCROLL_UP;
     }
     if (catalog_scroll_offset < ((catalog_detail_texts[display->selected_entry].count - CATALOG_VISIBLE_LINES) << 4)) {
-        flags = display->scroll_direction_mask | 2;
+        flags = display->scroll_direction_mask | CATALOG_CAN_SCROLL_DOWN;
     } else {
-        flags = display->scroll_direction_mask & 0xFD;
+        flags = display->scroll_direction_mask & ~CATALOG_CAN_SCROLL_DOWN;
     }
     display->scroll_direction_mask = flags;
 }

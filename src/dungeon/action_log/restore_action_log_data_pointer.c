@@ -4,5 +4,5 @@
 
 /* Puts the action log's data pointer back to its first entry. */
 void restore_action_log_data_pointer(void) {
-    GAME_STATE->log.data = GAME_STATE->log.entries;
+    GAME_STATE->log.active_entries = GAME_STATE->log.entries;
 }

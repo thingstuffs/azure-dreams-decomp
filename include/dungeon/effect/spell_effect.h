@@ -107,6 +107,8 @@ typedef struct BoltBurst {
     ObjectPosition position_snapshot;
 } BoltBurst;
 
+enum BoltCameraReturn { BOLT_KEEP_CAMERA = 0, BOLT_RESTORE_REFERENCE = 9 };
+
 /* Body of the sprites the directional spell leaves along its path: the spell, a delay before the sprite is
  * drawn, the phase and the animation interval. */
 typedef struct DelayedSpellSprite {
@@ -143,7 +145,7 @@ typedef struct PulsingOrbSpell {
     u8 reserved_8c[4];
     s16 shrinking;
     s16 pulse_ticks;
-    s16 pulse_period;
+    s16 pulse_half_period;
     u16 pulse_step;
     u8 reserved_98[4];
     s16 flash_done;
@@ -214,7 +216,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
  * caster, waits, plays a sound and retires when the effect and the tile animation have ended. */
 typedef struct SevenBySevenTileSpellBody {
     SpellEffectHeader spell;
-    void *brightening_effect;
+    struct BrighteningFadeBody *brightening_effect;
     u8 pad_10[0xC];
     s16 delay;
 } SevenBySevenTileSpellBody;
@@ -225,11 +227,11 @@ typedef struct ScreenTransitionSpellBody {
     SpellEffectHeader spell;
     struct ScreenTransitionEffectBody *child;
     u8 pad_10[0xA];
-    s16 timer_1A;
-    s16 timer_1C;
+    s16 tint_restore_ticks;
+    s16 audio_cue_countdown;
     u8 pad_1E[2];
-    s16 phase_20;
-    s16 timer_22;
+    s16 tint_dimming;
+    s16 tint_dim_ticks;
 } ScreenTransitionSpellBody;
 
 /* SpellEffectHeader.phase of the shots that can miss. */

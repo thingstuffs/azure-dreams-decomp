@@ -44,7 +44,7 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - TILE_SIZE / 2;
@@ -53,10 +53,10 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) / body->action_count;
             body->action_work.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

@@ -192,7 +192,7 @@ enum BlindSpellPhase {
     BLIND_SPELL_FINISH = 6, /* wait until no part was updated, then remove */
 };
 
-/* Actor33.flags7A tracks registration of the LoBlind projectile. */
+/* Actor33.draw_flags tracks registration of the LoBlind projectile. */
 #define LOBLIND_DRAW_REGISTERED 4 /* Register the subtractive sprite only once after release */
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
@@ -225,7 +225,7 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
     offsets = dungeon_18f4800_offsets;
     owner = NODE_HEADER(caster);
     owner_motion = owner->position;
-    spell->timer82++;
+    spell->finish_timer++;
     switch (spell->spell.phase) {
     case BLIND_SPELL_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
@@ -256,13 +256,13 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
             return;
         }
         callback_owner = NODE_HEADER(spell);
-        if (!(spell->flags7A & LOBLIND_DRAW_REGISTERED)) {
+        if (!(spell->draw_flags & LOBLIND_DRAW_REGISTERED)) {
             register_node(callback_owner, project_sprite_chain);
             sprite->tpage_abr = BLEND_SUBTRACT;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            spell->flags7A |= LOBLIND_DRAW_REGISTERED;
+            spell->draw_flags |= LOBLIND_DRAW_REGISTERED;
         }
         if (caster->creature.target != NULL) {
             target_position = NODE_HEADER(caster->creature.target)->position;
@@ -291,7 +291,7 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
         y_step = &steps[spell->direction];
         position->velocity_y.v = y_step->y << 16;
         position->velocity_z.v = ((spell->target_z << 16) - position->z.v) / spell->countdown;
-        spell->timer82 = 0;
+        spell->finish_timer = 0;
         spell->spell.phase++;
         return;
 
@@ -342,10 +342,10 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
                 sprite->color.c.r = 0x20;
                 sprite->color.c.g = 0x20;
                 sprite->color.c.b = 0x20;
-                spell->step88 = 600;
+                spell->scale_decrement = 600;
                 spell->color_step = 2;
                 spell->angular_velocity = 400;
-                spell->timer84 = 0;
+                spell->impact_timer = 0;
                 spell->spell.phase++;
                 sprite->depth_bias = 100;
                 play_sound_if_enabled(cue_command);
@@ -354,7 +354,7 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
 state1_cleanup:
             unlink_node(NODE_HEADER(spell));
             spell->spell.phase = BLIND_SPELL_FINISH;
-            spell->timer82 = spell->timer84 = 0;
+            spell->finish_timer = spell->impact_timer = 0;
             return;
         }
         position->x.v += position->velocity_x.v;
@@ -363,27 +363,27 @@ state1_cleanup:
         return;
 
     case BLIND_SPELL_GROW:
-        spell->timer84++;
-        if (spell->timer84 < 5) {
+        spell->impact_timer++;
+        if (spell->impact_timer < 5) {
             sprite->scale_y += 3000;
             sprite->scale_x = sprite->scale_y;
         } else if (sprite->scale_x >= 0x1001) {
             if (sprite->scale_x >= 0x2EE1) {
-                spell->step88 = 700;
+                spell->scale_decrement = 700;
             }
             if (sprite->scale_x >= 0x2711) {
-                spell->step88 = 500;
+                spell->scale_decrement = 500;
             } else if (sprite->scale_x >= 0x2001) {
-                spell->step88 = 200;
+                spell->scale_decrement = 200;
             } else if (sprite->scale_x >= 0x1801) {
-                spell->step88 = 120;
+                spell->scale_decrement = 120;
             } else if (sprite->scale_x >= 0x1001) {
-                spell->step88 = 60;
+                spell->scale_decrement = 60;
             } else if (sprite->scale_x >= 0x801) {
-                spell->step88 = 40;
+                spell->scale_decrement = 40;
             }
-            sprite->scale_x -= spell->step88;
-            sprite->scale_y -= spell->step88;
+            sprite->scale_x -= spell->scale_decrement;
+            sprite->scale_y -= spell->scale_decrement;
         }
         sprite->angle_z += spell->angular_velocity;
         spell->angular_velocity += 20;
@@ -398,8 +398,8 @@ state1_cleanup:
             sprite->color.c.g += spell->color_step;
             sprite->color.c.b += spell->color_step;
         }
-        if (spell->timer84 >= 81) {
-            spell->timer82 = spell->timer84 = 0;
+        if (spell->impact_timer >= 81) {
+            spell->finish_timer = spell->impact_timer = 0;
             spell->spell.phase++;
         }
         for (particle_count = 0; particle_count < 2; particle_count++) {
@@ -427,11 +427,11 @@ state1_cleanup:
         }
 
         sprite->angle_z += spell->angular_velocity;
-        spell->timer84 += 2;
-        if (spell->timer84 >= 61) {
+        spell->impact_timer += 2;
+        if (spell->impact_timer >= 61) {
             s32 duration;
             s32 chance;
-            spell->timer84 = 40;
+            spell->impact_timer = 40;
             spell->spell.phase++;
             if (try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WIND, caster) == 0) {
                 s32 random_bonus;
@@ -446,8 +446,8 @@ state1_cleanup:
 
     case BLIND_SPELL_SHRINK:
         if (sprite->scale_x >= 51) {
-            sprite->scale_x -= spell->step88 * 2;
-            sprite->scale_y -= spell->step88 * 2;
+            sprite->scale_x -= spell->scale_decrement * 2;
+            sprite->scale_y -= spell->scale_decrement * 2;
         }
         sprite->angle_z += spell->angular_velocity;
         if (sprite->color.c.r >= 7) {
@@ -455,9 +455,9 @@ state1_cleanup:
             sprite->color.c.g -= 4;
             sprite->color.c.b -= 4;
         }
-        spell->timer84 -= 2;
-        if (spell->timer84 <= 0) {
-            spell->timer82 = spell->timer84 = 0;
+        spell->impact_timer -= 2;
+        if (spell->impact_timer <= 0) {
+            spell->finish_timer = spell->impact_timer = 0;
             spell->spell.phase++;
             return;
         }
@@ -465,12 +465,12 @@ state1_cleanup:
 
     case BLIND_SPELL_FINISH: {
         s32 old_timer;
-        old_timer = spell->timer82;
-        spell->timer82 = old_timer + 1;
+        old_timer = spell->finish_timer;
+        spell->finish_timer = old_timer + 1;
         if ((s16)(old_timer + 1) >= 21) {
             s32 child_updated;
             child_updated = actor_effect_particle_update_flag[0];
-            spell->timer82 = old_timer;
+            spell->finish_timer = old_timer;
             if (child_updated == 0) {
                 g_dungeon_status.active_actor = NULL;
                 NODE_MARK_REMOVE(spell);

@@ -23,7 +23,7 @@ enum KeimaRaceStage {
     KEIMA_RACE_LEAVE = 10
 };
 
-/* TownPlayerRecord.state on the race track */
+/* TownPlayerRecord.ride_decision_or_race_phase on the race track */
 enum KeimaPlayerState {
     KEIMA_PLAYER_STANDS = 0,
     KEIMA_PLAYER_SETS_OFF = 1, /* the camera swings round in this state and the next */

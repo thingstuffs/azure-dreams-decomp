@@ -37,8 +37,8 @@ void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body
         body->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
-        if (body->hit_state == 0) {
-            body->hit_state = 1;
+        if (body->hit_state == BLUME_AIRBORNE) {
+            body->hit_state = BLUME_GROUND_HIT;
             body->lifetime = 0;
         }
     }

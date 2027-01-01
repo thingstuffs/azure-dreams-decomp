@@ -1,0 +1,48 @@
+{
+  "module": "dungeon_player_frog_frog_input",
+  "runtime_views": {
+    "D_80082EB0": {
+      "symbol": "D_80082EB0",
+      "kind": "runtime_data",
+      "vma": 2148019888,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_frog_frog_input.imports.json",
+      "declaration": "include/dungeon/player.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_frog_frog_input.imports.json",
+      "declaration": "include/dungeon/player.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_frog_frog_input.imports.json",
+      "declaration": "include/dungeon/player.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80082EB0": "word_default",
+    "D_80083160": "word_default",
+    "D_80083460": "word_default",
+    "D_800DD274": "retail_string",
+    "D_800DD830": "retail_string",
+    "D_800E3544": "word_default",
+    "D_800E4938": "word_default"
+  },
+  "address_only_anchors": {}
+}

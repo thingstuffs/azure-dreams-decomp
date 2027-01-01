@@ -25,6 +25,11 @@ typedef struct TerrainSeekingPointBody {
     s32 z_velocity;
 } TerrainSeekingPointBody;
 
+enum DewallFlickerPhase {
+    DEWALL_BASE_U = 0,
+    DEWALL_SHIFTED_U = 1,
+};
+
 /* Target travel, particle emission, and timed color state for the spell callback. */
 typedef struct TargetParticleStatusSpellBody {
     SpellEffectHeader spell;
@@ -42,7 +47,7 @@ typedef struct TargetParticleStatusSpellBody {
     u8 pad_86[0x2];
     s16 burst_started;
     u8 pad_8A[0x12];
-    s16 quad_marker;
+    s16 orbit_quad_tag;
     u8 pad_9E[0x2];
     s16 flicker_phase;
     SpritePartTexture sprite_part;

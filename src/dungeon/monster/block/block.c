@@ -95,17 +95,17 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
         break;
     case BLOCK_SPELL_SHRINK_AND_FADE:
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        effect->timer--;
+        effect->shrink_ticks_left--;
         sprite->scale_x -= 0x190;
         sprite->scale_y -= 0x190;
-        fade_brightness = (effect->timer << 7) /
+        fade_brightness = (effect->shrink_ticks_left << 7) /
                           effect->duration;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_brightness;
         break;
     }
 
     sprite->angle_z += 0x190;
-    if (effect->timer <= 0) {
+    if (effect->shrink_ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -260,20 +260,20 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
         entity->fall_ticks++;
     }
 
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
-            if (entity->height_offset.parts.high + ground_height < floor_height) {
+            if (entity->height_offset.w.i + ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    entity->height_offset.value = 0;
+                    entity->height_offset.v = 0;
                 } else {
-                    entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
+                    entity->height_offset.w.i = floor_height - actor->creature.ground_height;
                 }
 
                 position->velocity_z.v = 0;
@@ -285,7 +285,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                              tile_center(sprite->tile_y),
                                                              actor->creature.ground_height - HEIGHT_STEP);
-                entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                entity->height_offset.w.i += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
         } else {
@@ -296,7 +296,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     }
 
     position->z.w.i =
-        actor->creature.ground_height + entity->height_offset.parts.high;
+        actor->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -753,7 +753,7 @@ void walk_block_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrame
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_block_turn;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
         }
     }
 }
@@ -789,7 +789,7 @@ void update_block_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         move_frames = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (move_frames != 0) {
             velocity_x = sprite->tile_x;
             coord_or_frames = position->x.w.i;
@@ -807,39 +807,39 @@ void update_block_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             position->velocity_y.v = velocity_y;
             if (body->action_data.halves.low == MOVE_UP) {
                 body->action_work.height = (0 - rsin(body->action_count * 0x155)) << 9;
-                body->height_offset.value += body->action_work.height;
+                body->height_offset.v += body->action_work.height;
             } else {
                 position->velocity_z.v = 0;
                 height_frame = body->action_count;
                 switch (height_frame) {
                 case 6:
-                    body->height_offset.value =
+                    body->height_offset.v =
                         -0x20000 - ((body->action_data.halves.high - body->tail.scratch.block.saved_height) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case HOP_FRAMES:
-                    body->height_offset.value =
+                    body->height_offset.v =
                         0 - ((body->action_data.halves.high - body->tail.scratch.block.saved_height) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case 4:
                     scaled_height_delta = (body->action_data.halves.high - body->tail.scratch.block.saved_height) * 3;
-                    body->height_offset.value = 0 - ((scaled_height_delta / 4) << 16);
+                    body->height_offset.v = 0 - ((scaled_height_delta / 4) << 16);
                     actor->creature.state_flags &= ~ACTOR_GROUNDED;
                     break;
                 case 3:
-                    body->height_offset.value =
+                    body->height_offset.v =
                         0 - ((((body->action_data.halves.high - body->tail.scratch.block.saved_height) * 2) / 5) << 16);
                     break;
                 default:
-                    body->height_offset.value = 0;
+                    body->height_offset.v = 0;
                     break;
                 }
             }
         }
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -996,7 +996,7 @@ void update_block_spell_cast(ActorRecord *body, ObjectPosition *position,
 
             init_additive_gray_sprite(cast_flash_node, body, position);
             effect_body = NODE_BODY(cast_flash_node);
-            effect_body->timer = BLOCK_SPELL_SHRINK_TICKS;
+            effect_body->shrink_ticks_left = BLOCK_SPELL_SHRINK_TICKS;
             effect_body->duration = BLOCK_SPELL_SHRINK_TICKS;
             effect_position = cast_flash_node->position;
             cast_flash_node->update_callback = expand_then_shrink_effect;
@@ -1391,14 +1391,14 @@ void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unu
                                  SpriteFrameState *sprite) {
     sprite->angle_z += 0x320;
     sprite->color.c.r =
-        (effect->red * effect->ticks) / 5;
+        (effect->red * effect->fade_ticks_left) / 5;
     sprite->color.c.g =
-        (effect->green * effect->ticks) / 5;
+        (effect->green * effect->fade_ticks_left) / 5;
     sprite->color.c.b =
-        (effect->blue * effect->ticks) / 5;
+        (effect->blue * effect->fade_ticks_left) / 5;
 
-    effect->ticks--;
-    if (effect->ticks <= 0) {
+    effect->fade_ticks_left--;
+    if (effect->fade_ticks_left <= 0) {
         ObjectFlagBlock *global_flags = &object_flag_block;
 
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -1418,7 +1418,7 @@ void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectP
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         fade = NODE_BODY(effect);
-        fade->ticks = 5;
+        fade->fade_ticks_left = 5;
         effect->update_callback = fade_timed_primitive_effect;
         register_node(effect, project_sprite_chain);
         effect_sprite = effect->sprite;
@@ -1837,12 +1837,12 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
             return;
         }
     } else {
-        game_work->view.tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / task->ticks;
-        game_work->view.tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / task->ticks;
-        game_work->view.tint.parts.b +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / task->ticks;
+        game_work->view.tint.c.r +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / task->ticks;
+        game_work->view.tint.c.g +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / task->ticks;
+        game_work->view.tint.c.b +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {
@@ -1909,12 +1909,12 @@ void update_block_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;

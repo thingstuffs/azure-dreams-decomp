@@ -14,7 +14,8 @@ void tick_enabled_sequence_tracks(void) {
 /* Sound timer event: ticks the sequence tracks and, every 11th time, updates voice modulation. Guarded against
  * reentry. */
 long long tick_sequences_and_service_voices(void) {
-    if ((audio_timer_update_enabled.value != 0) && (audio_update_guard == AUDIO_UPDATE_IDLE)) {
+    if ((audio_timer_update_enabled.sequence_and_voice_updates_enabled != 0) &&
+        (audio_update_guard == AUDIO_UPDATE_IDLE)) {
         audio_update_guard = AUDIO_UPDATE_BUSY;
         tick_enabled_sequence_tracks();
         if (audio_maintenance_ticks.ticks >= 11) {

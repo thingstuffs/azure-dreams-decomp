@@ -1430,7 +1430,7 @@
       "vma": 2149359168,
       "view_bytes": 28,
       "owner": "resident_runtime:slus",
-      "declaration": "src/dungeon/effect/mesh/wave.c",
+      "declaration": "src/dungeon/spell/losleep.c",
       "kind": "runtime_data",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     }

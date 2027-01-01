@@ -88,7 +88,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         SELECT_VIEW_FRAMES(sprite, viper_staged_leap_frames, actor->creature.facing);
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         position->velocity_z.v = WORLD_UNITS(-12);
         body->action_phase++;
@@ -96,7 +96,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
     case VIPER_ATTACK_LEAP:
         vertical_speed = position->velocity_z.v + WORLD_UNITS(2);
         position->velocity_z.v = vertical_speed;
-        body->height_offset.value += vertical_speed;
+        body->height_offset.v += vertical_speed;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -124,9 +124,9 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
 
                 effect->update_callback = &fade_and_expire_viper_trail;
                 register_node(effect, &draw_fading_linked_quads);
-                trail->x1 = body->tail.scratch.viper.attach_position.vx;
-                trail->y1 = body->tail.scratch.viper.attach_position.vy;
-                trail->z1 = body->tail.scratch.viper.attach_position.vz;
+                trail->endpoints[1].vx = body->tail.scratch.viper.attach_position.vx;
+                trail->endpoints[1].vy = body->tail.scratch.viper.attach_position.vy;
+                trail->endpoints[1].vz = body->tail.scratch.viper.attach_position.vz;
                 if (get_sprite_attachment_offset(sprite->source, sprite,
                                                  &body->tail.scratch.viper.attach_position, 0) == NULL) {
                     body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
@@ -135,13 +135,13 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
 
                 effect_coord = body->tail.scratch.viper.attach_position.vx + position->x.w.i;
                 body->tail.scratch.viper.attach_position.vx = effect_coord;
-                trail->x0 = effect_coord;
+                trail->endpoints[0].vx = effect_coord;
                 effect_coord = body->tail.scratch.viper.attach_position.vy + position->y.w.i;
                 body->tail.scratch.viper.attach_position.vy = effect_coord;
-                trail->y0 = effect_coord;
+                trail->endpoints[0].vy = effect_coord;
                 effect_coord = body->tail.scratch.viper.attach_position.vz + position->z.w.i;
                 body->tail.scratch.viper.attach_position.vz = effect_coord;
-                trail->z0 = effect_coord;
+                trail->endpoints[0].vz = effect_coord;
                 trail->facing = actor->creature.facing;
                 trail->width = 16;
                 trail->height = 16;

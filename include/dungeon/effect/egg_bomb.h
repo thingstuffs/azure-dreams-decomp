@@ -4,6 +4,12 @@
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
 
+enum EggBombPhase {
+    EGG_BOMB_SUMMON = 0,
+    EGG_BOMB_WAIT = 1,
+    EGG_BOMB_QUEUE_ACTION = 2
+};
+
 /* Body of the object that spawns and tracks the egg bomb monster. */
 typedef struct EggBombBody {
     DungeonItemEntry item;

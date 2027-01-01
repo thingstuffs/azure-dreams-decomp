@@ -1,0 +1,63 @@
+{
+  "module": "town_map_map_read_lists",
+  "runtime_views": {
+    "D_800718B0": {
+      "symbol": "D_800718B0",
+      "kind": "runtime_data",
+      "vma": 2147948720,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_map_read_lists.imports.json",
+      "declaration": "include/town/map.h"
+    },
+    "D_800718E4": {
+      "symbol": "D_800718E4",
+      "kind": "runtime_data",
+      "vma": 2147948772,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_map_read_lists.imports.json",
+      "declaration": "include/town/map.h"
+    },
+    "D_80082E78": {
+      "symbol": "D_80082E78",
+      "kind": "runtime_data",
+      "vma": 2148019832,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_map_read_lists.imports.json",
+      "declaration": "include/town/map.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_800718B0": "word_default",
+    "D_800718E4": "word_default",
+    "D_80082E78": "word_default",
+    "D_800D1A0C": "word_default",
+    "D_800D1D1C": "word_default",
+    "D_800D1D24": "word_default",
+    "D_800D1D2C": "word_default",
+    "D_800D1D54": "word_default",
+    "D_800D1D5C": "word_default",
+    "D_800D1D64": "word_default",
+    "D_800D1D6C": "word_default",
+    "D_800D1DB4": "word_default",
+    "D_800D1DBC": "word_default",
+    "D_800D1DC4": "word_default",
+    "D_800D1DCC": "word_default",
+    "D_800D1DD4": "word_default",
+    "D_800D1DDC": "word_default",
+    "D_800D1DE4": "word_default",
+    "D_800D1DEC": "word_default",
+    "D_800D1E7C": "word_default",
+    "D_800D2FB4": "word_default",
+    "D_800D3814": "retail_string"
+  },
+  "address_only_anchors": {}
+}

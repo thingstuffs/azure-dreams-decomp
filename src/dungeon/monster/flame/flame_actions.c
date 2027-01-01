@@ -112,7 +112,7 @@ ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_flame_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -24;
+        actor->height_offset.w.i = -24;
         actor->action_count = FLAME_CHILD_COUNT;
         for (child_index = 0; child_index < actor->action_count; child_index++) {
             ObjectNodeHeader *child_obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
@@ -169,7 +169,7 @@ static __inline__ void advance_flame_motion(ActorRecord *body, ObjectPosition *m
         body->fall_ticks = 0;
     }
 
-    body->height_offset.value += motion->velocity_z.v;
+    body->height_offset.v += motion->velocity_z.v;
 }
 
 static __inline__ void set_flame_pair_color(SpriteFrameState *entries, u32 color) {
@@ -319,13 +319,13 @@ static __inline__ void adjust_flame_height_to_floor(ActorRecord *body, ObjectPos
     /* Both offsets use the stored ground height as their reference. Up is negative. */
     floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                                                  actor->creature.ground_height - HEIGHT_STEP);
-    height = body->height_offset.parts.high;
+    height = body->height_offset.w.i;
     ground_offset = floor_height - actor->creature.ground_height;
 
     if (check == FLAME_CHECK_LANDING) {
         /* Equal whole heights leave the fall counter and vertical velocity unchanged. */
         if (ground_offset < height) {
-            body->height_offset.parts.high = ground_offset;
+            body->height_offset.w.i = ground_offset;
             body->fall_ticks = 0;
             motion->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -335,9 +335,9 @@ static __inline__ void adjust_flame_height_to_floor(ActorRecord *body, ObjectPos
 
     /* Move the base height one step towards the band, independently of the bob. */
     if (height > ground_offset - FLAME_MIN_CLEARANCE) {
-        body->height_offset.parts.high -= HOVER_STEP;
+        body->height_offset.w.i -= HOVER_STEP;
     } else if (height < ground_offset - FLAME_MAX_CLEARANCE) {
-        body->height_offset.parts.high += HOVER_STEP;
+        body->height_offset.w.i += HOVER_STEP;
     }
 }
 
@@ -352,7 +352,7 @@ static __inline__ void update_flame_ground_contact(ActorRecord *body, ObjectPosi
         /* Fold the full 16.16 bob into the base height, even with gravity disabled. */
         body->tail.scratch.flame.bob_frame = 0;
         body->tail.scratch.flame.bob_offset.v = 0;
-        body->height_offset.value -= bob;
+        body->height_offset.v -= bob;
         adjust_flame_height_to_floor(body, position, actor, FLAME_CHECK_LANDING);
     } else {
         if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
@@ -377,12 +377,12 @@ static __inline__ void update_flame_world_height(ActorRecord *body, ObjectPositi
                                                     tile_center(sprite->tile_y),
                                                     actor->creature.ground_height - HEIGHT_STEP);
         if (tile_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += actor->creature.ground_height - tile_height;
+            body->height_offset.w.i += actor->creature.ground_height - tile_height;
             actor->creature.ground_height = tile_height;
         }
     }
 
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i -
                       body->tail.scratch.flame.bob_offset.w.i;
 }
 
@@ -529,7 +529,7 @@ void update_flame_turn(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            body->height_offset.parts.high -= body->tail.scratch.flame.bob_offset.w.i;
+            body->height_offset.w.i -= body->tail.scratch.flame.bob_offset.w.i;
             body->tail.scratch.flame.bob_offset.w.i = 0;
             body->tail.scratch.flame.bob_frame = 0;
             update_carried_flame(body, position, sprite, actor);
@@ -869,11 +869,11 @@ void walk_flame_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrame
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_flame_turn;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = HOVER_HEIGHT;
+                body->height_offset.w.i = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }
 
@@ -1243,11 +1243,11 @@ void update_sleeping_flame(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (entity_flags & ACTOR_LIFTED) {
 
             begin_carried_actor_state(body, motion, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->tail.scratch.flame.bob_offset.w.i;
             body->tail.scratch.flame.bob_offset.w.i = 0;
             body->tail.scratch.flame.bob_frame = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_flame(body, motion, sprite, actor);
             return;
         }
@@ -1368,11 +1368,11 @@ void wait_flame_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             u16 bob_offset;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->tail.scratch.flame.bob_offset.w.i;
             body->tail.scratch.flame.bob_offset.w.i = 0;
             body->tail.scratch.flame.bob_frame = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_flame(body, position, sprite, actor);
             return;
         }
@@ -1723,7 +1723,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
             if (sprite->tpage_abr) {
                 packet->tex1.halves.attr = sprite->tpage_abr +
-                                           (texture->tpage & (0xFFFF & ~BLEND_MASK));
+                                           (texture->tpage & ~BLEND_MASK);
             } else {
                 packet->tex1.halves.attr = texture->tpage;
             }
@@ -2072,9 +2072,9 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
             return;
         }
     } else {
-        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / entity->ticks;
-        game_work->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / entity->ticks;
-        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / entity->ticks;
+        game_work->view.tint.c.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / entity->ticks;
+        game_work->view.tint.c.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / entity->ticks;
+        game_work->view.tint.c.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -2140,12 +2140,12 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;

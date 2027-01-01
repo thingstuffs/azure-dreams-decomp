@@ -404,19 +404,19 @@ spawn_jittered_star_point:
                 position->x.v += (star_body->velocity_x * distance_x) / 192;
             } else if (star_body->target_tile_x != star_body->caster_tile_x) {
                 star_body->phase = STAR_MOTION_PAUSE;
-                star_body->counter = 0;
+                star_body->phase_ticks = 0;
             }
             if (star_body->target_tile_x != star_body->caster_tile_x) {
                 s32 v = star_body->velocity_x;
                 if (v > 0) {
                     if (target_coord <= star_coord) {
                         star_body->phase = STAR_MOTION_PAUSE;
-                        star_body->counter = 0;
+                        star_body->phase_ticks = 0;
                     }
                 } else if (v < 0) {
                     if (star_coord <= target_coord) {
                         star_body->phase = STAR_MOTION_PAUSE;
-                        star_body->counter = 0;
+                        star_body->phase_ticks = 0;
                     }
                 }
             }
@@ -429,19 +429,19 @@ spawn_jittered_star_point:
                 position->y.v += (star_body->velocity_y * distance_y) / 192;
             } else if (star_body->target_tile_y != star_body->caster_tile_y) {
                 star_body->phase = STAR_MOTION_PAUSE;
-                star_body->counter = 0;
+                star_body->phase_ticks = 0;
             }
             if (star_body->target_tile_y != star_body->caster_tile_y) {
                 s32 v = star_body->velocity_y;
                 if (v > 0) {
                     if (target_coord <= star_coord) {
                         star_body->phase = STAR_MOTION_PAUSE;
-                        star_body->counter = 0;
+                        star_body->phase_ticks = 0;
                     }
                 } else if (v < 0) {
                     if (star_coord <= target_coord) {
                         star_body->phase = STAR_MOTION_PAUSE;
-                        star_body->counter = 0;
+                        star_body->phase_ticks = 0;
                     }
                 }
             }
@@ -471,20 +471,20 @@ spawn_jittered_star_point:
         }
     }
     if (star_body->phase == STAR_MOTION_PAUSE) {
-        if (star_body->counter == 0) {
+        if (star_body->phase_ticks == 0) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             drain_audio_commands_and_service_channels();
         }
-        star_body->counter++;
-        if (star_body->counter >= 0xF) {
-            star_body->counter = 0;
+        star_body->phase_ticks++;
+        if (star_body->phase_ticks >= 0xF) {
+            star_body->phase_ticks = 0;
             star_body->phase++;
         }
     }
     if (star_body->phase == STAR_MOTION_SCATTER) {
         SlidingGroundSpriteBody *child;
 
-        star_body->counter++;
+        star_body->phase_ticks++;
         sprite->scale_x -= 0x32;
         sprite->scale_y -= 0x32;
         child_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -510,7 +510,7 @@ spawn_jittered_star_point:
             child_sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(child_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
-        if ((star_body->counter & 3) == 1) {
+        if ((star_body->phase_ticks & 3) == 1) {
             GrowingTimedSpriteBody *growing;
 
             child_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -538,8 +538,8 @@ spawn_jittered_star_point:
                 select_record_entry_and_value(child_sprite, directional_sprite_entries, 0);
             }
         }
-        if (star_body->counter >= 0x29) {
-            star_body->counter = 0;
+        if (star_body->phase_ticks >= 0x29) {
+            star_body->phase_ticks = 0;
             star_body->phase++;
             if (try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WATER, caster) == 0) {
                 s16 random_bonus = (generate_random_value() & 3) + 2;
@@ -554,10 +554,10 @@ spawn_jittered_star_point:
         }
     }
     if (star_body->phase == STAR_SHRINK_AWAY) {
-        star_body->counter++;
+        star_body->phase_ticks++;
         sprite->scale_x -= 0x32;
         sprite->scale_y -= 0x32;
-        if (star_body->counter >= 0x15) {
+        if (star_body->phase_ticks >= 0x15) {
             star_body->spell_state->child_finished = 1;
             NODE_MARK_REMOVE(star_body);
             return;
@@ -717,19 +717,19 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
                     tile_delta -= caster_tile;
                 }
                 if (tile_delta < 0) {
-                    star_body->counter = -tile_delta * 2;
+                    star_body->phase_ticks = -tile_delta * 2;
                 } else {
-                    star_body->counter = tile_delta * 2;
+                    star_body->phase_ticks = tile_delta * 2;
                 }
 
                 target_position = NODE_HEADER(caster->creature.target)->position;
-                if (star_body->counter != 0) {
+                if (star_body->phase_ticks != 0) {
                     star_body->velocity_z =
                         (target_position->z.v - position->z.v + (s32)0xFF800000) /
-                        (star_body->counter - 1);
+                        (star_body->phase_ticks - 1);
                 }
             } else {
-                star_body->counter = 0x20;
+                star_body->phase_ticks = 0x20;
                 star_body->steps_left = 0x20;
                 star_body->has_target = 0;
             }

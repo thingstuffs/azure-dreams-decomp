@@ -37,7 +37,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu) {
     s32 step_or_mode;
     s32 slider_row_or_color;
 
-    animation_tick_scale = 1;
+    animation_tick_scale = ANIMATION_ONE_FIELD;
     switch (menu->state) {
     case SETTINGS_BEGIN:
         menu->state++;

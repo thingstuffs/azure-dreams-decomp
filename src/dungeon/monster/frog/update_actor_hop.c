@@ -41,7 +41,7 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (frames_left != 0) {
             target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - TILE_SIZE / 2;
@@ -53,9 +53,9 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(9) / 2;
         }
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         if (body->action_timer < 2) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

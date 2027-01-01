@@ -44,15 +44,15 @@ typedef struct CatalogDisplay {
     u8 texture_load_phase;
     u8 scroll_indicator_visible;
     u8 texture_load_done;
-    u8 scroll_direction_mask;
+    u8 scroll_direction_mask; /* enum CatalogScrollDirections */
     u8 page_index;
-    u8 column_index;
+    u8 column_index; /* enum CatalogColumn */
     u8 row_index;
     u8 previous_row_index;
     u8 selected_entry;
     u8 previous_entry;
     u8 final_page_locked;
-    u8 active_detail_slot;
+    u8 active_detail_slot; /* enum CatalogPictureSlot */
     /* The entry whose detail texture each of the two slots holds, 0xFF before any load. */
     u8 loaded_detail_entries[2];
     u8 pad_19[7];
@@ -70,6 +70,13 @@ enum CatalogTexturePhase {
     CATALOG_TEXTURE_WAIT = 1, /* Wait for texture_load_done before uploading the palette and picture */
 };
 
+enum CatalogScrollDirections {
+    CATALOG_SCROLL_NONE = 0x0,
+    CATALOG_CAN_SCROLL_UP = 0x1,
+    CATALOG_CAN_SCROLL_DOWN = 0x2,
+    CATALOG_CAN_SCROLL_BOTH = 0x3,
+};
+
 /* CatalogDisplay.page_index selects the displayed group of entries. */
 enum CatalogPage {
     CATALOG_FIRST_PAGE = 0, /* Start here and wrap here when moving right past a locked final page */
@@ -77,12 +84,16 @@ enum CatalogPage {
     CATALOG_FINAL_PAGE = 3, /* Show one entry per column and disable normal row movement */
 };
 
+enum CatalogColumn { CATALOG_LEFT_COLUMN = 0, CATALOG_RIGHT_COLUMN = 1 };
+
 /* CatalogDisplay.selected_entry indexes the catalog in display order. */
 enum CatalogEntry {
     CATALOG_LAST_PAGE_LEFT = 0x30, /* Select the left entry for every row of the first column on the final page */
     CATALOG_LAST_PAGE_RIGHT = 0x31, /* Select the right entry of the final page and use its special graphic */
     CATALOG_ENTRY_COUNT = 0x32, /* Wrap after the last entry when stepping between available details */
 };
+
+enum CatalogPictureSlot { CATALOG_PICTURE_X576 = 0, CATALOG_PICTURE_X640 = 1 };
 
 /* CatalogDisplay.loaded_detail_entries records which picture each cache slot holds. */
 #define CATALOG_EMPTY_SLOT 0xFF /* Mark a slot that has no detail texture yet */

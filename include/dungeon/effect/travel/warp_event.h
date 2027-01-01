@@ -8,11 +8,11 @@ typedef struct EventState {
     SpellEffectHeader spell;
     struct WarpPhaseEffectBody *result;
     u8 pad10[0xA];
-    s16 timer1A;
-    s16 timer1C;
+    s16 tint_restore_ticks;
+    s16 post_cue_countdown;
     u8 pad1E[2];
-    s16 mode20;
-    s16 timer22;
+    s16 tint_dimming;
+    s16 tint_dim_ticks;
 } EventState;
 
 #endif

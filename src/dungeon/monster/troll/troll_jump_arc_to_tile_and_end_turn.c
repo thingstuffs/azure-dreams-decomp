@@ -33,7 +33,7 @@ void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         arc_ticks = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (arc_ticks != 0) {
             target_x = sprite->tile_x;
             world_x = position->x.w.i;
@@ -53,13 +53,13 @@ void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
-        height = body->height_offset.value;
+        height = body->height_offset.v;
         arc_offset = body->action_work.height;
         height += arc_offset;
         next_arc_ticks = --body->action_count;
-        body->height_offset.value = height;
+        body->height_offset.v = height;
         if (next_arc_ticks < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

@@ -9,16 +9,16 @@ void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *ds
     *dst = menu_record_default_template;
     half_width = (width_or_left & 0xFFFF) >> 1;
 
-    dst->background_commands[0x0A] = width_or_left;
-    dst->background_commands[0x16] = width_or_left;
-    dst->background_commands[0x22] = width_or_left;
-    dst->background_commands[0x3A] = width_or_left;
-    dst->background_commands[0x46] = width_or_left;
+    dst->background_commands[0].width = width_or_left;
+    dst->background_commands[1].width = width_or_left;
+    dst->background_commands[2].width = width_or_left;
+    dst->background_commands[4].width = width_or_left;
+    dst->background_commands[5].width = width_or_left;
 
     width_or_left = -half_width;
-    dst->background_commands[0x02] = width_or_left;
-    dst->background_commands[0x0E] = width_or_left;
-    dst->background_commands[0x1A] = width_or_left;
-    dst->background_commands[0x32] = width_or_left;
-    dst->background_commands[0x3E] = width_or_left;
+    dst->background_commands[0].x_bits = width_or_left;
+    dst->background_commands[1].x_bits = width_or_left;
+    dst->background_commands[2].x_bits = width_or_left;
+    dst->background_commands[4].x_bits = width_or_left;
+    dst->background_commands[5].x_bits = width_or_left;
 }

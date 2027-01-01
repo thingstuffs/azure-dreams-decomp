@@ -32,7 +32,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
-        body->height_offset.value += 0x100000;
+        body->height_offset.v += WORLD_UNITS(16);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

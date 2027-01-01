@@ -20,8 +20,8 @@ typedef struct {
     u8 y;
 } CoordBuf;
 
-/* Cycles a floor palette and, after the ending, places a Wind Crystal on the floor after a delay if none is held or
- * lying there. */
+/* Cycle the floor palette. After the ending, start a 64-tick countdown if no Wind Crystal is held, stored in inventory or on the floor.
+ * Once started, the countdown runs to completion and tries to place one even if a crystal has since appeared. */
 void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite) {
     DungeonItemEntry spawn_data;

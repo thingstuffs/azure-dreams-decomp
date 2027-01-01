@@ -39,7 +39,7 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type,
     s32 first_spell_id;
     s32 spell_offset;
     s32 scan_slot;
-    void *message_end;
+    u8 *message_end;
     s16 delay_timer;
     u32 subtype_flags;
 

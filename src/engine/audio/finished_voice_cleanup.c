@@ -18,21 +18,21 @@ void key_off_finished_sound_voices(void) {
     finished_voice_mask = 0;
     if (audio_voice_drain_suppressed[0] == 0) {
         for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
-            if (audio_voice_records[entry_index].active != 0) {
+            if (audio_voice_records[entry_index].slot_state != VOICE_SLOT_FREE) {
                 if (SpuGetKeyStatus(audio_voice_masks[entry_index]) == SPU_ON_ENV_OFF) {
                     s32 key_status;
                     u32 counter;
 
-                    counter = audio_voice_records[entry_index].active;
-                    if (counter >= 2) {
+                    counter = audio_voice_records[entry_index].slot_state;
+                    if (counter >= VOICE_SLOT_ENV_OFF_SEEN) {
                         finished_voice_mask |= audio_voice_masks[entry_index];
                         do {
                             SpuSetKey(SPU_OFF, audio_voice_masks[entry_index]);
                             key_status = SpuGetKeyStatus(audio_voice_masks[entry_index]);
                         } while (key_status != SPU_OFF_ENV_ON && key_status != SPU_OFF);
-                        audio_voice_records[entry_index].active = 0;
+                        audio_voice_records[entry_index].slot_state = VOICE_SLOT_FREE;
                     } else {
-                        audio_voice_records[entry_index].active = counter + 1;
+                        audio_voice_records[entry_index].slot_state = counter + 1;
                     }
                 }
             }

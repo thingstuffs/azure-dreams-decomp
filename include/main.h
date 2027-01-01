@@ -5,6 +5,7 @@
 #include "common.h"
 #include "frontend/card/card_status.h"
 
+struct CardChooserPresence;
 struct CardSaveImage;
 
 /* card_boot_select_channel_mode.c */
@@ -68,7 +69,7 @@ s32 card_boot_dispatch_event_callbacks(void);
 s32 card_boot_debounce_card_status_events(void);
 
 /* card_boot_debounce_card_presence.c */
-s32 *card_boot_debounce_card_presence(void);
+struct CardChooserPresence *card_boot_debounce_card_presence(void);
 
 /* no_op_card_stub.c */
 void noop_card_input_hook(void);

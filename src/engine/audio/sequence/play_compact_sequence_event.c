@@ -3,9 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "slus/audio_sequence_state_data.h"
 
-/* command_index is relative to KDT_CHANNEL and includes KDT_END_OF_TRACK. */
-#define KDT_COMMAND_SPAN 0x3A /* Route indices outside the compact command range to the controller handler */
-
 /* The KDT operand high bit tells the sequencer whether a wait follows. */
 #define KDT_NO_WAIT_BIT 0x80 /* Process the next event without reading a delay when this bit is set */
 
@@ -21,29 +18,22 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
     s16 operand;
     s32 velocity;
     s16 saved_command;
-    s32 command_index;
-    s32 next_byte_2;
 
     command = read_sequence_byte(track);
     saved_command = command;
     if (!(command & KDT_COMMAND_BIT)) {
         s32 next_byte = read_sequence_byte(track);
+        operand = next_byte;
         velocity = next_byte & KDT_VALUE_MASK;
         if (velocity != 0) {
-            operand = next_byte;
             start_channel_note(track->channel, command & KDT_VALUE_MASK, velocity);
         } else {
-            operand = next_byte;
             audio_sequence_note_off(track->channel, command & KDT_VALUE_MASK, 0);
         }
         track->running_status = saved_command;
         return 0 < (operand & KDT_NO_WAIT_BIT);
     }
 
-    command_index = (command & KDT_VALUE_MASK) - KDT_CHANNEL;
-    if ((u32)command_index >= KDT_COMMAND_SPAN) {
-        goto default_command;
-    }
     switch (command & KDT_VALUE_MASK) {
     case KDT_NOTE_OFF:
         audio_sequence_note_off(track->channel, track->running_status, 0);
@@ -86,12 +76,14 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
         operand = read_sequence_byte(track);
         track->track_finished = TRACK_FINISHED;
         break;
-    default:
-default_command:
-        next_byte_2 = read_sequence_byte(track);
-        operand = next_byte_2;
+    default: {
+        s32 next_byte = read_sequence_byte(track);
+
+        operand = next_byte;
         audio_dispatch_midi_event(track, (track->channel + MIDI_CONTROL_CHANGE) & 0xFF,
-                                  saved_command & KDT_VALUE_MASK, next_byte_2 & KDT_VALUE_MASK);
+                                  saved_command & KDT_VALUE_MASK, next_byte & KDT_VALUE_MASK);
+        break;
+    }
     }
 
     return 0 < (operand & KDT_NO_WAIT_BIT);

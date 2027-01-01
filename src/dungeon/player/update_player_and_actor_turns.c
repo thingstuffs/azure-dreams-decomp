@@ -79,11 +79,11 @@ enum {
 
 enum { ATTACK_FIRST_PASS, ATTACK_EXTRA_PASS };
 
-static __inline__ void apply_dungeon_camera_rotation(void) {
-    enum { QUEUE_ROTATION = 1, ROTATION_DURATION = 2 };
+#define ROTATION_DURATION 2
 
+static __inline__ void apply_dungeon_camera_rotation(void) {
     g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-    queue_view_slot(QUEUE_ROTATION);
+    queue_view_slot(CAMERA_PAIR_ROTATION);
     set_camera_targets(NULL, &dungeon_camera_targets.rotation, ROTATION_DURATION);
 }
 
@@ -289,7 +289,7 @@ static __inline__ void mark_player_airborne(PlayerRecord *player) {
 }
 
 static __inline__ void stop_player_fall(PlayerRecord *player, ObjectPosition *position) {
-    player->actor.height_offset.value = 0;
+    player->actor.height_offset.v = 0;
     position->velocity_z.v = 0;
     player->actor.fall_ticks = 0;
 }
@@ -322,13 +322,13 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
         position->velocity_z.v += player->actor.fall_ticks * FALL_SPEED_PER_TICK;
         player->actor.fall_ticks++;
     }
-    player->actor.height_offset.value += position->velocity_z.v;
+    player->actor.height_offset.v += position->velocity_z.v;
 
     /* World Z increases downwards. Test contact against the old ground reference. */
     floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                  actor->creature.ground_height - HEIGHT_STEP);
     if (floor_height < TERRAIN_NO_FLOOR) {
-        if ((player->actor.height_offset.parts.high + actor->creature.ground_height) >= floor_height) {
+        if ((player->actor.height_offset.w.i + actor->creature.ground_height) >= floor_height) {
             resolve_player_landing(player, position);
         } else {
             mark_player_airborne(player);
@@ -340,7 +340,7 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
             actor->creature.action_param = actor->creature.ground_height;
             floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                          actor->creature.ground_height - HEIGHT_STEP);
-            player->actor.height_offset.parts.high += actor->creature.ground_height - floor_height;
+            player->actor.height_offset.w.i += actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
             if (g_dungeon_status.flags & TURN_FAST) {
                 stop_player_fall(player, position);
@@ -350,7 +350,7 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
     } else {
         mark_player_airborne(player);
     }
-    position->z.w.i = actor->creature.ground_height + player->actor.height_offset.parts.high;
+    position->z.w.i = actor->creature.ground_height + player->actor.height_offset.w.i;
 }
 
 static __inline__ void refresh_player_map_and_menu_tile(PlayerRecord *player,

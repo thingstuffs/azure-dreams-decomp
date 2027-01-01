@@ -84,7 +84,7 @@ ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_clown_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
     return actor;
@@ -139,7 +139,7 @@ void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     } else {
         entity->fall_ticks = 0;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -180,25 +180,25 @@ void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                               actor->creature.ground_height - HEIGHT_STEP);
                 hover_limit = HOVER_HEIGHT;
-                height_offset = entity->height_offset.parts.high;
-                height_bits = entity->height_offset.parts.high;
+                height_offset = entity->height_offset.w.i;
+                height_bits = entity->height_offset.w.i;
                 if (height_offset > hover_limit) {
-                    entity->height_offset.parts.high = height_bits - HOVER_STEP;
+                    entity->height_offset.w.i = height_bits - HOVER_STEP;
                 } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
-                    entity->height_offset.parts.high = height_bits + HOVER_STEP;
+                    entity->height_offset.w.i = height_bits + HOVER_STEP;
                 }
             }
         } else {
             s32 bob_offset = entity->action_work.height;
             entity->action_count = 0;
             entity->action_work.height = 0;
-            entity->height_offset.value -= bob_offset;
+            entity->height_offset.v -= bob_offset;
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              actor->creature.ground_height - HEIGHT_STEP) -
                                actor->creature.ground_height;
-                if (ground_delta < entity->height_offset.parts.high) {
-                    entity->height_offset.parts.high = ground_delta;
+                if (ground_delta < entity->height_offset.w.i) {
+                    entity->height_offset.w.i = ground_delta;
                     entity->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -220,13 +220,13 @@ void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             s32 bob_offset = entity->action_work.height;
             entity->action_count = 0;
             entity->action_work.height = 0;
-            entity->height_offset.value -= bob_offset;
+            entity->height_offset.v -= bob_offset;
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              actor->creature.ground_height - HEIGHT_STEP) -
                                actor->creature.ground_height;
-                if (ground_delta < entity->height_offset.parts.high) {
-                    entity->height_offset.parts.high = ground_delta;
+                if (ground_delta < entity->height_offset.w.i) {
+                    entity->height_offset.w.i = ground_delta;
                     entity->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -243,12 +243,12 @@ void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                               actor->creature.ground_height - HEIGHT_STEP);
                 hover_limit = HOVER_HEIGHT;
-                height_offset = entity->height_offset.parts.high;
-                height_bits = entity->height_offset.parts.high;
+                height_offset = entity->height_offset.w.i;
+                height_bits = entity->height_offset.w.i;
                 if (height_offset > hover_limit) {
-                    entity->height_offset.parts.high = height_bits - HOVER_STEP;
+                    entity->height_offset.w.i = height_bits - HOVER_STEP;
                 } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
-                    entity->height_offset.parts.high = height_bits + HOVER_STEP;
+                    entity->height_offset.w.i = height_bits + HOVER_STEP;
                 }
             }
         }
@@ -260,12 +260,12 @@ void update_clown_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                       actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            entity->height_offset.parts.high += actor->creature.ground_height - ground_height;
+            entity->height_offset.w.i += actor->creature.ground_height - ground_height;
             actor->creature.ground_height = ground_height;
         }
     }
 
-    position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + entity->height_offset.w.i -
                       entity->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
@@ -415,7 +415,7 @@ void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position,
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
         ground_height = actor->creature.ground_height;
-        body->height_offset.parts.high += 32;
+        body->height_offset.w.i += 32;
         actor->creature.ground_height = ground_height - 32;
         actor->creature.action_param++;
     } else {
@@ -698,11 +698,11 @@ void walk_clown_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrame
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_clown_turn;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = HOVER_HEIGHT;
+                body->height_offset.w.i = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }
 
@@ -984,11 +984,11 @@ void update_sleeping_clown(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_clown(body, position, sprite, actor);
             return;
         }
@@ -1086,11 +1086,11 @@ void wait_clown_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             u16 bob_offset;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_clown(body, position, sprite, actor);
             return;
         }
@@ -1360,9 +1360,9 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
             return;
         }
     } else {
-        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / entity->ticks;
-        game_work->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / entity->ticks;
-        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / entity->ticks;
+        game_work->view.tint.c.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / entity->ticks;
+        game_work->view.tint.c.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / entity->ticks;
+        game_work->view.tint.c.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -1425,12 +1425,12 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;

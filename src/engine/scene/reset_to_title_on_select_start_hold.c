@@ -80,7 +80,7 @@ int reset_to_title_on_select_start_hold(void) {
         sound_set_voice_gain_scale(saved_voice_gain_scale);
         SD_Call(AUDIO_STOP_ALL);
         reset_game_state_preserving_session_fields();
-        animation_tick_scale = 2;
+        animation_tick_scale = ANIMATION_TWO_FIELDS;
         return 1;
     }
     return 0;

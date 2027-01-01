@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* Four saved sound-selection halfwords; -1 marks an unset slot. */
-extern s16 town_saved_sound[];
+extern struct TownPendingSound town_saved_sound;
 
 #endif

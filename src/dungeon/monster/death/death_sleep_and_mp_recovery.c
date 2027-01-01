@@ -73,14 +73,14 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
                 u32 saved_action_height;
 
                 begin_carried_actor_state(body, position, sprite, actor);
-                height_offset = body->height_offset.parts.high;
+                height_offset = body->height_offset.w.i;
                 action_height = body->action_data.halves.high;
                 saved_action_height = body->action_data.height;
                 body->action_data.halves.high = 0;
                 body->tail.scratch.death.unk_B8 = 0;
                 body->tail.scratch.death.velocity = 0;
                 body->tail.scratch.death.acceleration = 0;
-                body->height_offset.parts.high = height_offset - action_height;
+                body->height_offset.w.i = height_offset - action_height;
                 body->tail.scratch.death.saved_motion = saved_action_height;
                 update_carried_monster(body, position, sprite, actor);
                 return;
@@ -216,14 +216,14 @@ void wait_death_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             u32 saved_action_height;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             action_height = body->action_data.halves.high;
             saved_action_height = body->action_data.height;
             body->action_data.halves.high = 0;
             body->tail.scratch.death.unk_B8 = 0;
             body->tail.scratch.death.velocity = 0;
             body->tail.scratch.death.acceleration = 0;
-            body->height_offset.parts.high = height_offset - action_height;
+            body->height_offset.w.i = height_offset - action_height;
             body->tail.scratch.death.saved_motion = saved_action_height;
             update_carried_monster(body, position, sprite, actor);
             return;

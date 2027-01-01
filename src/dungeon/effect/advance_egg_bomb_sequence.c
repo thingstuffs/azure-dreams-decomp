@@ -44,7 +44,7 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
 
     game_work = &g_game_work;
     switch (egg_bomb->phase) {
-    case 0:
+    case EGG_BOMB_SUMMON:
         if (find_valid_nearby_position(NULL, (u16)position->x.w.i >> TILE_SHIFT, (u16)position->y.w.i >> TILE_SHIFT,
                                        &spawn_x, &spawn_y) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -60,7 +60,7 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
             MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
-            void *body;
+            ActorRecord *body;
             ActorRecord *actor;
             s32 uncapped_level;
             u8 *text_start;
@@ -118,7 +118,7 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
         }
 
         break;
-    case 1:
+    case EGG_BOMB_WAIT:
         egg_bomb->frames_left--;
         if ((egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN) &&
             (game_work->controller.pressed == 0)) {
@@ -126,7 +126,7 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
         }
         egg_bomb->phase++;
         break;
-    case 2:
+    case EGG_BOMB_QUEUE_ACTION:
         monster = egg_bomb->monster;
         if (egg_bomb->monster_removed == 0) {
             monster->creature.target = choose_nearest_target_actor(NODE_HEADER(monster)->sprite, monster, 2);

@@ -20,7 +20,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
         position += 0x100000;
         motion_data->z.v = position;
         if (position >= (s32)0xFF900000) {
-            sign->phase = 0;
+            sign->bob_phase = 0;
             motion_data->velocity_z.v = WORLD_UNITS(-4);
             sign->state = WHEEL_SIGN_SWING;
             return;
@@ -66,8 +66,8 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
     case WHEEL_SIGN_SINE: {
         u16 phase;
 
-        phase = (sign->phase + 1) & WHEEL_SIGN_PHASE_MASK;
-        sign->phase = phase;
+        phase = (sign->bob_phase + 1) & WHEEL_SIGN_PHASE_MASK;
+        sign->bob_phase = phase;
         motion_data->z.v = (old_minigame_rsin(phase << 6) << 7) + 0xFF900000;
         return;
     }

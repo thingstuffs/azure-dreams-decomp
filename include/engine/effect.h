@@ -18,7 +18,7 @@ typedef struct ScanEdge {
     s32 x;
     s32 error_dec;
     s32 error_inc;
-    s32 remaining;
+    s32 remaining_y;
     s32 error;
     s32 x_inc;
     s32 start_y;
@@ -67,9 +67,9 @@ typedef struct Controller {
     s16 finished;
     const CdCueSequenceFrame *script;
     ObjectNodeHeader *staged_motion_node; /* staged motion, init_arc_motion_sprite */
-    ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
+    ObjectNodeHeader *sine_motion_node; /* sine motion node, init_orbit_motion_sprite */
     ObjectNodeHeader *fade_in_out_node; /* fade in and out, init_fade_in_out_effect */
-    ObjectNodeHeader *child3; /* colour fade, init_color_fade_effect */
+    ObjectNodeHeader *color_fade_node; /* colour fade, init_color_fade_effect */
     ObjectNodeHeader *cue_sequence_node; /* the cue sequence node (init_shaded_line_effect_sequence) */
 } Controller;
 

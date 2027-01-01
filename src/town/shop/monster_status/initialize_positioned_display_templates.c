@@ -9,8 +9,8 @@ void init_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *di
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;
-    s32 y = y_arg.value;
-    s32 z = z_arg.value;
+    s32 y = y_arg.coordinate;
+    s32 z = z_arg.coordinate;
 
     display->words[0] = display_defaults->words[0];
     display->words[1] = display_defaults->words[1];

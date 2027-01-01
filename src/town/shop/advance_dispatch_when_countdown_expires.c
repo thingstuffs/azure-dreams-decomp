@@ -3,13 +3,13 @@
 #include "shared/object_node.h"
 #include "town/shop/shop_menu_lifecycle_and_script_state.h"
 
-/* After a short countdown, switch to the twin shop input if dispatch_mode is set, else show the item name and switch
+/* After a short countdown, switch to the twin shop input if multi_select_mode is set, else show the item name and switch
  * to grid input. */
 void update_shop_input_delay(GridMenuObject *grid) {
     void *handler;
 
     if (--grid->repeat_ticks == 0) {
-        if (grid->dispatch_mode != 0) {
+        if (grid->multi_select_mode != 0) {
             handler = handle_twin_shop_input;
         } else {
             refresh_selected_item_name_with_fallback(grid);

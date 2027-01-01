@@ -30,8 +30,6 @@ enum {
     SNOWBALL_END_DELAY = 30,
 
     SNOWBALL_AIM_STEP = 0x20,
-    SNOWBALL_CURVE_STEP = 4,
-    SNOWBALL_CURVE_LIMIT = 0x100,
     SNOWBALL_ROUNDS = 8,
     SNOWBALL_TARGETS = 8,
     SNOWBALL_HIT_DISTANCE = 32,
@@ -209,7 +207,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
 
             /* The countdown field now holds the rotation of the cage. */
             sequence->timer_or_angle = ANGLE_STEP;
-            sequence->angle_step = 0;
+            sequence->curve_strength = 0;
             sequence->state = SNOWBALL_CURVE;
             sequence->flags &= ~TOWN_COLLECTION_SWING_BACK;
         } else {
@@ -220,11 +218,11 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
 
     case SNOWBALL_CURVE:
         /* The cage previews the curve. The third press locks in the rate used to turn the actor. */
-        step_snowball_marker(sequence, &sequence->angle_step, SNOWBALL_CURVE_STEP);
-        reverse_snowball_sweep_at_limit(sequence, sequence->angle_step, SNOWBALL_CURVE_LIMIT);
+        step_snowball_marker(sequence, &sequence->curve_strength, SNOWBALL_CURVE_STEP);
+        reverse_snowball_sweep_at_limit(sequence, sequence->curve_strength, SNOWBALL_CURVE_LIMIT);
 
         sequence->timer_or_angle =
-            (sequence->timer_or_angle + sequence->angle_step + ANGLE_FULL_TURN) & ANGLE_MASK;
+            (sequence->timer_or_angle + sequence->curve_strength + ANGLE_FULL_TURN) & ANGLE_MASK;
         old_snowball_create_line_cage(sequence);
 
         if (actor->state != SNOWBALL_ACTOR_ROLL) {

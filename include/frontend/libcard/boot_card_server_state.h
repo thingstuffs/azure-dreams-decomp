@@ -29,11 +29,20 @@ extern s32 card_hw_timeout_event[];
 extern s32 card_hw_new_event[];
 extern MainCardDirectoryEntry boot_card_directory[15];
 extern s32 card_operation_state[2];
+enum BootCardChannel {
+    BOOT_CARD_PORT_ONE = 0,
+    BOOT_CARD_PORT_TWO = 16
+};
 extern s32 card_selected_channel_alias[];
 extern s32 card_filtered_status[2];
-extern s32 card_presence_flags[2];
+extern CardChooserPresence card_presence_flags;
 extern s32 card_event_backend_mode[];
 extern s32 card_hardware_status[];
+
+enum BootCardLoadCache {
+    BOOT_CARD_LOAD_NEEDED = 0,
+    BOOT_CARD_LOAD_DONE = 1
+};
 extern s32 card_slot_completion_flags[2];
 extern s32 card_remaining_block_counts[];
 extern s32 card_directory_counts[];

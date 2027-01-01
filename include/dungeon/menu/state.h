@@ -29,7 +29,7 @@ enum DungeonMenuRequest {
     MENU_REQUEST_FUSE = 10,
     MENU_REQUEST_COMMAND = 12, /* subject holds familiar_slot, the place of the familiar, not an item */
     MENU_REQUEST_EAT = 14, /* nothing asks for it */
-    MENU_REQUEST_CLEAR_ONLY = 15, /* Fall through to the default handler and clear the pending request */
+    MENU_REQUEST_CLEAR_ONLY = 15, /* Clear the pending request without starting an action. */
     MENU_REQUEST_HEAT_UP = 16, /* an egg is hatched */
     MENU_REQUEST_PICK_UP = 17,
     MENU_REQUEST_PUT_IN = 18,
@@ -72,9 +72,9 @@ typedef struct ItemViewBody {
     char *item_text;
     char *original_text;
     s32 child_index;
-    s32 callback_context;
+    s32 return_list_position;
     s32 item_category;
-    s32 view_mode;
+    s32 view_mode; /* ItemViewMode */
     s32 item_index;
     struct ObjectNodeHeader *children[ITEM_VIEW_CHILD_COUNT];
     struct AnimatedMenuPanelNode *panels[3];

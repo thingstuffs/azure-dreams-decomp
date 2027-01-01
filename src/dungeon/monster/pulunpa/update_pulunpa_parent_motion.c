@@ -19,7 +19,7 @@ void update_carried_pulunpa(ActorRecord *body, ObjectPosition *position, SpriteF
 
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            if (body->action_data.bytes[3] != 0) {
+            if (body->action_data.pulunpa.alternate_variant != 0) {
                 body->action_callback.handler = update_pulunpa_turn;
             } else {
                 body->action_callback.handler = dispatch_monster_actions_without_special;

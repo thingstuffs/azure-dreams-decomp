@@ -9,7 +9,7 @@ void update_object_phase_counters(ObjectPhaseBody *obj) {
     s32 tick;
 
     switch (obj->state) {
-    case 0:
+    case CYLINDER_ROTATE:
         offset = obj->angle_offset;
         tick = obj->ticks;
         offset += 2;
@@ -17,7 +17,7 @@ void update_object_phase_counters(ObjectPhaseBody *obj) {
         obj->angle_offset = offset;
         obj->ticks = tick;
         return;
-    case 1:
+    case CYLINDER_SUMMIT_ROTATE:
         offset = obj->angle_offset;
         tick = obj->ticks;
         offset += 4;
@@ -25,11 +25,11 @@ void update_object_phase_counters(ObjectPhaseBody *obj) {
         obj->angle_offset = offset;
         obj->ticks = tick;
         return;
-    case 2:
+    case CYLINDER_SCROLL:
         phase = obj->phase + 0x40;
         obj->phase = phase % 0x1C00;
         return;
-    case 3:
+    case CYLINDER_ROTATE_AND_OSCILLATE:
         obj->angle_offset += 8;
         phase = (rsin((s16)obj->ticks << 5) >> 1) + 0xC00;
         obj->ticks++;

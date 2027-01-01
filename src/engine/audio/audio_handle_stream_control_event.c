@@ -13,7 +13,7 @@ void audio_handle_stream_control_event(s32 event) {
     case AUDIO_STOP_CD:
         set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
         Control_CD(CdlPause, NULL, NULL);
-        sound_playback_state.flags00 &= ~SOUND_STREAM_PLAYING;
+        sound_playback_state.playback_flags &= ~SOUND_STREAM_PLAYING;
         if (sound_playback_state.paused_sector == 0) {
             audio_sequence_task_mode.ramp_mode = SOUND_FADE_UP;
             sound_stream_task.fade_mode = SOUND_FADE_NONE;
@@ -27,11 +27,11 @@ void audio_handle_stream_control_event(s32 event) {
         return;
 
     case AUDIO_PAUSE_STREAM:
-        if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
+        if (sound_playback_state.pending_flags & SOUND_STREAM_STARTING) {
             Control_CD(CdlPause, NULL, NULL);
             return;
         }
-        if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
+        if (sound_playback_state.playback_flags & SOUND_STREAM_PLAYING) {
             u32 cd_position = sound_get_cd_sector_position();
             sound_playback_state.paused_sector = cd_position;
             if (sound_playback_state.stream_start_sector >= cd_position) {
@@ -42,12 +42,12 @@ void audio_handle_stream_control_event(s32 event) {
             sound_playback_state.pending_end_sector = sound_playback_state.stream_end_sector;
             sound_playback_state.pending_xa_channel = sound_playback_state.stream_xa_channel;
             sound_playback_state.pending_xa_file = sound_playback_state.stream_xa_file;
-            sound_playback_state.flags00 |= SOUND_STREAM_PAUSED;
+            sound_playback_state.playback_flags |= SOUND_STREAM_PAUSED;
         }
         return;
 
     case AUDIO_RESUME_STREAM:
-        if (sound_playback_state.flags00 & SOUND_STREAM_PAUSED) {
+        if (sound_playback_state.playback_flags & SOUND_STREAM_PAUSED) {
             sound_playback_state.paused_sector = 0;
             break;
         }

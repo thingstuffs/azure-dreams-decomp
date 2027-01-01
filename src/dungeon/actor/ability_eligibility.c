@@ -327,10 +327,12 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     return selected_action;
 }
 
-/* Returns the nearest actor in the same room that may be targeted, or NULL. The search stops at the first one on a
- * tile beside it within reach but in another room. If the player and another actor are equally near, the player is
- * picked if the other is out of MP, or else one time in four by a per-turn roll; a player met later in the turn
- * order is not considered on a tie. */
+/* Keep the player and the best other eligible target separately. With matching room indices, a candidate
+ * must beat the current nonplayer distance limit. Save the first reachable neighbor with a different room
+ * index at distance one and stop, even if that ties an earlier target. Return the nearer target or NULL
+ * if neither qualifies. Among saved ties, the player wins if the other has ACTOR_MP_EMPTY or
+ * if (turn_random + candidate->creature.town_monster_slot) & 3 is zero. This one-in-four
+ * test reuses the player's random value for the turn and the candidate at loop exit. */
 ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit) {
     ActorRecord *candidate;
     ActorRecord *base;
@@ -361,42 +363,40 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
 
     next_link = candidate->creature.next_actor_header;
     candidate = NODE_BODY(next_link);
-    if (candidate != base) {
-        while (candidate != base) {
-            ObjectNodeHeader *entry_link;
-            if (check_entity_interaction_compatibility(base, candidate) != 0 &&
-                check_actor_targetable(candidate) != 0) {
-                candidate_sprite = NODE_HEADER(candidate)->sprite;
-                if (sprite->room_index == candidate_sprite->room_index) {
-                    score = get_tile_chebyshev_distance(candidate_sprite, sprite);
-                    if (score < best_score) {
-                        if (candidate == &dungeon_player_actor->actor) {
-                            player_candidate = candidate;
-                            special_score = score;
-                        } else {
-                            best = candidate;
-                            best_score = score;
-                        }
-                    }
-                } else if (can_reach_adjacent_tile_at_height(sprite->tile_x,
-                                                             sprite->tile_y,
-                                                             base->creature.ground_height,
-                                                             candidate_sprite->tile_x,
-                                                             candidate_sprite->tile_y,
-                                                             candidate->creature.ground_height) != 0) {
+    while (candidate != base) {
+        ObjectNodeHeader *entry_link;
+        if (check_entity_interaction_compatibility(base, candidate) != 0 &&
+            check_actor_targetable(candidate) != 0) {
+            candidate_sprite = NODE_HEADER(candidate)->sprite;
+            if (sprite->room_index == candidate_sprite->room_index) {
+                score = get_tile_chebyshev_distance(candidate_sprite, sprite);
+                if (score < best_score) {
                     if (candidate == &dungeon_player_actor->actor) {
                         player_candidate = candidate;
-                        special_score = 1;
+                        special_score = score;
                     } else {
                         best = candidate;
-                        best_score = 1;
+                        best_score = score;
                     }
-                    break;
                 }
+            } else if (can_reach_adjacent_tile_at_height(sprite->tile_x,
+                                                         sprite->tile_y,
+                                                         base->creature.ground_height,
+                                                         candidate_sprite->tile_x,
+                                                         candidate_sprite->tile_y,
+                                                         candidate->creature.ground_height) != 0) {
+                if (candidate == &dungeon_player_actor->actor) {
+                    player_candidate = candidate;
+                    special_score = 1;
+                } else {
+                    best = candidate;
+                    best_score = 1;
+                }
+                break;
             }
-            entry_link = candidate->creature.next_actor_header;
-            candidate = NODE_BODY(entry_link);
         }
+        entry_link = candidate->creature.next_actor_header;
+        candidate = NODE_BODY(entry_link);
     }
 
     if (player_candidate == NULL) {
@@ -472,7 +472,7 @@ s16 has_familiar_with_combined_action(void) {
     u16 action_flags;
     ActorRecord *familiar;
 
-    for (index = 0; index < 2; index++) {
+    for (index = COLLAR_SLOT_RED; index <= COLLAR_SLOT_BLUE; index++) {
         familiar = primary_actor_record->tail.player.familiars[index];
         if ((familiar != NULL) &&
             (action_flags = familiar->creature.action_flags, (action_flags & ACTOR_ACTION_PENDING) != 0) &&
@@ -483,8 +483,6 @@ s16 has_familiar_with_combined_action(void) {
     }
 
     result = 0;
-    return result;
-    result = 1;
     return result;
 }
 
@@ -632,8 +630,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
     ((PlayerRecord *)owner)->selected_floor_entry = NULL;
 }
 
-/* Return the player's selected entry. The temporary record is returned instead if it holds an elevator or a
- * higher kind, or if nothing is selected (it is then cleared). */
+/* Return the temporary record unchanged for an elevator or higher kind. For lower kinds return the selected entry if present, otherwise clear and return the temporary record. */
 DungeonItemEntry *get_selected_item_data(void) {
     DungeonItemEntry *stored_data;
 
@@ -805,7 +802,7 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
                 if (x_distance >= 22) {
                     x_step = TILE_SIZE;
                     if (center_delta > 0) {
-                        x_step = -64;
+                        x_step = -TILE_SIZE;
                     }
                     x_offset = x_step;
                 }
@@ -817,7 +814,7 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
                 if (y_offset >= 22) {
                     y_offset = TILE_SIZE;
                     if (center_delta > 0) {
-                        y_offset = -64;
+                        y_offset = -TILE_SIZE;
                     }
                 } else {
                     y_offset = 0;

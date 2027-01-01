@@ -1,0 +1,21 @@
+{
+  "module": "dungeon_sled_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "sled.c",
+    "module_index": 134250
+  },
+  "members": [
+    "dungeon/func_81826804",
+    "dungeon/func_8182718C"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1846800..0x184C800 is loaded as one unit to 0x80024000 (load record link_load_1846800_6000), and its first word points to update_sled_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x1846804..0x1847294 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

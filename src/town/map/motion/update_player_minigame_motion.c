@@ -175,20 +175,20 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
         if (position->velocity_z.v >= 0) {
             position->velocity_z.v = 0;
         }
-        if (actor->flags & KEIMA_LANDING_DUST) {
+        if (actor->landing_effect_flags & KEIMA_LANDING_DUST) {
             spawn_person_radial_effects(position);
         }
-        speed_test_step_or_mask = -2;
-        motion_flags = actor->flags & speed_test_step_or_mask;
+        speed_test_step_or_mask = ~KEIMA_LANDING_DUST;
+        motion_flags = actor->landing_effect_flags & speed_test_step_or_mask;
     } else {
-        motion_flags = actor->flags | KEIMA_LANDING_DUST;
+        motion_flags = actor->landing_effect_flags | KEIMA_LANDING_DUST;
     }
-    actor->flags = motion_flags;
+    actor->landing_effect_flags = motion_flags;
     if ((controls->controller.pressed & PAD_TRIANGLE) && (ground_height == position->z.w.i)) {
         position->velocity_z.v = WORLD_UNITS(-20);
     }
     position->velocity_z.v += WORLD_UNITS(2);
-    switch (actor->state) {
+    switch (actor->ride_decision_or_race_phase) {
     case KEIMA_PLAYER_STANDS:
         actor->facing = 3 * ANGLE_QUARTER_TURN;
         position->z.v = 0;
@@ -236,7 +236,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
         exit_map_change = race_track_exit_map_change;
         reserve_tw_mon_load(TOWN_LOAD_EXTRA_THEN_BASE);
         change_map(&exit_map_change);
-        actor->state++;
+        actor->ride_decision_or_race_phase++;
     }
     angle_base = actor->facing - 0x1500;
     camera_heading = controls->view.camera_rotation.parts.viewAngle;

@@ -3,6 +3,7 @@
 #include "shared/game_state.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/item_ids.h"
+#include "shared/monster_ids.h"
 
 /* Removes every Kewne familiar from the town storage and clears the species in its monster record. */
 void remove_town_kewne_familiars(void) {
@@ -13,11 +14,11 @@ void remove_town_kewne_familiars(void) {
     DungeonItemEntry *entry;
     u32 record_index;
 
-    slot_index = 63;
+    slot_index = TOWN_MONSTER_COUNT - 1;
     game = GAME_STATE;
     match_byte1 = ITEM_KIND_FAMILIAR;
-    match_byte0 = 2;
-    entry = &game->town_monster_entries[63];
+    match_byte0 = MONSTER_KEWNE;
+    entry = &game->town_monster_entries[TOWN_MONSTER_COUNT - 1];
     do {
         if (game->town_monster_entries[slot_index].kind == match_byte1 &&
             game->town_monster_entries[slot_index].subtype == match_byte0) {

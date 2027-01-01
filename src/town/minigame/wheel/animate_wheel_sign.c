@@ -15,7 +15,7 @@ void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion) {
         if ((motion->z.v += WORLD_UNITS(16)) < (s32)0xFF900000) {
             return;
         }
-        sign->phase = 0;
+        sign->bob_phase = 0;
         motion->velocity_z.v = WORLD_UNITS(-4);
         sign->state = WHEEL_SIGN_SWING;
         return;
@@ -37,8 +37,8 @@ void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion) {
         return;
     case WHEEL_SIGN_SINE: {
         u16 phase;
-        phase = (sign->phase + 1) & WHEEL_SIGN_PHASE_MASK;
-        sign->phase = phase;
+        phase = (sign->bob_phase + 1) & WHEEL_SIGN_PHASE_MASK;
+        sign->bob_phase = phase;
         motion->z.v = (rsin(phase << 6) << 7) - 0x700000;
         return;
     }

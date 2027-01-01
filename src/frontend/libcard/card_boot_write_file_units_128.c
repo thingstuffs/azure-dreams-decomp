@@ -10,7 +10,7 @@ s32 card_boot_write_file_units_128(char *path, void *buffer, s32 unit_count, s32
     s32 ok;
 
     ok = 0;
-    if (skip_create == 0) {
+    if (skip_create == CARD_CREATE_BEFORE_WRITE) {
         fd = open(path, 0x30200);
         if (fd == -1) {
             return ok;

@@ -33,7 +33,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
                 property_flags |= ACTOR_CONFUSION_ROLLED;
                 actor->creature.property_flags = property_flags;
                 actor->creature.facing +=
-                    (generate_random_value() & 7) << 9;
+                    (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         }
 

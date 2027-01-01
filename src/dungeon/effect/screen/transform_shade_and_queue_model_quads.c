@@ -1,3 +1,4 @@
+/* Project and shade model faces and queue visible rectangle copies. */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/gpu_packets.h"
@@ -142,7 +143,7 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
                 /* Keep the UV pair and selector in one word store. */
                 packet->uv1.word = face->uv1_tpage;
                 if (sprite->tpage_abr != 0) {
-                    packet->uv1.halves.attr = (packet->uv1.halves.attr & (0xFFFF & ~BLEND_MASK)) + sprite->tpage_abr;
+                    packet->uv1.halves.attr = (packet->uv1.halves.attr & ~BLEND_MASK) + sprite->tpage_abr;
                 }
                 packet->uv2.halves.uv = face->uv2;
                 packet->uv3.halves.uv = face->uv3;
@@ -171,7 +172,7 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
     game_work->draw_buffer->packetCursor = packet;
 }
 
-/* Queues a visible rectangle copy for each node of the linked chain at its projected position less the depth bias,
+/* Projects each node, subtracts the sprite bias from its sort depth, queues each visible rectangle copy,
  * and returns 0. */
 s32 queue_linked_visible_rectangle_copies(RectangleCopy *first_copy, ObjectPosition *first_position,
                                           SpriteFrameState *sprite) {

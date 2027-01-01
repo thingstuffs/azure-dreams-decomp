@@ -41,10 +41,10 @@ void create_color_cycling_pulse(ObjectPosition *origin) {
         sprite->depth_bias = 0;
         sprite->flags |= SPRITE_HIDDEN;
 
-        __builtin_memcpy(&body->parts[0], color_cycling_pulse_sprite_sources + 0, sizeof(body->parts[0]));
-        __builtin_memcpy(&body->parts[1], color_cycling_pulse_sprite_sources + 0xC, sizeof(body->parts[0]));
-        __builtin_memcpy(&body->parts[2], color_cycling_pulse_sprite_sources + 0x18, sizeof(body->parts[0]));
-        __builtin_memcpy(&body->parts[3], color_cycling_pulse_sprite_sources + 0x24, sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[0], color_cycling_pulse_sprite_sources[0], sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[1], color_cycling_pulse_sprite_sources[1], sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[2], color_cycling_pulse_sprite_sources[2], sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[3], color_cycling_pulse_sprite_sources[3], sizeof(body->parts[0]));
         sprite->source = body->parts;
     }
 }

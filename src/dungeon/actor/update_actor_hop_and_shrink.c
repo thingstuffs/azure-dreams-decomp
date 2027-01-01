@@ -17,7 +17,6 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *position, Spr
                                 ActorRecord *actor) {
     s32 move_frames;
     s16 frames_left;
-    s32 height_offset;
     u16 scale_value;
     s32 actor_flags;
 
@@ -53,14 +52,10 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *position, Spr
 
         frames_left = body->action_timer;
         if (frames_left != 0) {
-            s16 *target_height;
+            s32 target_z = actor_hop_target_height - (rsin(frames_left << 6) >> 4);
 
-            /* BYTES: Read straight from the variable, the code differs. */
-            target_height = &actor_hop_target_height;
-            height_offset = rsin(frames_left << 6) >> 4;
             position->velocity_z.v =
-                ((*target_height - height_offset - position->z.w.i) << 16) /
-                body->action_timer;
+                ((target_z - position->z.w.i) << 16) / body->action_timer;
         }
 
         scale_value = sprite->scale_x - actor->creature.action_param;
@@ -74,7 +69,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *position, Spr
             *velocity = 0;
             actor->creature.ground_height = actor_hop_target_height;
             position->z.w.i = actor_hop_target_height;
-            body->height_offset.parts.high = 0;
+            body->height_offset.w.i = 0;
             body->action_phase++;
             break;
         }

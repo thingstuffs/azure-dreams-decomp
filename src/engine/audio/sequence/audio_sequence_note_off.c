@@ -14,13 +14,13 @@ void audio_sequence_note_off(s32 channel, s32 note, s32 unused_velocity) {
     for (record_index = 0; record_index < audio_voice_count; record_index++) {
         record = &audio_voice_records[record_index];
         if ((channel & 0xFF) == record->channel && (note & 0xFF) == record->note) {
-            if (record->sustain_hold == 0) {
+            if (record->sustain_hold == SEQUENCE_PEDAL_UP) {
                 sound_apply_indexed_voice_envelope(record_index, record);
                 combined_mask |= audio_voice_masks[record_index];
                 SpuSetKey(SPU_OFF, audio_voice_masks[record_index]);
-                record->active = 0;
+                record->slot_state = VOICE_SLOT_FREE;
             } else {
-                record->velocity_flags |= 0x80;
+                record->velocity_flags |= VOICE_NOTE_OFF_PENDING;
             }
         }
     }

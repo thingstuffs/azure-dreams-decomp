@@ -24,7 +24,7 @@ void spawn_randomized_motion_burst(ObjectPosition *origin) {
 
 /* Creates an object at the origin that will set up scattered motion for the given variant; returns it, or 0 if none
  * could be allocated. */
-void *create_scattered_motion_object(ObjectPosition *origin, s32 variant) {
+ObjectNodeHeader *create_scattered_motion_object(ObjectPosition *origin, s32 variant) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     RandomizedEffectMotionBody *body;

@@ -17,9 +17,9 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_fr
     if (task != NULL) {
         task->update_callback = update_deferred_resource_transition_task;
         payload = NODE_BODY(task);
-        if (mode == 1) {
+        if (mode == DEFERRED_FADE_OUT_AND_DISPATCH) {
             payload->slot_index = reserve_transition_slot(SCREEN_FADE_OUT, fade_frames);
-        } else if (mode == 0) {
+        } else if (mode == DEFERRED_FADE_IN) {
             payload->slot_index = reserve_transition_slot(SCREEN_FADE_IN, fade_frames);
             unflag_all_active_nodes();
             node_update_mode = NODE_UPDATE_NORMAL;

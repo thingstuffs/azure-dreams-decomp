@@ -11,12 +11,10 @@
 void card_boot_measure_five_line_message(CardMenuEntry *entry) {
     u8 **strings;
     u8 *text;
-    u8 *next_text;
     s32 longest;
     s32 last_nonempty;
     s32 length;
     s32 string_index;
-    u8 character;
 
     longest = 0;
     last_nonempty = longest;
@@ -25,18 +23,13 @@ void card_boot_measure_five_line_message(CardMenuEntry *entry) {
     do {
         length = 0;
         text = *strings;
-        goto check;
-        do {
+        while (*text++ != 0) {
             length++;
-            text = next_text;
-            last_nonempty = string_index;
             if (longest < length) {
                 longest = length;
             }
-check:
-            character = *text;
-            next_text = text + 1;
-        } while (character != 0);
+            last_nonempty = string_index;
+        }
         string_index++;
         strings++;
     } while (string_index < 5);

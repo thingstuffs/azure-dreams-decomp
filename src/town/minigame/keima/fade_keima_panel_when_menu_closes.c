@@ -14,13 +14,13 @@ void fade_keima_panel_when_menu_closes(MenuLineBody *fade) {
     menu = fade->owner;
 
     switch (fade->state) {
-    case 0:
+    case KEIMA_PANEL_WAIT_CLOSE:
         if (menu->flags & -KEIMA_MENU_DISMISS) {
             fade->state++;
         }
         break;
 
-    case 1:
+    case KEIMA_PANEL_DIM:
         fade->panel.color += 0xFFF7F7F8U;
         if (fade->panel.color <= 0x80808) {
             NODE_MARK_REMOVE(fade);

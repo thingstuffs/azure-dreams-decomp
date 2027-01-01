@@ -69,11 +69,11 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         if (entity_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_u_boat(body, position, sprite, actor);
             return;
         }

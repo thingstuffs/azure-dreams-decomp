@@ -252,7 +252,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 }
 
 /* Creates an object, initializes its parts, and loads its graphics. */
-void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body) {
+struct BrighteningFadeBody *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body) {
     GpuRectBuffer rect;
     ObjectNodeHeader *obj;
     ObjectPosition *motion;
@@ -542,7 +542,7 @@ void project_height_grid_object_quad(SpritePartTexture *unused_tile_part, Object
 
             packet->uv0.halves.attr = sprite->clut + texture->clut;
             if (sprite->tpage_abr != 0) {
-                packet->uv1.halves.attr = sprite->tpage_abr + (texture->tpage & (0xFFFF & ~BLEND_MASK));
+                packet->uv1.halves.attr = sprite->tpage_abr + (texture->tpage & ~BLEND_MASK);
             } else {
                 packet->uv1.halves.attr = texture->tpage;
             }
@@ -983,21 +983,21 @@ LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_he
                     local_x = scratch->query.query_x;
                     local_y = scratch->query.query_y;
 
-                    scratch->p0.word = vertices[polygon->vertex_indices[0]].xy.word;
-                    scratch->p0.half.x -= local_x;
-                    scratch->p0.half.y -= local_y;
+                    scratch->corners[0].packed_xy = vertices[polygon->vertex_indices[0]].xy.word;
+                    scratch->corners[0].half.x -= local_x;
+                    scratch->corners[0].half.y -= local_y;
 
-                    scratch->p1.word = vertices[polygon->vertex_indices[1]].xy.word;
-                    scratch->p1.half.x -= local_x;
-                    scratch->p1.half.y -= local_y;
+                    scratch->corners[1].packed_xy = vertices[polygon->vertex_indices[1]].xy.word;
+                    scratch->corners[1].half.x -= local_x;
+                    scratch->corners[1].half.y -= local_y;
 
-                    scratch->p2.word = vertices[polygon->vertex_indices[3]].xy.word;
-                    scratch->p2.half.x -= local_x;
-                    scratch->p2.half.y -= local_y;
+                    scratch->corners[2].packed_xy = vertices[polygon->vertex_indices[3]].xy.word;
+                    scratch->corners[2].half.x -= local_x;
+                    scratch->corners[2].half.y -= local_y;
 
-                    scratch->p3.word = vertices[polygon->vertex_indices[2]].xy.word;
-                    scratch->p3.half.x -= local_x;
-                    scratch->p3.half.y -= local_y;
+                    scratch->corners[3].packed_xy = vertices[polygon->vertex_indices[2]].xy.word;
+                    scratch->corners[3].half.x -= local_x;
+                    scratch->corners[3].half.y -= local_y;
 
                     if (is_point_in_quad(scratch) != 0) {
                         height = (planes[polygon->normal_uv2.halves.normal_index].vx *
@@ -1037,8 +1037,8 @@ LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_he
 
 /* Renders data with the active buffer offset between ordering-table commands. */
 void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face) {
-    u8 *start_packet;
-    u8 *end_packet;
+    DR_AREA *start_packet;
+    DR_AREA *end_packet;
     s16 is_lower_buffer;
     u32 *ordering_table;
     s32 y_offset;
@@ -1421,6 +1421,13 @@ enum MtBurnTrailIndex {
     MT_BURN_TRAIL_END_INDEX = 7,
 };
 
+enum MtBurnFlashPhase {
+    MT_FLASH_ATTACH = 0,
+    MT_FLASH_TRAVEL = 1,
+    MT_FLASH_FADE = 2,
+    MT_FLASH_WAIT_GRID = 3,
+};
+
 /* Moves a point
  * toward the actor's
  * sprite offset,
@@ -1442,7 +1449,7 @@ void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPos
     terrain_effect_update_count++;
 
     switch (body->phase) {
-    case 0: {
+    case MT_FLASH_ATTACH: {
         s32 direction;
 
         point.vx = view_reference_entity.x.w.i;
@@ -1460,7 +1467,7 @@ void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPos
         body->phase++;
     }
     /* fallthrough */
-    case 1:
+    case MT_FLASH_TRAVEL:
         current_coord = body->x;
         position->velocity_x.w.i += (current_coord + (body->target_x - current_coord) / 8 * (body->trail_index + 1) -
                                      position->velocity_x.w.i) /
@@ -1494,7 +1501,7 @@ void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPos
         body->phase++;
         return;
 
-    case 2:
+    case MT_FLASH_FADE:
         sprite->color.c.r -= sprite->color.c.r / body->ticks_left;
         body->ticks_left--;
         if (body->ticks_left > 0) {
@@ -1510,7 +1517,7 @@ void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPos
         NODE_MARK_REMOVE(body);
         return;
 
-    case 3: {
+    case MT_FLASH_WAIT_GRID: {
         s32 direction;
         SpriteFrameState *reference_sprite;
 
@@ -1533,7 +1540,7 @@ void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPos
 
 /* Try to start nine flash trail sprites at the supplied position. Give the last slot half scale and the others
  * one-eighth scale. */
-void *create_flash_trail_sprites(ObjectPosition *position) {
+struct ObjectNodeHeader *create_flash_trail_sprites(ObjectPosition *position) {
     s32 slot;
     void (*object_handler)();
     s32 *sprite_source;

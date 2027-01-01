@@ -22,9 +22,9 @@ s32 create_door_transition_parts(struct DoorTransitionEffect *effect, struct Obj
     effect->angle_x = 0;
     effect->angle_y = ANGLE_HALF_TURN;
     effect->angle_z = 0;
-    effect->extent = 0x180;
+    effect->spin_scale = 0x180;
     effect->intensity = 0;
-    effect->timer = 0;
+    effect->intensity_phase = 0;
     effect->brightness = COLOR_CHANNEL_MAX;
     effect->texture_x = 832;
     effect->texture_y = 0;

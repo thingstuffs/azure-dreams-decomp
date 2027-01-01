@@ -77,11 +77,11 @@ void wait_kewne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             u16 bob_offset;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_monster(body, position, sprite, actor);
             return;
         }

@@ -15,7 +15,7 @@ void init_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node
         body->blocks[i].words[2] = display_block_defaults.words[2];
         body->blocks[i].words[3] = display_block_defaults.words[3];
         body->nodes[i].block = &body->blocks[i];
-        body->nodes[i].vector = &body->display_position.words;
+        body->nodes[i].vector = &body->display_position;
     }
     body->display_position.words.rotation_xy = display_vector_defaults.rotation_xy;
     body->display_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;

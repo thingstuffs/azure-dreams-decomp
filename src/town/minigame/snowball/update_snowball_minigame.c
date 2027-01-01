@@ -203,7 +203,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
             set_player_direction_frames(movement_interaction_direction_frames);
             create_translucent_gradient_line(retire_line_effect_on_linked_phase, aim_endpoints, color, scene);
             scene->timer_or_angle = ANGLE_STEP;
-            scene->angle_step = 0;
+            scene->curve_strength = 0;
             scene->state = SNOWBALL_CURVE;
             scene->flags &= ~TOWN_COLLECTION_SWING_BACK;
         } else {
@@ -218,15 +218,15 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         u16 selected_flags;
 
         if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
-            scene->angle_step -= 4;
+            scene->curve_strength -= SNOWBALL_CURVE_STEP;
         } else {
-            scene->angle_step += 4;
+            scene->curve_strength += SNOWBALL_CURVE_STEP;
         }
-        magnitude = scene->angle_step;
+        magnitude = scene->curve_strength;
         if (magnitude < 0) {
             magnitude = -magnitude;
         }
-        if (magnitude >= 0x100) {
+        if (magnitude >= SNOWBALL_CURVE_LIMIT) {
             old_flags = scene->flags;
             if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
                 selected_flags = old_flags & ~TOWN_COLLECTION_SWING_BACK;
@@ -236,7 +236,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
             scene->flags = selected_flags;
         }
         scene->timer_or_angle =
-            (scene->timer_or_angle + scene->angle_step + ANGLE_FULL_TURN) & ANGLE_MASK;
+            (scene->timer_or_angle + scene->curve_strength + ANGLE_FULL_TURN) & ANGLE_MASK;
         create_rotating_layered_line_cage(scene);
         if (actor->state != SNOWBALL_ACTOR_ROLL) {
             break;

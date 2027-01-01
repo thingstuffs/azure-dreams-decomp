@@ -10,11 +10,11 @@ struct ObjectPosition;
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "engine/graphics/sprite_scratch.h"
 typedef POLY_G4 ShadedQuadPacket;
 
 typedef struct OutputPair {
-    u16 screen_x;
-    u16 screen_y;
+    SpriteLinkedCorner projected;
     u32 pad;
 } OutputPair;
 

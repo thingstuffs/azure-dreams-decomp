@@ -39,7 +39,7 @@ void update_maximum_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -55,9 +55,9 @@ void update_maximum_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         if (body->action_timer < 3) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

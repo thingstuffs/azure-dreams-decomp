@@ -7,8 +7,8 @@ void walk_player_to_offset_point(TownPlayerRecord *player, ObjectPosition *posit
     s16 target_y;
     s16 frames_left;
 
-    target_x = player->target_x - (rsin(player->facing - 0x80) / 48);
-    target_y = player->target_y - (rcos(player->facing - 0x80) / 48);
+    target_x = player->target_x_or_item_subtype - (rsin(player->facing - 0x80) / 48);
+    target_y = player->target_y_or_item_kind - (rcos(player->facing - 0x80) / 48);
     frames_left = --player->timer;
     position->x.w.i = approach_scalar_target(frames_left, position->x.w.i, target_x);
     position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_y);
@@ -23,8 +23,8 @@ void walk_player_to_target_point(TownPlayerRecord *player, ObjectPosition *posit
     s16 ticks_left;
 
     ticks_left = --player->timer;
-    position->x.w.i = approach_scalar_target(ticks_left, position->x.w.i, player->target_x);
-    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, player->target_y);
+    position->x.w.i = approach_scalar_target(ticks_left, position->x.w.i, player->target_x_or_item_subtype);
+    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, player->target_y_or_item_kind);
     if (player->timer <= 0) {
         player->timer = 32;
         player->sub_callback = &noop_door_approach;

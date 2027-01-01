@@ -20,8 +20,8 @@ enum {
     ORBIT_CONTROLLER_WAIT_REMOVE = 0xFF
 };
 
-/* Starts 151 orbiting particles at the center in alternating directions; after waits of 60 and 8 ticks, ends the
- * pending action and removes itself. */
+/* Try to start 151 particles at the center, alternating direction on each attempt. Count the burst as the first
+ * of 60 ticks, then wait eight more before ending the action and removing the controller. */
 void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
     OrbitingEffectParticleBody *particle;
     s32 spawn_index;
@@ -54,7 +54,7 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
                 sprite->color.word = 0;
                 sprite->source = sprite_source;
                 __builtin_memcpy(&particle->origin, &controller->center, sizeof(controller->center));
-                particle->turn_direction = (spawn_index & 1) ? 1 : -1;
+                particle->turn_direction = (spawn_index & 1) ? ORBIT_INCREASE_ANGLE : ORBIT_DECREASE_ANGLE;
                 entry->position->z.w.i = controller->center.z;
             }
         }

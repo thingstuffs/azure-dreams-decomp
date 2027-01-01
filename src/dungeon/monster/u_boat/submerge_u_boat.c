@@ -42,16 +42,16 @@ void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteF
         target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor->creature.ground_height - HEIGHT_STEP) -
                         actor->creature.ground_height;
-        if (body->height_offset.parts.high < target_offset) {
-            body->height_offset.parts.high += 12;
-            if (target_offset < body->height_offset.parts.high) {
-                body->height_offset.parts.high = target_offset;
+        if (body->height_offset.w.i < target_offset) {
+            body->height_offset.w.i += 12;
+            if (target_offset < body->height_offset.w.i) {
+                body->height_offset.w.i = target_offset;
             }
         } else {
-            body->height_offset.parts.high = target_offset;
+            body->height_offset.w.i = target_offset;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->height_offset.parts.high = 0;
+            body->height_offset.w.i = 0;
         }
         body->action_timer++;
         if ((body->action_timer == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -66,7 +66,7 @@ void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_state = NODE_BODY(effect);
                 effect_state->duration = 5;
                 effect_state->owner = body;
-                effect_state->source = position;
+                effect_state->owner_position = position;
                 effect_sprite = effect->sprite;
                 effect_sprite->tpage_abr = BLEND_SUBTRACT;
                 effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -80,7 +80,7 @@ void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_sprite->source = uboat_dark_spot_sprite_source;
             }
         }
-        if (body->height_offset.parts.high == 0) {
+        if (body->height_offset.w.i == 0) {
             SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->creature.facing);
             body->action_timer = 2;
             body->action_phase++;

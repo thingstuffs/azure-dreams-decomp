@@ -17,7 +17,7 @@ void assign_item_category_data_blocks(void) {
     for (; pair_index < 20; pair_index++) {
         if (item_pair->category != 0) {
             ItemRecord *records = category_table[item_pair->category].records.full;
-            records[item_pair->record_index].unidentified_name = item_data;
+            records[item_pair->record_index].unidentified_name = item_data->unidentified_name;
         }
         item_pair++;
         item_data++;

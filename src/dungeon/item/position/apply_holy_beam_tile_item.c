@@ -48,7 +48,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     sprite = NODE_HEADER(body)->sprite;
     node = create_central_and_child_effects(sprite->tile_x,
                                             sprite->tile_y,
-                                            body->creature.ground_height, 7, item->subtype);
+                                            body->creature.ground_height, TILE_PULSE_RGB, item->subtype);
     if (node == NULL) {
         return 0;
     }

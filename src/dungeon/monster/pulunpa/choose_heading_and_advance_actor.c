@@ -50,7 +50,7 @@ static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFra
     } \
 }
 
-/* Pulunpa action_data.bytes[2] selects the base heading for movement trials. */
+/* Pulunpa action_data.pulunpa.heading_mode selects the base heading for movement trials. */
 enum PulunpaHeadingMode {
     PULUNPA_USE_FACING = 0, /* Try headings around the current facing when tracking the player or a familiar */
     PULUNPA_USE_SAVED_HEADING = 1, /* Save a random diagonal heading and restrict detours around it */
@@ -156,7 +156,7 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
                 ActorRecord *first_familiar;
                 ActorRecord *second_familiar;
-                body->action_data.bytes[2] = PULUNPA_USE_FACING;
+                body->action_data.pulunpa.heading_mode = PULUNPA_USE_FACING;
                 first_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED];
                 if (first_familiar == NULL ||
                     (second_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == NULL) {
@@ -200,15 +200,16 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                         }
                     }
                 }
-            } else if (body->action_data.bytes[2] == PULUNPA_USE_FACING) {
-                body->action_data.bytes[2] = PULUNPA_USE_SAVED_HEADING;
-                body->action_data.halves.low = (generate_random_value() & 3) * ANGLE_QUARTER_TURN + ANGLE_STEP;
+            } else if (body->action_data.pulunpa.heading_mode == PULUNPA_USE_FACING) {
+                body->action_data.pulunpa.heading_mode = PULUNPA_USE_SAVED_HEADING;
+                body->action_data.pulunpa.saved_heading =
+                    (generate_random_value() & 3) * ANGLE_QUARTER_TURN + ANGLE_STEP;
             }
         }
     }
     for (turn_or_height = 0; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
-        if (body->action_data.bytes[2] != PULUNPA_USE_FACING) {
-            s32 base_heading = body->action_data.halves.low;
+        if (body->action_data.pulunpa.heading_mode != PULUNPA_USE_FACING) {
+            s32 base_heading = body->action_data.pulunpa.saved_heading;
             PULUNPA_TRY_TURN(trial_heading, base_heading, body->action_state_flags, turn_or_height, turn_offset);
         } else {
             s32 base_heading = actor->creature.facing;
@@ -218,7 +219,7 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             s32 move_dir;
 
             if (turn_or_height >= NEAR_PLAYER_OPTIONS) {
-                if ((stop_fallback != 0) || (body->action_data.bytes[2] != PULUNPA_USE_FACING)) {
+                if ((stop_fallback != 0) || (body->action_data.pulunpa.heading_mode != PULUNPA_USE_FACING)) {
                     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }

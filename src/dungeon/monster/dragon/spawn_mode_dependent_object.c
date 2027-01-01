@@ -183,17 +183,17 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                        entity_base->creature.ground_height - HEIGHT_STEP));
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity_base->creature.ground_height;
-            if (entity->height_offset.parts.high + base_height < ground_height) {
+            if (entity->height_offset.w.i + base_height < ground_height) {
                 entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
             } else if (ground_height >= base_height) {
-                entity->height_offset.value = 0;
+                entity->height_offset.v = 0;
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
@@ -201,7 +201,7 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
-                entity->height_offset.parts.high = ground_height - entity_base->creature.ground_height;
+                entity->height_offset.w.i = ground_height - entity_base->creature.ground_height;
             }
 
             entity_flags = entity_base->creature.state_flags;
@@ -209,7 +209,7 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 entity_base->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
                 ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                                entity_base->creature.ground_height - HEIGHT_STEP));
-                entity->height_offset.parts.high +=
+                entity->height_offset.w.i +=
                     entity_base->creature.ground_height - ground_height;
                 entity_base->creature.ground_height = ground_height;
             }
@@ -220,7 +220,7 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -677,12 +677,12 @@ void walk_dragon_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_monster_actions_without_special;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.value = body->height_offset.parts.high = 0;
+                body->height_offset.v = body->height_offset.w.i = 0;
             }
         }
     } else {
         if (g_dungeon_status.flags & TURN_FAST) {
-            body->height_offset.value = body->height_offset.parts.high = 0;
+            body->height_offset.v = body->height_offset.w.i = 0;
         }
     }
 }
@@ -709,7 +709,7 @@ void update_dragon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -728,9 +728,9 @@ void update_dragon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(7) / 2;
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         if (body->action_timer < 2) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

@@ -1,17 +1,17 @@
 # Open work
 
 <!-- generated:remaining-work -->
-As of landing 300, from [its account](../docs/landings/accuracy_300.md):
+As of landing 301, from [its account](../docs/landings/accuracy_301.md):
 
 | What is open | Count |
 | --- | ---: |
 | Pointer casts | 1 |
-| Prototypes | 4 |
-| Record types | 6 |
+| Prototypes | 15 |
+| Record types | 9 |
 | Unions | 0 |
 | Data types | 6 |
 | Casts in macros | 2 |
-| Together | **19** |
+| Together | **33** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 

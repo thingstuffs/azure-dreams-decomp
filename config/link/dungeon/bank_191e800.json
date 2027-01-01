@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_818FE9B0",
-      "tu": "src/dungeon/effect/mesh/wave.c",
+      "tu": "src/dungeon/spell/losleep.c",
       "home": "dungeon/func_818F96DC",
       "foff": "0x191E9B0",
       "vma": "0x800241B0",
@@ -17,7 +17,7 @@
     },
     {
       "row": "dungeon/func_818FEC00",
-      "tu": "src/dungeon/effect/mesh/wave.c",
+      "tu": "src/dungeon/spell/losleep.c",
       "home": "dungeon/func_818F995C",
       "foff": "0x191EC00",
       "vma": "0x80024400",

@@ -9,8 +9,8 @@ void tick_timed_sound(TimedSoundObject *object) {
     s16 state;
 
     state = object->state;
-    if (state != 0) {
-        if (state != 1) {
+    if (state != TAKO_SOUND_START) {
+        if (state != TAKO_SOUND_PLAYING) {
             return;
         }
     } else {

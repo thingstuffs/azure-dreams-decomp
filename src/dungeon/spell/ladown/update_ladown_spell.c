@@ -139,13 +139,13 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
         } else {
             position->z.w.i = parent_height - 64;
         }
-        if (!(effect->flags & 4)) {
+        if (!(effect->flags & MIRRORED_DRAW_CONFIGURED)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x14;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->flags |= 4;
+            effect->flags |= MIRRORED_DRAW_CONFIGURED;
         }
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;

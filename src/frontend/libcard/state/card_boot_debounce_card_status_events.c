@@ -31,7 +31,7 @@ s32 card_boot_debounce_card_status_events(void) {
             break;
         case CARD_STATUS_NO_CARD:
         case CARD_STATUS_FAILED:
-            card_slot_completion_flags[slot] = 0;
+            card_slot_completion_flags[slot] = BOOT_CARD_LOAD_NEEDED;
             if (card_status_repeats[slot] > 10) {
                 card_filtered_status[slot] = state;
                 card_status_repeats[slot] = 0;

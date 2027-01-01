@@ -1,0 +1,322 @@
+{
+  "module": "dungeon_flame_sword_spell",
+  "retired_modules": [
+    {
+      "key": "dungeon_ovl_1966800",
+      "container": "dungeon",
+      "region": "row_1966800_80024000",
+      "source": "src/dungeon/spell/flame_sword/update_flame_sword_spell.c",
+      "headers": [
+        "include/dungeon/spell/flame_sword/update_flame_sword_spell.h",
+        "include/dungeon/effect/attached_sprite_burst.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_81946800",
+          "source": "src/dungeon/spell/flame_sword/update_flame_sword_spell.c",
+          "function": "func_80024004",
+          "foff": 26634240,
+          "vma": 2147631104,
+          "size": 884,
+          "body_offset": 4
+        }
+      ],
+      "owned_data": [
+        {
+          "section": ".rodata",
+          "foff": 26634240,
+          "vma": 2147631104,
+          "size": 4,
+          "kind": "typed_function_pointer",
+          "symbol": "flame_sword_entry",
+          "target": "func_80024004"
+        }
+      ],
+      "imports": [
+        {
+          "symbol": "func_80024374",
+          "kind": "function",
+          "vma": 2147631988
+        },
+        {
+          "symbol": "D_800814A0",
+          "kind": "runtime_data",
+          "vma": 2148013216,
+          "view_bytes": 16,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/object_flags.h"
+        },
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_80082E80",
+          "kind": "runtime_data",
+          "vma": 2148019840,
+          "view_bytes": 64,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/tile_object.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 512,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 32,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_80083498",
+          "kind": "runtime_data",
+          "vma": 2148021400,
+          "view_bytes": 32,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_1966800.imports.json",
+          "declaration": "include/shared/object_node.h"
+        },
+        {
+          "symbol": "func_8003DE58",
+          "kind": "function",
+          "vma": 2147737176
+        },
+        {
+          "symbol": "func_8003FD64",
+          "kind": "function",
+          "vma": 2147745124
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_80045340",
+          "kind": "function",
+          "vma": 2147767104
+        },
+        {
+          "symbol": "func_80047784",
+          "kind": "function",
+          "vma": 2147776388
+        },
+        {
+          "symbol": "func_80053EF0",
+          "kind": "function",
+          "vma": 2147827440
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        }
+      ],
+      "membership_evidence": "docs/evidence/dungeon_ovl_1966800.membership.json",
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_1966800.membership.json",
+        "docs/evidence/dungeon_ovl_1966800.selector.json",
+        "docs/evidence/dungeon_ovl_1966800.imports.json",
+        "docs/evidence/dungeon_ovl_1966800.md",
+        "docs/evidence/dungeon_ovl_1966800.recipe.json"
+      ],
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_ovl_1966800.recipe.json"
+      }
+    }
+  ],
+  "frozen_inputs": {
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "include/dungeon/spell/flame_sword/update_flame_sword_spell.h": "09319dccdc34348b3b6ebefdc70375e07880d209892e71375d66b9a41621bbba",
+    "include/dungeon/effect/spell_effect.h": "802a8279ebe3c8792f5e013f0e5ccca888c0a130b3f6d6147af6c22deeb00316",
+    "include/shared/vec3s.h": "c93a7a4c3ea322a4f8a47630c92e57abafa5c0b92bf58dd6d6d5317ae53c4819",
+    "include/shared/entity.h": "fdf23c19d60e4030c9345ce56585ba9258dbf41fc29a1905eef0f15ba483b4d5",
+    "include/engine/camera/interpolation.h": "bf4dad196b8e985d5a84ee9b791254bc4ab54071a1f164e27cab5147387d94fa",
+    "include/shared/direction.h": "f91a81d7d64f9f5d85c1e5387564f14cdfe12e10c11ed05d8cbe23c195cc9921",
+    "docs/evidence/dungeon_ovl_1966800.membership.json": "2b5c4e7d8dff06db513e88659d69994eef0e9f371f25482b76caf94f26ce4424",
+    "include/engine/graphics/sprite_animation.h": "cb66ba5e00f236f9680d916a42341262e56220f8bc73db94fce61819c8c9fab8",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/engine/audio/commands.h": "ed9c060971d4cc457bdc25309d587b653d017d9d007597da752c99b100b23981",
+    "include/engine/node/registration.h": "5ee63c239804e17cf69e116e2b24427a78e74cdb711184ff7892d4e43a04dac2",
+    "include/engine/cd/cd_command_queue.h": "3022ab7702332f1dabdf8406783fddfe630c85b6c78602460948a8af982c6478",
+    "include/slus/utility_hooks.h": "0b1c323a2948df1f96920ec46c9eb122a0cb3e82c2ed8b13e71d45bfe0c9b5ce",
+    "include/engine/node/allocation.h": "c246f94188f6eb8e22270c63b50bda7d50a56abd2b6e04a8450fc17a102f69c4",
+    "docs/evidence/dungeon_ovl_1966800.imports.json": "2abf93de3779a8fb62e8cf0277090573fca87a717f521532904975ece8e0659b",
+    "include/slus.h": "866f838019462f91fb72df4931a48b5bf6fe61bca7ed1fd8fe169e8dd9890c0f",
+    "include/shared/pad_buttons.h": "df562d21496cb03606a77f331ae7f7783378b677c355b50d49d2aed9fd61d8a4",
+    "docs/evidence/dungeon_ovl_1966800.md": "7a29c369e802f0d9e1d5ee5a58929f43f9200f1dab327b50d3f4905198d1e0fd",
+    "src/dungeon/spell/flame_sword/update_flame_sword_spell.c": "3561be0907d39cbb81407429c2dd103cc9f9084c11aa31cc51a3c9f77386f80a",
+    "include/slus/resource_transition_task.h": "e9d42a0af80bce61190283203afc8d97f3782415952b30cfbe69686219675a7c",
+    "include/shared/game_work.h": "82dec67229bd8f7f493330b90fb25e8566b1d0cb23c0640f4f20638e0a87c034",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "include/shared/sound_volume.h": "60139b3176c0764ff649410c103788c14f1a26414a948d9086a22aeb54509b3c",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/shared/record_ptrs.h": "e14083f6ae4d1fd57cb2f4a7608ee6a819d6c77470492275c708a11f318eafb5",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "include/dungeon/effect/attached_sprite_burst.h": "a6b3f24a0ef960aa9d66efd3ec5ab8d2c509d740b0c8c5f377dade7cfd94bed8",
+    "include/dungeon/system.h": "7f539c0b422ffcf4fc99d87fc7f3fa8e6ddb2c24b0a37a69a3fb94f10a143455",
+    "include/engine/scene/removal_counter.h": "38f17916656983bcace74accddd5c0247246f7a12d8f907c9c0c3208066696eb",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/engine/scene.h": "3409ac31781f7c8746d7f59b90607928d66246e26f90fa9304564db88f1a5b28",
+    "include/shared/timed_stream.h": "d0859a2362b10310feb836ed2a8cfdf378ec32e0c9dfbceaff1b788d6fc8d0bc",
+    "include/shared/sprite_source.h": "296ae11bebb66a4c63095494bb8823d2631e2ff9907c6a9338c94d74ea912555",
+    "include/shared/sprite_part_command.h": "d11609f10f66d8f21941ebde1a685ae62c16a8501799a02f363d585e0acb692f",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "docs/evidence/dungeon_ovl_1966800.selector.json": "d57a344400ffcbcf32db11fb786e210fa731e8dfb3205a5e2568f87f31c8ffce",
+    "include/shared/slus_callbacks.h": "5cf1f344fc1b0966c399d225afeda56cb20812260aca895785a7a8383af9e841",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/engine/graphics/select_sprite_entry_api.h": "81afb8f22ad2eb2813c0388c1574983a394aaef86fce823370f41b19641e5eee",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/shared/object_flags.h": "28754e3555e40ce3c2dd13a4d71b62b79a79d527cf8cd9d57358e9820bfc59f2",
+    "include/shared/pad_state.h": "98c4abc91d3f9a276b67ec52efc019f8b93b39a70ef9ae6706422f12f62c4f88",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/engine/scene/scene_load.h": "73e96bcea95ba6f9e7fd980cd85fd3d1f53ff3a5f1a2afef59f6a6db3b36bcd8",
+    "include/engine/audio/slots.h": "2870296fa407eb5b7e4ef67f006fff5b24119e4235c7795ff53046c0687ce459",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/shared/audio_commands.h": "b1d044d554ca88b6224cc9cd8c71b148d30ee290f9351bd6c533fd424d3f5aad",
+    "include/shared/tile_object.h": "0ec8559b56f5cc0d7abcc5810016538508b2c6fbc416c49773dd093f36f579df",
+    "include/slus/stream_cue.h": "175bedf9c6f40f4d490c3c5de855aa062137c70f5e4e52dc4b55a458923e09c4",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/engine/scene/sprite_slot_state.h": "f76bad614e28195998c7881d9049a0c5b2ff29c0eba24681d80eec1cad1cc464",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/shared/dungeon_status.h": "e8f61e8be95cf72ff958eb5ef3dc57810f09036fcb1965e6845878a9fe485016",
+    "include/sdk/libspu.h": "5b0ba918bca60663166790b8d1909c4f6ddc2b30de8a54c32db1e09baf0100a0",
+    "include/engine/cd.h": "51fda50cef52cdc14d48912b0bc3f039c1b12cca3009cc4f2e2ec0a9b745bdba",
+    "include/shared/slus_cd_callback.h": "7e82fc36e8ff1096a3d4bf6b3407c0817dd12187b955587256f3a801a75d4299",
+    "include/engine/menu/category_sort.h": "edf1b8e0af59afcded86425a5bc3ab28bf90eb7b42cdc048b86c1abd9362316a",
+    "docs/evidence/dungeon_ovl_1966800.recipe.json": "836645edd8ed4929937067209b10c087607badb775e7fbd87f1587475e9ee381",
+    "include/slus/menu_count_template.h": "aa26f45a89ed3a76c0387f5fad172223b0a6c8b02bfe82ca5b591bd71eb76303",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "include/engine/scene/cd_state.h": "f460ce8a6bd74ab2f4669e839c335d50bfb28a685406822cf276572d623bc46e",
+    "include/common.h": "71578d28090c16d46d624bd24b0080ac8675de22e5484ddab5e9cf284b460bf7"
+  },
+  "previous_inline": [
+    {
+      "tu_old": "src/dungeon/modules/ovl_1966800.c",
+      "tu_new": "src/dungeon/spell/flame_sword/update_flame_sword_spell.c",
+      "member": "src/dungeon/func_81946800.c",
+      "member_id": "dungeon/func_81946800",
+      "manifest_key": "dungeon_ovl_1966800",
+      "order": 1,
+      "offset": 423,
+      "source_sha256": "ff35fa5f4f506c9b4733e0403c2d0a0bed59765e902dbdb6d5548310e91f8dd9",
+      "bytes": 5816,
+      "inlined_bytes": 5816,
+      "original_includes": [
+        "shared/sprite_frame_state.h",
+        "shared/dungeon_status.h"
+      ]
+    }
+  ],
+  "identity": {
+    "module": "dungeon_flame_sword_spell",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 3,
+    "member_text_bytes": 2832,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_81946800",
+        "bytes": 4,
+        "payload_bytes": 4,
+        "end_padding": 0
+      }
+    ],
+    "switch_rodata_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        "func_80024004"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_81946800",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_81946B74",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_81947288",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 2832,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 90,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_81946800",
+        "members": [
+          "dungeon/func_81946800"
+        ],
+        "text": 880,
+        "source": "src/dungeon/spell/flame_sword/update_flame_sword_spell.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_81946B74",
+        "members": [
+          "dungeon/func_81946B74"
+        ],
+        "text": 1812,
+        "source": "src/dungeon/spell/flame_sword/update_attached_sprite_burst.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_81947288",
+        "members": [
+          "dungeon/func_81947288"
+        ],
+        "text": 140,
+        "source": "src/dungeon/spell/flame_sword/update_drifting_effect.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "7e0218187aa0235c1d1f25766ddcc69b2ae068c95e700cd8b87db2f985555afb",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

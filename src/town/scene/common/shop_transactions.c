@@ -13,7 +13,7 @@ void set_water_medal_sold_flag(DungeonItemEntry *item) {
     }
 }
 
-/* Skip furniture and unselected entries. In mode 0 add the items to inventory. Otherwise flag any Water Medal sale
+/* Skip furniture and unselected entries. For purchases, add the items to inventory. Otherwise flag any Water Medal sale
  * and remove the items. Compact the inventory list afterward. */
 void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode) {
     s32 mode_or_kind;
@@ -29,7 +29,7 @@ void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode) {
         mode_or_kind = ITEM_KIND_FURNITURE;
         do {
             if ((entry->flags & SHOP_ENTRY_SELECTED) && entry->kind != mode_or_kind) {
-                if (mode == 0) {
+                if (mode == SHOP_TRANSACTION_BUY) {
                     append_town_item(entry);
                     entry++;
                 } else {

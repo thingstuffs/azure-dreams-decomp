@@ -103,7 +103,7 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
                         kind.value = 1;
                     }
                 } else if ((entryType.value = entry->creature.species) != MONSTER_STEALTH ||
-                           entry->action_data.halves.high == 0 ||
+                           entry->action_data.halves.high == STEALTH_VISIBLE ||
                            (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     kind.value = 1;
                 }

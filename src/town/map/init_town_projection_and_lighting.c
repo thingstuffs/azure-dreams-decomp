@@ -67,9 +67,9 @@ void init_town_projection_and_lighting(void) {
     render_data->view.clip_y = -136;
     render_data->view.clip_width = 370;
     render_data->view.clip_height = 410;
-    view_state->tint.parts.r = COLOR_NEUTRAL_LEVEL;
-    view_state->tint.parts.g = COLOR_NEUTRAL_LEVEL;
-    view_state->tint.parts.b = COLOR_NEUTRAL_LEVEL;
+    view_state->tint.c.r = COLOR_NEUTRAL_LEVEL;
+    view_state->tint.c.g = COLOR_NEUTRAL_LEVEL;
+    view_state->tint.c.b = COLOR_NEUTRAL_LEVEL;
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
     upper_draw_context[0].draw.b0 = 0;

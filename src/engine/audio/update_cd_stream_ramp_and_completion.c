@@ -5,12 +5,12 @@
 
 /* Services the CD stream: stops the CD when a pausing stream has faded out, else watches for the stream's end. */
 void update_cd_stream_ramp_and_completion(void) {
-    if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
+    if (sound_playback_state.pending_flags & SOUND_STREAM_STARTING) {
         start_cd_stream_and_mix_when_ready();
     }
 
-    if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
-        if (sound_playback_state.flags00 & SOUND_STREAM_PAUSED) {
+    if (sound_playback_state.playback_flags & SOUND_STREAM_PLAYING) {
+        if (sound_playback_state.playback_flags & SOUND_STREAM_PAUSED) {
             SoundTask *task = &sound_stream_task;
 
             update_audio_ramp(task);

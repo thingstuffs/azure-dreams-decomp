@@ -13,7 +13,8 @@
 
 /* Creates an additive effect sprite at the actor's position plus its sprite's attachment offset. Returns the node, or
  * 0 if none. */
-void *create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite) {
+struct ObjectNodeHeader *create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position,
+                                                       SpriteFrameState *sprite) {
     SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectPosition *effect_position;

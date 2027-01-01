@@ -131,7 +131,7 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *position, Spr
                 trail_particle->dz = trail_particle->initial_dz = -0x30000;
                 trail_particle->height = position->z.w.i;
                 trail_particle->parent = spell;
-                trail_particle->state = spell->effect.phase - 1;
+                trail_particle->motion_phase = spell->effect.phase - 1;
             }
         }
         if (spell->ticks_left > 0) {
@@ -171,7 +171,7 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *position, Spr
     }
 }
 
-/* GroundTrailParticle.state controls particle motion and lifetime. */
+/* GroundTrailParticle.motion_phase controls particle motion and lifetime. */
 enum GroundTrailParticleState {
     GROUND_PART_DRIFT = 0, /* Advance the particle in X and Y while its vertices rise and rotate */
     GROUND_PART_FLARE = 1, /* Pause over the target and brighten the particle before fading */
@@ -195,14 +195,14 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
     trail_particle->parent->particle_flags |= SPELL_PART_ALIVE;
     old_timer = trail_particle->timer--;
     if (old_timer < 0) {
-        trail_particle->state++;
-        switch (trail_particle->state) {
+        trail_particle->motion_phase++;
+        switch (trail_particle->motion_phase) {
         case GROUND_PART_FLARE:
             trail_particle->timer = 5;
             if (trail_particle->hit_state >= GROUND_BLEND_PENDING) {
                 break;
             }
-            trail_particle->state++;
+            trail_particle->motion_phase++;
                                     /* fall through */
         case GROUND_PART_FADE:
             trail_particle->timer = 12;
@@ -212,11 +212,11 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
         }
     }
 
-    if (trail_particle->state == GROUND_PART_FLARE && trail_particle->timer < 5) {
+    if (trail_particle->motion_phase == GROUND_PART_FLARE && trail_particle->timer < 5) {
         trail_particle->hit_state = GROUND_BLEND_FLARE;
         trail_particle->color.c.r += (COLOR_CHANNEL_MAX - trail_particle->color.c.r) >> 2;
         trail_particle->color.c.g += (COLOR_NEUTRAL_LEVEL - trail_particle->color.c.g) >> 2;
-    } else if (trail_particle->state < GROUND_PART_FADE) {
+    } else if (trail_particle->motion_phase < GROUND_PART_FADE) {
         height_or_index = (-trail_particle->z.w.i >> 2) + 15;
         if (height_or_index < 16) {
             height_or_index = 16;
@@ -228,11 +228,11 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
 
     trail_particle->angle = (trail_particle->angle + ((rand() & 0xFF) - (trail_particle->z.w.i << 2))) & ANGLE_MASK;
 
-    if (trail_particle->z.v < (s32)0xFFD00000 || trail_particle->state == GROUND_PART_RETIRE) {
+    if (trail_particle->z.v < (s32)0xFFD00000 || trail_particle->motion_phase == GROUND_PART_RETIRE) {
         NODE_MARK_REMOVE(trail_particle);
     }
 
-    if (trail_particle->state == GROUND_PART_DRIFT) {
+    if (trail_particle->motion_phase == GROUND_PART_DRIFT) {
         trail_particle->x.v += trail_particle->dx.v;
         trail_particle->y.v += trail_particle->dy.v;
     }
@@ -245,7 +245,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
         trail_particle->height = height_or_index;
     }
 
-    if (trail_particle->state < GROUND_PART_FADE) {
+    if (trail_particle->motion_phase < GROUND_PART_FADE) {
         VertexTransformRequest *request;
 
         trail_particle->dz += 0x1700;

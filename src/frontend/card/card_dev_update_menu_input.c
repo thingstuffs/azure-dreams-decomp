@@ -88,5 +88,5 @@ void card_dev_update_menu_input(CardSaveOperationBody *root) {
         return;
     }
     release_card_screen_parts(NODE_HEADER(root));
-    create_card_dev_chooser(root->request, 0);
+    create_card_dev_chooser(root->request, CARD_REQUEST_MANAGE);
 }

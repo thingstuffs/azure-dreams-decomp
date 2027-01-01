@@ -10,6 +10,6 @@
 #include "town/shop/monster_status/monster_status_display_chains.h"
 
 void release_monster_status_entries(ItemMenuPart **entries);
-void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 slot_index);
+void change_monster_status_display_target(ObjectNodeHeader *object, struct ActorRecord *actor, s16 slot_index);
 
 #endif

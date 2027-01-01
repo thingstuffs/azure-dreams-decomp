@@ -6,10 +6,10 @@
 
 /* Buys the selected entries of the list; furniture is left out. */
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries) {
-    apply_shop_transaction(entries->entries, 0);
+    apply_shop_transaction(entries->entries, SHOP_TRANSACTION_BUY);
 }
 
-/* Process the flagged entries that follow the four-byte header, in mode 1. */
+/* Sell the flagged entries that follow the four-byte header. */
 void process_flagged_entries_after_header(DungeonItemEntry *entries) {
-    apply_shop_transaction(entries + 1, 1);
+    apply_shop_transaction(entries + 1, SHOP_TRANSACTION_SELL);
 }

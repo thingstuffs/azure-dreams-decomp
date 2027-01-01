@@ -12,7 +12,7 @@ s32 read_sound_mode_blocking_status(s32 mode) {
 
     switch (mode) {
     case SOUND_KIND_SEQUENCE:
-        playback_flags = sound_playback_state.flags00;
+        playback_flags = sound_playback_state.playback_flags;
         if (playback_flags & SOUND_SEQUENCE_PAUSED) {
             return SOUND_STATUS_PAUSED;
         }
@@ -24,10 +24,10 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         }
         return SOUND_STATUS_IDLE;
     case SOUND_KIND_STREAM:
-        if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
+        if (sound_playback_state.pending_flags & SOUND_STREAM_STARTING) {
             return SOUND_STATUS_STARTING;
         }
-        playback_flags = sound_playback_state.flags00;
+        playback_flags = sound_playback_state.playback_flags;
         if (playback_flags & SOUND_STREAM_PAUSED) {
             return SOUND_STATUS_PAUSED;
         }

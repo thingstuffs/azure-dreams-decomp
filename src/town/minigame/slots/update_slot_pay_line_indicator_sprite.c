@@ -24,7 +24,7 @@ void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosi
         sprite->color.word = COLOR_WHITE;
     }
 
-    if (indicator->use_first != 0) {
+    if (indicator->use_first != PAY_LINE_HIGH_X) {
         position->x.w.i = source->first.vx;
         position->y.w.i = source->first.vy;
         position->z.w.i = source->first.vz;

@@ -147,8 +147,8 @@ static __inline__ void select_tile_model(MapScanScratch *scan, const u16 *cells)
 
 static __inline__ void retire_tile_edge(ShadedTileScratch *scratch, s32 i) {
     if (scratch->scan.edges[i].state > TOWN_EDGE_WAITING) {
-        scratch->scan.edges[i].remaining -= TILE_SIZE;
-        if (scratch->scan.edges[i].remaining <= 0) {
+        scratch->scan.edges[i].remaining_y -= TILE_SIZE;
+        if (scratch->scan.edges[i].remaining_y <= 0) {
             scratch->scan.edges[i].state = TOWN_EDGE_DONE;
             scratch->edge_count--;
         }
@@ -653,8 +653,8 @@ static __inline__ void include_empty_edge_step(MapQuadScratch *scratch, s32 i) {
 
 static __inline__ void retire_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
     if (scratch->edges[i].state > TOWN_EDGE_WAITING) {
-        scratch->edges[i].remaining -= TILE_SIZE;
-        if (scratch->edges[i].remaining <= 0) {
+        scratch->edges[i].remaining_y -= TILE_SIZE;
+        if (scratch->edges[i].remaining_y <= 0) {
             scratch->edges[i].state = TOWN_EDGE_DONE;
             scratch->edge_count--;
         }

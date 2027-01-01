@@ -27,7 +27,7 @@ enum GhoshActorCommand {
 
 /* Executes the current actor script command and advances its repeat counter. */
 s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
-    u8 *command_stream;
+    GhoshScriptStep *command_stream;
     u16 command;
     s32 command_wide;
     u8 repeat_limit;
@@ -40,7 +40,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
     }
 
     command_stream = ghosh_script_cursor;
-    command = command_stream[GHOSH_ACTION_BYTE];
+    command = command_stream->action_and_facing;
     command_wide = command;
     if (command_wide == GHOSH_ACTOR_END) {
         actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_INACTIVE;
@@ -48,11 +48,11 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
         return 0;
     }
 
-    repeat_limit = command_stream[GHOSH_REPEAT_BYTE];
+    repeat_limit = command_stream->repeat_limit;
     repeat_count = ghosh_script_repeat_count + 1;
     ghosh_script_repeat_count = repeat_count;
     if (repeat_limit < repeat_count) {
-        ghosh_script_cursor = command_stream + GHOSH_COMMAND_BYTES;
+        ghosh_script_cursor = command_stream + 1;
         ghosh_script_repeat_count = 0;
     }
 

@@ -10,7 +10,7 @@
 #include "dungeon/globals.h"
 
 /* Create an additive sprite that alternates bright and dim shades as it fades over 32 ticks. */
-void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
+struct ObjectNodeHeader *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *render_data;
@@ -35,7 +35,7 @@ void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_data = NODE_BODY(object);
         effect_data->ticks_left = 32;
-        effect_data->intensity = 0x80;
+        effect_data->intensity = COLOR_NEUTRAL_LEVEL;
     }
     return object;
 }

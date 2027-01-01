@@ -207,6 +207,8 @@ enum AfterimageSlotState {
     AFTERIMAGE_SLOT_RESERVED = 1, /* The spawner has claimed the rectangle for a player copy */
 };
 
+#define MIRRORED_DRAW_CONFIGURED 0x4
+
 /* The spell owns the sprite command at +0x96. Its tiled fade child signals completion at +0x90. */
 typedef struct ParticleCleanupWork {
     /* PAD: Bytes 0x0C-0x77, 0x7C-0x7D, 0x80-0x81, 0x84-0x87, 0x8C-0x8F, 0x92-0x95 keep the body layout. Nothing uses them after the node is cleared. */
@@ -257,6 +259,11 @@ typedef struct ParticleCleanupEffectBody {
 enum BobPhase {
     BOB_NEXT_UP = 0, /* Move the sprite up two world units and switch to the downward step */
     BOB_NEXT_DOWN = 1, /* Move the sprite down two world units and switch to the upward step */
+};
+
+enum EightPartRibbonPhase {
+    RIBBON_KEEP_COLOR = 0,
+    RIBBON_FADE_RED_GREEN = 1
 };
 
 /* Indexed parent state and segment shape used by the animated ribbon updater. */
@@ -421,14 +428,7 @@ typedef struct ViperTrailBody {
     /* The new node starts as zeros, so the origin is 0; update_viper_attack writes the size,
      * and draw_fading_linked_quads takes its texture coordinates from both. */
     GpuRectBuffer texture;
-    s16 x0;
-    s16 y0;
-    s16 z0;
-    s16 pad_0E;
-    s16 x1;
-    s16 y1;
-    s16 z1;
-    s16 pad_16;
+    SVECTOR endpoints[2]; /* Current attachment first, previous attachment second. */
     s32 color;
     s32 color_step;
     ViperTrailWave vertical;
@@ -475,7 +475,7 @@ struct ObjectNodeHeader;
 void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 color, s16 lifetime,
                                   s16 offset_x, s16 offset_y, s16 offset_z);
 
-extern u8 color_cycling_pulse_sprite_sources[48];
+extern u8 color_cycling_pulse_sprite_sources[4][12];
 extern SpritePartCommand actor_effect_impact_sprite_commands[1];
 extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];

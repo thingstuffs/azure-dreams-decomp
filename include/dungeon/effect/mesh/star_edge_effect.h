@@ -48,18 +48,9 @@ typedef struct StarEdgeEffectBody {
     } phase_and_ticks;
     SpritePartTexture texture;
     u8 pad_50[0x8];
-    s16 quad_x0;
-    s16 quad_x1;
-    s16 quad_x2;
-    s16 quad_x3;
-    s16 quad_y0;
-    s16 quad_y1;
-    s16 quad_y2;
-    s16 quad_y3;
-    s16 quad_z0;
-    s16 quad_z1;
-    s16 quad_z2;
-    s16 quad_z3;
+    s16 quad_x[4];
+    s16 quad_y[4];
+    s16 quad_z[4];
 } StarEdgeEffectBody;
 
 #endif

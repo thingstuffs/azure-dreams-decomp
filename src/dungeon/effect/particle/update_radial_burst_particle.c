@@ -7,7 +7,7 @@
 #include "slus.h"
 #include "dungeon/item_callbacks_api.h"
 
-/* Remove the burst particle when its animation ends or it goes off screen. Otherwise show and animate it, and in
+/* Remove the burst particle when its animation loops or ends, or when off screen. Once the tick count is positive, show and animate it. In
  * radial mode move it, damp its motion and fade its colour. */
 void update_radial_burst_particle(RadialParticleBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 red;
@@ -23,7 +23,7 @@ void update_radial_burst_particle(RadialParticleBurstBody *body, ObjectPosition 
         sprite->flags &= ~SPRITE_HIDDEN;
         advance_sprite_animation_and_textures(sprite);
     }
-    if (body->radial_mode != 0) {
+    if (body->radial_mode != BURST_PARTICLE_CENTER) {
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;

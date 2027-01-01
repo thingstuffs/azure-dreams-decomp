@@ -95,21 +95,21 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
                     local_x = scratch->query.query_x;
                     local_y = scratch->query.query_y;
 
-                    scratch->p0.word = vertices[polygon->vertex_indices[0]].xy.word;
-                    scratch->p0.half.x -= local_x;
-                    scratch->p0.half.y -= local_y;
+                    scratch->corners[0].packed_xy = vertices[polygon->vertex_indices[0]].xy.word;
+                    scratch->corners[0].half.x -= local_x;
+                    scratch->corners[0].half.y -= local_y;
 
-                    scratch->p1.word = vertices[polygon->vertex_indices[1]].xy.word;
-                    scratch->p1.half.x -= local_x;
-                    scratch->p1.half.y -= local_y;
+                    scratch->corners[1].packed_xy = vertices[polygon->vertex_indices[1]].xy.word;
+                    scratch->corners[1].half.x -= local_x;
+                    scratch->corners[1].half.y -= local_y;
 
-                    scratch->p2.word = vertices[polygon->vertex_indices[3]].xy.word;
-                    scratch->p2.half.x -= local_x;
-                    scratch->p2.half.y -= local_y;
+                    scratch->corners[2].packed_xy = vertices[polygon->vertex_indices[3]].xy.word;
+                    scratch->corners[2].half.x -= local_x;
+                    scratch->corners[2].half.y -= local_y;
 
-                    scratch->p3.word = vertices[polygon->vertex_indices[2]].xy.word;
-                    scratch->p3.half.x -= local_x;
-                    scratch->p3.half.y -= local_y;
+                    scratch->corners[3].packed_xy = vertices[polygon->vertex_indices[2]].xy.word;
+                    scratch->corners[3].half.x -= local_x;
+                    scratch->corners[3].half.y -= local_y;
 
                     if (is_point_in_quad(scratch) != 0) {
                         height =
@@ -1312,12 +1312,12 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
             particle_index++;
         } while (particle_index < 2);
 
-        if (game_work->view.tint.parts.r < 0x3D) {
+        if (game_work->view.tint.c.r < 0x3D) {
             return;
         }
-        game_work->view.tint.parts.r -= 2;
-        game_work->view.tint.parts.g -= 2;
-        game_work->view.tint.parts.b -= 2;
+        game_work->view.tint.c.r -= 2;
+        game_work->view.tint.c.g -= 2;
+        game_work->view.tint.c.b -= 2;
         return;
     }
 
@@ -1326,10 +1326,10 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         effect->spell.phase++;
     /* fallthrough */
     case IMPACT_SPELL_FADE:
-        if (game_work->view.tint.parts.r >= 0x3D) {
-            game_work->view.tint.parts.r -= 2;
-            game_work->view.tint.parts.g -= 2;
-            game_work->view.tint.parts.b -= 2;
+        if (game_work->view.tint.c.r >= 0x3D) {
+            game_work->view.tint.c.r -= 2;
+            game_work->view.tint.c.g -= 2;
+            game_work->view.tint.c.b -= 2;
         }
         effect->ticks_left--;
         if (effect->ticks_left > 0) {
@@ -1341,13 +1341,13 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         return;
 
     case IMPACT_SPELL_RESTORE: {
-        u8 tint_red = game_work->view.tint.parts.r;
+        u8 tint_red = game_work->view.tint.c.r;
         s32 impact_updated;
 
         if (tint_red < COLOR_NEUTRAL_LEVEL) {
-            game_work->view.tint.parts.r += 10;
-            game_work->view.tint.parts.g += 10;
-            game_work->view.tint.parts.b += 10;
+            game_work->view.tint.c.r += 10;
+            game_work->view.tint.c.g += 10;
+            game_work->view.tint.c.b += 10;
         }
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             effect->ticks_left--;
@@ -1372,8 +1372,8 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         if ((s16)timer < 4) {
             return;
         }
-        game_work->view.tint.parts.r = game_work->view.tint.parts.g =
-            game_work->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.c.r = game_work->view.tint.c.g =
+            game_work->view.tint.c.b = COLOR_NEUTRAL_LEVEL;
 
         g_dungeon_status.active_actor = NULL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;

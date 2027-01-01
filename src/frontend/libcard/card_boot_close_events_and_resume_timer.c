@@ -13,7 +13,7 @@
 /* Leave the card screens: close the card events, restore animation speed and the timer event, resume town audio or
  * drop the music hold, and unlock scene reset. */
 void card_boot_close_events_and_resume_timer(void) {
-    animation_tick_scale = 2;
+    animation_tick_scale = ANIMATION_TWO_FIELDS;
     card_boot_close_events();
     open_timer_2_update_event();
     if (runtime_dispatch_state.mode == SCENE_CATEGORY_TOWN) {

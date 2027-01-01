@@ -46,9 +46,10 @@ s32 classify_town_object_by_flag_and_view(struct TownObjectRecord *object, struc
 
 #include "shared/town_object.h"
 #include "shared/entity.h"
+#include "shared/fixed_vector.h"
 struct DungeonItemEntry;
 struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItemEntry *item,
-                                                              Fixed1616 source_position[3], s32 use_alternate);
+                                                              FixedVector3 *source_position, s32 use_alternate);
 s16 *get_cached_catalog_glyph(u16 char_code);
 struct CardDevSlotDetails;
 struct ObjectNodeHeader;
@@ -64,7 +65,7 @@ s32 store_target_item_amount_and_subtype_word(s32 unused_arg0, s32 unused_arg1, 
 void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object,
                                        struct IntVector3 *origin, SpriteFrameState *sprite);
 void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect);
-void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade);
+void draw_fading_ring(struct ObjectPosition *center_source, s32 lit_radius, s32 black_radius, s16 shade);
 void init_catalog_entry_packets(void);
 void init_catalog_glyph_cache(void);
 void layout_catalog_entry_grid(void);

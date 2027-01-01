@@ -1,3 +1,4 @@
+/* Open the familiar list and display five rows per page with the selected familiar's description and collar markers. */
 #include "engine/graphics.h"
 #include "engine/text.h"
 #include "engine/util.h"

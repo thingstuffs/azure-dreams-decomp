@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_81881DDC",
-      "tu": "src/dungeon/effect/travel/tint_and_advance_effect.c",
+      "tu": "src/dungeon/spell/deamirror.c",
       "home": "dungeon/func_81881DDC",
       "foff": "0x18A1DDC",
       "vma": "0x800255DC",
@@ -17,7 +17,7 @@
     },
     {
       "row": "dungeon/func_81881E54",
-      "tu": "src/dungeon/effect/travel/tint_and_advance_effect.c",
+      "tu": "src/dungeon/spell/deamirror.c",
       "home": "dungeon/func_81881E54",
       "foff": "0x18A1E54",
       "vma": "0x80025654",

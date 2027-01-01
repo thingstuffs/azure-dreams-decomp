@@ -22,7 +22,7 @@ enum RadialEffectPhase {
     RADIAL_EFFECT_WAIT_REMOVE = 0xFF,
 };
 
-/* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
+/* Try to spawn eight spirals per tick for 60 ticks, then wait eight ticks before removing the controller. */
 void update_radial_effect(RadialEffectState *effect) {
     SpriteFrameState *reference_sprite;
     SVECTOR position_offset;
@@ -45,7 +45,7 @@ void update_radial_effect(RadialEffectState *effect) {
 
     /* fallthrough */
     case RADIAL_EFFECT_EMIT:
-        spawn_index = 7;
+        spawn_index = DIRECTION_COUNT - 1;
         update = update_spiral_effect;
         dungeon_status = &g_dungeon_status;
         while (spawn_index >= 0) {

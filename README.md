@@ -17,15 +17,15 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 300, from [STATUS.md](STATUS.md):
+As of landing 301, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
-| Registered functions and data rows | 21,643, together 8,264,536 bytes; `make check` compares all of them with the disc |
+| Registered functions and data rows | 21,643, together 8,264,840 bytes; `make check` compares all of them with the disc |
 | Code | 8,006,148 bytes, of which 7,947,272 (99.3%) are C and 58,868 are Sony library code kept as assembler |
 | The executable alone | 225,000 bytes of code, 170,140 of them C and 54,852 library code |
 | Compressed menu program | 58,088 bytes built from C and compared after unpacking |
-| [Quality level](docs/PLAN.md#quality-levels) L3 or better | 87.8% of the registered bytes |
+| [Quality level](docs/PLAN.md#quality-levels) L3 or better | 87.9% of the registered bytes |
 <!-- /generated -->
 
 A match says that the bytes are right. It does not say that a name or a type is what the developers wrote.
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,967,943** with C, **42,627,405** in checked classes, including **94,571** in bounded reads with opaque contents, **169,989** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,967,963** with C, **42,627,385** in checked classes, including **94,571** in bounded reads with opaque contents, **169,989** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -102,17 +102,17 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 300, from [its account](docs/landings/accuracy_300.md):
+As of landing 301, from [its account](docs/landings/accuracy_301.md):
 
 | What is open | Count |
 | --- | ---: |
 | Pointer casts | 1 |
-| Prototypes | 4 |
-| Record types | 6 |
+| Prototypes | 15 |
+| Record types | 9 |
 | Unions | 0 |
 | Data types | 6 |
 | Casts in macros | 2 |
-| Together | **19** |
+| Together | **33** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 

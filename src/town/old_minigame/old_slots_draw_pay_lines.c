@@ -45,8 +45,9 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
             old_minigame_SetLineF2(line_packet);
             old_minigame_SetSemiTrans(line_packet, 1);
             start_depth =
-                old_minigame_RotTransPers(&indicators->first.vx, &line_packet->first_xy, &cue_and_flag[0], flag_out);
-            depth_index = (start_depth + old_minigame_RotTransPers(&indicators->second.vx, &line_packet->second_xy,
+                old_minigame_RotTransPers(&indicators->first.vx, &line_packet->first_xy.word,
+                                          &cue_and_flag[0], flag_out);
+            depth_index = (start_depth + old_minigame_RotTransPers(&indicators->second.vx, &line_packet->second_xy.word,
                                                                    &cue_and_flag[0], flag_out)) >>
                           1;
             if ((u16)depth_index < 0x200) {

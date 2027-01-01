@@ -104,7 +104,7 @@ typedef struct BettingWheel {
     /* 0x54 */ const u8 *interaction_script;
     /* 0x58 */ ObjectPosition target; /* the position of the collider */
     /* 0x70 */ s16 phase; /* enum WheelSpinPhase */
-    /* 0x72 */ s16 phase_value; /* the speed of the wheel, and the counter of the lights after a win */
+    /* 0x72 */ s16 spin_speed_or_light_tick; /* the speed of the wheel, and the counter of the lights after a win */
     /* 0x74 */ u16 stop_ticks;
 } BettingWheel;
 
@@ -161,11 +161,11 @@ typedef struct BettingPayout {
 /* A sign that hangs over the fields: comes down, swings, and flies up when the bet is open. */
 typedef struct BettingSign {
     /* 0x00 */ s16 state; /* enum WheelSignState */
-    /* 0x02 */ u16 phase; /* of WHEEL_SIGN_SINE, 0 to 0x7F */
+    /* 0x02 */ u16 bob_phase; /* of WHEEL_SIGN_SINE, 0 to 0x7F */
     /* 0x04 */ BettingGame *game;
 } BettingSign;
 
-/* The phase of the hovering sign, BettingSign.phase. */
+/* The phase of the hovering sign, BettingSign.bob_phase. */
 /* Wrap the sine counter to seven bits before using it to position the sign vertically */
 #define WHEEL_SIGN_PHASE_MASK 0x7F
 void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);

@@ -14,7 +14,7 @@ void move_selfi_to_tile_offset(s32 offset_index) {
     GhoshBossTileOffsets offsets;
     s32 old_cell_mask;
     s32 new_cell_mask;
-    u8 *offset_bytes;
+    struct GhoshBossTileStep *step;
     SpriteFrameState *origin;
     u8 old_x;
     u8 old_y;
@@ -38,9 +38,9 @@ void move_selfi_to_tile_offset(s32 offset_index) {
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
     origin = &reference_tile_object;
-    offset_bytes = offsets.tile[offset_index];
-    sprite->tile_x = origin->tile_x + offset_bytes[0];
-    sprite->tile_y = origin->tile_y + offset_bytes[1];
+    step = &offsets.tile[offset_index];
+    sprite->tile_x = origin->tile_x + step->dx;
+    sprite->tile_y = origin->tile_y + step->dy;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     new_x = sprite->tile_x;
     new_y = sprite->tile_y;

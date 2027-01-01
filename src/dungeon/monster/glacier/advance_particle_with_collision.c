@@ -4,15 +4,15 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/object_flags.h"
-#include "dungeon/monster/glacier/advance_particle_with_collision.h"
 #include "slus.h"
 #include "dungeon/monster/glacier.h"
 
 /* Advance motion, resolve collisions, and flag expired movement. */
-void update_particle_with_collision(DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_particle_with_collision(CollidingSpriteParticleBody *motion, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     s32 height;
 
-    motion->remaining_ticks--;
+    motion->remaining--;
     advance_sprite_animation_and_textures(sprite);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
@@ -37,9 +37,9 @@ void update_particle_with_collision(DirectionalEffectBody *motion, ObjectPositio
         motion->velocity_x = motion->velocity_y = motion->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
-        motion->remaining_ticks = 0;
+        motion->remaining = 0;
     }
-    if (motion->remaining_ticks <= 0) {
+    if (motion->remaining <= 0) {
         (NODE_HEADER(motion)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

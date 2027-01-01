@@ -34,7 +34,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
     case TITLE_ENTRY_STANDS:
         motion->x.w.i = 160;
         if (owner->state == TITLE_CHOSEN) {
-            if (owner->selected_item == effect->index)
+            if (owner->selected_item == effect->item_or_cursor_side)
                 effect->state = TITLE_ENTRY_BLINKS;
             else {
                 motion->velocity_x.v = WORLD_UNITS(-8);
@@ -43,7 +43,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
         }
         break;
     case TITLE_ENTRY_BLINKS:
-        if ((owner->counter >> 3) & 1)
+        if ((owner->frames_remaining >> 3) & 1)
             sprite->flags |= SPRITE_HIDDEN;
         else
             sprite->flags &= ~SPRITE_HIDDEN;

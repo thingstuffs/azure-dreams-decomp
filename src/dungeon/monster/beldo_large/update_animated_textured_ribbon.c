@@ -31,12 +31,12 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     s32 i;
 
     switch ((s16)effect->phase) {
-    case 0:
+    case RIBBON_KEEP_COLOR:
         if (effect->ticks_remaining < 6) {
             effect->phase++;
         }
         break;
-    case 1:
+    case RIBBON_FADE_RED_GREEN:
         sprite->color.c.r = effect->base_red * effect->ticks_remaining / 4;
         sprite->color.c.g = effect->base_green * effect->ticks_remaining / 4;
         break;

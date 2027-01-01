@@ -40,6 +40,9 @@
  * follows it, and then the code. */
 void (*const earth_shaker_entry)(TimedSpellBody *, ObjectPosition *) = update_earth_shaker_spell;
 
+static s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position,
+                                           SpriteFrameState *unused_sprite);
+
 /* SpellEffectHeader.phase of update_earth_shaker_spell. */
 enum GridStrikePhase {
     GRID_STRIKE_BEGIN = 0,
@@ -172,8 +175,8 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
 
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position,
-                                    SpriteFrameState *unused_sprite) {
+static s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position,
+                                           SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
     PackedScreenPoint screen_points[2];
     s32 projection_scratch;
@@ -416,11 +419,8 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
     s32 grid_last = RADIAL_GRID_LAST_VERTEX;
 
     do {
-        s32 shade_2;
-        s32 upper_channels;
-        s32 seed_index;
-        u32 *seed_color;
         s32 row;
+        s32 column;
         s32 age;
         s32 first_cell;
         s32 row_limit;
@@ -428,19 +428,13 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
 
         effect = grid;
 
-        seed_index = 7;
-        seed_color = &shades[7];
-seed_loop:
-        shade_2 = rsin((seed_index + effect->age) * 1200);
-        shade_2 = (shade_2 >> 7) + 32;
-        upper_channels = (shade_2 << 8) + (shade_2 << 16);
-        shade_2 += upper_channels;
-        *seed_color = shade_2;
-        seed_color--;
-        if (--seed_index >= 0) goto seed_loop;
+        for (column = RADIAL_GRID_CENTER_CELL; column >= 0; column--) {
+            s32 brightness = (rsin((column + effect->age) * 1200) >> 7) + 32;
+
+            shades[column] = brightness + ((brightness << 8) + (brightness << 16));
+        }
 
         for (row = 0; row < RADIAL_GRID_SIDE; row++) {
-            s32 column;
             for (column = 0; column < RADIAL_GRID_SIDE; column++) {
                 s32 distance;
                 s32 shade;
@@ -479,7 +473,6 @@ seed_loop:
             s32 saved_row_limit = row_limit;
             s32 draw_row = 1;
             do {
-                s32 column;
                 column = first_cell;
                 if (draw_row) {
                     s32 column_limit;

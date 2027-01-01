@@ -50,7 +50,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     assetSlot = panel->pointers[CARD_DETAIL_TITLE];
     format_fullwidth_decimal(panel->selected_slot + 1, textBuffer);
     strcat(textBuffer, card_slot_name_label_message);
-    strcat(textBuffer, card_save_slot_metadata[panel->selected_slot].title);
+    strcat(textBuffer, card_save_slot_metadata[panel->selected_slot].player_name);
     title_glyphs = panel->text_buffers[CARD_TEXT_TITLE];
     decode_fullwidth_text(title_glyphs, textBuffer, GLYPH_LABEL_STYLE);
     assetSlot->draw_commands = title_glyphs;

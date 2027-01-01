@@ -54,10 +54,11 @@ void increment_query_group_count_capped_at_three(s32 entry_index);
 s32 is_expected_movie_state(void);
 s32 test_nico_kenkatyu(void);
 s32 test_fur_kenkatyu(void);
-void *find_active_node_by_update_callback(void (*update_callback)());
+struct ObjectNodeHeader *find_active_node_by_update_callback(
+    void (*update_callback)(struct TownObjectRecord *, struct ObjectPosition *));
 void remove_carry_item_and_retry_sound(void);
 struct SceneCollider;
-void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object);
+u8 *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object);
 
 /* colored_line_mesh_rendering.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);

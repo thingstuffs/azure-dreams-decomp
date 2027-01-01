@@ -60,15 +60,15 @@ void dispatch_audio_event(s32 event) {
     case AUDIO_FADE_GROUP:
     case AUDIO_FADE_SLOW_GROUP:
         if (packed_event & SOUND_KIND_SEQUENCE) {
-            if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
-                if (!(sound_playback_state.flags00 & SOUND_SEQUENCE_PAUSED)) {
+            if (sound_playback_state.playback_flags & SOUND_SEQUENCE_PLAYING) {
+                if (!(sound_playback_state.playback_flags & SOUND_SEQUENCE_PAUSED)) {
                     begin_sound_task_fade_out(packed_event & AUDIO_FADE_SEQUENCE_MASK, &sound_sequence_task);
                 }
             }
         }
         if (packed_event & SOUND_KIND_STREAM) {
-            if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
-                if (!(sound_playback_state.flags00 & SOUND_STREAM_PAUSED)) {
+            if (sound_playback_state.playback_flags & SOUND_STREAM_PLAYING) {
+                if (!(sound_playback_state.playback_flags & SOUND_STREAM_PAUSED)) {
                     begin_sound_task_fade_out(packed_event & AUDIO_FADE_STREAM_MASK, &sound_stream_task);
                 }
             }

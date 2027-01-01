@@ -25,7 +25,7 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y) {
     cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].height;
     height = sample_terrain_surface_height(view->camera_position.vx,
                                            view->camera_position.vy,
-                                           view->camera_position.vz - 32);
+                                           view->camera_position.vz - HEIGHT_STEP);
     if (height <= TERRAIN_NO_FLOOR) {
         biased_height = height + 0x3F;
     } else {

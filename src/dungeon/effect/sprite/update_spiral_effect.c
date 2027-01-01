@@ -25,7 +25,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *position, Sp
     position->z.v += velocity_z;
 
     switch (effect->stage) {
-    case 0:
+    case SPIRAL_RISE:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
@@ -65,7 +65,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *position, Sp
             effect->stage++;
         }
         break;
-    case 1:
+    case SPIRAL_REMOVE:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(effect);
         break;

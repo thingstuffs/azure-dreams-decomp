@@ -19,6 +19,12 @@ typedef struct ScriptReturnStack {
     u8 **next;
 } ScriptReturnStack;
 
+enum MessageTextAdvance {
+    MESSAGE_TEXT_PACED = 0,
+    MESSAGE_TEXT_HELD_SKIP = 1,
+    MESSAGE_TEXT_INSTANT = 2
+};
+
 struct MessageWindow {
     RECT texture_rect;
     s16 x_offset;
@@ -40,7 +46,7 @@ struct MessageWindow {
     u8 pad29;
     u8 spacing;
     u8 pad2B[3];
-    u8 text_advance_mode;
+    u8 text_advance_mode; /* enum MessageTextAdvance */
     u8 entry_index;
     s16 wait_flag; /* the event flag opcode 0x13 waits for */
     s8 service_index;
@@ -73,7 +79,7 @@ struct ScriptController {
     u8 field3D;
     u8 pad3E[2];
     ScriptNative *service_handlers;
-    void **variable_addresses;
+    s32 **variable_addresses;
     ScriptVariableBlock script_data;
     MessageWindow window;
 };

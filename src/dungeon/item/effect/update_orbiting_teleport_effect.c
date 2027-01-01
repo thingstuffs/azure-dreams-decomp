@@ -25,7 +25,6 @@ enum {
  * away, and releases it. */
 void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position,
                                      SpriteFrameState *sprite) {
-    OrbitingTeleportEffectBody *anim_alias;
     s16 exit_mode;
     s16 move_ticks;
     s16 rise_ticks;
@@ -62,7 +61,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             grown_scale = grow_scale + ((ONE - grow_scale) / grow_ticks);
             grow_scale_z = sprite->offset_x;
             sprite->scale_x = sprite->scale_y = grown_scale;
-            sprite->offset_x = grow_scale_z + ((0x1000 - grow_scale_z) / anim->phase_ticks);
+            sprite->offset_x = grow_scale_z + ((ONE - grow_scale_z) / anim->phase_ticks);
             entry_owner_sprite = anim->owner_sprite;
             owner_entry_scale = entry_owner_sprite->scale_y;
             next_owner_scale = owner_entry_scale + ((0x400 - owner_entry_scale) / anim->phase_ticks);
@@ -75,7 +74,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         }
         sprite->scale_y = ONE;
         sprite->scale_x = ONE;
-        sprite->offset_x = 0x1000;
+        sprite->offset_x = ONE;
         owner_sprite_at_entry_end = anim->owner_sprite;
         owner_sprite_at_entry_end->scale_x = owner_sprite_at_entry_end->scale_y = ONE / 2;
         anim->shade_offset = 0;
@@ -104,7 +103,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             break;
         }
         state_or_mode = exit_mode;
-        if (state_or_mode == TELEPORT_ORBIT || state_or_mode == TELEPORT_RELOCATE) {
+        if (state_or_mode == TELEPORT_ARRIVE || state_or_mode == TELEPORT_RELOCATE) {
             anim->phase_ticks = 16;
             anim->phase++;
         } else {
@@ -173,7 +172,6 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         anim->owner_position->y.w.i = position->y.w.i;
         anim->owner_position->z.w.i = position->z.w.i;
     }
-    anim_alias = anim;
-    anim_alias->orbit_offset_phase++;
+    anim->orbit_offset_phase++;
     sprite->angle_z -= 0x80;
 }

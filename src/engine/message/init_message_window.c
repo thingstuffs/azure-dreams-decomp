@@ -17,7 +17,7 @@ void init_message_window(ScriptController *controller, u8 mode) {
     window->cursor = message_window_default_script;
     window->row = 0;
     window->column = 0;
-    window->text_advance_mode = 0;
+    window->text_advance_mode = MESSAGE_TEXT_PACED;
     text_speed = controller->text_speed;
     controller->previous_text_speed = text_speed;
     window->text_speed = text_speed;

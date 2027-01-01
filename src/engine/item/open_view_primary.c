@@ -10,5 +10,5 @@ struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 l
                                            struct DungeonItemEntry *item) {
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    return create_item_view_without_data_override(owner, list_index, 1, item);
+    return create_item_view_without_data_override(owner, list_index, ITEM_VIEW_MENU_ITEM, item);
 }

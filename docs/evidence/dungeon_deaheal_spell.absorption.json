@@ -1,0 +1,568 @@
+{
+  "module": "dungeon_deaheal_spell",
+  "retired_modules": [
+    {
+      "key": "dungeon_ovl_18c4828",
+      "container": "dungeon",
+      "region": "native_ovl_18c4828_map",
+      "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "headers": [
+        "include/dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_818A4828",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024028",
+          "foff": 25970728,
+          "vma": 2147631144,
+          "size": 156,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A48C4",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_800240C4",
+          "foff": 25970884,
+          "vma": 2147631300,
+          "size": 132,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4948",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024148",
+          "foff": 25971016,
+          "vma": 2147631432,
+          "size": 232,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4A30",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024230",
+          "foff": 25971248,
+          "vma": 2147631664,
+          "size": 52,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4A64",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024264",
+          "foff": 25971300,
+          "vma": 2147631716,
+          "size": 220,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4B40",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024340",
+          "foff": 25971520,
+          "vma": 2147631936,
+          "size": 352,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4CA0",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_800244A0",
+          "foff": 25971872,
+          "vma": 2147632288,
+          "size": 468,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4E74",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_80024674",
+          "foff": 25972340,
+          "vma": 2147632756,
+          "size": 92,
+          "body_offset": 0
+        },
+        {
+          "id": "dungeon/func_818A4ED0",
+          "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+          "function": "func_800246D0",
+          "foff": 25972432,
+          "vma": 2147632848,
+          "size": 260,
+          "body_offset": 0
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_80025214",
+          "kind": "data",
+          "vma": 2147635732,
+          "foff": 25975316,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_bank_native_ovl_18c4828_map",
+          "evidence": "docs/evidence/dungeon_ovl_18c4828.imports.json"
+        },
+        {
+          "symbol": "D_80025238",
+          "kind": "data",
+          "vma": 2147635768,
+          "foff": 25975352,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_bank_native_ovl_18c4828_map",
+          "evidence": "docs/evidence/dungeon_ovl_18c4828.imports.json"
+        },
+        {
+          "symbol": "D_800DEAE0",
+          "kind": "data",
+          "vma": 2148395744,
+          "foff": 1020800,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_ovl_18c4828.imports.json"
+        },
+        {
+          "symbol": "D_800DECF8",
+          "kind": "data",
+          "vma": 2148396280,
+          "foff": 1021336,
+          "view_bytes": 8,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_ovl_18c4828.imports.json"
+        },
+        {
+          "symbol": "func_8003DB94",
+          "kind": "function",
+          "vma": 2147736468
+        },
+        {
+          "symbol": "func_8003FC64",
+          "kind": "function",
+          "vma": 2147744868
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_80045340",
+          "kind": "function",
+          "vma": 2147767104
+        },
+        {
+          "symbol": "func_800478B8",
+          "kind": "function",
+          "vma": 2147776696
+        },
+        {
+          "symbol": "rsin",
+          "kind": "function",
+          "vma": 2147894456
+        },
+        {
+          "symbol": "rcos",
+          "kind": "function",
+          "vma": 2147894660
+        },
+        {
+          "symbol": "func_8009D218",
+          "kind": "function",
+          "vma": 2148127256
+        },
+        {
+          "symbol": "func_800A6870",
+          "kind": "function",
+          "vma": 2148165744
+        },
+        {
+          "symbol": "func_800AD4D0",
+          "kind": "function",
+          "vma": 2148193488
+        },
+        {
+          "symbol": "func_800AD568",
+          "kind": "function",
+          "vma": 2148193640
+        },
+        {
+          "symbol": "func_800B4C7C",
+          "kind": "function",
+          "vma": 2148224124
+        },
+        {
+          "symbol": "rand",
+          "kind": "function",
+          "vma": 2147917560
+        }
+      ],
+      "membership_evidence": "docs/evidence/dungeon_ovl_18c4828.membership.json",
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_18c4828.membership.json",
+        "docs/evidence/dungeon_ovl_18c4828.selector.json",
+        "docs/evidence/dungeon_ovl_18c4828.imports.json",
+        "docs/evidence/dungeon_ovl_18c4828.md",
+        "docs/evidence/dungeon_ovl_18c4828.recipe.json"
+      ],
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_ovl_18c4828.recipe.json"
+      }
+    }
+  ],
+  "frozen_inputs": {
+    "docs/evidence/dungeon_ovl_18c4828.recipe.json": "9d9703dd1e2650e58d20a80804c613901e57c523ad65c9772630646877948ee7",
+    "include/dungeon/effect/spell_effect.h": "802a8279ebe3c8792f5e013f0e5ccca888c0a130b3f6d6147af6c22deeb00316",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/dungeon/actor/salam_particles.h": "9b2485eb3ab25b13cdb9189798fbe37532a88b8e694b6e653952916efeadd3da",
+    "include/dungeon/system.h": "7f539c0b422ffcf4fc99d87fc7f3fa8e6ddb2c24b0a37a69a3fb94f10a143455",
+    "include/dungeon/effect.h": "23efe4f6c5c6158e1d14b60662203a957f17a5e5eff18a2c826aa69e0d2a27b4",
+    "include/engine/node/registration.h": "5ee63c239804e17cf69e116e2b24427a78e74cdb711184ff7892d4e43a04dac2",
+    "include/shared/town_object.h": "a874d0279125851f86d05df6409aa8322da77a5eb6ef52756721db536930eb7b",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/dungeon/effect/sprite/linked_object_chain.h": "406c4de82301d463149923e8d5769e016490bd93f3a2f9d7f01a514f59d0735e",
+    "include/sdk/libgte.h": "e5b9b8fed9deade7799d63020bf27514f80d7f6e0f3bd3f0d04990f0ccdd544e",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "docs/evidence/dungeon_ovl_18c4828.selector.json": "0d129bcf732a336015f7a03ee08464164d8b24808a9532463cb94fccf70dcc64",
+    "include/town/scene/collision.h": "9cf7173c45b98e2677693e0ce74dd1b1af76b9fc8c797fd012804b6a547d9a32",
+    "include/dungeon/effect/tracked_sprite.h": "b4e4583771c0957a7a78b16bf8c2a52fa0d5b178b4c56c012620571b2f3cf15c",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/engine/graphics/sprite_scratch.h": "b8845e526cf0c63a278107ea024a3e2dee7ff621899033b8a2c4ff030a7c26d2",
+    "include/dungeon/effect/motion/variant_effect_with_random_motion.h": "cbd440b7dcece53df4bab3896c7e3f7a91fdfeafe337ddc2235ceaa129ca5537",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/dungeon/effect/screen.h": "1bb8964d3e1165562c3881f87d98836a092147df2f30ec6c5f77761ba2956fdc",
+    "include/shared/resident_resources.h": "588a78632faad7def60a5aa3cc47ab9f9597d60435c8d4c6fc2614c978846031",
+    "include/shared/town_pointees.h": "0882f31691a23d1b128b2cfa78470f1b93201fcc22855cd64cf8394dc82e6b32",
+    "docs/evidence/dungeon_ovl_18c4828.imports.json": "28ddadac0cfcb964b534a0f0a02f96e9971029dec20bce3b95c9b46df1dfea45",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/dungeon/effect/orbit_ring_spell.h": "4fe2d5de5e0ee7748e4b4d77dc9d62d1e11f433d06fb36f7b1517300e20c36c2",
+    "include/dungeon/actor/status.h": "5c25c3ea9fda0a597462c8f27b08125bd37fc9de68e9a6b603961522af497dd4",
+    "include/shared/town_event_state.h": "edb756f4858f8555dcb9aacebe0cda4bd2e1485da98bbf7949b38158f4fb86f1",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/shared/slus_callbacks.h": "5cf1f344fc1b0966c399d225afeda56cb20812260aca895785a7a8383af9e841",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "include/engine/graphics/sprite_animation.h": "cb66ba5e00f236f9680d916a42341262e56220f8bc73db94fce61819c8c9fab8",
+    "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c": "0032f6694e2110a25e9e6eabb7fcfd18a0b6a463cb53e3b45e26ca686c0d92ad",
+    "include/shared/catalog_text.h": "1d6e554b1c886656dabbdb06731a09873ac7b091e61a7d3f9322add55585b4d9",
+    "include/shared/game_state.h": "29c4a00f827524a980d1f90c0057ae430eef24a1ad09447fb5cdec9854cc92bc",
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/shared/dungeon_moving_views.h": "d3c63328c0ee07a0e19fb3c123634441b5d06b03aecbfaae0772d131e06fd49a",
+    "include/sdk/rand.h": "d2c9848aadfb7dfa2f614432897dbd966cb373b3752fd134a1be0fc040929a05",
+    "include/engine/graphics/sprite_packet.h": "83016e479d0451e8baf1cd80ddf083b221338b4a7cfe39661b005a60898c654f",
+    "include/dungeon/effect/sprite/ribbon_entries.h": "45a4225fe08ee430324ca60fefe1804615ebf82efabf2665e95a8450a277510a",
+    "include/dungeon/effect/object.h": "f6f5df3e2b311d602509f838933e09437c80034129635f0e28fa06f1988e5f60",
+    "include/sdk/libgpu_packets.h": "05255ee8e12d7b0fc763f9eb3ffca1e12a79cd3dcf92ac9540113dd1412934eb",
+    "include/shared/sprite_source.h": "296ae11bebb66a4c63095494bb8823d2631e2ff9907c6a9338c94d74ea912555",
+    "include/shared/dungeon_trail_views.h": "f3ddf7082c15c50f0f2e0f314d4866aed6cf80bdfe1ecf0a5e6f90fa34a56ddb",
+    "include/dungeon/actor.h": "aea4b4c425d7ac45940e11fd468a47136fe22cea65a8c53195c3cd57c63d8b77",
+    "include/common.h": "71578d28090c16d46d624bd24b0080ac8675de22e5484ddab5e9cf284b460bf7",
+    "include/dungeon/effect/sprite.h": "740dee9484f9edc9b18a3fa8d009bcce56ab8359f7fd288fd7d5a250e51f4757",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/dungeon/spell/deaheal/ring_sprites_and_fire_healing.h": "8bd2d38950d8c7559e3e2e29eccc72fe6c1394113ecc4edae241b70218652de1",
+    "include/shared/direction.h": "f91a81d7d64f9f5d85c1e5387564f14cdfe12e10c11ed05d8cbe23c195cc9921",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "docs/evidence/dungeon_ovl_18c4828.membership.json": "12030664672984ac56af043d3ba679c131fe69532f4eecc39e7eba0c19eea0bb",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "docs/evidence/dungeon_ovl_18c4828.md": "c59d7f1c669c7f5258d2eefeff59d06fba44b053e2f0f0a89c58b71a06561de3",
+    "include/shared/sprite_part_command.h": "d11609f10f66d8f21941ebde1a685ae62c16a8501799a02f363d585e0acb692f",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/shared/actor_property_flags.h": "034ef211307892bf25149797bd58b15cf3ea18897be46ee0c7e42f388269a292",
+    "include/shared/entity.h": "fdf23c19d60e4030c9345ce56585ba9258dbf41fc29a1905eef0f15ba483b4d5",
+    "include/town/map/variant_data.h": "78a6eb71b018cd49576ad67b5b3d66d153adc5e432622579d63f8b2948ce72fa",
+    "include/dungeon/effect/sprite/fading_entries.h": "c98352fa89a7fe727d233226c11a111e362f39f763c9249da9870781c5727e13"
+  },
+  "previous_inline": [
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4828.c",
+      "member_id": "dungeon/func_818A4828",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 1,
+      "offset": 423,
+      "source_sha256": "a4985ec565ea32ebd418e5747d80a02bdf730bd0c79256cdd1a43a0f165ffee0",
+      "bytes": 981,
+      "inlined_bytes": 981,
+      "original_includes": [
+        "dungeon/actor.h",
+        "shared/direction.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A48C4.c",
+      "member_id": "dungeon/func_818A48C4",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 2,
+      "offset": 1404,
+      "source_sha256": "fea65c5899b118b2183b627e4e40dc9b581da39706d35907b96e6d1a836204d5",
+      "bytes": 586,
+      "inlined_bytes": 586,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4948.c",
+      "member_id": "dungeon/func_818A4948",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 3,
+      "offset": 1990,
+      "source_sha256": "f3f563241f2a9cac35da8097ff6c8eb1c620d9384ad0281118e5af364bad6dd5",
+      "bytes": 1451,
+      "inlined_bytes": 1451,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4A30.c",
+      "member_id": "dungeon/func_818A4A30",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 4,
+      "offset": 3441,
+      "source_sha256": "f368cd9eafa734f4e7d859b523acaf009439b7e1da3d9e5f1bd09bc278e1b7b1",
+      "bytes": 383,
+      "inlined_bytes": 383,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4A64.c",
+      "member_id": "dungeon/func_818A4A64",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 5,
+      "offset": 3824,
+      "source_sha256": "5639eddf50408c3d9948a761cba4d489e948607a7b61e0bf7dffe6b2c454e0ec",
+      "bytes": 1246,
+      "inlined_bytes": 1246,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4B40.c",
+      "member_id": "dungeon/func_818A4B40",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 6,
+      "offset": 5070,
+      "source_sha256": "393dd5a7636d3d9983d54c0844dc207e524f90ee91917cd7d2b193a57e1f1468",
+      "bytes": 1075,
+      "inlined_bytes": 1075,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4CA0.c",
+      "member_id": "dungeon/func_818A4CA0",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 7,
+      "offset": 6145,
+      "source_sha256": "979ef7a487badd0ae8a00b5ab3f6adec48cabb6046d62ec328869debda0875d7",
+      "bytes": 2022,
+      "inlined_bytes": 2022,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4E74.c",
+      "member_id": "dungeon/func_818A4E74",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 8,
+      "offset": 8167,
+      "source_sha256": "0f40400d092f85a42e091790b4e866c477878a5db85d5055e4b3d728ec587cdb",
+      "bytes": 485,
+      "inlined_bytes": 485,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/ovl_18c4828.c",
+      "tu_new": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+      "member": "src/dungeon/func_818A4ED0.c",
+      "member_id": "dungeon/func_818A4ED0",
+      "manifest_key": "dungeon_ovl_18c4828",
+      "order": 9,
+      "offset": 8652,
+      "source_sha256": "2163af1f1596ff5293e582512dfc9beffe87a363d29eb3e9c819807a1511ac1b",
+      "bytes": 1524,
+      "inlined_bytes": 1524,
+      "original_includes": []
+    }
+  ],
+  "identity": {
+    "module": "dungeon_deaheal_spell",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 10,
+    "member_text_bytes": 4588,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_818A4FD4",
+        "bytes": 32,
+        "payload_bytes": 32,
+        "end_padding": 0
+      }
+    ],
+    "switch_rodata_sha256": "14b02824bbe7485f7fb31e30a9b97344b7a384eee941a1848877f90a360c4c0d",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        20,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_800247D4"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_818A4828",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A48C4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4948",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4A30",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4A64",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4B40",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4CA0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4E74",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4ED0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_818A4FD4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 4588,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 118,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_818A4828",
+        "members": [
+          "dungeon/func_818A4828",
+          "dungeon/func_818A48C4",
+          "dungeon/func_818A4948",
+          "dungeon/func_818A4A30",
+          "dungeon/func_818A4A64",
+          "dungeon/func_818A4B40",
+          "dungeon/func_818A4CA0",
+          "dungeon/func_818A4E74",
+          "dungeon/func_818A4ED0"
+        ],
+        "text": 1964,
+        "source": "src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_818A4FD4",
+        "members": [
+          "dungeon/func_818A4FD4"
+        ],
+        "text": 2624,
+        "source": "src/dungeon/spell/deaheal/update_deaheal_spell.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "42c155660535f5755fc08e9beb753a88c51c00b4fa4049b22cb6ec3b2df57fe5",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

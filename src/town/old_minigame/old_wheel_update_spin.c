@@ -116,14 +116,14 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
         break;
 
     case WHEEL_SPIN_SPEEDS_UP:
-        phase_step = wheel->phase_value;
+        phase_step = wheel->spin_speed_or_light_tick;
         phase_step += (phase_step + 0x10) >> 4;
-        wheel->phase_value = phase_step;
-        if (step < wheel->phase_value) {
-            wheel->phase_value = step;
+        wheel->spin_speed_or_light_tick = phase_step;
+        if (step < wheel->spin_speed_or_light_tick) {
+            wheel->spin_speed_or_light_tick = step;
             wheel->phase = WHEEL_SPIN_EVEN;
         }
-        sprite->angle_z += wheel->phase_value;
+        sprite->angle_z += wheel->spin_speed_or_light_tick;
         break;
 
     case WHEEL_SPIN_EVEN:
@@ -133,7 +133,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
         step_copy = step;
         if (distance_or_sector >= 0xA1 && old_wheel_player_y > 0x03600000 &&
             game->state == WHEEL_RUN_UP) {
-            wheel->phase_value = step_copy;
+            wheel->spin_speed_or_light_tick = step_copy;
             wheel->phase = WHEEL_SPIN_PICK_SECTOR;
             break;
         }
@@ -163,12 +163,12 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     /* fallthrough */
     case WHEEL_SPIN_SLOWS_DOWN:
         dx_angle_shift_or_index = game->selection == WHEEL_FIELD_TWOFOLD ? 6 : 5;
-        spin_speed = wheel->phase_value;
+        spin_speed = wheel->spin_speed_or_light_tick;
         spin_speed -= spin_speed >> dx_angle_shift_or_index;
-        wheel->phase_value = spin_speed;
+        wheel->spin_speed_or_light_tick = spin_speed;
         sprite->angle_z += spin_speed;
-        game->timer += wheel->phase_value;
-        if (wheel->phase_value < (1 << dx_angle_shift_or_index)) {
+        game->timer += wheel->spin_speed_or_light_tick;
+        if (wheel->spin_speed_or_light_tick < (1 << dx_angle_shift_or_index)) {
             wheel->stop_ticks = 0;
             wheel->phase = WHEEL_SPIN_RUNS_OUT;
             break;
@@ -176,13 +176,13 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
         break;
 
     case WHEEL_SPIN_RUNS_OUT:
-        sprite->angle_z += wheel->phase_value;
-        game->timer += wheel->phase_value;
+        sprite->angle_z += wheel->spin_speed_or_light_tick;
+        game->timer += wheel->spin_speed_or_light_tick;
         wheel->stop_ticks++;
         if ((wheel->stop_ticks & 3) == 0) {
-            wheel->phase_value -= 2;
+            wheel->spin_speed_or_light_tick -= 2;
         }
-        if (wheel->phase_value < 4) {
+        if (wheel->spin_speed_or_light_tick < 4) {
             wheel->phase = WHEEL_SPIN_STANDS;
             break;
         }
@@ -190,17 +190,17 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
 
     case WHEEL_SPIN_WON_BEGIN:
         wheel->phase = WHEEL_SPIN_WON_LIGHTS;
-        wheel->phase_value = 0;
+        wheel->spin_speed_or_light_tick = 0;
     /* fallthrough */
     case WHEEL_SPIN_WON_LIGHTS:
         for (dx_angle_shift_or_index = 0; dx_angle_shift_or_index < 3; dx_angle_shift_or_index++) {
             light_upload.rect.x = 122 + dx_angle_shift_or_index * 16;
             light_upload.rect.w = 6;
-            light_phase = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
+            light_phase = (wheel->spin_speed_or_light_tick >> 1) + dx_angle_shift_or_index;
             old_minigame_LoadImage(&light_upload.rect, collection_center_image_cycle_tiles_alias +
                                                            ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
         }
-        if (wheel->phase_value++ >= 0xC6) {
+        if (wheel->spin_speed_or_light_tick++ >= 0xC6) {
             wheel->phase = WHEEL_SPIN_STANDS;
         }
     }

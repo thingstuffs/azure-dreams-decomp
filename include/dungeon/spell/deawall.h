@@ -27,6 +27,11 @@ extern const EffectDirectionOffsets transition_direction_offsets;
 extern s16 attached_particles_alive;
 #define MOVING_COLOR_DRAW_REGISTERED 4 /* MovingColorWork.flags: the node has its drawing routine */
 
+enum DeawallTextureFrame {
+    DEAWALL_BASE_U = 0,
+    DEAWALL_SHIFTED_U = 1,
+};
+
 /* Work at node +0x20 for the moving color effect. */
 typedef struct MovingColorWork {
     SpellEffectHeader spell;

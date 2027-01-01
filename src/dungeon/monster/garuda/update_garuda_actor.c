@@ -77,7 +77,7 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
         body->fall_ticks = 0;
     }
 
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -111,11 +111,11 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
             bob_height = body->action_data.height;
             body->tail.scratch.garuda.bob_phase = 0;
             body->action_data.height = 0;
-            body->height_offset.value -= bob_height;
+            body->height_offset.v -= bob_height;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 landing_delta = GARUDA_FLOOR_OFFSET(actor, position);
-                if (landing_delta < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = landing_delta;
+                if (landing_delta < body->height_offset.w.i) {
+                    body->height_offset.w.i = landing_delta;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -129,11 +129,11 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
             }
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 delta_or_height = GARUDA_FLOOR_OFFSET(actor, position);
-                height_offset = body->height_offset.parts.high;
+                height_offset = body->height_offset.w.i;
                 if (height_offset > delta_or_height - GARUDA_MIN_CLEARANCE) {
-                    body->height_offset.parts.high -= HOVER_STEP;
+                    body->height_offset.w.i -= HOVER_STEP;
                 } else if (height_offset < delta_or_height - GARUDA_MAX_CLEARANCE) {
-                    body->height_offset.parts.high += HOVER_STEP;
+                    body->height_offset.w.i += HOVER_STEP;
                 }
             }
         }
@@ -149,11 +149,11 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
             bob_offset = body->action_data.height;
             body->tail.scratch.garuda.bob_phase = 0;
             body->action_data.height = 0;
-            body->height_offset.value -= bob_offset;
+            body->height_offset.v -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 delta_or_height = GARUDA_FLOOR_OFFSET(actor, position);
-                if (delta_or_height < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = delta_or_height;
+                if (delta_or_height < body->height_offset.w.i) {
+                    body->height_offset.w.i = delta_or_height;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -168,11 +168,11 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
             }
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 delta_or_height = GARUDA_FLOOR_OFFSET(actor, position);
-                height_offset = body->height_offset.parts.high;
+                height_offset = body->height_offset.w.i;
                 if (height_offset > delta_or_height - GARUDA_MIN_CLEARANCE) {
-                    body->height_offset.parts.high -= HOVER_STEP;
+                    body->height_offset.w.i -= HOVER_STEP;
                 } else if (height_offset < delta_or_height - GARUDA_MAX_CLEARANCE) {
-                    body->height_offset.parts.high += HOVER_STEP;
+                    body->height_offset.w.i += HOVER_STEP;
                 }
             }
         }
@@ -184,12 +184,12 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
         delta_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                         actor->creature.ground_height - HEIGHT_STEP);
         if (delta_or_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += actor->creature.ground_height - delta_or_height;
+            body->height_offset.w.i += actor->creature.ground_height - delta_or_height;
             actor->creature.ground_height = delta_or_height;
         }
     }
 
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i -
                       body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

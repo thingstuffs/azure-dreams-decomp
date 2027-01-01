@@ -31,9 +31,9 @@ void create_cd_cue_effect(void) {
         controller->finished = 0;
         controller->script = cd_cue_effect_visual_data;
         controller->staged_motion_node = NULL;
-        controller->child1 = NULL;
+        controller->sine_motion_node = NULL;
         controller->fade_in_out_node = NULL;
-        controller->child3 = NULL;
+        controller->color_fade_node = NULL;
         controller->cue_sequence_node = NULL;
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_CREDITS_SOUND, CREDITS_SOUND_FROM, CREDITS_SOUND_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
@@ -48,7 +48,7 @@ void create_cd_cue_effect(void) {
             slot1 = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
             if (slot1 != NULL) {
                 init_orbit_motion_sprite(slot1, controller);
-                controller->child1 = slot1;
+                controller->sine_motion_node = slot1;
                 controller->attached++;
             }
         }
@@ -61,7 +61,7 @@ void create_cd_cue_effect(void) {
         slot3 = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot3 != NULL) {
             init_color_fade_effect(slot3, controller);
-            controller->child3 = slot3;
+            controller->color_fade_node = slot3;
             controller->attached++;
         }
         sequence_node = alloc_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);

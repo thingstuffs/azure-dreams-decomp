@@ -31,7 +31,7 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *ite
                                       struct DroppedObjectMotionBody *thrown) {
     DungeonMenuItemSelection *selection;
     void *message;
-    void *message_end;
+    u8 *message_end;
 
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);

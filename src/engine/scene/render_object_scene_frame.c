@@ -40,6 +40,6 @@ void run_object_scene_frame(void) {
     flush_sprite_resource_slots();
     DrawSync(GPU_SYNC_WAIT);
     if (!scene_skip_vsync) {
-        VSync(animation_tick_scale == 1 ? VSYNC_WAIT_NEXT : VSYNC_WAIT_TWO_FIELDS);
+        VSync(animation_tick_scale == ANIMATION_ONE_FIELD ? VSYNC_WAIT_NEXT : VSYNC_WAIT_TWO_FIELDS);
     }
 }

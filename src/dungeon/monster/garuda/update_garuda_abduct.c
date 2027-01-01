@@ -38,7 +38,6 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
     s16 landing_height;
     s32 direction;
     s16 carrier_tile_blocked;
-    s32 reverse_angle;
     s32 attempts;
     s16 target_height;
     u32 state;
@@ -111,7 +110,7 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
                                        entity_height_offsets[target->creature.species] + 16)
                                       << 16) /
                                      launch_ticks;
-            target_actor->height_offset.parts.high += target->creature.ground_height;
+            target_actor->height_offset.w.i += target->creature.ground_height;
             target->creature.ground_height = 0;
         }
         if (body->action_timer > 0) {
@@ -127,7 +126,7 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
     case GARUDA_ABDUCT_CARRY_OFF:
         position->velocity_z.v += WORLD_UNITS(-2);
         height_adjust = entity_height_offsets[target->creature.species];
-        target_actor->height_offset.parts.high = (position->z.w.i + height_adjust) - 16;
+        target_actor->height_offset.w.i = (position->z.w.i + height_adjust) - 16;
         body->action_timer--;
         if (body->action_timer > 0) {
             if (!(target_sprite->flags & SPRITE_OFFSCREEN)) {
@@ -135,11 +134,10 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
             }
         }
         saved_x = target_sprite->tile_x;
-        attempts = 0x40;
-        reverse_angle = actor->creature.facing;
         saved_y = target_sprite->tile_y;
-        reverse_angle = (reverse_angle + ANGLE_HALF_TURN) & ANGLE_MASK;
-        direction = reverse_angle >> DIRECTION_SHIFT;
+        direction = ((actor->creature.facing + ANGLE_HALF_TURN) & ANGLE_MASK) >> DIRECTION_SHIFT;
+
+        attempts = 64;
         for (;;) {
             attempts -= 1;
             if (attempts <= 0) {
@@ -183,7 +181,7 @@ place_actors:
         position->x.v = target_motion->x.v = tile_center(target_sprite->tile_x) << 16;
         position->y.v = target_motion->y.v = tile_center(target_sprite->tile_y) << 16;
         position->z.v = (target->creature.ground_height - 0x100) << 16;
-        target_actor->height_offset.value = body->height_offset.value;
+        target_actor->height_offset.v = body->height_offset.v;
         body->action_timer = 8;
         position->velocity_z.v = ((actor->creature.ground_height << 16) - position->z.v) / body->action_timer;
         SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, actor->creature.facing);
@@ -192,8 +190,8 @@ place_actors:
         body->action_phase++;
         return;
     case GARUDA_ABDUCT_DESCEND:
-        target_actor->height_offset.parts.high = body->height_offset.parts.high + 64;
-        if (body->height_offset.parts.high < 0) {
+        target_actor->height_offset.w.i = body->height_offset.w.i + 64;
+        if (body->height_offset.w.i < 0) {
             body->action_timer--;
             if (body->action_timer > 0) {
                 return;
@@ -202,8 +200,8 @@ place_actors:
                 return;
             }
         }
-        body->height_offset.value = 0;
-        target_actor->height_offset.value = 0;
+        body->height_offset.v = 0;
+        target_actor->height_offset.v = 0;
         if (body->action_state_flags & GARUDA_TARGET_HOVERS) {
             target->creature.state_flags |= ACTOR_HOVERING;
         }

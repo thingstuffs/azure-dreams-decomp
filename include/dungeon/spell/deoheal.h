@@ -35,12 +35,14 @@ enum RadialTargetRings {
     DEOHEAL_RING_COUNT = 8, /* Limit the growing, full and shrinking displays to the available rings */
 };
 
+#define DEOHEAL_RING_DRAW_REQUESTED 0x1
+
 /* Body of the spell update_deoheal_spell runs (the module entry): the spell effect header, then the
  * routine's own state. draw_radial_target_rings, installed on the same node, and the three ring drawers it calls
  * read it too. */
 typedef struct RadialTargetSpellBody {
     SpellEffectHeader spell;
-    u16 flags;
+    u16 ring_draw_flags;
     s16 direction;
     s16 timer;
     s16 duration;

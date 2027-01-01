@@ -30,7 +30,9 @@ struct ObjectPosition;
 /* ActorRecord.action_phase of ACTOR_STATE_ATTACK for the player. */
 enum PlayerAttackPhase {
     PLAYER_ATTACK_BEGIN = 0, /* clear the element of the attack */
-    PLAYER_ATTACK_CLOSE_JOINING = 1, /* set the frames when a familiar joins in; from here on no other can */
+    PLAYER_ATTACK_CLOSE_JOINING = 1, /* Set the attack frames for a pending join. At 2 (U-Boat surfacing)
+                                     * or above, wait without clearing PLAYER_ATTACK_JOINABLE.
+                                     * At 0 or 1, clear it and advance. */
     PLAYER_ATTACK_WAIT_FAMILIAR = 2, /* wait until the joining familiar is ready, then move the camera to the player
                                       * and set the next frames */
     PLAYER_ATTACK_LEAP = 3, /* wait for the end of the frames, then leap toward the tile ahead */
@@ -38,7 +40,7 @@ enum PlayerAttackPhase {
     PLAYER_ATTACK_CHOOSE = 5, /* wait for the end of the frames; with an attack spell go on, else go to DELAY */
     PLAYER_ATTACK_HOLD_FOR_SPELL = 6, /* hang in the air until the ticks end, then strike with the spell */
     PLAYER_ATTACK_STRIKE = 7, /* when the ticks end, strike (a special attack only signals its target); go on when
-                               * the frames end or the player is on the ground */
+                               * the timer has expired and at least one condition holds (animation done, sprite offscreen or player on ground) */
     PLAYER_ATTACK_LAND = 8, /* wait for the ground */
     PLAYER_ATTACK_RECOVER = 9, /* wait for the end of the frames, then start back to the tile centre */
     PLAYER_ATTACK_RETURN = 10, /* glide back for two ticks (off screen at once), give control back */

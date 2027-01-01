@@ -15,7 +15,8 @@
 /* Build a trail of up to six linked sprites, stopping if allocation fails. Start all eight history samples for each
  * sprite at the source position. */
 
-void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 is_fusion_result) {
+ObjectNodeHeader *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id,
+                                              s16 is_fusion_result) {
     s32 object_index;
     s32 fixed_x;
     s32 fixed_y;
@@ -52,7 +53,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         position->velocity_z.w.i = pos_z;
         sprite = object->sprite;
         sprite_flags = sprite->flags;
-        sprite->source = ((s16)sprite_id * 0xC) + &linked_graphic_sprite_entries;
+        sprite->source = &linked_graphic_sprite_entries[(s16)sprite_id];
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         new_flags = sprite_flags;

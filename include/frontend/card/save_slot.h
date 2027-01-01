@@ -15,7 +15,7 @@ typedef struct CardSaveSlot {
             s16 dungeon_exit_pending;
         } parts;
     } saved_mode;
-    char title[0x10]; /* the player's name */
+    char player_name[0x10]; /* the player's name */
     u32 play_frames;
     u8 pad_20[4];
     s32 saved_money;

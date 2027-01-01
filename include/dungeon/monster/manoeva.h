@@ -32,14 +32,9 @@ typedef struct ManoevaTerrainEffectBody {
     s16 base_scale;
     s16 expanding;
     s16 wobble_phase;
-    s16 corner0_scale_x;
-    s16 corner0_scale_y;
-    s16 corner1_scale_x;
-    s16 corner1_scale_xy;
-    s16 corner2_scale_x;
-    s16 corner2_scale_y;
-    s16 corner3_scale_x;
-    s16 corner3_scale_xy;
+    struct ManoevaCornerScale {
+        s16 cosine_scale, sine_scale;
+    } corner[4];
 } ManoevaTerrainEffectBody;
 
 /* Actor state dispatch. Callers pass the last argument, but it is unused. */
@@ -50,6 +45,13 @@ typedef struct ManoevaParticleBurstBody {
     u8 pad_00[0x20];
     s16 lifetime;
 } ManoevaParticleBurstBody;
+enum ManoevaTintPhase {
+    MANOEVA_TINT_TO_NEUTRAL = 0,
+    MANOEVA_TINT_WAIT_FOR_OPAQUE = 1,
+    MANOEVA_TINT_HOLD_OPAQUE = 2,
+    MANOEVA_TINT_BLACKOUT = 3
+};
+
 typedef struct TimedColorTransitionState {
     /* PAD: Bytes 0x00-0x03, 0x08-0x1D keep the body layout. The one routine that uses the record leaves them alone; no
      * reference to that routine was found, and it was not observed in play. */

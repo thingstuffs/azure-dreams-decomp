@@ -8,7 +8,7 @@ void restore_view_slot(s32 record_selector) {
     ViewSlot *dst;
     ViewSlot *src;
 
-    if (record_selector == 0) {
+    if (record_selector == CAMERA_PAIR_POSITION) {
         dst = &view->slot[VIEW_SLOT_POSITION];
         src = &view->slot[VIEW_SLOT_POSITION_QUEUED];
     } else {

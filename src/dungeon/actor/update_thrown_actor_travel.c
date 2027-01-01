@@ -33,7 +33,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
     u8 stop_y;
     s16 move_ticks;
     s16 ground_height;
-    void *hit_object;
+    ActorRecord *hit_object;
 
     move_ticks = body->action_timer;
     if (move_ticks != 0) {
@@ -90,9 +90,9 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                           tile_center(sprite->tile_y),
-                                                          position->z.w.i - 32);
+                                                          position->z.w.i - HEIGHT_STEP);
             if (ground_height < TERRAIN_NO_FLOOR) {
-                body->height_offset.parts.high = 0;
+                body->height_offset.w.i = 0;
                 actor->creature.ground_height = ground_height;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;

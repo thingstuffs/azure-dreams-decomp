@@ -15,16 +15,16 @@ void init_catalog_state(CatalogDisplay *display) {
     display->texture_load_phase = CATALOG_TEXTURE_REQUEST;
     display->scroll_indicator_visible = 1;
     display->texture_load_done = 0;
-    display->scroll_direction_mask = 0;
+    display->scroll_direction_mask = CATALOG_SCROLL_NONE;
     display->page_index = CATALOG_FIRST_PAGE;
-    display->column_index = 0;
+    display->column_index = CATALOG_LEFT_COLUMN;
     display->row_index = 0;
     display->previous_row_index = 0;
     display->selected_entry = 0;
     display->previous_entry = 0;
-    display->active_detail_slot = 0;
-    display->loaded_detail_entries[0] = CATALOG_EMPTY_SLOT;
-    display->loaded_detail_entries[1] = CATALOG_EMPTY_SLOT;
+    display->active_detail_slot = CATALOG_PICTURE_X576;
+    display->loaded_detail_entries[CATALOG_PICTURE_X576] = CATALOG_EMPTY_SLOT;
+    display->loaded_detail_entries[CATALOG_PICTURE_X640] = CATALOG_EMPTY_SLOT;
 
     if ((is_catalog_entry_available(CATALOG_LAST_PAGE_RIGHT) & 0xFF) ||
         (is_catalog_entry_available(CATALOG_LAST_PAGE_LEFT) & 0xFF)) {

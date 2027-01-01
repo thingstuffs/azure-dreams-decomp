@@ -1,3 +1,4 @@
+/* Find, place and draw dungeon items, handle throws and keep track of unidentified items. */
 #include "script_symbols.h"
 #include "dungeon/actor/attachment_frames.h"
 #include "engine/texture/sprite_part_list.h"
@@ -243,7 +244,7 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
                                                 &tile_flags) != CELL_KIND_EMPTY &&
             !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
             ground_height = sample_terrain_surface_height(tile_center(x + outer_ring_dx[dir]),
-                                                          tile_center(y + outer_ring_dy[dir]), z - 32);
+                                                          tile_center(y + outer_ring_dy[dir]), z - HEIGHT_STEP);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 *out_x = x + outer_ring_dx[dir];
                 *out_y = y + outer_ring_dy[dir];
@@ -373,8 +374,8 @@ void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *position, Spri
 
 /* Start the item at the source tile centre and height with four steps to its destination tile and height. Count the
  * flight as a pending action. */
-void *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
-                                 s32 target_tile_x, s32 target_tile_y, s32 target_height) {
+ObjectNodeHeader *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
+                                             s32 target_tile_x, s32 target_tile_y, s32 target_height) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     ThrownItemBody *thrown_item;
@@ -421,7 +422,7 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *s
     s16 tile_y;
     s16 ground_height;
     void *output_start;
-    void *output_cursor;
+    u8 *output_cursor;
     s16 x_short;
     s16 y_short;
     s16 z_short;
@@ -550,13 +551,13 @@ s32 draw_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrameSt
             depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue,
                                  &scratch->gte_flag);
             scratch->sort_depth = depth;
-            sprite_projection_matrix.t[2] = depth * 4;
+            sprite_projection_matrix.t[2] = depth * SPRITE_Z_PER_OTZ;
             scratch->sort_depth -= 2;
             sort_depth = scratch->sort_depth;
             if ((u32)sort_depth < GPU_ORDER_DEPTH_COUNT) {
                 PushMatrix();
-                scratch->screen_origin.point.x -= 160;
-                scratch->screen_origin.point.y -= 120;
+                scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+                scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
                 scratch->angles.vx = sprite->angle_x;
                 scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - camera_angles.b);
                 view_remainder = (camera_angles.c + 0x100) & 0x1FF;
@@ -774,7 +775,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
     switch (body->state) {
     case DROPPED_ITEM_AT_SOURCE:
         if (object_data->state_flags & ACTOR_THROW_ACTIVE) {
-            object_data->facing = object_data->source_actor->creature.facing;
+            object_data->facing = object_data->carrier_or_attack_target->creature.facing;
             source_sprite = body->source_sprite;
             resource = source_sprite->animation_resource;
             selection = source_sprite->frameTable;
@@ -789,7 +790,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
             sprite->tile_y = body->source_sprite->tile_y;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             body->state++;
-            launch_source = object_data->source_actor;
+            launch_source = object_data->carrier_or_attack_target;
             travel_steps = object_data->travel_steps;
             launch_heading = launch_source->creature.facing;
             object_data->movement_facing = launch_heading;
@@ -805,7 +806,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
                 } else {
                     s32 start_height = motion->z.w.i;
 
-                    height_delta = object_data->source_actor->creature.ground_height - start_height;
+                    height_delta = object_data->carrier_or_attack_target->creature.ground_height - start_height;
                 }
                 /* Spread each tile's vertical change over two ticks. */
                 motion->velocity_z.v = (height_delta << 15) / object_data->travel_steps;
@@ -828,7 +829,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
         } else if (body->carried == 0) {
             return;
         } else if (!(object_data->state_flags & ACTOR_LIFTED)) {
-            drop_source = object_data->source_actor;
+            drop_source = object_data->carrier_or_attack_target;
             drop_heading = drop_source->creature.facing;
             dropper_sprite = NODE_HEADER(drop_source)->sprite;
             object_data->movement_facing = drop_heading;
@@ -926,7 +927,7 @@ DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *sourc
         object->header.update_callback = update_thrown_or_dropped_item;
         coords = object->header.position;
         sprite = object->header.sprite;
-        drop->source_actor = actor;
+        drop->carrier_or_attack_target = actor;
         if (item_slot >= 0) {
             DungeonItemPosition *item_position;
             item_positions = dungeon_ground_item_positions;
@@ -976,7 +977,7 @@ void mark_category_items(s32 group_bit) {
         }
     }
 }
-/* Updates the selected item through item_clear_recorded_category_pair and clears its ITEM_NAME_UNKNOWN in the item category table. */
+/* Clear the saved data key for this kind and subtype, if present, and mark the catalogue entry as known. */
 void unmark_selected_item(void *selection) {
     u8 *key = selection;
 

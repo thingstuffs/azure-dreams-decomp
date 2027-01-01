@@ -1,3 +1,4 @@
+/* Create the dungeon HUD and set up its display nodes, blocks and vectors. */
 #include "dungeon/hud/display_setup.h"
 #include "engine/graphics.h"
 #include "shared/object_node.h"

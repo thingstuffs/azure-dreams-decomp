@@ -113,14 +113,15 @@ void check_and_carry_selected_item(void) {
             break;
         }
 
-        selection.pos[0].v = position->x.v;
-        selection.pos[1].v = position->y.v;
-        selection.pos[2].v = position->z.v + town_target_height_offset;
+        selection.position.x.v = position->x.v;
+        selection.position.y.v = position->y.v;
+        selection.position.z.v = position->z.v + town_target_height_offset;
         use_alternate = 0;
         if (egg_or_familiar) {
             use_alternate = in_monster_hut != 0;
         }
-        created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, selection.pos, use_alternate);
+        created_entry =
+            move_inventory_item_into_town_object(item_menu_scene_state.item, &selection.position, use_alternate);
         if (created_entry != NULL) {
             MovingCollider *collider = &town_actor_control.collider;
             TownObjectRecord *created_body;

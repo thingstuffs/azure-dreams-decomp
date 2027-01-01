@@ -20,9 +20,9 @@ void walk_maximum_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         body->action_callback.handler = dispatch_monster_actions_without_special;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = 0;
+        body->height_offset.w.i = 0;
     }
 }

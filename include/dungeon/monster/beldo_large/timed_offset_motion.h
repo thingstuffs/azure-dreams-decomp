@@ -10,7 +10,7 @@
  * removes it when all three distances are under 16 units or the timer expires. */
 typedef struct TimedOffsetMotionBody {
     u8 pad_00[0x18];
-    s16 timer; /* 0x18 */
+    s16 lifetime_eighths; /* 0x18 */
     s16 pad_1A;
     s16 target_x; /* 0x1C */
     s16 target_y; /* 0x1E */

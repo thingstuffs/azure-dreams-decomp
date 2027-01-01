@@ -13,7 +13,8 @@ typedef struct ParticleOrigin ParticleOrigin;
 
 /* Creates an object at the origin under the owner and a ring of 16 trails running out from it. Returns the object, or
  * NULL. */
-void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, ActorRecord *target) {
+ObjectNodeHeader *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused,
+                                              ActorRecord *target) {
     ObjectNodeHeader *owner;
     s32 step;
     ObjectPosition *ring_position;

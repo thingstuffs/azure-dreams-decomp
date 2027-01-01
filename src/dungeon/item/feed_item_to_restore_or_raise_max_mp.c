@@ -22,15 +22,15 @@ struct ObjectNodeHeader;
 #include "dungeon/system.h"
 #include "shared/audio_commands.h"
 
-/* match_state selects the MP feeding bonus and the message for a party member. */
+/* feed_outcome selects the maximum MP bonus and the message for a party member. */
 enum FeedMpResult {
     FEED_MP_PARTIAL = -1, /* Feeding left MP below maximum. Show the partial recovery message */
     FEED_MP_REFILL = 0, /* MP reach their maximum */
     FEED_MP_ALREADY_FULL = 1, /* MP was full before feeding. Try to raise the level maximum */
 };
 
-/* Uses an MP food: restores MP and, if MP was already full, raises the level's maximum MP by 1. The player's use is
- * deferred. */
+/* Feed the monster. If it accepts the food with full MP, raise its level maximum by one up to 255.
+ * At the cap, a party member gets the same message as for an increase. Player use is deferred and then refused. */
 s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     s16 feed_outcome;
     void *message_start;

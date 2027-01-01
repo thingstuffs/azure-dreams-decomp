@@ -37,7 +37,7 @@ void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *posit
         if ((sprite_flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
-        if (body->height_offset.parts.high != 0) {
+        if (body->height_offset.w.i != 0) {
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_lunge_attack_direction_frames, actor->creature.facing);

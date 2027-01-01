@@ -13,7 +13,7 @@ void draw_message_glyphs(MessageWindow *window) {
     u8 *fast_cursor;
     u8 *batch_cursor;
 
-    if (window->text_advance_mode != 0) {
+    if (window->text_advance_mode != MESSAGE_TEXT_PACED) {
         fast_cursor = window->cursor;
         if ((s8)*fast_cursor <= 0) {
             do {

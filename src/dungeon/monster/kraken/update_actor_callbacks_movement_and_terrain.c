@@ -45,10 +45,10 @@ struct SpriteFrameState;
         s16 ground_offset = sample_terrain_surface_height((motion)->x.w.i, (motion)->y.w.i, \
             (ground_z) - HEIGHT_STEP) - \
             (ground_z); \
-        if ((body)->height_offset.parts.high > (ground_offset + HOVER_HEIGHT)) { \
-            (body)->height_offset.parts.high -= HOVER_STEP; \
-        } else if ((body)->height_offset.parts.high < (ground_offset + HOVER_HEIGHT - HOVER_BAND)) { \
-            (body)->height_offset.parts.high += HOVER_STEP; \
+        if ((body)->height_offset.w.i > (ground_offset + HOVER_HEIGHT)) { \
+            (body)->height_offset.w.i -= HOVER_STEP; \
+        } else if ((body)->height_offset.w.i < (ground_offset + HOVER_HEIGHT - HOVER_BAND)) { \
+            (body)->height_offset.w.i += HOVER_STEP; \
         } \
     } \
 }
@@ -99,7 +99,7 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
             body->fall_ticks = 0;
         }
 
-        body->height_offset.value += position->velocity_z.v;
+        body->height_offset.v += position->velocity_z.v;
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             view_direction = VIEW_DIRECTION(actor_base->creature.facing);
@@ -132,13 +132,13 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
                 s32 height_adjustment = body->tail.scratch.kraken.height_offset.v;
                 body->tail.scratch.kraken.unk_A8 = 0;
                 body->tail.scratch.kraken.height_offset.v = 0;
-                body->height_offset.value -= height_adjustment;
+                body->height_offset.v -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                  actor_base->creature.ground_height - HEIGHT_STEP) -
                                    actor_base->creature.ground_height;
-                    if (floor_offset < body->height_offset.parts.high) {
-                        body->height_offset.parts.high = floor_offset;
+                    if (floor_offset < body->height_offset.w.i) {
+                        body->height_offset.w.i = floor_offset;
                         body->fall_ticks = 0;
                         position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -158,13 +158,13 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
                 s32 height_adjustment = body->tail.scratch.kraken.height_offset.v;
                 body->tail.scratch.kraken.unk_A8 = 0;
                 body->tail.scratch.kraken.height_offset.v = 0;
-                body->height_offset.value -= height_adjustment;
+                body->height_offset.v -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                  actor_base->creature.ground_height - HEIGHT_STEP) -
                                    actor_base->creature.ground_height;
-                    if (floor_offset < body->height_offset.parts.high) {
-                        body->height_offset.parts.high = floor_offset;
+                    if (floor_offset < body->height_offset.w.i) {
+                        body->height_offset.w.i = floor_offset;
                         body->fall_ticks = 0;
                         position->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -181,12 +181,12 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
                                                         tile_center(sprite->tile_y),
                                                         actor_base->creature.ground_height - HEIGHT_STEP);
             if (tile_height < TERRAIN_NO_FLOOR) {
-                body->height_offset.parts.high += actor_base->creature.ground_height - tile_height;
+                body->height_offset.w.i += actor_base->creature.ground_height - tile_height;
                 actor_base->creature.ground_height = tile_height;
             }
         }
         position->z.w.i = body->tail.scratch.kraken.height_offset.w.i +
-                          (actor_base->creature.ground_height + body->height_offset.parts.high);
+                          (actor_base->creature.ground_height + body->height_offset.w.i);
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

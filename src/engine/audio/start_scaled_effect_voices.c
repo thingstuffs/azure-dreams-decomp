@@ -16,11 +16,11 @@ void start_scaled_effect_voices(s32 bank_program, s32 note_pitch) {
 
     audio_stop_matching_effect_voices(bank_program, note_pitch);
 
-    scaled_volume = primary_voice_volume_scale_alias[0] * g_volume_scale[0];
+    scaled_volume = primary_voice_volume_scale_alias[0] * g_volume_scale.effects;
     primary_amount = clamp_sound_value_to_seven_bits(scaled_volume / VOLUME_SCALE_UNITY);
 
     capped_floor = get_capped_dungeon_floor();
-    secondary_amount = (capped_floor * (g_volume_scale[0] + g_volume_scale[0])) / VOLUME_SCALE_UNITY;
+    secondary_amount = (capped_floor * (g_volume_scale.effects + g_volume_scale.effects)) / VOLUME_SCALE_UNITY;
 
     if (secondary_amount == 0) {
         start_sound_effect_program_voices(bank_program, note_pitch, primary_amount, primary_amount, 0);

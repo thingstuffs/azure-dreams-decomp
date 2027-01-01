@@ -18,7 +18,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     body = NODE_BODY(node);
     node->update_callback = play_timed_animation_sequence;
     body->owner = owner;
-    body->state = 0;
+    body->state = CUE_SEQUENCE_WAIT;
     body->timer = 0;
     body->slot_index = 0;
     body->trigger = CUE_SIGNAL_CLEAR;

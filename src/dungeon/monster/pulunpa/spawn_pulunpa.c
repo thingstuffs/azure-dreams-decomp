@@ -69,7 +69,7 @@ ActorRecord *spawn_pulunpa(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 actor->action_callback.handler = dispatch_monster_actions_without_special;
                 sprite->frameTable = pulunpa_idle_direction_frames;
             } else {
-                actor->action_data.bytes[3] = 1;
+                actor->action_data.pulunpa.alternate_variant = 1;
                 actor->action_callback.handler = update_pulunpa_turn;
                 sprite->frameTable = pulunpa_alternate_idle_direction_frames;
             }

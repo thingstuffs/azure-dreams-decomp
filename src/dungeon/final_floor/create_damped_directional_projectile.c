@@ -15,7 +15,7 @@
 
 /* Creates an effect at an offset position with direction-based motion and sprite settings. */
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset) {
-    SignedPair16 direction_table[8] = {
+    SignedPair16 direction_table[DIRECTION_COUNT] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
     };
     ObjectNodeHeader *anchor_node;

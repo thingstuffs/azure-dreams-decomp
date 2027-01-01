@@ -22,13 +22,8 @@
 #include "script_symbols.h"
 #include "engine/text.h"
 
-#define KEIMA_BET_OPTIONS 6
-
 /* The betting menu prices each ticket in units of town_money. */
 #define KEIMA_TICKET_PRICE 100 /* Charge or refund this amount per ticket and use it as the payout base */
-
-/* KeimaSelectionMenu.selection indexes the six possible pairs of runners. */
-#define KEIMA_LAST_OPTION 5 /* Stop the cursor at the final pair and start laying out the labels there */
 
 /* Sells race tickets: one of six pairs, then 1 to 10 tickets at 100 each. Giving up returns the money; confirming
  * stores the pair and the possible payout. */
@@ -36,7 +31,9 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
     TextGlyphBody text_record;
     MenuLineBody panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
-    u16 pair_masks[6] = { 3, 5, 9, 6, 10, 12 };
+    u16 pair_masks[KEIMA_BET_OPTIONS] = {
+        KEIMA_TICKET_01, KEIMA_TICKET_02, KEIMA_TICKET_03, KEIMA_TICKET_12, KEIMA_TICKET_13, KEIMA_TICKET_23
+    };
     KeimaFactorPair factor_indices[KEIMA_BET_OPTIONS] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
     s32 option_index;
     TextGlyphBody *label;
@@ -60,7 +57,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         panel_record.panel.blend_mode = BLEND_RATE_SUBTRACT;
         panel_record.panel.flags = MENU_LINE_SEMI_TRANS;
         panel_record.panel.color = 0x606060;
-        panel_record.state = 0;
+        panel_record.state = KEIMA_PANEL_WAIT_CLOSE;
         panel_record.owner = menu;
         create_menu_line_object(fade_keima_panel_when_menu_closes, &panel_record);
 
@@ -86,10 +83,10 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         text_record.owner = menu;
         create_text_sprite_object(remove_race_track_menu_text_on_close, &text_record);
 
-        option_index = KEIMA_LAST_OPTION;
+        option_index = KEIMA_OPTION_23;
         label = &text_record;
         text_record.x = 220;
-        while (option_index >= 0) {
+        while (option_index >= KEIMA_OPTION_01) {
             text_record.y = option_index * 12 + 32;
             text_record.text = options.labels[option_index];
             create_text_sprite_object(remove_race_track_menu_text_on_close, label);
@@ -100,11 +97,11 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         return;
     case KEIMA_MENU_CHOOSE_BET:
         if ((input->controller.pressed & PAD_UP) &&
-            (menu->selection > 0)) {
+            (menu->selection > KEIMA_OPTION_01)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection--;
         } else if ((input->controller.pressed & PAD_DOWN) &&
-                   (menu->selection < KEIMA_LAST_OPTION)) {
+                   (menu->selection < KEIMA_OPTION_23)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection++;
         }

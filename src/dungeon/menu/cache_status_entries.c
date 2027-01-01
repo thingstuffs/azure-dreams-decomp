@@ -1,3 +1,4 @@
+/* Open the dungeon status panel, switch the actor it shows and release the text for the old display. */
 #include "town/shop/state.h"
 #include "town/shop/monster_status_idle.h"
 #include "town/shop/monster_status_initialization_g00634.h"
@@ -45,7 +46,7 @@ void reset_status_parts(ShopFirstCallbackObject *status) {
     for (slot = DUNGEON_STATUS_ICON_BASE; slot < DUNGEON_STATUS_ICON_END; slot++) {
         status->parts[slot]->handler = NULL;
     }
-    status->parts[DUNGEON_STATUS_PANEL]->handler = status->pad_18;
+    status->parts[DUNGEON_STATUS_PANEL]->handler = &status->panel;
     set_monster_status_panel_height(status->parts[DUNGEON_STATUS_PANEL]->handler, 0);
 }
 
@@ -118,6 +119,7 @@ void release_status_entries(ItemMenuPart **entries) {
     }
 }
 
+/* Start the opening animation. Queue a portrait read if the slot lacks a matching species and palette. */
 void init_status_state(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index) {
     status->slot_index = slot_index;
     status->actor = actor;

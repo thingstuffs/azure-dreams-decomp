@@ -129,7 +129,7 @@ static __inline__ void set_baloon_velocity(const ActorRecord *body, ObjectPositi
                                            s32 x, s32 y, s32 z, s32 reserved_ticks) {
     motion->velocity_x.v = (x - motion->x.v) / (body->action_timer - reserved_ticks);
     motion->velocity_y.v = (y - motion->y.v) / (body->action_timer - reserved_ticks);
-    motion->velocity_z.v = (z - body->height_offset.value) / (body->action_timer - reserved_ticks);
+    motion->velocity_z.v = (z - body->height_offset.v) / (body->action_timer - reserved_ticks);
 }
 
 /* Each leg starts with a shortened divisor. As the timer counts down,
@@ -183,8 +183,8 @@ static __inline__ void release_baloon_passenger(ActorRecord *player, ObjectNodeH
     ActorRecord *scene_actor = NODE_BODY(scene_node);
 
     player->creature.property_flags &= ~ACTOR_MOTION_HELD;
-    player->height_offset.parts.high = view_reference_entity.z.w.i - scene_actor->creature.ground_height;
-    scene_actor->creature.ground_height = player->height_offset.parts.high;
+    player->height_offset.w.i = view_reference_entity.z.w.i - scene_actor->creature.ground_height;
+    scene_actor->creature.ground_height = player->height_offset.w.i;
     scene_actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 }
 
@@ -226,11 +226,11 @@ static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *p
     body->action_work.parts.high = 0;
     body->action_count = 0;
 
-    body->height_offset.parts.high = HOVER_HEIGHT;
+    body->height_offset.w.i = HOVER_HEIGHT;
     actor->creature.ground_height = body->tail.scratch.baloon.saved_ground_height;
     position->x.w.i = tile_center(sprite->tile_x);
     position->y.w.i = tile_center(sprite->tile_y);
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i -
                       body->action_work.parts.high;
 }
 

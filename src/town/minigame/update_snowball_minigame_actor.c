@@ -203,7 +203,7 @@ void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *
         if (velocity_y > WORLD_UNITS(-4)) {
             position->velocity_y.v = WORLD_UNITS(-4);
         }
-        sequence->angle -= sequence->angle_step >> 4;
+        sequence->angle -= sequence->curve_strength >> 4;
 
         if (position->z.v > 0) {
             u16 flags;
@@ -416,7 +416,7 @@ void update_snowball_minigame_actor(TownCollectionActor *actor, ObjectPosition *
         break;
 
     case SNOWBALL_ACTOR_REMOVE:
-        unlink_scene_list_node(actor);
+        unlink_scene_list_node(&actor->scene);
         NODE_MARK_REMOVE(actor);
         return;
 

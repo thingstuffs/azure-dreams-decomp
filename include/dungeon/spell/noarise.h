@@ -30,8 +30,8 @@ typedef struct JitteringFivePointEffect {
     s16 clut;
     s16 z_step;
     s16 width_divisor;
-    u16 timer48;
-    s16 state4A;
+    u16 delay_or_frame;
+    s16 strip_phase;
 } JitteringFivePointEffect;
 
 /* The projection callback reads the five points as GTE inputs and

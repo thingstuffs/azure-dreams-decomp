@@ -6,12 +6,10 @@
 /* Wraps the turn frame counter and sets the status label for the menu. */
 void show_hud_status_label(char *label) {
     s32 turn_frames;
-    s32 unused_turn_frames;
     DungeonMenuSetupBody *menu;
 
     menu = NODE_BODY(dungeon_menu_object);
     turn_frames = menu->turn_frames;
-    unused_turn_frames = turn_frames;
     menu->turn_frames = (turn_frames % 32) + 32;
     menu->label_text = label;
 }

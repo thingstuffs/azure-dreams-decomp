@@ -14,9 +14,9 @@ void BuildLandBuilding(s32 lot, s16 building_id) {
         u8 previous_building;
 
         game->building_slots[index][BUILDING_SLOT_PENDING] = building_id;
-        previous_building = GAME_STATE->recent_building_ids[1][0];
-        GAME_STATE->recent_building_ids[1][0] = building_id;
-        GAME_STATE->recent_building_ids[1][1] = previous_building;
+        previous_building = GAME_STATE->recently_ordered[0];
+        GAME_STATE->recently_ordered[0] = building_id;
+        GAME_STATE->recently_ordered[1] = previous_building;
         return;
     }
     case TOWN_BUILDING_PLAYER_HOME:

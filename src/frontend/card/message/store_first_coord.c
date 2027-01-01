@@ -29,7 +29,7 @@ void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s3
 
     column_tripled = byte_offset * 3;
     record = dialog->entries[5];
-    highlight_command = &dialog->command_buffer[22].color;
+    highlight_command = &dialog->choice_highlight;
     store_first_coord(record, dialog, column_tripled);
     store_second_coord(record, dialog, row);
     init_menu_row_entry(dialog, highlight_command, glyph_count);

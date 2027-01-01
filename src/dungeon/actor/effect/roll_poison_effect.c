@@ -29,7 +29,7 @@ s32 roll_poison_effect(ActorRecord *actor, s16 limit, s16 duration) {
     result = limit << 16;
     signed_limit = result >> 16;
     result = roll_or_slot < signed_limit;
-    if (result != 0 || signed_limit == (result = POISON_BYPASS_LUCK)) {
+    if (result != 0 || signed_limit == POISON_BYPASS_LUCK) {
         roll_or_slot =
             set_or_clear_actor_status_slot(actor, STATUS_POISON, byte_duration) << 16;
         result = 1;

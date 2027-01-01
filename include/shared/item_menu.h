@@ -136,7 +136,7 @@ typedef struct ItemMenuListMotion {
 /* Item-menu object: the payload of the node create_item_menu_child_object allocates. */
 typedef struct ItemMenuObject {
     /* 0x00 */ ItemMenuState *menu; /* owning menu's state (owner node + 0x20) */
-    /* 0x04 */ void (*saved_update)(); /* Update callback saved while retrying creation of the selected item's
+    /* 0x04 */ void (*saved_update)(struct ItemMenuObject *); /* Update callback saved while retrying creation of the selected item's
                                         * display. */
     /* 0x08 */ int open_step; /* opening ramp step, 0..6 (update_item_menu_open_ramp) */
     /* 0x0C */ int repeat_delay; /* held-direction repeat counter */
@@ -192,6 +192,14 @@ enum ItemPart {
 
 /* The item menu draw order includes a terminating index after all its parts. */
 #define ITEM_PART_ORDER_LENGTH 41 /* Reserve one index per part and one for the end marker */
+
+#define ITEM_PART_DRAW_ORDER \
+    ITEM_PART_LEFT_PANEL, ITEM_PART_RIGHT_PANEL, ITEM_PART_LEFT_FRAME, ITEM_PART_RIGHT_FRAME, \
+    ITEM_PART_PREVIOUS_PAGE, ITEM_PART_NEXT_PAGE, ITEM_PART_SECOND_CURSOR, \
+    ITEM_PART_NAME_BASE, 17, 18, 19, 20, 21, 22, 23, 24, 25, \
+    ITEM_PART_ICON_BASE, 7, 8, 9, 10, 11, 12, 13, 14, 15, \
+    ITEM_PART_LABEL_BASE, 27, 28, 29, 30, 31, 32, 33, 34, 35, \
+    ITEM_PART_R2_MARKER, ITEM_PART_L2_MARKER, ITEM_PART_CURSOR, ITEM_PART_COUNT
 
 /* Indices of the cursor pair in the item menu part array. */
 #define ITEM_PART_PANELS_END 4 /* The part after the last panel */

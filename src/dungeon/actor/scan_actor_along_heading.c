@@ -9,8 +9,9 @@
 #include "sdk/libc.h"
 #include "shared/direction.h"
 
-/* Returns the first actor ahead within height reach, or 0 at the map edge or an obstacle, with negated values left
- * in the target tile; at full range any height counts on the last tile. */
+/* Stop at the first eligible actor within height reach and save its tile. A blocked step or map edge
+ * returns NULL with negated coordinates. If the scan steps past the last tile, it saves the next tile
+ * but returns the last lookup, even if the actor was outside height reach. */
 ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start_y, s16 heading, s16 max_steps) {
     s32 dir;
     u16 x;
@@ -21,7 +22,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
 
     found = NULL;
     dir = heading = FACING_DIRECTION(heading);
-    height = 32;
+    height = HEIGHT_STEP;
     x = dir_step_x[dir] + start_x;
     y = dir_step_y[dir] + start_y;
     if (is_map_coordinate_out_of_bounds(x, y) != 0) {
@@ -46,7 +47,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
             actor->creature.target_tile_y = -y;
             return NULL;
         }
-        height += 32;
+        height += HEIGHT_STEP;
         x += dir_step_x[dir];
         y += dir_step_y[dir];
     }

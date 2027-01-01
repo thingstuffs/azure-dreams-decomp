@@ -133,18 +133,18 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
         position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       entity->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity->creature.ground_height;
-            if (body->height_offset.parts.high + base_height < ground_height) {
+            if (body->height_offset.w.i + base_height < ground_height) {
                 entity->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (ground_height >= base_height) {
-                    body->height_offset.value = 0;
+                    body->height_offset.v = 0;
                     position->velocity_z.v = 0;
                     entity->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
@@ -152,7 +152,7 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
                     position->velocity_z.v = 0;
                     entity->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
-                    body->height_offset.parts.high = ground_height - entity->creature.ground_height;
+                    body->height_offset.w.i = ground_height - entity->creature.ground_height;
                 }
             }
             entity_flags = entity->creature.state_flags;
@@ -161,7 +161,7 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
                 ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                               tile_center(sprite->tile_y),
                                                               entity->creature.ground_height - HEIGHT_STEP);
-                body->height_offset.parts.high +=
+                body->height_offset.w.i +=
                     entity->creature.ground_height - ground_height;
                 entity->creature.ground_height = ground_height;
             }
@@ -173,6 +173,6 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
     }
 
     position->z.w.i =
-        entity->creature.ground_height + body->height_offset.parts.high;
+        entity->creature.ground_height + body->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

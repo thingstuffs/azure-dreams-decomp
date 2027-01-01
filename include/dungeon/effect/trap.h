@@ -19,7 +19,7 @@
 
 /* Tail of the sprite node created by spring_slam_trap and advanced by its bouncing callback. */
 typedef struct BouncingTrapEffectBody {
-    void *target;
+    ActorRecord *target;
     s16 phase;
     s16 ticks_left;
     s16 hit_direction;
@@ -29,14 +29,14 @@ typedef struct BouncingTrapEffectBody {
 void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Delay, state, and entry index for the monster-den sequence callback. */
-typedef struct ClampEntryAndCreateEffectNodeBody {
+typedef struct MonsterDenEventBody {
     u8 pad_00[0x4];
     s16 delay_timer;
     u16 state;
     u8 pad_08[0x4];
     s16 entry_index;
-} ClampEntryAndCreateEffectNodeBody;
-void update_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event);
+} MonsterDenEventBody;
+void update_monster_den_sequence(MonsterDenEventBody *den_event);
 
 /* The trap callback moves a five by five patch between these two height grids. */
 typedef struct dungeon_long_lived_trap_effect {
@@ -92,16 +92,16 @@ void update_bomb_trap_ray_damage(FivePartTargetEffectBody *effect);
 void tick_bomb_trap_duration(FivePartTargetEffectBody *effect);
 
 /* State used by the falling effects installed by spring_prison_trap. */
-typedef struct FourOwnerSpriteEffectsBody {
-    void *target;
+typedef struct PrisonTrapSideBody {
+    ActorRecord *target;
     s16 state;
     s16 timer;
     s16 side_index;
     s16 threshold;
     u16 frame_count;
-} FourOwnerSpriteEffectsBody;
+} PrisonTrapSideBody;
 
-void update_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *position,
+void update_prison_trap_side(PrisonTrapSideBody *effect, ObjectPosition *position,
                              SpriteFrameState *sprite);
 
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */

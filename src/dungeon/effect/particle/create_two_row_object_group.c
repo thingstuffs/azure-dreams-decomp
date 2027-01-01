@@ -1,3 +1,4 @@
+/* Create rotating quads, scattered sprites and jittering copies. Fade and draw the trail created by update_viper_attack. */
 #include "shared/gpu_packets.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"
@@ -46,7 +47,7 @@ void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
     s32 row = 1;
     s32 column;
     do {
-        for (column = 7; column >= 0; column--) {
+        for (column = DIRECTION_COUNT - 1; column >= 0; column--) {
             ObjectNodeHeader *object = alloc_flagged_object_node(NODE_SPRITE);
             if (object != NULL) {
                 TwoRowObjectGroupBody *body = NODE_BODY(object);
@@ -55,7 +56,7 @@ void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
                 body->row = row;
                 body->angle = (column << DIRECTION_SHIFT) + (row == 0 ? 0x100 : 0);
                 body->origin = *origin;
-                body->clut = GetClut(palette_index << 4, EFFECT_PALETTE_ROW_Y);
+                body->clut = GetClut(palette_index << PALETTE_BLOCK_SHIFT, EFFECT_PALETTE_ROW_Y);
                 object->update_callback = update_rotating_effect_vertices;
                 register_node(object, draw_linked_textured_quads);
             }
@@ -550,9 +551,9 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
         z_phase = body->vertical.phase;
         offset_phase = body->horizontal.phase;
         color = body->color;
-        delta_x = body->x1 - body->x0;
-        delta_y = body->y1 - body->y0;
-        delta_z = body->z1 - body->z0;
+        delta_x = body->endpoints[1].vx - body->endpoints[0].vx;
+        delta_y = body->endpoints[1].vy - body->endpoints[0].vy;
+        delta_z = body->endpoints[1].vz - body->endpoints[0].vz;
         if (body->segment_count >= 0) {
             accum_x = accum_y = accum_z = 0;
             do {
@@ -564,10 +565,13 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
                 transform.request.source = &transform.point;
                 transform.request.destination = &transform.point;
                 transform.request.rotation.vz = current_item->facing;
-                transform.request.translation.vx = current_item->x0 + (accum_x / current_item->segment_count);
-                transform.request.translation.vy = current_item->y0 + (accum_y / current_item->segment_count);
-                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->segment_count)) +
-                                                   ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
+                transform.request.translation.vx =
+                    current_item->endpoints[0].vx + (accum_x / current_item->segment_count);
+                transform.request.translation.vy =
+                    current_item->endpoints[0].vy + (accum_y / current_item->segment_count);
+                transform.request.translation.vz =
+                    (current_item->endpoints[0].vz + (accum_z / current_item->segment_count)) +
+                    ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
                 transform.request.count = 1;
                 transform.request.rotation_mode = VERTEX_ROT_MATRIX;
                 transform_rotated_vertices(&transform.request);
@@ -624,9 +628,7 @@ void transform_rotated_vertices(void *request) {
     VertexTransformRequest *transform = request;
     struct {
         MATRIX matrix;
-        s32 output_x;
-        s32 output_y;
-        s32 output_z;
+        VECTOR output;
     } scratch;
     s32 column_or_flags;
     s32 index;
@@ -634,7 +636,7 @@ void transform_rotated_vertices(void *request) {
     s32 diagonal_value;
     SVECTOR *source_vertices;
     SVECTOR *destination;
-    void *output_coordinates;
+    VECTOR *output_coordinates;
 
     PushMatrix();
     scratch.matrix.t[0] = transform->translation.vx;
@@ -666,20 +668,20 @@ void transform_rotated_vertices(void *request) {
     SetRotMatrix(&scratch.matrix);
     index = 0;
     if (transform->count > 0) {
-        output_coordinates = &scratch.output_x;
+        output_coordinates = &scratch.output;
         do {
             source_vertices = transform->source;
             RotTrans(&source_vertices[index], output_coordinates, &column_or_flags);
             destination = transform->destination;
-            destination[index].vx = scratch.output_x;
+            destination[index].vx = scratch.output.vx;
             destination = transform->destination;
-            destination[index].vy = scratch.output_y;
-            transform->destination[index].vz = scratch.output_z;
+            destination[index].vy = scratch.output.vy;
+            transform->destination[index].vz = scratch.output.vz;
             index++;
             if (index >= transform->count) {
                 break;
             }
-            output_coordinates = &scratch.output_x;
+            output_coordinates = &scratch.output;
         } while (1);
     }
     PopMatrix();

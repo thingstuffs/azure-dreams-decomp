@@ -41,7 +41,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         if (player->actor.action_timer != 0) {
             position->x.v += rcos(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
             position->y.v += rsin(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
-            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer << 8)) >> 8;
+            player->actor.height_offset.w.i = (0 - rsin(player->actor.action_timer << 8)) >> 8;
         }
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
@@ -50,7 +50,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         sprite->frameTable = player_landing_direction_frames;
         set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                                    PLAYER_SPRITE_SLOT);
-        player->actor.height_offset.parts.high = 0;
+        player->actor.height_offset.w.i = 0;
         player->actor.action_phase++;
         return;
     case HOP_RETURN_PAUSE:
@@ -70,14 +70,14 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             position->x.v += (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
             position->y.v +=
                 (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / player->actor.action_timer;
-            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer << 8)) >> 8;
+            player->actor.height_offset.w.i = (0 - rsin(player->actor.action_timer << 8)) >> 8;
         }
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
             return;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        player->actor.height_offset.parts.high = 0;
+        player->actor.height_offset.w.i = 0;
         player->actor.action_phase++;
         sprite->frameTable = player_landing_direction_frames;
         set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,

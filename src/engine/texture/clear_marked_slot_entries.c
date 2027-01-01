@@ -10,7 +10,7 @@ void clear_marked_slot_entries(void) {
     slot_index = 0;
     slot = sprite_resource_slots;
     while (slot_index < 6) {
-        if (slot->flags & 1) {
+        if (slot->flags & SPRITE_RESOURCE_PURGE) {
             bzero(slot, 8);
         }
         slot_index++;

@@ -14,12 +14,12 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *u
 /* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
  * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;
  * fade_timed_primitive_effect (the modules' spin_and_fade_gray_sprite_slot_*) scales the gray into the sprite colour
- * by ticks / 5 each update and removes the node when ticks reaches zero. */
+ * by fade_ticks_left / 5 before decrementing fade_ticks_left and removes the node at zero. */
 typedef struct TimedPrimitiveFade {
     /* PAD: Bytes 0x03-0x23, 0x26-0x79 keep the body layout. Nothing uses them after the node is cleared. */
     u8 red, green, blue;
     u8 pad_03[0x21];
-    s16 ticks;
+    s16 fade_ticks_left;
     u8 pad_26[0x54];
     SpritePartTexture sprite_source;
 } TimedPrimitiveFade;

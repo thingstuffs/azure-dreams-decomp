@@ -59,14 +59,12 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
     GameWork *scene = &g_game_work;
     u32 fusion_element;
     u8 brightness;
-    GameWork *camera_work;
-    s16 *x_steps;
 
     switch (body->action_phase) {
-        union ViewTint *tint;
+        SpriteColor *tint;
         ActorRecord *familiar;
         SpriteFrameState *child_sprite;
-        void *text_cursor;
+        u8 *text_cursor;
         s32 familiar_index;
         ObjectPosition *child_position;
         s32 gather_dir;
@@ -119,11 +117,11 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
         body->action_timer = 32;
         /* fallthrough */
     case PLAYER_FUSION_GATHER:
-        brightness = scene->view.tint.parts.r + (32 - scene->view.tint.parts.r) / body->action_timer;
+        brightness = scene->view.tint.c.r + (32 - scene->view.tint.c.r) / body->action_timer;
         tint = &scene->view.tint;
-        scene->view.tint.parts.r = brightness;
-        tint->parts.g = brightness;
-        tint->parts.b = brightness;
+        scene->view.tint.c.r = brightness;
+        tint->c.g = brightness;
+        tint->c.b = brightness;
         for (familiar_index = 0; familiar_index < 2; familiar_index++) {
             gather_dir = NEAREST_DIRECTION(
                 familiar_index * ANGLE_HALF_TURN - g_game_work.view.camera_rotation.parts.viewAngle);
@@ -191,7 +189,7 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
         texture_rect.rect.x = 832;
         texture_rect.rect.y = 384;
         texture_rect.rect.w = texture_rect.rect.h = 64;
-        draw_textured_ellipse(paired_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
+        draw_textured_ellipse(&paired_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         return;
     }
 
@@ -314,33 +312,28 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_start);
         }
-        familiar_index = 0;
-        camera_work = &g_game_work;
-        x_steps = dir_step_x;
-update_familiar_slot:
-        familiar = body->tail.player.familiars[familiar_index];
-        if (familiar != NULL) {
-            s32 index;
-            s32 x;
-            s32 y;
-            child_position = NODE_HEADER(familiar)->position;
-            child_sprite = NODE_HEADER(familiar)->sprite;
-            child_sprite->color.word = COLOR_NEUTRAL;
-            child_sprite->tpage_abr = 0;
-            child_sprite->clut &= CLUT_COLUMN_MASK;
-            child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            index = NEAREST_DIRECTION(-camera_work->view.camera_rotation.parts.viewAngle + ANGLE_QUARTER_TURN);
-            x = sprite->tile_x + x_steps[index];
-            child_position->x.w.i = FUSION_TILE_CENTER(x);
-            y = sprite->tile_y + dir_step_y[index];
-            child_position->y.w.i = FUSION_TILE_CENTER(y);
-            child_position->z.w.i = position->z.w.i;
-            create_four_groups_of_angular_effects(child_position->x.w.i, child_position->y.w.i,
-                                                  child_position->z.w.i - 32, 16);
+        for (familiar_index = 0; familiar_index < 2; familiar_index++) {
+            familiar = body->tail.player.familiars[familiar_index];
+            if (familiar != NULL) {
+                s16 index;
+                s32 x;
+                s32 y;
+                child_position = NODE_HEADER(familiar)->position;
+                child_sprite = NODE_HEADER(familiar)->sprite;
+                child_sprite->color.word = COLOR_NEUTRAL;
+                child_sprite->tpage_abr = 0;
+                child_sprite->clut &= CLUT_COLUMN_MASK;
+                child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+                index = NEAREST_DIRECTION(-g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_QUARTER_TURN);
+                x = sprite->tile_x + dir_step_x[index];
+                child_position->x.w.i = FUSION_TILE_CENTER(x);
+                y = sprite->tile_y + dir_step_y[index];
+                child_position->y.w.i = FUSION_TILE_CENTER(y);
+                child_position->z.w.i = position->z.w.i;
+                create_four_groups_of_angular_effects(child_position->x.w.i, child_position->y.w.i,
+                                                      child_position->z.w.i - 32, 16);
+            }
         }
-        familiar_index++;
-        if (familiar_index < 2)
-            goto update_familiar_slot;
         body->action_timer = 64;
         body->action_phase++;
         return;
@@ -358,10 +351,10 @@ update_familiar_slot:
         s32 shade;
 
         tint = &scene->view.tint;
-        shade = scene->view.tint.parts.r + (COLOR_NEUTRAL_LEVEL - scene->view.tint.parts.r) / body->action_timer;
-        scene->view.tint.parts.r = shade;
-        tint->parts.b = shade;
-        tint->parts.g = shade;
+        shade = scene->view.tint.c.r + (COLOR_NEUTRAL_LEVEL - scene->view.tint.c.r) / body->action_timer;
+        scene->view.tint.c.r = shade;
+        tint->c.b = shade;
+        tint->c.g = shade;
         for (familiar_index = 0; familiar_index < 2; familiar_index++) {
             familiar = body->tail.player.familiars[familiar_index];
             if (familiar != NULL) {

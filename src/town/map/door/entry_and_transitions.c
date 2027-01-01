@@ -139,11 +139,11 @@ void update_door_close_angle(TownObjectRecord *door) {
 }
 
 /* Finds the active door object that was created with the given map change record or table. Suspended nodes and nodes with flag 0x400 are passed over. */
-void *find_door_keyed_node(struct InputRecord *map_change) {
+struct ObjectNodeHeader *find_door_keyed_node(struct InputRecord *map_change) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next_node;
     TownObjectRecord *node_data;
-    void *result;
+    ObjectNodeHeader *result;
 
     node = active_node_list_head;
     if (node != NULL) {
@@ -168,7 +168,7 @@ void *find_door_keyed_node(struct InputRecord *map_change) {
 
 /* door_open_demo_set_sub: Open the door; the value is the number of updates it stays open before it closes. */
 void door_open_demo_set_sub(struct InputRecord *map_change, s16 open_ticks) {
-    void *door_object;
+    ObjectNodeHeader *door_object;
     TownObjectRecord *door;
 
     door_object = find_door_keyed_node(map_change);
@@ -187,7 +187,7 @@ void door_open_demo_set(struct InputRecord *map_change) {
 /* door_atari_on_off: Set the entry phase of the door with this ID; a nonzero phase reverses the door status that lets
  * the player enter. */
 void door_atari_on_off(struct InputRecord *map_change, s16 entry_phase) {
-    void *door_object;
+    ObjectNodeHeader *door_object;
     TownObjectRecord *door;
 
     door_object = find_door_keyed_node(map_change);
@@ -199,7 +199,7 @@ void door_atari_on_off(struct InputRecord *map_change, s16 entry_phase) {
 
 /* into_dn_door_demo_set: Start the transition effect of the dungeon entrance door, if the door is present. */
 void into_dn_door_demo_set(void) {
-    void *door_object;
+    ObjectNodeHeader *door_object;
     TownObjectRecord *door;
 
     door_object = find_door_keyed_node(&dungeon_entrance_map_change);

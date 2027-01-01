@@ -1,0 +1,104 @@
+{
+  "module": "dungeon_deaheal_spell",
+  "runtime_views": {
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    }
+  },
+  "views": {
+    "D_800DDC40": {
+      "symbol": "D_800DDC40",
+      "kind": "data",
+      "vma": 2148392000,
+      "foff": 1017056,
+      "view_bytes": 59,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json"
+    },
+    "D_800DEAE0": {
+      "symbol": "D_800DEAE0",
+      "kind": "data",
+      "vma": 2148395744,
+      "foff": 1020800,
+      "view_bytes": 2,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json"
+    },
+    "D_800DECF8": {
+      "symbol": "D_800DECF8",
+      "kind": "data",
+      "vma": 2148396280,
+      "foff": 1021336,
+      "view_bytes": 2,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_deaheal_spell.imports.json"
+    }
+  },
+  "maps": {
+    "resident_xfer_dungeon_a3000": {
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "file_start": 667648,
+      "file_end": 1050624,
+      "delta": 2147374944,
+      "kind": "rowbase",
+      "region": "xfer_dungeon_A3000",
+      "container": "dungeon",
+      "basis": "config/overlays/dungeon.rowbase.jsonl xfer_dungeon_A3000 proven load-map record."
+    }
+  },
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80025214": "retail_string",
+    "D_80025238": "retail_string",
+    "D_8006CCD8": "word_default",
+    "D_8006CCE8": "word_default",
+    "D_800814A0": "word_default",
+    "D_80083460": "word_default",
+    "D_800DDC40": "retail_string",
+    "D_800DEAE0": "retail_string",
+    "D_800DECF8": "retail_string"
+  },
+  "address_only_anchors": {}
+}

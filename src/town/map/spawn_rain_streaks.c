@@ -60,13 +60,13 @@ void spawn_rain_streaks(TownMapSpawnState *spawner) {
         } while (spawn_index >= 0);
     }
     switch (spawner->state) {
-    case 0:
+    case TOWN_RAIN_STEADY:
         if (test_resident_bit(F_tw_rain_del) == 0) {
             return;
         }
         spawner->state++;
         return;
-    case 1:
+    case TOWN_RAIN_TAPER:
         spawner->rain_intensity--;
         if ((s16)spawner->rain_intensity <= 0) {
             NODE_MARK_REMOVE(spawner);

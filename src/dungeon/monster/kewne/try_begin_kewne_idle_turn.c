@@ -31,10 +31,10 @@ void begin_kewne_idle_pose_after_delay(ActorRecord *body, ObjectPosition *positi
             SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
             body->tail.scratch.kewne.saved_facing = actor->creature.facing;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
-            height_offset = body->height_offset.parts.high - body->action_work.parts.high;
+            height_offset = body->height_offset.w.i - body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_offset;
+            body->height_offset.w.i = height_offset;
         }
     }
 }

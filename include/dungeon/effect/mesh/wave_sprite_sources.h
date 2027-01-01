@@ -23,7 +23,7 @@ typedef struct ProjectileSelf {
     u8 pad_8C[0x4];
     s16 shrinking;
     s16 pulse_ticks;
-    s16 pulse_period;
+    s16 pulse_half_period;
     u16 pulse_step;
     u8 pad_98[0x4];
     s16 timed_wave_done;

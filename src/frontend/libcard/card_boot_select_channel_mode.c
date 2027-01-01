@@ -12,9 +12,9 @@ void card_boot_select_channel_mode(s32 selected_channel) {
     /* BYTES: Naming the selected channel changes the store sequence. */
     state_base = (s32 *)0x80030000;
     if (selected_channel != 0) {
-        state_base[-0x1E0D] = 16;
+        state_base[-0x1E0D] = BOOT_CARD_PORT_TWO;
     } else {
-        state_base[-0x1E0D] = 0;
+        state_base[-0x1E0D] = BOOT_CARD_PORT_ONE;
     }
 
     card_boot_request_info(card_selected_channel_alias[0]);

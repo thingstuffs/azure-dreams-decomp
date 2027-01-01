@@ -1,0 +1,93 @@
+{
+  "module": "town_map_building_graphics_setup",
+  "runtime_views": {
+    "D_80082E60": {
+      "symbol": "D_80082E60",
+      "kind": "runtime_data",
+      "vma": 2148019808,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_building_graphics_setup.imports.json",
+      "declaration": "include/town/map.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_building_graphics_setup.imports.json",
+      "declaration": "include/town/map.h"
+    },
+    "D_8012F004": {
+      "symbol": "D_8012F004",
+      "kind": "runtime_data",
+      "vma": 2148724740,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_building_graphics_setup.imports.json",
+      "declaration": "include/slus/data.h"
+    },
+    "D_8014F004": {
+      "symbol": "D_8014F004",
+      "kind": "runtime_data",
+      "vma": 2148855812,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_building_graphics_setup.imports.json",
+      "declaration": "include/town/map/variant_data.h"
+    },
+    "D_80162004": {
+      "symbol": "D_80162004",
+      "kind": "runtime_data",
+      "vma": 2148933636,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_building_graphics_setup.imports.json",
+      "declaration": "include/town/map/building_grid.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80082E60": "word_default",
+    "D_80083160": "word_default",
+    "D_800D2FB4": "word_default",
+    "D_800D381A": "retail_string",
+    "D_80110EC8": "word_default",
+    "D_801116C8": "word_default",
+    "D_80111EC8": "word_default",
+    "D_80111F48": "word_default",
+    "D_80111FA8": "word_default",
+    "D_8012F004": "address_only_runtime_anchor",
+    "D_8014F004": "address_only_runtime_anchor",
+    "D_80162004": "address_only_runtime_anchor"
+  },
+  "address_only_anchors": {
+    "D_8012F004": {
+      "declaration": "include/slus/data.h",
+      "review_inputs": [
+        "include/slus/data.h"
+      ],
+      "basis": "The instructions name this address: the buffer that the packed town map file is unpacked to. It is working storage outside the image on the disc; no storage is claimed."
+    },
+    "D_8014F004": {
+      "declaration": "include/town/map/variant_data.h",
+      "review_inputs": [
+        "include/town/map/variant_data.h"
+      ],
+      "basis": "The instructions name this address: the cells of the building grid, which init_building_scene_assets clears and hands to the game work. It is working storage outside the image on the disc; no storage is claimed."
+    },
+    "D_80162004": {
+      "declaration": "include/town/map/building_grid.h",
+      "review_inputs": [
+        "include/town/map/building_grid.h"
+      ],
+      "basis": "The instructions name this address: the grid of 128 by 128 tile numbers of the town map, which the program clears and fills. It is working storage outside the image on the disc; no storage is claimed."
+    }
+  }
+}

@@ -27,7 +27,8 @@ typedef struct GlacierIceBody {
     s8 tile_y;
 } GlacierIceBody;
 
-/* Body of the 0x212 particles created during Glacier's forward-tile action. */
+/* Glacier's 0x212 particles share the countdown and motion. Only the growing breath particles use
+ * contacted_ground and animation_tick. The two kinds spawned by the ice leave 0x00-0x1D and 0x20-0x4F unused. */
 typedef struct CollidingSpriteParticleBody {
     u8 unk_00[0x14];
     s16 contacted_ground;
@@ -58,12 +59,9 @@ void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
 void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-struct DirectionalEffectBody;
-void update_particle_with_collision(struct DirectionalEffectBody *motion, ObjectPosition *position,
+void update_particle_with_collision(CollidingSpriteParticleBody *motion, ObjectPosition *position,
                                     SpriteFrameState *sprite);
 void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-
-struct SpellCastEffectBody;
 
 void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor);

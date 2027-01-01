@@ -26,7 +26,7 @@ void apply_camera_shake(MATRIX *matrix) {
 
         camera_shake_state.ticks -= 1;
         if (camera_shake_state.ticks == 0 ||
-            (camera_shake_state.amplitude.v -= camera_shake_state.step,
+            (camera_shake_state.amplitude.v -= camera_shake_state.amplitude_decrement,
              camera_shake_state.amplitude.v < 0)) {
             camera_shake_state.amplitude.v = 0;
         }
@@ -40,5 +40,5 @@ void apply_camera_shake(MATRIX *matrix) {
 void start_camera_shake(unsigned short countdown, unsigned int amplitude) {
     camera_shake_state.ticks = countdown;
     camera_shake_state.amplitude.w.i = amplitude;
-    camera_shake_state.step = amplitude / countdown;
+    camera_shake_state.amplitude_decrement = amplitude / countdown;
 }

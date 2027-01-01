@@ -79,7 +79,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & SPRITE_OFFSCREEN)) {
@@ -139,29 +139,29 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
             no_gravity_or_height = body->action_state_flags & ACTION_NO_GRAVITY;
             if (no_gravity_or_height == 0) {
                 /* no_gravity_or_height is 0 here: the no-gravity bit is clear. */
-                offset_or_gravity_off = body->height_offset.parts.high;
-                height_bits = body->height_offset.parts.high;
+                offset_or_gravity_off = body->height_offset.w.i;
+                height_bits = body->height_offset.w.i;
                 if (offset_or_gravity_off > no_gravity_or_height) {
-                    body->height_offset.parts.high = height_bits - HOVER_STEP;
+                    body->height_offset.w.i = height_bits - HOVER_STEP;
                 } else if (offset_or_gravity_off < -HOVER_BAND) {
-                    body->height_offset.parts.high = height_bits + HOVER_STEP;
+                    body->height_offset.w.i = height_bits + HOVER_STEP;
                 }
             }
         } else {
             no_gravity_or_height = body->action_data.height;
-            height_accum = body->height_offset.value;
+            height_accum = body->height_offset.v;
             motion_flags = body->action_state_flags;
             body->tail.scratch.death.unk_B8 = 0;
             body->action_data.height = 0;
             height_accum += no_gravity_or_height;
-            body->height_offset.value = height_accum;
+            body->height_offset.v = height_accum;
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              entity_base->creature.ground_height - HEIGHT_STEP) -
                                entity_base->creature.ground_height;
-                if (ground_delta < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_delta;
+                if (ground_delta < body->height_offset.w.i) {
+                    body->height_offset.w.i = ground_delta;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     entity_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -179,19 +179,19 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
 
         if (!(entity_flags & ACTOR_HOVERING)) {
             no_gravity_or_height = body->action_data.height;
-            height_accum = body->height_offset.value;
+            height_accum = body->height_offset.v;
             motion_flags = body->action_state_flags;
             body->tail.scratch.death.unk_B8 = 0;
             body->action_data.height = 0;
             height_accum -= no_gravity_or_height;
-            body->height_offset.value = height_accum;
+            body->height_offset.v = height_accum;
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              entity_base->creature.ground_height - HEIGHT_STEP) -
                                entity_base->creature.ground_height;
-                if (ground_delta < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_delta;
+                if (ground_delta < body->height_offset.w.i) {
+                    body->height_offset.w.i = ground_delta;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     entity_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -219,10 +219,10 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
             no_gravity_or_height = body->action_state_flags & ACTION_NO_GRAVITY;
             if (no_gravity_or_height == 0) {
                 /* no_gravity_or_height is 0 here: the no-gravity bit is clear. */
-                if (body->height_offset.parts.high > no_gravity_or_height) {
-                    body->height_offset.parts.high -= HOVER_STEP;
-                } else if (body->height_offset.parts.high < -HOVER_BAND) {
-                    body->height_offset.parts.high += HOVER_STEP;
+                if (body->height_offset.w.i > no_gravity_or_height) {
+                    body->height_offset.w.i -= HOVER_STEP;
+                } else if (body->height_offset.w.i < -HOVER_BAND) {
+                    body->height_offset.w.i += HOVER_STEP;
                 }
             }
         }
@@ -233,12 +233,12 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                       entity_base->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += entity_base->creature.ground_height - ground_height;
+            body->height_offset.w.i += entity_base->creature.ground_height - ground_height;
             entity_base->creature.ground_height = ground_height;
         }
     }
     position->z.w.i = entity_base->creature.ground_height +
-                      body->height_offset.parts.high -
+                      body->height_offset.w.i -
                       body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

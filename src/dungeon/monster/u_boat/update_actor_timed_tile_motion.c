@@ -51,7 +51,7 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         s32 move_ticks;
 
         move_ticks = body->tail.scratch.u_boat.ticks;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (move_ticks != 0) {
             s32 tile_delta;
             s32 axis_pos;
@@ -72,10 +72,10 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                 -rsin(body->tail.scratch.u_boat.ticks * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
         }
 
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         body->tail.scratch.u_boat.ticks--;
         if (body->tail.scratch.u_boat.ticks < 0) {
-            body->height_offset.parts.high = -16;
+            body->height_offset.w.i = -16;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

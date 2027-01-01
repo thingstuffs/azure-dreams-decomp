@@ -22,18 +22,18 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
 
     entry_index = find_sound_entry_or_terminator_index(map_runtime_state.map_index);
     if (map_runtime_state.scene_selector == SCENE_PLACE) {
-        s16 *saved_sound;
+        TownPendingSound *saved_sound;
 
-        saved_sound = town_saved_sound;
+        saved_sound = &town_saved_sound;
         town_entries = map_sound_settings;
         town_entry = town_entries + entry_index;
         town_stream = town_entry->stream_index;
-        saved_sound[TOWN_SOUND_STREAM] = town_stream;
+        saved_sound->stream_index = town_stream;
         if (town_stream != TOWN_SOUND_UNSET) {
             load_sound_stream_and_sound_set(town_entry->stream_index, SOUND_SET_TOWN);
         }
         town_sequence = town_entry->sequence_command;
-        saved_sound[TOWN_SOUND_SEQUENCE] = town_sequence;
+        saved_sound->sequence_command = town_sequence;
         if (town_sequence == TOWN_SOUND_UNSET) {
             return 1;
         }
@@ -45,10 +45,10 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         fallback_entries = fallback_sound_pairs;
         fallback_entry = fallback_entries + (fallback_index * 2);
         fallback_stream = fallback_entry[0];
-        town_saved_sound[TOWN_SOUND_STREAM] = fallback_stream;
+        town_saved_sound.stream_index = fallback_stream;
         load_sound_stream_and_sound_set(fallback_stream, SOUND_SET_TOWN);
         fallback_sequence = fallback_entry[1];
-        town_saved_sound[TOWN_SOUND_SEQUENCE] = fallback_sequence;
+        town_saved_sound.sequence_command = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;
         sequence = (u16)sequence;
                 /* The argument is fully prepared before the shared call, to match the original. */

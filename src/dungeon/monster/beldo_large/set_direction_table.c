@@ -60,21 +60,17 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
         play_sound_if_enabled(AUDIO_SPELL_CAST);
         return;
 
-    case BELDO_TRAILS_WAIT_PULSE: {
-        u16 timer;
-
-        timer = --body->action_timer;
-        if ((s16)timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
-            goto case0;
+    case BELDO_TRAILS_WAIT_PULSE:
+        if (--body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            body->action_timer = 0;
+            body->action_phase++;
+        }
         return;
-    }
 
     case BELDO_TRAILS_LAUNCH: {
-        u16 timer;
         s16 current_timer;
 
-        timer = ++body->action_timer;
-        if ((s16)timer == 1) {
+        if (++body->action_timer == 1) {
             create_targeted_ribbon_trail(body, position, sprite, &view_reference_entity, TARGET_RIBBON_RED);
             current_timer = body->action_timer;
             if (current_timer == 1) {
@@ -134,8 +130,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
         timer_2 = body->action_timer++;
         if (timer_2 < 60)
             return;
-
-case0:
+    /* fallthrough */
     case BELDO_TRAILS_BEGIN:
         body->action_timer = 0;
         body->action_phase++;

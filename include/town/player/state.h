@@ -47,7 +47,7 @@ s32 get_script_flag_mask(s32 flagIndex);
 void install_actor_interaction_handler(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
                                        struct SpriteFrameState *unused_sprite);
 
-/* init_default_town_motion_bounds.c */
+/* motion_bounds.c */
 void init_default_town_motion_bounds(void);
 
 /* face_player_zero_in_own_frames.c */
@@ -58,7 +58,7 @@ void face_player_zero_in_own_frames(struct TownPlayerRecord *player, struct Obje
 void start_sixteen_tick_player_wait(struct TownPlayerRecord *player, ObjectPosition *position,
                                     struct SpriteFrameState *sprite);
 
-/* init_place_motion_bounds.c */
+/* motion_bounds.c */
 void init_place_motion_bounds(struct TownRectangle **entries);
 
 /* read_script_flag_range.c */
@@ -81,6 +81,9 @@ void init_twelve_tick_diagonal_jump_countdown(struct TownPlayerRecord *player, O
 
 /* set_script_flag_bit.c */
 void set_script_flag_bit(s32 bit_index);
+
+/* Bits identify the moving box's face, including when pushed out of a blocking rectangle. */
+enum TownHitSide { TOWN_HIT_NONE = 0, TOWN_HIT_MAX_X = 0x1, TOWN_HIT_MIN_X = 0x10, TOWN_HIT_MAX_Y = 0x100, TOWN_HIT_MIN_Y = 0x1000 };
 
 /* set_collider_flags_from_hit_sides.c */
 void set_collider_flags_from_hit_sides(s32 flags, struct TownObjectRecord *object);

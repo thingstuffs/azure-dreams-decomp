@@ -7,7 +7,7 @@
 s32 card_dev_get_remaining_block_summary(void) {
     s32 *entry = dev_card_remaining_8k_blocks;
 
-    if (card_selected_channel != 0) {
+    if (card_selected_channel != DEV_CARD_PORT_ONE) {
         entry++;
     }
     return *entry;

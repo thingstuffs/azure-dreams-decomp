@@ -70,7 +70,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 property_flags, s32 un
             angle = spokes_left << 8;
             motion = particle->position;
             particle->update_callback = update_radial_burst_particle;
-            effect_state->radial_mode = 1;
+            effect_state->radial_mode = BURST_PARTICLE_SPOKE;
             motion->x.w.i = x;
             effect_state->x = x;
             motion->y.w.i = y;

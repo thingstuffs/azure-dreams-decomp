@@ -80,7 +80,8 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_positio
 void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
                                ActorRecord *active_actor);
 
-void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite);
+void create_familiar_deployment_overlay(ActorRecord *owner_body, ObjectPosition *source_pos,
+                                        SpriteFrameState *source_sprite);
 void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
                                        ActorRecord *actor);
 struct FamiliarDeploymentOverlayBody;

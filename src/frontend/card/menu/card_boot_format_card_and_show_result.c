@@ -23,7 +23,7 @@ void card_boot_format_card_and_show_result(CardChooserBody *chooser) {
         }
     } while (retries++ < 6);
 
-    chooser->wait_notice_state = 0;
+    chooser->wait_notice_state = CARD_WAIT_RELEASE;
     card_dev_recheck_selected_channel();
     if (status == CARD_STATUS_READY) {
         node = NODE_HEADER(chooser);

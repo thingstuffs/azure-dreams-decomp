@@ -36,7 +36,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
     if (tile_type == FLOOR_MARKER_WAY_OUT) {
         slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 32);
         transition_runtime_slot_index = slot_index;
-        runtime_transition_slots[slot_index].blend_mode = 1;
+        runtime_transition_slots[slot_index].blend_mode = SCREEN_FADE_ADD;
         body->action_phase = FLOOR_EXIT_LEAVE_TOWER;
         return;
     }

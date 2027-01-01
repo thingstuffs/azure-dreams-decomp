@@ -12,8 +12,8 @@ void card_dev_begin_option_row_transition(ObjectNodeHeader *object, s32 target_r
         CardDevCommandPanel *panel = NODE_BODY(object);
 
         start_row = panel->target_row;
-        panel->frame = 0;
-        panel->frames = 3;
+        panel->transition_tick = 0;
+        panel->transition_frames = 3;
         panel->target_row = target_row;
         panel->start_row = start_row;
     }

@@ -5,10 +5,10 @@
 
 /* Include the first entry for the purchase transaction. */
 void process_lshop_entries_default(DungeonItemEntry *entries) {
-    apply_shop_transaction(entries, 0);
+    apply_shop_transaction(entries, SHOP_TRANSACTION_BUY);
 }
 
 /* Skip the header entry for the sale transaction. */
 void process_lshop_entries_after_header(DungeonItemEntry *entries) {
-    apply_shop_transaction(entries + 1, 1);
+    apply_shop_transaction(entries + 1, SHOP_TRANSACTION_SELL);
 }

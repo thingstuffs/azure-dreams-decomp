@@ -13,7 +13,10 @@ extern char old_snowball_total_score_text[4];
 extern char snowball_round_score_text[][2];
 struct TownCollectionSequence;
 
-/* SnowballTargetBody.mode */
+#define SNOWBALL_CURVE_STEP 4
+#define SNOWBALL_CURVE_LIMIT 256
+
+/* SnowballTargetBody.target_state */
 enum SnowballTargetState {
     SNOWBALL_TARGET_APPEARS = 0,
     SNOWBALL_TARGET_STANDS = 1,
@@ -29,8 +32,8 @@ enum SnowballTargetState {
  * and the target updater launches the sprite and advances the fade. */
 typedef struct SnowballTargetBody {
     struct TownCollectionSequence *sequence;
-    s16 mode; /* enum SnowballTargetState */
-    s16 timer;
+    s16 target_state; /* enum SnowballTargetState */
+    s16 hit_fade_ticks;
     u16 flags;
 } SnowballTargetBody;
 

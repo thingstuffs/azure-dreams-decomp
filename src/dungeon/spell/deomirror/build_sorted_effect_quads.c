@@ -14,22 +14,20 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
                               struct SpriteFrameState *unused_sprite) {
     GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
-    POLY_G4 *packet;
+    ProjectedShadedQuad *packet;
     DR_MODE *mode_packet;
     u32 depth_index;
-    s32 color_01;
-    s32 color_23;
     ObjectNodeHeader *next_entry;
     s32 corner3_xy;
     GpuContext *render_state;
     void *packet_start;
 
-    render_state = draw_buffer_slot[0];
-    packet_start = render_state->packetCursor;
+    render_state = *draw_buffer_slot;
+    scratch->packet_cursor = render_state->packetCursor;
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->packet_cursor = packet_start;
     do {
-        packet = scratch->packet_cursor;
+        packet_start = scratch->packet_cursor;
+        packet = packet_start;
         scratch->packet_cursor = packet + 1;
         scratch->vertices[0].packed.xy = quad_entry->vertices[0].xy.word;
         scratch->vertices[1].packed.xy = quad_entry->vertices[1].xy.word;
@@ -42,26 +40,17 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
         scratch->vertices[3].packed.z = quad_entry->vertices[3].z;
         depth_index =
             RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector, &scratch->vertices[2].vector,
-                          &scratch->vertices[3].vector, (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2,
-                          (s32 *)&packet->x3, &scratch->depth_cue, &scratch->gte_flag) -
+                          &scratch->vertices[3].vector, &packet->xy0.word, &packet->xy1.word, &packet->xy2.word,
+                          &packet->xy3.word, &scratch->depth_cue, &scratch->gte_flag) -
             8;
         scratch->ot_index = depth_index;
         if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
-            color_01 = quad_entry->colors[0].word;
-            /* BYTES: Write the first packed color to the second vertex before the first vertex. Separate members split the word into byte stores. */
-            *(s32 *)&packet->red1 = color_01;
-            /* BYTES: Write the same packed color to the first vertex after the second vertex. Separate members split the word into byte stores. */
-            *(s32 *)&packet->red0 = color_01;
-            color_23 = quad_entry->colors[1].word;
-            /* BYTES: Write the second packed color to the fourth vertex before the third vertex. Separate members split the word into byte stores. */
-            *(s32 *)&packet->red3 = color_23;
-            /* BYTES: Write the same packed color to the third vertex after the fourth vertex. Separate members split the word into byte stores. */
-            *(s32 *)&packet->red2 = color_23;
-            SetPolyG4(packet);
-            packet->code |= GPU_CODE_SEMI_TRANS;
-            AddPrim(scratch->ordering_table +
-                        scratch->ot_index,
-                    packet);
+            /* Keep each colour and its fourth byte together, writing vertices 1, 0, 3, 2 in that order. */
+            packet->color0.word = packet->color1.word = quad_entry->edge_01.word;
+            packet->color2.word = packet->color3.word = quad_entry->edge_23.word;
+            SetPolyG4(packet_start);
+            packet->color0.c.cd |= GPU_CODE_SEMI_TRANS;
+            AddPrim(scratch->ordering_table + scratch->ot_index, packet_start);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
@@ -76,7 +65,6 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
         }
         quad_entry = NODE_BODY(next_entry);
     } while (1);
-    draw_buffer_slot[0]->packetCursor =
-        scratch->packet_cursor;
+    (*draw_buffer_slot)->packetCursor = scratch->packet_cursor;
     return 0;
 }

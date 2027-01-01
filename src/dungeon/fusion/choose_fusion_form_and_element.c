@@ -5,7 +5,7 @@
 
 /* Picks which of two fusing familiars the result takes after and their merged element. Returns NULL, writing
  * nothing, if both keep their appearance. */
-void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
+struct ActorRecord *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
     u16 first_mask;
     u16 second_mask;
     u16 resolved_mask;
@@ -17,7 +17,7 @@ void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s1
     u32 second_key;
     u32 first_key;
     ActorRecord *selected;
-    void *result;
+    ActorRecord *result;
 
     first_talents = first->creature.talent_flags;
     second_talents = second->creature.talent_flags;

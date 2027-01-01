@@ -21,9 +21,9 @@ void init_default_sprite_object(TownObjectRecord *actor, ObjectPosition *positio
     actor->creation_argument.script = default_prop_interaction_script;
     register_node(NODE_HEADER(actor), project_sprite_chain);
 
-    actor->tail.sprite_prop.sources[0] = town_object_defaults[0];
-    actor->tail.sprite_prop.sources[1] = town_object_defaults[1];
-    actor->tail.sprite_prop.sources[2] = town_object_defaults[2];
+    actor->tail.sprite_prop.reset = town_object_defaults[0];
+    actor->tail.sprite_prop.activate = town_object_defaults[1];
+    actor->tail.sprite_prop.after_activation = town_object_defaults[2];
     init_scene_node_mode_3(&actor->collider.head, position, default_prop_scene_bounds);
     select_record_entry_and_value(sprite, town_object_defaults[2], 0);
 }

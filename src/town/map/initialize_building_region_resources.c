@@ -26,7 +26,7 @@ void rebuild_building_regions_and_spawns(void) {
         slot_index = slot_counter;
         building_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
         if (building_id != 0) {
-            town_building_records[building_id].marked = 1;
+            town_building_records[building_id].referenced_by_lot = 1;
             region = &town_building_slot_rectangles[slot_index];
             region_x = region->x;
             region_y = region->y;

@@ -30,14 +30,14 @@ void apply_input_choice_value(StorageMenuObject *menu) {
     }
 }
 
-/* Keep part 0 at neutral brightness for preset 0 and part 1 otherwise. Dim the other member of the pair. */
+/* Keep part 0 at neutral brightness when the carried list is active and part 1 otherwise. Dim the other member of the pair. */
 static void set_paired_entry_brightness(StorageMenuObject *menu) {
     ItemMenuPart *bright_entry;
     ItemMenuPart *dim_entry;
     SpriteColor *bright;
     SpriteColor *dim;
 
-    if (menu->owner_body->preset == 0) {
+    if (menu->owner_body->active_list == ITEM_MOVE_MENU_ITEMS) {
         bright_entry = menu->parts[0];
         dim_entry = menu->parts[1];
     } else {

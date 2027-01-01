@@ -30,7 +30,7 @@ void create_scene_brighten_effect(void) {
         sprite->color.c.r = 0;
 
         effect = NODE_BODY(object);
-        effect->sprite_source = ghosh_sprite_payload_template;
-        sprite->source = &effect->sprite_source;
+        effect->sprite_data = ghosh_sprite_payload_template;
+        sprite->source = &effect->sprite_data;
     }
 }

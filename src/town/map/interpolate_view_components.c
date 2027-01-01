@@ -11,10 +11,10 @@ void interpolate_view_components(MapSecondaryCallbackState *transition) {
 
     state_base = &g_game_work;
     state_base->view.view_offset.parts.vx +=
-        (transition->target_x - state_base->view.view_offset.parts.vx) /
+        (transition->target_xy.parts.x - state_base->view.view_offset.parts.vx) /
         transition->transition_ticks;
     state_base->view.view_offset.parts.vy +=
-        (transition->target_y - state_base->view.view_offset.parts.vy) /
+        (transition->target_xy.parts.y - state_base->view.view_offset.parts.vy) /
         transition->transition_ticks;
     state_base->view.view_offset.parts.vz +=
         (transition->target_z - state_base->view.view_offset.parts.vz) /
@@ -22,12 +22,12 @@ void interpolate_view_components(MapSecondaryCallbackState *transition) {
 
     transition->transition_ticks--;
     if (transition->transition_ticks <= 0) {
-        target_component = transition->target_x;
-        transition->saved_x = target_component;
+        target_component = transition->target_xy.parts.x;
+        transition->saved_xy.parts.x = target_component;
         state_base->view.view_offset.parts.vx = target_component;
 
-        target_component = transition->target_y;
-        transition->saved_y = target_component;
+        target_component = transition->target_xy.parts.y;
+        transition->saved_xy.parts.y = target_component;
         state_base->view.view_offset.parts.vy = target_component;
 
         target_component = transition->target_z;

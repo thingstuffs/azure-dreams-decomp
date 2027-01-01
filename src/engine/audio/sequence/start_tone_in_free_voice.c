@@ -25,7 +25,7 @@ s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine
     if (slot == VOICE_SLOT_NONE) {
         slot = 0;
         while (1) {
-            if (audio_voice_records[slot].active == 0) {
+            if (audio_voice_records[slot].slot_state == VOICE_SLOT_FREE) {
                 break;
             }
             slot++;

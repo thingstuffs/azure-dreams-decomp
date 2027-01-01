@@ -14,10 +14,16 @@ extern u8 cyclone_view_direction_entries[];
 typedef struct RandomizedMotionObjectBody {
     u16 update_count;
     u8 pad_02[0x2];
-    s16 phase;
+    s16 radial_angle;
     s16 radius;
     u16 radius_growth;
 } RandomizedMotionObjectBody;
+
+enum CycloneGrowthPhase {
+    CYCLONE_GROWTH_DELAY = 0,
+    CYCLONE_GROWING = 1,
+    CYCLONE_FULL_SIZE = 2,
+};
 
 /* Direction, delay, and scale phase for the delayed directional render object. */
 typedef struct DirectionalRenderObjectBody {

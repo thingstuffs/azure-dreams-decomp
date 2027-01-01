@@ -12,7 +12,7 @@ void flush_sprite_resource_slots(void) {
     for (slots_left = 4; slots_left > 0; slots_left--, slot++) {
         SpriteFrameState *sprite = *slot;
         if (sprite != NULL) {
-            assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, 1);
+            assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, SPRITE_TILE_UPLOAD);
             *slot = NULL;
         }
     }

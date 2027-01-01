@@ -1,0 +1,120 @@
+{
+  "module": "dungeon_deorock_spell",
+  "runtime_views": {
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 16,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/shared/object_flags.h"
+    },
+    "D_800814A8": {
+      "symbol": "D_800814A8",
+      "kind": "runtime_data",
+      "vma": 2148013224,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_80082E80": {
+      "symbol": "D_80082E80",
+      "kind": "runtime_data",
+      "vma": 2148019840,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    }
+  },
+  "views": {
+    "D_800D36D0": {
+      "symbol": "D_800D36D0",
+      "kind": "data",
+      "vma": 2148349648,
+      "foff": 974704,
+      "view_bytes": 6,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json"
+    },
+    "D_800DEF08": {
+      "symbol": "D_800DEF08",
+      "kind": "data",
+      "vma": 2148396808,
+      "foff": 1021864,
+      "view_bytes": 2,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_deorock_spell.imports.json"
+    }
+  },
+  "maps": {
+    "resident_xfer_dungeon_a3000": {
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "file_start": 667648,
+      "file_end": 1050624,
+      "delta": 2147374944,
+      "kind": "rowbase",
+      "region": "xfer_dungeon_A3000",
+      "container": "dungeon",
+      "basis": "config/overlays/dungeon.rowbase.jsonl xfer_dungeon_A3000 proven load-map record."
+    }
+  },
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80024C78": "retail_string",
+    "D_8006CCD8": "word_default",
+    "D_8006CCE8": "word_default",
+    "D_800814A0": "address_only_runtime_anchor",
+    "D_800814A8": "word_default",
+    "D_80082E80": "word_default",
+    "D_80083460": "word_default",
+    "D_800D36D0": "retail_string",
+    "D_800DEF08": "retail_string"
+  },
+  "address_only_anchors": {
+    "D_800814A0": {
+      "declaration": "include/shared/object_flags.h",
+      "view_bytes": 16,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_ovl_18be820",
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_18be820.imports.json"
+      ]
+    }
+  }
+}

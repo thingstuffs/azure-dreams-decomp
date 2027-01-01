@@ -35,11 +35,11 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16
         flags = render_state->flags;
         blend_or_depth = BLEND_ADD;
         render_state->tpage_abr = blend_or_depth;
-        flags = set_flag_bits(flags, 0xC);
+        flags = set_flag_bits(flags, SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_state->flags = flags;
         blend_or_depth = 6;
         render_state->depth_bias = blend_or_depth;
-        flags = set_flag_bits(flags, 2);
+        flags = set_flag_bits(flags, SPRITE_FLIP_Y);
         render_state->flags = flags;
         position = object->position;
         position->x.v = base_pos->x.v;

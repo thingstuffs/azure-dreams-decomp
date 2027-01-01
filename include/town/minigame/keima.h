@@ -31,13 +31,25 @@ typedef struct KeimaSelectionMenu {
     s16 quantity;
 } KeimaSelectionMenu;
 
+/* KeimaSelectionMenu.selection indexes the pair tables. Each digit gives a lane, starting at zero. */
+enum KeimaBetOption {
+    KEIMA_OPTION_01 = 0,
+    KEIMA_OPTION_02 = 1,
+    KEIMA_OPTION_03 = 2,
+    KEIMA_OPTION_12 = 3,
+    KEIMA_OPTION_13 = 4,
+    KEIMA_OPTION_23 = 5,
+};
+
 /* KeimaSelectionMenu.flags signals the attached betting menu widgets. */
 #define KEIMA_MENU_DISMISS 0x8000 /* Retire the labels and highlight and begin fading the betting panel */
 
 void update_race_track_bet_menu(KeimaSelectionMenu *menu);
 
+#define KEIMA_BET_OPTIONS 6
+
 typedef struct {
-    u8 *labels[6];
+    u8 *labels[KEIMA_BET_OPTIONS];
 } KeimaOptionLabels;
 
 /* The two indices into keima_payout_factors of one ticket option; the payout multiplies both factors. */
@@ -97,7 +109,7 @@ enum KeimaRunnerState {
 #define KEIMA_DUST_BIAS 6
 #define KEIMA_HIGH_PROBE_Z WORLD_UNITS(-512)
 
-/* KeimaPathActor.flags. Set at or above the surface, cleared when snapped back to it. */
+/* KeimaPathActor.flags and TownPlayerRecord.landing_effect_flags. Set at or above the surface, cleared on landing. */
 #define KEIMA_LANDING_DUST 1
 
 typedef struct KeimaPathActor {
@@ -162,6 +174,19 @@ typedef struct KeimaFadeState {
     u8 pad_18[0x10];
 } KeimaFadeState;
 
+/* KeimaFadeState.phase for the results panel */
+enum KeimaTimedFade {
+    KEIMA_TIMED_BRIGHTEN = 0,
+    KEIMA_TIMED_HOLD = 1,
+    KEIMA_TIMED_DIM = 2,
+};
+
+/* KeimaFadeState.phase for the clock and MenuLineBody.state for the closing betting panels. */
+enum KeimaClosingFade {
+    KEIMA_PANEL_WAIT_CLOSE = 0,
+    KEIMA_PANEL_DIM = 1,
+};
+
 /* Text labels and time readouts share the body copied by create_text_sprite_object_b. */
 typedef struct KeimaExitState {
     s16 phase;
@@ -186,7 +211,8 @@ void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);
 
 extern u8 path_actor_direction_frames[];
-void keima_sprite_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+struct TimedValueDecreaseObject;
+void keima_sprite_callback(struct TimedValueDecreaseObject *body, struct ObjectPosition *position, void *sprite);
 extern const char race_track_step_format[];
 extern u8 race_track_ticket_label[];
 extern u8 race_track_payout_grid_heading_message[];

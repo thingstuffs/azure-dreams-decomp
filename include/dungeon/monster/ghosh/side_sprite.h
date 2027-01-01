@@ -5,6 +5,12 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
+enum GhoshSideStage {
+    GHOSH_SIDE_WAIT_FOR_SCRIPT = 0,
+    GHOSH_SIDE_RISE_FAST = 1,
+    GHOSH_SIDE_RISE_SLOW = 2,
+};
+
 /* create_sprite_beside_actor fills this body and installs
  * raise_ghosh_side_sprite_in_stages, which raises the sprite in two timed stages
  * and then removes it; the sprite's source is the copied template. */

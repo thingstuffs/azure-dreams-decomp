@@ -29,9 +29,10 @@ void noop_effect_callback(void);
 void noop_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position,
                                     struct SpriteFrameState *unused_sprite);
 
-/* update_projected_effect_points.c */
+/* shaded_quad_rings.c */
 void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position,
                                     SpriteFrameState *sprite);
-void map_particle_child_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void map_particle_child_update_address(TownObjectRecord *body, struct ObjectPosition *position,
+                                       struct SpriteFrameState *sprite);
 
 #endif

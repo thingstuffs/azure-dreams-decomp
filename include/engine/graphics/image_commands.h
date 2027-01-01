@@ -33,9 +33,9 @@ typedef struct {
     CdImageCommand header;
     /* UNION: header.type selects the member. run_cd_image_commands reads `copy` for IMAGE_UNPACK and IMAGE_COPY,
      * run_image_load_commands `base_relative_copy` for the same two; both read `area` for IMAGE_PACKED and IMAGE_PICTURE
-     * and `upload` for the palette rows. For IMAGE_RELOCATE both read the first halfword of `upload` as the number
-     * of offsets that become addresses. With `base_relative_copy`, IMAGE_UNPACK writes at the offset, but IMAGE_COPY
-     * writes size + offset bytes at image_load_data_base itself. */
+     * and `upload` for palette rows. IMAGE_RELOCATE uses `relocation_count` to bound the loop.
+     * With `base_relative_copy`, IMAGE_UNPACK writes at the offset, but IMAGE_COPY writes size + offset bytes
+     * at image_load_data_base itself. */
     union {
         RECT area; /* where the picture goes in VRAM */
         struct {
@@ -44,6 +44,7 @@ typedef struct {
             u16 flags; /* PALETTES_* */
             u16 unk_06;
         } upload;
+        u16 relocation_count;
         struct {
             void *destination;
             u32 size;

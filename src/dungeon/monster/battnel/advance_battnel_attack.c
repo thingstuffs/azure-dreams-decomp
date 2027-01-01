@@ -73,7 +73,7 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case BATTNEL_ATTACK_RISE:
-        body->height_offset.parts.high +=
+        body->height_offset.w.i +=
             (body->action_data.halves.high - position->z.w.i) / 3;
         if (body->action_timer > 0) {
             return;
@@ -81,7 +81,7 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        body->height_offset.parts.high = -24;
+        body->height_offset.w.i = -24;
         body->action_timer = 4;
         position->velocity_x.v =
             (x_step << 22) / body->action_timer;
@@ -90,7 +90,7 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case BATTNEL_ATTACK_APPROACH:
-        body->height_offset.value +=
+        body->height_offset.v +=
             ((body->action_data.halves.high - position->z.w.i) / 3) << 16;
         if (body->action_timer > 0) {
             return;
@@ -102,7 +102,7 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     case BATTNEL_ATTACK_STRIKE:
         height_delta = ((ticks_left << 16) >> 4) + 0x2000;
-        body->height_offset.value -= height_delta;
+        body->height_offset.v -= height_delta;
         if (body->action_timer == 6) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
@@ -126,7 +126,7 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         SELECT_VIEW_FRAMES(sprite, battnel_attack_recover_direction_frames, actor->creature.facing);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));

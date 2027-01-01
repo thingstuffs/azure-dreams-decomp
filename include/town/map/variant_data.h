@@ -90,7 +90,7 @@ typedef struct TownBuildingRecord {
     u8 partner_building_id;
     u8 linked_building_id;
     s16 availability_bit;
-    s16 marked;
+    s16 referenced_by_lot;
     TownRectangle position_entry;
 } TownBuildingRecord;
 

@@ -201,10 +201,11 @@ s32 test_fur_kenkatyu(void) {
 
 /* Returns the first active-list node that runs the given update routine, or NULL. Nodes flagged NODE_SKIP_CALLBACK
  * are passed over. */
-void *find_active_node_by_update_callback(void (*update_callback)()) {
+struct ObjectNodeHeader *find_active_node_by_update_callback(
+    void (*update_callback)(struct TownObjectRecord *, struct ObjectPosition *)) {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next;
-    void *result;
+    ObjectNodeHeader *result;
 
     node = active_node_list_head;
     result = NULL;
@@ -240,7 +241,7 @@ void remove_carry_item_and_retry_sound(void) {
 
 /* Choose a person's response script for a carried object. Wreath has a separate script and Weedy has special text
  * for the toy duck. Return zero if there is no response. */
-void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
+u8 *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
     TownObjectRecord *person = (TownObjectRecord *)person_collider;
     s32 person_id;
     void *update;

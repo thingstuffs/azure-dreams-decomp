@@ -79,7 +79,7 @@ from the test that nothing is pending any more:
 4. **All choose, then act.** Steps are walked together; blows and spells run one after
    the other.
 
-When Koh takes [a level step](../../src/dungeon/player/motion/try_move_player.c), all get
+When Koh takes [a level step](../../src/dungeon/player/input/player_input.c), all get
 their share at its first moment. With
 [a blow](../../src/dungeon/player/position/begin_front_tile_attack.c) the familiars get
 theirs at the start and [the monsters at the end](../../src/dungeon/effect/advance_actor_attack_sequence.c).

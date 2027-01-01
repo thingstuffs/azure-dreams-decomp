@@ -189,7 +189,7 @@ example, from Noise's flute, a trap or the Seal Wand.
 
 | Spell | Works on | Counter | Turns that pass |
 | --- | --- | ---: | ---: |
-| LaBind ([source](../../../src/dungeon/spell/labind/update_labind_spell.c)) | wind only | 2 | 1 |
+| LaBind ([source](../../../src/dungeon/spell/labind.c)) | wind only | 2 | 1 |
 | LeBind ([source](../../../src/dungeon/spell/lebind/paralysis_and_spiraling_sprites.c)) | fire only | 2 | 1 |
 | LoBind ([source](../../../src/dungeon/spell/lobind/update_lobind_spell.c)) | every element | 4 | 3 |
 

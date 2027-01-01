@@ -51,8 +51,9 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
         NODE_MARK_REMOVE(body);
         return;
     }
-    if (ticks_left = body->frames_left - 1, body->frames_left = ticks_left,
-        ticks_left < 0) {
+    ticks_left = body->frames_left - 1;
+    body->frames_left = ticks_left;
+    if (ticks_left < 0) {
         NODE_MARK_REMOVE(body);
     }
 }

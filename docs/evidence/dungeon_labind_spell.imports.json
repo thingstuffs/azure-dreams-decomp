@@ -1,0 +1,133 @@
+{
+  "module": "dungeon_labind_spell",
+  "runtime_views": {
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 16,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json",
+      "declaration": "include/shared/object_flags.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json",
+      "declaration": "include/dungeon/effect/sprite.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 32,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json",
+      "declaration": "include/shared/dungeon_status.h"
+    },
+    "D_80083498": {
+      "symbol": "D_80083498",
+      "kind": "runtime_data",
+      "vma": 2148021400,
+      "view_bytes": 32,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json",
+      "declaration": "include/shared/object_node.h"
+    },
+    "D_801C9E40": {
+      "symbol": "D_801C9E40",
+      "kind": "runtime_data",
+      "vma": 2149359168,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json",
+      "declaration": "include/shared/gpu_packets.h"
+    }
+  },
+  "views": {
+    "D_800DEAE0": {
+      "symbol": "D_800DEAE0",
+      "kind": "data",
+      "vma": 2148395744,
+      "foff": 1020800,
+      "view_bytes": 2,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json"
+    },
+    "D_800E3D68": {
+      "symbol": "D_800E3D68",
+      "kind": "data",
+      "vma": 2148416872,
+      "foff": 1041928,
+      "view_bytes": 4,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "resident_xfer_dungeon_a3000",
+      "evidence": "docs/evidence/dungeon_labind_spell.imports.json"
+    }
+  },
+  "maps": {
+    "resident_xfer_dungeon_a3000": {
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "file_start": 667648,
+      "file_end": 1050624,
+      "delta": 2147374944,
+      "kind": "rowbase",
+      "region": "xfer_dungeon_A3000",
+      "container": "dungeon",
+      "basis": "config/overlays/dungeon.rowbase.jsonl xfer_dungeon_A3000 proven load-map record."
+    }
+  },
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_800814A0": "address_only_runtime_anchor",
+    "D_80083160": "word_default",
+    "D_80083460": "address_only_runtime_anchor",
+    "D_80083498": "address_only_runtime_anchor",
+    "D_800DEAE0": "retail_string",
+    "D_800E3D68": "word_default",
+    "D_801C9E40": "address_only_runtime_anchor"
+  },
+  "address_only_anchors": {
+    "D_800814A0": {
+      "declaration": "include/shared/object_flags.h",
+      "view_bytes": 16,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_ovl_18fa800",
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_18fa800.imports.json"
+      ]
+    },
+    "D_80083460": {
+      "declaration": "include/shared/dungeon_status.h",
+      "view_bytes": 32,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_ovl_18fa800",
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_18fa800.imports.json"
+      ]
+    },
+    "D_80083498": {
+      "declaration": "include/shared/object_node.h",
+      "view_bytes": 32,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_ovl_18fa800",
+      "review_inputs": [
+        "docs/evidence/dungeon_ovl_18fa800.imports.json"
+      ]
+    },
+    "D_801C9E40": {
+      "declaration": "include/shared/gpu_packets.h",
+      "view_bytes": 1,
+      "review_inputs": [
+        "include/shared/gpu_packets.h"
+      ],
+      "basis": "The instructions of draw_rippled_screen_strips name this address, one of the two draw contexts of the resident program: working storage outside its image on the disc (config/names.tsv, upper_draw_context). Only its address is compared; no storage is claimed."
+    }
+  }
+}

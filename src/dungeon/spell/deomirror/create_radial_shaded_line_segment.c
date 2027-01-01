@@ -12,8 +12,8 @@
 
 /* Creates a green line from the origin outward at the given angle, its far end not below the target height, and
  * stores the origin in the quad vertices of its slot while there is room. */
-void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
-                                        ObjectNodeHeader **allocation_head) {
+ObjectNodeHeader *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
+                                                    ObjectNodeHeader **allocation_head) {
     s16 height;
     s16 limit;
     s16 slot_index;

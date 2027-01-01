@@ -109,7 +109,7 @@ call_tile:
         case IMAGE_RELOCATE - 1:
             /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
             reloc = image_command_data(commands, command->header.source);
-            for (index_flags_or_relocations = entry->args.upload.clut_id; index_flags_or_relocations > 0;
+            for (index_flags_or_relocations = entry->args.relocation_count; index_flags_or_relocations > 0;
                  index_flags_or_relocations--) {
                 reloc->data.address = image_command_data(commands, reloc->data.offset);
             }

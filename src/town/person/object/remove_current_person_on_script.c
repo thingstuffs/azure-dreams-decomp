@@ -18,7 +18,7 @@ void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *u
     if (is_runtime_script_or_map_change_pending() != 0) {
         current_object = current_transform_object;
         if (current_object == object && town_player_record.action_callback == invoke_object_state_callback) {
-            unlink_scene_list_node(current_object);
+            unlink_scene_list_node(&current_object->collider.head);
             NODE_MARK_REMOVE(current_object);
         }
     }

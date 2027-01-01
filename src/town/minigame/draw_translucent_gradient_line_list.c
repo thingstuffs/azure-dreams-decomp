@@ -39,12 +39,12 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
         arena->packetCursor = mode_packet + 1;
         texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
         SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, NULL);
-        line_packet->color0.word = entry->colors[0].word;
-        line_packet->color1.word = entry->colors[1].word;
+        line_packet->vertices[0].color.word = entry->colors[0].word;
+        line_packet->vertices[1].color.word = entry->colors[1].word;
         SetLineG2(line_packet);
         SetSemiTrans(line_packet, GPU_SEMITRANS_ON);
-        line_packet->xy0 = screen_xy[0];
-        line_packet->xy1 = screen_xy[1];
+        line_packet->vertices[0].xy = screen_xy[0];
+        line_packet->vertices[1].xy = screen_xy[1];
 
         min_depth = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
         addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);

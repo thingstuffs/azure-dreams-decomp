@@ -12,7 +12,7 @@ enum FloorCollapseLimit {
     FLOOR_COLLAPSE_LOG_LIMIT = 0xC00, /* A higher action log write index triggers floor collapse */
 };
 
-/* Sets flag 0x400000 once when the blocking flag is clear and either threshold is met. */
+/* With FLOOR_NO_SPAWNS clear, set FLOOR_COLLAPSE_TRIGGERED once when either counter exceeds its limit. */
 s16 check_floor_collapse_limits(void) {
     if (!(dungeon_floor_flags & FLOOR_NO_SPAWNS) &&
         (dungeon_player_actor->floor_turns > FLOOR_COLLAPSE_TURN_LIMIT ||

@@ -56,15 +56,15 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         height_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         height_delta -= actor->creature.ground_height;
-        if (body->height_offset.parts.high >= height_delta) {
-            body->height_offset.parts.high = height_delta;
+        if (body->height_offset.w.i >= height_delta) {
+            body->height_offset.w.i = height_delta;
         } else {
-            body->height_offset.parts.high += 12;
-            if (height_delta < body->height_offset.parts.high) {
-                body->height_offset.parts.high = height_delta;
+            body->height_offset.w.i += 12;
+            if (height_delta < body->height_offset.w.i) {
+                body->height_offset.w.i = height_delta;
             }
         }
-        if (body->height_offset.parts.high == 0) {
+        if (body->height_offset.w.i == 0) {
             SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->creature.facing);
             play_sound_if_enabled(AUDIO_DIVE);
             body->action_timer = 2;
@@ -86,7 +86,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         effect_state = NODE_BODY(effect);
         effect_state->duration = 5;
         effect_state->owner = body;
-        effect_state->source = position;
+        effect_state->owner_position = position;
         effect_sprite = effect->sprite;
         effect_sprite->tpage_abr = BLEND_SUBTRACT;
         effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

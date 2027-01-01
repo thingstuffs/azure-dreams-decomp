@@ -40,7 +40,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
 
     case HOVERING_SLEEP_SINK:
-        if (body->height_offset.parts.high != 0) {
+        if (body->height_offset.w.i != 0) {
             return;
         }
 
@@ -93,7 +93,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
 
             if ((actor_flags & ACTOR_LIFTED) != 0) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                body->height_offset.parts.high -= body->action_work.parts.high;
+                body->height_offset.w.i -= body->action_work.parts.high;
                 body->action_work.parts.high = 0;
                 body->action_count = 0;
                 update_carried_hikewne(body, position, sprite, actor);

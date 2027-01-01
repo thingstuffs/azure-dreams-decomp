@@ -14,7 +14,7 @@ void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *backdrop) {
 }
 
 /* Link entries using the fixed index table and limit seven; returns the chain. */
-void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries) {
+void *link_menu_backdrop_display_nodes(struct MenuDisplayNode **entries) {
     return build_reverse_indexed_chain(entries, menu_backdrop_link_indices, 7);
 }
 

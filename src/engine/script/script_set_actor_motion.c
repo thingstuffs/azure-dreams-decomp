@@ -52,8 +52,8 @@ void script_set_actor_motion(MessageWindow *window) {
                 (object_type = object_header->update_callback) != message_motion_type_a &&
                 object_type != message_motion_type_b) {
                 TownPlayerRecord *player = object;
-                player->target_x = controller->script_data.variables[1];
-                player->target_y = controller->script_data.variables[2];
+                player->target_x_or_item_subtype = controller->script_data.variables[1];
+                player->target_y_or_item_kind = controller->script_data.variables[2];
                 return;
             }
 

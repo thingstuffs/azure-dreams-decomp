@@ -18,7 +18,7 @@ void sound_begin_cd_playback_setup(void) {
 
     status->cd_filter_file = xa_file;
     status->cd_filter_channel = xa_channel;
-    status->flags04 |= SOUND_STREAM_STARTING;
+    status->pending_flags |= SOUND_STREAM_STARTING;
 
     set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
     set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, 0, 0);

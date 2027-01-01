@@ -26,7 +26,7 @@ typedef struct FloatingNumberWidgetBody {
     ObjectNodeHeader *owner; /* the creator's node (the shop or item menu), or null for the minigame displays */
     s32 target_x; /* the x position the display part eases toward */
     FloatingNumberPackets *text_buffer; /* panel frame and money text */
-    void *label_buffer; /* glyph buffer of the decoded label text */
+    SpritePartTexture *label_buffer; /* glyph buffer of the decoded label text */
     MenuDisplayBlock display_block; /* 0x10: position block of display_part */
     ItemMenuDisplayPosition display_vector; /* 0x20: the display vector of every part */
     u8 pad_2C[0xC];

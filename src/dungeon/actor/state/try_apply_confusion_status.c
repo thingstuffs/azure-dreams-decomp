@@ -32,7 +32,7 @@ s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 dura
     }
 
     dividend_or_limit = threshold;
-    if (((roll < dividend_or_limit) != 0) || (dividend_or_limit == CONFUSION_ALWAYS)) {
+    if ((roll < dividend_or_limit) || (dividend_or_limit == CONFUSION_ALWAYS)) {
         if (set_or_clear_actor_status_slot(actor, STATUS_CONFUSION, short_duration) >= 0) {
             display_message_after_actor_name(actor, confused_message);
             if (actor->creature.species == MONSTER_PLAYER) {

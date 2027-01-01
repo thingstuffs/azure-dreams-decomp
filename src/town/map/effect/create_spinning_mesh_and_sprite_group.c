@@ -53,9 +53,9 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
             mesh->scale[0] = ONE;
             mesh->scale[1] = ONE;
             mesh->scale[2] = 0xAAA;
-            mesh->color.c.r = g_game_work.view.tint.parts.r;
-            mesh->color.c.g = g_game_work.view.tint.parts.g;
-            particle_blue = g_game_work.view.tint.parts.b;
+            mesh->color.c.r = g_game_work.view.tint.c.r;
+            mesh->color.c.g = g_game_work.view.tint.c.g;
+            particle_blue = g_game_work.view.tint.c.b;
             mesh->mesh_index = child_index + 0xA;
             mesh->color.c.b = particle_blue;
             child_pos = node->position;
@@ -134,9 +134,9 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
         mesh->rotation[2] = parent->work_66;
-        mesh->color.c.r = g_game_work.view.tint.parts.r;
-        mesh->color.c.g = g_game_work.view.tint.parts.g;
-        mesh->color.c.b = g_game_work.view.tint.parts.b;
+        mesh->color.c.r = g_game_work.view.tint.c.r;
+        mesh->color.c.g = g_game_work.view.tint.c.g;
+        mesh->color.c.b = g_game_work.view.tint.c.b;
         child_pos = node->position;
         mesh->mesh_index = 9;
         child_pos->x.v = position->x.v;

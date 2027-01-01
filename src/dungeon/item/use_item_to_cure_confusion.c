@@ -41,7 +41,7 @@ s32 use_item_to_cure_confusion(ActorRecord *entity, DungeonItemEntry *item, s16 
     create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0xC02020, entity);
     if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) && !(entity->creature.state_flags & ACTOR_CONFUSED)) {
         void *message;
-        void *end;
+        u8 *end;
 
         end = get_unused_text_buffer();
         message = end;

@@ -48,7 +48,7 @@ void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                         /* fallthrough */
 
     case ACTOR_HOP_AIRBORNE:
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         move_ticks = body->action_count;
         if (move_ticks != 0) {
             tile_delta = sprite->tile_x << TILE_SHIFT;
@@ -67,10 +67,10 @@ void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

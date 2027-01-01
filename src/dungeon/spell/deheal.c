@@ -64,7 +64,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
     s32 z_upper;
     u16 scale;
     s32 brightness;
-    effect->owner->active_children++;
+    effect->owner->child_updates++;
     effect->elapsed_ticks++;
     sprite->angle_z += 0x10;
     rot = sprite->angle_z;
@@ -231,7 +231,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *positio
         source_sprite = source_record->sprite;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == NULL &&
             !(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
-            effect->active_children = 0;
+            effect->child_updates = 0;
             return;
         }
         source_pos = source_record->position;
@@ -246,7 +246,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *positio
             position->z.w.i -= 64;
         }
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
-            effect->active_children = 0;
+            effect->child_updates = 0;
             return;
         }
         target = source->creature.target;
@@ -347,7 +347,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *positio
         effect->spell.phase++;
         break;
     case TARGET_TRAVEL_WAIT_PARTS:
-        if (effect->active_children != 0) {
+        if (effect->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = NULL;
@@ -369,5 +369,5 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *positio
     default:
         break;
     }
-    effect->active_children = 0;
+    effect->child_updates = 0;
 }

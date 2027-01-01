@@ -1,3 +1,4 @@
+/* Dungeon status panels, HUD labels and their drawing commands. This file also animates the palette, floor exit platform and sprite effects. */
 #include "dungeon/menu.h"
 #include "dungeon/menu/panel_callbacks.h"
 #include "dungeon/data.h"
@@ -50,7 +51,7 @@
 #define ACTION_LABEL_TEXT_OFFSET 1 /* Skip the leading byte when drawing or measuring the action label */
 
 /* Creates an entity panel with numeric labels, centered text, and a shaded background. */
-void *create_actor_status_panel(ActorRecord *actor) {
+ObjectNodeHeader *create_actor_status_panel(ActorRecord *actor) {
     char text[16];
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -81,8 +82,8 @@ void *create_actor_status_panel(ActorRecord *actor) {
         register_node(node, transform_linked_quad_batches);
         panel = NODE_BODY(node);
         panel->actor = actor;
-        command = panel->command_list = panel->commands;
-        tint = panel->tint_list = panel->tints;
+        command = panel->batch.commands = panel->commands;
+        tint = panel->batch.tints = panel->tints;
 
         *command++ = actor_status_panel_frame_records;
         tint++->word = COLOR_NEUTRAL;
@@ -362,7 +363,7 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
     SpriteColor *tints;
     s32 slot_index = 0;
     s16 label_index;
-    FloatingNumberWidgetNode *node;
+    ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     FloatingNumberWidget *widget;
@@ -372,12 +373,11 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
     CommandSlot *shadow_glyphs;
     u32 box_color;
 
-    /* BYTES: The fields are addressed from the node, not from the body; through a body pointer the addresses move. */
-    node = (FloatingNumberWidgetNode *)alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+    node = alloc_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (node != NULL) {
-        sprite = node->header.sprite;
-        position = node->header.position;
-        widget = &node->body;
+        sprite = node->sprite;
+        position = node->position;
+        widget = NODE_BODY(node);
         if (mirrored != HUD_LAYOUT_NORMAL) {
             sprite->flags |= SPRITE_FLIP_X;
         }
@@ -389,9 +389,9 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
         widget->projection_mode = 1;
         sprite->scale_x = ONE;
         sprite->color.word = 0;
-        node->header.update_callback = update_floating_number_widget_fade;
+        node->update_callback = update_floating_number_widget_fade;
         tints = widget->tints;
-        register_node(&node->header, transform_linked_quad_batches);
+        register_node(node, transform_linked_quad_batches);
         label_index = label_and_dismissal_or_width & WIDGET_LABEL_MASK;
         tint = tints;
         widget->dismiss_predicate_id = ((s16)label_and_dismissal_or_width >> 8);
@@ -401,15 +401,17 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
         widget->text_buffers[0] = record;
         if (record != NULL) {
             if (icon != HUD_BUTTON_NONE) {
-                slot_index = 1;
-                tint = &node->body.tints[WIDGET_LABEL_SLOT_WITH_ICON];
+                CommandSlot **slots = widget->slots;
+
+                slot_index = WIDGET_LABEL_SLOT_WITH_ICON;
+                tint = &tints[WIDGET_LABEL_SLOT_WITH_ICON];
                 /* BYTES: The start of the icon records and the box width share this integer; a record pointer here moves the box width to another register. */
                 value = (s32)record;
-                node->body.slots[0] = (CommandSlot *)value;
+                slots[0] = (CommandSlot *)value;
                 icons = slot_index;
                 record = hud_icon_record_lists[icon];
-                record = copy_record_list(node->body.slots[0], &record->part);
-                node->body.tints[0].word = COLOR_NEUTRAL;
+                record = copy_record_list(slots[0], &record->part);
+                tints[0].word = COLOR_NEUTRAL;
             } else {
                 icons = 0;
             }
@@ -469,15 +471,15 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
             value = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
             record->color.height = box_extent;
             record->color.flags = value;
-            widget->box_color0 = 0;
-            widget->box_color1 = 0;
+            widget->box_colors[0] = 0;
+            widget->box_colors[1] = 0;
             box_color |= 0x4008;
-            widget->box_color2 = box_color;
-            widget->box_color3 = box_color;
-            record->color.color = widget->box_color0;
-            record[1].colors.vertex1_color = widget->box_color1;
-            record[1].colors.vertex2_color = widget->box_color2;
-            record[1].colors.vertex3_color = widget->box_color3;
+            widget->box_colors[2] = box_color;
+            widget->box_colors[3] = box_color;
+            record->color.color = widget->box_colors[0];
+            record[1].colors.vertex1_color = widget->box_colors[1];
+            record[1].colors.vertex2_color = widget->box_colors[2];
+            record[1].colors.vertex3_color = widget->box_colors[3];
             record->color.code |= GPU_CODE_SEMI_TRANS;
             record += DISPLAY_SHADED_SLOTS;
             widget->slots[slot_index] = record;
@@ -491,7 +493,7 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
     }
 }
 
-/* FloatingNumberWidget.box_color2 and box_color3 share the lower edge of the item backdrop. */
+/* Corners 2 and 3 form the lower edge of the item backdrop. */
 #define WIDGET_BOX_LOWER_RGB 0x84008 /* Give both lower corners of the item backdrop the same green tint */
 
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
@@ -533,7 +535,7 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             const SpritePartTexture *icon_records;
 
             icon = alloc_text_record_buffer();
-            tint = &tints[1];
+            tint = &tints[WIDGET_LABEL_SLOT_WITH_ICON];
             widget->text_buffers[0] = icon;
             record = icon;
             widget->slots[slot_index++] = record;
@@ -547,13 +549,14 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             name_glyphs = decode_fullwidth_text(&record->part, name, GLYPH_BASE_STYLE);
             widget->slots[slot_index++] = COMMAND_SLOT_WITH_NOTICE(name_glyphs);
             width = strlen(name) * 4;
-            if ((mirrored << 16) != 0) {
+            if (mirrored != HUD_LAYOUT_NORMAL) {
                 offset = (s16)(137 - width);
             } else {
                 offset = 138;
             }
             offset_record_coordinates(&record->part, offset, (s16)(-record->part.offset_y - 14));
-            set_record_flags_and_negate_x(&record->part, mirrored != 0 ? DISPLAY_REVERSE_WINDING : DISPLAY_FACING_TEST);
+            set_record_flags_and_negate_x(&record->part, mirrored != HUD_LAYOUT_NORMAL ? DISPLAY_REVERSE_WINDING
+                                                                                       : DISPLAY_FACING_TEST);
             or_record_list_halfword_flags(&record->part, BLEND_ADD);
             or_flags_into_record_list(&record->part, GPU_CODE_SEMI_TRANS);
             tint->word = COLOR_NEUTRAL;
@@ -576,14 +579,14 @@ void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y
             record->color.pad_08[0] = record->color.pad_08[1] = 0;
             record->color.height = 20;
             record->color.flags = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
-            widget->box_color0 = 0;
-            widget->box_color1 = 0;
-            widget->box_color2 = WIDGET_BOX_LOWER_RGB;
-            widget->box_color3 = WIDGET_BOX_LOWER_RGB;
-            record->color.color = widget->box_color0;
-            record[1].colors.vertex1_color = widget->box_color1;
-            record[1].colors.vertex2_color = widget->box_color2;
-            record[1].colors.vertex3_color = widget->box_color3;
+            widget->box_colors[0] = 0;
+            widget->box_colors[1] = 0;
+            widget->box_colors[2] = WIDGET_BOX_LOWER_RGB;
+            widget->box_colors[3] = WIDGET_BOX_LOWER_RGB;
+            record->color.color = widget->box_colors[0];
+            record[1].colors.vertex1_color = widget->box_colors[1];
+            record[1].colors.vertex2_color = widget->box_colors[2];
+            record[1].colors.vertex3_color = widget->box_colors[3];
             record->color.code |= GPU_CODE_SEMI_TRANS;
             record += DISPLAY_SHADED_SLOTS;
             widget->slots[slot_index] = record;

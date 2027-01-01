@@ -46,10 +46,10 @@ s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *posi
             new_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                        tile_center(sprite->tile_y),
                                                        actor->creature.ground_height - HEIGHT_STEP);
-            body->height_offset.parts.high += actor->creature.ground_height - new_height;
+            body->height_offset.w.i += actor->creature.ground_height - new_height;
             actor->creature.ground_height = new_height;
             if (!(actor->creature.state_flags & ACTOR_HOVERING)) {
-                body->height_offset.value = 0;
+                body->height_offset.v = 0;
             }
         }
         return 1;

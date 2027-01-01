@@ -87,11 +87,11 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                height_offset = body->height_offset.parts.high;
+                height_offset = body->height_offset.w.i;
                 bob_offset = body->action_data.halves.high;
                 body->action_data.halves.high = 0;
                 body->tail.scratch.cyclone.correction_count = 0;
-                body->height_offset.parts.high = height_offset - bob_offset;
+                body->height_offset.w.i = height_offset - bob_offset;
                 update_carried_monster(body, position, sprite, actor);
                 break;
             }

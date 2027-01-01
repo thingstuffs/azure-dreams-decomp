@@ -8,7 +8,7 @@
 #include "engine/window.h"
 
 /* Create a fading sprite at the supplied whole coordinates and set its lifetime to the sum of two random draws. */
-void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position) {
+struct ObjectNodeHeader *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position) {
 
     s32 random_offset;
     SpriteFrameState *sprite;

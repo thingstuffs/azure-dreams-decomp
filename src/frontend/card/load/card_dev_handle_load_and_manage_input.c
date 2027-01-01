@@ -32,7 +32,7 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu) {
         if (pressed_buttons & PAD_CROSS) {
             card_server_SD_Call(AUDIO_CANCEL);
             release_card_screen_parts(NODE_HEADER(menu));
-            create_card_dev_chooser(menu->request, 0);
+            create_card_dev_chooser(menu->request, CARD_REQUEST_MANAGE);
             return;
         } else if (pressed_buttons & PAD_CIRCLE) {
             card_server_SD_Call(AUDIO_ACCEPT);
@@ -90,7 +90,7 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu) {
     if (card_status != CARD_STATUS_PENDING) {
         if (card_status != CARD_STATUS_READY) {
             release_card_screen_parts(NODE_HEADER(menu));
-            create_card_dev_chooser(menu->request, 0);
+            create_card_dev_chooser(menu->request, CARD_REQUEST_MANAGE);
         }
     }
     if (needs_refresh != 0) {

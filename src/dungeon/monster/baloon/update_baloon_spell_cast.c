@@ -185,7 +185,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
 
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
-        if ((body->height_offset.parts.high -
+        if ((body->height_offset.w.i -
              (s16)(floor_height - actor->creature.ground_height)) != 0) {
             return;
         }
@@ -236,8 +236,8 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
         return;
 
     case BALOON_SPELL_RISE:
-        if (body->height_offset.parts.high > HOVER_HEIGHT) {
-            body->height_offset.parts.high -= 4;
+        if (body->height_offset.w.i > HOVER_HEIGHT) {
+            body->height_offset.w.i -= 4;
             return;
         }
         body->action_phase++;
@@ -254,7 +254,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_count = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_HOVERING;
-            body->height_offset.parts.high = HOVER_HEIGHT;
+            body->height_offset.w.i = HOVER_HEIGHT;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         }
 

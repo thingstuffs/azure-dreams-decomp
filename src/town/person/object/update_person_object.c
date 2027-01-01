@@ -21,7 +21,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != NULL) {
             spawn_entry->active = 0;

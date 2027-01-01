@@ -11,7 +11,7 @@ void enable_audio_timer_updates(void) {
             open_timer_2_update_event();
         }
     }
-    audio_timer_update_enabled.value = 1;
+    audio_timer_update_enabled.sequence_and_voice_updates_enabled = 1;
 }
 
 /* Invokes enable_audio_timer_updates with no arguments. */
@@ -26,7 +26,7 @@ void set_audio_timer_state(int value) {
 
 /* Run the guarded sequence update when audio timer updates are enabled. */
 void run_enabled_sound_sequence_update(void) {
-    if (audio_timer_update_enabled.value) {
+    if (audio_timer_update_enabled.sequence_and_voice_updates_enabled) {
         sound_run_guarded_sequence_update();
     }
 }

@@ -2,38 +2,11 @@
 #define DUNGEON_MONSTER_SABER_H
 
 #include "common.h"
-#include "dungeon/monster/direction_offset.h"
-#include "shared/vector.h"
-#include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-
-/* Lifetime, facing and reference position of the effects of the spell that Saber casts. */
-typedef struct SpellCastEffectBody {
-    /* PAD: Bytes 0x00-0x93, 0x98-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
-    u8 pad_00[0x94];
-    s16 facing;
-    s16 ticks_remaining;
-    u8 pad_98[0x10];
-    ObjectPosition *reference_position;
-} SpellCastEffectBody;
-
-/* The sprite moves toward its origin as its color and size fade. */
-typedef struct ReturningSpriteEffect {
-    SpriteColor color;
-    u8 pad_04[4];
-    s32 initial_color;
-    u8 pad_0C[8];
-    s16 effect_id;
-    u8 pad_16[0x1C];
-    s16 fade;
-    s16 fade_duration;
-    s16 origin_x;
-    s16 origin_y;
-    s16 origin_z;
-    u8 pad_3C[4];
-    s32 step[3];
-    s32 step_delta[3];
-} ReturningSpriteEffect;
+#include "shared/sprite_frame_state.h"
+#include "shared/vector.h"
+#include "dungeon/monster/action_effects.h"
+#include "dungeon/monster/direction_offset.h"
 
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                     SpriteFrameState *sprite);
@@ -88,14 +61,14 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 struct ObjectPosition;
-/* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */
+/* The effect dims as fade_level falls. It expires when the fade ends or the distance along x drops below 16 units. */
 typedef struct {
     u8 color[3];
     u8 pad_03;
     SpriteColor out; /* the dimmed shade, copied whole to saved_out */
     u32 saved_out;
     u8 pad_0C[0x26];
-    s16 scale;
+    s16 fade_level;
     u8 pad_34[0x2];
     s16 x;
     u8 pad_38[0x8];
@@ -103,7 +76,7 @@ typedef struct {
     s32 acceleration[3];
 } FadingApproachEffectBody;
 
-void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, struct ObjectPosition *position,
+void update_timed_effect_depth_against_owner(TimedActorVisualEffectBody *body, struct ObjectPosition *position,
                                              struct SpriteFrameState *sprite);
 
 #include "shared/object_node.h"

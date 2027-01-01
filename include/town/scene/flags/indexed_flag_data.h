@@ -37,7 +37,7 @@ typedef struct SceneFlagTestCall {
     void (**object_callbacks)(struct TownObjectRecord *object, struct ObjectPosition *position,
                               struct SpriteFrameState *sprite); /* town_object_callbacks */
     ScriptNative *service_handlers;
-    void **variable_addresses;
+    s32 **variable_addresses;
     s32 *variables;
     s32 handler_arg0;
     s32 handler_arg1;

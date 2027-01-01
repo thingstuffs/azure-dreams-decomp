@@ -28,16 +28,16 @@ struct SpriteFrameState;
     }                                                                                \
     if (!((actor)->action_state_flags & ACTION_NO_GRAVITY)) {                        \
         s32 height_adjust = -24;                                                   \
-        s32 height_offset = (actor)->height_offset.parts.high;                       \
-        u16 height_bits = (actor)->height_offset.parts.high;                         \
+        s32 height_offset = (actor)->height_offset.w.i;                       \
+        u16 height_bits = (actor)->height_offset.w.i;                         \
         if (height_adjust < height_offset) {                                         \
             height_adjust = height_bits - HOVER_STEP;                                \
-            (actor)->height_offset.parts.high = height_adjust;                       \
+            (actor)->height_offset.w.i = height_adjust;                       \
         } else {                                                                     \
             height_adjust = height_offset < -32;                                   \
             if (height_adjust) {                                                     \
                 height_adjust = height_bits + HOVER_STEP;                            \
-                (actor)->height_offset.parts.high = height_adjust;                   \
+                (actor)->height_offset.w.i = height_adjust;                   \
             }                                                                        \
         }                                                                            \
     }                                                                                \
@@ -128,7 +128,7 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         actor_flags = subject->creature.state_flags;
@@ -143,13 +143,13 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             reset_correction = body->action_data.height;
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
-            body->height_offset.value -= reset_correction;
+            body->height_offset.v -= reset_correction;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               subject->creature.ground_height - HEIGHT_STEP) -
                                 subject->creature.ground_height;
-                if (ground_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_offset;
+                if (ground_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i = ground_offset;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     subject->creature.state_flags |= ACTOR_GROUNDED;
@@ -165,13 +165,13 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             correction = body->action_data.height;
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
-            body->height_offset.value -= correction;
+            body->height_offset.v -= correction;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               subject->creature.ground_height - HEIGHT_STEP) -
                                 subject->creature.ground_height;
-                if (ground_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_offset;
+                if (ground_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i = ground_offset;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     subject->creature.state_flags |= ACTOR_GROUNDED;
@@ -188,13 +188,13 @@ void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                       subject->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += subject->creature.ground_height - ground_height;
+            body->height_offset.w.i += subject->creature.ground_height - ground_height;
             subject->creature.ground_height = ground_height;
         }
     }
 
     position->z.w.i = subject->creature.ground_height +
-                      body->height_offset.parts.high -
+                      body->height_offset.w.i -
                       body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

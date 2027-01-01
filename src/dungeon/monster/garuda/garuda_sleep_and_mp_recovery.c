@@ -75,11 +75,11 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
         if (status_flags & ACTOR_LIFTED) {
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_monster(body, position, sprite, actor);
             return;
         }
@@ -199,11 +199,11 @@ void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
             u16 bob_offset;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_offset = body->height_offset.parts.high;
+            height_offset = body->height_offset.w.i;
             bob_offset = body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
-            body->height_offset.parts.high = height_offset - bob_offset;
+            body->height_offset.w.i = height_offset - bob_offset;
             update_carried_monster(body, position, sprite, actor);
             return;
         }

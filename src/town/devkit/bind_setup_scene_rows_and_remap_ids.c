@@ -17,7 +17,7 @@ void bind_setup_scene_rows_and_remap_ids(s32 unused_cursor_index, s32 unused_rec
     scale_index_and_add_offset();
     devkit_setup_list_owner_ptr[0]->rows = devkit_setup_scene_list_rows;
     row = devkit_setup_list_owner_ptr[0]->rows;
-    for (; row->flags != 0x80; row++) {
+    for (; row->flags != TOWN_SPAWN_LIST_END; row++) {
         row->callback.word = devkit_setup_row_index_lookup_pointer[0][row->callback.word];
     }
 }

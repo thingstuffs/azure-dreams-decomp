@@ -128,7 +128,7 @@ are not a complete event walkthrough or proof that a counter threshold alone
 unlocks a building. Follow the town guide's scene/script route to connect a
 predicate to its invoking event and the resulting state changes.
 
-[`build_current_event_entry_list`](../../../src/town/map/build_current_event_entry_list.c)
+[`build_current_event_entry_list`](../../../src/town/map/map_read_lists.c)
 selects a null-terminated list of one or three entries based on the current
 event code, while
 [`request_town_run_with_toggled_flag`](../../../src/town/map/request_town_run_with_toggled_flag.c)

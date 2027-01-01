@@ -18,7 +18,7 @@ void apply_building_pending_updates(void) {
         }
     }
     for (byte_index = 0; byte_index < 2; byte_index++) {
-        building_id = GAME_STATE->recent_building_ids[1][byte_index];
-        GAME_STATE->recent_building_ids[0][byte_index] = building_id;
+        building_id = GAME_STATE->recently_ordered[byte_index];
+        GAME_STATE->recently_completed[byte_index] = building_id;
     }
 }

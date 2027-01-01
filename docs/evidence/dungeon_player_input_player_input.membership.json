@@ -1,0 +1,22 @@
+{
+  "module": "dungeon_player_input_player_input",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "player_input.c",
+    "module_index": 134267
+  },
+  "members": [
+    "dungeon/func_8008557C",
+    "dungeon/func_80086110",
+    "dungeon/func_8008629C"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that only this file calls are dungeon/func_8008629C (call locality).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0xA557C..0xA69DC at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

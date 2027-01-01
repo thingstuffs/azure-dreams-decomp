@@ -27,7 +27,7 @@ s32 set_sbs35_flags_by_recent_buildings(void) {
 
     entry_index = 1;
     do {
-        entry_code = town_scene_root->town_state->recent_building_ids[0][entry_index];
+        entry_code = town_scene_root->town_state->recently_completed[entry_index];
         switch (entry_code) {
         case TOWN_BUILDING_FOUNTAIN:
             script_flag = F_sbs35_pad04;

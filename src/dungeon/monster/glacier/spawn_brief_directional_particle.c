@@ -7,7 +7,6 @@
 #include "shared/sprite_source.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "dungeon/monster/glacier/advance_particle_with_collision.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
@@ -17,14 +16,14 @@
 /* Spawn an effect with randomized position and velocity based on the source direction. */
 void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *effect;
-    DirectionalEffectBody *motion;
+    CollidingSpriteParticleBody *motion;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = NODE_BODY(effect);
-        motion->remaining_ticks = 4;
+        motion->remaining = 4;
         effect->update_callback = update_particle_with_collision;
         register_node(effect, project_sprite_chain);
 

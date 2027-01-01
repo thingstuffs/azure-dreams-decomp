@@ -26,8 +26,8 @@ void init_monster_status_object(ShopFirstCallbackObject *status, struct ActorRec
     MenuPartCoordinate part_y;
     MenuPartCoordinate part_z;
 
-    part_y.value = positionY;
-    part_z.value = positionZ;
+    part_y.coordinate = positionY;
+    part_z.coordinate = positionZ;
     init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX,
                                       part_y, part_z);
     reset_monster_status_links(status);

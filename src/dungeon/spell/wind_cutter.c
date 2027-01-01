@@ -508,27 +508,24 @@ static __inline__ void sample_trail_pair(LinkedTrailSpellBody *trail, s32 pair) 
     trail->path[pair * 2 + 1][2] = trail->attachment.z / 4 + (view_reference_entity.z.w.i - trail->base.z) / 2;
 }
 
-static __inline__ s16 trail_coordinate(const LinkedTrailSpellBody *trail, s32 row, s32 axis) {
-    /* BYTES: Reading the path in place compiles to other code. */
-    return trail->path[row][axis];
-}
-
 /* Both edges run from the newer sample back to the preceding sample. */
 static __inline__ void set_trail_edges(EntityEffectSequencePrefix *quad, const LinkedTrailSpellBody *trail,
                                        s32 outer, s32 inner) {
-    quad->vertices[0].x = trail_coordinate(trail, outer, 0);
-    quad->vertices[0].y = trail_coordinate(trail, outer, 1);
-    quad->vertices[0].z = trail_coordinate(trail, outer, 2);
-    quad->vertices[1].x = trail_coordinate(trail, outer - 2, 0);
-    quad->vertices[1].y = trail_coordinate(trail, outer - 2, 1);
-    quad->vertices[1].z = trail_coordinate(trail, outer - 2, 2);
+    const s16(*path)[3] = trail->path;
 
-    quad->vertices[2].x = trail_coordinate(trail, inner, 0);
-    quad->vertices[2].y = trail_coordinate(trail, inner, 1);
-    quad->vertices[2].z = trail_coordinate(trail, inner, 2);
-    quad->vertices[3].x = trail_coordinate(trail, inner - 2, 0);
-    quad->vertices[3].y = trail_coordinate(trail, inner - 2, 1);
-    quad->vertices[3].z = trail_coordinate(trail, inner - 2, 2);
+    quad->vertices[0].x = path[outer][0];
+    quad->vertices[0].y = path[outer][1];
+    quad->vertices[0].z = path[outer][2];
+    quad->vertices[1].x = path[outer - 2][0];
+    quad->vertices[1].y = path[outer - 2][1];
+    quad->vertices[1].z = path[outer - 2][2];
+
+    quad->vertices[2].x = path[inner][0];
+    quad->vertices[2].y = path[inner][1];
+    quad->vertices[2].z = path[inner][2];
+    quad->vertices[3].x = path[inner - 2][0];
+    quad->vertices[3].y = path[inner - 2][1];
+    quad->vertices[3].z = path[inner - 2][2];
 }
 
 static __inline__ void copy_trail_colors(EntityEffectSequencePrefix *quad) {
@@ -547,14 +544,13 @@ static __inline__ SpriteFrameState *register_trail_strip(ObjectNodeHeader *node,
 }
 
 static __inline__ SpriteFrameState *register_shaded_strip(ObjectNodeHeader *node,
-                                                          EntityEffectSequenceBody *part,
-                                                          u32 bright_color, u32 dim_color) {
+                                                          EntityEffectSequenceBody *part) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
-    quad->initial_colors[0].word = bright_color;
-    quad->initial_colors[2].word = dim_color;
-    quad->initial_colors[3].word = dim_color;
-    quad->initial_colors[1].word = bright_color;
+    quad->initial_colors[0].word = TRAIL_BRIGHT;
+    quad->initial_colors[1].word = TRAIL_BRIGHT;
+    quad->initial_colors[2].word = TRAIL_DIM;
+    quad->initial_colors[3].word = TRAIL_DIM;
     copy_trail_colors(quad);
     return register_trail_strip(node, part);
 }
@@ -717,9 +713,6 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
             s32 pair = trail_pair_index(trail->timer);
 
             if (read_trail_attachment(trail) != NULL) {
-                /* BYTES: Local color words give the same gradient with the original load order. */
-                u32 dim_color;
-
                 sample_trail_pair(trail, pair);
 
                 /* The first strip keeps the zero colors it was created with. Only the next two get a gradient. */
@@ -736,12 +729,8 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
 
                 if (trail->timer == TRAIL_SECOND_STRIP_AT &&
                     (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
-                    u32 bright_color;
-
                     part = NODE_BODY(node);
-                    bright_color = TRAIL_BRIGHT;
-                    dim_color = TRAIL_DIM;
-                    sprite = register_shaded_strip(node, part, bright_color, dim_color);
+                    sprite = register_shaded_strip(node, part);
                     configure_trail_strip(part, sprite, trail, 2);
                     pos = node->position;
                     place_at_trail_origin(pos, trail);
@@ -752,12 +741,8 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effec
                 /* The four steps of the last tick are independent: a failed allocation skips only its own part. */
                 if (trail->timer == TRAIL_FINISH_AT &&
                     (node = alloc_flagged_object_node(TRAIL_PART_FLAGS)) != NULL) {
-                    u32 bright_color;
-
                     part = NODE_BODY(node);
-                    bright_color = TRAIL_BRIGHT;
-                    dim_color = TRAIL_DIM;
-                    sprite = register_shaded_strip(node, part, bright_color, dim_color);
+                    sprite = register_shaded_strip(node, part);
                     configure_trail_strip(part, sprite, trail, 3);
                     pos = node->position;
                     place_at_trail_origin(pos, trail);

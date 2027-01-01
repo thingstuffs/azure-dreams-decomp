@@ -78,8 +78,8 @@ There are two short cuts:
   stops there, and the scene changes at once, without a fade and without a frame of
   play. A change of the map in the town works this way: `SCENE_TOWN` and `SCENE_PLACE`
   only make the list of the files that the new map needs
-  ([town](../../src/town/map/build_current_event_entry_list.c),
-  [place](../../src/town/map/build_map_variant_entry_list.c)) and then ask for the scene
+  ([town](../../src/town/map/map_read_lists.c),
+  [place](../../src/town/map/map_read_lists.c)) and then ask for the scene
   that is played, `SCENE_TOWN_RUN` or `SCENE_PLACE_RUN`.
 - A movie has one phase, [`play_scene_movie`](../../src/engine/scene/play_scene_movie.c).
   It plays the movie to its end, or until the player skips it, and goes on to the scene

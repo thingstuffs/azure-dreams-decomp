@@ -42,7 +42,8 @@ typedef struct OwnerLinkedPulseBody {
     u8 pulse_tick;
 } OwnerLinkedPulseBody;
 
-void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner);
+ObjectNodeHeader *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state,
+                                                ActorRecord *owner);
 
 void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 ActorRecord *actor);
@@ -62,20 +63,43 @@ enum {
  * update_thrown_or_dropped_item. The creator borrows its source actor's
  * position and sprite from the actor's node header. */
 typedef struct DroppedObjectMotionBody {
-    u8 pad_00[0x13];
+    u8 pad_00[3];
+    u8 luck;
+    u8 pad_04[15];
     u8 species;
     s32 property_flags;
-    u8 pad_18[4];
+    s32 experience;
     s32 state_flags;
-    u8 pad_20[0xA];
+    s16 attack_power;
+    u8 pad_22[4];
+    u8 current_attack;
+    u8 pad_27;
+    u8 hp;
+    u8 pad_29;
     s16 facing;
-    u8 pad_2C[0x2C];
+    u8 pad_2C[21];
+    u8 pending_experience_high;
+    u8 pending_experience_low;
+    u8 pad_43[9];
+    DungeonItemEntry *weapon;
+    u8 pad_50[8];
     ObjectNodeHeader *previous_actor_header; /* live actor list links, the same words as ActorRecord's: the creator joins the list through insert_node_before_primary_actor */
     ObjectNodeHeader *next_actor_header;
-    ActorRecord *source_actor;
-    u8 pad_64[6];
+    ActorRecord *carrier_or_attack_target;
+    s16 hp_delta;
+    u8 pad_66[4];
     s16 movement_facing;
-    u8 pad_6C[0x1C];
+    u8 turn_fraction;
+    s8 pending_turn_updates;
+    s16 turn_speed;
+    u8 pad_70;
+    u8 movement_queue_state;
+    s8 target_tile_x;
+    s8 target_tile_y;
+    u8 pad_74[16];
+    u8 accuracy;
+    u8 attack_bonus;
+    u8 pad_86[2];
     s16 ground_height;
     s16 travel_steps;
     ObjectPosition *source_position;
@@ -107,7 +131,7 @@ typedef struct OffsetSpritePulseBody {
     /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[4];
-    void *source_body;
+    ActorRecord *source_body;
     u8 pad_08[0x5C];
     s16 phase;
     s16 ticks_left;
@@ -151,7 +175,7 @@ void mark_category_items(s32 group_bit);
 
 struct ObjectNodeHeader;
 struct State;
-void *create_source_linked_fading_effect(struct ObjectNodeHeader *source_node, s16 copy_position);
+ObjectNodeHeader *create_source_linked_fading_effect(struct ObjectNodeHeader *source_node, s16 copy_position);
 struct SpritePartCommand *get_item_sprite_source(DungeonItemEntry *item_data);
 void snapshot_item_flag_bitmap(u16 unused_saved_setting);
 s32 roll_paralysis_effect(struct ActorRecord *actor, s16 chance_limit, s16 duration);
@@ -183,8 +207,8 @@ extern u8 blinded_message[];
 extern const u8 item_lost_message[];
 extern u8 paralysis_failed_message[];
 extern u8 paralyzed_message[];
-void *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 target_tile_x,
-                                 s32 target_tile_y, s32 target_height);
+ObjectNodeHeader *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
+                                             s32 target_tile_x, s32 target_tile_y, s32 target_height);
 s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor);
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];

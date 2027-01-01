@@ -24,7 +24,7 @@ s32 unlink_window_part_when_asked(WindowNodeHead *window) {
         return 0;
     }
 
-    parent->finished[index] = 1;
+    parent->finished[index] = WINDOW_CHILD_SIGNALED;
     clear_word(&window->draw.render.model->in_use);
     unlink_owner_list_node(&window->owner_link);
     node = NODE_HEADER(window);

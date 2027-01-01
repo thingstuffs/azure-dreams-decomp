@@ -22,7 +22,7 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel) {
 
     start = panel->start_row;
     delta = panel->target_row - start;
-    marker_y_offset = (delta * (panel->frame << 4)) / panel->frames;
+    marker_y_offset = (delta * (panel->transition_tick << 4)) / panel->transition_frames;
     marker_y_offset += 10;
     panel->entries[CARD_OPTION_MARKER]->block->fields.y = start * 16 + marker_y_offset;
 
@@ -30,7 +30,8 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel) {
         old_offset = panel->row_offsets[i];
         panel->row_offsets[i] =
             i == panel->target_row
-                ? (row_x_step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + row_x_step)
+                ? (row_x_step = (8 - old_offset) / (panel->transition_frames - panel->transition_tick + 1),
+                   old_offset + row_x_step)
                 : step_down(old_offset);
         offset = panel->row_offsets[i];
         panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 36;
@@ -45,6 +46,6 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel) {
             panel->row_offsets[i] * 4 + MENU_ROW_IDLE_BLUE;
     }
 
-    if (panel->frame < panel->frames)
-        panel->frame++;
+    if (panel->transition_tick < panel->transition_frames)
+        panel->transition_tick++;
 }

@@ -181,7 +181,7 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     }
 }
 
-/* TownPlayerRecord.state chooses what follows the bicycle camera reset. */
+/* TownPlayerRecord.ride_decision_or_race_phase chooses what follows the bicycle camera reset. */
 enum BicycleCameraExit {
     BICYCLE_KEEP_RIDING = 0, /* Restore directional steering after Select levels the camera */
     BICYCLE_DISMOUNT = 1, /* Triangle makes the player jump off once the camera levels */
@@ -284,14 +284,14 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
                                                        0)) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
-        player->state = BICYCLE_DISMOUNT;
+        player->ride_decision_or_race_phase = BICYCLE_DISMOUNT;
         return;
     }
 
     if (input->controller.pressed & PAD_SELECT) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
-        player->state = BICYCLE_KEEP_RIDING;
+        player->ride_decision_or_race_phase = BICYCLE_KEEP_RIDING;
     }
 }
 
@@ -348,7 +348,7 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     scene_state->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
-        if (player->state != BICYCLE_KEEP_RIDING) {
+        if (player->ride_decision_or_race_phase != BICYCLE_KEEP_RIDING) {
             dismount_bicycle_with_jump(player, (position), sprite);
         } else {
             player->timer = 0;

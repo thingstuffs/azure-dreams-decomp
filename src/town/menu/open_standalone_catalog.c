@@ -23,7 +23,7 @@ void open_standalone_catalog(void) {
     if (obj != NULL) {
         display = NODE_BODY(obj);
         if (init_catalog_display_nodes(display) != 0) {
-            animation_tick_scale = 1;
+            animation_tick_scale = ANIMATION_ONE_FIELD;
             init_catalog_glyph_cache();
             obj->sprite = &display->links;
             init_catalog_state(display);

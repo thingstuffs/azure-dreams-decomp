@@ -16,7 +16,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
     u16 scale;
     s32 merged_flags;
 
-    if (body->phase == 0) {
+    if (body->phase == MAP_MARKER_WAIT) {
         body->ticks_left--;
         if (body->ticks_left <= 0) {
             register_node(NODE_HEADER(body), draw_linked_sprites);
@@ -24,7 +24,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             body->phase++;
             play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
         }
-    } else if (body->phase == 1) {
+    } else if (body->phase == MAP_MARKER_FADE_IN) {
         sprite->color.c.r += (body->color.c.r - sprite->color.c.r) / body->ticks_left;
         sprite->color.c.g += (body->color.c.g - sprite->color.c.g) / body->ticks_left;
         sprite->color.c.b += (body->color.c.b - sprite->color.c.b) / body->ticks_left;

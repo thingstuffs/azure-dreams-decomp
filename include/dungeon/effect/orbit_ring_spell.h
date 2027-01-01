@@ -12,7 +12,7 @@ typedef struct OrbitRingSpell {
     s16 direction;
     s16 timer;
     s16 duration;
-    s16 busy;
+    s16 child_updates;
     s16 spin;
     s16 orbit;
     s16 reserved_1a;

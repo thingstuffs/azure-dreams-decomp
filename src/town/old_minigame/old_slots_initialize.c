@@ -39,11 +39,11 @@ void old_slots_initialize(void) {
         position->x.v = WORLD_UNITS(1120);
         position->y.v = WORLD_UNITS(864);
         parent->interaction_script = interaction_script;
-        func_8023FA58(parent, position, &devkit_slot_machine_trigger_bounds);
+        func_8023FA58(&parent->scene, position, &devkit_slot_machine_trigger_bounds);
     }
 
     child_handler = old_slots_update_reel_scroll;
-    i = 2;
+    i = SLOT_REEL_RIGHT;
     do {
         object = old_minigame_allocate_flagged_object_node(NODE_SPRITE);
         /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
@@ -56,7 +56,7 @@ void old_slots_initialize(void) {
             reel->machine = parent;
         }
         i--;
-    } while (i >= 0);
+    } while (i >= SLOT_REEL_LEFT);
 
     object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
@@ -97,15 +97,15 @@ void old_slots_initialize(void) {
             indicator->pay_line = i;
             switch (i) {
             case PAY_LINE_MIDDLE:
-                indicator->threshold = SLOTS_MIN_BET;
+                indicator->minimum_bet = SLOTS_MIN_BET;
                 break;
             case PAY_LINE_UPPER:
             case PAY_LINE_LOWER:
-                indicator->threshold = SLOTS_OUTER_BET;
+                indicator->minimum_bet = SLOTS_OUTER_BET;
                 break;
             case PAY_LINE_FIRST_HIGH:
             case PAY_LINE_SECOND_HIGH:
-                indicator->threshold = SLOTS_MAX_BET;
+                indicator->minimum_bet = SLOTS_MAX_BET;
                 break;
             }
         }

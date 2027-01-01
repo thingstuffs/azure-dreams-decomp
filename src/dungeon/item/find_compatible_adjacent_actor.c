@@ -12,14 +12,14 @@
 #include "shared/direction.h"
 
 /* Returns the first valid candidate found while checking eight neighboring positions. */
-void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
+ActorRecord *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
     u16 *y_offsets;
     SpriteFrameState *sprite;
     ActorRecord *entity_ptr;
     u16 origin_x;
     u16 origin_y;
-    void *candidate;
+    ActorRecord *candidate;
     s32 attempt;
     s32 direction;
 

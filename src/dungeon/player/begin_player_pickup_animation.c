@@ -47,7 +47,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         transform->y.w.i = tile_center(sprite->tile_y);
         effect_state = NODE_BODY(effect);
         transform->z.w.i = actor->creature.ground_height;
-        effect_state->attachment_mode = 1;
+        effect_state->attachment_mode = HELD_REMOVE_IF_MISSING_UNLESS_PULSING;
         effect_state->lifetime = 30;
         effect_state->source_sprite = sprite;
         effect_state->target_position = target_position;

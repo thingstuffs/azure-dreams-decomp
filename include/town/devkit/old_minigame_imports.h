@@ -39,14 +39,18 @@ typedef struct DevkitGameWork {
 
 extern DevkitGameWork devkit_game_work;
 
+struct FlatLinePacket;
+struct CollisionBounds;
 struct ObjectNodeHeader;
+struct DR_MODE;
 struct TownPlayerRecord;
 struct ObjectPosition;
+struct GradientLinePacket;
 struct LitMeshSprite;
 struct SpriteFrameState;
 
 /* Imported declarations, one per address. */
-void old_minigame_select_record_entry_and_value(void *, void *, s32); /* 0x80034A1C */
+void old_minigame_select_record_entry_and_value(struct SpriteFrameState *sprite, void *, s32); /* 0x80034A1C */
 void old_minigame_set_packed_2bit_flag(s32, s32); /* 0x800351A8 */
 struct ObjectNodeHeader *old_minigame_allocate_flagged_object_node(s32); /* 0x800373DC */
 struct ObjectNodeHeader *old_minigame_allocate_list_node(s32, void *); /* 0x800374FC, now 0x8003FD64 */
@@ -61,7 +65,7 @@ s32 old_minigame_build_text_glyph_sprites(void *body, struct ObjectPosition *pos
 /* 0x8005888C */
 s32 old_minigame_build_menu_line_tile_packets(void *body, struct ObjectPosition *position,
                                               struct SpriteFrameState *sprite);
-void old_minigame_advance_sprite_animation_and_textures(void *); /* 0x8003EA54 */
+void old_minigame_advance_sprite_animation_and_textures(struct SpriteFrameState *sprite); /* 0x8003EA54 */
 void old_minigame_clear_alternate_texture_regions(s32); /* 0x8003F75C */
 void old_minigame_load_default_object_palette(s32); /* 0x8003F8A8 */
 void old_minigame_clear_resident_bit(s32); /* 0x80050BD8 */
@@ -77,14 +81,14 @@ s32 old_minigame_RotTransPers(void *, void *, s32 *, s32 *); /* 0x8006BC50 */
 void old_minigame_RotTransPersN(void *, void *, void *, void *, void *, s32); /* 0x8006BFA0 */
 u32 old_minigame_GetTPage(s32, s32, s32, s32); /* 0x8006D9DC */
 void old_minigame_SetSemiTrans(void *, s32); /* 0x8006DBBC */
-void old_minigame_SetLineF2(void *); /* 0x8006DD38 */
-void old_minigame_SetLineG2(void *); /* 0x8006DD4C */
+void old_minigame_SetLineF2(struct FlatLinePacket *line); /* 0x8006DD38 */
+void old_minigame_SetLineG2(struct GradientLinePacket *line); /* 0x8006DD4C */
 void old_minigame_DrawSync(s32); /* 0x8006E590 */
 struct RECT;
 void old_minigame_LoadImage(struct RECT *, u8 *); /* 0x8006E854 */
 void old_minigame_StoreImage(struct RECT *, void *); /* 0x8006E8B8 */
-void old_minigame_MoveImage(void *, s32, s32); /* 0x8006E91C */
-void old_minigame_SetDrawMode(void *, s32, s32, s32, s32); /* 0x8006F49C */
+void old_minigame_MoveImage(struct RECT *source, s32, s32); /* 0x8006E91C */
+void old_minigame_SetDrawMode(struct DR_MODE *mode, s32, s32, s32, s32); /* 0x8006F49C */
 s32 old_minigame_strlen(char *); /* 0x80071424, now 0x80069E98 */
 #ifndef AZ_FOREIGN_LOCAL_OLD_MINIGAME_RAND
 s32 old_minigame_rand(void); /* 0x80071494, now 0x80069EF8 */
@@ -96,8 +100,10 @@ void old_minigame_set_advance_inner_value_callback(struct ObjectNodeHeader *obje
 void func_8023FA58(void *, void *, void *);
 #endif
 void func_8023FAE8(void *, void *, void *);
-void old_minigame_unlink_scene_list_node(void *); /* 0x8023FB18 */
-s32 old_minigame_offset_boxes_overlap(void *, void *, void *, void *); /* 0x80240810 */
+struct SceneCollider;
+void old_minigame_unlink_scene_list_node(struct SceneCollider *node); /* 0x8023FB18 */
+s32 old_minigame_offset_boxes_overlap(struct CollisionBounds *pickup_bounds, struct ObjectPosition *pickup,
+                                      struct CollisionBounds *player_bounds, struct ObjectPosition *player); /* 0x80240810 */
 /* 0x802430A8 */
 void old_minigame_update_actor_with_interaction_state(struct TownPlayerRecord *player,
                                                       struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -118,13 +124,13 @@ void old_minigame_set_player_direction_frames(u8 **entries); /* 0x802445FC */
 /* 0x80244660 */
 void old_minigame_start_player_standing(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                         struct SpriteFrameState *sprite);
-void old_minigame_add_motion_deltas_to_position(void *); /* 0x80245C10 */
+void old_minigame_add_motion_deltas_to_position(struct ObjectPosition *position); /* 0x80245C10 */
 /* 0x802483B8 */
 void old_minigame_invoke_object_state_callback(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                                struct SpriteFrameState *sprite);
 void old_minigame_initialize_global_player_object(void); /* 0x8024A884 */
 void old_minigame_stop_player_and_return_to_standing(void); /* 0x8024A900 */
-s32 old_minigame_test_three_axis_box_overlap(void *, void *); /* 0x80252550 */
+s32 old_minigame_test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position); /* 0x80252550 */
 s32 old_minigame_rsin(s32); /* 0x8006A3A4 */
 s32 old_minigame_rcos(s32); /* 0x8006A470 */
 /* --- end of imports --- */

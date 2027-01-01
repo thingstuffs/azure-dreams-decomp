@@ -73,9 +73,9 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         SELECT_VIEW_FRAMES(sprite, baloon_hop_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
-        body->height_offset.parts.high += actor->creature.ground_height;
+        body->height_offset.w.i += actor->creature.ground_height;
         actor->creature.ground_height = 0;
-        rebased_z = (u16)body->height_offset.parts.high;
+        rebased_z = (u16)body->height_offset.w.i;
         body->action_work.height = 0;
         body->action_phase++;
         height = position->z.w.i;
@@ -166,7 +166,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         direction.x = direction_table[FACING_DIRECTION(actor->creature.facing - ANGLE_QUARTER_TURN)].x;
         direction.y = direction_table[FACING_DIRECTION(actor->creature.facing - ANGLE_QUARTER_TURN)].y;
 
-        body->height_offset.value += scaled_speed << 4;
+        body->height_offset.v += scaled_speed << 4;
         position->velocity_x.v = (direction.x * lateral_speed) >> 4;
         position->velocity_y.v = (direction.y * lateral_speed) >> 4;
 
@@ -183,7 +183,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         position->z.w.i = body->tail.scratch.baloon.height;
         position->velocity_z.v = WORLD_UNITS(40);
         body->action_work.height = 0;
-        body->height_offset.parts.high = body->tail.scratch.baloon.height - 300;
+        body->height_offset.w.i = body->tail.scratch.baloon.height - 300;
         sprite->scale_x = ONE * 3 / 8;
 
         for (attempt = 0; attempt < 0xA; attempt++) {

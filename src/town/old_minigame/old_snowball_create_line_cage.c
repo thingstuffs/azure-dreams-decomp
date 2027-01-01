@@ -30,7 +30,7 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence) {
     center.vx = origin[0];
     center.vy = origin[2];
     center.vz = origin[4] - 96;
-    corner_index_or_shade = (sequence->angle_step >> 1) + 0x80;
+    corner_index_or_shade = (sequence->curve_strength >> 1) + 0x80;
     if (corner_index_or_shade < 0)
         corner_index_or_shade = 0;
     else if (corner_index_or_shade >= 0x100)

@@ -82,7 +82,7 @@ void update_mt_burn_spell(SevenBySevenTileSpellBody *body);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position,
                                       SpriteFrameState *sprite);
-void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
+struct BrighteningFadeBody *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
 struct ObjectNodeHeader *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 height_offset);
 void animate_tile_heights_and_attack_actors(TileGridBody *body, ObjectPosition *origin);
@@ -107,10 +107,10 @@ s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosi
 void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin);
 void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPosition *position,
                                             SpriteFrameState *sprite);
-void *create_flash_trail_sprites(ObjectPosition *position);
+struct ObjectNodeHeader *create_flash_trail_sprites(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
-extern void *bright_effect_source_actor;
-extern void *bright_effect_attacker_actor;
+extern ActorRecord *bright_effect_source_actor;
+extern ActorRecord *bright_effect_attacker_actor;
 extern struct DungeonParameters brightening_effect_ellipse_data;
 extern s16 terrain_effect_height_grid[8][8];
 /* The Mt Burn tile grid is centered on the same tile for drawing, damage and map restoration. */

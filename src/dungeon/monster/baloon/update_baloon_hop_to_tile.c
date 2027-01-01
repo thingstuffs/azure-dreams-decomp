@@ -44,7 +44,7 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase++;
                         /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (body->tail.scratch.baloon.timer != 0) {
             target_x = tile_origin(sprite->tile_x);
             x_offset = position->x.w.i - TILE_SIZE / 2;
@@ -56,10 +56,10 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_data.height =
                 (-rsin(body->tail.scratch.baloon.timer * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         body->tail.scratch.baloon.timer--;
         if (body->tail.scratch.baloon.timer < 0) {
-            body->height_offset.parts.high = -16;
+            body->height_offset.w.i = -16;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

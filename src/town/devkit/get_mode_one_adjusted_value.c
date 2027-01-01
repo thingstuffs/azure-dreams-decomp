@@ -12,7 +12,7 @@
 s32 get_mode_one_adjusted_value(void) {
     s32 entry_offset;
 
-    if (scene_captured_mode == 0) {
+    if (scene_captured_mode == SCENE_LIST_BY_ROW) {
         entry_offset = scene_mode_one_entry_offsets[scene_captured_entry_index * 8];
     } else {
         entry_offset = (s32)&scene_mode_one_fallback_target[0];

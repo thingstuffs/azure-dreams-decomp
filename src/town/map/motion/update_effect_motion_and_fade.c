@@ -20,7 +20,7 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
 
     phase = effect->phase;
     switch (phase) {
-    case 0:
+    case SHORT_PARTICLE_ACCELERATE:
         position->x.v += position->velocity_x.v / effect->remaining_ticks;
         position->y.v += position->velocity_y.v / effect->remaining_ticks;
         ticks_left = --effect->remaining_ticks;
@@ -31,7 +31,7 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
             effect->phase += 1;
         }
         break;
-    case 1: {
+    case SHORT_PARTICLE_FADE: {
         s32 fade_step = -0x101010;
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;

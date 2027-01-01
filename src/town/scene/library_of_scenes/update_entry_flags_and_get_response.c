@@ -15,7 +15,7 @@ u8 *update_entry_flags_and_get_response(ScenePositionEntry *entries, s16 *requir
     s32 selector;
 
     entry_index = find_eight_byte_entry_or_assert(entries, selection);
-    selector = entries[entry_index].selector;
+    selector = entries[entry_index].flag_row_index;
     update_dependent_script_flags(set->flag_dependencies[selector].source_flag,
                                   set->flag_dependencies[selector].repeat_flag,
                                   set->flag_dependencies[selector].target_flag);
@@ -24,5 +24,5 @@ u8 *update_entry_flags_and_get_response(ScenePositionEntry *entries, s16 *requir
         set_script_flag_bit(set->entry_flag);
     }
 
-    return entries[entry_index].result;
+    return entries[entry_index].response;
 }

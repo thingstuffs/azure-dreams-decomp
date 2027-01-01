@@ -15,7 +15,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
     owner = sequence->owner;
 
     switch (state) {
-    case 0:
+    case KEIMA_SLIDE_WAIT_GALLOP:
         if ((s16)owner->stage != KEIMA_RACE_GALLOP) {
             break;
         }
@@ -23,7 +23,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         sequence->state++;
         break;
 
-    case 1:
+    case KEIMA_SLIDE_MOVE:
         position->y.v += WORLD_UNITS(-16);
         if (!(rand() & 7)) {
             spawn_person_radial_effects(position);
@@ -35,9 +35,9 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         sequence->state++;
         break;
 
-    case 2:
+    case KEIMA_SLIDE_WAIT_RESET:
         if ((s16)owner->stage < KEIMA_RACE_GALLOP) {
-            sequence->state = 0;
+            sequence->state = KEIMA_SLIDE_WAIT_GALLOP;
             position->y.v += WORLD_UNITS(320);
         }
         break;

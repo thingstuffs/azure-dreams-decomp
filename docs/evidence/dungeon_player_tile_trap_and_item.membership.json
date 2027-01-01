@@ -1,0 +1,22 @@
+{
+  "module": "dungeon_player_tile_trap_and_item",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "tile_trap_and_item.c",
+    "module_index": 134258
+  },
+  "members": [
+    "dungeon/func_8008F774",
+    "dungeon/func_8008F814",
+    "dungeon/func_8008FD04"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that only this file calls are dungeon/func_8008FD04 (call locality).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0xAF774..0xAFD80 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

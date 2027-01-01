@@ -9,7 +9,7 @@
 void cleanup_window_object(WindowObjectBody *window) {
     ObjectNodeHeader *node;
 
-    if (window->head.finished[0] == 1 && window->head.finished[1] == 1) {
+    if (window->head.finished[0] == WINDOW_CHILD_SIGNALED && window->head.finished[1] == WINDOW_CHILD_SIGNALED) {
         clear_script_controller_requests(window->controller);
         clear_word(&window->head.draw.render.model->in_use);
         unlink_owner_list_node(&window->head.owner_link);

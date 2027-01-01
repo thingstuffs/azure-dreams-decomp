@@ -16,6 +16,7 @@
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
+#include "shared/vector.h"
 
 /* Allocated by create_arcing_sprite_with_trail; update_arcing_effect advances its phase and arc. */
 typedef struct ArcingEffectBody {
@@ -88,6 +89,8 @@ typedef struct ItemTargetMarkerBody {
     struct DungeonItemEntry *selection_data;
 } ItemTargetMarkerBody;
 
+enum ItemMarkerState { ITEM_MARKER_SELECT = 0, ITEM_MARKER_DISPATCH = 1 };
+
 /* Texture bounds, segment count and vertex colors for draw_textured_ellipse. */
 typedef struct DungeonParameters {
     u8 pad0[4];
@@ -115,7 +118,7 @@ extern DungeonParameters brightening_effect_ellipse_parameters;
 typedef struct ScreenLinePacket {
     GpuLinkTag tag;
     SpriteColor color;
-    GpuRectBuffer endpoints;
+    PackedScreenPoint endpoints[2];
 } ScreenLinePacket;
 
 /* Growing five-point effect and the state it uses to emit orbiting particles. */
@@ -151,6 +154,8 @@ typedef struct FivePointEffectBody {
     s16 phase_timer;
 } FivePointEffectBody;
 
+enum FivePointPhase { FIVE_POINT_TRACE = 0, FIVE_POINT_EMIT = 1, FIVE_POINT_FADE = 2 };
+
 /* Particle orbit center, color target and fade state. */
 typedef struct OrbitingColorParticleBody {
     SpriteColor target_color;
@@ -158,7 +163,7 @@ typedef struct OrbitingColorParticleBody {
     u16 center_y;
     s16 origin_z;
     u8 pad0a[0x3E];
-    s16 shift;
+    s16 orbit_radius_shift;
     s16 phase;
     s16 ticks_left;
     s16 angle;
@@ -173,7 +178,7 @@ s32 is_selectable_menu_target(ActorRecord *actor);
 void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *sprite_source,
                                      SpritePartCommand *tail);
 
-extern void *screen_effect_target[];
+extern ActorRecord *screen_effect_target[];
 s32 draw_linked_five_point_sprites(struct FivePointEffectBody *effect, ObjectPosition *position,
                                    SpriteFrameState *sprite);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);

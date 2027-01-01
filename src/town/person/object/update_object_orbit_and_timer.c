@@ -28,11 +28,11 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
                       object->origin_x;
 
     overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
-    if (overlap != NULL && overlap->axis != 2) {
-        if (overlap->axis == 0) {
-            position->x.v -= overlap->amount;
+    if (overlap != NULL && overlap->axis != TOWN_OVERLAP_Z) {
+        if (overlap->axis == TOWN_OVERLAP_X) {
+            position->x.v -= overlap->penetration;
         } else {
-            position->y.v -= overlap->amount;
+            position->y.v -= overlap->penetration;
         }
     } else {
         object->timer--;

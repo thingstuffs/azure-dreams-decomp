@@ -47,7 +47,7 @@ void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
             axis_pos = position->x.w.i;
@@ -63,10 +63,10 @@ void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_work.height =
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / 6))) << 9;
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         next_move_ticks = --body->action_count;
         if (next_move_ticks < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

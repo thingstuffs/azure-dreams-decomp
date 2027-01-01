@@ -104,7 +104,7 @@ ActorRecord *spawn_zu(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         body->action_callback.handler = update_zu_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_work.parts.ticks = 0;
-        body->height_offset.parts.high = -48;
+        body->height_offset.w.i = -48;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
     return actor;
@@ -168,7 +168,7 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
     } else {
         entity->fall_ticks = 0;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -217,10 +217,10 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               creature->ground_height - HEIGHT_STEP) -
                                 creature->ground_height;
-                if (entity->height_offset.parts.high > ground_offset - 48) {
-                    entity->height_offset.parts.high -= HOVER_STEP;
-                } else if (ground_offset - 58 > entity->height_offset.parts.high) {
-                    entity->height_offset.parts.high += HOVER_STEP;
+                if (entity->height_offset.w.i > ground_offset - 48) {
+                    entity->height_offset.w.i -= HOVER_STEP;
+                } else if (ground_offset - 58 > entity->height_offset.w.i) {
+                    entity->height_offset.w.i += HOVER_STEP;
                 }
             }
         } else {
@@ -231,8 +231,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              creature->ground_height - HEIGHT_STEP) -
                                creature->ground_height;
-                if (entity->height_offset.parts.high > ground_delta) {
-                    entity->height_offset.parts.high = ground_delta;
+                if (entity->height_offset.w.i > ground_delta) {
+                    entity->height_offset.w.i = ground_delta;
                     entity->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     creature->state_flags |= ACTOR_GROUNDED;
@@ -249,15 +249,15 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
 
         if (!(creature->state_flags & ACTOR_HOVERING)) {
             entity->action_work.parts.ticks = 0;
-            entity->height_offset.parts.high -= bob_offset;
+            entity->height_offset.w.i -= bob_offset;
             bob_offset = 0;
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
 
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              creature->ground_height - HEIGHT_STEP) -
                                creature->ground_height;
-                if (entity->height_offset.parts.high > ground_delta) {
-                    entity->height_offset.parts.high = ground_delta;
+                if (entity->height_offset.w.i > ground_delta) {
+                    entity->height_offset.w.i = ground_delta;
                     entity->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     creature->state_flags |= ACTOR_GROUNDED;
@@ -279,10 +279,10 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               creature->ground_height - HEIGHT_STEP) -
                                 creature->ground_height;
-                if (entity->height_offset.parts.high > ground_offset - 48) {
-                    entity->height_offset.parts.high -= HOVER_STEP;
-                } else if (ground_offset - 58 > entity->height_offset.parts.high) {
-                    entity->height_offset.parts.high += HOVER_STEP;
+                if (entity->height_offset.w.i > ground_offset - 48) {
+                    entity->height_offset.w.i -= HOVER_STEP;
+                } else if (ground_offset - 58 > entity->height_offset.w.i) {
+                    entity->height_offset.w.i += HOVER_STEP;
                 }
             }
         }
@@ -296,13 +296,13 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
                                                       tile_center(sprite->tile_y),
                                                       creature->ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            entity->height_offset.parts.high += creature->ground_height - ground_height;
+            entity->height_offset.w.i += creature->ground_height - ground_height;
             creature->ground_height = ground_height;
         }
     }
 
     position->z.w.i =
-        creature->ground_height + entity->height_offset.parts.high + bob_offset;
+        creature->ground_height + entity->height_offset.w.i + bob_offset;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -788,11 +788,11 @@ void walk_zu_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->action_callback.handler = update_zu_turn;
             /* On a fast turn only: HOVER_HEIGHT first; the next frames lift Zu back to its own height, about -48. */
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = HOVER_HEIGHT;
+                body->height_offset.w.i = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }
 
@@ -909,7 +909,7 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return;
 
     case ZU_ATTACK_DIVE:
-        body->height_offset.value += WORLD_UNITS(8);
+        body->height_offset.v += WORLD_UNITS(8);
         position->velocity_x.v += direction_x << 18;
         position->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
@@ -922,7 +922,7 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return;
 
     case ZU_ATTACK_RECOVER:
-        body->height_offset.value += WORLD_UNITS(8);
+        body->height_offset.v += WORLD_UNITS(8);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -1053,8 +1053,8 @@ void update_zu_spell_cast(ActorRecord *body, ObjectPosition *position,
         /* Fall through so the next phase starts this tick. */
 
     case ACTOR_SPELL_FINISH:
-        body->height_offset.parts.high +=
-            (ZU_SPELL_CAST_HEIGHT - body->height_offset.parts.high) >> 3;
+        body->height_offset.w.i +=
+            (ZU_SPELL_CAST_HEIGHT - body->height_offset.w.i) >> 3;
         advance_spell_countdown(body, sprite);
         if (!spell_pose_ended(sprite)) {
             return;
@@ -1649,9 +1649,6 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
     VertexTransformRequest transform;
     SVECTOR transformed_pos;
     s32 quarter_offset;
-    u16 offset_z;
-    s32 rotation_jitter;
-    s32 rotation_x;
 
     switch (effect->phase) {
     case ZU_PARTICLE_FADE:
@@ -1665,18 +1662,11 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
             effect->phase++;
         }
 
-        offset_z = effect->offset.vz + 10;
-        quarter_offset = (offset_z << 16) >> 18;
-        effect->offset.vz = offset_z;
+        effect->offset.vz += 10;
+        quarter_offset = effect->offset.vz >> 2;
         effect->offset.vx = -(quarter_offset * quarter_offset) >> 4;
 
-        rotation_jitter = rand() & 0x7F;
-
-        /* BYTES: A signed read changes the compiled angle update. */
-        rotation_x = (u16)effect->rotation.vx;
-        rotation_x += 0x140;
-        rotation_x += rotation_jitter;
-        effect->rotation.vx = rotation_x;
+        effect->rotation.vx += 320 + (rand() & 0x7F);
         effect->offset.vx += effect->countdown >> 1;
         if (effect->countdown & 1) {
             effect->offset.vz++;

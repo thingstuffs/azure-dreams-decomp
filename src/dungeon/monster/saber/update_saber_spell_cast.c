@@ -42,7 +42,7 @@ static __inline__ void start_saber_item_animation(SpriteFrameState *sprite) {
  * restores idle. */
 void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
-    SpellCastEffectBody *effect_state;
+    TimedActorVisualEffectBody *effect_state;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *effect_handle;
     s16 combined_cast;
@@ -168,7 +168,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_state->ticks_remaining = 9;
                 effect_handle->update_callback = update_timed_effect_depth_against_owner;
                 effect_state->reference_position = position;
-                effect_state->facing = actor->creature.facing;
+                effect_state->source_facing_angle = actor->creature.facing;
                 effect_sprite = effect_handle->sprite;
                 *effect_sprite = *sprite;
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE;

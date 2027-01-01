@@ -19,7 +19,7 @@
 
 /* Resident item-data slot (19-byte stride). */
 typedef struct ItemDataSlotRecord {
-    char bytes[0x13];
+    char unidentified_name[0x13];
 } ItemDataSlotRecord;
 
 /* The 84-byte encoded slot snapshot written by build_entity_slot_snapshot: ActorRecord +0x00..+0x4B copied as 0x13
@@ -65,7 +65,7 @@ typedef struct TownSlotSnapshot {
 typedef struct ActionLogHeader {
     s32 seed;      /* floor random seed, restored, advanced and rewritten when a floor is built */
     u16 flags;     /* general session flag word (system_update_flags); enum ActionLogFlags (shared/action_log_codes.h) */
-    u16 write_index;    /* index of the current or next entry, a repeated action stays in one; append_packed_action_record writes at data + write_index * 2 */
+    u16 write_index;    /* append_packed_action_record starts at active_entries[write_index]. Repeated actions can share one entry. */
     u16 repeat;    /* repeats inside the current script entry: read_next_action_log_entry counts them up to the payload, step_back_action_log takes them back */
     u16 cursor;
 } ActionLogHeader;                    /* 0x0C */
@@ -79,7 +79,7 @@ typedef struct ActionLogEntry {
 
 typedef struct ActionLog {
     ActionLogHeader head;
-    ActionLogEntry *data;      /* entries, or a boss script's own table */
+    ActionLogEntry *active_entries;      /* entries, or a boss script's own table */
     ActionLogEntry entries[0x1000];
 } ActionLog;                          /* 0x2010 */
 
@@ -195,7 +195,8 @@ typedef struct GameState {
     s16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */
     SpeakerSoundEntry speaker_resource_states[17]; /* 0x35C4 query count and per-speaker sound selection */
-    u8 recent_building_ids[2][2];    /* 0x3608: [0] the two finished last, [1] the two ordered last; homes and huts are not entered */
+    u8 recently_completed[2];      /* 0x3608, copied when pending lots take effect */
+    u8 recently_ordered[2];        /* 0x360A, newest first, excluding homes and huts */
     u8 unk_360C[4];               /* 0x360C */
     u8 ghosh_counter_high;        /* 0x3610 */
     u8 ghosh_counter_low;         /* 0x3611 */
@@ -216,6 +217,12 @@ typedef struct GameState {
     TextRecord text_records[TEXT_RECORD_COUNT];  /* 0x57C0 */
     s32 text_record_next;         /* 0x5C80 wraps at 64 */
 } GameState;                                      /* 0x5C84 */
+
+enum TowerDisplayStyle {
+    TOWER_HUD_ROTATION_SET = 0,
+    TOWER_HUD_ROTATION_CLEAR = 1,
+    TOWER_HUD_OFF = 2,
+};
 
 /* GameState.items and its inventory list have the same last usable item index. */
 #define CARRIED_ITEM_LAST_INDEX 19 /* Start a reverse inventory scan here or stop shifting when this slot is reached */

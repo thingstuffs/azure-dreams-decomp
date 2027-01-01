@@ -68,7 +68,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
                 actor->creature.ground_height - 48;
             spawned_state = NODE_BODY(spawned);
             spawned_state->lifetime = 30;
-            spawned_state->attachment_mode = 2;
+            spawned_state->attachment_mode = HELD_IGNORE_MISSING_ATTACHMENT;
             spawned_state->source_sprite = sprite;
             spawned_state->target_position = target_position;
             spawned_state->item = &player->shown_item;

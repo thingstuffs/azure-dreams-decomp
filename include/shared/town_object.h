@@ -133,7 +133,7 @@ typedef struct TownObjectRecord {
             /* 0xA0 */ const s32 *mesh_indices; /* the two meshes that alternate */
         } mesh_prop;
         struct {
-            /* 0xA0 */ struct SpriteSourceEntry *sources[3]; /* the props that only toggle use two */
+            /* 0xA0 */ struct SpriteSourceEntry *reset, *activate, *after_activation; /* the props that only toggle use two */
         } sprite_prop;
         struct {
             /* 0xA0 */ s32 base_height;
@@ -150,6 +150,13 @@ typedef struct TownObjectRecord {
     } tail;
     /* 0xB0 */ u8 pad_B0[0xC];
 } TownObjectRecord;                               /* 0xBC: ObjectPosition follows at +0xBC, SpriteFrameState at +0xD4 */
+
+/* TownObjectRecord.bounds_index */
+enum TownPersonBounds {
+    TOWN_BOUNDS_STANDARD = 0,
+    TOWN_BOUNDS_CHERRL = 1,
+    TOWN_BOUNDS_SHIELA = 2
+};
 
 /* TownObjectRecord.sequence_step tracks progress in either timed heading turn. */
 enum PersonTurnStep {

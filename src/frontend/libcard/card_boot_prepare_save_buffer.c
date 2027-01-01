@@ -13,7 +13,7 @@ void card_boot_prepare_save_buffer(CardSaveImage *save, s32 slot_index, s32 mode
     s16 is_mode_two;
 
     save->prefix = card_save_header_prefix;
-    is_mode_two = (mode == 2);
+    is_mode_two = (mode == CARD_REQUEST_DUNGEON_SAVE);
     gs->dungeon_save_marker = is_mode_two;
     gs->dungeon_exit_pending = is_mode_two;
     gs->saved_money = gs->town_money;

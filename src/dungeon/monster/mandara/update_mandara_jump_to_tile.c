@@ -46,7 +46,7 @@ void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -65,9 +65,9 @@ void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         if (body->action_timer < 2) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

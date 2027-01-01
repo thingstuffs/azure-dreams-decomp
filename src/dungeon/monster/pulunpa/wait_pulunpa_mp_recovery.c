@@ -35,7 +35,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        if (body->action_data.bytes[3] != 0) {
+        if (body->action_data.pulunpa.alternate_variant != 0) {
             sprite->frameTable = pulunpa_alternate_sleep_direction_frames;
         } else {
             sprite->frameTable = pulunpa_sleep_direction_frames;
@@ -50,7 +50,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
 
     case ACTOR_REST_WAIT:
         if (actor->creature.mp != 0) {
-            if (body->action_data.bytes[3] != 0) {
+            if (body->action_data.pulunpa.alternate_variant != 0) {
                 sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
                 sprite->frameTable = pulunpa_default_active_frames;
@@ -105,7 +105,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
                 return;
             }
 
-            if (body->action_data.bytes[3] != 0) {
+            if (body->action_data.pulunpa.alternate_variant != 0) {
                 sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
                 sprite->frameTable = pulunpa_default_active_frames;
@@ -130,7 +130,7 @@ increment_state:
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
-        if (body->action_data.bytes[3] != 0) {
+        if (body->action_data.pulunpa.alternate_variant != 0) {
             body->action_callback.handler = update_pulunpa_turn;
         } else {
             body->action_callback.handler = dispatch_monster_actions_without_special;

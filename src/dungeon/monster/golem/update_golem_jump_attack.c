@@ -106,7 +106,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *position, Sprit
     }
 
     case GOLEM_JUMP_ATTACK_JUMP:
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (body->action_timer >= 9) {
             if (actor->creature.target != NULL) {
                 ObjectPosition *target_position;
@@ -138,7 +138,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_work.height += WORLD_UNITS(4);
         }
 
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_timer--;
         if (body->action_timer > 0) {
             return;
@@ -177,7 +177,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *position, Sprit
     }
 
     case GOLEM_JUMP_ATTACK_RETURN:
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         body->action_timer--;
         if (body->action_timer >= 0) {
             if (actor->creature.target != NULL) {
@@ -216,7 +216,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_work.height = 0;
         }
 
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x,

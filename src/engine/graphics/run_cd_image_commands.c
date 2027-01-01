@@ -123,7 +123,7 @@ convert_flags:
             break;
 
         case IMAGE_RELOCATE:
-            index_flags_or_relocations = cmd->args.upload.clut_id;
+            index_flags_or_relocations = cmd->args.relocation_count;
             reloc = (CdImageRelocation *)(base + command->header.source);
             if (index_flags_or_relocations > 0) {
                 offset_or_base = (u32)base | PSX_KSEG0_BASE;

@@ -7,7 +7,7 @@ void update_slot_reel(SlotReelBody *reel) {
 
     case SLOT_REEL_DRAW:
         reel->scroll_y = 0;
-        reel->step = 0;
+        reel->scroll_pixels_per_tick = 0;
         draw_scrolling_column(reel->index,
                               reel->strip_position,
                               reel->scroll_y);
@@ -18,8 +18,8 @@ void update_slot_reel(SlotReelBody *reel) {
         u16 tick;
         tick = reel->spin_up_ticks++;
         if ((tick & 1) != 0) {
-            if (reel->step < 12) {
-                reel->step++;
+            if (reel->scroll_pixels_per_tick < 12) {
+                reel->scroll_pixels_per_tick++;
             } else {
                 reel->state = SLOT_REEL_SPINS;
             }
@@ -28,7 +28,7 @@ void update_slot_reel(SlotReelBody *reel) {
 
     /* fallthrough */
     case SLOT_REEL_SPINS:
-        reel->scroll_y -= reel->step;
+        reel->scroll_y -= reel->scroll_pixels_per_tick;
         if (reel->scroll_y < 0) {
             do {
                 reel->scroll_y += 32;

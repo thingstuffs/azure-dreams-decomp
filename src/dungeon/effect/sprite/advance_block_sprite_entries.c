@@ -7,7 +7,7 @@
 void update_block_sprite_entries(BlockSpriteBody *block) {
     s32 entry_index;
 
-    if (*block->owner_flags & 0x8000) {
+    if (*block->owner_flags & NODE_REMOVE) {
         NODE_HEADER(block)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

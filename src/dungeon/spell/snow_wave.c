@@ -82,13 +82,13 @@ static void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectP
     u8 brightness;
 
     switch (effect->phase) {
-    case 0:
+    case SNOW_SEEK_REGISTER:
         node = NODE_HEADER(effect);
         register_node(node, project_sprite_chain);
         effect->phase++;
         /* Fall through to follow the source on the initialization frame. */
 
-    case 1:
+    case SNOW_SEEK_FOLLOW_SOURCE:
         source = effect->source_node->sprite;
         if ((source->flags & SPRITE_OFFSCREEN) ||
             get_sprite_attachment_offset(source->source, source, &delta, 0)) {
@@ -113,7 +113,7 @@ static void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectP
         }
         break;
 
-    case 2:
+    case SNOW_SEEK_FLY_TO_PLAYER:
         brightness = sprite->color.c.b + 8;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
 
@@ -174,7 +174,7 @@ static void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16
     if (object != NULL) {
         object->update_callback = follow_source_then_seek_target;
         effect = NODE_BODY(object);
-        effect->phase = 0;
+        effect->phase = SNOW_SEEK_REGISTER;
         effect->frames_left = 0;
         effect->updates = 0;
         effect->source_node = source_node;

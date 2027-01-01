@@ -1,3 +1,4 @@
+/* Draw and animate the two party commands and handle the choice between the preview and the behavior panel. */
 #include "engine/texture.h"
 #include "engine/item.h"
 #include "engine/sprite.h"
@@ -43,6 +44,7 @@ void style_selection_rows(CachedSelectionPanel *panel) {
     }
 }
 
+/* Move the cursor between rows. Slide the selected command to the right and brighten it while the other fades. */
 void animate_selection_rows(CachedSelectionPanel *panel) {
     s32 previous_row;
     s32 cursor_offset;

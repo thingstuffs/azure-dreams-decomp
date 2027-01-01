@@ -24,7 +24,7 @@ void activate_pending_playback(void) {
     playback->stream_xa_channel = xa_channel;
     playback->stream_xa_file = xa_file;
 
-    playback->flags00 &= ~SOUND_STREAM_PLAYING;
-    playback->flags00 &= ~SOUND_STREAM_PAUSED;
-    playback->flags04 &= ~SOUND_STREAM_STARTING;
+    playback->playback_flags &= ~SOUND_STREAM_PLAYING;
+    playback->playback_flags &= ~SOUND_STREAM_PAUSED;
+    playback->pending_flags &= ~SOUND_STREAM_STARTING;
 }

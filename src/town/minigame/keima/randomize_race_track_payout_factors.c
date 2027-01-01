@@ -23,7 +23,7 @@ s32 randomize_race_track_payout_factors(void) {
 
     keima_payout_factors[entry_index] = 1;
     keima_payout_factors[second_index] = 2;
-    keima_selection_mask = 0;
+    keima_selection_mask = KEIMA_NO_SELECTION;
     keima_payout_remaining = 0;
     return 0;
 }

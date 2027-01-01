@@ -19,7 +19,10 @@
 #include "modules/dungeon_engine_dungeon_util_fragment_c05e4.h"
 #include "modules/dungeon_engine_dungeon_util_fragment_c1094.h"
 #include "dungeon/item/message/text.h"
+#include "dungeon/menu/textured_quad_batches.h"
 #include "slus/display_commands.h"
+enum EllipsePulsePhase { ELLIPSE_PULSE_BRIGHTEN = 0, ELLIPSE_PULSE_FADE = 1 };
+
 /* Cleared object work for create_textured_ellipse_effect and its pulsing
  * callback. The constructor stores the linked actor at +4 and seeds a
  * four-tick brightening phase; the callback then fades over sixteen ticks. */
@@ -46,10 +49,7 @@ void finish_pending_action_after_delay(TimedStatusObjectBody *counter);
 
 /* Text glyphs and the two lists read by transform_linked_quad_batches. */
 typedef struct SinePulseBody {
-    CommandSlot **commands;
-    SpriteColor *tints;
-    u16 projection_mode;
-    u8 pad_0A[2];
+    QuadBatch batch;
     s32 phase;
     SpritePartTexture glyphs[12];
     SpriteColor glyph_color;

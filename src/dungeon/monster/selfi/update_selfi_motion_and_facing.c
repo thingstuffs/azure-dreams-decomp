@@ -136,20 +136,20 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
         position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
-            if (entity->height_offset.parts.high + ground_height < floor_height) {
+            if (entity->height_offset.w.i + ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    entity->height_offset.value = 0;
+                    entity->height_offset.v = 0;
                 } else {
-                    entity->height_offset.parts.high = floor_height - ground_height;
+                    entity->height_offset.w.i = floor_height - ground_height;
                 }
                 position->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -160,7 +160,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                              actor->creature.ground_height - HEIGHT_STEP);
-                entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                entity->height_offset.w.i += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
         } else {
@@ -169,6 +169,6 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     } else {
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    position->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = actor->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

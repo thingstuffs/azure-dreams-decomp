@@ -9,7 +9,7 @@
 typedef struct ActionSpriteEffectBody {
     /* PAD: Bytes 0x00-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x18];
-    SpriteFrameState *source;
+    SpriteFrameState *parent_sprite;
     ObjectPosition *linked_position;
 } ActionSpriteEffectBody;
 

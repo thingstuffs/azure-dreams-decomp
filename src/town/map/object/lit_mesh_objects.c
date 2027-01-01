@@ -11,7 +11,7 @@
  * removal. */
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *position) {
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         if (object->spawn_entry != NULL) {
             object->spawn_entry->active = 0;
         }
@@ -36,9 +36,9 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->scale[0] = ONE;
     sprite->scale[1] = ONE;
     sprite->scale[2] = ONE;
-    sprite->color.c.r = g_game_work.view.tint.parts.r;
-    sprite->color.c.g = g_game_work.view.tint.parts.g;
-    sprite->color.c.b = g_game_work.view.tint.parts.b;
+    sprite->color.c.r = g_game_work.view.tint.c.r;
+    sprite->color.c.g = g_game_work.view.tint.c.g;
+    sprite->color.c.b = g_game_work.view.tint.c.b;
     position->z.v += WORLD_UNITS(32);
 
     init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);

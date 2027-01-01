@@ -19,7 +19,7 @@ typedef struct ItemRecord {
     s16 icon_index;
     const char *name;
     const char *description;
-    void *unidentified_name;
+    char *unidentified_name;
     u16 base_buy_price;
     u16 base_sell_price;
 } ItemRecord;
@@ -50,7 +50,7 @@ typedef struct ShortItemRecord {
 /* Only occupied data slots participate in the category shuffle. */
 typedef struct ItemDataShuffle {
     u8 indices[0x40];
-    void *slots[0x40];
+    char *slots[0x40];
 } ItemDataShuffle;
 
 /* ItemCategory.name_format: what stands beside the name and which commands the item menu offers */
@@ -104,7 +104,7 @@ void submit_item_description_or_fallback(struct DungeonItemEntry *item, char *co
 int is_lifted_familiar_item(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
-void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype);
+struct ObjectNodeHeader *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype);
 
 /* decode_glyph_rectangle.c */
 void *decode_glyph_rectangle(void *dest, u8 glyph_code);
@@ -131,7 +131,7 @@ s32 get_dungeon_item_identification_flags(struct DungeonItemEntry *item);
 ItemDataSlotRecord *get_item_data_record(int category, int item);
 
 /* get_or_create_item_data.c */
-void *get_or_create_item_data(s32 category, s32 index);
+ItemDataSlotRecord *get_or_create_item_data(s32 category, s32 index);
 
 /* update_node_removal_counter.c */
 struct NodeRemovalCounter;

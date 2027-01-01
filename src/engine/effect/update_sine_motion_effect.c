@@ -141,7 +141,7 @@ void update_sine_motion_effect(
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
     }
 
-    effect->parent->child1 = NULL;
+    effect->parent->sine_motion_node = NULL;
     effect->parent->finished++;
     request_sine_removal(&NODE_HEADER(effect)->flags);
 }

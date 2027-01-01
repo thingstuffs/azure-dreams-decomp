@@ -49,20 +49,20 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
         motion->velocity_z.v += object->fall_ticks * FALL_SPEED_PER_TICK;
         object->fall_ticks++;
     }
-    object->height_offset.value += motion->velocity_z.v;
+    object->height_offset.v += motion->velocity_z.v;
 
     if (!(object->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                                                      (object_base->creature.ground_height) - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            if (object->height_offset.parts.high + object_base->creature.ground_height < floor_height) {
+            if (object->height_offset.w.i + object_base->creature.ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
                 object->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= object_base->creature.ground_height) {
-                    object->height_offset.value = 0;
+                    object->height_offset.v = 0;
                 } else {
-                    object->height_offset.parts.high = floor_height - (object_base->creature.ground_height);
+                    object->height_offset.w.i = floor_height - (object_base->creature.ground_height);
                 }
                 motion->velocity_z.v = 0;
                 object_base->creature.state_flags |= ACTOR_GROUNDED;
@@ -74,7 +74,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
                 floor_height =
                     sample_terrain_surface_height(tile_center(actor_sprite->tile_x), tile_center(actor_sprite->tile_y),
                                                   (object_base->creature.ground_height) - HEIGHT_STEP);
-                object->height_offset.parts.high += (object_base->creature.ground_height) - floor_height;
+                object->height_offset.w.i += (object_base->creature.ground_height) - floor_height;
                 object_base->creature.ground_height = floor_height;
             }
         } else {
@@ -84,7 +84,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
         object_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i = (object_base->creature.ground_height) + object->height_offset.parts.high;
+    motion->z.w.i = (object_base->creature.ground_height) + object->height_offset.w.i;
     actor_sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     object_base->creature.state_flags |= ACTOR_ASLEEP;
 }

@@ -10,7 +10,7 @@ void update_pulunpa_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
     ActorActionHandler selected_action;
 
     if (update_actor_hop_and_grow(body, position, sprite, actor) != 0) {
-        if (body->action_data.bytes[3] != 0) {
+        if (body->action_data.pulunpa.alternate_variant != 0) {
             selected_action = update_pulunpa_turn;
         } else {
             selected_action = dispatch_monster_actions_without_special;

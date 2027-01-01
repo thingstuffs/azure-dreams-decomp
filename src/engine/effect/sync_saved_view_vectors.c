@@ -6,27 +6,27 @@
 /* Update the four saved vectors and return 1 if any coordinate changed, otherwise return 0. */
 s32 sync_saved_view_vectors(void) {
     GameView *source;
-    SVECTOR *saved;
+    SavedViewVectors *saved;
 
     source = &g_game_work.view;
-    saved = saved_view_vectors.v;
+    saved = &saved_view_vectors;
 
-    if (source->view_offset.parts.vx != saved[0].vx ||
-        source->view_offset.parts.vy != saved[0].vy ||
-        source->view_offset.parts.vz != saved[0].vz ||
-        source->view_rotation_offset.vx != saved[1].vx ||
-        source->view_rotation_offset.vy != saved[1].vy ||
-        source->view_rotation_offset.vz != saved[1].vz ||
-        source->camera_position.vx != saved[2].vx ||
-        source->camera_position.vy != saved[2].vy ||
-        source->camera_position.vz != saved[2].vz ||
-        source->camera_rotation.parts.camera_rotation_x != saved[3].vx ||
-        source->camera_rotation.parts.camera_rotation_y != saved[3].vy ||
-        source->camera_rotation.parts.viewAngle != saved[3].vz) {
-        saved_view_vectors.v[0] = source->view_offset.parts;
-        saved_view_vectors.v[1] = source->view_rotation_offset;
-        saved_view_vectors.v[2] = source->camera_position;
-        saved_view_vectors.v[3] = source->camera_rotation.vector;
+    if (source->view_offset.parts.vx != saved->view_offset.vx ||
+        source->view_offset.parts.vy != saved->view_offset.vy ||
+        source->view_offset.parts.vz != saved->view_offset.vz ||
+        source->view_rotation_offset.vx != saved->view_rotation_offset.vx ||
+        source->view_rotation_offset.vy != saved->view_rotation_offset.vy ||
+        source->view_rotation_offset.vz != saved->view_rotation_offset.vz ||
+        source->camera_position.vx != saved->camera_position.vx ||
+        source->camera_position.vy != saved->camera_position.vy ||
+        source->camera_position.vz != saved->camera_position.vz ||
+        source->camera_rotation.parts.camera_rotation_x != saved->camera_rotation.vx ||
+        source->camera_rotation.parts.camera_rotation_y != saved->camera_rotation.vy ||
+        source->camera_rotation.parts.viewAngle != saved->camera_rotation.vz) {
+        saved_view_vectors.view_offset = source->view_offset.parts;
+        saved_view_vectors.view_rotation_offset = source->view_rotation_offset;
+        saved_view_vectors.camera_position = source->camera_position;
+        saved_view_vectors.camera_rotation = source->camera_rotation.vector;
         return 1;
     }
     return 0;

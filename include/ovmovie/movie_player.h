@@ -21,6 +21,11 @@
 #define MOVIE_RING_SECTORS 32
 #define MOVIE_TALL_PICTURE 225 /* from this height on the player sets its own display environments */
 
+enum MovieFrameWait {
+    MOVIE_WAIT_FOR_SLICES = 0,
+    MOVIE_RELEASE_FRAME_WAIT = 1,
+};
+
 /* Decoding of one frame: the decoder gives the picture in upright slices. */
 typedef struct MovieDecoder {
     u32 *vlc_buffers[2]; /* run-length data, one frame each */
@@ -29,7 +34,7 @@ typedef struct MovieDecoder {
     RECT rect[2]; /* the two pictures in video memory */
     s32 rect_index; /* the one being filled */
     RECT slice; /* the place of the next slice */
-    s32 frame_done;
+    s32 frame_wait_released; /* enum MovieFrameWait */
 } MovieDecoder;
 
 /* Playback work block (movie_work_buffer). */

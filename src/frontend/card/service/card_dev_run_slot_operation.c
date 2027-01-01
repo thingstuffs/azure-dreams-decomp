@@ -34,7 +34,7 @@ s32 card_dev_run_slot_operation(s32 slot_index) {
         s32 channel = card_selected_channel;
 
         card_slot_header_cache[slot_index].marker = 0;
-        dev_card_remaining_8k_blocks[channel != 0] += CARD_SAVE_BLOCKS;
+        dev_card_remaining_8k_blocks[channel != DEV_CARD_PORT_ONE] += CARD_SAVE_BLOCKS;
     }
     return erase_status == CARD_EVENT_DONE;
 }

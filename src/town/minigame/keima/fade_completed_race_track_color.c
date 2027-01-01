@@ -12,12 +12,12 @@ void fade_completed_race_track_color(KeimaFadeState *effect) {
     phase = effect->phase;
     phase_value = effect->phase;
     switch (phase) {
-    case 0:
+    case KEIMA_PANEL_WAIT_CLOSE:
         if (owner->flags & KEIMA_CLOSE_DISPLAYS) {
             effect->phase = phase_value + 1;
         }
         break;
-    case 1:
+    case KEIMA_PANEL_DIM:
         effect->color += 0xFFF7F7F8;
         if (effect->color <= 0x80808) {
             NODE_MARK_REMOVE(effect);

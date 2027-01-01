@@ -7,6 +7,11 @@
 struct ShortLivedSpawnerObject;
 struct ObjectPosition;
 
+enum ShortLivedParticlePhase {
+    SHORT_PARTICLE_ACCELERATE = 0,
+    SHORT_PARTICLE_FADE = 1,
+};
+
 /* The short-lived object creator installs update_effect_motion_and_fade.
  * Its countdown starts at ten; the cleared phase selects motion before fading. */
 typedef struct ShortLivedParticleBody {

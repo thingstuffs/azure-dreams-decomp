@@ -28,9 +28,9 @@ struct SpriteFrameState;
  * the objects the controller allocates for it, then its state halfwords. */
 typedef struct Objects {
     u8 pad0[8];
-    ObjectNodeHeader *main; /* the directional fade object's node */
-    ObjectNodeHeader *extra[2]; /* the two side preview objects' nodes */
-    ObjectNodeHeader *sprite; /* the blink sprite's node (create_selection_blink_sprite) */
+    ObjectNodeHeader *player_preview; /* the directional fade object's node */
+    ObjectNodeHeader *familiar_previews[2]; /* the two side preview objects' nodes */
+    ObjectNodeHeader *blink_cursor; /* the blink sprite's node (create_selection_blink_sprite) */
     u8 pad_18[0x4];
     s16 state;
     s16 target_angle_z;
@@ -106,13 +106,9 @@ typedef struct {
     u8 pad0[0x20];
     u32 *ot;
     u8 pad1[0xC];
-    s32 scale_x;
-    s32 scale_y;
-    s32 scale_z;
-    u8 pad2[4];
-    s32 translation[3];
-    u8 pad3[4];
-    u8 matrix[0x20];
+    VECTOR scale;
+    VECTOR translation;
+    MATRIX matrix;
     RotatedCorner vertices[4];
     s32 depth_cue;
     s32 gte_flag;

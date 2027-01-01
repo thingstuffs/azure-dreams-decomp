@@ -2,9 +2,10 @@
 #define SLUS_WINDOW_CHOICE_DATA_H
 
 #include "common.h"
+#include "shared/entity.h"
+#include "shared/object_node.h"
 #include "engine/window/cursor_body.h"
 #include "engine/window/model.h"
-#include "shared/object_node.h"
 
 /* The three menu-choice constructors pass this record to cursor model setup. */
 extern WindowModel menu_choice_display_data;
@@ -16,7 +17,10 @@ extern WindowModel menu_choice_display_data;
 typedef struct MenuChoiceCursorStorage {
     ObjectNodeHeader node;
     WindowCursorBody body;
-    u32 runtime_storage[0x28];
+    u32 pad_88[27];
+    ObjectPosition position;
+    u32 plain_sprite[NODE_PLAIN_SPRITE_BYTES / 4];
+    u32 pad_124;
 } MenuChoiceCursorStorage;
 
 extern MenuChoiceCursorStorage menu_choice_cursor_storage;

@@ -47,7 +47,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                                           &scratch_page->depth_cue, &scratch_page->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch_page->ot_index;
-    sprite_projection_matrix.t[2] = depth * 4;
+    sprite_projection_matrix.t[2] = depth * SPRITE_Z_PER_OTZ;
     scratch_page->ot_index = depth - BLUME_NEAR_DEPTH;
     scratch_page->ot_index -= depth_bias;
 

@@ -83,12 +83,12 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *p
     effect->vertices[1].z = scratch->rotated[1].vector.vz + position->z.w.i;
     effect->vertices[2].z = scratch->rotated[2].vector.vz + position->z.w.i;
     effect->vertices[3].z = scratch->rotated[3].vector.vz + position->z.w.i;
-    effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
-    effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
-    effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
-    effect->colors[1].c.r -= effect->colors[1].c.r / effect->frames_left;
-    effect->colors[1].c.g -= effect->colors[1].c.g / effect->frames_left;
-    effect->colors[1].c.b -= effect->colors[1].c.b / effect->frames_left;
+    effect->edge_01.c.r -= effect->edge_01.c.r / effect->frames_left;
+    effect->edge_01.c.g -= effect->edge_01.c.g / effect->frames_left;
+    effect->edge_01.c.b -= effect->edge_01.c.b / effect->frames_left;
+    effect->edge_23.c.r -= effect->edge_23.c.r / effect->frames_left;
+    effect->edge_23.c.g -= effect->edge_23.c.g / effect->frames_left;
+    effect->edge_23.c.b -= effect->edge_23.c.b / effect->frames_left;
     frames_left = --effect->frames_left;
     frames_test = frames_left << 16;
 

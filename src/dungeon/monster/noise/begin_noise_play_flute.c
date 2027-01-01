@@ -102,7 +102,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_body->use_linked_position = NOISE_ANCHOR_TARGET;
                 effect_body->reference_position = linked_position;
             }
-            effect_body->direction = actor->creature.facing;
+            effect_body->source_facing_angle = actor->creature.facing;
             effect_sprite = effect_node->sprite;
             anchor_pos = effect_body->reference_position;
             *effect_sprite = *sprite;
@@ -143,7 +143,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 projection.position.vz = coordinate;
                 anchor_depth = RotTransPers(&projection.position, &projection.screen_xy,
                                             &projection.depth_cue, &projection.gte_flag);
-                direction_bias = view_direction_depth_biases[VIEW_DIRECTION(effect_body->direction)];
+                direction_bias = view_direction_depth_biases[VIEW_DIRECTION(effect_body->source_facing_angle)];
                 effect_sprite->depth_bias = effect_depth - anchor_depth - (direction_bias << 1);
                 continue;
             }

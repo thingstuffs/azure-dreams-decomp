@@ -67,7 +67,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_pos
             }
             if (changed != 0) {
                 g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-                queue_view_slot(1);
+                queue_view_slot(CAMERA_PAIR_ROTATION);
                 set_camera_targets(NULL, &dungeon_camera_targets.rotation, 1);
             }
         }
@@ -86,9 +86,9 @@ s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_pos
         }
         if (test_resident_bit(F_end_ending) != 0) {
             if (game_work->controller.pressed & PAD_SECOND(PAD_L1 | PAD_R1)) {
-                animation_tick_scale = 1;
+                animation_tick_scale = ANIMATION_ONE_FIELD;
             } else if (game_work->controller.held & PAD_SECOND(PAD_L2 | PAD_R2)) {
-                animation_tick_scale = 2;
+                animation_tick_scale = ANIMATION_TWO_FIELDS;
             }
         }
     }

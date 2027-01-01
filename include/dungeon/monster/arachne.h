@@ -82,8 +82,8 @@ typedef Vec3s ArachneVertex;
 typedef struct ArachneLineSegmentBody {
     /* PAD: Bytes 0x00-0x19, 0x1E-0x63 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1A];
-    s16 ticks;
-    s16 total_ticks; /* the creator's copy of ticks; not read */
+    s16 ticks_left;
+    s16 total_ticks; /* Initial value of ticks_left. Neither update nor draw reads this copy. */
     u8 pad_1E[0x46];
     ArachneVertex first;
     ArachneVertex second;

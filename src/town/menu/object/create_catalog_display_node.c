@@ -20,7 +20,7 @@ ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
         payload = NODE_BODY(node);
         payload->owner = owner;
         if (init_catalog_display_nodes(payload) != 0) {
-            animation_tick_scale = 1;
+            animation_tick_scale = ANIMATION_ONE_FIELD;
             init_catalog_glyph_cache();
             node->sprite = &payload->links;
             init_catalog_state(payload);

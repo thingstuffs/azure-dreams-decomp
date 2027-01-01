@@ -5,6 +5,7 @@
 #include "town/scene/collision.h"
 #include "shared/sprite_part_command.h"
 
+struct MenuLineBody;
 struct SpriteFrameState;
 
 void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position,
@@ -15,7 +16,7 @@ void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPo
 void init_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void noop_minigame_display_callback(void);
-void D_800223E0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_800223E0(struct MenuLineBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *minigame_reward_total_text;
 extern void *minigame_display_banner_message_address;
 extern CollisionBounds slot_machine_lit_mesh_bounds[];

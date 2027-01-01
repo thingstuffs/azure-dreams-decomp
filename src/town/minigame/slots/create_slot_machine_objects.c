@@ -17,9 +17,6 @@
 #include "engine/node/registration.h"
 #include "script_symbols.h"
 
-#define SLOTS_LAST_REEL 2
-#define SLOTS_OUTER_ROW_MIN_BET 2
-
 /* Create the slot machine, three reels, lever and five payline indicators, and save the palette and image row used
  * by the animation. */
 void create_slot_machine_objects(void) {
@@ -53,7 +50,7 @@ void create_slot_machine_objects(void) {
         init_scene_node_mode_3(&parent_state->scene, position, slot_machine_trigger_bounds);
     }
 
-    child_index = SLOTS_LAST_REEL;
+    child_index = SLOT_REEL_RIGHT;
     reel_update = update_slot_reel;
     do {
         node = alloc_flagged_object_node(NODE_SPRITE);
@@ -67,7 +64,7 @@ void create_slot_machine_objects(void) {
             reel->machine = parent_state;
         }
         child_index--;
-    } while (child_index >= 0);
+    } while (child_index >= SLOT_REEL_LEFT);
 
     node = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != NULL) {
@@ -108,15 +105,15 @@ void create_slot_machine_objects(void) {
             indicator->pay_line = child_index;
             switch (child_index) {
             case PAY_LINE_MIDDLE:
-                indicator->threshold = SLOTS_MIN_BET;
+                indicator->minimum_bet = SLOTS_MIN_BET;
                 break;
             case PAY_LINE_UPPER:
             case PAY_LINE_LOWER:
-                indicator->threshold = SLOTS_OUTER_ROW_MIN_BET;
+                indicator->minimum_bet = SLOTS_OUTER_BET;
                 break;
             case PAY_LINE_FIRST_HIGH:
             case PAY_LINE_SECOND_HIGH:
-                indicator->threshold = SLOTS_MAX_BET;
+                indicator->minimum_bet = SLOTS_MAX_BET;
                 break;
             default:
                 break;

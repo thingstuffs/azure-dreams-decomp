@@ -32,6 +32,17 @@ typedef struct HeldItemAttachment {
     s16 pulse_phase;
 } HeldItemAttachment;
 
+enum HeldItemPhase {
+    HELD_BEGIN_APPROACH = 0,
+    HELD_TRACK_ATTACHMENT = 1
+};
+
+enum HeldItemAttachmentMode {
+    HELD_HIDE_UNTIL_ATTACHED = 0,
+    HELD_REMOVE_IF_MISSING_UNLESS_PULSING = 1,
+    HELD_IGNORE_MISSING_ATTACHMENT = 2
+};
+
 /* HeldItemAttachment.expiry_mode controls what happens when lifetime runs out. */
 enum HeldItemExpiry {
     HELD_EXPIRE_WHEN_DETACHED = 0, /* Remove the attachment when its position is no longer updated */

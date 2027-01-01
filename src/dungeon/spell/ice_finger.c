@@ -30,7 +30,7 @@
 #include "dungeon/data.h"
 
 void (*const ice_finger_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
-const StagedParticleDirectionTable target_effect_direction_steps = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } } };
+const EffectDirectionOffsets target_effect_direction_steps = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } } };
 const RectTable target_particle_texture_rects = { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } };
 
 #include "dungeon/effect/sprite/shared_entries.h"
@@ -209,8 +209,8 @@ void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obje
         effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
-        if (effect->bounced == 0) {
-            effect->bounced = 1;
+        if (effect->scattered_on_contact == 0) {
+            effect->scattered_on_contact = 1;
             effect->velocity_x = (((rand() & 0x7F) << 11) + (-0x20000)) * 2;
             effect->velocity_y = (((rand() & 0x7F) << 11) + (-0x20000)) * 2;
         }
@@ -356,7 +356,7 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
 void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
                                        SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
-    StagedParticleDirectionTable direction_points;
+    EffectDirectionOffsets direction_points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
@@ -366,7 +366,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
     s32 direction_index;
 
     direction_points = target_effect_direction_steps;
-    directions = direction_points.steps;
+    directions = direction_points.entries;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = NODE_BODY(effect);
@@ -395,11 +395,11 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
         motion->velocity_z = -0x60000;
         motion->accel_z = 0x20000;
         direction = directions;
-        direction_index = spell->table_index;
+        direction_index = spell->facing_direction;
         direction += direction_index;
         motion->velocity_x = direction->x << 18;
         direction = directions;
-        direction_index = spell->table_index;
+        direction_index = spell->facing_direction;
         direction += direction_index;
         motion->velocity_y = direction->y << 18;
 
@@ -423,7 +423,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
 /* Spawns an effect with randomized position and direction-based motion. */
 void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
                                    SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z) {
-    StagedParticleDirectionTable points;
+    EffectDirectionOffsets points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
     SpriteFrameState *sprite;
@@ -433,7 +433,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
     s32 point_index;
 
     points = target_effect_direction_steps;
-    point_base = points.steps;
+    point_base = points.entries;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = NODE_BODY(effect);
@@ -462,11 +462,11 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
         motion->velocity_z = -0x60000;
         motion->accel_z = 0x20000;
         point = point_base;
-        point_index = spell->table_index;
+        point_index = spell->facing_direction;
         point += point_index;
         motion->velocity_x = point->x << 18;
         point = point_base;
-        point_index = spell->table_index;
+        point_index = spell->facing_direction;
         point += point_index;
         motion->velocity_y = point->y << 18;
 
@@ -795,7 +795,7 @@ enum StagedParticlesPhase {
 
 /* Update the staged particle effect and clear its actor state when it finishes. */
 void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, SpriteFrameState *sprite_arg) {
-    StagedParticleDirectionTable offsets;
+    EffectDirectionOffsets offsets;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
     StagedParticleEffectBody *effect_body;
@@ -834,7 +834,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
         direction_index = FACING_DIRECTION(actor->creature.facing);
         spell->spell.phase++;
         spell->counter = 0;
-        spell->table_index = direction_index;
+        spell->facing_direction = direction_index;
         create_blue_player_afterimage_spawner(spell, position, sprite_arg);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
@@ -952,8 +952,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                             effect_body->velocity_z = 0xFFF20000;
                             effect_body->accel_z = 0x00020000;
-                            effect_body->velocity_x = offsets.steps[spell->table_index].x << 19;
-                            effect_body->velocity_y = offsets.steps[spell->table_index].y << 19;
+                            effect_body->velocity_x = offsets.entries[spell->facing_direction].x << 19;
+                            effect_body->velocity_y = offsets.entries[spell->facing_direction].y << 19;
                             random = rand();
                             effect_body->velocity_x += 0xFFFC0000 + ((random & 0x1FFF) << 6);
                             random = rand();
@@ -986,8 +986,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect_body->velocity_z = 0xFFF20000;
                                 effect_body->accel_z = 0x00020000;
-                                effect_body->velocity_x = offsets.steps[spell->table_index].x << 18;
-                                effect_body->velocity_y = offsets.steps[spell->table_index].y << 18;
+                                effect_body->velocity_x = offsets.entries[spell->facing_direction].x << 18;
+                                effect_body->velocity_y = offsets.entries[spell->facing_direction].y << 18;
                                 random = rand();
                                 effect_body->velocity_x += 0xFFF80000 + ((random & 0x3FFF) << 6);
                                 random = rand();

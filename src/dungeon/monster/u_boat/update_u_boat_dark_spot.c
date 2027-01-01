@@ -28,7 +28,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
     u8 *frame_table;
 
     entity = effect->owner;
-    source_position = effect->source;
+    source_position = effect->owner_position;
     old_angle = sprite->angle_z;
     owner_header = NODE_HEADER(entity);
     owner_sprite = owner_header->sprite;

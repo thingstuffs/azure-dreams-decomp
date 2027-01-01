@@ -78,7 +78,7 @@ typedef struct QuarterColorFadeBody {
     u8 pad[0x38];
     s16 timer;
     s16 divisor;
-    s16 phase;
+    s16 animation_ticks;
 } QuarterColorFadeBody;
 
 void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

@@ -33,7 +33,7 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
             if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
                 property_flags |= ACTOR_CONFUSION_ROLLED;
                 actor->creature.property_flags = property_flags;
-                actor->creature.facing += (generate_random_value() & 7) << 9;
+                actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         }
         message_start = get_unused_text_buffer();

@@ -65,8 +65,8 @@ void reset_cd_command_retry_state(void) {
     cd_verify_read_tail = 0;
     cd_last_requested_location = 0;
     cd_stream_status_latch = 0;
-    cd_driver_prefix[0].counter1 = 0;
-    cd_driver_prefix[0].counter2 = 0;
+    cd_driver_prefix[0].retry_window_count = 0;
+    cd_driver_prefix[0].cumulative_retry_count = 0;
 }
 
 /* CdCommandParameters.stream_flag controls whether ReadS publishes readiness. */
@@ -166,12 +166,12 @@ CdQueueEntry *Control_CD(s32 event_code, void *event_data, void *payload) {
     return NULL;
 }
 
-/* Increment both retry counters, resetting counter1 and initializing the CD when counter1 reaches 0x401. */
+/* Increment both retry counters. When retry_window_count reaches 0x401, reset it and initialize the CD. */
 void cd_inc_retry_counters(void) {
-    cd_driver_prefix[0].counter2++;
-    cd_driver_prefix[0].counter1++;
-    if (cd_driver_prefix[0].counter1 >= 0x401) {
-        cd_driver_prefix[0].counter1 = 0;
+    cd_driver_prefix[0].cumulative_retry_count++;
+    cd_driver_prefix[0].retry_window_count++;
+    if (cd_driver_prefix[0].retry_window_count >= 0x401) {
+        cd_driver_prefix[0].retry_window_count = 0;
         CdInit();
     }
 }
@@ -580,7 +580,7 @@ process_queue:
 
 finish:
     if ((frame_counter_halfword_alias[0] & CD_RETRY_WINDOW_MASK) == 0)
-        cd_driver_prefix[0].counter1 = 0;
+        cd_driver_prefix[0].retry_window_count = 0;
     cd_command_read_index &= CD_QUEUE_LENGTH - 1;
 }
 
@@ -644,8 +644,8 @@ s32 query_validated_cd_sector_with_retry(void) {
     u8 *recovery_state;
     s32 result;
 
-    saved_command_result = cd_command_result.first_word;
-    cd_command_result.first_word = 0;
+    saved_command_result = cd_command_result.recovery_prefix;
+    cd_command_result.recovery_prefix = 0;
 
     if (CdSync(CD_SYNC_POLL, sync_result) != CdlComplete) {
         return 0;
@@ -685,7 +685,7 @@ L8003F3A4:
             cd_set_mode_with_retry();
             goto L8003F3A4;
         }
-        cd_command_result.first_word = saved_command_result;
+        cd_command_result.recovery_prefix = saved_command_result;
         retries_left = 0x10;
     }
 
@@ -718,17 +718,17 @@ int identity_int(int value) {
 }
 
 /* Return the four words that sound_set_cd_cue_parameters has set. */
-int *read_sound_stream_cue_pointer(void) {
-    return cd_cue_parameters;
+CdCueParameters *read_sound_stream_cue_pointer(void) {
+    return &cd_cue_parameters;
 }
 
 /* Copies the four supplied words into cd_cue_parameters in order. */
 void sound_set_cd_cue_parameters(int attenuation_mode, int base_sector, int channel_and_from, int file_and_to) {
-    s32 *cue = cd_cue_parameters;
-    cue[CD_CUE_ATTENUATION] = attenuation_mode;
-    cue[CD_CUE_BASE_SECTOR] = base_sector;
-    cue[CD_CUE_CHANNEL_AND_START] = channel_and_from;
-    cue[CD_CUE_FILE_AND_END] = file_and_to;
+    CdCueParameters *cue = &cd_cue_parameters;
+    cue->attenuation_mode = attenuation_mode;
+    cue->base_sector = base_sector;
+    cue->channel_and_start = channel_and_from;
+    cue->file_and_end = file_and_to;
 }
 
 /* Returns the disc position as a sector number; the drive is asked for it only when its last command is complete. */

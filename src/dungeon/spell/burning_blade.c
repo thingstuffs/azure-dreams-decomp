@@ -53,7 +53,7 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
         upload_rect.words[1] = RECT_WORD(32, 32);
         draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         upload_rect.words[0] = RECT_WORD(864, 256);
-        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, ELLIPSE_CLEAR_RECT,
+        draw_textured_ellipse(&directional_actor_effect_ellipse_parameters, &upload_rect, ELLIPSE_CLEAR_RECT,
                               ELLIPSE_OPAQUE);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_arcing_sprite_with_trail(NODE_HEADER(effect->spell.caster), effect->spell.context, NULL, NULL);

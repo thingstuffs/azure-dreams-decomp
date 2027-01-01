@@ -15,9 +15,9 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/effect/mesh/render_map_cell_mesh.c	draw_map_cell_mesh	3	SetColorMatrix,SetLightMatrix,build_screen_outline
 -Wincompatible-pointer-types	src/dungeon/spell/deowall.c	project_shaded_points_to_ordering_table	1	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/deowall.c	transform_and_queue_mesh_primitives	1	SetDrawMode
--Wincompatible-pointer-types	src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	2	RotTransPers,SetDrawMode
--Wincompatible-pointer-types	src/dungeon/effect/mesh/wave.c	draw_wave_distorted_sprite	2	SetPriority
--Wincompatible-pointer-types	src/dungeon/effect/mesh/wave.c	draw_wave_sprite_in_draw_area	1	SetDrawArea
+-Wincompatible-pointer-types	src/dungeon/spell/losleep.c	draw_linked_brightness_points	2	RotTransPers,SetDrawMode
+-Wincompatible-pointer-types	src/dungeon/spell/losleep.c	draw_wave_distorted_sprite	2	SetPriority
+-Wincompatible-pointer-types	src/dungeon/spell/losleep.c	draw_wave_sprite_in_draw_area	1	SetDrawArea
 -Wincompatible-pointer-types	src/dungeon/spell/breath/draw_ball_effect_points.c	draw_ball_effect_points	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/lodown.c	draw_dimmed_height_effect_points	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/lodown.c	update_shuffled_rect_clear_effect	1	LoadImage
@@ -42,8 +42,8 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/spell/heat_wave.c	update_heat_wave_spell	6	RotMatrix,compute_direction_angles_between_points
 -Wincompatible-pointer-types	src/dungeon/spell/ladown/mirrored_sprites_and_target_fade.c	update_tiled_fade_effect	4	LoadImage,StoreImage
 -Wincompatible-pointer-types	src/dungeon/spell/fire_shoot.c	build_offset_transform	3	RotMatrix,transform_vector_with_saved_matrix
--Wincompatible-pointer-types	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_linked_shaded_tiles	2	RotTransPers,SetDrawMode
--Wincompatible-pointer-types	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_textured_effect_parts	14	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix,SetRotMatrix,SetTransMatrix
+-Wincompatible-pointer-types	src/dungeon/spell/lesleep.c	draw_linked_shaded_tiles	2	RotTransPers,SetDrawMode
+-Wincompatible-pointer-types	src/dungeon/spell/lesleep.c	draw_textured_effect_parts	14	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix,SetRotMatrix,SetTransMatrix
 -Wincompatible-pointer-types	src/dungeon/spell/fire_shoot.c	build_sprite_frame_matrix	1	ScaleMatrix
 -Wincompatible-pointer-types	src/dungeon/spell/lobind/project_linked_vertical_point_quads.c	project_linked_vertical_point_quads	3	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/lasleep/clipped_sprite_wave_rendering.c	draw_effect_and_restore_clip	1	SetDrawArea
@@ -52,7 +52,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/spell/leblind.c	project_linked_shaded_points	3	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/spell/aqua_wheel.c	draw_linked_sprite_effect_quads	2	RotTransPers,SetPolyFT4
 -Wincompatible-pointer-types	src/dungeon/spell/noabreath.c	draw_jittered_triangle_trails	5	RotTransPers,SetDrawMode
--Wincompatible-pointer-types	src/dungeon/effect/travel/tint_and_advance_effect.c	queue_projected_point_primitives	3	RotTransPers,SetDrawMode
+-Wincompatible-pointer-types	src/dungeon/spell/deamirror.c	queue_projected_point_primitives	3	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/item/create_positioned_view_marker.c	draw_linked_particle_effect_primitives	6	RotTransPers
 -Wincompatible-pointer-types	src/dungeon/item/create_positioned_view_marker.c	draw_particle_emitter_quads	5	RotTransPers,SetPolyG4
 -Wincompatible-pointer-types	src/dungeon/level/setup.c	init_dungeon_view	1	SetColorMatrix

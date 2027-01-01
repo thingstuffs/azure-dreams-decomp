@@ -65,7 +65,7 @@ void update_emote_motion(struct TownObjectRecord *object, ObjectPosition *positi
 void update_position_and_handle_ground_contact(struct TownObjectRecord *object, ObjectPosition *position,
                                                struct SpriteFrameState *sprite);
 
-/* create_preset_sprite_object.c */
+/* emote_sprite_object.c */
 ObjectNodeHeader *create_preset_sprite_object(ObjectPosition *position);
 
 /* create_timed_effect_object.c */

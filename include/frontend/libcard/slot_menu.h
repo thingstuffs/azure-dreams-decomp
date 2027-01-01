@@ -3,6 +3,12 @@
 #include "common.h"
 #include "frontend/libcard/menu_callbacks.h"
 #include "frontend/card/save_slot.h"
+
+enum CardSlotCommand {
+    CARD_SLOT_COMMAND_LOAD = 0,
+    CARD_SLOT_COMMAND_COPY = 1,
+    CARD_SLOT_COMMAND_DELETE = 2
+};
 typedef struct CardSlotMenuState {
     struct ObjectNodeHeader *backdrop;
     struct ObjectNodeHeader *slots[CARD_SLOT_COUNT];
@@ -17,7 +23,7 @@ typedef struct CardSlotMenuState {
     s32 dialog_response;
     s32 countdown;
     s32 progress_dialog_active;
-    s32 selected_command; /* +0x44: command row cursor, wrapped over three commands by card_boot_handle_slot_selection_input; indexes the card_boot_dispatch_selected_menu_action table */
+    s32 selected_command; /* enum CardSlotCommand */
     s32 slot_focus;
     s32 unk_4C;
 } CardSlotMenuState;

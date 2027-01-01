@@ -12,7 +12,8 @@ void suspend_sequence_slot(s16 slot_index) {
 
     audio_update_guard = AUDIO_UPDATE_BUSY;
     for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
-        if (audio_voice_records[entry_index].channel < 0x10U && audio_voice_records[entry_index].active != 0) {
+        if (audio_voice_records[entry_index].channel < AUDIO_CHANNEL_COUNT &&
+            audio_voice_records[entry_index].slot_state != VOICE_SLOT_FREE) {
             request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
             request.voice = audio_voice_masks[entry_index];
             request.volume.left = 0;

@@ -41,50 +41,26 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     void *message_end;
     void *text_root;
     u8 *text_cursor;
-    s16 timer;
-    s32 camera_angle;
-    s32 signed_angle;
-    s32 step_facing;
-    s32 item_z; /* The height of the item is computed in this local because the original does it so. */
 
     switch (body->actor.action_phase) {
     case PLAYER_ITEM_ALIGN:
         if (body->actor.action_id == PLAYER_STATE_USE_ITEM) {
-            SpriteFrameState *anim_sprite = sprite;   /* This local is needed to match the original. */
-            u8 *anim_table = player_carry_frames;
-
-            anim_sprite->frameTable = anim_table;
-            set_sprite_animation_frame(
-                anim_sprite,
-                anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                0,
-                PLAYER_SPRITE_SLOT);
+            sprite->frameTable = player_carry_frames;
+            set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                       0, PLAYER_SPRITE_SLOT);
             body->actor.action_phase++;
             return;
         }
 
-                   /* The locals here are needed to match the original. */
-        camera_angle = g_game_work.view.camera_rotation.parts.viewAngle;
-        signed_angle = actor->creature.facing;
-
-                       /* BYTES: The facing is read as a u16. */
-        step_facing = (u16)actor->creature.facing;
-        if (NEAREST_DIRECTION(camera_angle + signed_angle) == VIEW_DIRECTION_FRONT) {
-            u8 *anim_table;
-            SpriteFrameState *anim_sprite = sprite;
-            anim_table = player_carry_frames;   /* anim_table is a separate local to match the original. */
-
-            anim_sprite->frameTable = anim_table;
-            set_sprite_animation_frame(
-                anim_sprite,
-                anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                0,
-                PLAYER_SPRITE_SLOT);
+        if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
+            sprite->frameTable = player_carry_frames;
+            set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                       0, PLAYER_SPRITE_SLOT);
             body->actor.action_phase++;
             return;
         }
 
-        actor->creature.facing = step_facing + ANGLE_STEP;
+        actor->creature.facing += ANGLE_STEP;
         return;
     case PLAYER_ITEM_DISPLAY:
         if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 0) == NULL &&
@@ -108,12 +84,10 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 } else {
                     effect_position->x.w.i += offset.vx;
                     effect_position->y.w.i += offset.vy;
-                    item_z = (u16)offset.vz;
-                    item_z += (u16)actor->creature.ground_height;
-                    effect_position->z.w.i = item_z;
+                    effect_position->z.w.i = offset.vz + actor->creature.ground_height;
                 }
                 effect->lifetime = 30;
-                effect->attachment_mode = 2;
+                effect->attachment_mode = HELD_IGNORE_MISSING_ATTACHMENT;
                 effect->source_sprite = sprite;
                 effect->target_position = target_position;
                 effect->item = &body->shown_item;
@@ -145,16 +119,13 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         return;
     case PLAYER_ITEM_COMPLETE:
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
-            (timer = body->actor.action_timer - 1,
-             body->actor.action_timer = timer,
-             timer <= 0)) {
+            --body->actor.action_timer <= 0) {
             if (body->pending_item_action != NULL) {
                 begin_deferred_player_item_effect(&body->actor, target_position, sprite, actor);
                 return;
             }
             advance_party_turn_fractions(actor->creature.next_actor_header);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
-                           /* Written this way to match the original; the simpler form does not. */
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             body->actor.action_callback.player_handler = handle_player_input;
         }

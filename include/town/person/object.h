@@ -122,7 +122,7 @@ void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosit
                                 struct SpriteFrameState *sprite);
 void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion);
-void *create_gray_sprite_following_owner(struct ObjectNodeHeader *owner);
+struct ObjectNodeHeader *create_gray_sprite_following_owner(struct ObjectNodeHeader *owner);
 
 /* init_chappie_town_item.c */
 void init_chappie_town_item(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

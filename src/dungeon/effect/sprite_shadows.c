@@ -85,7 +85,7 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                                    &scratch_view->depth_cue, &scratch_view->gte_flag);
     scratch_view->sort_depth = projected_depth;
     projection_matrix = &sprite_projection_matrix;
-    projection_matrix->t[2] = projected_depth * 4;
+    projection_matrix->t[2] = projected_depth * SPRITE_Z_PER_OTZ;
     biased_depth = projected_depth - 7;
     ot_index = biased_depth - depth_bias;
     scratch_view->sort_depth = ot_index;
@@ -94,8 +94,8 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         PushMatrix();
 
         base_z = scratch_view->position.vz;
-        scratch_view->screen_origin.point.x -= 160;
-        scratch_view->screen_origin.point.y -= 120;
+        scratch_view->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+        scratch_view->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
         scale = ((position->z.w.i - base_z) << 5) + ONE;
         scratch_view->input.vz = scale;
         if (scale < 0) {

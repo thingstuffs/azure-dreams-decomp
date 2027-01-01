@@ -14,6 +14,6 @@ void card_dev_handle_format_answer(CardChooserBody *chooser) {
     }
     chooser->format_countdown = 1;
     card_dev_show_formatting_progress(NODE_HEADER(chooser), &chooser->wait_notice_state);
-    chooser->wait_notice_state = 1;
+    chooser->wait_notice_state = CARD_WAIT_HOLD;
     NODE_HEADER(chooser)->update_callback = decrement_card_menu_countdown;
 }

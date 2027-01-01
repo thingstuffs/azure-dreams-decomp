@@ -30,7 +30,7 @@ void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, Tow
         entry = &entries[index];
         group = (entry->flags >> OBJECT_SET_GROUP_SHIFT) & OBJECT_SET_GROUP_MASK;
         bank = (entry->flags >> OBJECT_SET_BANK_SHIFT) & 1;
-        if (town_scene_root->banks[bank][group].marked != 0 || bank != 0) {
+        if (town_scene_root->banks[bank][group].referenced_by_lot != 0 || bank != 0) {
             if (entry->cd_header != NULL) {
                 choice = find_first_zero_choice_predicate(entry);
                 entry->flags = (entry->flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);

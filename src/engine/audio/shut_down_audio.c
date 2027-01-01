@@ -8,7 +8,7 @@
 void shut_down_audio(void) {
     s16 bank_slot;
 
-    if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
+    if (sound_playback_state.playback_flags & SOUND_SEQUENCE_PLAYING) {
         handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
     }
 

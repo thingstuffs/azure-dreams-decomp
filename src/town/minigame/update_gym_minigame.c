@@ -229,14 +229,15 @@ void update_gym_minigame(GymState *state_obj) {
 
                 INIT_GYM_SCORE(obj, thrown_object, object_sprite);
                 lane_roll = rand();
-                thrown_object->target = lane_roll % GYM_LANE_COUNT;
+                thrown_object->target_lane = lane_roll % GYM_LANE_COUNT;
                 thrown_object->timer = (rand() & 0x1F) + 0x20;
                 position = obj->position;
                 position->x.v = WORLD_UNITS(672);
                 position->y.v = WORLD_UNITS(896);
                 position->z.v = WORLD_UNITS(-64);
                 position->velocity_x.v =
-                    (((gym_lane_positions[thrown_object->target] + thrown_object->target * 8) << 16) - position->x.v) /
+                    (((gym_lane_positions[thrown_object->target_lane] + thrown_object->target_lane * 8) << 16) -
+                     position->x.v) /
                     thrown_object->timer;
                 position->velocity_z.v = WORLD_UNITS(-12);
                 position->velocity_y.v = 0x180000 / thrown_object->timer;
@@ -266,14 +267,15 @@ void update_gym_minigame(GymState *state_obj) {
             if (obj != NULL) {
 
                 INIT_GYM_SCORE(obj, thrown_object, object_sprite);
-                thrown_object->target = GYM_LANE_CENTER;
+                thrown_object->target_lane = GYM_LANE_CENTER;
                 thrown_object->timer = 32;
                 position = obj->position;
                 position->x.v = WORLD_UNITS(672);
                 position->y.v = WORLD_UNITS(896);
                 position->z.v = WORLD_UNITS(-64);
                 position->velocity_x.v =
-                    (((gym_lane_positions[thrown_object->target] + thrown_object->target * 8) << 16) - position->x.v) /
+                    (((gym_lane_positions[thrown_object->target_lane] + thrown_object->target_lane * 8) << 16) -
+                     position->x.v) /
                     thrown_object->timer;
                 position->velocity_z.v = WORLD_UNITS(-12);
                 position->velocity_y.v = 0x180000 / thrown_object->timer;

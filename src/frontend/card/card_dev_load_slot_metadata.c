@@ -14,7 +14,7 @@ s32 card_dev_load_slot_metadata(s32 slot_index) {
 
     result = 1;
     card_dev_build_slot_path(slot_path, slot_index);
-    if (card_selected_channel != 0) {
+    if (card_selected_channel != DEV_CARD_PORT_ONE) {
         directory_count = dev_card_directory_counts + 1;
     } else {
         directory_count = dev_card_directory_counts;

@@ -52,7 +52,7 @@ s32 randomize_race_track_payout_factors(void);
 /* play_overlay_height_sound.c */
 void play_overlay_height_sound(void);
 
-/* shop_entry_flags.c */
+/* entry_selection.c */
 struct GridMenuObject;
 void toggle_selected_entry_flag(struct GridMenuObject *grid);
 s32 sum_flagged_entry_prices(struct DungeonItemEntry *item, s32 mode);

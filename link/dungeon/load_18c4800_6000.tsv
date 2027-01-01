@@ -1,27 +1,25 @@
-#{"a":0,"d":{"c":"dungeon","e":"ledger/instance_load_regions.jsonl: validated dungeon loader arithmetic (a1=0; selector 1..63); docs/evidence/dungeon_gap_183a800.json","i":"dungeon/load_18c4800_6000","n":24576,"o":25970688,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[1964,0,2624,40,19948,0,0],"v":2147631104},"p":[{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: audit+noncode_confirmed","hash_size":16},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ptrtab"},{"census_label":"proven_code"},{"census_label":"strongly_code"},{"type":"typing pending"}],"s":"azure-clean.bytemap.tsv.v1","z":1}
+#{"a":0,"d":{"c":"dungeon","e":"ledger/instance_load_regions.jsonl: validated dungeon loader arithmetic (a1=0; selector 1..63); docs/evidence/dungeon_gap_183a800.json","i":"dungeon/load_18c4800_6000","n":24576,"o":25970688,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[2004,0,2624,0,19948,0,0],"v":2147631104},"p":[{"census_label":"proven_code"},{"census_label":"strongly_code"},{"type":"typing pending"}],"s":"azure-clean.bytemap.tsv.v1","z":1}
 o	n	k	r	h	x
-25970688	8	a	census:audit+noncode_confirmed	40617a7a62997fbf8c02e8af359f06d6a3444c58927d28a9431bcbaa14274fac	0
-25970696	32	a	census:format:ptrtab	09c4c61680ceb63b359eb966171f61440073d372097d8f9af093741f71c6839c	1
-25970728	1964	r	census:c_row		2
-25972692	256	r	census:T2_framed_ref:jtbl+ptr		3
-25972948	52	r	census:T1_twin		3
-25973000	4	r	census:T2_framed_ref:jtbl+ptr		3
-25973004	140	r	census:T1_twin		3
-25973144	44	r	census:T2_framed_ref:jtbl+ptr		3
-25973188	68	r	census:T1_twin		3
-25973256	44	r	census:T2_framed_ref:jtbl+ptr		3
-25973300	52	r	census:T1_twin		3
-25973352	184	r	census:T2_framed_ref:jtbl+ptr		3
-25973536	236	r	census:T1_twin		3
-25973772	4	r	census:T2_framed_ref:jtbl+ptr		3
-25973776	64	r	census:T1_twin		3
-25973840	8	r	census:T2_framed_ref:jtbl+ptr		3
-25973848	108	r	census:T1_twin		3
-25973956	12	r	census:T2_framed_ref:jtbl+ptr		3
-25973968	124	r	census:T1_twin		3
-25974092	852	r	census:T2_framed_ref:jtbl+ptr		3
-25974944	60	r	census:T1_twin		3
-25975004	248	r	census:T2_framed_ref:jtbl+ptr		3
-25975252	64	r	census:T1_twin		3
-25975316	44	d	census:noncode:decode		4
-25975360	19904	d	census:noncode:entropy:unplaced		4
+25970688	2004	r	census:c_row		0
+25972692	256	r	census:T2_framed_ref:jtbl+ptr		1
+25972948	52	r	census:T1_twin		1
+25973000	4	r	census:T2_framed_ref:jtbl+ptr		1
+25973004	140	r	census:T1_twin		1
+25973144	44	r	census:T2_framed_ref:jtbl+ptr		1
+25973188	68	r	census:T1_twin		1
+25973256	44	r	census:T2_framed_ref:jtbl+ptr		1
+25973300	52	r	census:T1_twin		1
+25973352	184	r	census:T2_framed_ref:jtbl+ptr		1
+25973536	236	r	census:T1_twin		1
+25973772	4	r	census:T2_framed_ref:jtbl+ptr		1
+25973776	64	r	census:T1_twin		1
+25973840	8	r	census:T2_framed_ref:jtbl+ptr		1
+25973848	108	r	census:T1_twin		1
+25973956	12	r	census:T2_framed_ref:jtbl+ptr		1
+25973968	124	r	census:T1_twin		1
+25974092	852	r	census:T2_framed_ref:jtbl+ptr		1
+25974944	60	r	census:T1_twin		1
+25975004	248	r	census:T2_framed_ref:jtbl+ptr		1
+25975252	64	r	census:T1_twin		1
+25975316	44	d	census:noncode:decode		2
+25975360	19904	d	census:noncode:entropy:unplaced		2

@@ -86,7 +86,7 @@ ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_univern_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        body->height_offset.parts.high = -48;
+        body->height_offset.w.i = -UNIVERN_MIN_CLEARANCE;
         body->tail.scratch.univern.bob_frame = 0;
         body->action_count = 1;
         body->action_state_flags |= UNIVERN_HOVER_SETTLED;
@@ -183,7 +183,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
     } else {
         actor->fall_ticks = 0;
     }
-    actor->height_offset.value += position->velocity_z.v;
+    actor->height_offset.v += position->velocity_z.v;
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -246,7 +246,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              actor_state->creature.ground_height - HEIGHT_STEP) -
                                actor_state->creature.ground_height;
-                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.parts.high, floor_offset);
+                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.w.i, floor_offset);
             }
         } else {
             saved_action_state_flags = actor->action_state_flags;
@@ -256,8 +256,8 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
                 ground_offset = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                actor_state->creature.ground_height - HEIGHT_STEP)) -
                                 actor_state->creature.ground_height;
-                if (ground_offset < actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high = ground_offset;
+                if (ground_offset < actor->height_offset.w.i) {
+                    actor->height_offset.w.i = ground_offset;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor_state->creature.state_flags |= ACTOR_GROUNDED;
@@ -274,14 +274,14 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
 
         if (!((actor_state->creature.state_flags & ~ACTOR_GROUNDED) & ACTOR_HOVERING)) {
             actor->tail.scratch.univern.bob_frame = 0;
-            actor->height_offset.parts.high -= bob;
+            actor->height_offset.w.i -= bob;
             bob = 0;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_offset = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                actor_state->creature.ground_height - HEIGHT_STEP)) -
                                 actor_state->creature.ground_height;
-                if (ground_offset < actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high = ground_offset;
+                if (ground_offset < actor->height_offset.w.i) {
+                    actor->height_offset.w.i = ground_offset;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor_state->creature.state_flags |= ACTOR_GROUNDED;
@@ -317,7 +317,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              actor_state->creature.ground_height - HEIGHT_STEP) -
                                actor_state->creature.ground_height;
-                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.parts.high, floor_offset);
+                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.w.i, floor_offset);
             }
         }
 
@@ -330,11 +330,11 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
         new_ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                            actor_state->creature.ground_height - HEIGHT_STEP));
         if (new_ground_height < TERRAIN_NO_FLOOR) {
-            actor->height_offset.parts.high += actor_state->creature.ground_height - new_ground_height;
+            actor->height_offset.w.i += actor_state->creature.ground_height - new_ground_height;
             actor_state->creature.ground_height = new_ground_height;
         }
     }
-    position->z.w.i = actor_state->creature.ground_height + actor->height_offset.parts.high + bob;
+    position->z.w.i = actor_state->creature.ground_height + actor->height_offset.w.i + bob;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 #include "dungeon/monster/univern.h"
@@ -838,11 +838,11 @@ void walk_univern_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
             /* In a fast turn the height is set to HOVER_HEIGHT; the hover update moves it back toward its usual
              * range in later frames. */
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = HOVER_HEIGHT;
+                body->height_offset.w.i = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }
 #include "dungeon/monster/univern.h"
@@ -946,7 +946,7 @@ void update_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case UNIVERN_ATTACK_DIVE:
-        body->height_offset.value += WORLD_UNITS(8);
+        body->height_offset.v += WORLD_UNITS(8);
         position->velocity_x.v += step_x << 18;
         position->velocity_y.v += step_y << 18;
         if (body->action_timer == 2) {
@@ -961,12 +961,12 @@ void update_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case UNIVERN_ATTACK_LAND:
-        body->height_offset.value += WORLD_UNITS(8);
+        body->height_offset.v += WORLD_UNITS(8);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         SELECT_VIEW_FRAMES(sprite, univern_attack_landing_direction_frames, actor->creature.facing);
         position->velocity_z.v = 0;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase = UNIVERN_ATTACK_RETURN;
@@ -1131,7 +1131,7 @@ void update_univern_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         return;
 
     case ACTOR_WIND_UP_SPELL_WIND_UP:
-        body->height_offset.parts.high += (-0x60 - body->height_offset.parts.high) >> 3;
+        body->height_offset.w.i += (-0x60 - body->height_offset.w.i) >> 3;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(sprite, univern_spell_cast_direction_frames, actor->creature.facing);
             body->action_timer = state_index;
@@ -1149,8 +1149,8 @@ void update_univern_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
 
     /* fallthrough */
     case ACTOR_WIND_UP_SPELL_FINISH:
-        body->height_offset.parts.high +=
-            (-0x30 - body->height_offset.parts.high) >> 3;
+        body->height_offset.w.i +=
+            (-UNIVERN_MIN_CLEARANCE - body->height_offset.w.i) >> 3;
         body->action_timer--;
         if (body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
@@ -1302,7 +1302,7 @@ void update_univern_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         actor->creature.state_flags |= ACTOR_HOVERING;
@@ -1439,7 +1439,7 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *position, Sprite
     switch (body->action_phase) {
     case UNIVERN_SLEEP_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             SELECT_VIEW_FRAMES(sprite, univern_sleep_direction_frames, actor->creature.facing);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             body->action_phase = UNIVERN_SLEEP_WAIT;
@@ -1460,10 +1460,10 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *position, Sprite
         if (position->velocity_z.v < WORLD_UNITS(16)) {
             position->velocity_z.v += WORLD_UNITS(2);
         }
-        if (body->height_offset.value < 0) {
+        if (body->height_offset.v < 0) {
             return;
         }
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, univern_sleep_direction_frames, actor->creature.facing);
         update_actor_status_and_mp(actor);

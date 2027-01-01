@@ -1,0 +1,22 @@
+{
+  "module": "town_menu_emote_sprite_object",
+  "ledger_group": {
+    "container": "town",
+    "module": "emote_sprite_object.c",
+    "module_index": 134261
+  },
+  "members": [
+    "town/func_800A9D78",
+    "town/func_800A9DF4",
+    "town/func_800A9E58"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred: the routines stand side by side on the disc, and those that only this file calls are town/func_800A9D78 (call locality).",
+    "Decision 72: inferred (adjacency, call locality).",
+    "Members are the contiguous registered home rows 0x29D78..0x29E84 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

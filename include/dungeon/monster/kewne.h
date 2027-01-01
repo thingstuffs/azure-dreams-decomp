@@ -94,7 +94,7 @@ extern u8 kewne_ellipse_attack_strike_direction_frames[8];
 extern u16 kewne_spell_id_and_combined_flag;
 extern u8 kewne_lunge_attack_direction_frames[];
 extern SpritePartCommand kewne_linked_child_sprite_source[1];
-extern u8 kewne_linked_ellipse_parameters[12];
+extern struct DungeonParameters kewne_linked_ellipse_parameters;
 extern u8 kewne_trail_attack_leap_direction_frames[];
 extern u8 kewne_trail_attack_recover_direction_frames[];
 extern u8 kewne_trail_attack_start_direction_frames[];

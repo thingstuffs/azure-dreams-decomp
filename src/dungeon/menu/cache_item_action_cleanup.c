@@ -1,3 +1,4 @@
+/* Restore or remove the selection menu when an item dialog closes, and handle cancellation of a standalone floor exit prompt. */
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_selection.h"
 #include "shared/audio_commands.h"
@@ -17,8 +18,8 @@ ObjectNodeHeader *release_action_node(ObjectNodeHeader *node) {
 }
 
 /* When the owner's selection menu is ready, mark this menu for removal. */
-void *ensure_action_close(CachedItemActionMenu *menu) {
-    void *selection = ensure_selection_menu_and_register_draw(menu->owner);
+ObjectNodeHeader *ensure_action_close(CachedItemActionMenu *menu) {
+    ObjectNodeHeader *selection = ensure_selection_menu_and_register_draw(menu->owner);
 
     if (selection != NULL) {
         NODE_MARK_REMOVE(menu);

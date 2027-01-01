@@ -7,7 +7,7 @@
  * to close. */
 void update_color_channel_entry(MainTitleValueEntry *entry) {
     SettingsScreenBody *owner = entry->owner;
-    s32 value_index = entry->index;
+    s32 value_index = entry->slider_index;
     s16 scaled_value;
 
     scaled_value = owner->color_channels[value_index] >> 2;

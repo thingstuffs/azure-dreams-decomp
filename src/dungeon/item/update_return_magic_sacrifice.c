@@ -50,6 +50,7 @@ static __inline__ void release_sacrifice_tile(SpriteFrameState *coords, u32 stat
 
 /* Advance the object effect through fading, tile cleanup, and completion. */
 void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    u32 *object_flags;
     ReturnMagicClipDraw effect_args;
     s32 town_slot;
     DungeonItemEntry *familiar_item;
@@ -63,10 +64,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
     ObjectNodeHeader *object_base;
 
     ObjectPosition *actor_position;
-    u16 fade_flags;
     ActorRecord *effect_source_actor;
-    s32 player_list_flags;
-    s32 actor_list_flags;
 
     switch (effect->phase) {
     case RETURN_SACRIFICE_INIT:
@@ -142,12 +140,11 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
                                      RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == NULL) {
             return;
         }
-        NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
-        /* BYTES: the word is read once and stored for each node; NODE_MARK_REMOVE reads it again. */
-        player_list_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = player_list_flags;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = player_list_flags;
+        object_flags = &object_flag_block.flags;
+        NODE_SET_REMOVE(effect->actor);
+        *object_flags |= OBJECT_REMOVE_PENDING;
+        NODE_SET_REMOVE(effect);
+        *object_flags |= OBJECT_REMOVE_PENDING;
         return;
     case RETURN_SACRIFICE_ACTOR_EFFECT:
         tile_sprite = NODE_HEADER(effect->actor)->sprite;
@@ -174,14 +171,12 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             release_sacrifice_tile(tile_sprite, state_flags);
         }
         unlink_entity_node(effect->actor);
-        NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
-        /* BYTES: the word is read once, and stored before the mark of the picture; NODE_MARK_REMOVE differs. */
-        fade_flags = return_magic_fade_object->flags | NODE_REMOVE;
-        actor_list_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = actor_list_flags;
-        return_magic_fade_object->flags = fade_flags;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = actor_list_flags;
+        object_flags = &object_flag_block.flags;
+        NODE_SET_REMOVE(effect->actor);
+        *object_flags |= OBJECT_REMOVE_PENDING;
+        return_magic_fade_object->flags |= NODE_REMOVE;
+        NODE_SET_REMOVE(effect);
+        *object_flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
         return;

@@ -130,8 +130,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     priority_packet = render_state->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
-    scratch->screen_origin.point.x = screen_pos[0] - 160;
-    scratch->screen_origin.point.y = screen_pos[1] - 120;
+    scratch->screen_origin.point.x = screen_pos[0] - SPRITE_GEOM_OFFSET_X;
+    scratch->screen_origin.point.y = screen_pos[1] - SPRITE_GEOM_OFFSET_Y;
     saved_draw_mode = emit_priority;
     if ((emit_priority << 16) != 0) {
         SetPriority(&priority_packet->priority, 0, 0);
@@ -637,7 +637,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
     state = body->state;
     traveling_strip_effect_updated[0] = 1;
     switch (state) {
-    case 0:
+    case STRIP_MASK_INVERT:
         for (column = 0; column < STRIP_MASK_GRID_SIDE; column++) {
             for (row = 0; row < STRIP_MASK_GRID_SIDE; row++) {
                 mask_rect.x = column * FADE_TILE_WIDTH + 832;
@@ -661,7 +661,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         body->state++;
         sprite->flags &= ~SPRITE_HIDDEN;
         /* fallthrough */
-    case 1:
+    case STRIP_MASK_DRAW:
         mask_rect.x = 832;
         mask_rect.y = 256;
         width = 96;

@@ -32,7 +32,7 @@ enum CatalogGlyphLayout {
 static __inline__ void unpack_glyph_bit(FilteredGlyphScratch *scratch, int pair, int low_bit, int nibble) {
     u8 pixels = scratch->pixels[pair];
 
-    if ((scratch->word >> (low_bit + nibble)) & 1) {
+    if ((scratch->packed_glyph_pixels >> (low_bit + nibble)) & 1) {
         pixels |= 1 << (nibble * BITS_PER_PIXEL);
     }
     scratch->pixels[pair] = pixels;
@@ -195,16 +195,16 @@ static __inline__ void blend_glyph_edge(FilteredGlyphScratch *scratch, unsigned 
 static __inline__ void blend_glyph_group(FilteredGlyphScratch *scratch, unsigned x) {
     int middle_index;
 
-    scratch->word = *scratch->cell_words++;
-    scratch->pixels[0] = (scratch->word >> 4) & 0xF;
-    scratch->pixels[1] = scratch->word & GLYPH_RIGHT_MASK;
+    scratch->packed_glyph_pixels = *scratch->cell_words++;
+    scratch->pixels[0] = (scratch->packed_glyph_pixels >> 4) & 0xF;
+    scratch->pixels[1] = scratch->packed_glyph_pixels & GLYPH_RIGHT_MASK;
     blend_glyph_edge(scratch, x, 0, 1);
 
-    scratch->pixels[2] = scratch->word >> 12;
+    scratch->pixels[2] = scratch->packed_glyph_pixels >> 12;
     middle_index = (scratch->pixels[1] + scratch->pixels[2]) * 2;
     put_glyph_blend(scratch, x + 1, middle_index);
 
-    scratch->pixels[3] = (scratch->word >> 8) & GLYPH_RIGHT_MASK;
+    scratch->pixels[3] = (scratch->packed_glyph_pixels >> 8) & GLYPH_RIGHT_MASK;
     if (x + 2 < GLYPH_LAST_COLUMN) {
         blend_glyph_edge(scratch, x + 2, 3, 2);
     }
@@ -237,7 +237,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination) {
     /* Expand the 15 font rows into pixel pairs. Row 16 stays blank. */
     scratch->grid_cursor = &scratch->grid[GLYPH_GRID_STRIDE];
     for (index = 0; index < GLYPH_FONT_ROWS; index++) {
-        scratch->word = *scratch->source++;
+        scratch->packed_glyph_pixels = *scratch->source++;
         for (column = 0; column < GLYPH_ROW_PAIRS; column++) {
             scratch->pixels[column] = 0;
         }

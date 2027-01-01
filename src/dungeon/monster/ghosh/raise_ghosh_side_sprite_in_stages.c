@@ -20,14 +20,14 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
     ghosh_body = NODE_BODY(ghosh_node);
 
     switch (state) {
-    case 0:
+    case GHOSH_SIDE_WAIT_FOR_SCRIPT:
         if (ghosh_body->tail.scratch.ghosh.script_index == 0x11) {
             entity->stage = initial_state + 1;
             entity->timer = 0;
             return;
         }
         return;
-    case 1:
+    case GHOSH_SIDE_RISE_FAST:
         position->z.v += WORLD_UNITS(-8);
         entity->timer++;
         if (entity->timer >= 11) {
@@ -37,7 +37,7 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
             return;
         }
         return;
-    case 2:
+    case GHOSH_SIDE_RISE_SLOW:
         position->z.v += WORLD_UNITS(-2);
         entity->timer++;
         if (entity->timer >= 20) {

@@ -137,7 +137,7 @@ void update_garuda_turn(ActorRecord *body, ObjectPosition *position,
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, actor);
-            body->height_offset.parts.high -= body->action_data.halves.high;
+            body->height_offset.w.i -= body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
             update_carried_monster(body, position, sprite, actor);

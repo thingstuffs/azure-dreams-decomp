@@ -97,12 +97,12 @@ void update_kid_replacement(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;

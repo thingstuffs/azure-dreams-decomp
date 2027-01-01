@@ -106,21 +106,21 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
         body->fall_ticks++;
     }
 
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
-            if (body->height_offset.parts.high + ground_height < floor_height) {
+            if (body->height_offset.w.i + ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
                 body->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    body->height_offset.value = 0;
+                    body->height_offset.v = 0;
                 } else {
-                    body->height_offset.parts.high = floor_height - actor->creature.ground_height;
+                    body->height_offset.w.i = floor_height - actor->creature.ground_height;
                 }
 
                 position->velocity_z.v = 0;
@@ -131,7 +131,7 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                              actor->creature.ground_height - HEIGHT_STEP);
-                body->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                body->height_offset.w.i += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
         } else {
@@ -142,6 +142,6 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
     }
 
     position->z.w.i =
-        actor->creature.ground_height + body->height_offset.parts.high;
+        actor->creature.ground_height + body->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

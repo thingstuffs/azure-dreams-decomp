@@ -54,6 +54,11 @@ enum {
 #define RADIAL_CLOUD_POINT_COUNT 0x17
 #define STAR_EDGE_COUNT 5
 
+enum DeowallTextureFrame {
+    DEOWALL_FRAME_BASE_U = 0,
+    DEOWALL_FRAME_U_PLUS_24 = 1
+};
+
 /* The Deowall spell: its meshes, points, projectile trail and star, and the wind protection it gives the target. */
 
 void (*const deowall_entry)(ProjectileEffect *, ObjectPosition *, SpriteFrameState *) = update_deowall_spell;
@@ -141,18 +146,18 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             scratch->uv_u_extent = texture->rect.width;
             scratch->uv_v_extent = texture->rect.height;
 
-            scratch->vertices[0].vx = mesh->quad_x0;
-            scratch->vertices[1].vx = mesh->quad_x1;
-            scratch->vertices[2].vx = mesh->quad_x2;
-            scratch->vertices[3].vx = mesh->quad_x3;
-            scratch->vertices[0].vy = mesh->quad_y0;
-            scratch->vertices[1].vy = mesh->quad_y1;
-            scratch->vertices[2].vy = mesh->quad_y2;
-            scratch->vertices[3].vy = mesh->quad_y3;
-            scratch->vertices[0].vz = mesh->quad_z0;
-            scratch->vertices[1].vz = mesh->quad_z1;
-            scratch->vertices[2].vz = mesh->quad_z2;
-            scratch->vertices[3].vz = mesh->quad_z3;
+            scratch->vertices[0].vx = mesh->quad_x[0];
+            scratch->vertices[1].vx = mesh->quad_x[1];
+            scratch->vertices[2].vx = mesh->quad_x[2];
+            scratch->vertices[3].vx = mesh->quad_x[3];
+            scratch->vertices[0].vy = mesh->quad_y[0];
+            scratch->vertices[1].vy = mesh->quad_y[1];
+            scratch->vertices[2].vy = mesh->quad_y[2];
+            scratch->vertices[3].vy = mesh->quad_y[3];
+            scratch->vertices[0].vz = mesh->quad_z[0];
+            scratch->vertices[1].vz = mesh->quad_z[1];
+            scratch->vertices[2].vz = mesh->quad_z[2];
+            scratch->vertices[3].vz = mesh->quad_z[3];
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
                                    &scratch->vertices[3], &packet->xy0.word, &packet->xy1.word, &packet->xy2.word,
@@ -237,16 +242,17 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             line = render_state->packetCursor;
             render_state->packetCursor = line + 1;
 
-            scratch->vertices[0].vx = scratch->vertices[2].vx = (mesh->quad_x0 + mesh->quad_x2) / 2;
-            scratch->vertices[1].vx = scratch->vertices[3].vx = (mesh->quad_x1 + mesh->quad_x3) / 2;
-            scratch->vertices[0].vy = scratch->vertices[2].vy = (mesh->quad_y0 + mesh->quad_y2) / 2;
-            scratch->vertices[1].vy = scratch->vertices[3].vy = (mesh->quad_y1 + mesh->quad_y3) / 2;
-            scratch->vertices[0].vz = scratch->vertices[2].vz = (mesh->quad_z0 + mesh->quad_z2) / 2;
-            scratch->vertices[1].vz = scratch->vertices[3].vz = (mesh->quad_z1 + mesh->quad_z3) / 2;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = (mesh->quad_x[0] + mesh->quad_x[2]) / 2;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = (mesh->quad_x[1] + mesh->quad_x[3]) / 2;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = (mesh->quad_y[0] + mesh->quad_y[2]) / 2;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = (mesh->quad_y[1] + mesh->quad_y[3]) / 2;
+            scratch->vertices[0].vz = scratch->vertices[2].vz = (mesh->quad_z[0] + mesh->quad_z[2]) / 2;
+            scratch->vertices[1].vz = scratch->vertices[3].vz = (mesh->quad_z[1] + mesh->quad_z[3]) / 2;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
-                                   &scratch->vertices[3], &line->first_xy, &line->second_xy, &line->first_xy,
-                                   &line->second_xy, &scratch->depth_cue, &scratch->gte_flag) -
+                                   &scratch->vertices[3], &line->first_xy.word, &line->second_xy.word,
+                                   &line->first_xy.word, &line->second_xy.word,
+                                   &scratch->depth_cue, &scratch->gte_flag) -
                        depth_offset - 6;
             scratch->ot_index = ot_index;
 
@@ -614,28 +620,28 @@ void update_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosit
         u16 mid_x;
 
         effect_data->tip_x =
-            (effect_data->end_x + effect_data->quad_x0) / 2;
-        mid_y = (effect_data->end_y + effect_data->quad_y0) / 2;
+            (effect_data->end_x + effect_data->quad_x[0]) / 2;
+        mid_y = (effect_data->end_y + effect_data->quad_y[0]) / 2;
         effect_data->tip_y = mid_y;
         mid_x = effect_data->tip_x;
-        effect_data->quad_y1 = effect_data->quad_y3 = mid_y;
-        effect_data->quad_x1 = effect_data->quad_x3 = mid_x;
+        effect_data->quad_y[1] = effect_data->quad_y[3] = mid_y;
+        effect_data->quad_x[1] = effect_data->quad_x[3] = mid_x;
     }
 
     phase_state = effect_data->phase_and_ticks.word;
     tick_limit = 1;
     if (phase_state == tick_limit) {
         effect_data->tip_x =
-            (effect_data->end_x + effect_data->quad_x0) / 2;
+            (effect_data->end_x + effect_data->quad_x[0]) / 2;
         effect_data->tip_x =
             (effect_data->end_x + effect_data->tip_x) / 2;
         effect_data->tip_y =
-            (effect_data->end_y + effect_data->quad_y0) / 2;
+            (effect_data->end_y + effect_data->quad_y[0]) / 2;
         effect_data->tip_y =
             (effect_data->end_y + effect_data->tip_y) / 2;
-        effect_data->quad_x1 = effect_data->quad_x3 =
+        effect_data->quad_x[1] = effect_data->quad_x[3] =
             effect_data->tip_x;
-        effect_data->quad_y1 = effect_data->quad_y3 =
+        effect_data->quad_y[1] = effect_data->quad_y[3] =
             effect_data->tip_y;
     }
 
@@ -643,8 +649,8 @@ void update_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosit
         u32 end_x = (u16)effect_data->end_x;
         u32 end_y = (u16)effect_data->end_y;
 
-        effect_data->quad_x1 = effect_data->quad_x3 = end_x;
-        effect_data->quad_y1 = effect_data->quad_y3 = end_y;
+        effect_data->quad_x[1] = effect_data->quad_x[3] = end_x;
+        effect_data->quad_y[1] = effect_data->quad_y[3] = end_y;
     }
 
     if (effect_data->phase_and_ticks.parts.ticks == tick_limit) {
@@ -725,12 +731,12 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
     effect->remaining_ticks--;
 
     switch (effect->flicker_phase) {
-    case 0:
-        effect->flicker_phase = 1;
+    case DEOWALL_FRAME_BASE_U:
+        effect->flicker_phase = DEOWALL_FRAME_U_PLUS_24;
         effect->texture.rect.u0 += 24;
         break;
-    case 1:
-        effect->flicker_phase = 0;
+    case DEOWALL_FRAME_U_PLUS_24:
+        effect->flicker_phase = DEOWALL_FRAME_BASE_U;
         effect->texture.rect.u0 -= 24;
         break;
     }
@@ -822,90 +828,90 @@ void update_deowall_star_edges(StarSequenceBody *star, ObjectPosition *source_po
 
             switch (star->edge_index) {
             case 0:
-                edge_data->quad_x0 = edge_data->quad_x2 =
+                edge_data->quad_x[0] = edge_data->quad_x[2] =
                     star->x[0];
-                edge_data->quad_x1 = edge_data->quad_x3 =
+                edge_data->quad_x[1] = edge_data->quad_x[3] =
                     star->x[2];
-                edge_data->quad_y0 = edge_data->quad_y2 =
+                edge_data->quad_y[0] = edge_data->quad_y[2] =
                     star->y[0];
                 y2 = star->y[2];
 
-                edge_data->quad_z0 = edge_data->quad_z1 = 0;
-                edge_data->quad_z2 = edge_data->quad_z3 = 24;
-                edge_data->quad_y1 = edge_data->quad_y3 = y2;
+                edge_data->quad_z[0] = edge_data->quad_z[1] = 0;
+                edge_data->quad_z[2] = edge_data->quad_z[3] = 24;
+                edge_data->quad_y[1] = edge_data->quad_y[3] = y2;
                 break;
             case 1:
-                edge_data->quad_x0 = edge_data->quad_x2 =
+                edge_data->quad_x[0] = edge_data->quad_x[2] =
                     star->x[2];
-                edge_data->quad_x1 = edge_data->quad_x3 =
+                edge_data->quad_x[1] = edge_data->quad_x[3] =
                     star->x[4];
-                edge_data->quad_y0 = edge_data->quad_y2 =
+                edge_data->quad_y[0] = edge_data->quad_y[2] =
                     star->y[2];
                 y4 = star->y[4];
 
-                edge_data->quad_z0 = edge_data->quad_z1 = 0;
-                edge_data->quad_z2 = edge_data->quad_z3 = 24;
-                edge_data->quad_y1 = edge_data->quad_y3 = y4;
+                edge_data->quad_z[0] = edge_data->quad_z[1] = 0;
+                edge_data->quad_z[2] = edge_data->quad_z[3] = 24;
+                edge_data->quad_y[1] = edge_data->quad_y[3] = y4;
                 break;
             case 2:
-                edge_data->quad_x0 = edge_data->quad_x2 =
+                edge_data->quad_x[0] = edge_data->quad_x[2] =
                     star->x[4];
-                edge_data->quad_x1 = edge_data->quad_x3 =
+                edge_data->quad_x[1] = edge_data->quad_x[3] =
                     star->x[1];
-                edge_data->quad_y0 = edge_data->quad_y2 =
+                edge_data->quad_y[0] = edge_data->quad_y[2] =
                     star->y[4];
                 y1 = star->y[1];
 
-                edge_data->quad_z0 = edge_data->quad_z1 = 0;
-                edge_data->quad_z2 = edge_data->quad_z3 = 24;
-                edge_data->quad_y1 = edge_data->quad_y3 = y1;
+                edge_data->quad_z[0] = edge_data->quad_z[1] = 0;
+                edge_data->quad_z[2] = edge_data->quad_z[3] = 24;
+                edge_data->quad_y[1] = edge_data->quad_y[3] = y1;
                 break;
             case 3:
-                edge_data->quad_x0 = edge_data->quad_x2 =
+                edge_data->quad_x[0] = edge_data->quad_x[2] =
                     star->x[1];
-                edge_data->quad_x1 = edge_data->quad_x3 =
+                edge_data->quad_x[1] = edge_data->quad_x[3] =
                     star->x[3];
-                edge_data->quad_y0 = edge_data->quad_y2 =
+                edge_data->quad_y[0] = edge_data->quad_y[2] =
                     star->y[1];
                 y3 = star->y[3];
 
-                edge_data->quad_z0 = edge_data->quad_z1 = 0;
-                edge_data->quad_z2 = edge_data->quad_z3 = 24;
-                edge_data->quad_y1 = edge_data->quad_y3 = y3;
+                edge_data->quad_z[0] = edge_data->quad_z[1] = 0;
+                edge_data->quad_z[2] = edge_data->quad_z[3] = 24;
+                edge_data->quad_y[1] = edge_data->quad_y[3] = y3;
                 break;
             case 4:
-                edge_data->quad_x0 = edge_data->quad_x2 =
+                edge_data->quad_x[0] = edge_data->quad_x[2] =
                     star->x[3];
-                edge_data->quad_x1 = edge_data->quad_x3 =
+                edge_data->quad_x[1] = edge_data->quad_x[3] =
                     star->x[0];
-                edge_data->quad_y0 = edge_data->quad_y2 =
+                edge_data->quad_y[0] = edge_data->quad_y[2] =
                     star->y[3];
                 y0 = star->y[0];
 
-                edge_data->quad_z0 = edge_data->quad_z1 = 0;
-                edge_data->quad_z2 = edge_data->quad_z3 = 24;
-                edge_data->quad_y1 = edge_data->quad_y3 = y0;
+                edge_data->quad_z[0] = edge_data->quad_z[1] = 0;
+                edge_data->quad_z[2] = edge_data->quad_z[3] = 24;
+                edge_data->quad_y[1] = edge_data->quad_y[3] = y0;
                 break;
             default:
                 break;
             }
 
-            edge_data->end_x = edge_data->quad_x1;
-            edge_data->end_y = edge_data->quad_y1;
+            edge_data->end_x = edge_data->quad_x[1];
+            edge_data->end_y = edge_data->quad_y[1];
 
-            blended_coord = (edge_data->end_x + edge_data->quad_x0) / 2;
+            blended_coord = (edge_data->end_x + edge_data->quad_x[0]) / 2;
             edge_data->tip_x = blended_coord;
-            blended_coord = (blended_coord + edge_data->quad_x0) / 2;
+            blended_coord = (blended_coord + edge_data->quad_x[0]) / 2;
             edge_data->tip_x = blended_coord;
 
-            blended_coord = (edge_data->end_y + edge_data->quad_y0) / 2;
+            blended_coord = (edge_data->end_y + edge_data->quad_y[0]) / 2;
             edge_data->tip_y = blended_coord;
-            blended_coord = (blended_coord + edge_data->quad_y0) / 2;
+            blended_coord = (blended_coord + edge_data->quad_y[0]) / 2;
             edge_data->tip_y = blended_coord;
 
-            edge_data->quad_x1 = edge_data->quad_x3 =
+            edge_data->quad_x[1] = edge_data->quad_x[3] =
                 edge_data->tip_x;
-            edge_data->quad_y1 = edge_data->quad_y3 =
+            edge_data->quad_y[1] = edge_data->quad_y[3] =
                 edge_data->tip_y;
 
             sprite = node->sprite;
@@ -1166,11 +1172,11 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
         } while (1);
 
     case WIND_PROTECT_ARRIVE:
-        if (effect->impact_phase == 0) {
-            effect->impact_phase = 1;
+        if (effect->impact_phase == DEOWALL_FRAME_BASE_U) {
+            effect->impact_phase = DEOWALL_FRAME_U_PLUS_24;
             effect->sprite_data.rect.u0 += 24;
         } else {
-            effect->impact_phase = 0;
+            effect->impact_phase = DEOWALL_FRAME_BASE_U;
             effect->sprite_data.rect.u0 -= 24;
         }
 
@@ -1206,11 +1212,11 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
             sprite->color.c.r = ((20 - effect->timer) * DEOWALL_YELLOW_RG) / 20;
             sprite->color.c.g = ((20 - effect->timer) * DEOWALL_YELLOW_RG) / 20;
             sprite->color.c.b = ((20 - effect->timer) * DEOWALL_YELLOW_BLUE) / 20;
-            if (effect->impact_phase == 0) {
-                effect->impact_phase = 1;
+            if (effect->impact_phase == DEOWALL_FRAME_BASE_U) {
+                effect->impact_phase = DEOWALL_FRAME_U_PLUS_24;
                 effect->sprite_data.rect.u0 += 24;
             } else {
-                effect->impact_phase = 0;
+                effect->impact_phase = DEOWALL_FRAME_BASE_U;
                 effect->sprite_data.rect.u0 -= 24;
             }
 

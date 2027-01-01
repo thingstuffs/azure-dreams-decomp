@@ -6,7 +6,7 @@
 /* UNION: query_validated_cd_sector_with_retry saves, clears and restores the first word of cd_command_result and reads
  * byte 0 of the same buffer as the position's minute; the queue handlers read byte 0 as the drive status. */
 typedef union {
-    u32 first_word;
+    u32 recovery_prefix;
     u8 bytes[8];
 } SlusCdResult;
 
@@ -20,8 +20,10 @@ extern u32 *cd_read_tail_word_address;
 extern u8 cd_command_read_index;
 extern u8 cd_command_mode_byte;
 /* cd_command_phase[0], of the first entry of the queue. */
-#define CD_PHASE_IDLE 0xFF /* its command is to be sent */
-#define CD_PHASE_SENT 1    /* its command is sent: wait for the drive */
+enum CdCommandPhase {
+    CD_PHASE_IDLE = 0xFF, /* Process the head entry, sending a drive command if needed. */
+    CD_PHASE_SENT = 1     /* Check completion or skip a dropped entry. */
+};
 /* Byte 0 is the phase. Byte 1 is cd_command_mode_byte, which the queue sets by that name and hands to CdlSetmode by this one. */
 extern u8 cd_command_phase[2];
 #endif

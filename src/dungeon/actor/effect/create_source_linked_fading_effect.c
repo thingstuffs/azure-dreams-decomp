@@ -13,7 +13,7 @@
 #include "dungeon/effect.h"
 
 /* Creates an object with shared or copied source coordinates and initializes its display state. */
-void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy_position) {
+ObjectNodeHeader *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy_position) {
     s32 source_color;
     SpriteFrameState *display;
     ObjectNodeHeader *object;

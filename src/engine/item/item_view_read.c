@@ -16,7 +16,7 @@ void finish_cd_load_and_create_item_view(struct ObjectNodeHeader *owner) {
     DungeonItemEntry saved_item = *cd_load_item_entry;
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    create_item_view_without_data_override(owner, 0, 0, &saved_item);
+    create_item_view_without_data_override(owner, 0, ITEM_VIEW_DEFAULT, &saved_item);
 }
 
 /* Submits CD command six using the global command state. */

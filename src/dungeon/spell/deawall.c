@@ -326,11 +326,11 @@ enum FireProtectSpellPhase {
 };
 
 static __inline__ void toggle_deawall_frame(MovingColorWork *effect_data) {
-    if (effect_data->sprite_phase == 0) {
-        effect_data->sprite_phase = 1;
+    if (effect_data->sprite_phase == DEAWALL_BASE_U) {
+        effect_data->sprite_phase = DEAWALL_SHIFTED_U;
         effect_data->sprite_data.rect.u0 += 24;
     } else {
-        effect_data->sprite_phase = 0;
+        effect_data->sprite_phase = DEAWALL_BASE_U;
         effect_data->sprite_data.rect.u0 -= 24;
     }
 }

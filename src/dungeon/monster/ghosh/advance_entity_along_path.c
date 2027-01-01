@@ -28,7 +28,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (body->action_id != ACTOR_STATE_WALK) {
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         position->velocity_z.v = 0;
         body->fall_ticks = 0;
     }

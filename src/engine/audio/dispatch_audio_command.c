@@ -25,7 +25,7 @@ void dispatch_audio_command(s32 code) {
         if (code != AUDIO_OP_PLAY) {
             state->pending_selection = low_byte | code;
         }
-        if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
+        if (sound_playback_state.playback_flags & SOUND_SEQUENCE_PLAYING) {
             begin_sound_task_fade_out(AUDIO_FADE_SEQUENCE_FAST, &sound_sequence_task);
             return;
         }

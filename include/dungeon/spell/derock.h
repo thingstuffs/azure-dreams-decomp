@@ -28,9 +28,9 @@ typedef struct LaunchedEffectBody {
     s16 timer;
     s16 duration;
     s16 child_updates;
-    s16 x;
-    s16 y;
-    s16 z;
+    s16 tile_x;
+    s16 tile_y;
+    s16 surface_height;
     u8 spawn_kind;
     u8 pad1D[0x7B];
 } LaunchedEffectBody;

@@ -20,7 +20,7 @@ void mark_populated_building_entities(void) {
             apply_building_tile_entry_b(slot_rectangle->x, slot_rectangle->y,
                                         entities[entity_id].tile_entry);
             entity_id = GAME_STATE->building_slots[entry_index][BUILDING_SLOT_CURRENT];
-            entities[entity_id].marked = 1;
+            entities[entity_id].referenced_by_lot = 1;
         }
         slot_rectangle++;
         entry_index++;

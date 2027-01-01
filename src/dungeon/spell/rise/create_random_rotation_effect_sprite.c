@@ -13,7 +13,7 @@
 
 /* Create a flight trail sprite at the given point. Its first update clears the random starting rotation, and each
  * update keeps the spell busy. */
-void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position) {
+ObjectNodeHeader *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position) {
     s32 random_value;
     s32 random_rotation;
     SpriteFrameState *visual;
@@ -21,7 +21,7 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, Object
     LinkedCounterSpriteBody *body;
     ObjectPosition *object_pos;
     u16 pos_z;
-    void *result;
+    ObjectNodeHeader *result;
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {

@@ -1321,6 +1321,32 @@ class SceneReadSpansTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, f'entry in bank {ball_bank} differs'):
                     check()
 
+            # A spell of one file has no row for its word: the entry routine is named instead.
+            owner = f'entry{primary_bank}'
+            start = records[0]['foff']
+            differs = f'entry in bank {primary_bank} differs from its registered body'
+            with patch.dict(reads.PRIMARY_SPELL_MODULE_ENTRIES, {primary_bank + 1: owner}):
+                self.assertEqual(check(), expected)
+                for field, value in [('foff', start), ('true_name', 'other'), ('size', size), ('exists', False)]:
+                    with self.subTest(joined=field), patch.dict(registry[owner], {field: value}):
+                        with self.assertRaisesRegex(ValueError, differs):
+                            check()
+                # A row that starts at the bank is accepted only for a routine right after the word.
+                whole = dict(foff=start, true_name=f'func_{base:08X}', size=64)
+                with patch.dict(registry[owner], whole):
+                    with self.assertRaisesRegex(ValueError, differs):
+                        check()
+                    struct.pack_into('<I', primary_payload, 0, base + 4)
+                    self.assertEqual(check(), expected)
+                    for field, value in [('size', 4), ('foff', start + 4), ('true_name', f'func_{base + 4:08X}')]:
+                        with self.subTest(whole=field), patch.dict(registry[owner], {field: value}):
+                            with self.assertRaisesRegex(ValueError, differs):
+                                check()
+            with patch.dict(reads.PRIMARY_SPELL_MODULE_ENTRIES, {primary_bank + 1: 'absent'}):
+                with self.assertRaisesRegex(ValueError, differs):
+                    check()
+            struct.pack_into('<I', primary_payload, 0, base + 32)
+
 
     def test_dispatch_file_list_follows_the_shared_record_and_checks_image_commands(self):
         base = 0x8006C000

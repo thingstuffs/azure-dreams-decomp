@@ -29,7 +29,7 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                                       (view_outline_snap_pending = 1, -0x400));
-        body->height_offset.parts.high = -512;
+        body->height_offset.w.i = -512;
         body->action_timer = 16;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;

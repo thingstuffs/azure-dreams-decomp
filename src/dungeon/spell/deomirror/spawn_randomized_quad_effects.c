@@ -72,11 +72,11 @@ void spawn_randomized_quad_effects(void) {
             quad_data->vertices[3].z = diagonal->z;
 
             if ((quad_index % PARTICLE_GRID_COLOR_PERIOD) < PARTICLE_GRID_COLUMNS) {
-                quad_data->colors[0].word = row_quad_even_color.word;
-                quad_data->colors[1].word = row_quad_odd_color.word;
+                quad_data->edge_01.word = row_quad_even_color.word;
+                quad_data->edge_23.word = row_quad_odd_color.word;
             } else {
-                quad_data->colors[1].word = row_quad_even_color.word;
-                quad_data->colors[0].word = row_quad_odd_color.word;
+                quad_data->edge_23.word = row_quad_even_color.word;
+                quad_data->edge_01.word = row_quad_odd_color.word;
             }
         }
     }

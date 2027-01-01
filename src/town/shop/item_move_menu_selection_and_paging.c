@@ -30,20 +30,20 @@ void update_active_entry_and_notify_handlers(ItemMenuInputObject *menu, s32 curs
     s32 next_page;
     StoragePage *entry;
 
-    entry = &menu->groups[menu->preset];
-    index_result = advance_index_with_directional_clamp(entry->position, cursor_step, entry->count);
+    entry = &menu->groups[menu->active_list];
+    index_result = advance_index_with_directional_clamp(entry->selected_index, cursor_step, entry->count);
     if (index_result >= entry->count) {
-        entry->position = 0;
+        entry->selected_index = 0;
         return;
     }
-    if (index_result != entry->position) {
-        entry->position = index_result;
-        active_slot = menu->preset;
+    if (index_result != entry->selected_index) {
+        entry->selected_index = index_result;
+        active_slot = menu->active_list;
         next_page = index_result / ITEM_MENU_PAGE_SIZE;
         dispatch_entry_change_handler(nodes[active_slot], active_slot);
         if (next_page != entry->current) {
             entry->current = next_page;
-            group_slot = menu->preset;
+            group_slot = menu->active_list;
             dispatch_page_change_handler(nodes[group_slot], group_slot);
         }
     }
@@ -59,13 +59,13 @@ void clamp_selection_and_refresh_menus(ItemMenuInputObject *menu) {
     s32 selection;
     StoragePage *entry;
 
-    entry = &menu->groups[menu->preset];
-    selection = advance_index_with_directional_clamp(entry->position - 1, 1, entry->count);
-    entry->position = selection;
+    entry = &menu->groups[menu->active_list];
+    selection = advance_index_with_directional_clamp(entry->selected_index - 1, 1, entry->count);
+    entry->selected_index = selection;
     entry->current = selection / ITEM_MENU_PAGE_SIZE;
-    selected_index = menu->preset;
+    selected_index = menu->active_list;
     dispatch_entry_change_handler(nodes[selected_index], selected_index);
-    refresh_index = menu->preset;
+    refresh_index = menu->active_list;
     dispatch_page_change_handler(nodes[refresh_index], refresh_index);
     related_index = menu->destination_index;
     dispatch_page_change_handler(nodes[related_index], related_index);

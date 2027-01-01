@@ -1148,7 +1148,7 @@
     },
     {
       "row": "town/func_800A9E58",
-      "tu": "src/town/menu/object/create_preset_sprite_object.c",
+      "tu": "src/town/menu/emote_sprite_object.c",
       "home": "town/func_800A9E58",
       "foff": "0x29E58",
       "vma": "0x800A75B8",
@@ -1720,7 +1720,7 @@
     },
     {
       "row": "town/func_800C8B10",
-      "tu": "src/town/menu/object/create_preset_sprite_object.c",
+      "tu": "src/town/menu/emote_sprite_object.c",
       "home": "town/func_800A9E58",
       "foff": "0x48B10",
       "vma": "0x800C6270",

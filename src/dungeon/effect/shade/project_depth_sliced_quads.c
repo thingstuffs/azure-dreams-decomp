@@ -23,7 +23,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
     s32 ot_index;
     s32 abs_depth_span;
     s32 coord_index;
-    u16 depth_edges[4];
+    s16 depth_edges[4];
     MATRIX matrix;
 
     scratch->ordering_table = &render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -50,7 +50,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
         depth_edges[coord_index] = geometry->z[coord_index];
     }
 
-    abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
+    abs_depth_span = abs(depth_edges[0] - depth_edges[2]);
     if (abs_depth_span >= 17) {
         do {
             scratch->vertices[0].vx = (geometry->x[0]);
@@ -89,11 +89,11 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                     addPrim(&scratch->ordering_table[scratch->ot_index], packet);
                 }
             }
-            abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);
+            abs_depth_span = abs(depth_edges[0] - depth_edges[2]);
         } while (abs_depth_span >= 17);
     }
 
-    if ((s16)depth_edges[0] != (s16)depth_edges[2]) {
+    if (depth_edges[0] != depth_edges[2]) {
         scratch->vertices[0].vx = (geometry->x[0]);
         scratch->vertices[1].vx = (geometry->x[1]);
         scratch->vertices[2].vx = (geometry->x[2]);

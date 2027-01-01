@@ -26,7 +26,7 @@ typedef struct ActorActionEffectBody {
     s16 facing;
     s16 remaining_count;
     u8 pad_98[0x6];
-    s16 divisor;
+    s16 fade_duration;
 } ActorActionEffectBody;
 
 /* Body of the growing particle grow_effect_until_landing_or_expiry moves: it stops at walls, is removed when it first meets

@@ -14,7 +14,7 @@ s32 count_dev_card_entries_matching_search_path(void) {
     entry_count = 0;
     entry = dev_card_directory;
     path_prefix = &dev_card_paths[0];
-    if (card_selected_channel != 0) {
+    if (card_selected_channel != DEV_CARD_PORT_ONE) {
         path_prefix = &dev_card_paths[0] + 1;
     }
     card_server_strcpy(search_path, *path_prefix);

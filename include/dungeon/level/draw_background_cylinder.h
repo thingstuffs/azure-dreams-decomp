@@ -28,8 +28,8 @@ typedef struct DepthStripScratch {
     u8 pad_00[8];
     s32 texture_u;
     s32 texture_v;
-    s32 right;
-    s32 bottom;
+    s32 width_then_right_u;
+    s32 height_then_packed_bottom_v;
     u8 pad_18[8];
     u32 *order_tags;
     u8 pad_24[0x4C];

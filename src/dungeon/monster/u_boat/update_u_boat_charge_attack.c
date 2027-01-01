@@ -130,7 +130,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, Sp
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
 
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
-            body->height_offset.parts.high = HOVER_HEIGHT;
+            body->height_offset.w.i = HOVER_HEIGHT;
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }

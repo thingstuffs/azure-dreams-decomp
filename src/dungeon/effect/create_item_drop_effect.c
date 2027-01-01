@@ -15,7 +15,7 @@
 #include "shared/audio_commands.h"
 
 /* Launch the item drop sprite upward. If allocation fails, try to place the item on the floor. */
-void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
+ObjectNodeHeader *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *effect;
     ObjectPosition *position;

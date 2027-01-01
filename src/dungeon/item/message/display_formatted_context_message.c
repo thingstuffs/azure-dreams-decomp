@@ -5,7 +5,7 @@
 /* Expand the supplied text into a free buffer and display the result. */
 void display_formatted_context_message(const u8 *message) {
     u8 *message_start;
-    void *cursor;
+    u8 *cursor;
 
     message_start = get_unused_text_buffer();
     cursor = expand_text_control_codes(message, message_start);

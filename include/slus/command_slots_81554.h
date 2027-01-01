@@ -4,9 +4,9 @@
 #include "common.h"
 
 /* UNION: append_message_text_pointer stores the address of a text through text, the other writers four script bytes through
- * word; the script reader gets the row as bytes and takes the four bytes after SCRIPT_OP_CALL as an address. */
+ * packed_script_bytes. The reader uses bytes and takes the four bytes after SCRIPT_OP_CALL as an address. */
 typedef union MessageCommandWord {
-    s32 word;
+    s32 packed_script_bytes;
     const char *text;
     u8 bytes[4];
 } MessageCommandWord;

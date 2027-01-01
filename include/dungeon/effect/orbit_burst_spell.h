@@ -17,6 +17,8 @@ enum OrbitBurstPhase {
     ORBIT_BURST_FLY_ASTRAY = 7, /* without a target, fly ahead */
 };
 
+#define ORBIT_BURST_DRAW_REGISTRATION_ATTEMPTED 0x1
+
 /* Body of the spell node: a sprite that flies to the target (or along the facing), then a core sprite with
  * thirty-two orbiting sprites at the target, then the hit. */
 typedef struct OrbitBurstSpell {
@@ -26,7 +28,7 @@ typedef struct OrbitBurstSpell {
     s16 timer;
     s16 duration;
     u16 age;
-    s16 busy;
+    s16 child_updates;
     ObjectNodeHeader *core;
     ObjectNodeHeader *orbs[32];
 } OrbitBurstSpell;

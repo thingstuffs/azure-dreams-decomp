@@ -1,6 +1,6 @@
+/* The name editor for items and familiars: its action menu input, text editing, and part allocation and layout. */
 #include "dungeon/item/category.h"
 #include "engine/item.h"
-/* The name editor for items and familiars: its action menu input, text editing, and part allocation and layout. */
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
@@ -10,6 +10,7 @@
 #include "shared/item_menu.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
+#include "engine/text.h"
 #include "engine/texture.h"
 #include "engine/util/field_buffer.h"
 #include "sdk/strcpy.h"
@@ -197,7 +198,7 @@ void init_large_editor_descriptor(ColorCommand *packet) {
     s32 zero;
     s32 color;
 
-    zero = 0;
+    zero = GPU_RGB_BLACK;
     packet->code = GPU_POLY_F4;
     color = *&zero;
     packet->x = -24;
@@ -208,7 +209,7 @@ void init_large_editor_descriptor(ColorCommand *packet) {
     packet->flags |= DISPLAY_LAST;
 }
 
-/* Sets up a 12 by 12 flat quad at (2, 2) as the last command of the text editor. */
+/* Set up a 12 by 12 quad at (2, 2). It ends the cursor list for part 2. */
 void init_small_editor_descriptor(ColorCommand *packet) {
     s32 initial_color;
     s32 color;
@@ -283,7 +284,8 @@ void init_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts
     parts[4]->position->x = -20;
     parts[4]->position->y = 8;
 
-    parts[ITEMWIN_PART_LABELS]->handler = create_label_glyph_entries(item_window_editor_command_labels, 0);
+    parts[ITEMWIN_PART_LABELS]->handler =
+        create_label_glyph_entries(item_window_editor_command_labels, GLYPH_BASE_STYLE);
     parts[ITEMWIN_PART_LABELS]->position->x = 124;
     parts[ITEMWIN_PART_LABELS]->position->y = 72;
 
@@ -325,8 +327,8 @@ void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s3
 s32 alloc_item_window_buffers(ItemWindowBody *window, s32 entry_count) {
     s32 success = 0;
     void **buffer = window->buffers;
-    void *parts;
-    void *commands;
+    struct ItemMenuPart **parts;
+    ColorCommand *commands;
 
     parts = rebuild_pointer_pool(buffer, entry_count, 6);
     window->parts = parts;

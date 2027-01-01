@@ -20,7 +20,7 @@ typedef struct PairedIndicators {
     s16 blink_ticks;
     s16 first_target_z;
     s16 second_target_z;
-    u16 threshold;
+    u16 minimum_bet;
     s16 pay_line;
     u16 flags;
 } PairedIndicators;
@@ -49,6 +49,9 @@ typedef struct IndicatorChild {
     u8 pad_04[4];
     s16 use_first;
 } IndicatorChild;
+
+/* IndicatorChild.use_first selects an end by world X, regardless of the line's slope. */
+enum PayLineEndpoint { PAY_LINE_HIGH_X = 0, PAY_LINE_LOW_X = 1 };
 
 struct ObjectPosition;
 struct SpriteFrameState;

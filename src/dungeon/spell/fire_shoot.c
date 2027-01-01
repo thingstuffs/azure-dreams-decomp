@@ -17,6 +17,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
 #include "shared/vec3s.h"
+#include "shared/vector.h"
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 #include "engine/resource.h"
@@ -56,7 +57,7 @@
 enum ScreenTransitionPhase {
     SCREEN_TRANSITION_BEGIN = 0, /* load the image */
     SCREEN_TRANSITION_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the ellipse and start to darken green and blue */
-    SCREEN_TRANSITION_WAIT_ELLIPSE = 2, /* wait until the ellipse is in its phase 1 */
+    SCREEN_TRANSITION_WAIT_ELLIPSE = 2, /* wait for the ellipse to enter SEGMENT_FLASH_BRIGHTEN */
     SCREEN_TRANSITION_PLAY_CUE = 3, /* wait 14 ticks, then play the CD cue or resume the paused stream */
     SCREEN_TRANSITION_WAIT_CHAIN = 4, /* wait until the linked effects end */
     SCREEN_TRANSITION_RESTORE = 5, /* bring the green and blue of the view back */
@@ -72,7 +73,7 @@ enum RingStage {
 
 static ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin, ActorRecord *caster);
 
-static void *create_linked_effect_segments(ObjectPosition *position);
+static ObjectNodeHeader *create_linked_effect_segments(ObjectPosition *position);
 
 static ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale);
 
@@ -152,22 +153,22 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         fade_duration = 32;
         previous_state = body->spell.phase;
         phase = -1;
-        body->timer_1A = fade_duration;
-        body->phase_20 = phase;
-        body->timer_22 = fade_duration;
+        body->tint_restore_ticks = fade_duration;
+        body->tint_dimming = phase;
+        body->tint_dim_ticks = fade_duration;
         body->spell.phase = previous_state + 1;
         break;
 
     case SCREEN_TRANSITION_WAIT_ELLIPSE:
-        if (body->child->phase != 1) {
+        if (body->child->phase != SEGMENT_FLASH_BRIGHTEN) {
             break;
         }
-        body->timer_1C = 24;
+        body->audio_cue_countdown = 24;
         body->spell.phase++;
     /* fallthrough */
     case SCREEN_TRANSITION_PLAY_CUE:
-        body->timer_1C--;
-        if (body->timer_1C >= 11) {
+        body->audio_cue_countdown--;
+        if (body->audio_cue_countdown >= 11) {
             break;
         }
         primary_actor_record->action_data.halves.high--;
@@ -181,20 +182,20 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         if (linked_effect_chain_updated[0] != LINKED_CHAIN_FINISHED) {
             break;
         }
-        body->timer_1A = 32;
-        body->phase_20 = 0;
+        body->tint_restore_ticks = 32;
+        body->tint_dimming = 0;
         body->spell.phase++;
         break;
 
     case SCREEN_TRANSITION_RESTORE:
-        screen->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - screen->view.tint.parts.g) / body->timer_1A;
-        screen->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - screen->view.tint.parts.b) / body->timer_1A;
-        body->timer_1A--;
-        if (body->timer_1A > 0) {
+        screen->view.tint.c.g += (COLOR_NEUTRAL_LEVEL - screen->view.tint.c.g) / body->tint_restore_ticks;
+        screen->view.tint.c.b += (COLOR_NEUTRAL_LEVEL - screen->view.tint.c.b) / body->tint_restore_ticks;
+        body->tint_restore_ticks--;
+        if (body->tint_restore_ticks > 0) {
             break;
         }
-        screen->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
-        screen->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
+        screen->view.tint.c.g = COLOR_NEUTRAL_LEVEL;
+        screen->view.tint.c.b = COLOR_NEUTRAL_LEVEL;
         body->spell.phase++;
         break;
 
@@ -212,12 +213,12 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         break;
     }
 
-    if (body->phase_20 < 0) {
-        screen->view.tint.parts.g += (0x20 - screen->view.tint.parts.g) / body->timer_22;
-        screen->view.tint.parts.b += (0x20 - screen->view.tint.parts.b) / body->timer_22;
-        body->timer_22--;
-        if (body->timer_22 <= 0) {
-            body->phase_20 = 0;
+    if (body->tint_dimming < 0) {
+        screen->view.tint.c.g += (0x20 - screen->view.tint.c.g) / body->tint_dim_ticks;
+        screen->view.tint.c.b += (0x20 - screen->view.tint.c.b) / body->tint_dim_ticks;
+        body->tint_dim_ticks--;
+        if (body->tint_dim_ticks <= 0) {
+            body->tint_dimming = 0;
         }
     }
     sprite_effect_update_count = 0;
@@ -235,7 +236,7 @@ static void update_linked_segment_flash(ScreenTransitionEffectBody *effect, Obje
     phase = effect->phase;
     phase_value = effect->phase;
 
-    if (phase == 0) {
+    if (phase == SEGMENT_FLASH_ATTACH) {
         source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
             if (get_sprite_attachment_offset(source->source, source,
@@ -262,14 +263,14 @@ static void update_linked_segment_flash(ScreenTransitionEffectBody *effect, Obje
             effect->phase++;
             return;
         }
-    } else if (phase == 1) {
+    } else if (phase == SEGMENT_FLASH_BRIGHTEN) {
         if ((u8)sprite->color.word < 0xC0) {
             sprite->color.word += 0x202020;
             return;
         }
         effect->phase = phase_value + 1;
         return;
-    } else if (phase == 2) {
+    } else if (phase == SEGMENT_FLASH_DIM) {
         sprite->color.word += 0xFFFBFBFC;
         if ((u8)sprite->color.word == 0) {
             NODE_MARK_REMOVE(effect);
@@ -314,9 +315,9 @@ static ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *
 }
 
 /* Compute direction angles between two points, with the third angle set to zero. */
-void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
-                                             s16 end_z, s16 *angles) {
-    PositionDelta delta;
+static void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
+                                                    s16 end_z, s16 *angles) {
+    IntVector3 delta;
     s32 divisor;
 
     delta.x = end_x - start_x;
@@ -525,7 +526,7 @@ static void update_following_color_blend_effect(FollowingColorEffect *body, Obje
 }
 
 /* Creates up to sixteen linked effect segments at the given position. */
-static void *create_linked_effect_segments(ObjectPosition *position) {
+static ObjectNodeHeader *create_linked_effect_segments(ObjectPosition *position) {
     GpuRectBuffer setup_params;
     s32 segment_index;
     s32 alloc_flags;
@@ -921,8 +922,8 @@ static void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         tail->angle = angle;
         rect.words[0] = RECT_WORD(832, 320);
         rect.words[1] = RECT_WORD(32, 32);
-        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect, ELLIPSE_KEEP_RECT, ELLIPSE_OPAQUE);
-        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT,
+        draw_textured_ellipse(&owner_positioned_sprite_ellipse_parameters, &rect, ELLIPSE_KEEP_RECT, ELLIPSE_OPAQUE);
+        draw_textured_ellipse(&owner_positioned_sprite_offset_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT,
                               ELLIPSE_OPAQUE);
     }
 }

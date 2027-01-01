@@ -4,6 +4,7 @@ struct DungeonItemEntry;
 /* Prototypes of the functions defined in src/engine/sprite/. */
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 
 struct SpriteFrameState;
 struct MenuSelectionBody;
@@ -13,18 +14,14 @@ struct SpriteBundle;
 void advance_sprite_frame_sequence(struct SpriteFrameState *sprite);
 
 /* Packed tile shared by the sprite packer and texture uploader. */
-typedef struct SpritePackTile {
-    u8 flags;
-    u8 pad_01[3];
-    u16 page_bits;
-    u8 pad_06[2];
-    u8 image_x;
-    u8 image_y;
-    u8 width_minus_one;
-    u8 height_minus_one;
-} SpritePackTile;
+typedef SpritePartCommand SpritePackTile __attribute__((aligned(2)));
 
 /* assign_and_upload_sprite_tiles.c */
+enum SpriteTileOperation {
+    SPRITE_TILE_UPLOAD = 0x1,
+    SPRITE_TILE_PLACE = 0x2,
+    SPRITE_TILE_PLACE_AND_UPLOAD = 0x3
+};
 void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */

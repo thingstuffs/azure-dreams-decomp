@@ -15,7 +15,6 @@ enum ChannelNotification {
 
 enum {
     MIDI_7BIT_MASK = 0x7F,
-    VOICE_NOTE_OFF_PENDING = 0x80, /* audio_sequence_note_off sets this in velocity_flags */
     FORCE_PITCH_UPDATE = 1,
     NOTE_DELAY_TICKS_PER_UNIT = 2,
     NOTE_VIBRATO_DEPTH_SHIFT = 4,
@@ -29,7 +28,7 @@ static __inline__ void refresh_pitch_if_on_channel(SoundVoiceRecord *voice, u8 c
 }
 
 /* Recompute pitch without the channel vibrato offset for every matching
- * voice, including records whose active flag is clear. */
+ * voice, including records with slot_state equal to VOICE_SLOT_FREE. */
 static __inline__ void reset_vibrato_pitch(u8 channel, AudioChannelControl *settings) {
     s32 voice_idx = 0;
 
@@ -72,8 +71,8 @@ static __inline__ void release_sustained_voice(s32 voice_idx) {
         SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
         key_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
     } while (key_status != SPU_OFF_ENV_ON && key_status != SPU_OFF);
-    audio_voice_records[voice_idx].sustain_hold = 0;
-    audio_voice_records[voice_idx].active = 0;
+    audio_voice_records[voice_idx].sustain_hold = SEQUENCE_PEDAL_UP;
+    audio_voice_records[voice_idx].slot_state = VOICE_SLOT_FREE;
 }
 
 /* Apply one MIDI control change. New notes inherit channel settings in
@@ -232,17 +231,17 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 con
                     stopped_voices |= audio_voice_masks[voice_idx];
                     release_sustained_voice(voice_idx);
                 }
-                audio_voice_records[entry_idx].sustain_hold = 0;
+                audio_voice_records[entry_idx].sustain_hold = SEQUENCE_PEDAL_UP;
             } else {
-                audio_voice_records[entry_idx].sustain_hold = 1;
+                audio_voice_records[entry_idx].sustain_hold = SEQUENCE_PEDAL_DOWN;
             }
         }
 
         /* New notes inherit the channel hold. */
         if ((control_value & 0xFF) < MIDI_SWITCH_ON) {
-            audio_channel_controls[channel].sustain_hold = 0;
+            audio_channel_controls[channel].sustain_hold = SEQUENCE_PEDAL_UP;
         } else {
-            audio_channel_controls[channel].sustain_hold = 1;
+            audio_channel_controls[channel].sustain_hold = SEQUENCE_PEDAL_DOWN;
         }
         break;
 
@@ -294,7 +293,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 con
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {
             SoundVoiceRecord *voice = &audio_voice_records[entry_idx];
 
-            if (channel == voice->channel && voice->active) {
+            if (channel == voice->channel && voice->slot_state != VOICE_SLOT_FREE) {
                 audio_compute_voice_stereo_volumes(voice, &audio_channel_controls[channel]);
                 sound_set_indexed_voice_volumes(entry_idx, voice->left_volume, voice->right_volume);
             }

@@ -62,17 +62,17 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *position, SpriteFr
     case TYRANT_GO_WILD_FIRST_JUMP:
     case TYRANT_GO_WILD_SECOND_JUMP:
         timer = body->action_timer;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (timer != 0) {
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(3);
         }
         timer = body->action_timer;
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         if (timer > 0) {
             return;
         }
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase++;

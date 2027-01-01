@@ -11,7 +11,7 @@ struct DungeonItemEntry;
 typedef struct StoragePage {
     int current;
     int last;
-    int position; /* selected entry index; its last decimal digit is the place on the page */
+    int selected_index; /* selected entry index; its last decimal digit is the place on the page */
     int count;
 } StoragePage;
 
@@ -32,8 +32,8 @@ enum {
 
 /* Body of the task of the item move menu: the bag on one side, the storage on the other. */
 typedef struct ItemMenuInputObject {
-    ObjectNodeHeader *menus[ITEM_MOVE_MENU_COUNT]; /* preset selects one of the first two */
-    int preset;
+    ObjectNodeHeader *menus[ITEM_MOVE_MENU_COUNT]; /* active_list selects one of the first two */
+    int active_list;
     int input_repeat_ticks;
     int source_index;
     int destination_index;

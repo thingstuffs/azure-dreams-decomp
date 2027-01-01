@@ -13,8 +13,8 @@ void update_message_window(MessageWindow *window) {
 
     if (window->skip_disabled == 0) {
         if ((game_work->controller.held & PAD_CIRCLE) != 0) {
-            if (window->text_advance_mode == 0) {
-                window->text_advance_mode = 1;
+            if (window->text_advance_mode == MESSAGE_TEXT_PACED) {
+                window->text_advance_mode = MESSAGE_TEXT_HELD_SKIP;
             }
         }
     }

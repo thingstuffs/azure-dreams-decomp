@@ -24,7 +24,7 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
         }
     } while (retry_count++ < 6);
 
-    operation->wait_notice_state = 0;
+    operation->wait_notice_state = CARD_WAIT_RELEASE;
     card_boot_recheck_selected_channel();
     if (status == CARD_STATUS_READY) {
         node = NODE_HEADER(operation);

@@ -17,11 +17,11 @@ s32 audio_stop_effect_voice(s16 slot_id) {
     u16 active;
 
     voice = voices + slot_index;
-    active = voice->active;
+    active = voice->slot_state;
     *busy = AUDIO_UPDATE_BUSY;
-    if (!(active == 0 || voice->channel < AUDIO_CHANNEL_COUNT)) {
+    if (!(active == VOICE_SLOT_FREE || voice->channel < AUDIO_CHANNEL_COUNT)) {
         voice_mask = audio_voice_masks[slot_index];
-        voice->active = 0;
+        voice->slot_state = VOICE_SLOT_FREE;
         voice->note = 0;
         sound_apply_indexed_voice_envelope(slot_index, voice);
         sound_reset_indexed_voice_envelope(slot_index);

@@ -95,7 +95,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         scene_value_total -= SLOTS_CREDIT;
         /* BYTES: Direct stores set the same fields but move the initial debit. */
         bet = &machine->bet;
-        ticks = &machine->ticks;
+        ticks = &machine->ticks_or_reel_index;
         state = &machine->state;
 
         *bet = SLOTS_MIN_BET;
@@ -107,7 +107,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         /* Up and Down share one repeat delay. Releasing both restarts it. */
         update_slot_bet_repeat(machine, input->buttons);
         if (((input->pressed_buttons & PAD_UP) ||
-             ((input->buttons & PAD_UP) && machine->ticks <= 0)) &&
+             ((input->buttons & PAD_UP) && machine->ticks_or_reel_index <= 0)) &&
             machine->bet < SLOTS_MAX_BET) {
             u32 *balance;
 
@@ -123,7 +123,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
 
         if (((input->pressed_buttons & PAD_DOWN) ||
-             ((input->buttons & PAD_DOWN) && machine->ticks <= 0)) &&
+             ((input->buttons & PAD_DOWN) && machine->ticks_or_reel_index <= 0)) &&
             machine->bet > SLOTS_MIN_BET) {
             scene_value_total += SLOTS_CREDIT;
             bet = &machine->bet;
@@ -139,13 +139,13 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         if ((input->pressed_buttons & PAD_CIRCLE) == 0 || machine->bet == SLOTS_NO_BET) {
             return;
         }
-        machine->ticks = SLOTS_LEVER_DELAY;
+        machine->ticks_or_reel_index = SLOTS_LEVER_DELAY;
         machine->state = SLOTS_PULL_LEVER;
         return;
 
     case SLOTS_CLOSE:
         /* Only a canceled bet still has a stake to refund. */
-        if (--machine->ticks > 0) {
+        if (--machine->ticks_or_reel_index > 0) {
             return;
         }
         scene_value_total += machine->bet * SLOTS_CREDIT;
@@ -154,7 +154,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         return;
 
     case SLOTS_PULL_LEVER:
-        if (--machine->ticks > 0) {
+        if (--machine->ticks_or_reel_index > 0) {
             return;
         }
         for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
@@ -164,8 +164,8 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         return;
 
     case SLOTS_SPIN_UP:
-        /* The lever countdown left ticks at zero, the index of the first reel. */
-        if (machine->reels[machine->ticks]->body.state != SLOT_REEL_SPINS) {
+        /* The lever countdown left ticks_or_reel_index at zero, the index of the first reel. */
+        if (machine->reels[machine->ticks_or_reel_index]->body.state != SLOT_REEL_SPINS) {
             return;
         }
         machine->state = SLOTS_SPIN;
@@ -183,7 +183,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
 
         /* The last stop fixes the symbols even while reel angles settle. */
-        if (machine->ticks != SLOTS_REELS) {
+        if (machine->ticks_or_reel_index != SLOTS_REELS) {
             return;
         }
         machine->payout = 0;
@@ -204,19 +204,19 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
 
             switch (index_or_payout) {
             case SLOTS_CENTER_ROW:
-                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_MIDDLE, 1);
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_MIDDLE, SLOT_MIDDLE_ROW);
                 break;
 
             case SLOTS_OUTER_ROWS:
-                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_0, 0);
-                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_2, 2);
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_0, SLOT_BOTTOM_ROW);
+                score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_2, SLOT_TOP_ROW);
                 break;
 
             case SLOTS_DIAGONALS:
                 score_slot_diagonal(machine, payouts, matrix_frame.values,
-                                    SLOTS_LINE_DIAGONAL_0, 0, 1, 2);
+                                    SLOTS_LINE_DIAGONAL_0, SLOT_BOTTOM_ROW, SLOT_MIDDLE_ROW, SLOT_TOP_ROW);
                 score_slot_diagonal(machine, payouts, matrix_frame.values,
-                                    SLOTS_LINE_DIAGONAL_2, 2, 1, 0);
+                                    SLOTS_LINE_DIAGONAL_2, SLOT_TOP_ROW, SLOT_MIDDLE_ROW, SLOT_BOTTOM_ROW);
                 break;
             }
         }
@@ -248,7 +248,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         row_or_digit_sum += digits[SLOTS_HUNDREDS];
 
         change_slot_coins(digits, row_or_digit_sum);
-        machine->ticks = 0;
+        machine->ticks_or_reel_index = 0;
         machine->state = SLOTS_PAY_OUT;
         return;
 
@@ -256,11 +256,11 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         s16 *coin_counts;
 
         /* Restore the player action on tick nine, independently of the coin interval. */
-        machine->ticks++;
-        if (machine->ticks == SLOTS_RESUME_TICK) {
+        machine->ticks_or_reel_index++;
+        if (machine->ticks_or_reel_index == SLOTS_RESUME_TICK) {
             old_minigame_return_town_player_to_standing();
         }
-        if ((machine->ticks & (SLOTS_COIN_INTERVAL - 1)) != 0) {
+        if ((machine->ticks_or_reel_index & (SLOTS_COIN_INTERVAL - 1)) != 0) {
             return;
         }
 

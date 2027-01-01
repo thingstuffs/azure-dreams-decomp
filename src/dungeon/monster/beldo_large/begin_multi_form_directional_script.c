@@ -35,7 +35,7 @@ void begin_multi_form_directional_script(void) {
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     node = beldo_actor_node;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    game->log.data = beldo_directional_log_scripts[FACING_DIRECTION(actor_direction_dispatch_key)];
+    game->log.active_entries = beldo_directional_log_scripts[FACING_DIRECTION(actor_direction_dispatch_key)];
     sprite = node->sprite;
     dungeon_floor_flags |= FLOOR_MENU_BLOCKED;
     actor = NODE_BODY(node);

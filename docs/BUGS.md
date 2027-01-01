@@ -289,7 +289,7 @@ sites of the slot-index return-value defect described in DB003-DB006.
   The handlers for status IDs 21, 22 and 23 also treat the returned slot index as a
   Boolean: success in slot 0 loses its message, and rejected insertion returns -1
   and announces success. The status operation itself still follows the allocator's result.
-  Sources: [apply_fire_mirror_unless_reflected](../src/dungeon/effect/travel/tint_and_advance_effect.c),
+  Sources: [apply_fire_mirror_unless_reflected](../src/dungeon/spell/deamirror.c),
   [apply_timed_status_to_target](../src/dungeon/spell/demirror.c),
   [apply_wind_mirror_unless_reflected](../src/dungeon/spell/deomirror/try_apply_wind_mirror_status.c).
 
@@ -321,7 +321,7 @@ Sources: [apply_random_hp_gain](../src/dungeon/spell/deaforth.c),
 [apply_random_wind_hp_gain](../src/dungeon/spell/deoheal.c),
 [apply_large_random_water_hp_gain](../src/dungeon/spell/deheal.c),
 [apply_large_random_wind_hp_gain](../src/dungeon/spell/deoforth.c),
-[apply_small_random_fire_hp_gain](../src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c).
+[apply_small_random_fire_hp_gain](../src/dungeon/spell/deaheal.c).
 
 #### B031: the shaking of the picture does not fade
 
@@ -427,8 +427,8 @@ Source: [update_race_track_bet_menu](../src/town/minigame/keima/update_race_trac
 20. The same test runs when Cross should take a mark away. With 19 things in the bag and one marked, the shop
 answers that the bag is full. Paying or leaving with Circle still works.
 
-Sources: [confirm_selected_entry](../src/town/shop/confirm_selected_entry.c),
-[has_room_for_shop_item](../src/town/shop/has_room_for_shop_item.c).
+Sources: [confirm_selected_entry](../src/town/shop/entry_selection.c),
+[has_room_for_shop_item](../src/town/shop/entry_selection.c).
 
 #### B042: clearing the furniture also removes what is on the same bill
 

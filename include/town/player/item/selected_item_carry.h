@@ -8,11 +8,12 @@ struct TownPlayerRecord;
 #include "shared/town_object.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_item_entries.h"
+#include "shared/fixed_vector.h"
 #include "town/shop/item_menu_scene_state_data.h"
 
 /* The selected item follows the position and three reserved words. */
 typedef struct {
-    Fixed1616 pos[3];
+    FixedVector3 position;
     u8 padC[0xC];
     DungeonItemEntry item;
 } TownSelectionWork;

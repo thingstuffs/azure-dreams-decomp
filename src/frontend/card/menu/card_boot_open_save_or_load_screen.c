@@ -12,7 +12,7 @@ void card_boot_open_save_or_load_screen(CardChooserBody *menu) {
 
     release_devkit_node_handles(NODE_HEADER(menu));
     mode = menu->mode;
-    if (mode == 0) {
+    if (mode == CARD_REQUEST_MANAGE) {
         card_dev_create_load_and_manage_screen(menu->request);
         return;
     } else {

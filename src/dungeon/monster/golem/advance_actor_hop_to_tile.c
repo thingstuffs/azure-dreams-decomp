@@ -33,7 +33,7 @@ void update_golem_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
 
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (body->action_data.halves.low != 0) {
             s32 target_x;
             s32 current_x;
@@ -54,11 +54,11 @@ void update_golem_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
                 (-rsin(body->action_data.halves.low * (ANGLE_HALF_TURN / 7))) << 9;
         }
 
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.halves.low--;
         if (body->action_data.halves.low < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

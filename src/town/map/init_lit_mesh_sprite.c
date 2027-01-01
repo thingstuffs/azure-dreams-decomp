@@ -27,9 +27,9 @@ void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, Sp
     mesh->frame_entry = NULL;
     mesh->frame_index = 0;
     mesh->frame_ticks = 0;
-    mesh->color.c.r = g_game_work.view.tint.parts.r;
-    mesh->color.c.g = g_game_work.view.tint.parts.g;
-    mesh->color.c.b = g_game_work.view.tint.parts.b;
+    mesh->color.c.r = g_game_work.view.tint.c.r;
+    mesh->color.c.g = g_game_work.view.tint.c.g;
+    mesh->color.c.b = g_game_work.view.tint.c.b;
     mesh->mesh_index = 6;
     position->z.v = WORLD_UNITS(-160);
 }

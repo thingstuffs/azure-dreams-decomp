@@ -37,6 +37,12 @@ typedef struct TimedSoundObject {
     /* 0x52 */ s16 timer;
 } TimedSoundObject;
 
+/* TimedSoundObject.state */
+enum TakoTimedSoundState {
+    TAKO_SOUND_START = 0,
+    TAKO_SOUND_PLAYING = 1,
+};
+
 /* The slot machine's jackpot effect cycles two rows of palette colors for 120 updates. */
 typedef struct MinigameImageAnimationObject {
     /* PAD: Bytes 0x00-0x5B keep the body layout.
@@ -62,10 +68,15 @@ enum SlotStripPhase {
 
 struct KeimaState;
 
-/* Body of the race-track grid and marker sprites: start_race_track_minigame allocates twelve
- * (alloc_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease (there
- * under its name keima_sprite_callback, the same address), which, once the owner's stage is KEIMA_RACE_GALLOP, moves
- * the sprite by -16 along Y on each of 24 updates and adds 320 to Y when the stage is below that again. */
+/* TimedValueDecreaseObject.state in run_timed_value_decrease */
+enum KeimaSlideState {
+    KEIMA_SLIDE_WAIT_GALLOP = 0,
+    KEIMA_SLIDE_MOVE = 1,
+    KEIMA_SLIDE_WAIT_RESET = 2,
+};
+
+/* Race startup stores the owner here for eight meshes and four sprites.
+ * The installed keima_sprite_callback has no definition in this source. */
 typedef struct TimedValueDecreaseObject {
     /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];

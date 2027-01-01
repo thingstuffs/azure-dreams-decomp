@@ -29,14 +29,14 @@ typedef struct TravelSpinBody {
 } TravelSpinBody;
 /* Body of the seven-colour spark spawn_owner_random_variant_effect spawns for the reachable tile travel spell
  * (its update is update_seven_color_spark_effect): the spell whose child count the update raises each tick, the
- * spark's phase, the updates counted in the phase, its colour variant, its drift duration and the spell's
+ * spark's phase, the updates counted in the phase, its colour cycle tick, its drift duration and the spell's
  * target. */
 typedef struct SevenColorSparkBody {
     FacingTravelSpell *owner;
     u8 pad_04[0xA];
     s16 phase;
     s16 elapsed_ticks;
-    u16 variant;
+    u16 color_tick;
     s16 duration;
     u8 pad_16[0x2];
     ActorRecord *target;

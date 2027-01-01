@@ -64,9 +64,9 @@ enum FamiliarBehavior {
 #define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is SpellDefinition.range */
 
 /* ActorRecord.height_offset of most species with ACTOR_HOVERING, in world units; up is negative. The height is left alone
- * from HOVER_HEIGHT - HOVER_BAND to HOVER_HEIGHT and brought back by HOVER_STEP outside. Kid and Kraken add the terrain
- * under them. Garuda, Cyclone, Flame, Zu and Univern have a band of their own; after a fast turn some of them are set to
- * HOVER_HEIGHT too. */
+ * from HOVER_HEIGHT - HOVER_BAND to HOVER_HEIGHT and brought back by HOVER_STEP outside. Kraken measures this band
+ * from the floor under it. Kid measures 32 to 42 units above that floor. Garuda, Cyclone, Flame, Zu and Univern
+ * have bands of their own. After a fast turn some of them are set to HOVER_HEIGHT too. */
 #define HOVER_HEIGHT (-32)
 #define HOVER_BAND 8
 #define HOVER_STEP 8 /* per call of the routine that runs once a frame */
@@ -164,18 +164,8 @@ typedef struct ActorRecord {
         ActorActionHandler handler; /* called with body, position, sprite and the same body */
         PlayerActionHandler player_handler; /* the player's control routines */
     } action_callback; /* the routine run each frame for the current action */
-    /* UNION: update_wall_of_ice adds the fall speed to the whole 16.16 word of its actor (value) and, when
-     * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
-     * half of the word has no plain spelling. The layout is that of Fixed1616. */
-    /* 0x090 */ union {
-        int value;
-        struct {
-            unsigned short low;
-            short high;
-        } parts;
-    } height_offset; /* offset from ground_height, negative above the ground: gravity and movement add velocity_z to
-                      * the word and its high half to ground_height for motion z; the high half is signed (unsigned
-                      * reads take value casts) */
+    /* 0x090 */ Fixed1616 height_offset; /* Add velocity_z to v. Negative offsets are above the reference height.
+                                         * Ground height plus w.i gives the base z before any separate bob. */
     /* 0x094 */ short sprite_direction; /* the sprite direction frame shown, ((view angle + facing + 0x100) >> 9) & 7; the frame is reselected when it changes */
     /* 0x096 */ short action_timer; /* counts the ticks of the current action down; timed movement uses -1 to wait
                                      * for animation flags and zero when the wait ends */
@@ -204,14 +194,18 @@ typedef struct ActorRecord {
     } action_work; /* work word of the current action */
     /* UNION: update_sleeping_death reads the high half of its body (halves.high), copies the whole
      * word (height) and then clears the high half alone, all on the one body it is called with;
-     * select_creature_action_and_target reads the high half of a Stealth and the top byte (bytes[3]) of a Pulunpa.
+     * select_creature_action_and_target tests halves.high for Stealth and pulunpa.alternate_variant for Pulunpa.
      * The species and the running action decide the member: hops keep a height, timers, counts and other small
      * values use the halves, Dragon, Flame, Ghosh, Kid, Kraken, Manoeva, Nyuel, Univern and Volcano keep nodes, and the actor made by
      * spawn_salaman keeps its frame table. */
     /* 0x0A4 */ union {
         int height; /* 16.16 height added to height_offset or taken from it; landing adds the fall up here */
         ActorScratchHalves halves; /* high: 1 while a Stealth is vanished */
-        unsigned char bytes[4];
+        struct {
+            short saved_heading;
+            unsigned char heading_mode;
+            unsigned char alternate_variant;
+        } pulunpa;
         struct SpriteSourceEntry **frames; /* the frame table of the tile actor, one entry for each direction */
         struct ObjectNodeHeader *nodes[1]; /* child nodes, indexed by the spawner's loop below action_count, which kid, univern and kraken set to 1; a Manoeva keeps the actor it turned into, its split bodies their parent. Flame keeps three, in this word and the two after it, and reads all three through this member */
     } action_data; /* second work word of the current action */
@@ -260,12 +254,8 @@ typedef struct ActorRecord {
             } pulunpa;
             struct {
                 /* 0x0A8 */ struct ObjectNodeHeader *tint_effect;
-                /* 0x0AC */ short unk_AC;
-            } snowman;
-            struct {
-                /* 0x0A8 */ struct ObjectNodeHeader *effect; /* tint node retained across the replacement */
-                /* 0x0AC */ short unk_AC; /* cleared when the replacement starts, as in snowman */
-            } arachne;
+                /* 0x0AC */ short unk_AC; /* Cleared when the replacement images are requested. */
+            } replacement;
             struct {
                 /* 0x0A8 */ int velocity_step_x;
                 /* 0x0AC */ int velocity_step_y;
@@ -521,6 +511,11 @@ enum GhoshStance {
     GHOSH_POST_SCENE_STANCE = 1, /* Use the new idle frames after the scene ends */
 };
 
+enum GhoshReturnEffect {
+    GHOSH_RETURN_IDLE = 0,
+    GHOSH_RETURN_ACTIVE = 1,
+};
+
 /* ActorRecord.tail.scratch.ghosh.mode tracks the pending action held for the end script. */
 enum GhoshEndMode {
     GHOSH_END_NOT_PENDING = 0, /* Allow normal defeat handling while no end action is reserved */
@@ -570,8 +565,8 @@ typedef struct PlayerRecord {
     /* 0x0CC */ unsigned char *action_frames;
     /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
-    /* 0x0DC */ int unk_DC[2]; /* spawn_dungeon_player_and_init_camera stores the player's object colour in both words */
-    /* 0x0E4 */ void *replaced_familiars[2]; /* for each familiar slot, the familiar that a stand-in replaced there;
+    /* 0x0DC */ int object_color_words[2]; /* spawn_dungeon_player_and_init_camera stores the player's object colour in both words */
+    /* 0x0E4 */ ActorRecord *replaced_familiars[2]; /* for each familiar slot, the familiar that a stand-in replaced there;
                                               * the menu still finds it by that slot */
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ DungeonItemEntry *selected_floor_entry; /* selected four-byte floor/map item entry, or null */

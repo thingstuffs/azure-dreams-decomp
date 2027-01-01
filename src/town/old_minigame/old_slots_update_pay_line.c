@@ -60,7 +60,7 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
             hud->second_target_z = target_z;
         }
 
-        for (i = 1; i >= 0; i--) {
+        for (i = PAY_LINE_LOW_X; i >= PAY_LINE_HIGH_X; i--) {
             obj = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (obj != NULL) {
                 obj->update_callback = old_slots_update_pay_line_end;
@@ -96,7 +96,7 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
         hud->blink_color = PAY_LINE_BLACK;
     }
 
-    if (hud->owner->bet >= hud->threshold) {
+    if (hud->owner->bet >= hud->minimum_bet) {
         s32 first_target_z, first_z, second_target_z, second_z;
         first_target_z = hud->first_target_z;
         first_z = hud->first.vz;

@@ -29,10 +29,10 @@ typedef struct TitleMenuSpriteBody {
     /* 0x04 */ u8 pad_04[4];
     /* 0x08 */ s16 state; /* enum TitleEntryState or enum TitleMarkState */
     /* 0x0A */ s16 ticks;
-    /* 0x0C */ s16 index;
+    /* 0x0C */ s16 item_or_cursor_side;
 } TitleMenuSpriteBody;
 
-/* TitleMenuSpriteBody.index identifies the side of a title menu cursor. */
+/* TitleMenuSpriteBody.item_or_cursor_side identifies the side of a title menu cursor. */
 enum TitleCursorSide {
     TITLE_CURSOR_RIGHT = 0, /* Fly in from the right and rest at X 232 */
     TITLE_CURSOR_LEFT = 1, /* Fly in from the left and rest at X 88 */
@@ -68,7 +68,7 @@ typedef struct TitleMenuBody {
     ObjectNodeHeader *cursors[2];
     TransitionSlot fade;
     short state; /* enum TitleState */
-    unsigned short counter;
+    unsigned short frames_remaining;
     short selected_item;
     unsigned short flags;
 } TitleMenuBody;

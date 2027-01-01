@@ -13,15 +13,15 @@ void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *position
     u16 scale;
 
     switch (body->state) {
-    case 0:
+    case ITEM_DROP_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->state = 2;
+            body->state = ITEM_DROP_TRY_PLACE;
             return;
         }
         body->frames_left = 12;
         body->state++;
     /* fallthrough */
-    case 1:
+    case ITEM_DROP_ARC:
         velocity = position->velocity_z.v + 0x30000;
         position->velocity_z.v = velocity;
         position->z.v += velocity;
@@ -37,7 +37,7 @@ void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *position
         position->velocity_z.v = 0;
         body->state++;
         return;
-    case 2:
+    case ITEM_DROP_TRY_PLACE:
         place_item_at_valid_floor_position(body->grid_x,
                                            body->grid_y,
                                            position->z.w.i - 32,

@@ -19,7 +19,7 @@ void request_scene_or_reload_level_module_a(void) {
             test_resident_bit(F_end_ending) == 0 && game->ending_requested == 0) {
             game->ending_requested = 1;
             request_scene_dispatch_state(SCENE_LAST_FLOOR_MOVIE);
-            (&sprite_bundle_loaded)[0] = 0;
+            sprite_bundle_loaded = 0;
             return;
         }
     }

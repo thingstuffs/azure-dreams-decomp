@@ -33,7 +33,7 @@ void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin
             biased_phase = phase_rand + 0xFFF;
         }
         color = 0x606060;
-        body->phase = phase_rand - ((biased_phase >> 12) << 12);
+        body->radial_angle = phase_rand - ((biased_phase >> 12) << 12);
         body->radius_growth = 4;
         /* The temporary holds the sprite from here on. */
         body_or_sprite = object->sprite;

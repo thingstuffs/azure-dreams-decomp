@@ -16,7 +16,7 @@
 void break_object_into_queued_item(TownObjectRecord *object, s32 unused, ObjectPosition *position) {
     SD_Call(AUDIO_TOWN_BREAK_OBJECT);
     spawn_randomized_effect_parts(object, position);
-    unlink_scene_list_node(object);
+    unlink_scene_list_node(&object->collider.head);
     unlink_node_if_registered(object);
     NODE_MARK_REMOVE(object);
     spawn_queued_item_object(position);
@@ -25,7 +25,7 @@ void break_object_into_queued_item(TownObjectRecord *object, s32 unused, ObjectP
 /* Unlink the object from the scene and from drawing, and mark it for removal. */
 void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner,
                                     ObjectPosition *unused_position, struct SpriteFrameState *unused_dispatch_param) {
-    unlink_scene_list_node(object);
+    unlink_scene_list_node(&object->collider.head);
     unlink_node_if_registered(object);
     NODE_MARK_REMOVE(object);
 }

@@ -17,11 +17,11 @@ void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *pos
     overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
     if (overlap != NULL) {
         axis = overlap->axis;
-        if (axis != 2) {
-            if (axis == 0) {
-                position->x.v -= overlap->amount;
-            } else if (axis == 1) {
-                position->y.v -= overlap->amount;
+        if (axis != TOWN_OVERLAP_Z) {
+            if (axis == TOWN_OVERLAP_X) {
+                position->x.v -= overlap->penetration;
+            } else if (axis == TOWN_OVERLAP_Y) {
+                position->y.v -= overlap->penetration;
             }
             begin_mother_event_pause(object, position, sprite);
             return;

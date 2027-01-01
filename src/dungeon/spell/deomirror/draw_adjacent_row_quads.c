@@ -22,14 +22,11 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                             struct SpriteFrameState *unused_sprite) {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
-    GpuContext *draw_buffer = g_game_work.draw_buffer;
-    GpuContext **state_slot;
+    GameWork *game = &g_game_work;
 
-    scratch->packet_cursor = draw_buffer->packetCursor;
-    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = game->draw_buffer->packetCursor;
+    scratch->ordering_table = &game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
-    /* BYTES: The loop ends with a store through this address. Stored straight to the work area, the code differs. */
-    state_slot = &g_game_work.draw_buffer;
     if (particle_quad_count > 0) {
 
         do {
@@ -101,6 +98,6 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
             quad_index++;
         } while (quad_index < particle_quad_count);
     }
-    (*state_slot)->packetCursor = scratch->packet_cursor;
+    game->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }

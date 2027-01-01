@@ -4,9 +4,10 @@
 #include "sdk/libc.h"
 
 #include "town/scene/corrected_probe_samples_data.h"
+#include "town/scene/motion/offset_queries.h"
+
 typedef struct {
-    IntVector3 work;
-    s32 unused[3];
+    TownPositionQueryScratch work;
     SVECTOR *item;
 } WorkArea;
 
@@ -27,14 +28,14 @@ s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets
     *best_plane = initial_plane;
     for (item_index = 0; item_index < count; item_index++) {
         if (sign_of_q12_dot_product(offsets, item_index, initial_plane) >= 0) {
-            probe.work.x = origin->x + offsets[item_index].x;
-            probe.work.y = origin->y + offsets[item_index].y;
+            probe.work.position.x = origin->x + offsets[item_index].x;
+            probe.work.position.y = origin->y + offsets[item_index].y;
             radius = abs(offsets[item_index].x);
             if (radius < abs(offsets[item_index].y)) {
                 radius = abs(offsets[item_index].y);
             }
-            probe.work.z = origin->z - (radius * 2);
-            find_min_qualifying_plane_height_at(&probe.work, &probe.item);
+            probe.work.position.z = origin->z - (radius * 2);
+            find_min_qualifying_plane_height_at(&probe.work.position, &probe.item);
             if (sign_of_q12_dot_product(offsets, item_index, probe.item) < 0) {
                 correction = (probe.item->vx * (-offsets[item_index].x / 0x10000) +
                               probe.item->vy * (-offsets[item_index].y / 0x10000)) /
@@ -42,8 +43,8 @@ s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets
             } else {
                 correction = 0;
             }
-            probe.work.z = origin->z + offsets[item_index].z + (correction << 16);
-            probe_height = find_min_qualifying_plane_height_at(&probe.work, &probe.item);
+            probe.work.position.z = origin->z + offsets[item_index].z + (correction << 16);
+            probe_height = find_min_qualifying_plane_height_at(&probe.work.position, &probe.item);
             if (probe_height != 0x7FFF) {
                 probe_height -= offsets[item_index].z / 0x10000 + correction;
             }

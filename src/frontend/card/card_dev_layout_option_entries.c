@@ -15,13 +15,13 @@ void card_dev_layout_option_entries(CardDevMenu10 *window) {
     entry->display.draw_commands = &card_dev_slot_option_sprite_commands;
 
     entry = window->entries[DEV_SLOT_DUNGEON_LABEL];
-    entry->display.draw_commands =
-        card_server_decode_fullwidth_text(window->option_text, &card_dev_slot_option_text, CARD_TEXT_NORMAL);
+    entry->display.draw_commands = card_server_decode_fullwidth_text(window->saved_mode_label_glyphs,
+                                                                     &card_dev_slot_option_text, CARD_TEXT_NORMAL);
     entry->display.block->fields.x = 385;
     entry->display.block->fields.y = 145;
 
     entry = window->entries[DEV_SLOT_SMALL_PANEL];
-    entry->display.draw_commands = window->option_packets;
+    entry->display.draw_commands = window->saved_mode_panel_packets;
     entry->display.block->fields.x = 274;
     entry->display.block->fields.y = 24;
 }

@@ -56,9 +56,9 @@ static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output,
 }
 
 /* Allocates an item text object and marks it for removal if value formatting fails. */
-void *create_shop_item_text(DungeonItemEntry *item) {
-    void *allocated_object;
-    void *result_object;
+SpritePartTexture *create_shop_item_text(DungeonItemEntry *item) {
+    SpritePartTexture *allocated_object;
+    SpritePartTexture *result_object;
 
     allocated_object = alloc_node_body(0x100);
     result_object = allocated_object;

@@ -24,7 +24,7 @@
 s32 has_brainwash_protection(ActorRecord *entity) {
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 index;
-        for (index = 1; index >= 0; index--) {
+        for (index = COLLAR_SLOT_BLUE; index >= COLLAR_SLOT_RED; index--) {
             ActorRecord *linked = dungeon_player_actor->actor.tail.player.familiars[index];
             if (linked != NULL && (linked->creature.talent_flags & TALENT_BRAINWASH_PROOF)) {
                 return 1;

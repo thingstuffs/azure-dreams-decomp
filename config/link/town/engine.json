@@ -541,7 +541,7 @@
     },
     {
       "row": "town/func_800A9DF4",
-      "tu": "src/town/menu/animation/initialize_emote_animation.c",
+      "tu": "src/town/menu/emote_sprite_object.c",
       "home": "town/func_800A9DF4",
       "foff": "0x29DF4",
       "vma": "0x800A7554",
@@ -549,7 +549,7 @@
     },
     {
       "row": "town/func_800B0208",
-      "tu": "src/town/shop/count_town_items_at_fixed_table.c",
+      "tu": "src/town/shop/entry_selection.c",
       "home": "town/func_800B0208",
       "foff": "0x30208",
       "vma": "0x800AD968",
@@ -597,7 +597,7 @@
     },
     {
       "row": "town/func_80012FB8",
-      "tu": "src/town/shop/count_town_items_at_fixed_table.c",
+      "tu": "src/town/shop/entry_selection.c",
       "home": "town/func_800B0208",
       "foff": "0x32FB8",
       "vma": "0x800B0718",
@@ -976,7 +976,7 @@
     },
     {
       "row": "town/func_800C55D4",
-      "tu": "src/town/person/store_value_table_and_reset_target.c",
+      "tu": "src/town/person/facing_animation.c",
       "home": "town/func_800C55D4",
       "foff": "0x455D4",
       "vma": "0x800C2D34",
@@ -992,7 +992,7 @@
     },
     {
       "row": "town/func_8002565C",
-      "tu": "src/town/person/store_value_table_and_reset_target.c",
+      "tu": "src/town/person/facing_animation.c",
       "home": "town/func_800C55D4",
       "foff": "0x4565C",
       "vma": "0x800C2DBC",
@@ -1261,7 +1261,7 @@
     },
     {
       "row": "town/func_80028AAC",
-      "tu": "src/town/menu/animation/initialize_emote_animation.c",
+      "tu": "src/town/menu/emote_sprite_object.c",
       "home": "town/func_800A9DF4",
       "foff": "0x48AAC",
       "vma": "0x800C620C",
@@ -2057,7 +2057,7 @@
     },
     {
       "row": "town/func_800CE910",
-      "tu": "src/town/person/motion/update_jump_motion.c",
+      "tu": "src/town/person/jump_motion.c",
       "home": "town/func_800CE910",
       "foff": "0x4E910",
       "vma": "0x800CC070",
@@ -2175,7 +2175,7 @@
     },
     {
       "row": "town/func_8002F9F8",
-      "tu": "src/town/person/motion/update_jump_motion.c",
+      "tu": "src/town/person/jump_motion.c",
       "home": "town/func_800CE910",
       "foff": "0x4F9F8",
       "vma": "0x800CD158",

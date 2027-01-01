@@ -27,7 +27,7 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         if (actor->creature.hp == 0) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-            if (body->action_data.bytes[3] != 0) {
+            if (body->action_data.pulunpa.alternate_variant != 0) {
                 begin_actor_defeat_with_frames(body, position, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] =
@@ -64,7 +64,7 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         if (actor->creature.hp == 0) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-            if (body->action_data.bytes[3] != 0) {
+            if (body->action_data.pulunpa.alternate_variant != 0) {
                 begin_actor_defeat_with_frames(body, position, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] =
@@ -98,7 +98,7 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        if (body->action_data.bytes[3] != 0) {
+        if (body->action_data.pulunpa.alternate_variant != 0) {
             body->action_callback.handler = update_pulunpa_turn;
         } else {
             body->action_callback.handler = dispatch_monster_actions_without_special;

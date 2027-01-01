@@ -19,7 +19,7 @@ void card_boot_finish_slot_load_and_change_scene(CardSlotMenuState *menu) {
 
     card_boot_close_events_and_resume_timer();
     session_flags = LOG_PLAYBACK;
-    if (menu->selected_command == 0) {
+    if (menu->selected_command == CARD_SLOT_COMMAND_LOAD) {
         session_flags = LOG_PLAYBACK | LOG_RESTORE;
     }
     state_flags = runtime_dispatch_state.entry_flags;

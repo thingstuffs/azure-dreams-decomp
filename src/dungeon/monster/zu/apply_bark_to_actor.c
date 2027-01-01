@@ -26,7 +26,7 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration) {
     s32 state_offset;
     GameState *game;
 
-    slot = 1;
+    slot = COLLAR_SLOT_BLUE;
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
 
         bark_proof_mask = TALENT_BARK_PROOF;
@@ -39,7 +39,7 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration) {
                 return 0;
             }
             slot--;
-        } while (slot >= 0);
+        } while (slot >= COLLAR_SLOT_RED);
     } else if (actor->creature.talent_flags & TALENT_BARK_PROOF) {
         message_target = actor;
         message = status_flag_blocked_action_message;

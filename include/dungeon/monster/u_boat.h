@@ -59,7 +59,7 @@ typedef struct UBoatDarkSpotBody {
     s16 duration;
     u8 pad_3A[0x6];
     ActorRecord *owner;
-    ObjectPosition *source;
+    ObjectPosition *owner_position;
     u8 pad_48[0x1A];
     SignedPair16 history[6]; /* Positions checked for repeated movement. */
 } UBoatDarkSpotBody;

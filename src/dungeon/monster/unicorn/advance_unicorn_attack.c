@@ -66,7 +66,7 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case UNICORN_ATTACK_RISE:
-        body->height_offset.value += position->velocity_z.v;
+        body->height_offset.v += position->velocity_z.v;
         position->velocity_z.v += position->velocity_z.v >> 2;
         if (body->action_timer > 0) {
             return;
@@ -106,7 +106,7 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case UNICORN_ATTACK_DROP:
-        body->height_offset.value += 0xC0000;
+        body->height_offset.v += WORLD_UNITS(12);
         position->velocity_x.v += direction_x << 18;
         position->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
@@ -117,7 +117,7 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case UNICORN_ATTACK_LAND:
-        body->height_offset.value += 0xC0000;
+        body->height_offset.v += WORLD_UNITS(12);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -128,7 +128,7 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
               VIEW_DIRECTION(actor->creature.facing)),
             0);
         position->velocity_z.v = 0;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase = UNICORN_ATTACK_RETURN;

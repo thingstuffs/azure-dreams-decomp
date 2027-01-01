@@ -21,6 +21,7 @@ typedef struct PayloadObjectBody {
 void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 frames_left);
 
 struct DungeonItemEntry;
-void *create_egg_bomb_effect(struct ActorRecord *actor, struct DungeonItemEntry *item, s16 unused_dispatch_mode);
+ObjectNodeHeader *create_egg_bomb_effect(struct ActorRecord *actor, struct DungeonItemEntry *item,
+                                         s16 unused_dispatch_mode);
 
 #endif

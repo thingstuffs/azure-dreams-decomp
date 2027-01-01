@@ -8,6 +8,7 @@
 #include "shared/menu_display.h"
 #include "shared/sprite_part_command.h"
 #include "shared/object_node.h"
+#include "slus/display_commands.h"
 
 struct ActorRecord;
 #include "shared/dungeon_item_entries.h"
@@ -26,7 +27,7 @@ typedef struct ShopFirstCallbackObject {
     /* 0x0E */ s16 opening_step; /* monster-status opening sequence */
     /* 0x10 */ s32 palette_index;
     /* 0x14 */ SpritePartCommand *texture; /* third argument forwarded by the display-entry setup */
-    /* 0x18 */ u8 pad_18[0x48];
+    /* 0x18 */ PanelRectangleCommands panel;
     /* 0x60 */ MenuDisplayBlock display_template;
     /* 0x70 */ ItemMenuDisplayPosition display_position;
     /* 0x7C */ ItemMenuDisplayPosition resource_position;

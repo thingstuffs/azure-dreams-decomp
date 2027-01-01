@@ -10,7 +10,7 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords) {
     if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
-    load_position_history_entry(sampled_coords, 4);
+    load_position_history_entry(sampled_coords, FOLLOWER_FOUR_PUSHES_BACK);
     z_offset = get_map_cell_height_offset(coords);
     sampled_coords[2].w.i -= z_offset + advance_person_sine_offset(object);
     object->timer--;

@@ -1,3 +1,4 @@
+/* Create and release actor status displays and run the inventory panel's opening and input callbacks. */
 #include "shared/menu_display.h"
 #include "engine/item.h"
 #include "town/shop/state.h"
@@ -64,6 +65,7 @@ void update_item_panel_and_poll_input(MenuPanelState *panel) {
     poll_item_display_input(panel);
 }
 
+/* Poll for input as the panel opens vertically. Start updating the cursor and page indicators after it reaches full height. */
 void update_menu_panel_scale(MenuPanelState *panel) {
     panel->links.display->scale_y = (panel->opening_step << 12) / 5;
     panel->opening_step++;
@@ -85,8 +87,8 @@ void init_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 sl
     MenuPartCoordinate part_y;
     MenuPartCoordinate part_z;
 
-    part_y.value = y;
-    part_z.value = z;
+    part_y.coordinate = y;
+    part_z.coordinate = z;
     init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y,
                                       part_z);
     reset_status_parts(status);

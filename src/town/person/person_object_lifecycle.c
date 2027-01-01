@@ -17,7 +17,7 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
     check_result = classify_object_by_spawn_flags_and_window(object, position);
     if (check_result != TOWN_BOUNDS_KEEP) {
         if ((check_result != TOWN_BOUNDS_OUT_OF_VIEW) || (object->state_callback != &call_object_callback)) {
-            unlink_scene_list_node(object);
+            unlink_scene_list_node(&object->collider.head);
             spawn_entry = object->spawn_entry;
             if (spawn_entry != NULL) {
                 spawn_entry->active = 0;
@@ -41,9 +41,9 @@ void update_person_state_and_facing_sprite(TownObjectRecord *obj, ObjectPosition
     u32 sprite_flags;
 
     bounds_index = obj->bounds_index;
-    if (bounds_index == 0) {
+    if (bounds_index == TOWN_BOUNDS_STANDARD) {
         obj->collider.head.bounds = &person_default_collision_bounds;
-    } else if (bounds_index == 1) {
+    } else if (bounds_index == TOWN_BOUNDS_CHERRL) {
         obj->collider.head.bounds = &person_index_one_collision_bounds;
     } else {
         obj->collider.head.bounds = &person_fallback_collision_bounds;

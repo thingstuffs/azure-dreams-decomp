@@ -7,6 +7,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/vector.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
@@ -24,9 +25,9 @@ enum {
 
 /* Computes two orientation angles from the difference between the supplied positions and sets the
    third angle to zero. */
-void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
-                                             s16 end_z, s16 *angles) {
-    PositionDelta delta;
+static void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
+                                                    s16 end_z, s16 *angles) {
+    IntVector3 delta;
     s32 divisor;
 
     delta.x = end_x - start_x;
@@ -246,7 +247,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object) {
         offset_length = source_object->radius;
         frame_index = 0;
         body->radius = offset_length;
-        offset_angle = source_object->phase;
+        offset_angle = source_object->initial_orbit_angle;
         body->first_update = 1;
         body->angle = offset_angle;
 
@@ -328,7 +329,7 @@ void create_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *
         object->update_callback = &move_emitter_and_spawn_orbit_sprites;
         body->owner = owner;
         body->ticks = 0;
-        body->phase = phase;
+        body->initial_orbit_angle = phase;
         start_x = start_pos->x.v;
         body->start_x = start_x;
         body->pos_x = start_x;

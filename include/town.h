@@ -12,7 +12,7 @@ struct SceneObjectSet;
 struct TownObjectRecord;
 void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, struct SpriteFrameState *sprite);
 
-void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags);
+struct DungeonItemEntry *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags);
 
 #include "shared/town_object.h"
 void start_player_short_standing(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,

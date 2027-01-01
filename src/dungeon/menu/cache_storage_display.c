@@ -1,3 +1,4 @@
+/* List the held item before the floor item when both are present. Let the player select either item or move back to the inventory. */
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/shop_window_layout.h"
 #include "engine/graphics.h"
@@ -76,12 +77,12 @@ void init_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *ow
     panel->owner = owner;
     panel->list = NODE_BODY(owner);
     count = 0;
-    if (panel->list->extra_entries[1] != NULL) {
-        panel->extra_entries[0] = panel->list->extra_entries[1];
+    if (panel->list->held_item != NULL) {
+        panel->extra_entries[0] = panel->list->held_item;
         count = 1;
     }
-    if (panel->list->extra_entries[0] != NULL) {
-        panel->extra_entries[count] = panel->list->extra_entries[0];
+    if (panel->list->floor_entry != NULL) {
+        panel->extra_entries[count] = panel->list->floor_entry;
         count++;
     }
     panel->extra_entry_count = count;
@@ -128,9 +129,10 @@ void update_storage_panel_resume(CachedStoragePanel *panel) {
     }
 }
 
+/* Reopen the inventory at the selected page. On failure the retry callback goes on the panel already marked for removal. */
 void reopen_display_from_storage_panel(CachedStoragePanel *panel) {
     CachedItemList *list;
-    void (*previous_update)();
+    void (*previous_update)(CachedStoragePanel *panel);
 
     release_menu_pair_active_panel(panel->owner);
     list = panel->list;
@@ -239,6 +241,7 @@ void init_storage_rectangle(PanelRectangleCommands *packet, s32 height_index) {
     packet->slots[PANEL_RECT_END_MODE_SLOT].mode.flags |= DISPLAY_LAST;
 }
 
+/* When choosing a second item, unmark the first and return to the list. Otherwise close the menu pair. */
 void cancel_storage_selection(CachedStoragePanel *panel) {
     CachedItemList *list = panel->list;
 
@@ -253,6 +256,7 @@ void cancel_storage_selection(CachedStoragePanel *panel) {
     }
 }
 
+/* Use a fixed cursor while choosing a second item and the animated cursor for ordinary selection. */
 void refresh_storage_cursor(CachedStoragePanel *panel) {
     if (panel->extra_entry_count != 0) {
         if (panel->list->selecting_second_item == 0) {
@@ -265,6 +269,7 @@ void refresh_storage_cursor(CachedStoragePanel *panel) {
     }
 }
 
+/* Replace the item names. Give a marked item the highlight style if it asks for a second item. */
 void populate_storage_panel_rows(CachedStoragePanel *panel) {
     s32 index = 0;
 
@@ -373,13 +378,14 @@ CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel) {
     panel->enabled = 0;
     return open_paged_item_menu_with_source(
         panel->owner, list->position, 0, -180, -128, panel->extra_entries[panel->selected_extra_index],
-        panel->selected_extra_index == 0 && panel->list->extra_entries[1] ? PAGED_SOURCE_HELD : PAGED_SOURCE_FLOOR);
+        panel->selected_extra_index == 0 && panel->list->held_item ? PAGED_SOURCE_HELD : PAGED_SOURCE_FLOOR);
 }
 
+/* Open the item commands, retrying on later updates if needed. For a second item, record the choice, unmark the first item and close the menus. */
 void confirm_storage_selection(CachedStoragePanel *panel) {
     if (panel->list->selecting_second_item == 0) {
         if (open_storage_selection_action(panel) == NULL) {
-            void (*previous_update)();
+            void (*previous_update)(CachedStoragePanel *panel);
 
             panel->resume = open_storage_selection_action;
             previous_update = NODE_HEADER(panel)->update_callback;

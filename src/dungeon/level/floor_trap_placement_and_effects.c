@@ -1,3 +1,4 @@
+/* Place floor traps, run their effects and restart animated traps when the effect finishes. */
 #include "shared/dungeon_item_entries.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/item_ids.h"
@@ -57,7 +58,6 @@ s32 clear_confusion_status(ActorRecord *actor) {
     if (get_entity_effect_value(&actor->creature, STATUS_CONFUSION) != 0) {
         end_actor_status_effects(actor, STATUS_CONFUSION);
         display_message_after_actor_name(actor, confusion_cleared_text);
-        return 1;
     }
     return 1;
 }

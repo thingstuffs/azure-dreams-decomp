@@ -30,6 +30,11 @@ enum RangedSpellPhase {
     RANGED_SPELL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
 
+enum NeasledSpritePhase {
+    NEASLED_HIDDEN = 0,
+    NEASLED_FADING = 1,
+};
+
 /* Updates a projectile effect through launch, flight, impact particles, and fading. */
 void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner = effect->spell.caster;
@@ -49,7 +54,6 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
     s32 distance;
     s32 distance_covered;
     s32 step_number;
-    s32 travel;
     s32 heading;
 
     switch (effect->spell.phase) {
@@ -125,11 +129,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
         for (step_number = 1; step_number <= effect->steps_left; step_number++) {
             distance += step_number;
         }
-        /* BYTES: the product is worked out for each axis; one value for both differs. */
-        travel = effect->steps_left * 0x66666;
-        effect->step_x = ((i << 16) - direction_x * travel) / distance;
-        travel = effect->steps_left * 0x66666;
-        effect->step_y = ((j << 16) - direction_y * travel) / distance;
+        effect->step_x = (WORLD_UNITS(i) - direction_x * 0x66666 * effect->steps_left) / distance;
+        effect->step_y = (WORLD_UNITS(j) - direction_y * 0x66666 * effect->steps_left) / distance;
         effect->step_z = (endpoint.z.v - position->z.v) / distance;
         position->velocity_x.v = direction_x * 0x66666 + effect->steps_left * effect->step_x;
         position->velocity_y.v = direction_y * 0x66666 + effect->steps_left * effect->step_y;
@@ -186,7 +187,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
                 part_sprite->color.word = COLOR_NEUTRAL;
                 particle->owner = effect;
                 particle->delay_ticks = rand() & 3;
-                particle->phase = 0;
+                particle->phase = NEASLED_HIDDEN;
             }
         }
         position->velocity_x.v -= effect->step_x;
@@ -295,7 +296,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
     position->z.v += delta_z;
 
     switch (effect->phase) {
-    case 0:
+    case NEASLED_HIDDEN:
         effect->delay_ticks--;
         if (effect->delay_ticks <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
@@ -303,7 +304,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
         }
         break;
 
-    case 1:
+    case NEASLED_FADING:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
@@ -337,7 +338,7 @@ void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPos
     position->velocity_z.v -= rand() * 4 + 0x4000;
 
     switch (body->phase) {
-    case 0: {
+    case NEASLED_HIDDEN: {
         s16 ticks_left = --body->delay_ticks;
         if (ticks_left <= 0) {
             register_node(NODE_HEADER(body), project_sprite_chain);
@@ -345,7 +346,7 @@ void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPos
         }
         return;
     }
-    case 1:
+    case NEASLED_FADING:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;

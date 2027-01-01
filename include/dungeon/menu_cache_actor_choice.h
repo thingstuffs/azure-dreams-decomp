@@ -8,12 +8,14 @@
 /* The linked actor selectors share a capacity for their actors and display entries. */
 #define PARTY_CHOICE_CAPACITY 2 /* The two linked familiars */
 
+enum ActorChoiceMode { ACTOR_CHOICE_NOTIFY_OWNER = 0, ACTOR_CHOICE_FUSION = 1 };
+
 /* The two actor selectors have different node bodies and the same linked actor list. */
 typedef struct CachedActorChoice {
     void (*animate)(struct CachedActorChoice *choice);
     ObjectNodeHeader *entries[PARTY_CHOICE_CAPACITY];
     ActorRecord *actors[PARTY_CHOICE_CAPACITY];
-    s32 fusion_mode;
+    s32 fusion_mode; /* ActorChoiceMode */
     s32 actor_count;
     s32 transition_frames;
     s32 transition_tick;
@@ -39,6 +41,14 @@ typedef struct CachedActorChoice {
 typedef struct CachedActorMessage {
     ObjectNodeHeader *owner;
 } CachedActorMessage;
+
+enum FamiliarBehaviorRow {
+    BEHAVIOR_ROW_STAND = 0,
+    BEHAVIOR_ROW_FOLLOW = 1,
+    BEHAVIOR_ROW_SUPPORT = 2,
+    BEHAVIOR_ROW_ATTACK = 3,
+    BEHAVIOR_ROW_USE_ALL = 4,
+};
 
 /* Number of selectable rows in CachedFamiliarBehaviorPanel. */
 #define BEHAVIOR_ROW_COUNT 5 /* Size the behavior labels and highlights and limit the cursor to available rows */

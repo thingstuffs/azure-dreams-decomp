@@ -27,23 +27,23 @@ void update_view_gray_level(void) {
     change_mode = view_gray_command[0];
     switch (change_mode) {
     case VIEW_GRAY_IDLE:
-        game_work->view.tint.parts.r = COLOR_NEUTRAL_LEVEL;
-        game_work->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
-        game_work->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.c.r = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.c.g = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.c.b = COLOR_NEUTRAL_LEVEL;
         view_gray_command[0] = 0;
         return;
 
     case VIEW_GRAY_SET_BLACK:
-        game_work->view.tint.parts.r = 0;
-        game_work->view.tint.parts.g = 0;
-        game_work->view.tint.parts.b = 0;
+        game_work->view.tint.c.r = 0;
+        game_work->view.tint.c.g = 0;
+        game_work->view.tint.c.b = 0;
         view_gray_command[0] = 0;
         return;
 
     case VIEW_GRAY_SET_DIM:
-        game_work->view.tint.parts.r = 0x40;
-        game_work->view.tint.parts.g = 0x40;
-        game_work->view.tint.parts.b = 0x40;
+        game_work->view.tint.c.r = 0x40;
+        game_work->view.tint.c.g = 0x40;
+        game_work->view.tint.c.b = 0x40;
         view_gray_command[0] = 0;
         return;
 
@@ -64,10 +64,10 @@ void update_view_gray_level(void) {
     }
 
     target_level &= 0xFF;
-    level = step_angle_toward(game_work->view.tint.parts.r, target_level, 8);
-    game_work->view.tint.parts.r = level;
-    game_work->view.tint.parts.g = level;
-    game_work->view.tint.parts.b = level;
+    level = step_angle_toward(game_work->view.tint.c.r, target_level, 8);
+    game_work->view.tint.c.r = level;
+    game_work->view.tint.c.g = level;
+    game_work->view.tint.c.b = level;
     if ((level & 0xFF) == target_level) {
         view_gray_command[0] = 0;
     }

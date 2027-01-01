@@ -4,7 +4,7 @@
 #include "main/data.h"
 
 /* Updates a slot's flag after four repeats of a nonzero state and returns the flag array. */
-s32 *card_devkit_debounce_channel_status(void) {
+CardChooserPresence *card_devkit_debounce_channel_status(void) {
     s32 event;
     s32 slot_index;
 
@@ -19,12 +19,12 @@ s32 *card_devkit_debounce_channel_status(void) {
         card_last_polled_channel_event[slot_index] = event;
         if ((event == CARD_EVENT_DONE) || (event == CARD_EVENT_NEW)) {
             if (card_channel_state_repeat_count[slot_index] >= 4) {
-                card_debounced_channel_flags[slot_index] = 1;
+                card_debounced_channel_flags.present[slot_index] = CARD_PORT_PRESENT;
             }
         } else if (card_channel_state_repeat_count[slot_index] >= 4) {
-            card_debounced_channel_flags[slot_index] = 0;
+            card_debounced_channel_flags.present[slot_index] = CARD_PORT_ABSENT;
         }
         toggle_card_selection_state();
     }
-    return card_debounced_channel_flags;
+    return &card_debounced_channel_flags;
 }

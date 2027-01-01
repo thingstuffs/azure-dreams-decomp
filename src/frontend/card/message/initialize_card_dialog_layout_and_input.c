@@ -15,7 +15,7 @@ void init_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct Obje
 
     card_boot_build_four_layout_command_groups(dialog->command_buffer, dialog);
     card_boot_position_four_display_items(dialog);
-    dialog->selection = card_dev_dialog_layouts[dialog->layout_index * 4 + 3];
+    dialog->selection = card_dev_dialog_layouts[dialog->layout_index].default_choice;
     layout_last_row_item(dialog);
     callback = card_boot_handle_menu_actions_and_repeat;
     if (dialog->mode == CARD_DIALOG_PROGRESS) {

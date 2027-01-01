@@ -11,7 +11,7 @@ s32 card_dev_write_file_units_128(const char *filename, void *buffer, s32 unit_c
 
     success = 0;
     switch (skip_create) {
-    case 0:
+    case CARD_CREATE_BEFORE_WRITE:
         fd = card_server_open(filename, 0x30200);
         if (fd == -1) {
             break;

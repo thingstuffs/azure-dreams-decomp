@@ -37,6 +37,11 @@ typedef struct DirectionalRandomVelocityEffectBody {
     s16 lifetime_divisor;
 } DirectionalRandomVelocityEffectBody;
 
+enum BaloonParticleMotion {
+    BALOON_PARTICLE_FALL = 0,
+    BALOON_PARTICLE_SLIDE = 1,
+};
+
 /* Motion, terrain-collision state, and lifetime for an origin-relative effect. */
 typedef struct OriginMotionEffectBody {
     u8 pad_00[0x2];

@@ -32,7 +32,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
 
     elapsed_ticks = ++sequence->timer;
     switch (sequence->state) {
-    case 0:
+    case CUE_SEQUENCE_WAIT:
         if (sequence->trigger != CUE_SIGNAL_CLEAR) {
             sequence->trigger = CUE_SIGNAL_CLEAR;
             sequence->timer = 0;
@@ -40,7 +40,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
         }
         break;
 
-    case 1:
+    case CUE_SEQUENCE_ROWS:
         if (sequence->frame->tick == elapsed_ticks) {
             do {
                 entity_slot = (sequence->slot_index + 1) % 16;
@@ -67,7 +67,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
         }
         break;
 
-    case 2:
+    case CUE_SEQUENCE_DRAIN:
         if (elapsed_ticks >= 400) {
             sequence->owner->cue_sequence_node = NULL;
             sequence->owner->finished++;

@@ -29,9 +29,9 @@ void walk_u_boat_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         if (body->tail.scratch.u_boat.submerged != U_BOAT_SURFACED) {
-            body->height_offset.parts.high = 0;
+            body->height_offset.w.i = 0;
         }
     }
 }

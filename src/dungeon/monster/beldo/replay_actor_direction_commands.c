@@ -13,7 +13,7 @@
 /* Advance the repeated command stream and apply its direction and action to the actor. */
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *saved_actor;
-    u8 *entry;
+    BeldoDirectionCommand *entry;
     u8 command;
     s32 command_byte;
     ActorRecord *dispatch_actor;
@@ -22,7 +22,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
     s32 command_type;
 
     entry = beldo_effect_stream;
-    command = entry[1];
+    command = entry->command;
     command_byte = command;
     if (command_byte == 0) {
         saved_actor = actor;
@@ -32,10 +32,10 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
         saved_actor = actor;
 
         repeat_index = beldo_command_ticks + 1;
-        repeat_count = entry[0];
+        repeat_count = entry->repeat_limit;
         beldo_command_ticks = repeat_index;
         if (repeat_count < repeat_index) {
-            beldo_effect_stream = entry + 2;
+            beldo_effect_stream = entry + 1;
             beldo_command_ticks = 0;
             saved_actor->action_phase = 0;
         }

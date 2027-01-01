@@ -121,11 +121,11 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
     if ((s8)*window->cursor <= 0) {
         if (window->active != 0) {
             draw_message_glyphs(window);
-            if ((window->text_advance_mode == 2) &&
+            if ((window->text_advance_mode == MESSAGE_TEXT_INSTANT) &&
                 (can_continue_instant_text_at_byte(*window->cursor) != 0)) {
                 return 1;
             }
-            window->text_advance_mode = 0;
+            window->text_advance_mode = MESSAGE_TEXT_PACED;
             goto return_zero;
         }
         goto fallback;
@@ -157,7 +157,7 @@ fallback:
         window->message_handler = select_message_wait_handler(window);
     }
 
-    if (window->text_advance_mode == 2) {
+    if (window->text_advance_mode == MESSAGE_TEXT_INSTANT) {
         return 1;
     }
 return_zero:

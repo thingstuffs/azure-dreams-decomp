@@ -190,17 +190,17 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                        entity_base->creature.ground_height - HEIGHT_STEP));
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity_base->creature.ground_height;
-            if (entity->height_offset.parts.high + base_height < ground_height) {
+            if (entity->height_offset.w.i + base_height < ground_height) {
                 entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
             } else if (ground_height >= base_height) {
-                entity->height_offset.value = 0;
+                entity->height_offset.v = 0;
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
@@ -208,7 +208,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
-                entity->height_offset.parts.high = ground_height - entity_base->creature.ground_height;
+                entity->height_offset.w.i = ground_height - entity_base->creature.ground_height;
             }
 
             entity_flags = entity_base->creature.state_flags;
@@ -217,7 +217,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                               tile_center(sprite->tile_y),
                                                               entity_base->creature.ground_height - HEIGHT_STEP);
-                entity->height_offset.parts.high +=
+                entity->height_offset.w.i +=
                     entity_base->creature.ground_height - ground_height;
                 entity_base->creature.ground_height = ground_height;
             }
@@ -228,7 +228,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -745,10 +745,10 @@ void walk_arachne_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = 0;
+        body->height_offset.w.i = 0;
     }
 }
 
@@ -773,7 +773,7 @@ void update_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                         /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         frames_left = body->action_timer;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -792,9 +792,9 @@ void update_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         if (body->action_timer < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -1851,8 +1851,8 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     scratch->vertices[1].vz = scratch->vertices[3].vz = end_z;
     depth_index = RotAverage4(start_vertex, &scratch->vertices[1],
                               &scratch->vertices[2], &scratch->vertices[3],
-                              &line_packet->first_xy, &line_packet->second_xy,
-                              &line_packet->first_xy, &line_packet->second_xy,
+                              &line_packet->first_xy.word, &line_packet->second_xy.word,
+                              &line_packet->first_xy.word, &line_packet->second_xy.word,
                               depth_cue, transform_flags);
     depth_index = depth_index - depth_bias - 6;
     scratch->ot_index = depth_index;
@@ -1918,8 +1918,8 @@ s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *body, ObjectPositi
  * zero or negative.
  */
 void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment) {
-    segment->ticks--;
-    if (segment->ticks <= 0) {
+    segment->ticks_left--;
+    if (segment->ticks_left <= 0) {
         NODE_MARK_REMOVE(segment);
     }
 }
@@ -2019,7 +2019,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
-                line->ticks = 1;
+                line->ticks_left = 1;
                 line->total_ticks = 1;
                 object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(object, &queue_line_packets_for_node_chain);
@@ -2049,7 +2049,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
-                line->ticks = 1;
+                line->ticks_left = 1;
                 line->total_ticks = 1;
                 object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(object, &queue_line_packets_for_node_chain);
@@ -2158,9 +2158,9 @@ void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, Obj
             return;
         }
     } else {
-        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / entity->ticks;
-        game_work->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / entity->ticks;
-        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / entity->ticks;
+        game_work->view.tint.c.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / entity->ticks;
+        game_work->view.tint.c.g += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / entity->ticks;
+        game_work->view.tint.c.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -2190,7 +2190,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(&arachne_image_commands, arachne_image_load_done, IMAGE_QUEUE_READ);
-        body->tail.scratch.arachne.unk_AC = 0;
+        body->tail.scratch.replacement.unk_AC = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
         return;
@@ -2227,12 +2227,12 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;
@@ -2243,7 +2243,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         }
         node->update_callback = update_arachne_overlay_then_restore_tint;
         register_node(node, project_arachne_sprite_chain);
-        body->tail.scratch.arachne.effect = node;
+        body->tail.scratch.replacement.tint_effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         arachne_sprite_vertex_y_offset = -12;
@@ -2263,7 +2263,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         return;
     }
     case ACTOR_REPLACE_PLAY_OVERLAY:
-        node = body->tail.scratch.arachne.effect;
+        node = body->tail.scratch.replacement.tint_effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             body->action_timer = 16;

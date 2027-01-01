@@ -8,7 +8,7 @@ void mark_sprite_resources_for_purge(void) {
     for (entry_index = 0; entry_index < 6; entry_index++) {
         SpriteResourceSlot *entry = &sprite_resource_slots[entry_index];
         if (entry->resource) {
-            entry->flags |= 1;
+            entry->flags |= SPRITE_RESOURCE_PURGE;
         }
     }
 }

@@ -21,7 +21,7 @@ s32 card_dev_advance_selected_operation(void) {
         case CARD_OPERATION_INFO:
             card_dev_drain_hardware_events();
             if ((card_server__card_clear(card_selected_channel) != 0) &&
-                ((card_server__card_status(card_selected_channel != 0) & 4) != 0)) {
+                ((card_server__card_status(card_selected_channel != DEV_CARD_PORT_ONE) & 4) != 0)) {
                 card_ui_event_mode = operation;
                 card_ui_operation_state++;
                 break;
@@ -31,11 +31,11 @@ s32 card_dev_advance_selected_operation(void) {
             break;
         case CARD_OPERATION_LOAD:
             completion_flag = dev_card_channel_completion_flags;
-            if (card_selected_channel != 0) {
+            if (card_selected_channel != DEV_CARD_PORT_ONE) {
                 completion_flag++;
             }
             status = CARD_STATUS_UNFORMATTED;
-            *completion_flag = 0;
+            *completion_flag = DEV_CARD_LOAD_NEEDED;
             card_ui_operation_state = CARD_OPERATION_NONE;
             break;
         default:

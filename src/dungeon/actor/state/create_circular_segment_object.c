@@ -11,8 +11,8 @@
 
 #include "dungeon/data.h"
 
-/* Load the package if needed and create the background cylinder. Use state 1 on the story summit, 2 in the second
- * tower and 0 elsewhere. */
+/* Load the package if needed and create the background cylinder. Use CYLINDER_SUMMIT_ROTATE
+ * on the story summit, CYLINDER_SCROLL in the second tower and CYLINDER_ROTATE elsewhere. */
 void create_circular_segment_object(s16 package_index) {
     s8 *loaded_index;
     s32 mode;
@@ -42,11 +42,11 @@ void create_circular_segment_object(s16 package_index) {
         obj_state = NODE_BODY(obj);
         if (mode == DUNGEON_MODE_STORY) {
             if (current_dungeon_floor == DUNGEON_TOP_FLOOR) {
-                obj_state->state = 1;
+                obj_state->state = CYLINDER_SUMMIT_ROTATE;
                 return;
             }
         } else if (mode == DUNGEON_MODE_SECOND_TOWER) {
-            obj_state->state = 2;
+            obj_state->state = CYLINDER_SCROLL;
         }
     }
 }

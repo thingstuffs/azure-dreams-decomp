@@ -27,11 +27,11 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
 
     phase = animation->phase;
     phase_u = animation->phase;
-    if (phase != 1) {
-        if (phase >= 2) {
+    if (phase != CYCLONE_GROWING) {
+        if (phase >= CYCLONE_FULL_SIZE) {
             return;
         }
-        if (phase != 0) {
+        if (phase != CYCLONE_GROWTH_DELAY) {
             return;
         }
         if (animation->ticks < 8) {

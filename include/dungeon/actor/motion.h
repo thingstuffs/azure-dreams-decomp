@@ -72,6 +72,8 @@ typedef struct ActorTrailWork {
     /* 0x6E */ s16 shade_offset;
 } ActorTrailWork;
 
+enum FusionTrailState { FUSION_TRAIL_MOVE = 0, FUSION_TRAIL_SETTLE = 1 };
+
 /* Body of a piece of the linked graphic chain, laid out like ActorTrailWork up to the shade offset: here the target is the
  * position record of the source object. update_position_history_and_shading reads neither target nor owner. */
 typedef struct LinkedGraphicTrailBody {
@@ -90,7 +92,7 @@ typedef struct LinkedGraphicTrailBody {
     /* 0x72 */ s16 effect_option;
 } LinkedGraphicTrailBody;
 
-void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite);
 
 void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
                                       ActorRecord *actor_data);

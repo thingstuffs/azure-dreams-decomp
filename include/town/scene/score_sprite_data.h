@@ -29,7 +29,7 @@ extern u8 old_tako_target_throw_frames[];
 /* Start position of the player object that old_minigame_initialize_global_player_object makes. */
 extern struct ObjectPosition devkit_player_start_position;
 typedef struct RootPair {
-    char *entries[2];
+    char *row_text[2];
 } RootPair;
 
 extern RootPair old_tako_score_labels;

@@ -1,3 +1,4 @@
+#include "engine/text.h"
 #include "engine/util.h"
 #include "slus.h"
 #include "common.h"
@@ -8,7 +9,6 @@
 #include "shared/direction.h"
 
 #define ANGLE_QUADRANT_MASK 3
-#define HUD_TURN_LABEL_STYLE 6
 
 enum DisplayTurnStage {
     DISPLAY_TURN_FIRST_QUARTER = 0,
@@ -83,7 +83,7 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 label_length = strlen(transition->label_text);
                 layout[HUD_TURN_LABEL_NODE].fields.x = ((3 - (label_length / 2)) * 6) + 164;
                 transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands =
-                    create_label_glyph_entries(transition->label_text, HUD_TURN_LABEL_STYLE);
+                    create_label_glyph_entries(transition->label_text, GLYPH_MARKED_STYLE);
                 if (transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands == NULL) {
                     return;
                 }

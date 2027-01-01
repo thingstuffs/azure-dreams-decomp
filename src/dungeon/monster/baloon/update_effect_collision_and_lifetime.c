@@ -28,12 +28,12 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
-        if (effect->state == 0) {
-            effect->state = 1;
+        if (effect->state == BALOON_PARTICLE_FALL) {
+            effect->state = BALOON_PARTICLE_SLIDE;
         }
     }
 
-    if (effect->state == 1) {
+    if (effect->state == BALOON_PARTICLE_SLIDE) {
         position->x.v += effect->velocity_x;
         effect->velocity_x += effect->acceleration_x;
         if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,

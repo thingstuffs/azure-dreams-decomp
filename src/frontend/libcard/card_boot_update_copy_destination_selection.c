@@ -67,5 +67,5 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu) {
         return;
     }
     card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
-    init_card_boot_request_object(menu->request, 0);
+    init_card_boot_request_object(menu->request, CARD_REQUEST_MANAGE);
 }

@@ -12,7 +12,7 @@ s32 count_familiars_for_strength_talent(ActorRecord *entity) {
 
     active_count = 0;
     if (entity == &dungeon_player_actor->actor) {
-        slot_index = 1;
+        slot_index = COLLAR_SLOT_BLUE;
         do {
             /*
              * BUG: this counts familiar slots but tests Koh's talent flags. Test each familiar instead; their
@@ -25,7 +25,7 @@ s32 count_familiars_for_strength_talent(ActorRecord *entity) {
                 active_count += 1;
             }
             slot_index -= 1;
-        } while (slot_index >= 0);
+        } while (slot_index >= COLLAR_SLOT_RED);
     }
     return active_count;
 }

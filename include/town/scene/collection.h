@@ -100,7 +100,7 @@ typedef struct TownCollectionSequence {
     /* 0x28 */ s16 timer_or_angle;
     /* 0x2A */ u16 flags; /* Bit zero is set when the terminal countdown expires. */
     /* 0x2C */ s16 angle;
-    /* 0x2E */ s16 angle_step;
+    /* 0x2E */ s16 curve_strength;
     /* 0x30 */ s16 saved_x;
     /* 0x32 */ s16 saved_y;
     /* 0x34 */ s16 round_index;

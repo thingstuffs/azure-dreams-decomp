@@ -77,7 +77,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
     } else {
         actor->fall_ticks = 0;
     }
-    actor->height_offset.value += position->velocity_z.v;
+    actor->height_offset.v += position->velocity_z.v;
     direction_index = VIEW_DIRECTION(creature->facing);
     if (actor->sprite_direction != direction_index) {
         u8 *facing_frames = sprite->frameTable;
@@ -112,11 +112,11 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
                 advance_kewne_bob(actor, sprite);
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                height_offset = actor->height_offset.parts.high;
+                height_offset = actor->height_offset.w.i;
                 if (height_offset > HOVER_HEIGHT) {
-                    actor->height_offset.parts.high = height_offset - HOVER_STEP;
+                    actor->height_offset.w.i = height_offset - HOVER_STEP;
                 } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
-                    actor->height_offset.parts.high = height_offset + HOVER_STEP;
+                    actor->height_offset.w.i = height_offset + HOVER_STEP;
                 }
             }
             break;
@@ -139,13 +139,13 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
 
             actor->action_count = 0;
             actor->action_work.height = 0;
-            actor->height_offset.value -= bob_offset;
+            actor->height_offset.v -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               creature->ground_height - HEIGHT_STEP);
                 ground_offset = ground_height - creature->ground_height;
-                if (ground_offset < actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high = ground_offset;
+                if (ground_offset < actor->height_offset.w.i) {
+                    actor->height_offset.w.i = ground_offset;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     creature->state_flags |= ACTOR_GROUNDED;
@@ -156,11 +156,11 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
                 advance_kewne_bob(actor, sprite);
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                height_offset = actor->height_offset.parts.high;
+                height_offset = actor->height_offset.w.i;
                 if (height_offset > HOVER_HEIGHT) {
-                    actor->height_offset.parts.high = height_offset - HOVER_STEP;
+                    actor->height_offset.w.i = height_offset - HOVER_STEP;
                 } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
-                    actor->height_offset.parts.high = height_offset + HOVER_STEP;
+                    actor->height_offset.w.i = height_offset + HOVER_STEP;
                 }
             }
         }
@@ -172,10 +172,10 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                       creature->ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            actor->height_offset.parts.high += creature->ground_height - ground_height;
+            actor->height_offset.w.i += creature->ground_height - ground_height;
             creature->ground_height = ground_height;
         }
     }
-    position->z.w.i = (creature->ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
+    position->z.w.i = (creature->ground_height + actor->height_offset.w.i) - actor->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

@@ -9,9 +9,11 @@
 
 /* Reveal Ghosh, move it to the selected offset from the player's tile and update both tiles' occupancy. */
 void move_actor_to_tile_offset(s32 offset_index) {
-    u8 offsets[6][2] = { { 1, 244 }, { 8, 248 }, { 8, 249 }, { 6, 7 }, { 248, 248 }, { 1, 242 } };
+    GhoshActorTileOffsets offsets = {{
+        { 1, 244 }, { 8, 248 }, { 8, 249 }, { 6, 7 }, { 248, 248 }, { 1, 242 }
+    }};
     s32 old_tile_mask;
-    u8 *xy_offset;
+    struct GhoshActorTileStep *xy_offset;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     SpriteFrameState *origin;
@@ -35,9 +37,9 @@ void move_actor_to_tile_offset(s32 offset_index) {
     }
     update_map_cell_flags_with_item_limit(x, y, old_tile_mask);
     origin = &reference_tile_object;
-    xy_offset = offsets[offset_index];
-    sprite->tile_x = origin->tile_x + xy_offset[0];
-    sprite->tile_y = origin->tile_y + xy_offset[1];
+    xy_offset = &offsets.tile[offset_index];
+    sprite->tile_x = origin->tile_x + xy_offset->dx;
+    sprite->tile_y = origin->tile_y + xy_offset->dy;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     state_flags = actor->creature.state_flags;
     x = sprite->tile_x;

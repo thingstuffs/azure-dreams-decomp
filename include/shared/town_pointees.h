@@ -57,7 +57,7 @@ typedef struct TownProgressRecord {
 typedef struct TownEntryStatus {
     unsigned char ready_count; /* Library answers counted for the entry; at two the entry is consumed and cleared. */
     unsigned char countdown; /* theater countdown; in the library the index of the response */
-    unsigned char counter; /* Library action sets two and clears its script flag at zero. */
+    unsigned char library_responses_left; /* Library action sets two and clears its script flag at zero. */
     unsigned char pad_03[5];
 } TownEntryStatus;
 

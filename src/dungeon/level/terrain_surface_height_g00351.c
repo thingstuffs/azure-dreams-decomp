@@ -42,7 +42,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
 
     if (cells[terrain_scratch->query.cell_index].kind != CELL_KIND_EMPTY) {
         terrain_scratch->query.face_offset = -cells[terrain_scratch->query.cell_index].height;
-        primitive = tables->cell_faces[cells[*&terrain_scratch->query.cell_index].kind];
+        primitive = tables->cell_faces[cells[terrain_scratch->query.cell_index].kind];
         while (normals[primitive->normal_uv2.halves.normal_index].vz < -TERRAIN_FLOOR_NORMAL_Z_LIMIT) {
             u8 group_counts;
 
@@ -56,20 +56,20 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 vertex_index = primitive->vertex_indices[0];
                 local_x = terrain_scratch->query.query_x;
                 local_y = terrain_scratch->query.query_y;
-                terrain_scratch->p0.word = vertices[vertex_index].xy.word;
-                terrain_scratch->p0.half.x -= local_x;
-                terrain_scratch->p0.half.y -= local_y;
-                terrain_scratch->p1.word = vertices[primitive->vertex_indices[1]].xy.word;
-                terrain_scratch->p1.half.x -= local_x;
-                terrain_scratch->p1.half.y -= local_y;
-                terrain_scratch->p2.word = vertices[primitive->vertex_indices[3]].xy.word;
-                terrain_scratch->p2.half.x -= local_x;
-                terrain_scratch->p2.half.y -= local_y;
-                terrain_scratch->p3.word = vertices[primitive->vertex_indices[2]].xy.word;
-                p3_x = terrain_scratch->p3.half.x - local_x;
-                p3_y = terrain_scratch->p3.half.y - local_y;
-                terrain_scratch->p3.half.x = p3_x;
-                terrain_scratch->p3.half.y = p3_y;
+                terrain_scratch->corners[0].packed_xy = vertices[vertex_index].xy.word;
+                terrain_scratch->corners[0].half.x -= local_x;
+                terrain_scratch->corners[0].half.y -= local_y;
+                terrain_scratch->corners[1].packed_xy = vertices[primitive->vertex_indices[1]].xy.word;
+                terrain_scratch->corners[1].half.x -= local_x;
+                terrain_scratch->corners[1].half.y -= local_y;
+                terrain_scratch->corners[2].packed_xy = vertices[primitive->vertex_indices[3]].xy.word;
+                terrain_scratch->corners[2].half.x -= local_x;
+                terrain_scratch->corners[2].half.y -= local_y;
+                terrain_scratch->corners[3].packed_xy = vertices[primitive->vertex_indices[2]].xy.word;
+                p3_x = terrain_scratch->corners[3].half.x - local_x;
+                p3_y = terrain_scratch->corners[3].half.y - local_y;
+                terrain_scratch->corners[3].half.x = p3_x;
+                terrain_scratch->corners[3].half.y = p3_y;
                 if (is_point_in_quad(terrain_scratch) != 0) {
                     s32 height =
                         (normals[primitive->normal_uv2.halves.normal_index].vx *
@@ -125,14 +125,14 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     s32 turn_2;
     s32 turn_3;
 
-    if (poly->p0.word == 0) {
+    if (poly->corners[0].packed_xy == 0) {
         return 1;
     }
-    if (poly->p3.word == 0) {
+    if (poly->corners[3].packed_xy == 0) {
         return 1;
     }
-    poly->turn.angles[0] = ratan2(poly->p0.half.y, poly->p0.half.x);
-    p3_angle = ratan2(poly->p3.half.y, poly->p3.half.x);
+    poly->turn.angles[0] = ratan2(poly->corners[0].half.y, poly->corners[0].half.x);
+    p3_angle = ratan2(poly->corners[3].half.y, poly->corners[3].half.x);
     poly->turn.angles[3] = p3_angle;
     delta_1 = p3_angle - poly->turn.angles[0];
     turn_1 = (ANGLE_FULL_TURN - delta_1) & ANGLE_MASK;
@@ -141,10 +141,10 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     if (turn_1 > ANGLE_HALF_TURN) {
         return 0;
     }
-    if (poly->p2.word == 0) {
+    if (poly->corners[2].packed_xy == 0) {
         return 1;
     }
-    p2_angle = ratan2(poly->p2.half.y, poly->p2.half.x);
+    p2_angle = ratan2(poly->corners[2].half.y, poly->corners[2].half.x);
     poly->turn.angles[2] = p2_angle;
     delta_2 = p2_angle - poly->turn.angles[0];
     turn_2 = (poly->turn.angles[3] - delta_2) & ANGLE_MASK;
@@ -153,10 +153,10 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     if (turn_2 > ANGLE_HALF_TURN) {
         return 0;
     }
-    if (poly->p1.word == 0) {
+    if (poly->corners[1].packed_xy == 0) {
         return 1;
     }
-    p1_angle = ratan2(poly->p1.half.y, poly->p1.half.x);
+    p1_angle = ratan2(poly->corners[1].half.y, poly->corners[1].half.x);
     poly->turn.angles[1] = p1_angle;
     delta_3 = (p1_angle - poly->turn.angles[0]) & ANGLE_MASK;
     poly->turn.angles[1] = delta_3;

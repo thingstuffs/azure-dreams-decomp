@@ -74,7 +74,7 @@ enum BeldoRingPhase {
 typedef struct ActionOffsetObjectBody {
     /* PAD: Bytes 0x00-0x11, 0x14-0x23, 0x28-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
-    s16 phase; /* 0: follow the script node; 3: equip the scripted weapon and retire */
+    s16 phase; /* enum ScriptedSwordPhase */
     u8 pad_14[0x10];
     ActorRecord *owner;
     u8 pad_28[0x30];
@@ -82,7 +82,10 @@ typedef struct ActionOffsetObjectBody {
     s8 tile_y;
 } ActionOffsetObjectBody;
 
-#define SWORD_EQUIP_PLAYER 3 /* ActionOffsetObjectBody.phase: equip the player with the sword and retire */
+enum ScriptedSwordPhase {
+    SWORD_FOLLOW_KEWNE = 0,
+    SWORD_EQUIP_PLAYER = 3,
+};
 
 /* Motion state, source link, tile coordinates, and height accumulator for the linked encounter object. */
 typedef struct LinkedObjectPositionBody {

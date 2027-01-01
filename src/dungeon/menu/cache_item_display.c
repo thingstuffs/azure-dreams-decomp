@@ -1,3 +1,4 @@
+/* Show the inventory in two columns and handle paging, sorting and selection of a second item. */
 #include "shared/dungeon_item_entries.h"
 #include "shared/menu_display.h"
 #include "town/shop/shop_window_layout.h"
@@ -95,7 +96,7 @@ void populate_item_icons(MenuPanelState *display) {
     }
 }
 
-/* Refresh page bounds, labels, icons and indicators. */
+/* Refresh the icons, page arrows, names, labels and familiar markers for the current page. */
 void refresh_item_page(MenuPanelState *display) {
     populate_item_icons(display);
     update_item_page_turn_indicators(display);
@@ -303,6 +304,7 @@ CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display) {
     return (ObjectNodeHeader *)(long)(reopen_menu_pair(display->owner));
 }
 
+/* Cancel closes the menu unless a second item is being chosen. In that case clear the first item's mark and return to ordinary selection. */
 void cancel_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;
 
@@ -356,12 +358,13 @@ void update_item_display_resume(MenuPanelState *display) {
     }
 }
 
+/* Open the action list, retrying if necessary. A second choice instead supplies the target item and closes the menus. */
 void confirm_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;
 
     if (list->selecting_second_item == 0) {
         if (open_item_display_selection_action(display) == NULL) {
-            void (*previous_update)();
+            void (*previous_update)(MenuPanelState *display);
 
             display->resume = open_item_display_selection_action;
             previous_update = NODE_HEADER(display)->update_callback;
@@ -442,7 +445,7 @@ void poll_item_display_input(MenuPanelState *display) {
                 display->list->position = display->visible_count;
                 release_menu_pair_active_panel(display->owner);
                 if (reopen_menu_pair(display->owner) == 0) {
-                    void (*previous_update)();
+                    void (*previous_update)(MenuPanelState *display);
 
                     display->resume = retry_item_pair_open;
                     previous_update = NODE_HEADER(display)->update_callback;

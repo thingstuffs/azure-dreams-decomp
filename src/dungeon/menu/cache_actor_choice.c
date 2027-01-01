@@ -1,3 +1,4 @@
+/* Choose a familiar, set its behaviour and handle the prompt between floors. */
 #include "frontend/card.h"
 #include "dungeon/menu_cache_paged.h"
 #include "dungeon/menu_cache.h"
@@ -118,7 +119,7 @@ void begin_actor_choice_change(CachedActorChoice *choice, s32 delta) {
     choice->animate = update_actor_choice_transition;
     choice->previous_index = choice->selected_index;
     choice->selected_index = advance_index_with_single_wrap(choice->selected_index, delta, choice->actor_count);
-    if (choice->fusion_mode == 0) {
+    if (choice->fusion_mode == ACTOR_CHOICE_NOTIFY_OWNER) {
         s32 actor_index = get_menu_actor_index(choice->actors[choice->selected_index]);
         set_cached_actor_preview_target(choice->owner, actor_index);
     }
@@ -195,11 +196,11 @@ ObjectNodeHeader *create_actor_choice(ObjectNodeHeader *owner, s32 actor_index, 
 }
 
 ObjectNodeHeader *create_cached_linked_actor_selector(ObjectNodeHeader *owner, s32 actor_index) {
-    return create_actor_choice(owner, actor_index, 0, 0, 1);
+    return create_actor_choice(owner, actor_index, ACTOR_CHOICE_NOTIFY_OWNER, 0, 1);
 }
 
 ObjectNodeHeader *create_fusion_actor_selector(ObjectNodeHeader *owner, s32 actor_index, s32 origin_y) {
-    return create_actor_choice(owner, actor_index, 1, origin_y, 1);
+    return create_actor_choice(owner, actor_index, ACTOR_CHOICE_FUSION, origin_y, 1);
 }
 
 void poll_cached_actor_message_cancel(CachedActorMessage *message) {
@@ -219,11 +220,12 @@ void start_cached_actor_message_transition(CachedActorMessage *message) {
     }
 }
 
+/* The first answer to the prompt between floors schedules a resource transition. Any other answer schedules removal of the message. */
 void poll_cached_actor_message_switch(CachedActorMessage *message) {
     s32 state = poll_window_switch_flags();
 
     if (state != WINDOW_SWITCH_NONE) {
-        void *next;
+        void (*next)();
 
         if (state == WINDOW_SWITCH_FIRST) {
             next = start_cached_actor_message_transition;
@@ -305,8 +307,9 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel) {
 }
 
 /* Last selected_index in the reversed familiar behavior list. */
-#define BEHAVIOR_LAST_ROW 4 /* Subtract the mode or row from this index to reverse the display order */
+#define BEHAVIOR_LAST_ROW BEHAVIOR_ROW_USE_ALL /* Subtract the mode or row from this index to reverse the display order */
 
+/* Convert the reversed row index back to an AI mode, apply it and pass the command to the action log. */
 void confirm_familiar_behavior(ObjectNodeHeader *node) {
     if (node != NULL) {
         CachedFamiliarBehaviorPanel *panel = NODE_BODY(node);

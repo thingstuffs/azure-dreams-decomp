@@ -121,7 +121,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                 prim->uv_clut.halves.attr += mesh->clut;
                 prim->uv_page.word = face->uv_page;
                 if (mesh->tpage_abr != 0) {
-                    prim->uv_page.halves.attr = mesh->tpage_abr + (prim->uv_page.halves.attr & (0xFFFF & ~BLEND_MASK));
+                    prim->uv_page.halves.attr = mesh->tpage_abr + (prim->uv_page.halves.attr & ~BLEND_MASK);
                 }
                 prim->uv2 = face->normal_uv2.halves.uv2;
                 prim->uv3 = face->uv3_flags.parts.uv3;

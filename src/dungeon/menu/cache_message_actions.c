@@ -1,3 +1,4 @@
+/* Schedule party panel changes after messages and handle cancellation of party and item action menus. */
 #include "dungeon/menu_cache_selection.h"
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_party_menu.h"

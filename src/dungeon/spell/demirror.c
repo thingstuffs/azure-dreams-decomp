@@ -80,7 +80,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *position,
     case BLOCKABLE_SPELL_BEGIN:
         texture_rect.words[0] = RECT_WORD(832, 256);
         texture_rect.words[1] = RECT_WORD(32, 32);
-        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
+        draw_textured_ellipse(&radial_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x555;
@@ -201,7 +201,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *position,
             break;
         }
         if (owner->creature.target != NULL) {
-            if (effect->near_cue_played == 0) {
+            if (effect->near_cue_requested == 0) {
                 s32 target_distance = get_byte_coordinate_chebyshev_distance(
                     (u8)effect->tile_x,
                     (u8)effect->tile_y,
@@ -209,7 +209,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *position,
                     (u8)owner->creature.target_tile_y);
                 target_distance = (s16)target_distance;
                 if (target_distance < 5) {
-                    effect->near_cue_played = 1;
+                    effect->near_cue_requested = 1;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
             }
@@ -424,8 +424,8 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
 }
 
 /* Creates the ring at the origin for the target, with 16 particle emitters around it, and returns it. */
-void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused,
-                                ActorRecord *target) {
+ObjectNodeHeader *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused,
+                                            ActorRecord *target) {
     RadialColorEffectBody *body;
     ObjectNodeHeader *parent;
     s32 step;
@@ -523,15 +523,12 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
                           SpriteFrameState *unused_sprite) {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
-    GpuContext *draw_buffer = g_game_work.draw_buffer;
-    void *primitive_start = draw_buffer->packetCursor;
-    GpuContext **state_slot;
+    GameWork *game_work = &g_game_work;
+    GpuContext *draw_buffer = game_work->draw_buffer;
 
+    scratch->packet_cursor = draw_buffer->packetCursor;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->packet_cursor = primitive_start;
 
-    /* BYTES: The loop ends with a store through this address. Stored straight to the work area, the code differs. */
-    state_slot = &g_game_work.draw_buffer;
     if (radial_glow_quad_count > 0) {
         do {
             POLY_G4 *quad;
@@ -603,7 +600,7 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
             quad_index++;
         } while (quad_index < radial_glow_quad_count);
     }
-    (*state_slot)->packetCursor = scratch->packet_cursor;
+    game_work->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -707,7 +704,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
             scratch->position.vy = RADIAL_LINE_END_Y(points);
             scratch->position.vz = RADIAL_LINE_END_Z(points);
             scratch->sort_depth =
-                RotTransPers(&scratch->position, &line_packet->xy0, &scratch->depth_cue, &scratch->gte_flag);
+                RotTransPers(&scratch->position, &line_packet->vertices[0].xy, &scratch->depth_cue, &scratch->gte_flag);
             scratch->position.vx =
                 RADIAL_LINE_END_X(points) +
                 (((points->x.w.i - RADIAL_LINE_END_X(points)) * line->depth_bias) >> 8);
@@ -742,29 +739,29 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
                 points->z.w.i -
                 (((RADIAL_LINE_END_Z(points) - points->z.w.i) * line->depth_bias) >> 8);
             scratch->sort_depth =
-                RotTransPers(&scratch->position, &line_packet->xy0, &scratch->depth_cue, &scratch->gte_flag);
+                RotTransPers(&scratch->position, &line_packet->vertices[0].xy, &scratch->depth_cue, &scratch->gte_flag);
             scratch->position.vx = points->x.w.i;
             scratch->position.vy = points->y.w.i;
             scratch->position.vz = points->z.w.i;
         }
-        avg_depth = scratch->sort_depth + RotTransPers(&scratch->position, &line_packet->xy1, &scratch->depth_cue,
-                                                       &scratch->gte_flag);
+        avg_depth = scratch->sort_depth + RotTransPers(&scratch->position, &line_packet->vertices[1].xy,
+                                                       &scratch->depth_cue, &scratch->gte_flag);
         avg_depth >>= 1;
         scratch->sort_depth = avg_depth;
         if ((u32)avg_depth < GPU_ORDER_DEPTH_LIMIT) {
             packet = line_packet;
             packet->tag.len = (color_word = line->color.word, GPU_LINE_G2_LENGTH);
-            packet->color0.word = color_word;
-            red_blue = packet->color0.c.r;
-            packet->color0.c.cd = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
-            green = packet->color0.c.g;
+            packet->vertices[0].color.word = color_word;
+            red_blue = packet->vertices[0].color.c.r;
+            packet->vertices[0].color.c.cd = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
+            green = packet->vertices[0].color.c.g;
             red_blue >>= 1;
-            packet->color1.c.r = red_blue;
-            red_blue = packet->color0.c.b;
+            packet->vertices[1].color.c.r = red_blue;
+            red_blue = packet->vertices[0].color.c.b;
             green >>= 1;
-            packet->color1.c.g = green;
+            packet->vertices[1].color.c.g = green;
             red_blue >>= 1;
-            packet->color1.c.b = red_blue;
+            packet->vertices[1].color.c.b = red_blue;
             AddPrim(scratch->ordering_table + scratch->sort_depth, packet);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
@@ -788,8 +785,8 @@ s32 rcos(s32);
 
 /* The three velocity fields store the line endpoint at the origin.
  * Copy it into the current and following rows of the glow grid. */
-void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
-                                     ObjectNodeHeader *parent) {
+ObjectNodeHeader *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
+                                                 ObjectNodeHeader *parent) {
     s16 height;
     s16 slot;
     ObjectPosition *line;
@@ -968,12 +965,12 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *positio
     effect->vertices[1].z = scratch->rotated[1].vector.vz + position->z.w.i;
     effect->vertices[2].z = scratch->rotated[2].vector.vz + position->z.w.i;
     effect->vertices[3].z = scratch->rotated[3].vector.vz + position->z.w.i;
-    effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
-    effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
-    effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
-    effect->colors[1].c.r -= effect->colors[1].c.r / effect->frames_left;
-    effect->colors[1].c.g -= effect->colors[1].c.g / effect->frames_left;
-    effect->colors[1].c.b -= effect->colors[1].c.b / effect->frames_left;
+    effect->edge_01.c.r -= effect->edge_01.c.r / effect->frames_left;
+    effect->edge_01.c.g -= effect->edge_01.c.g / effect->frames_left;
+    effect->edge_01.c.b -= effect->edge_01.c.b / effect->frames_left;
+    effect->edge_23.c.r -= effect->edge_23.c.r / effect->frames_left;
+    effect->edge_23.c.g -= effect->edge_23.c.g / effect->frames_left;
+    effect->edge_23.c.b -= effect->edge_23.c.b / effect->frames_left;
     ticks_left = --effect->frames_left;
     ticks_test = ticks_left << 16;
 
@@ -989,22 +986,20 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *positio
 s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
-    POLY_G4 *packet;
+    ProjectedShadedQuad *packet;
     DR_MODE *mode_packet;
     u32 depth_bucket;
-    s32 first_color;
-    s32 second_color;
     ObjectNodeHeader *next_node;
     s32 vertex3_xy;
     GpuContext *render_state;
     void *packet_start;
 
-    render_state = draw_buffer_slot[0];
-    packet_start = render_state->packetCursor;
+    render_state = *draw_buffer_slot;
+    scratch->packet_cursor = render_state->packetCursor;
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->packet_cursor = packet_start;
     do {
-        packet = scratch->packet_cursor;
+        packet_start = scratch->packet_cursor;
+        packet = packet_start;
         scratch->packet_cursor = packet + 1;
         /* Copy each XY pair as a word and Z as a halfword. */
         scratch->vertices[0].packed.xy = quad->vertices[0].xy.word;
@@ -1016,34 +1011,24 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
         scratch->vertices[2].packed.z = quad->vertices[2].z;
         scratch->vertices[3].packed.xy = vertex3_xy;
         scratch->vertices[3].packed.z = quad->vertices[3].z;
-        depth_bucket = RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
-                                     &scratch->vertices[2].vector, &scratch->vertices[3].vector, &packet->x0,
-                                     &packet->x1, &packet->x2, &packet->x3, &scratch->depth_cue, &scratch->gte_flag) -
-                       8;
+        depth_bucket =
+            RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector, &scratch->vertices[2].vector,
+                          &scratch->vertices[3].vector, &packet->xy0.word, &packet->xy1.word, &packet->xy2.word,
+                          &packet->xy3.word, &scratch->depth_cue, &scratch->gte_flag) -
+            8;
         scratch->ot_index = depth_bucket;
         if (depth_bucket < GPU_ORDER_DEPTH_LIMIT) {
-            first_color = quad->colors[0].word;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(s32 *)&packet->red1 = first_color;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(s32 *)&packet->red0 = first_color;
-            second_color = quad->colors[1].word;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(s32 *)&packet->red3 = second_color;
-            /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-            *(s32 *)&packet->red2 = second_color;
-            SetPolyG4(packet);
-            packet->code |= GPU_CODE_SEMI_TRANS;
-            AddPrim(scratch->ordering_table +
-                        scratch->ot_index,
-                    packet);
+            packet->color0.word = packet->color1.word = quad->edge_01.word;
+            packet->color2.word = packet->color3.word = quad->edge_23.word;
+            SetPolyG4(packet_start);
+            packet->color0.c.cd |= GPU_CODE_SEMI_TRANS;
+            AddPrim(scratch->ordering_table + scratch->ot_index, packet_start);
+
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
                         GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
-            AddPrim(scratch->ordering_table +
-                        scratch->ot_index,
-                    mode_packet);
+            AddPrim(scratch->ordering_table + scratch->ot_index, mode_packet);
         }
         next_node = NODE_HEADER(quad)->chain_next;
         if (next_node == NULL) {
@@ -1051,8 +1036,7 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
         }
         quad = NODE_BODY(next_node);
     } while (1);
-    draw_buffer_slot[0]->packetCursor =
-        scratch->packet_cursor;
+    (*draw_buffer_slot)->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -1118,11 +1102,11 @@ void create_quad_fragment_effects(void) {
             quad->vertices[3].z = lower_right->z;
 
             if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
-                quad->colors[0].word = radial_effect_colors.word;
-                quad->colors[1].word = radial_effect_secondary_color.word;
+                quad->edge_01.word = radial_effect_colors.word;
+                quad->edge_23.word = radial_effect_secondary_color.word;
             } else {
-                quad->colors[1].word = radial_effect_colors.word;
-                quad->colors[0].word = radial_effect_secondary_color.word;
+                quad->edge_23.word = radial_effect_colors.word;
+                quad->edge_01.word = radial_effect_secondary_color.word;
             }
         }
     }

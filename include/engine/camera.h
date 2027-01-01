@@ -27,6 +27,8 @@ u8 map_fullwidth_character_to_glyph_byte(s32 char_code);
 /* move_view_record.c */
 void move_view_record(struct ViewSlot *dst, struct ViewSlot *src);
 
+enum CameraSlotPair { CAMERA_PAIR_POSITION = 0, CAMERA_PAIR_ROTATION = 1 };
+
 /* queue_view_slot.c */
 void queue_view_slot(int slot_selector);
 

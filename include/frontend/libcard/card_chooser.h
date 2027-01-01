@@ -2,14 +2,25 @@
 #define FRONTEND_LIBCARD_CARD_CHOOSER_H
 #include "common.h"
 #include "shared/object_node.h"
-/* Request, channel state and child-panel pointers used by every chooser kind
- * initialized through init_card_boot_request_object. */
+
+enum CardRequestMode {
+    CARD_REQUEST_MANAGE = 0,
+    CARD_REQUEST_SAVE = 1,
+    CARD_REQUEST_DUNGEON_SAVE = 2
+};
+
 typedef struct CardChooserPresence {
-    s32 first;
-    s32 second;
+    s32 present[2];
 } CardChooserPresence;
+
+enum CardWaitNotice {
+    CARD_WAIT_RELEASE = 0,
+    CARD_WAIT_HOLD = 1
+};
+
+/* The chooser keeps the request, port state and child panels together. */
 typedef struct CardChooserBody {
-    s32 mode;
+    s32 mode; /* enum CardRequestMode */
     u8 pad_04[8];
     s32 selected_channel;
     u8 pad_10[4];
@@ -21,7 +32,7 @@ typedef struct CardChooserBody {
     void (*resume_input)(struct CardChooserBody *menu);
     s32 slot_status; /* enum CardStatus */
     s32 status_callback_index; /* set like slot_status and cleared when a new check starts; not read */
-    s32 wait_notice_state;
+    s32 wait_notice_state; /* enum CardWaitNotice */
     s32 format_answer;
     s32 format_countdown;
 } CardChooserBody;

@@ -80,9 +80,15 @@ typedef struct CollisionScratch {
     /* 0x38 */ int face_index;
 } CollisionScratch;
 
+enum TownOverlapAxis {
+    TOWN_OVERLAP_X = 0,
+    TOWN_OVERLAP_Y = 1,
+    TOWN_OVERLAP_Z = 2
+};
+
 typedef struct CollisionOverlap {
     int axis;
-    int amount;
+    int penetration;
 } CollisionOverlap;
 
 void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch);

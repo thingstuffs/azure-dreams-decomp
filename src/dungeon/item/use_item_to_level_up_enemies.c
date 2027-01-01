@@ -27,8 +27,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "dungeon/player.h"
 
-/* Uses the enemy level up item: enemies and confused or brainwashed allies gain a level, but none if the item's user
- * is level 99. */
+/* On resumed use, a user at level 99 blocks all gains. Otherwise try to raise enemies and confused or
+ * brainwashed allies by one level. A visible actor already at 99 can still get the level-up popup. */
 s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
                                  struct DroppedObjectMotionBody *thrown) {
     ActorRecord *head;

@@ -11,14 +11,14 @@ void tcame_lock(void) {
     track_target = town_camera_chase_state.track_target;
     town_camera_chase_state.select_target = NULL;
     town_camera_chase_state.track_target = NULL;
-    saved_camera_callbacks[0] = select_target;
-    saved_camera_callbacks[1] = track_target;
+    saved_camera_callbacks.select_target = select_target;
+    saved_camera_callbacks.track_target = track_target;
 }
 
 /* tcame_return: gives the town camera back its saved target selection and tracking functions. */
 void tcame_return(void) {
-    town_camera_chase_state.select_target = saved_camera_callbacks[0];
-    town_camera_chase_state.track_target = saved_camera_callbacks[1];
+    town_camera_chase_state.select_target = saved_camera_callbacks.select_target;
+    town_camera_chase_state.track_target = saved_camera_callbacks.track_target;
 }
 
 /* tcame_return_plus: return the camera and clear its secondary state word. */

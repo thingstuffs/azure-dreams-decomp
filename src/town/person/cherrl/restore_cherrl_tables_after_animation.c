@@ -19,7 +19,7 @@ void restore_cherrl_tables_after_animation(TownObjectRecord *object, ObjectPosit
         object->indexed_handlers = town_actor_response_indexed_handlers;
         object->animation_tables.lists = town_actor_response_animation_tables;
         object->descriptor = &town_actor_response_descriptor;
-        object->bounds_index = 0;
+        object->bounds_index = TOWN_BOUNDS_STANDARD;
         reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

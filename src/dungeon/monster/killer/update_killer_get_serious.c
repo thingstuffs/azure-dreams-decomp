@@ -51,7 +51,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, Spri
         index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
                 DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & DIRECTION_MASK], 0);
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         position->velocity_z.v = WORLD_UNITS(-16);
         body->action_phase++;
@@ -59,7 +59,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, Spri
     case ACTOR_STAGED_ATTACK_START:
         velocity_z = position->velocity_z.v + 0x20000;
         position->velocity_z.v = velocity_z;
-        body->height_offset.value += velocity_z;
+        body->height_offset.v += velocity_z;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }

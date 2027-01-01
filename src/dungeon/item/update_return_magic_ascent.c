@@ -30,7 +30,7 @@
 
 /* Values of ReturnMagicAscentBody.phase. */
 enum ReturnAscentPhase {
-    /* Build up streaks until the counter reaches 33, then start the return pose for the player */
+    /* Start the player's return pose when ascent_clock reaches 33 on the 17th update */
     RETURN_ASCENT_WAIT = 0,
     /* Dim, narrow and rise faster each tick, saving the party and requesting town when the player pose ends */
     RETURN_ASCENT_RISE = 1,
@@ -64,19 +64,19 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *posi
     for (index_or_phase = 0; index_or_phase < obj->streak_count; index_or_phase++) {
         s32 y_offset;
         GpuContext *streak_state = *render_state_slot;
-        FlatLineXYPacket *prim;
+        FlatLinePacket *prim;
         prim = streak_state->packetCursor;
         streak_state->packetCursor = prim + 1;
-        prim->x1 = (rand() & 0x3F) + 0x340;
-        prim->x0 = prim->x1;
+        prim->second_xy.parts.x = (rand() & 0x3F) + 0x340;
+        prim->first_xy.parts.x = prim->second_xy.parts.x;
         y_offset = rand() & 0x3F;
-        prim->y0 = 384 - y_offset;
-        prim->y1 = 447 - y_offset;
+        prim->first_xy.parts.y = 384 - y_offset;
+        prim->second_xy.parts.y = 447 - y_offset;
         if (use_alt_buffer) {
-            prim->y0 -= OVERLAY_BUFFER_HEIGHT;
-            prim->y1 -= OVERLAY_BUFFER_HEIGHT;
+            prim->first_xy.parts.y -= OVERLAY_BUFFER_HEIGHT;
+            prim->second_xy.parts.y -= OVERLAY_BUFFER_HEIGHT;
         }
-        *(s32 *)&prim->r0 = 0;
+        prim->color.word = 0;
         SetLineF2(prim);
         AddPrim(prim_list, prim);
     }
@@ -93,10 +93,10 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *posi
     draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip, &draw_data.screen_x, CLIP_CLEAR_BACKGROUND,
                                            CLIP_KEEP_PRIORITY);
 
-    obj->counter++;
+    obj->ascent_clock++;
     index_or_phase = obj->phase;
     if (index_or_phase == RETURN_ASCENT_WAIT) {
-        if (obj->counter >= 0x21) {
+        if (obj->ascent_clock >= 0x21) {
             if (obj->owner->creature.species == MONSTER_PLAYER) {
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, NULL);
                 dungeon_player_actor->actor.action_phase = PLAYER_ITEM_EFFECT_HOLD;
@@ -125,7 +125,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *posi
             (NODE_HEADER(dungeon_player_actor)->sprite->flags & SPRITE_ANIM_DONE)) {
             s16 entry_index = reserve_transition_slot(SCREEN_FADE_OUT, 32);
             transition_runtime_slot_index = entry_index;
-            runtime_transition_slots[entry_index].blend_mode = index_or_phase;
+            runtime_transition_slots[entry_index].blend_mode = SCREEN_FADE_ADD;
             snapshot_inventory_and_familiars(dungeon_player_actor);
             snapshot_inventory_familiar_records();
             runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON;

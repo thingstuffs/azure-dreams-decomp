@@ -30,15 +30,15 @@ void update_selfi_hop(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         timer = body->action_count;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (timer != 0) {
             body->action_data.height = -rsin(timer * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
 
-        body->height_offset.value += body->action_data.height;
+        body->height_offset.v += body->action_data.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

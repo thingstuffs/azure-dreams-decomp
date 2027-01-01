@@ -49,13 +49,13 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
     return result;
 }
 
-/* Loads a save and clears its load marker; with update_entry, writes that to the card and keeps the marker in RAM.
- * Returns 0 if reading or checksum fails. */
+/* On load, clear the dungeon save marker on the card and restore it in RAM.
+ * For a copy, clear it only in the image. Return 0 on read, checksum or final write failure. */
 s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s32 update_entry) {
     char slot_path[CARD_SLOT_PATH_BYTES];
     CardSaveSlot *entry_table;
     CardSaveSlot *entry;
-    s32 saved_load_marker;
+    s32 saved_dungeon_marker;
     s32 success;
 
     card_boot_build_slot_path(slot_path, entry_index);
@@ -64,8 +64,8 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
         success = card_boot_verify_save_xor_checksum(save);
         if (success != 0) {
             if (update_entry != 0) {
-                saved_load_marker = save->data.fields.load_marker;
-                save->data.fields.load_marker = 0;
+                saved_dungeon_marker = save->data.fields.dungeon_save_marker;
+                save->data.fields.dungeon_save_marker = 0;
                 save->checksum = 0;
                 card_boot_store_save_xor_checksum(save);
                 entry_table = card_save_slot_metadata;
@@ -74,9 +74,9 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 entry->checksum = save->checksum;
                 card_boot_write_file_units_128(slot_path, entry, 1, CARD_SLOT_HEADER_UNIT, entry->marker);
                 success = card_boot_write_file_units_128(slot_path, save, 1, 0, entry->marker);
-                save->data.fields.load_marker = saved_load_marker;
+                save->data.fields.dungeon_save_marker = saved_dungeon_marker;
             } else {
-                save->data.fields.load_marker = 0;
+                save->data.fields.dungeon_save_marker = 0;
             }
         }
     }

@@ -65,7 +65,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
             return 0;
         }
 
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {

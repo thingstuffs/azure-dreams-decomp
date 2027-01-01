@@ -1,19 +1,15 @@
 #ifndef SHARED_SOUND_VOLUME_H
 #define SHARED_SOUND_VOLUME_H
 
-/* reset_audio_status sets three Q15 scales in g_volume_scale to 0x7FFF. At boot and on option changes,
- * sound_set_voice_gain_scale, sound_set_sequence_volume_scale and sound_set_cd_playback_volume_scale store
- * saved_voice_gain_scale, saved_sequence_volume_scale and saved_cd_playback_volume_scale in [0], [1] and [2]
- * respectively. set_volume_scale_by_selector and get_volume_scale_by_selector use 2, 1 and 4 in that order. Each
- * uses level * g_volume_scale[i] / 32767. With [0], start_scaled_effect_voices calls
- * start_sound_effect_program_voices for the program's tones. If 2 * floor * g_volume_scale[0] / 32767 is nonzero,
- * it subtracts this share from the gain and calls again with that share for reverb. The floor is capped at 40 in
- * dungeons and zero elsewhere. With [1], apply_scaled_sound_slot_volume passes two 7-bit gains for
- * sound_playback_state.sequence_slot to set_sequence_slot_gains. With [2], apply_scaled_cd_stream_volume calls
- * set_spu_cd_or_ext_volume (mode 0, value * 256). Both use fade and ramp from sound_sequence_task and
- * sound_stream_task respectively. The [8] declaration keeps the array over 8 bytes for a matching build. Its true
- * size is unknown. */
-extern short g_volume_scale[8];
+/* Each gain uses 32767 for unity. The effect scale also weights a second voice by
+ * dungeon floor for reverb. Keep the declared 16 bytes. The source accesses only
+ * the first three shorts and does not establish the allocation's full extent. */
+extern struct SoundVolumeScales {
+    short effects;
+    short sequence;
+    short stream;
+    short reserved[5];
+} g_volume_scale;
 
 /* The kinds of sound: the argument of read_sound_mode_blocking_status and of the volume routines
  * set_volume_scale_by_selector and get_volume_scale_by_selector. The low bits of the stop, pause, resume and fade commands
@@ -33,7 +29,7 @@ enum SoundStatus {
     SOUND_STATUS_STARTING = 0x100 /* only the stream: the disc has been asked for it, nothing is heard yet */
 };
 
-/* SoundPlaybackState.flags00. */
+/* SoundPlaybackState.playback_flags. */
 enum SoundPlaybackFlags {
     SOUND_STEREO = 0x10, /* set_cd_audio_mix_mode sets one of these two */
     SOUND_MONO = 0x20,
@@ -44,7 +40,7 @@ enum SoundPlaybackFlags {
     SOUND_BANK_LOADED = 0x10000     /* of bank slot 0; the bit of slot n is SOUND_BANK_LOADED << n */
 };
 
-/* SoundPlaybackState.flags04. */
+/* SoundPlaybackState.pending_flags. */
 enum SoundPendingFlags {
     SOUND_SEQUENCE_WAITS_FOR_BANK = 0x2, /* start_pending_selection runs again until bank slot 0 is loaded */
     /* Set during muted stream setup and cleared when the CD driver signals that reading has started. */
@@ -58,8 +54,8 @@ enum SoundPendingFlags {
 /* Resident sound playback request/status block.
  * reset_audio_status clears flags and request words before playback service resumes. */
 typedef struct SoundPlaybackState {
-    /* 0x00 */ unsigned int flags00; /* enum SoundPlaybackFlags; reset_audio_status leaves SOUND_STEREO alone set */
-    /* 0x04 */ unsigned int flags04; /* enum SoundPendingFlags; reset_audio_status clears it */
+    /* 0x00 */ unsigned int playback_flags; /* enum SoundPlaybackFlags; reset_audio_status leaves SOUND_STEREO alone set */
+    /* 0x04 */ unsigned int pending_flags; /* enum SoundPendingFlags; reset_audio_status clears it */
     /* 0x08 */ unsigned int stream_start_sector;
     /* 0x0C */ unsigned int stream_end_sector;
     /* 0x10 */ unsigned int pending_start_sector;
@@ -126,7 +122,7 @@ typedef struct SoundTask {
 /* The CD stream task starts its fade at the level selected by the cue. */
 #define STREAM_ATTENUATED_LEVEL 0x5F /* Use the reduced stream level for attenuation mode one */
 
-/* Each g_volume_scale entry is a gain factor with the same unity divisor. */
+/* The three volume scales share this divisor. */
 #define VOLUME_SCALE_UNITY 0x7FFF /* Preserve the input level when applying the saved volume scale */
 
 #endif

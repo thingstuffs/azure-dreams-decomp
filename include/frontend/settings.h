@@ -19,11 +19,17 @@ typedef struct LensFlareSpotBody {
     s16 index; /* place in the row of spots; written, never read */
 } LensFlareSpotBody;
 
+enum TitleFlarePhase {
+    TITLE_FLARE_BRIGHTEN = 0,
+    TITLE_FLARE_ROTATE = 1,
+    TITLE_FLARE_STOP = 0xFF
+};
+
 /* The lens flare of the title screen: ten spots on a line through the middle of the screen that turns. */
 typedef struct TitleLensFlareBody {
     /* 0x00 */ TitleMenuBody *owner;
     /* 0x04 */ s32 color;
-    /* 0x08 */ s16 phase;
+    /* 0x08 */ s16 phase; /* enum TitleFlarePhase */
     /* 0x0A */ u16 ticks;
     /* 0x0C */ u8 pad_0C[2];
     /* 0x0E */ s16 angle;
@@ -69,7 +75,7 @@ typedef struct ColorEffect {
     s16 clut;
     u16 flags;
     u8 pad_1E[2];
-    s32 selector;
+    s32 flag_mask_index;
     u32 choice_index;
     u8 pad_28[8];
 } ColorEffect;
@@ -96,7 +102,7 @@ typedef struct MainTitleValueEntry {
     u8 pad_02[2];
     SettingsScreenBody *owner;
     MenuLinePanel panel;
-    s32 index;
+    s32 slider_index;
     u8 pad_1C[0xC];
 } MainTitleValueEntry;
 
@@ -112,10 +118,12 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, struct ObjectPosi
 void create_title_menu(void);
 
 struct ObjectNodeHeader;
+struct SettingsOwnerLinkedBody;
 /* create_settings_sprite_object.c */
-struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(),
-                                                       struct SpritePartCommand *sprite_source,
-                                                       SettingsScreenBody *owner);
+struct ObjectNodeHeader *create_settings_sprite_object(
+    struct SettingsPositionPair *position,
+    void (*update_callback)(struct SettingsOwnerLinkedBody *, struct ObjectPosition *, struct SpriteFrameState *),
+    struct SpritePartCommand *sprite_source, SettingsScreenBody *owner);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);
@@ -164,8 +172,8 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position);
 void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Remove a callback object when its linked owner is marked. */
-struct SettingsOwnerLinkedBody;
-void remove_record_with_marked_owner(struct SettingsOwnerLinkedBody *body);
+void remove_record_with_marked_owner(struct SettingsOwnerLinkedBody *body, struct ObjectPosition *position,
+                                     struct SpriteFrameState *sprite);
 void remove_effect_with_marked_owner(ColorEffect *body);
 
 /* Volume slider levels, 0 to 0x100: sequence music, sound effects, and sound read from the disc. */

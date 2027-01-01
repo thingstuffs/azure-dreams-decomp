@@ -370,8 +370,8 @@ void update_player_egg_hatching(
         set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                                    PLAYER_SPRITE_SLOT);
         sprite->flags |= SPRITE_UPLOAD_ALWAYS;
-        create_familiar_deployment_effect_with_owner_state(player, position, sprite);
-        create_familiar_deployment_overlay(player, position, sprite);
+        create_familiar_deployment_effect_with_owner_state(&player->actor, position, sprite);
+        create_familiar_deployment_overlay(&player->actor, position, sprite);
         save_slot = find_free_familiar_record_slot();
         item_entry = GAME_STATE->item_list[actor->creature.action_param];
         item_entry->kind = ITEM_KIND_FAMILIAR;

@@ -24,7 +24,8 @@
 #include "shared/spell_ids.h"
 
 struct DroppedObjectMotionBody;
-/* Changes the target's element, updates its slots, and displays the result. */
+/* Change a monster's element and adjust its spells if it accepts the seed. Report the change only for party
+ * members. When player use resumes, show a message and leave the player's element alone. */
 s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
                             struct DroppedObjectMotionBody *unused) {
 

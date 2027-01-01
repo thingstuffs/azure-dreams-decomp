@@ -12,7 +12,7 @@ void update_pulunpa_floor_trap(ActorRecord *body, ObjectPosition *position, Spri
     ActorActionHandler selected_action;
 
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
-        if (body->action_data.bytes[3] != 0) {
+        if (body->action_data.pulunpa.alternate_variant != 0) {
             selected_action = update_pulunpa_turn;
         } else {
             selected_action = dispatch_monster_actions_without_special;

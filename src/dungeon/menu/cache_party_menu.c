@@ -1,3 +1,4 @@
+/* The party menu lets the player choose a familiar and open its behavior panel or direction preview. */
 #include "dungeon/menu_cache_actor_choice.h"
 #include "dungeon/menu_cache_party_menu.h"
 #include "dungeon/menu_cache_close.h"
@@ -22,6 +23,7 @@ void show_party_menu_notice(void) {
     show_message_and_wait_button(cached_no_linked_actor_notice);
 }
 
+/* With no familiars deployed, show a notice and wait for it to close. If any child allocation fails, release the children and return NULL. */
 ObjectNodeHeader *create_party_menu(ObjectNodeHeader *owner, s32 actor_index, s32 preserve_owner) {
     ObjectNodeHeader *node = alloc_list_node(0, &owner->next);
 
@@ -202,6 +204,7 @@ void schedule_party_menu_resume(ObjectNodeHeader *node) {
     }
 }
 
+/* Replace the behavior panel for the new selection. Return the party menu in other modes and NULL if the replacement fails. */
 ObjectNodeHeader *refresh_party_choice_preview(ObjectNodeHeader *node) {
     CachedPartyMenu *menu = NODE_BODY(node);
 

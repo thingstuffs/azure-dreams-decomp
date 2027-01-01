@@ -107,12 +107,12 @@ static __inline__ void resume_hover(ActorRecord *body, ActorRecord *actor) {
 static __inline__ void set_carried_pose(ActorRecord *body, SpriteFrameState *sprite,
                                         const ActorRecord *actor, u8 *frames) {
     SELECT_VIEW_FRAMES(sprite, frames, actor->creature.facing);
-    body->height_offset.value = 0;
+    body->height_offset.v = 0;
 }
 
 static __inline__ void stop_bob_when_lifted(ActorRecord *body) {
     /* Keep the displayed height when the bob stops. */
-    body->height_offset.parts.high -= body->action_work.parts.high;
+    body->height_offset.w.i -= body->action_work.parts.high;
     reset_bob(body);
 }
 

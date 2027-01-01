@@ -13,7 +13,7 @@
 
 /* Adjusts a spell effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
-void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, ObjectPosition *position,
+void update_timed_effect_depth_against_owner(TimedActorVisualEffectBody *body, ObjectPosition *position,
                                              SpriteFrameState *sprite) {
     DepthProjectionWork projection;
     s32 effect_depth;
@@ -33,7 +33,7 @@ void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, ObjectPo
     projection.position.vz = reference_pos->z.w.i;
     reference_depth =
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
-    depth_bias = &view_direction_depth_biases[VIEW_DIRECTION(body->facing)];
+    depth_bias = &view_direction_depth_biases[VIEW_DIRECTION(body->source_facing_angle)];
     sprite->depth_bias = effect_depth - reference_depth - *depth_bias * 2;
 
     advance_sprite_animation_and_textures(sprite);

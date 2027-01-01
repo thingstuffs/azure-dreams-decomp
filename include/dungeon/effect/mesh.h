@@ -38,7 +38,7 @@ typedef struct InterpolatedLineBody {
     s16 elapsed_ticks;
 } InterpolatedLineBody;
 
-/* TileCoordinateRecord.fade_height marks tiles kept in the list without drawing a quad. */
+/* TileCoordinateRecord.quad_z_or_skip marks tiles kept in the list without drawing a quad. */
 #define MESH_TILE_SKIP_HEIGHT 0x8000 /* Skip rendering this tile but continue to the next coordinate record */
 /* Body of the sprite that create_owner_offset_sprite_effect makes: the spell whose child_updates it counts up each
  * tick. */
@@ -117,7 +117,7 @@ s32 mark_fading_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start
 typedef struct LinkedEffectControllerBody {
     struct ObjectNodeHeader *owner_node; /* the casting actor's node: its sprite and position place the start of the arc */
     struct ObjectNodeHeader *anchor; /* the scene object list anchor node: its position and sprite give the arc's end */
-    void *last_node; /* the node the next trail effect links behind: the controller's own node, then each new one */
+    struct ObjectNodeHeader *last_node; /* the node the next trail effect links behind: the controller's own node, then each new one */
     u16 *context; /* the spell context word; the arc starts once bit 0x80 is set */
     SpritePartCommand *command;
     ObjectPosition *last_position;
@@ -141,6 +141,12 @@ typedef struct FollowSeekSpriteBody {
     s16 frames_left;
     u16 updates;
 } FollowSeekSpriteBody;
+
+enum SnowSeekPhase {
+    SNOW_SEEK_REGISTER = 0,
+    SNOW_SEEK_FOLLOW_SOURCE = 1,
+    SNOW_SEEK_FLY_TO_PLAYER = 2
+};
 
 void update_thunder_blade_spell(TargetTintWork *body);
 
@@ -235,8 +241,8 @@ typedef struct FivePointOrbitBody {
     u8 blue;
 } FivePointOrbitBody;
 
-void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *origin,
-                                     s16 ground_height);
+struct ObjectNodeHeader *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner,
+                                                        ObjectPosition *origin, s16 ground_height);
 
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
 typedef struct ScreenOverlayFadeBody {
@@ -264,6 +270,12 @@ typedef struct TravelingSpriteEffectBody {
     u16 strip_top;
     u16 slot_offset[8];
 } TravelingSpriteEffectBody;
+
+enum StripMaskState {
+    STRIP_MASK_INVERT = 0,
+    STRIP_MASK_DRAW = 1,
+    STRIP_MASK_FINISHED = 2
+};
 
 typedef struct StripScreenPoint {
     u16 x;

@@ -8,15 +8,15 @@
 /* Restart enabled cursors and apply the current selection's tints to both label and cursor pairs. */
 void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice) {
     s32 slot;
-    const u8(*id_table)[2];
+    u8(*id_table)[2];
     s32 *tints;
 
     slot = 0;
-    id_table = (const u8(*)[2])card_paired_choice_slot_order;
+    id_table = card_paired_choice_slot_order;
     tints = card_paired_choice_display_words;
     do {
-        const u8(*row)[2];
-        const u8(*second_row)[2];
+        u8(*row)[2];
+        u8(*second_row)[2];
         CardChoiceDisplayNode *first_link;
         CardChoiceDisplayNode *second_link;
         u8 id;

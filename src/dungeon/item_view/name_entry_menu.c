@@ -204,6 +204,7 @@ enum FamiliarPresetLayout {
     FAMILIAR_PRESET_SPECIES_BYTES = 0x41, /* Advance past all preset names for a species */
 };
 
+/* Use the same preset names for both of Kewne's species numbers. */
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index) {
     s32 row;
 
@@ -277,10 +278,8 @@ void *reload_name_entry_record_page(MenuPanelResource *resource, s32 page_start)
     return resource;
 }
 
-/*
- * Flags the old resource for removal and rebuilds its text page with a pair-match count plus five;
- * returns the state.
- */
+/* Retire the old page text and count matching records plus five presets.
+ * Rebuild the requested page and return the same panel resource. */
 void *refresh_menu_derived_value(MenuPanelResource *resource, s32 page_start, s32 target_subtype) {
     s32 entry_count;
 
@@ -397,7 +396,7 @@ void handle_menu_grid_input(MenuProgressState *menu) {
     item_count = menu->resource.count;
     next_index = selected_index + index_step;
     remaining_items = item_count - next_index;
-    if (!(remaining_items > 0 && item_count >= remaining_items))
+    if (remaining_items <= 0 || item_count < remaining_items)
         return;
     menu->cell_index = next_index;
     if ((next_index - index_step) / NAME_PAGE_CELLS == next_index / NAME_PAGE_CELLS) {
@@ -578,7 +577,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *page_text) {
         if (row_y >= 121) {
             if (entry->handler == NULL) {
                 strncat(name, page_text + name_offset, NAME_PAGE_ROW_BYTES);
-                (*entry_slot)->handler = create_label_glyph_entries(name, 1);
+                (*entry_slot)->handler = create_label_glyph_entries(name, GLYPH_LABEL_STYLE);
             }
         } else if (entry->handler != NULL) {
             flag_optional_object_for_removal(entry->handler);
@@ -678,7 +677,7 @@ void update_menu_opening_rotation(MenuProgressState *progress) {
 
 /* Links the panel parts in the context draw order (menu_context_chain_indices) and returns the chain head. */
 ItemMenuPart *link_menu_record_nodes(ItemMenuPart **parts) {
-    return build_reverse_indexed_chain(parts, &menu_context_chain_indices, MENU_PART_COUNT);
+    return build_reverse_indexed_chain(parts, menu_context_chain_indices, MENU_PART_COUNT);
 }
 
 /* Links the panel parts in the entry draw order (menu_entry_chain_indices) and returns the chain head. */
@@ -848,7 +847,7 @@ void open_menu_list_for_parent_item(ObjectNodeHeader *node) {
 
 /* Allocates a menu child and its buffers, initializes its data and drawing, and retires failed
    allocations. */
-void *create_menu_child_object(ObjectNodeHeader *parent, s32 initial_resource_kind) {
+ObjectNodeHeader *create_menu_child_object(ObjectNodeHeader *parent, s32 initial_resource_kind) {
     ObjectNodeHeader *obj;
     MenuPanelBody *panel;
 

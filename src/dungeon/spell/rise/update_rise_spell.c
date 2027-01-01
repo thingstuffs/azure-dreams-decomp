@@ -66,7 +66,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteF
         spell->effect.phase++;
         spell->direction = FACING_DIRECTION(caster->creature.facing);
         spell->age = 0;
-        spell->busy = 0;
+        spell->child_updates = 0;
         spell->core = NULL;
         for (i = 0; i < RISE_ORB_COUNT; i++) {
             spell->orbs[i] = NULL;
@@ -91,9 +91,9 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteF
         } else {
             position->z.w.i -= 64;
         }
-        if (!(spell->flags & 1)) {
+        if (!(spell->flags & ORBIT_BURST_DRAW_REGISTRATION_ATTEMPTED)) {
             register_node(NODE_HEADER(spell), draw_orbit_burst_by_phase);
-            spell->flags |= 1;
+            spell->flags |= ORBIT_BURST_DRAW_REGISTRATION_ATTEMPTED;
         }
         if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
@@ -210,7 +210,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteF
         }
         break;
     case ORBIT_BURST_WAIT_PARTS:
-        if (!spell->busy) {
+        if (!spell->child_updates) {
             g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(spell);
         }
@@ -234,5 +234,5 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteF
         }
         break;
     }
-    spell->busy = 0;
+    spell->child_updates = 0;
 }

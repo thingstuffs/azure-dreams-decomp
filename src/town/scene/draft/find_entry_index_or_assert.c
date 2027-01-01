@@ -12,17 +12,17 @@ s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key) {
     s32 index;
 
     index = 0;
-    if (entries[0].result != NULL) {
+    if (entries[0].response != NULL) {
         entry = entries;
-        while (entry->result != NULL) {
-            if (entry->id == key) {
+        while (entry->response != NULL) {
+            if (entry->response_key == key) {
                 break;
             }
             entry++;
             index++;
         }
 
-        if (entries[index].result != NULL) {
+        if (entries[index].response != NULL) {
             return index;
         }
     }

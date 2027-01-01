@@ -199,7 +199,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case MOLE_LEAVE:
         if (actor->ticks <= 0) {
-            unlink_scene_list_node(actor);
+            unlink_scene_list_node(&actor->scene);
             if (actor->spawn_entry != NULL) {
                 actor->spawn_entry->active = 0;
             }

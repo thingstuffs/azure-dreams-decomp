@@ -25,7 +25,7 @@
  * refuses it drops it. */
 s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     void *message;
-    void *message_end;
+    u8 *message_end;
 
     if (actor == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;
@@ -47,7 +47,7 @@ s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *item, s16 act
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if ((set_or_clear_actor_status_slot(actor, STATUS_ANGER, 96) << 16) != 0) {
+    if (set_or_clear_actor_status_slot(actor, STATUS_ANGER, 96) != 0) {
         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
             message = get_unused_text_buffer();
             message_end = append_entity_display_text(actor, message);

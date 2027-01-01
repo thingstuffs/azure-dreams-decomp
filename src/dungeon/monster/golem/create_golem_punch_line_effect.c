@@ -12,7 +12,8 @@
 
 /* Create Golem's punch line with random elevation and azimuth. Start it at Golem's position plus the offset of
  * attachment 3 when available. */
-void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite) {
+struct ObjectNodeHeader *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin,
+                                                        SpriteFrameState *sprite) {
     SVECTOR delta;
     s32 random_value;
     ObjectNodeHeader *object;

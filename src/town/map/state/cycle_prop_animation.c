@@ -12,7 +12,7 @@ void cycle_prop_animation(TownObjectRecord *prop, ObjectPosition *unused_positio
     switch (prop->phase) {
     case 0:
         if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(prop) != 0)) {
-            select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[1], 0);
+            select_record_entry_and_value(sprite, prop->tail.sprite_prop.activate, 0);
             prop->phase++;
         }
         break;
@@ -23,7 +23,7 @@ void cycle_prop_animation(TownObjectRecord *prop, ObjectPosition *unused_positio
         break;
     case 2:
         if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(prop) != 0)) {
-            select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[0], 0);
+            select_record_entry_and_value(sprite, prop->tail.sprite_prop.reset, 0);
             prop->phase++;
         }
         break;

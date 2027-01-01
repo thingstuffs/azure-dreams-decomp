@@ -222,7 +222,7 @@ void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition 
 }
 
 /* Shrinks and brightens a sprite, then signals its owner and removes it when the animation finishes. */
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position,
+void shrink_and_brighten_effect(GrayscaleFadeSpriteBody *particle, ObjectPosition *unused_position,
                                 SpriteFrameState *sprite) {
     u16 scale;
     u8 brightness;
@@ -242,7 +242,7 @@ void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPositi
 /* Creates a large gray sprite at the supplied coordinates with a shrinking and brightening callback. */
 void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *origin) {
     ObjectNodeHeader *obj;
-    DelayAndFadeParticleBody *body;
+    GrayscaleFadeSpriteBody *body;
     SpriteFrameState *sprite;
     ObjectPosition *dst;
 
@@ -285,9 +285,9 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     scratch->vertices[LINE_TAIL].vx = line_data->saved.x.w.i;
     scratch->vertices[LINE_TAIL].vy = line_data->saved.y.w.i;
     scratch->vertices[LINE_TAIL].vz = line_data->saved.z.w.i;
-    scratch->vertices[LINE_TIP].vx = line_data->target[0].w.i;
-    scratch->vertices[LINE_TIP].vy = line_data->target[1].w.i;
-    scratch->vertices[LINE_TIP].vz = line_data->target[2].w.i;
+    scratch->vertices[LINE_TIP].vx = line_data->target.x.w.i;
+    scratch->vertices[LINE_TIP].vy = line_data->target.y.w.i;
+    scratch->vertices[LINE_TIP].vz = line_data->target.z.w.i;
 
     /* The caller advances the spell over 15 ticks. Each end follows its own seven-tick pass. */
     timer = line_data->timer;
@@ -331,11 +331,11 @@ enum LinkedPathSpellPhase {
 void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster;
     ObjectNodeHeader *caster_node;
-    Fixed1616 *fallback_xyz;
+    FixedVector3 *fallback_xyz;
     SpriteFrameState *target_sprite;
     SpriteFrameState *caster_sprite;
     ObjectPosition *source_motion;
-    void *position_or_coord_array;
+    void *position_or_target;
     ActorRecord *target_actor;
     SVECTOR offsets;
     u16 end_x;
@@ -390,8 +390,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
         if (target_actor != NULL) {
             ObjectPosition *linked_motion;
 
-            position_or_coord_array = NODE_HEADER(target_actor)->position;
-            linked_motion = position_or_coord_array;
+            position_or_target = NODE_HEADER(target_actor)->position;
+            linked_motion = position_or_target;
 
             origin_coord = position->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
@@ -406,16 +406,16 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
             input_ctrl->cell_x = target_sprite->tile_x;
             input_ctrl->cell_y = target_sprite->tile_y;
 
-            input_ctrl->target[0].v = linked_motion->x.v;
-            input_ctrl->target[1].v = linked_motion->y.v;
+            input_ctrl->target.x.v = linked_motion->x.v;
+            input_ctrl->target.y.v = linked_motion->y.v;
             target_actor = caster->creature.target;
             ground_height = (u16)target_actor->creature.ground_height;
-            input_ctrl->target[2].w.frac = 0;
-            input_ctrl->target[2].w.i = ground_height;
+            input_ctrl->target.z.w.frac = 0;
+            input_ctrl->target.z.w.i = ground_height;
 
-            position->velocity_x.v = (input_ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
-            position->velocity_y.v = (input_ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
-            position->velocity_z.v = (input_ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (input_ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (input_ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (input_ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
             input_ctrl->timer = 0;
             input_ctrl->spell.phase++;
             break;
@@ -463,22 +463,22 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
             end_y = cell_y;
         } while (steps < SPELL_ASTRAY_TILE_LIMIT);
 
-        position_or_coord_array = input_ctrl->target;
-        fallback_xyz = position_or_coord_array;
-        fallback_xyz[2].v = 0;
-        fallback_xyz[1].v = 0;
-        input_ctrl->target[0].v = 0;
-        fallback_xyz[0].w.i = ((end_x << 16) >> 10) + TILE_SIZE / 2;
-        fallback_xyz[1].w.i = ((end_y << 16) >> 10) + TILE_SIZE / 2;
-        fallback_xyz[2].w.i = TERRAIN_FROM_TOP;
-        fallback_xyz[2].w.i = sample_terrain_surface_height(fallback_xyz[0].w.i, fallback_xyz[1].w.i, TERRAIN_FROM_TOP);
-        if (fallback_xyz[2].w.i > TERRAIN_NO_FLOOR) {
-            fallback_xyz[2].w.i = position->z.w.i + 32;
+        position_or_target = &input_ctrl->target;
+        fallback_xyz = position_or_target;
+        fallback_xyz->z.v = 0;
+        fallback_xyz->y.v = 0;
+        input_ctrl->target.x.v = 0;
+        fallback_xyz->x.w.i = ((end_x << 16) >> 10) + TILE_SIZE / 2;
+        fallback_xyz->y.w.i = ((end_y << 16) >> 10) + TILE_SIZE / 2;
+        fallback_xyz->z.w.i = TERRAIN_FROM_TOP;
+        fallback_xyz->z.w.i = sample_terrain_surface_height(fallback_xyz->x.w.i, fallback_xyz->y.w.i, TERRAIN_FROM_TOP);
+        if (fallback_xyz->z.w.i > TERRAIN_NO_FLOOR) {
+            fallback_xyz->z.w.i = position->z.w.i + 32;
         }
 
-        position->velocity_x.v = (input_ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
-        position->velocity_y.v = (input_ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
-        position->velocity_z.v = (input_ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
+        position->velocity_x.v = (input_ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+        position->velocity_y.v = (input_ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+        position->velocity_z.v = (input_ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
         input_ctrl->cell_x = end_x;
         input_ctrl->cell_y = end_y;
         goto advance;

@@ -32,11 +32,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     advance_sprite_animation_and_textures(particle_sprite);
     switch (effect->phase) {
     default:
-        position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i) >>
-                                              12);
-        position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i) >>
-                                              12);
-        return;
+        break;
     case ORBIT_PARTICLE_LAUNCH:
         effect->ticks = 16;
         height_offset = (rand() % 96) - 48;

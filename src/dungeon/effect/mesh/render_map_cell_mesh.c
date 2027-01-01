@@ -166,7 +166,7 @@ void draw_map_cell_mesh(void) {
         scratch->scan.scan_y = init_polygon_edges(view->outline, scratch->scan.edges, &scratch->active_edges);
         if (scratch->active_edges != 0) {
             do {
-                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                     if (scratch->scan.edges[edge_index].state == SCAN_EDGE_WAITING) {
                         if (scratch->scan.edges[edge_index].start_y <= scratch->scan.scan_y) {
                             scratch->scan.edges[edge_index].state = SCAN_EDGE_ACTIVE;
@@ -175,7 +175,7 @@ void draw_map_cell_mesh(void) {
                 }
                 scratch->scan.min_x.word = 0x7FFF;
                 scratch->scan.max_x = -0x7FFF;
-                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                     if (scratch->scan.edges[edge_index].state > SCAN_EDGE_WAITING) {
                         edge_x = scratch->scan.edges[edge_index].x;
                         scratch->scan.edge_x = edge_x;
@@ -475,10 +475,10 @@ void draw_map_cell_mesh(void) {
                     }
                 }
                 scratch->scan.scan_y += TILE_SIZE;
-                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                     if (scratch->scan.edges[edge_index].state > SCAN_EDGE_WAITING) {
-                        scratch->scan.edges[edge_index].remaining -= TILE_SIZE;
-                        if (scratch->scan.edges[edge_index].remaining < -0x7F) {
+                        scratch->scan.edges[edge_index].remaining_y -= TILE_SIZE;
+                        if (scratch->scan.edges[edge_index].remaining_y < -127) {
                             scratch->scan.edges[edge_index].state = SCAN_EDGE_INACTIVE;
                             scratch->active_edges--;
                         }

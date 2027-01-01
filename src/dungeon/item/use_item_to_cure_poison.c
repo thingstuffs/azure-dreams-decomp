@@ -43,7 +43,7 @@ s32 use_item_to_cure_poison(ActorRecord *entity, DungeonItemEntry *item, s16 act
     create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, POISON_PARTICLE_RGB, entity);
     if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) && !(entity->creature.state_flags & ACTOR_POISONED)) {
         void *message;
-        void *end;
+        u8 *end;
 
         end = get_unused_text_buffer();
         message = end;

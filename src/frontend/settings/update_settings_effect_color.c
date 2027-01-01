@@ -21,7 +21,7 @@ void update_settings_effect_color(ColorEffect *effect) {
     flag_masks[1] = SETTINGS_SECONDARY_CHOICE;
     brighten = 0;
     selected_flags = owner->flags;
-    selected_flags &= flag_masks[effect->selector];
+    selected_flags &= flag_masks[effect->flag_mask_index];
 
     if (selected_flags != 0) {
         choice_index = effect->choice_index;

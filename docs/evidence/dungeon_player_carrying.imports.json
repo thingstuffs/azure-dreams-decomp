@@ -1,0 +1,84 @@
+{
+  "module": "dungeon_player_carrying",
+  "runtime_views": {
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    },
+    "D_80081484": {
+      "symbol": "D_80081484",
+      "kind": "runtime_data",
+      "vma": 2148013188,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    },
+    "D_80082EB0": {
+      "symbol": "D_80082EB0",
+      "kind": "runtime_data",
+      "vma": 2148019888,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
+      "declaration": "include/dungeon/player/object.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8006CCD8": "word_default",
+    "D_8006CCE8": "word_default",
+    "D_80081484": "word_default",
+    "D_80082EB0": "word_default",
+    "D_80083160": "word_default",
+    "D_80083460": "word_default",
+    "D_800DCFB0": "retail_string",
+    "D_800DD0B8": "retail_string",
+    "D_800DD0D0": "retail_string",
+    "D_800DD830": "retail_string",
+    "D_800E0523": "retail_string",
+    "D_800E0683": "retail_string",
+    "D_800E3540": "word_default",
+    "D_800E3544": "word_default",
+    "D_800E3DA8": "word_default",
+    "D_800E4938": "word_default"
+  },
+  "address_only_anchors": {}
+}

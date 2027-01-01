@@ -14,7 +14,6 @@ void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, ObjectPosit
     VertexTransformRequest transform;
     SVECTOR transformed_position;
     s32 quarter_z;
-    u16 offset_z;
 
     switch (effect->phase) {
     case KID_TRAIL_MOVE_AND_FADE:
@@ -28,9 +27,8 @@ void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, ObjectPosit
             effect->phase++;
         }
 
-        offset_z = effect->offset.vz + 10;
-        quarter_z = (offset_z << 16) >> 18;
-        effect->offset.vz = offset_z;
+        effect->offset.vz += 10;
+        quarter_z = effect->offset.vz >> 2;
         effect->offset.vx = -(quarter_z * quarter_z) >> 4;
 
         transform.source = &effect->offset;

@@ -9,10 +9,10 @@
  * 27. */
 void update_catalog_scroll_indicators(CatalogDisplay *display) {
     if (display->scroll_indicator_visible != 0) {
-        if (display->scroll_direction_mask & 1) {
+        if (display->scroll_direction_mask & CATALOG_CAN_SCROLL_UP) {
             catalog_display_node_slots[12]->handler = catalog_scroll_up_indicator_commands;
         }
-        if (display->scroll_direction_mask & 2) {
+        if (display->scroll_direction_mask & CATALOG_CAN_SCROLL_DOWN) {
             catalog_display_node_slots[13]->handler = catalog_scroll_down_indicator_commands;
             return;
         }

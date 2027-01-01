@@ -1,5 +1,5 @@
 #include "shared/object_node.h"
-#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
+#include "dungeon/effect/sprite/ribbon_entries.h"
 #include "dungeon/effect/particle.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -20,7 +20,7 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
     ObjectPosition *object_position;
     SpriteColor *vertex_color;
 
-    if ((ribbon->phase == 0) &&
+    if ((ribbon->phase == TARGETED_RIBBON_START) &&
         (ribbon->ticks_left < 12)) {
         ribbon->phase++;
     }

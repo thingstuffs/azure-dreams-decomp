@@ -19,7 +19,7 @@ struct KeimaState;
 typedef struct TownPlayerRecord {
     /* 0x00 */ void (*action_callback)();
     /* 0x04 */ void (*sub_callback)();
-    /* 0x08 */ s16 state; /* scene action state and course phase */
+    /* 0x08 */ s16 ride_decision_or_race_phase; /* scene action state and course phase */
     /* 0x0A */ s16 timer;
     /* 0x0C */ u8 pad_0C[2];
     /* 0x0E */ u16 saved_facing;
@@ -35,14 +35,14 @@ typedef struct TownPlayerRecord {
     /* 0x30 */ s16 move_target_x;
     /* 0x32 */ s16 move_target_y;
     /* 0x34 */ s16 move_target_z;
-    /* 0x36 */ s16 target_x;
-    /* 0x38 */ s16 target_y;
+    /* 0x36 */ s16 target_x_or_item_subtype;
+    /* 0x38 */ s16 target_y_or_item_kind;
     /* 0x3A */ u8 pad_3A[4];
     /* 0x3E */ u16 step_sound_timer; /* counted down while a direction is held; a footstep sounds at multiples of 12 or 8 when overlay_height_in_range is set */
     /* 0x40 */ s32 slot;
     /* 0x44 */ u8 ***direction_frame_sets;
     /* 0x48 */ s32 speed;
-    /* 0x4C */ s32 flags;
+    /* 0x4C */ s32 landing_effect_flags;
     /* 0x50 */ MinigameProgressPair16 progress; /* completed laps and current course rectangle */
     /* 0x54 */ struct KeimaState *course; /* the race-track owner (start_race_track_minigame stores it) */
     /* 0x58 */ s32 impulse_x;
@@ -57,7 +57,8 @@ enum TownSpriteMode {
 };
 
 /* TownPlayerRecord.facing_sector caches the last camera-relative sprite direction. */
-#define TOWN_SECTOR_UNSET (-1) /* Force a direction frame update on the first tick */
+/* The unset value forces the first frame refresh. Angles are sector centers in degrees of view minus heading. */
+enum TownFacingSector { TOWN_SECTOR_UNSET = -1, TOWN_SECTOR_NEG_90 = 0, TOWN_SECTOR_NEG_45 = 1, TOWN_SECTOR_ALIGNED = 2, TOWN_SECTOR_POS_45 = 3, TOWN_SECTOR_POS_90 = 4, TOWN_SECTOR_POS_135 = 5, TOWN_SECTOR_OPPOSITE = 6, TOWN_SECTOR_NEG_135 = 7 };
 
 /* The scene object anchor's own body: the town player. */
 #include "shared/town_handler.h"

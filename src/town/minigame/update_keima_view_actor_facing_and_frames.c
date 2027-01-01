@@ -52,7 +52,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         actor->state++;
         /* fallthrough */
     case KEIMA_VIEW_WAIT_GALLOP:
-        if (player->state == KEIMA_PLAYER_GALLOPS) {
+        if (player->ride_decision_or_race_phase == KEIMA_PLAYER_GALLOPS) {
             SELECT_VIEW_FRAMES(sprite, minigame_motion_frames, actor_alias->facing);
             actor->state++;
         }

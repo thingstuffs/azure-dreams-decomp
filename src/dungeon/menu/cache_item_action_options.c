@@ -1,3 +1,4 @@
+/* Build the action list for an item according to its kind, where it is and whether a familiar is out. */
 #include "shared/dungeon_item_entries.h"
 #include "slus.h"
 #include "dungeon/menu_cache.h"

@@ -60,8 +60,9 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         scratch->vertices[1].vz = scratch->vertices[3].vz = (geometry->vertices[2][2] + geometry->vertices[3][2]) / 2;
 
         ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
-                               &scratch->vertices[3], &packet->first_xy, &packet->second_xy, &packet->first_xy,
-                               &packet->second_xy, &scratch->depth_cue, &scratch->gte_flag) -
+                               &scratch->vertices[3], &packet->first_xy.word, &packet->second_xy.word,
+                               &packet->first_xy.word, &packet->second_xy.word,
+                               &scratch->depth_cue, &scratch->gte_flag) -
                    saved_depth_bias - 6;
         scratch->ot_index = ot_index;
 

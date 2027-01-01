@@ -138,7 +138,7 @@ void update_wheel_betting_round(BettingGame *game) {
             player->sub_callback = apply_gravity_and_clamp_to_nonpositive_z;
         }
         wheel->phase = WHEEL_SPIN_SPEEDS_UP;
-        wheel->phase_value = 16;
+        wheel->spin_speed_or_light_tick = 16;
         wheel->stop_ticks = 20;
         game->timer = 5;
         game->state = WHEEL_BET;

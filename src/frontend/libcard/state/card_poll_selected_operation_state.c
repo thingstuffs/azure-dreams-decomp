@@ -15,7 +15,7 @@ s32 card_poll_selected_operation_state(void) {
         case CARD_OPERATION_INFO:
             card_boot_drain_hardware_events();
             if (_card_clear(card_selected_channel_alias[0]) != 0) {
-                if ((_card_status(card_selected_channel_alias[0] != 0) & 4) != 0) {
+                if ((_card_status(card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) & 4) != 0) {
                     card_event_backend_mode[0] = operation;
                     card_operation_state[0]++;
                     break;
@@ -31,11 +31,11 @@ s32 card_poll_selected_operation_state(void) {
             s32 *completion_flag;
 
             completion_flag = &card_slot_completion_flags[0];
-            if (card_selected_channel_alias[0] != 0) {
+            if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
                 completion_flag = &card_slot_completion_flags[1];
             }
             status = CARD_STATUS_UNFORMATTED;
-            *completion_flag = 0;
+            *completion_flag = BOOT_CARD_LOAD_NEEDED;
             card_operation_state[0] = CARD_OPERATION_NONE;
         } break;
         default:

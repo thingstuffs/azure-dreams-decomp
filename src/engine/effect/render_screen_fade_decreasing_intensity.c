@@ -24,7 +24,7 @@ s16 draw_screen_fade_decreasing_intensity(TransitionSlot *fade) {
     g_game_work.draw_buffer->packetCursor = tpage_pkt + 1;
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
-    blend_mode = (fade->blend_mode == 0) ? BLEND_RATE_SUBTRACT : BLEND_RATE_ADD;
+    blend_mode = (fade->blend_mode == SCREEN_FADE_SUBTRACT) ? BLEND_RATE_SUBTRACT : BLEND_RATE_ADD;
     SetDrawMode(tpage_pkt, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0), NULL);
     if (fade->elapsed_frames == 0) {
         color = COLOR_WHITE;

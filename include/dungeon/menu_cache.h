@@ -50,7 +50,8 @@ typedef struct CachedItemList {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *panels[2];
     DungeonItemEntry **entries;
-    DungeonItemEntry *extra_entries[2];
+    DungeonItemEntry *floor_entry; /* A ground item or a trap under the player */
+    DungeonItemEntry *held_item;
     s32 position;
     s32 count;
     s32 page;
@@ -66,7 +67,7 @@ typedef ObjectNodeHeader *CachedMenuRetryResult;
 
 /* The body of the node that allocates the 40 display parts. */
 typedef struct MenuPanelState {
-    void (*saved_update)();
+    void (*saved_update)(struct MenuPanelState *panel);
     CachedMenuRetryResult (*resume)(struct MenuPanelState *display);
     s32 opening_step;
     s32 repeat_delay;

@@ -2,15 +2,14 @@
 #define FRONTEND_CARD_EVENT_CALLBACKS_H
 
 #include "common.h"
+#include "frontend/libcard/interfaces.h"
 
 /* Memory-card event action called without arguments; returns the dispatcher result. */
 typedef s32 (*card_dev_event_callback_fn)(void);
 
 /* Five-entry memory-card event dispatch table stored in overlay data.
  * card_devkit_dispatch_polled_event copies the table and calls the nonzero polled-event selection. */
-typedef struct card_dev_event_table {
-    card_dev_event_callback_fn slot[5];
-} card_dev_event_table;
+typedef CallbackSet card_dev_event_table;
 
 extern card_dev_event_table card_devkit_software_event_callbacks;
 extern card_dev_event_table card_devkit_hardware_event_callbacks;

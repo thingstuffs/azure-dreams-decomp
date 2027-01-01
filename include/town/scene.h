@@ -136,13 +136,13 @@ typedef struct SlotMachineBody {
     /* 0x4C */ struct SlotReelNode *reels[3]; /* the three reel nodes, by reel index */
     /* 0x58 */ s32 payout; /* winnings of the last spin: the sum over the winning lines of payout table x bet x 1000 in the old program, x 100 in the newer one */
     /* 0x5C */ s16 state; /* enum SlotMachineState */
-    /* 0x5E */ s16 ticks; /* repeat delay while betting, then the reel being stopped, then the payout tick */
+    /* 0x5E */ s16 ticks_or_reel_index; /* repeat delay while betting, then the reel being stopped, then the payout tick */
     /* 0x60 */ s16 stop_delay; /* frames before the next reel can be stopped */
     /* 0x62 */ u16 win_flags; /* enum SlotWinFlags */
     /* 0x64 */ u16 bet; /* coins bet: 1 to 3, 0 while there is no bet */
 } SlotMachineBody;
 
-/* SlotMachineBody.bet counts credits and PairedIndicators.threshold is the minimum bet for a line. */
+/* SlotMachineBody.bet counts credits and PairedIndicators.minimum_bet is the minimum bet for a line. */
 enum SlotBet {
     SLOTS_NO_BET = 0, /* Leave no active wager and hide every line */
     SLOTS_MIN_BET = 1, /* The center row pays */
@@ -177,12 +177,15 @@ typedef struct SlotGaugeBody {
 typedef struct SlotReelBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* enum SlotReelState; the machine lets the player stop the reels once the first one spins */
-    /* 0x06 */ u16 spin_up_ticks; /* each odd tick increases the step while starting */
+    /* 0x06 */ u16 spin_up_ticks; /* Odd ticks increase scroll_pixels_per_tick up to 12. The next odd tick selects SLOT_REEL_SPINS. */
     /* 0x08 */ s16 index; /* reel 0..2 */
     /* 0x0A */ s16 strip_position; /* place on the strip of 12; each underflow of scroll_y moves it on, and it stays while the reel stops */
-    /* 0x0C */ s16 step; /* scroll of the picture in pixels per update, up to 12 */
+    /* 0x0C */ s16 scroll_pixels_per_tick; /* scroll of the picture in pixels per update, up to 12 */
     /* 0x0E */ s16 scroll_y; /* a wrap at 32 moves strip_position on by one */
 } SlotReelBody;
+
+/* SlotReelBody.index orders the three columns from low to high X in the texture. */
+enum SlotReelColumn { SLOT_REEL_LEFT = 0, SLOT_REEL_CENTER = 1, SLOT_REEL_RIGHT = 2 };
 
 /* A reel node: the list header and its body. */
 typedef struct SlotReelNode {
@@ -291,6 +294,9 @@ u8 *select_response_with_override_fallback(struct SceneObjectSet *set, s32 unuse
 TownSpawnEntry *fill_home_pair_slot_spawn_offsets(void);
 TownSpawnEntry *fill_home_single_slot_spawn_offsets(void);
 void process_flagged_entries_after_header(DungeonItemEntry *entries);
+/* Mode passed to load_record_list_by_mode after testing the two shop flags. */
+enum SceneListMode { SCENE_LIST_BY_ROW = 0, SCENE_LIST_OVERRIDE = 2 };
+
 void load_record_list_by_mode(s32 table_index, s32 mode);
 
 u8 *select_town_response_by_pad89_and_chappie(void);
@@ -485,6 +491,13 @@ void old_slots_update_start_lever(struct SlotGaugeBody *, ObjectPosition *, LitM
 
 /* The reel drawing and scoring loops share the visible symbol grid. */
 #define SLOTS_ROWS 3 /* Rows of symbols that a stopped reel shows */
+
+/* At rest the three symbols occupy VRAM rows starting at Y 192, 160 and 128. */
+enum SlotSymbolRow {
+    SLOT_BOTTOM_ROW = 0,
+    SLOT_MIDDLE_ROW = 1,
+    SLOT_TOP_ROW = 2,
+};
 
 /* The older wheel adds a mesh group offset to BettingPanel.index in old_wheel_panel_mesh_indices. */
 enum WheelPanelMeshBase {

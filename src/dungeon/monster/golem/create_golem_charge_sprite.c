@@ -26,8 +26,8 @@ ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition 
         register_node(object, project_sprite_chain);
 
         body = NODE_BODY(object);
-        body->source_state = origin;
-        body->render_data = source_sprite;
+        body->owner_position = origin;
+        body->owner_sprite = source_sprite;
 
         effect_sprite = object->sprite;
         effect_sprite->animation_resource = source_sprite->animation_resource;

@@ -24,19 +24,19 @@ s32 card_devkit_dispatch_polled_event(void) {
 
     callbacks.software = card_devkit_software_event_callbacks;
     callbacks.hardware = card_devkit_hardware_event_callbacks;
-    result = 0;
+    result = CARD_STATUS_PENDING;
     mode = card_ui_event_mode;
     tables = &callbacks;
     if (mode == CARD_EVENTS_SOFTWARE) {
         result = card_devkit_poll_first_software_event();
-        if (result != 0) {
-            callback = tables->software.slot[result];
+        if (result != CARD_EVENT_NONE) {
+            callback = tables->software.handlers[result];
             result = callback();
         }
     } else if (mode == CARD_EVENTS_HARDWARE) {
         result = card_server_card_boot_take_hardware_status();
-        if (result != 0) {
-            callback = tables->hardware.slot[result];
+        if (result != CARD_EVENT_NONE) {
+            callback = tables->hardware.handlers[result];
             result = callback();
         }
     }

@@ -8,6 +8,7 @@
 #define DUNGEON_SPELL_SNOW_SHOOT_H
 #include "common.h"
 #include "shared/animation_views.h"
+#include "shared/dungeon_trail_views.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
 #include "shared/record_ptrs.h"
@@ -56,13 +57,7 @@ typedef struct HomingEffectBody {
     s16 heading;
 } HomingEffectBody;
 
-/* Previous positions stored by the parent and read by attached copies. */
-typedef struct LinkedHomingPosition {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad_06;
-} __attribute__((packed, aligned(2))) LinkedHomingPosition;
+enum SnowTurnDirection { SNOW_SUBTRACT_ANGLE = 0, SNOW_ADD_ANGLE = 1 };
 
 /* Animation, movement phases, and links for the launcher's nine parts. */
 typedef struct LinkedHomingEffectBody {
@@ -82,7 +77,7 @@ typedef struct LinkedHomingEffectBody {
     s16 tile_y;
     u16 attack_direction;
     s16 tiles_left;
-    LinkedHomingPosition history[8];
+    DungeonVertex history[8];
     s16 part_index;
     s16 phase_counter;
     u8 pad_8C[0x8];
@@ -107,9 +102,9 @@ extern u16 tint_transition_vram_row[];
 extern s16 homing_attack_pending;
 extern u8 launcher_spell_variant;
 extern ActorRecord *tint_transition_source;
-extern s32 launcher_second_ellipse_parameters;
+extern struct DungeonParameters launcher_second_ellipse_parameters;
 extern s32 double_ellipse_effect_commands;
-extern s32 double_ellipse_first_parameters;
+extern struct DungeonParameters double_ellipse_first_parameters;
 extern u8 random_motion_particle_sprite_sources[];
 extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;

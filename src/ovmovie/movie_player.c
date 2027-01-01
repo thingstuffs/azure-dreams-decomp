@@ -110,7 +110,7 @@ void init_movie_decoder(MovieDecoder *decoder, s32 x0, s32 y0, s32 x1, s32 y1) {
 
     decoder->vlc_index = 0;
     decoder->rect_index = 0;
-    decoder->frame_done = 0;
+    decoder->frame_wait_released = MOVIE_WAIT_FOR_SLICES;
     decoder->vlc_buffers[0] = movie->vlc_buffers[0];
     decoder->vlc_buffers[1] = movie->vlc_buffers[1];
     decoder->slice_pixels = movie->slice_pixels;
@@ -171,7 +171,7 @@ void upload_movie_slice(void) {
         movie->decoder.rect[movie->decoder.rect_index].x + movie->decoder.rect[movie->decoder.rect_index].w) {
         DecDCTout(movie->decoder.slice_pixels, movie->decoder.slice.w * movie->decoder.slice.h / 2);
     } else {
-        movie->decoder.frame_done = 1;
+        movie->decoder.frame_wait_released = MOVIE_RELEASE_FRAME_WAIT;
         movie->decoder.rect_index = !movie->decoder.rect_index;
         movie->decoder.slice.x = movie->decoder.rect[movie->decoder.rect_index].x;
         movie->decoder.slice.y = movie->decoder.rect[movie->decoder.rect_index].y;
@@ -225,15 +225,15 @@ u32 *get_next_movie_frame(MovieDecoder *decoder) {
 void wait_for_movie_frame(MovieDecoder *decoder, s32 unused) {
     volatile s32 polls_left = MOVIE_POLL_LIMIT;
 
-    while (decoder->frame_done == 0) {
+    while (decoder->frame_wait_released == MOVIE_WAIT_FOR_SLICES) {
         if (--polls_left == 0) {
-            decoder->frame_done = 1;
+            decoder->frame_wait_released = MOVIE_RELEASE_FRAME_WAIT;
             decoder->rect_index = !decoder->rect_index;
             decoder->slice.x = decoder->rect[decoder->rect_index].x;
             decoder->slice.y = decoder->rect[decoder->rect_index].y;
         }
     }
-    decoder->frame_done = 0;
+    decoder->frame_wait_released = MOVIE_WAIT_FOR_SLICES;
 }
 
 /* Moves the drive to the start of the movie and starts the stream. */

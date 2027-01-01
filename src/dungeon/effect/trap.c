@@ -1,3 +1,4 @@
+/* Floor traps and the effects they start on actors, the view and the ground. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/monster_spawn.h"
 #include "dungeon/effect.h"
@@ -174,7 +175,7 @@ void update_reversal_trap_view(s16 *transition) {
             return;
         }
         transition[REVERSAL_PHASE_SLOT]++;
-        view->view_rotation_offset.vz = -0x800;
+        view->view_rotation_offset.vz = -ANGLE_HALF_TURN;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         display_formatted_context_message(z_transition_flip_text);
         return;
@@ -395,6 +396,11 @@ void update_bomb_trap_ray_damage(FivePartTargetEffectBody *effect) {
     }
 }
 
+enum BombRayStyle {
+    BOMB_RAY_NARROW_ADD = 0,
+    BOMB_RAY_WIDE_QUARTER_ADD = 1
+};
+
 /* The last create_bomb_trap_ray argument sets DirectionalTrapBody.paired_segment. */
 enum BombRayRole {
     BOMB_RAY_EMITTER = 0, /* Emit a narrow ray and a wide ray on every update */
@@ -407,9 +413,9 @@ void update_bomb_trap_ray(DirectionalTrapBody *effect, ObjectPosition *position)
     position->velocity_y.w.i += rsin(effect->direction) >> 6;
     if (effect->paired_segment == BOMB_RAY_EMITTER) {
         create_bomb_trap_ray((u16)position->x.w.i >> TILE_SHIFT, (u16)position->y.w.i >> TILE_SHIFT, position->z.w.i,
-                             effect->direction, 0, BOMB_RAY_NO_BRANCH);
+                             effect->direction, BOMB_RAY_NARROW_ADD, BOMB_RAY_NO_BRANCH);
         create_bomb_trap_ray((u16)position->x.w.i >> TILE_SHIFT, (u16)position->y.w.i >> TILE_SHIFT, position->z.w.i,
-                             effect->direction, 1, BOMB_RAY_NO_BRANCH);
+                             effect->direction, BOMB_RAY_WIDE_QUARTER_ADD, BOMB_RAY_NO_BRANCH);
     }
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
@@ -418,7 +424,8 @@ void update_bomb_trap_ray(DirectionalTrapBody *effect, ObjectPosition *position)
 }
 
 /* Create a dungeon object at the tile center and initialize its rendering settings. */
-void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_mode, u16 paired_segment) {
+ObjectNodeHeader *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_mode,
+                                       u16 paired_segment) {
     ObjectNodeHeader *obj;
     ObjectPosition *position;
     DirectionalTrapBody *effect;
@@ -444,13 +451,13 @@ void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_
         sprite->color.word = COLOR_NEUTRAL;
         sprite->source = tile_effect_quad_source;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        if (render_mode != 0) {
+        if (render_mode != BOMB_RAY_NARROW_ADD) {
             sprite->scale_y = ONE;
         } else {
             sprite->scale_y = ONE / 4;
         }
         sprite->scale_x = sprite->scale_y;
-        if (saved_render_mode == 0) {
+        if (saved_render_mode == BOMB_RAY_NARROW_ADD) {
             sprite->tpage_abr = BLEND_ADD;
         } else {
             sprite->tpage_abr = BLEND_ADD_QUARTER;
@@ -596,8 +603,10 @@ void create_bomb_trap_explosion(u16 x, u16 y, s16 z) {
     for (part_index = BOMB_LAST_RAY; part_index >= 0; part_index--) {
         angle = (part_index << 26) >> 16;
         first_angle = angle;
-        create_bomb_trap_ray(effect->body.x, effect->body.y, effect->body.z, first_angle, 0, BOMB_RAY_EMITTER);
-        create_bomb_trap_ray(effect->body.x, effect->body.y, effect->body.z, angle, 1, BOMB_RAY_NO_BRANCH);
+        create_bomb_trap_ray(effect->body.x, effect->body.y, effect->body.z, first_angle,
+                             BOMB_RAY_NARROW_ADD, BOMB_RAY_EMITTER);
+        create_bomb_trap_ray(effect->body.x, effect->body.y, effect->body.z, angle,
+                             BOMB_RAY_WIDE_QUARTER_ADD, BOMB_RAY_NO_BRANCH);
     }
     target = find_object_near_tile_height(effect->body.x, effect->body.y, effect->body.z);
     if (target != NULL) {
@@ -768,7 +777,7 @@ s32 spring_slam_trap(ActorRecord *actor) {
     s32 variant;
     u32 height_offset;
     s32 impact_z;
-    void *node;
+    ObjectNodeHeader *node;
 
     if (trap_ignores_luck == TRAP_TRIGGER_BY_STEP) {
         random = generate_random_value() & 0xFFFF;
@@ -923,16 +932,16 @@ s32 spring_poison_trap(ActorRecord *actor) {
 /* The prison side uses frame_count to alternate its sprite tint with COLOR_NEUTRAL. */
 #define PRISON_DIM_RGB 0x404040 /* Use dark gray on even frames while falling and flashing */
 
-/* FourOwnerSpriteEffectsBody.state controls each side of the prison trap. */
+/* PrisonTrapSideBody.state controls each side of the prison trap. */
 enum PrisonSideState {
     PRISON_SIDE_FALL = 0, /* Drop the side to ground height and shake the camera on impact */
     PRISON_SIDE_FLASH = 1, /* Flash in place, then let the first side attempt paralysis */
     PRISON_SIDE_FADE = 2, /* Reduce all three color channels until the side disappears */
 };
 
-/* Drop one side of the prison trap, flash it and fade it out. The side with mode 0 also tries to paralyze the
- * target. */
-void update_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Drop one side of the prison trap, flash it and fade it out.
+ * Side zero tries to paralyze the target when the flash ends. */
+void update_prison_trap_side(PrisonTrapSideBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 state;
     s32 color;
     u16 landing_z;
@@ -998,11 +1007,11 @@ void paralyze_by_prison_trap(ActorRecord *target, s32 unused_mask) {
     try_apply_paralysis_effect(target, chance, 16);
 }
 
-typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, SpriteFrameState *);
+typedef void (*FallingTrapCallback)(PrisonTrapSideBody *, ObjectPosition *, SpriteFrameState *);
 
 /* Tile center moved half a tile in the direction of a signed step. */
 static inline s32 sub_tile_offset(s32 step) {
-    return (step << 5) + 0x20;
+    return (step << 5) + TILE_CENTER_OFFSET;
 }
 
 /* Springs the prison trap by a luck roll: four walls appear and then try to paralyze; off screen it tries at once.
@@ -1012,7 +1021,7 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     SpriteFrameState *actor_sprite;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    FourOwnerSpriteEffectsBody *body;
+    PrisonTrapSideBody *body;
     s32 i;
     s16 roll;
     s32 random;
@@ -1055,7 +1064,7 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
             sprite->tpage_abr = BLEND_ADD;
             sprite->angle_x = ANGLE_QUARTER_TURN;
             sprite->color.word = COLOR_NEUTRAL;
-            sprite->angle_y = (i << 10) + ANGLE_QUARTER_TURN;
+            sprite->angle_y = (i << ANGLE_QUADRANT_SHIFT) + ANGLE_QUARTER_TURN;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             body = NODE_BODY(effect);
@@ -1115,9 +1124,9 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 duration) {
     return 0;
 }
 
-/* Springs the frog trap, unless the actor is a frog already or has no free status slot. A roll modulo its luck must
- * stay below 64. Off screen the change is tried at once, on screen an effect starts first. Returns -1 when it was
- * started, 0 when fewer than two nodes are available, else 1. */
+/* Return 1 for an active frog status, no free status slot or a roll of 64 or more.
+ * Off screen, try the change immediately and return -1. On screen, return 0 if fewer than two nodes
+ * are available. Otherwise schedule the attempt for 12 ticks later and return -1. */
 s32 spring_frog_trap(ActorRecord *actor) {
     s16 slot_or_roll;
     s32 random_value;
@@ -1253,7 +1262,7 @@ s32 spring_seal_trap(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits) 
 
 /* Set flag 0x40000000 on every record in the circular list. */
 void flag_all_actors_for_ground_refresh(void) {
-    void *first_record;
+    ActorRecord *first_record;
     ActorRecord *record;
 
     record = &dungeon_player_actor->actor;
@@ -1445,8 +1454,8 @@ void update_uneven_ground_trap(struct dungeon_long_lived_trap_effect *effect) {
 }
 
 /* Creates a dungeon object with two 5x5 value grids and sets its effect flags. */
-void *create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor,
-                                s32 reverse_offset) {
+ObjectNodeHeader *create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor,
+                                            s32 reverse_offset) {
     ObjectNodeHeader *object;
     LongLivedTrapBody *trap;
     s16 lower_ground;
@@ -1654,7 +1663,7 @@ typedef MonsterFactory SpawnFunc;
 /* Initial retries_left for placing one monster in the den room. */
 #define MONSTER_DEN_TILE_RETRIES 0xF /* Retry random room tiles after the first attempt until a free spot is found */
 
-/* ClampEntryAndCreateEffectNodeBody.state tracks the monster den event. */
+/* MonsterDenEventBody.state tracks the monster den event. */
 enum MonsterDenState {
     MONSTER_DEN_SPAWN = 0, /* Try to spawn the den monsters in the current room and start the delay */
     MONSTER_DEN_ANNOUNCE = 1, /* Wait, announce the den, shake the camera and play the impact cue */
@@ -1662,7 +1671,7 @@ enum MonsterDenState {
 };
 
 /* Spawns and levels monster den monsters, then advances the event delays and cleanup. */
-void update_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) {
+void update_monster_den_sequence(MonsterDenEventBody *den_event) {
     u16 tile_flags;
     s16 area_index;
     s16 state;
@@ -1748,7 +1757,7 @@ void update_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) {
                                 monster->action_id = ACTOR_STATE_FALL;
                                 monster->action_callback.handler = NULL;
                                 monster->creature.state_flags &= ~(ACTOR_GROUNDED | ACTOR_HOVERING);
-                                monster->height_offset.parts.high -= 512;
+                                monster->height_offset.w.i -= 512;
                             }
                         }
                     }
@@ -1799,7 +1808,6 @@ s32 spring_monster_den_trap(ActorRecord *actor, s16 entry_index) {
 
     if (actor->creature.species != MONSTER_PLAYER) {
         return TRAP_RESULT_RESTORE_CONTROL;
-        result = TRAP_RESULT_RESTORE_CONTROL;
     } else {
         dungeon_status = &g_dungeon_status;
         entries = floor_objects;
@@ -1813,7 +1821,7 @@ s32 spring_monster_den_trap(ActorRecord *actor, s16 entry_index) {
         if (enough_nodes) {
             node = alloc_flagged_object_node(NODE_SPRITE);
             if (node != NULL) {
-                ClampEntryAndCreateEffectNodeBody *den_event = NODE_BODY(node);
+                MonsterDenEventBody *den_event = NODE_BODY(node);
                 node->update_callback = update_monster_den_sequence;
                 den_event->entry_index = entry_index;
                 dungeon_status->activity_counts.parts.pending_action_count += 1;

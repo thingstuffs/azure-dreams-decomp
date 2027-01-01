@@ -54,5 +54,5 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_col
     emitter->origin = origin;
     emitter->source_actor = actor;
     play_sound_if_enabled(AUDIO_ITEM_BENEFIT);
-    (&g_dungeon_status)->activity_counts.parts.pending_action_count++;
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
 }

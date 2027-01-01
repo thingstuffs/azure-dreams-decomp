@@ -17,7 +17,7 @@ void update_flight_sprite_at_random_rate(LinkedCounterSpriteBody *body, ObjectPo
     s16 update_index;
     s16 next_index;
 
-    body->owner->busy++;
+    body->owner->child_updates++;
     sprite->angle_z = 0;
 
     random_value = rand();

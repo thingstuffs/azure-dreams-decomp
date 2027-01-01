@@ -10,7 +10,7 @@ void shuffle_category_item_data(s32 category) {
     s32 record_count;
     ItemRecord *records;
     ItemRecord *record;
-    void *unidentified_name;
+    char *unidentified_name;
 
     ptr_count = 0;
     record_count = itemCategoryTable[category].count;

@@ -17,7 +17,7 @@ void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position,
     s32 state_flags;
     s32 tile_x;
     s32 tile_y;
-    void *tile_x_ptr;
+    u8 *tile_x_ptr;
 
     body->action_id = ACTOR_STATE_RANDOM_WARP;
     body->action_phase = 0;

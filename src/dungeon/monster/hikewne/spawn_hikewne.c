@@ -70,7 +70,7 @@ ActorRecord *spawn_hikewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         actor_alias->route_room = ROUTE_ROOM_NONE;
         actor_alias->action_callback.handler = update_hikewne_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        actor_alias->height_offset.parts.high = HOVER_HEIGHT;
+        actor_alias->height_offset.w.i = HOVER_HEIGHT;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor_alias, position, sprite, actor);

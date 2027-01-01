@@ -10,6 +10,7 @@ struct OrbitBurstSpell;
 #include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
+#include "shared/fixed_vector.h"
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
@@ -53,6 +54,8 @@ typedef struct FixedTileEffectIfAvailableBody {
     s16 angle;
 } FixedTileEffectIfAvailableBody;
 
+enum FixedTilePhase { FIXED_TILE_PULSE = 0, FIXED_TILE_FADE = 1 };
+
 /* Timer, duration, and anchor used by the Baloon directional template callbacks. */
 typedef struct AnchoredDirectionalObjectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout. Nothing uses them after the node is cleared. */
@@ -61,7 +64,7 @@ typedef struct AnchoredDirectionalObjectBody {
     u8 pad_98[0x12];
     u16 duration;
     u8 pad_AC[0x4];
-    void *source_position;
+    ObjectPosition *source_position;
 } AnchoredDirectionalObjectBody;
 
 /* The bolt and intermediate-point updaters each produce the five points
@@ -193,7 +196,7 @@ typedef struct SpiralEffectController {
     s16 pad_16;
     ObjectNodeHeader *children[8];
     ObjectPosition saved;
-    Fixed1616 target[3];
+    FixedVector3 target;
     u8 pad_5C[12];
     s16 cell_x;
     s16 cell_y;
@@ -247,6 +250,13 @@ typedef struct DirectionalGridEffectBody {
     s16 stage_ticks;
 } DirectionalGridEffectBody;
 
+enum GridSurfaceStage {
+    GRID_SURFACE_INIT = 0,
+    GRID_SURFACE_BRIGHTEN = 1,
+    GRID_SURFACE_SPIN_AND_FADE = 2,
+    GRID_SURFACE_REMOVE = 3,
+};
+
 /* The radial controller copies all eight bytes into each spiral particle. */
 typedef struct RadialEffectCenter {
     u16 x;
@@ -270,6 +280,8 @@ typedef struct RadialEffectBody {
     u8 pad_38[0x14];
     s16 stage;
 } RadialEffectBody;
+
+enum SpiralStage { SPIRAL_RISE = 0, SPIRAL_REMOVE = 1 };
 
 /* Rotating sprite state initialized by create_scaled_rotation_effect. */
 typedef struct ScaledRotationEffectBody {
@@ -352,8 +364,8 @@ void follow_source_and_animate_timed_effect(AnchoredDirectionalObjectBody *body,
 void update_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPosition *position,
                                       SpriteFrameState *sprite);
 typedef struct RadialSequenceBody RadialSequenceBody;
-void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused,
-                                ActorRecord *target);
+ObjectNodeHeader *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused,
+                                            ActorRecord *target);
 struct SpriteQuadPacket;
 struct SpritePartCommand;
 void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent,
@@ -383,6 +395,8 @@ typedef struct RotatingEffectBody {
     s16 ticks;
     DungeonVertex center;
 } RotatingEffectBody;
+
+enum OrbitTurn { ORBIT_DECREASE_ANGLE = -1, ORBIT_INCREASE_ANGLE = 1 };
 
 typedef struct OrbitingEffectParticleBody {
     u8 pad_00[0xC];
@@ -448,11 +462,7 @@ enum GradientLinePhase {
 
 s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition *position, SpriteFrameState *sprite);
 
-s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, struct ObjectPosition *first_position,
-                             struct SpriteFrameState *unused_sprite);
 struct OrbitRingSpell;
-void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, ObjectPosition *unused_position,
-                                    SpriteFrameState *sprite);
 
 struct ParticleCleanupEffectBody;
 void bob_substitute_sprite_over_target(struct ParticleCleanupEffectBody *body, ObjectPosition *position,
@@ -538,17 +548,15 @@ typedef struct FragmentSpawningEffectBody {
 } FragmentSpawningEffectBody;
 
 extern u8 paired_random_effect_sprite_commands[12];
-extern u8 owner_positioned_sprite_ellipse_parameters[12];
-extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
+extern struct DungeonParameters owner_positioned_sprite_ellipse_parameters;
+extern struct DungeonParameters owner_positioned_sprite_offset_ellipse_parameters;
 
 s16 has_ground_item(s32 item_kind, s32 item_id);
 s16 has_inventory_item(s32 kind_or_key, s32 item_id);
 
 extern u8 paired_random_effect_sprite_commands[12];
-extern u8 owner_positioned_sprite_ellipse_parameters[12];
-extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 
-extern u8 radial_sequence_ellipse_parameters[];
+extern struct DungeonParameters radial_sequence_ellipse_parameters;
 extern SpritePartCommand radial_sequence_sprite_commands[];
 extern s16 radial_emitter_target_height;
 void update_radial_effect(RadialEffectState *);

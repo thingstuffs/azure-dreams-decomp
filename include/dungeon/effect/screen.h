@@ -32,10 +32,16 @@ typedef struct EffectObjectGroupsBody {
     s16 radius;
 } EffectObjectGroupsBody;
 
+enum SegmentFlashPhase {
+    SEGMENT_FLASH_ATTACH = 0,
+    SEGMENT_FLASH_BRIGHTEN = 1,
+    SEGMENT_FLASH_DIM = 2
+};
+
 typedef struct ScreenTransitionEffectBody {
     /* PAD: Bytes 0x00-0x07, 0x0C-0x23, 0x30-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
-    struct ObjectNodeHeader *owner; /* the caster's node; phase 0 places the flash by its sprite and position */
+    struct ObjectNodeHeader *owner; /* SEGMENT_FLASH_ATTACH uses the caster's sprite and position to place the flash */
     u8 pad_0C[0x18];
     SVECTOR attachment_offset;
     s16 phase;
@@ -73,22 +79,25 @@ void create_fullscreen_fade(s32 grayscale, s8 frames);
 void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct SpriteQuadScratch *scratch);
 
 struct DungeonItemEntry;
-void *create_item_target_selector(struct DungeonItemEntry *selection_data);
+struct ObjectNodeHeader *create_item_target_selector(struct DungeonItemEntry *selection_data);
 
 struct ActorRecord *prepare_directional_attack(struct ActorRecord *actor, struct SpriteFrameState *sprite, u32 facing,
                                                s32 distance, struct ActorRecord *target);
-void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite,
-                                        s16 attack_facing, s16 distance);
+ActorRecord *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite,
+                                               s16 attack_facing, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
-void draw_textured_ellipse(void *parameters, GpuRectBuffer *rect, u16 fill_rect, u16 draw_mode);
+struct DungeonParameters;
+void draw_textured_ellipse(struct DungeonParameters *parameters, GpuRectBuffer *rect, u16 fill_rect,
+                           u16 draw_mode);
 void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg,
                                             s16 priority_mode);
 
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, struct SpriteSourceEntry *sprite_sources, s16 scale,
-                               s32 particle_color, s32 (*completion_routine)(void));
-void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_step,
-                                     s32 target_color, s16 shift);
+struct ObjectNodeHeader *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z,
+                                                  struct SpriteSourceEntry *sprite_sources, s16 scale,
+                                                  s32 particle_color, s32 (*completion_routine)(void));
+struct ObjectNodeHeader *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent,
+                                                        s16 angle_step, s32 target_color, s16 shift);
 
 #include "shared/object_node.h"
 struct TrailPoint;
@@ -128,7 +137,7 @@ typedef struct {
     u32 size;
 } EllipseFillPacket;
 
-void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask);
+struct ObjectNodeHeader *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask);
 struct CentralChildEffectState;
 void update_pulsing_color_fade(struct CentralChildEffectState *effect, ObjectPosition *unused_position,
                                struct SpriteFrameState *sprite);

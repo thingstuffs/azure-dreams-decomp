@@ -76,7 +76,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
         actor->fall_ticks = 0;
     }
 
-    actor->height_offset.value += position->velocity_z.v;
+    actor->height_offset.v += position->velocity_z.v;
     sprite_flags_or_hover_offset = sprite->flags;
 
     if (!(sprite_flags_or_hover_offset & SPRITE_OFFSCREEN)) {
@@ -114,13 +114,13 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             saved_bob_offset = actor->action_work.height;
             actor->action_count = 0;
             actor->action_work.height = 0;
-            actor->height_offset.value -= saved_bob_offset;
+            actor->height_offset.v -= saved_bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 landing_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                               actor_alias->creature.ground_height - HEIGHT_STEP) -
                                 actor_alias->creature.ground_height;
-                if (landing_delta < actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high = landing_delta;
+                if (landing_delta < actor->height_offset.w.i) {
+                    actor->height_offset.w.i = landing_delta;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor_alias->creature.state_flags |= ACTOR_GROUNDED;
@@ -142,16 +142,16 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 hover_limit = HOVER_HEIGHT;
-                height = actor->height_offset.parts.high;
-                sprite_flags_or_hover_offset = actor->height_offset.parts.high;
+                height = actor->height_offset.w.i;
+                sprite_flags_or_hover_offset = actor->height_offset.w.i;
                 if (hover_limit < height) {
                     next_offset = sprite_flags_or_hover_offset - HOVER_STEP;
-                    actor->height_offset.parts.high = next_offset;
+                    actor->height_offset.w.i = next_offset;
                 } else {
                     above_band = height < HOVER_HEIGHT - HOVER_BAND;
                     if (above_band) {
                         next_offset = sprite_flags_or_hover_offset + HOVER_STEP;
-                        actor->height_offset.parts.high = next_offset;
+                        actor->height_offset.w.i = next_offset;
                     }
                 }
             }
@@ -170,13 +170,13 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             bob_offset = actor->action_work.height;
             actor->action_count = 0;
             actor->action_work.height = 0;
-            actor->height_offset.value -= bob_offset;
+            actor->height_offset.v -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              actor_alias->creature.ground_height - HEIGHT_STEP) -
                                actor_alias->creature.ground_height;
-                if (ground_delta < actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high = ground_delta;
+                if (ground_delta < actor->height_offset.w.i) {
+                    actor->height_offset.w.i = ground_delta;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     actor_alias->creature.state_flags |= ACTOR_GROUNDED;
@@ -197,16 +197,16 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 hover_limit = HOVER_HEIGHT;
-                height = actor->height_offset.parts.high;
-                sprite_flags_or_hover_offset = actor->height_offset.parts.high;
+                height = actor->height_offset.w.i;
+                sprite_flags_or_hover_offset = actor->height_offset.w.i;
                 if (hover_limit < height) {
                     next_offset = sprite_flags_or_hover_offset - HOVER_STEP;
-                    actor->height_offset.parts.high = next_offset;
+                    actor->height_offset.w.i = next_offset;
                 } else {
                     above_band = height < HOVER_HEIGHT - HOVER_BAND;
                     if (above_band) {
                         next_offset = sprite_flags_or_hover_offset + HOVER_STEP;
-                        actor->height_offset.parts.high = next_offset;
+                        actor->height_offset.w.i = next_offset;
                     }
                 }
             }
@@ -219,16 +219,16 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                       actor_alias->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            actor->height_offset.parts.high += actor_alias->creature.ground_height - ground_height;
+            actor->height_offset.w.i += actor_alias->creature.ground_height - ground_height;
             actor_alias->creature.ground_height = ground_height;
         }
     }
     if (actor->action_id != BALOON_STATE_CARRY_UP) {
         position->z.w.i =
-            actor_alias->creature.ground_height + actor->height_offset.parts.high -
+            actor_alias->creature.ground_height + actor->height_offset.w.i -
             actor->action_work.parts.high;
     } else {
-        position->z.w.i = actor->height_offset.parts.high - actor->action_work.parts.high;
+        position->z.w.i = actor->height_offset.w.i - actor->action_work.parts.high;
     }
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

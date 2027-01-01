@@ -78,7 +78,7 @@ static __inline__ void open_race_result_panel(KeimaState *game) {
     panel.tpage_mode = BLEND_RATE_SUBTRACT;
     panel.flags = MENU_LINE_SEMI_TRANS;
     panel.color = 0;
-    panel.phase = 0;
+    panel.phase = KEIMA_TIMED_BRIGHTEN;
     panel.delay = 8;
     panel.owner = game;
     create_menu_line_object_b(&update_timed_color_fade, &panel);
@@ -199,7 +199,7 @@ void update_race_track_minigame(KeimaState *game) {
         }
 
         /* Space the racers one tile apart on the starting line. */
-        player->state = KEIMA_PLAYER_STANDS;
+        player->ride_decision_or_race_phase = KEIMA_PLAYER_STANDS;
         for (index = KEIMA_LANES - 1; index >= 0; index--) {
             ObjectPosition *init_position;
 
@@ -214,7 +214,7 @@ void update_race_track_minigame(KeimaState *game) {
         /* fall through to the first countdown tick */
     case KEIMA_RACE_WAIT:
         if (tick_race_countdown(game)) {
-            player->state = KEIMA_PLAYER_SETS_OFF;
+            player->ride_decision_or_race_phase = KEIMA_PLAYER_SETS_OFF;
             next_race_stage(game, KEIMA_SET_OFF_TICKS);
             SD_Call(AUDIO_KEIMA_SET_OFF);
         }
@@ -239,7 +239,7 @@ void update_race_track_minigame(KeimaState *game) {
             }
         }
         if (tick_race_countdown(game)) {
-            player->state = KEIMA_PLAYER_GALLOPS;
+            player->ride_decision_or_race_phase = KEIMA_PLAYER_GALLOPS;
             next_race_stage(game, KEIMA_GALLOP_TICKS);
         }
         break;
@@ -255,7 +255,7 @@ void update_race_track_minigame(KeimaState *game) {
             s32 path_or_state;
 
             /* Give the player control and start each opponent at its first waypoint. */
-            player->state = KEIMA_PLAYER_RACES;
+            player->ride_decision_or_race_phase = KEIMA_PLAYER_RACES;
             index = KEIMA_PATH_ACTORS - 1;
             path_or_state = KEIMA_RUNNER_RUN;
             while (index >= 0) {
@@ -327,7 +327,7 @@ void update_race_track_minigame(KeimaState *game) {
         timer_angle_or_step--;
         timer_angle_or_step = store_result_timer_and_scale(game, timer_angle_or_step, scale_or_step);
         if (timer_angle_or_step <= 0) {
-            if (keima_selection_mask != 0) {
+            if (keima_selection_mask != KEIMA_NO_SELECTION) {
                 /* Display town money even if the ticket lost. */
                 race_track_payout_widget = create_floating_number_widget(NULL, -80, 64);
             }
@@ -376,7 +376,7 @@ void update_race_track_minigame(KeimaState *game) {
         time_left--;
         time_left = store_result_timer_and_scale(game, time_left, scale_or_step + timer_angle_or_step);
         if (time_left <= 0) {
-            if (keima_selection_mask != 0) {
+            if (keima_selection_mask != KEIMA_NO_SELECTION) {
                 /* Pay the balance and begin closing the money display. */
                 GAME_STATE->town_money += keima_payout_remaining;
                 set_advance_inner_value_callback(race_track_payout_widget);
@@ -402,7 +402,7 @@ void update_race_track_minigame(KeimaState *game) {
     case KEIMA_RACE_LEAVE:
         /* The player callback changes maps after the closing delay. */
         if (tick_race_countdown(game)) {
-            player->state = KEIMA_PLAYER_LEAVES;
+            player->ride_decision_or_race_phase = KEIMA_PLAYER_LEAVES;
             game->stage++;
         }
         break;

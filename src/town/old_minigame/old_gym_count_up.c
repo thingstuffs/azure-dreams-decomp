@@ -7,6 +7,6 @@
 void old_gym_count_up(GymTimerBody *body) {
     u16 counter;
 
-    counter = ++body->counter;
+    counter = ++body->update_count;
     func_8003B0B8(gym_timer_format, (s16)counter);
 }

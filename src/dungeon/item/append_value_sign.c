@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/text.h"
 #include "dungeon/item.h"
 
 #include "shared/dungeon_floor.h"
@@ -14,7 +15,7 @@ u8 *append_value_sign(s32 value, u8 *buffer) {
 
         src = value_sign_text_pointer[0];
         if (value <= 0) {
-            src += 2;
+            src += TEXT_CELL_BYTES;
         }
 
         *dst++ = *src++;

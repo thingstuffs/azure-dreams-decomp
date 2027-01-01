@@ -12,11 +12,11 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *view_state)
 
     reference = &g_game_work;
     /* BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit. */
-    position_pair = *(s32 *)&view_state->target_x;
+    position_pair = view_state->target_xy.word;
     if ((position_pair != reference->view.view_offset.words[0]) ||
         (view_state->target_z != reference->view.view_offset.parts.vz)) {
         /* BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit. */
-        if ((position_pair != *(s32 *)&view_state->saved_x) ||
+        if ((position_pair != view_state->saved_xy.word) ||
             (view_state->target_z != view_state->saved_z)) {
             view_state->transition_ticks = 9;
             view_state->update_coordinates = interpolate_view_components;
@@ -24,11 +24,11 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *view_state)
         }
 
         coord = reference->view.view_offset.parts.vx;
-        view_state->target_x = coord;
-        view_state->saved_x = coord;
+        view_state->target_xy.parts.x = coord;
+        view_state->saved_xy.parts.x = coord;
         coord = reference->view.view_offset.parts.vy;
-        view_state->target_y = coord;
-        view_state->saved_y = coord;
+        view_state->target_xy.parts.y = coord;
+        view_state->saved_xy.parts.y = coord;
         coord = reference->view.view_offset.parts.vz;
         view_state->target_z = coord;
         view_state->saved_z = coord;

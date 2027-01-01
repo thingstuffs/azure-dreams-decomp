@@ -42,16 +42,16 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     effect_depth =
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
-    anchor = effect->anchor;
+    anchor = effect->visual.reference_position;
     projection.position.vx = anchor->x.w.i;
     projection.position.vy = anchor->y.w.i;
     projection.position.vz = anchor->z.w.i;
     sprite->depth_bias =
         effect_depth -
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) -
-        view_direction_depth_biases[VIEW_DIRECTION(effect->facing)] * 2;
+        view_direction_depth_biases[VIEW_DIRECTION(effect->visual.source_facing_angle)] * 2;
 
-    life = effect->remaining;
+    life = effect->visual.ticks_remaining;
     if (life < 10) {
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
@@ -61,8 +61,8 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     }
 
     advance_sprite_animation_and_textures(sprite);
-    effect->remaining--;
-    if (effect->remaining <= 0) {
+    effect->visual.ticks_remaining--;
+    if (effect->visual.ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

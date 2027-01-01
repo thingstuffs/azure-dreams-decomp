@@ -9,7 +9,7 @@
 #include "sdk/libgte.h"
 
 void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner);
-void *create_flickering_triangle(FlickeringTriangleSpawner *spawner);
+ObjectNodeHeader *create_flickering_triangle(FlickeringTriangleSpawner *spawner);
 
 extern ObjectNodeHeader flickering_triangle_spawner_node;
 

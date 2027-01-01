@@ -187,17 +187,17 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                        entity_base->creature.ground_height - HEIGHT_STEP));
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity_base->creature.ground_height;
-            if (entity->height_offset.parts.high + base_height < ground_height) {
+            if (entity->height_offset.w.i + base_height < ground_height) {
                 entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
             } else if (ground_height >= base_height) {
-                entity->height_offset.value = 0;
+                entity->height_offset.v = 0;
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
@@ -205,7 +205,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
-                entity->height_offset.parts.high = ground_height - entity_base->creature.ground_height;
+                entity->height_offset.w.i = ground_height - entity_base->creature.ground_height;
             }
 
             entity_flags = entity_base->creature.state_flags;
@@ -214,7 +214,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                                tile_center(sprite->tile_y),
                                                                entity_base->creature.ground_height - HEIGHT_STEP));
-                entity->height_offset.parts.high +=
+                entity->height_offset.w.i +=
                     entity_base->creature.ground_height - ground_height;
                 entity_base->creature.ground_height = ground_height;
             }
@@ -225,7 +225,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -788,10 +788,10 @@ void walk_griffon_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         body->action_callback.handler = &update_griffon_turn;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = 0;
+        body->height_offset.w.i = 0;
     }
 }
 
@@ -824,7 +824,7 @@ void update_griffon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->tail.scratch.griffon.move_ticks;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = position->x.w.i;
@@ -843,16 +843,16 @@ void update_griffon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->tail.scratch.griffon.move_ticks * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
-        height_offset = body->height_offset.value;
+        height_offset = body->height_offset.v;
         arc_offset = body->action_data.height;
         height_offset += arc_offset;
         next_move_ticks = --body->tail.scratch.griffon.move_ticks;
-        body->height_offset.value = height_offset;
+        body->height_offset.v = height_offset;
         if (next_move_ticks >= 0) {
             break;
         }
 
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase++;
@@ -984,7 +984,7 @@ void update_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             vertical_speed += 0x20000;
         }
         position->velocity_z.v = vertical_speed;
-        body->height_offset.value += vertical_speed;
+        body->height_offset.v += vertical_speed;
 
         if (body->action_timer == 17) {
             direction_offset = FACING_DIRECTION(actor->creature.facing);
@@ -993,7 +993,7 @@ void update_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             position->velocity_y.v =
                 (dir_step_y[direction_offset] * 3 << 16) + ((dir_step_y[direction_offset] * 3 << 16) >> 2);
             position->velocity_z.v = WORLD_UNITS(-9);
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
         }
 
@@ -1665,12 +1665,12 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
             return;
         }
     } else {
-        game_work->view.tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / task->ticks;
-        game_work->view.tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / task->ticks;
-        game_work->view.tint.parts.b +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / task->ticks;
+        game_work->view.tint.c.r +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / task->ticks;
+        game_work->view.tint.c.g +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / task->ticks;
+        game_work->view.tint.c.b +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {
@@ -1735,12 +1735,12 @@ void update_griffon_replacement(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;

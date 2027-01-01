@@ -7,7 +7,7 @@ s32 card_boot_get_remaining_block_summary(void) {
     s32 *free_blocks;
 
     free_blocks = &card_remaining_block_counts[0];
-    if (card_selected_channel_alias[0] != 0) {
+    if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
         free_blocks = &card_remaining_block_counts[1];
     }
     return *free_blocks;

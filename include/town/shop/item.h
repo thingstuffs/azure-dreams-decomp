@@ -8,6 +8,7 @@ struct ItemMenuTransition;
 #include "shared/gpu_packets.h"
 #include "shared/item_menu.h"
 #include "shared/object_node.h"
+#include "shared/sprite_part_command.h"
 
 struct ItemMenuObject;
 struct ItemMenuPart;
@@ -16,11 +17,12 @@ struct ItemMenuDisplayLinks;
 struct ShopWindow;
 
 struct DungeonItemEntry;
-void *create_shop_item_text(struct DungeonItemEntry *item);
+SpritePartTexture *create_shop_item_text(struct DungeonItemEntry *item);
 
 /* allocate_paged_shop_item_list.c */
-void *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index,
-                                  s32 last_page, struct DungeonItemEntry *item_base, s32 display_mode);
+ObjectNodeHeader *create_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count,
+                                              s32 page_index, s32 last_page, struct DungeonItemEntry *item_base,
+                                              s32 display_mode);
 
 /* change_item_menu_selection.c */
 void change_item_menu_selection(ObjectNodeHeader *object, s32 row_step, s32 transition_duration);
@@ -28,7 +30,7 @@ void change_item_menu_selection(ObjectNodeHeader *object, s32 row_step, s32 tran
 /* clear_item_menu_entry_groups.c */
 void clear_item_menu_entry_groups(ItemMenuPart **parts);
 
-/* init_item_menu_sub_record_pair.c */
+/* creation.c */
 void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands);
 
 /* dispatch_item_menu_entry_callback.c */
@@ -51,7 +53,7 @@ void init_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock 
 void init_item_menu_list_position(ItemMenuListMotion *motion, struct ItemMenuDisplayLinks *config,
                                   MenuDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
 
-/* initialize_item_menu_list_display.c */
+/* creation.c */
 void init_item_menu_list_display(ItemMenuTransition *list_display, ObjectNodeHeader *owner, s32 item_index,
                                  s32 entryCount, s32 x, s32 y, u8 *entryIds);
 
@@ -62,7 +64,7 @@ void init_item_menu_list_entries(struct ItemMenuTransition *list);
 struct PanelRectangleCommands;
 void init_item_menu_panel_rectangle(struct PanelRectangleCommands *panel);
 
-/* initialize_item_menu_record_fields.c */
+/* creation.c */
 void init_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 item_index,
                                   s32 entry_count, u8 *entry_ids);
 
@@ -99,7 +101,7 @@ void populate_item_menu_icons(ItemMenuObject *menu);
 /* populate_item_menu_page_entries.c */
 void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *object);
 
-/* populate_shop_item_rows.c */
+/* window_rows.c */
 void populate_shop_item_rows(struct ShopWindow *ctx);
 
 /* initialize_item_menu_page.c */

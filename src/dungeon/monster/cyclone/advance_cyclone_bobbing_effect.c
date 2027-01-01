@@ -20,7 +20,7 @@ void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosit
 
     frame_count = ++motion->ticks;
     switch (motion->state) {
-    case 0:
+    case CYCLONE_TRAVEL:
         sprite->scale_y += 0x40;
         sprite->scale_x = sprite->scale_y;
         motion->path.x.v += motion->path.velocity_x.v;
@@ -34,7 +34,7 @@ void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosit
             motion->state++;
         }
         break;
-    case 1:
+    case CYCLONE_LINGER:
         if (frame_count < 4) {
             break;
         }

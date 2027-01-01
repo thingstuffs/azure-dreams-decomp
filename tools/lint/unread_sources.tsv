@@ -1,5 +1,5 @@
 # Files that source_readers.py accepts: path<tab>reason. The list may only get shorter (ALLOWED in source_readers.py).
-src/dungeon/effect/motion/interpolate_view_parameters_padding.c	padding between the data of a merged unit
+src/dungeon/spell/leograve_padding.c	padding between the data of a merged unit
 src/dungeon/spell/thunder_finger_padding.c	padding between the data of a merged unit
 src/dungeon/monster/volcano/spawn_mode_dependent_112_object_entry.c	a second listing of data that the merged unit provides
 src/dungeon/monster/volcano/volcano_actions_alignment.c	alignment between the data of a merged unit

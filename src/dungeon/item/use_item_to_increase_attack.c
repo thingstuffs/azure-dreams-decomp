@@ -22,7 +22,6 @@
 /* Uses an attack item: raises attack by 1 if it is not lowered, and restores 1 point of lowered attack. The player's
  * use is deferred. */
 s32 use_item_to_increase_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
-    u32 current_stat_copy;
     u8 current_stat;
     u8 stat;
 
@@ -51,8 +50,7 @@ s32 use_item_to_increase_attack(ActorRecord *entity, DungeonItemEntry *item, s16
     }
 
     current_stat = entity->creature.current_attack;
-    current_stat_copy = current_stat & 0xFF;
-    if (current_stat_copy < ACTOR_STAT_MAX && current_stat_copy < entity->creature.base_attack) {
+    if (current_stat < ACTOR_STAT_MAX && current_stat < entity->creature.base_attack) {
         entity->creature.current_attack = current_stat + 1;
     }
 

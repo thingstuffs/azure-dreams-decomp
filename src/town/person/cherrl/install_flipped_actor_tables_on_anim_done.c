@@ -20,7 +20,7 @@ void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, ObjectP
         object->indexed_handlers = town_actor_mode_13_indexed_handlers;
         object->animation_tables.lists = town_actor_mode_13_animation_tables;
         object->descriptor = &town_actor_mode_13_descriptor;
-        object->bounds_index = 1;
+        object->bounds_index = TOWN_BOUNDS_CHERRL;
         object->flip_inverted |= 1;
         reset_person_animation_and_script_handler(object, position, sprite);
     }

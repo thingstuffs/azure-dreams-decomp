@@ -30,7 +30,7 @@ struct ObjectNodeHeader;
 
 /* Create a hovering Salaman at the given tile and height with a sprite that follows its color and scale. Return the
  * actor or NULL. */
-void *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
+ActorRecord *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
     ObjectNodeHeader *entity;
     ActorRecord *spawned_actor;
     SpriteFrameState *sprite;
@@ -80,7 +80,7 @@ void *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
         actor->action_callback.handler = update_salaman_turn;
         actor->tail.scratch.salaman.cycles_left = 0x10;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = HOVER_HEIGHT;
+        actor->height_offset.w.i = HOVER_HEIGHT;
         actor->tail.scratch.salaman.color.word = 0x404040;
         create_source_linked_fading_effect(entity, 0);
         register_node(entity, project_sprite_chain);

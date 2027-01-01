@@ -1,3 +1,4 @@
+/* Switch between the inventory and a separate panel for the item on the floor and the one in hand. */
 #include "dungeon/actor/ability_eligibility.h"
 #include "engine/item.h"
 #include "dungeon/item/actor_target.h"
@@ -114,8 +115,8 @@ s32 create_cached_pair_panel(CachedItemList *list) {
     s32 extra_count;
     ObjectNodeHeader *window;
 
-    extra_count = list->extra_entries[0] != NULL;
-    if (list->extra_entries[1] != NULL) {
+    extra_count = list->floor_entry != NULL;
+    if (list->held_item != NULL) {
         extra_count++;
     }
     if ((list->position < list->count - extra_count) || list->count == 0) {
@@ -139,8 +140,8 @@ s32 reopen_cached_pair_panel(CachedItemList *list) {
     s32 extra_count;
     ObjectNodeHeader *window;
 
-    extra_count = list->extra_entries[0] != NULL;
-    if (list->extra_entries[1] != NULL) {
+    extra_count = list->floor_entry != NULL;
+    if (list->held_item != NULL) {
         extra_count++;
     }
     if ((list->position + extra_count < list->count) || list->count == 0) {
@@ -184,20 +185,20 @@ void init_menu_pair(CachedItemList *list, s32 position,
     }
     list->page = page;
     if (held_item_record.kind != ITEM_KIND_NONE) {
-        list->extra_entries[1] = &held_item_record;
+        list->held_item = &held_item_record;
     }
     if (selected->kind != ITEM_KIND_NONE && selected->kind != ITEM_KIND_ELEVATOR) {
-        list->extra_entries[0] = selected;
+        list->floor_entry = selected;
     }
     /* BUG: With both extra entries empty, retail reads the kind through the
      * null second pointer. Address 1 holds zero on the console. */
-    if (list->extra_entries[0] != NULL || list->extra_entries[1]->kind != ITEM_KIND_NONE) {
+    if (list->floor_entry != NULL || list->held_item->kind != ITEM_KIND_NONE) {
         list->last_page++;
-        if (list->extra_entries[0] != NULL) {
+        if (list->floor_entry != NULL) {
             list->count++;
             list->excluded_count++;
         }
-        if (list->extra_entries[1] != NULL) {
+        if (list->held_item != NULL) {
             list->count++;
             list->excluded_count++;
         }

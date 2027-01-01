@@ -67,7 +67,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu) {
 
         menu->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[menu->column_index];
         menu->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[0];
-        if (menu->column_index != 0) {
+        if (menu->column_index != CATALOG_LEFT_COLUMN) {
             menu->parts[CATALOG_GRID_PAGE_PART]->handler = catalog_detail_fallback;
         }
     } else {

@@ -20,9 +20,10 @@ enum PopupFlagMask {
 };
 
 /* Creates and positions a text object showing a formatted value or preset message. */
-void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amount_or_label_code, u16 callback_mode) {
+ObjectNodeHeader *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amount_or_label_code,
+                                           u16 callback_mode) {
     char text_buffer[16];
-    void *callback;
+    void (*callback)(ActorValuePopupBody *, ObjectPosition *, SpriteFrameState *);
     s16 glyph_or_index;
     s16 callback_bits;
     s32 callback_kind;
@@ -42,7 +43,7 @@ void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 amou
     SpritePartTexture *glyphs;
     SpritePartTexture *glyph_list;
     ActorValuePopup *popup;
-    void *new_object;
+    ObjectNodeHeader *new_object;
     ObjectNodeHeader *source_object;
     ObjectPosition *source_position;
     ObjectPosition *anchor;

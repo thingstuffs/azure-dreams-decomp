@@ -37,12 +37,10 @@ struct TownSelectionBuffer;
 struct MapSecondaryCallbackState;
 typedef void (*MapSecondaryCallback)(struct MapSecondaryCallbackState *);
 typedef struct MapSecondaryCallbackState {
-    s16 target_x;
-    s16 target_y;
+    PackedScreenPoint target_xy;
     s16 target_z;
     u8 pad_06[0xA];
-    u16 saved_x;
-    u16 saved_y;
+    PackedScreenPoint saved_xy;
     s16 saved_z;
     u8 pad_16[2];
     s32 transition_ticks;
@@ -112,7 +110,11 @@ enum PlayerRectEdge {
     PLAYER_RECT_WORDS = 4, /* Advance by all four edges to reach the next rectangle or the end marker */
 };
 
-extern s32 player_motion_bounds[PLAYER_RECT_WORDS];
+typedef struct PlayerMotionBounds {
+    s32 min_x, max_x, min_y, max_y;
+} PlayerMotionBounds;
+
+extern PlayerMotionBounds player_motion_bounds;
 extern RECT pool_palette_rect;
 extern RECT pool_palette_rect_2;
 extern s32 radial_sprite_entries;
@@ -174,7 +176,7 @@ extern s32 scene_response_enabled;
 extern s32 carpenter_selected_lot;
 extern u8 scene_shared_text_buffer[];
 extern s16 scene_threshold_counter;
-extern u8 old_wheel_pickup_bounds[24];
+extern CollisionBounds old_wheel_pickup_bounds[1];
 extern u8 old_coin_animation_frames[];
 extern s32 script_rescan_request;
 extern u8 old_tako_idle_sprite_entries[];
@@ -366,7 +368,7 @@ extern s8 player_y_sync_flag;
 extern s16 attack_leap_z_offsets[];
 extern u8 *town_follow_up_action_direction_frames[];
 extern CdReadCommand *town_map_entry_pairs_by_kind[][2];
-extern void *transform_object_state_callbacks[];
+extern TownStateHandler transform_object_state_callbacks[];
 extern TownAnimationSource mia_initial_descriptor_entries[];
 extern TownAnimationSource person_advance_state_entries[];
 extern TownAnimationSource person_apex_transition_entries[];
@@ -539,7 +541,7 @@ extern s32 weapon_shop_selected_index;
 extern u8 scene_fallback_default_script[];
 extern SceneObjectSet scene_fallback_object_set_data[];
 extern const u8 casino_empty_interaction_script[]; /* ends at once: the casino models say nothing */
-extern void *group_response_text_slot[];
+extern u8 *group_response_text_slot[];
 extern u8 scene_event_reset_resource[];
 extern s32 town_familiar_clut_flags;
 

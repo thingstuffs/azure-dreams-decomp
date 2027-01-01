@@ -17,7 +17,7 @@ ActionLogEntry *read_next_action_log_entry(void) {
     u16 repeat_count;
 
     log = &GAME_STATE->log;
-    entry = log->data + log->head.cursor;
+    entry = log->active_entries + log->head.cursor;
     opcode = entry->action;
 
     if (opcode == 0) {
@@ -29,7 +29,7 @@ ActionLogEntry *read_next_action_log_entry(void) {
         log->head.flags &= LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR;
         bind_view_triplet_source(&view_reference_entity);
         g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = NULL;
-        queue_view_slot(1);
+        queue_view_slot(CAMERA_PAIR_ROTATION);
         set_camera_targets(NULL, &dungeon_camera_targets.rotation, 8);
         return NULL;
     }

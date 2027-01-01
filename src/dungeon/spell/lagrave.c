@@ -58,7 +58,7 @@ void update_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPositi
 
 /* Creates a randomly rotated gray sprite with copied motion, the owner's duration, and a saved
    starting height. */
-void *create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position) {
+ObjectNodeHeader *create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position) {
     s32 random_value;
     s32 initial_z;
     s32 angle_random;
@@ -634,7 +634,8 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
 
 /* Creates a controller for five orbiting points with copied motion, initial counters, and the supplied
    setting. */
-void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPosition *origin, s16 ground_height) {
+ObjectNodeHeader *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPosition *origin,
+                                                 s16 ground_height) {
     ObjectNodeHeader *obj;
     FivePointOrbitBody *effect;
     ObjectPosition *position;
@@ -687,15 +688,10 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *posi
     s32 distance_height_offset;
     s32 velocity_height_offset;
     s32 z_delta;
-    s32 next_state;
-    s32 direction_or_offset;
     s32 axis_or_steps;
-    s32 x_delta;
-    s32 x_scaled;
     s16 end_tile_x;
     s16 tile_x;
     s16 tile_y;
-    s32 y_delta;
     SpriteFrameState *source_sprite;
     ObjectPosition *destination;
     ObjectNodeHeader *caster_node;
@@ -704,8 +700,6 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *posi
     ObjectPosition *origin;
     ActorRecord *target_actor;
     SpriteFrameState *grid_source;
-    s16 *x_step_table;
-    s16 *x_steps;
     s16 end_tile_y;
 
     phase = body->spell.phase;
@@ -771,9 +765,8 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *posi
             z_delta -= velocity_base_z;
             position->velocity_z.v = z_delta / body->travel_frames;
             create_shrinking_arc_effect(body, position);
-            next_state = (u16)body->spell.phase + 1;
+            body->spell.phase++;
         } else {
-            x_steps = dir_step_x;
             axis_or_steps = 0;
             grid_source = caster_node->sprite;
             tile_x = grid_source->tile_x;
@@ -781,14 +774,16 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *posi
             end_tile_x = tile_x;
             end_tile_y = tile_y;
             do {
+                s32 direction;
+
                 if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y),
                                                           owner->creature.ground_height,
                                                           body->direction << DIRECTION_SHIFT) != 0) {
-                    goto grid_hit;
+                    break;
                 }
-                direction_or_offset = body->direction;
-                floor_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction_or_offset]),
-                                                             tile_center(tile_y + dir_step_y[direction_or_offset]),
+                direction = body->direction;
+                floor_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction]),
+                                                             tile_center(tile_y + dir_step_y[direction]),
                                                              owner->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
@@ -802,49 +797,30 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *posi
                 end_tile_y = tile_y;
                 end_tile_x = tile_x;
             } while (axis_or_steps < SPELL_ASTRAY_TILE_LIMIT);
+
             destination = &fallback;
-            x_scaled = end_tile_x << 16;
-            x_step_table = x_steps;
-            x_scaled >>= 10;
-            goto grid_coords;
-grid_hit:
-            destination = &fallback;
-            x_scaled = end_tile_x << 16;
-            x_step_table = x_steps;
-            x_scaled >>= 10;
-grid_coords:
-            x_delta = x_scaled;
-            direction_or_offset = (x_step_table[body->direction] + 1) << 5;
-            x_delta += direction_or_offset;
-            destination->x.w.i = x_delta;
-            x_delta <<= 16;
-            y_delta = tile_origin(end_tile_y) + ((dir_step_y[body->direction] + 1) << 5);
-            destination->y.w.i = y_delta;
-            x_delta >>= 16;
+            destination->x.w.i = tile_origin(end_tile_x) + (dir_step_x[body->direction] + 1) * (TILE_SIZE / 2);
+            destination->y.w.i = tile_origin(end_tile_y) + (dir_step_y[body->direction] + 1) * (TILE_SIZE / 2);
             destination->z.w.i = position->z.w.i;
-            y_delta <<= 16;
-            x_delta -= position->x.w.i;
-            x_delta = __builtin_abs(x_delta);
-            offset.vx = x_delta;
-            y_delta >>= 16;
-            y_delta -= position->y.w.i;
-            y_delta = __builtin_abs(y_delta);
-            offset.vy = y_delta;
-            body->travel_frames = x_delta;
-            if (offset.vy > (s16)x_delta) {
+
+            offset.vx = abs(destination->x.w.i - position->x.w.i);
+            offset.vy = abs(destination->y.w.i - position->y.w.i);
+            body->travel_frames = offset.vx;
+            if (offset.vy > body->travel_frames) {
                 body->travel_frames = offset.vy;
             }
             body->travel_frames >>= 4;
             if (body->travel_frames == 0) {
                 body->travel_frames = 1;
             }
-            position->velocity_x.v = (fallback.x.v - position->x.v) / body->travel_frames;
+            position->velocity_x.v = (destination->x.v - position->x.v) / body->travel_frames;
             position->velocity_y.v = (destination->y.v - position->y.v) / body->travel_frames;
             position->velocity_z.v = 0;
             create_shrinking_arc_effect(body, position);
-            next_state = APPROACHING_IMPACT_FLY_ASTRAY;
+            body->spell.phase = APPROACHING_IMPACT_FLY_ASTRAY;
         }
-        goto set_state;
+        body->timer = 0;
+        break;
     case APPROACHING_IMPACT_FLY:
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
@@ -887,9 +863,7 @@ grid_coords:
         if (body->timer < body->travel_frames) {
             break;
         }
-        next_state = APPROACHING_IMPACT_WAIT_PARTS;
-set_state:
-        body->spell.phase = next_state;
+        body->spell.phase = APPROACHING_IMPACT_WAIT_PARTS;
         body->timer = 0;
     }
     body->child_updates = 0;

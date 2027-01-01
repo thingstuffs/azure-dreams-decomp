@@ -60,17 +60,17 @@ void decay_timed_display_object(TimedDisplayDecayBody *body) {
     s16 timer;
     s32 color;
 
-    state = body->state;
-    timer = body->timer - 1;
-    body->timer = timer;
+    state = body->fade.state;
+    timer = body->fade.timer - 1;
+    body->fade.timer = timer;
     switch (state) {
     case BANNER_WAIT:
         if (timer > 0) {
             return;
         }
-        body->timer = 12;
+        body->fade.timer = 12;
         body->panel.blend_mode = BLEND_RATE_ADD_QUARTER;
-        body->state++;
+        body->fade.state++;
         return;
 
     case BANNER_FADE:
@@ -78,10 +78,10 @@ void decay_timed_display_object(TimedDisplayDecayBody *body) {
         if (color > 0) {
             body->panel.color = color + 0xFFF7FBFC;
         }
-        if (body->timer > 0) {
+        if (body->fade.timer > 0) {
             return;
         }
-        body->state++;
+        body->fade.state++;
         return;
 
     case BANNER_REMOVE:
@@ -115,6 +115,6 @@ void create_fading_text_banner(const char *text, s32 position_offset) {
         display_data->panel.height = 24;
         display_data->panel.flags = MENU_LINE_SEMI_TRANS;
         display_data->panel.color = 0x402020;
-        display_data->timer = 30;
+        display_data->fade.timer = 30;
     }
 }

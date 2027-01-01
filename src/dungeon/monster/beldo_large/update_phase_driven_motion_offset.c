@@ -52,5 +52,5 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
         }
     }
     owner = NODE_BODY(beldo_script_node);
-    position->z.w.i = (owner->creature.ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
+    position->z.w.i = (owner->creature.ground_height + actor->height_offset.w.i) - actor->action_work.parts.high;
 }

@@ -9,5 +9,5 @@ struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *own
                                                     struct DungeonItemEntry *item) {
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    return create_item_view_without_data_override(owner, list_index, 2, item);
+    return create_item_view_without_data_override(owner, list_index, ITEM_VIEW_ACTION, item);
 }

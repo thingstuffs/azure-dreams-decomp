@@ -15,7 +15,7 @@
  */
 static void add_item_to_inventory_and_remove_object(TownObjectRecord *object, s32 item_index) {
     add_item_and_store_familiar_snapshot(item_index, &object->item);
-    unlink_scene_list_node(object);
+    unlink_scene_list_node(&object->collider.head);
     unlink_node_if_registered(object);
     NODE_MARK_REMOVE(object);
 }

@@ -207,7 +207,7 @@ last until the console is switched off.
 | `0x3628` | 4 | s32 | Random seed of the visit | Decides how unknown items look in this visit |
 | `0x362C` | 4 | s32 | Turn counter, copy | Its only writer has no caller that was found |
 | `0x3630` | 16 | record | Rectangle, centre and scale of the tower map | Reset in a new game |
-| `0x3640` | 192 | u8, 16 × 12 | Last twelve goods of each of 16 groups | [Newest first](../../src/town/scene/common/history/group_history.c). In group 10 (`0x36B8`) the values 11, 12 and 13 [change the picture](../../src/town/map/build_map_variant_entry_list.c) of some places on the town map |
+| `0x3640` | 192 | u8, 16 × 12 | Last twelve goods of each of 16 groups | [Newest first](../../src/town/scene/common/history/group_history.c). In group 10 (`0x36B8`) the values 11, 12 and 13 [change the picture](../../src/town/map/map_read_lists.c) of some places on the town map |
 | `0x3700` | 16 | u8 × 16 | Position counter of each group | |
 | `0x3710` | 16 | record | Recording header | Seed, flags, length, two counters; the last word (`0x371C`) is a **RAM address** |
 | `0x3720` | 8,192 | u8 pairs × 4,096 | Recording of the player's actions on this floor | See [Oddities](oddities.md) |

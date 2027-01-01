@@ -29,7 +29,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect) {
     center.vy = view_reference_entity.y.w.i;
     center.vz = view_reference_entity.z.w.i - 96;
 
-    index = (effect->angle_step >> 1) + 0x80;
+    index = (effect->curve_strength >> 1) + 0x80;
     if (index < 0) {
         index = 0;
     } else if (index >= 0x100) {

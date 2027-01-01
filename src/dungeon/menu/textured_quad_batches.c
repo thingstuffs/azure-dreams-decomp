@@ -44,8 +44,8 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
         if (depth < GPU_ORDER_DEPTH_LIMIT) {
             scratch->order.word = depth * 4 + (u32)scratch->ordering_table;
-            scratch->screen_origin.point.x -= 160;
-            scratch->screen_origin.point.y -= 120;
+            scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+            scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
             PushMatrix();
 
             scratch->rotation.vx = batch_sprite->angle_x;
@@ -182,7 +182,7 @@ POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
     SetPolyFT4(packet);
     packet->clut = (*command_cursor)->common.texture.clut;
     packet->tpage = sprite->tpage_abr
-                        ? sprite->tpage_abr + ((*command_cursor)->common.texture.tpage & (0xFFFF & ~BLEND_MASK))
+                        ? sprite->tpage_abr + ((*command_cursor)->common.texture.tpage & ~BLEND_MASK)
                         : (*command_cursor)->common.texture.tpage;
     u_start = (*command_cursor)->common.texture.u0;
     packet->u0 = packet->u2 = u_start;

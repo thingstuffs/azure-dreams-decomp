@@ -653,6 +653,9 @@ class Preflight:
     def step_address_calls(self):
         return self.checked('address-calls', ['tools/lint/address_calls.py', '--root', str(self.root), '--base', self.base])
 
+    def step_spell_files(self):
+        return self.checked('spell-files', ['tools/lint/spell_files.py', '--root', str(self.root), '--base', self.base])
+
     def step_bare_blocks(self):
         return self.checked('bare-blocks', ['tools/lint/bare_blocks.py', '--root', str(self.root), '--check', '--base', self.base])
 
@@ -887,7 +890,7 @@ class Preflight:
              ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('format', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
              ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'), ('one-form', 'gate'), ('bound-names', 'gate'), ('callback-names', 'gate'), ('address-calls', 'gate'),
-             ('bare-blocks', 'gate'),
+             ('bare-blocks', 'gate'), ('spell-files', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('copy-links', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))

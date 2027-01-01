@@ -36,6 +36,9 @@ typedef struct MapViewportTransition {
     /* 0x2C */ s16 idle_frames; /* frames spent in the reset state without the map view held */
     u8 pad_2E[0x2];
 } MapViewportTransition;
+
+enum MapMarkerPhase { MAP_MARKER_WAIT = 0, MAP_MARKER_FADE_IN = 1, MAP_MARKER_SHRINK = 2 };
+
 /* Body of a map marker node: create_map_marker allocates it at a projected map position and installs
  * update_map_marker_reveal, which waits, fades the node sprite's color in to color, shrinks the sprite and
  * finally sets floor_flags in dungeon_floor_flags (the floor marker drawers pass visibility bits such as
@@ -43,7 +46,7 @@ typedef struct MapViewportTransition {
 typedef struct MapMarkerRevealBody {
     /* 0x00 */ SpriteColor color; /* marker color the sprite fades in to */
     u8 pad_04[0x16];
-    /* 0x1A */ s16 phase; /* 0 wait, 1 fade in, 2 shrink and finish */
+    /* 0x1A */ s16 phase; /* MapMarkerPhase */
     /* 0x1C */ s16 ticks_left; /* updates left in the current phase */
     u8 pad_1E[0xA];
     /* 0x28 */ s32 floor_flags; /* dungeon_floor_flags bits set when the marker finishes */
@@ -117,11 +120,11 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
 
 void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored,
                                      u16 fade_in_delay);
-void *create_actor_status_panel(ActorRecord *actor);
+struct ObjectNodeHeader *create_actor_status_panel(ActorRecord *actor);
 
 struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code,
                                                        char *text);
-void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 initial_resource_kind);
+struct ObjectNodeHeader *create_menu_child_object(struct ObjectNodeHeader *parent, s32 initial_resource_kind);
 struct SpritePartTexture *find_record_list_end(struct SpritePartTexture *record);
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index);
 void show_hud_status_label(char *label);
@@ -148,7 +151,7 @@ extern u8 menu_entry_link_order_alt[];
 struct MenuDisplayNode;
 struct MenuDisplayNode *link_indexed_entry_chain(struct MenuDisplayNode *nodes, s32 use_alt_order);
 
-void *create_selection_menu_controller(s16 selected_slot);
+struct ObjectNodeHeader *create_selection_menu_controller(s16 selected_slot);
 
 void switch_selected_preview(struct ObjectNodeHeader *object, s16 new_index);
 

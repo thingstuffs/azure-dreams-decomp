@@ -5,6 +5,11 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+enum CycloneTravelPhase {
+    CYCLONE_TRAVEL = 0,
+    CYCLONE_LINGER = 1,
+};
+
 /* Three Cyclone creators copy a path into this body and install the bobbing updater. */
 typedef struct CycloneBobbingMotionBody {
     s16 state;

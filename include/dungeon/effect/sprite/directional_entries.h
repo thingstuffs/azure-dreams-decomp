@@ -3,17 +3,14 @@
 
 #include "common.h"
 #include "shared/sprite_source.h"
+#include "shared/vector.h"
+#include "dungeon/monster/direction_offset.h"
 
 /* Horizontal offsets indexed by the eight facing directions. The scale belongs
  * to each table. */
-typedef struct OctantStep {
-    s16 x;
-    s16 y;
-} OctantStep;
+typedef SignedPair16 OctantStep;
 
-typedef struct {
-    OctantStep entries[8];
-} SpriteDirectionSteps;
+typedef EffectDirectionOffsets SpriteDirectionSteps;
 
 /* Dungeon resident source entries at 0x800DEC00; extent is not established. */
 extern SpriteSourceEntry directional_sprite_entries[];

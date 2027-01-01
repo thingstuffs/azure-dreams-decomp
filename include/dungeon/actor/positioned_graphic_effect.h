@@ -3,6 +3,11 @@
 
 #include "common.h"
 
+enum FusionGlowPhase {
+    FUSION_GLOW_WAIT = 0,
+    FUSION_GLOW_TO_NEUTRAL = 1
+};
+
 /* Body allocated by create_positioned_graphic_object and faded by its update callback. */
 typedef struct PositionedGraphicEffectBody {
     /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout.

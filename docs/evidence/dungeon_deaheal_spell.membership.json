@@ -1,0 +1,29 @@
+{
+  "module": "dungeon_deaheal_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "deaheal.c",
+    "module_index": 134251
+  },
+  "members": [
+    "dungeon/func_818A4828",
+    "dungeon/func_818A48C4",
+    "dungeon/func_818A4948",
+    "dungeon/func_818A4A30",
+    "dungeon/func_818A4A64",
+    "dungeon/func_818A4B40",
+    "dungeon/func_818A4CA0",
+    "dungeon/func_818A4E74",
+    "dungeon/func_818A4ED0",
+    "dungeon/func_818A4FD4"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x18C4800..0x18CA800 is loaded as one unit to 0x80024000 (load record native_ovl_18c4828_map), and its first word points to update_deaheal_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x18C4828..0x18C5A14 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

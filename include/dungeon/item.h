@@ -46,6 +46,8 @@ typedef struct LinkedParticleEffectBody {
     s8 levels[0x40];        /* 0x10: particle levels (the draw walks the first 32); [0x20] is the progress count */
 } LinkedParticleEffectBody;
 
+enum BurstParticleMode { BURST_PARTICLE_CENTER = 0, BURST_PARTICLE_SPOKE = 1 };
+
 typedef struct RadialParticleBurstBody {
     u8 pad_00[0xE];
     s16 radial_mode;
@@ -54,6 +56,8 @@ typedef struct RadialParticleBurstBody {
     s16 y;
     s16 z;
 } RadialParticleBurstBody;
+
+enum ViewFlashPhase { VIEW_FLASH_TO_TARGET = 0, VIEW_FLASH_RESTORE = 1 };
 
 typedef struct ViewColorFlashState {
     SpriteColor target; /* target tint: the creator stores the packed word, the fade reads red, green and blue */
@@ -130,7 +134,7 @@ struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32
 ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 direction);
 u8 *identify_item_and_append_reveal_text(struct DungeonItemEntry *item, u8 *text_cursor);
 void store_random_nibble(void);
-void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot);
+struct ObjectNodeHeader *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot);
 s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
 u8 *append_article_a_and_two_sevens(u8 *dst);
@@ -204,7 +208,7 @@ extern u8 monster_equipment_other_target_lead_text[18];
 extern u8 monster_equipment_period[];
 extern u8 monster_equipment_space_text[];
 extern u8 monster_location_reveal_message[];
-extern u8 owner_attached_color_effect_ellipse_parameters[12];
+extern struct DungeonParameters owner_attached_color_effect_ellipse_parameters;
 extern SpritePartCommand owner_attached_color_effect_sprite_source[1];
 extern u8 enemy_level_up_message[];
 extern u8 poison_applied_message[17];
@@ -223,8 +227,12 @@ extern u8 small_heal_recovery_lead_text[];
 extern u8 speed_boost_message[24];
 extern u8 status_reset_lead_text[];
 extern u8 status_reset_suffix_text[24];
-extern u8 text_glyph_pairs[53 * 2]; /* the most used letters and signs, two bytes each */
-extern u8 *text_glyph_pair_table_pointer;
+typedef struct TextGlyphPair {
+    u8 first;
+    u8 second;
+} TextGlyphPair;
+extern TextGlyphPair text_glyph_pairs[53];
+extern TextGlyphPair *text_glyph_pair_table_pointer;
 extern u8 trap_hiding_fallback_message[];
 extern u8 trap_reveal_message[];
 extern u8 uncurse_first_equipment_message[];
@@ -241,13 +249,13 @@ extern u8 weapon_upgrade_space_text[];
 extern u8 weapon_upgrade_wrong_item_message[];
 extern u8 resolved_item_effect_message[];
 
-void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
+ActorRecord *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_actors_player_awareness(s16 near_limit, s16 far_limit);
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
-void set_text_glyph_pair_table(u8 *glyph_pairs);
+void set_text_glyph_pair_table(TextGlyphPair *glyph_pairs);
 struct OwnerAttachedColorBody;
 struct ObjectPosition;
 struct SpriteFrameState;

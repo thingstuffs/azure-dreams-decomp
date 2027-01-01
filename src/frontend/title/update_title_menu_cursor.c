@@ -29,7 +29,7 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *posit
     case TITLE_MARK_FLIES_IN:
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
-        position->velocity_x.v += effect->index != TITLE_CURSOR_RIGHT ? -0x10000 : 0x10000;
+        position->velocity_x.v += effect->item_or_cursor_side != TITLE_CURSOR_RIGHT ? -0x10000 : 0x10000;
         position->velocity_y.v += WORLD_UNITS(1) / 2;
         if (position->velocity_x.v != 0)
             return;
@@ -38,14 +38,14 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *posit
 
     case TITLE_MARK_AT_ENTRY:
         marker_x = 232;
-        if (effect->index != TITLE_CURSOR_RIGHT)
+        if (effect->item_or_cursor_side != TITLE_CURSOR_RIGHT)
             marker_x = 88;
         position->x.w.i = marker_x;
         position->y.w.i = owner->selected_item * 16 + 168;
         if (owner->state != TITLE_CHOSEN)
             return;
         launch_velocity = -0x20000;
-        if (effect->index != TITLE_CURSOR_RIGHT)
+        if (effect->item_or_cursor_side != TITLE_CURSOR_RIGHT)
             launch_velocity = 0x20000;
         position->velocity_x.v = launch_velocity;
         position->velocity_y.v = WORLD_UNITS(-4);

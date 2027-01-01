@@ -68,7 +68,7 @@ void handle_catalog_grid_input(CatalogDisplay *display) {
     if (input_flags & PAD_CIRCLE) {
         SD_Call(AUDIO_CATALOG_CLOSE);
         if (current_scene == SCENE_PLACE_RUN) {
-            create_deferred_resource_transition_task(0, 0, NULL, NULL);
+            create_deferred_resource_transition_task(DEFERRED_FADE_IN, 0, NULL, NULL);
             display_parts = catalog_display_node_slots;
             for (part_index = 0; part_index < CATALOG_PART_COUNT; part_index++) {
                 display_parts[part_index]->handler = NULL;
@@ -77,7 +77,7 @@ void handle_catalog_grid_input(CatalogDisplay *display) {
             release_null_terminated_entries(display->allocations);
             NODE_MARK_REMOVE(display);
             remove_scene_runtime_callback();
-            animation_tick_scale = 2;
+            animation_tick_scale = ANIMATION_TWO_FIELDS;
             return;
         }
     }
@@ -87,7 +87,7 @@ void handle_catalog_grid_input(CatalogDisplay *display) {
         u8 left_page;
         s32 unwrapped_page;
 
-        if (display->column_index == 0) {
+        if (display->column_index == CATALOG_LEFT_COLUMN) {
             display->page_index += 3;
             unwrapped_page = display->page_index;
             display->page_index = unwrapped_page & CATALOG_PAGE_MASK;
@@ -104,7 +104,7 @@ void handle_catalog_grid_input(CatalogDisplay *display) {
         u8 right_page;
         s32 unwrapped_page;
 
-        if (display->column_index != 0) {
+        if (display->column_index != CATALOG_LEFT_COLUMN) {
             display->page_index += 1;
             unwrapped_page = display->page_index;
             display->page_index = unwrapped_page & CATALOG_PAGE_MASK;

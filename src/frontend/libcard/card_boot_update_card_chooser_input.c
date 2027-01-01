@@ -41,10 +41,10 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu) {
             if (current_scene == SCENE_TITLE) {
                 request_scene_dispatch_state(SCENE_TITLE);
             } else {
-                create_deferred_resource_transition_task(0, 0, NULL, NULL);
+                create_deferred_resource_transition_task(DEFERRED_FADE_IN, 0, NULL, NULL);
                 request = menu->request;
                 request->flags |= NODE_TASK_DONE;
-                if (menu->mode == 2) {
+                if (menu->mode == CARD_REQUEST_DUNGEON_SAVE) {
                     restore_actor_blind_flag();
                 }
             }
@@ -77,9 +77,9 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu) {
     }
 
     card_presence = card_boot_debounce_card_presence();
-    state_changed[0] = card_presence->first != menu->card_presence.first;
-    state_changed[1] = card_presence->second != menu->card_presence.second;
+    state_changed[0] = card_presence->present[0] != menu->card_presence.present[0];
+    state_changed[1] = card_presence->present[1] != menu->card_presence.present[1];
     menu->card_presence = *card_presence;
-    card_boot_update_paired_choice_animations(menu->choices, card_presence, state_changed);
+    card_boot_update_paired_choice_animations(menu->choices, card_presence->present, state_changed);
     noop_card_input_hook();
 }

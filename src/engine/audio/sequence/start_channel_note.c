@@ -78,7 +78,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                     }
                 }
                 if (voice_idx != VOICE_SLOT_NONE) {
-                    if (audio_voice_records[voice_idx].active == 0) {
+                    if (audio_voice_records[voice_idx].slot_state == VOICE_SLOT_FREE) {
                         sound_reset_indexed_voice_envelope(voice_idx);
                         SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
                     } else {
@@ -119,14 +119,14 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                     channel->portamento_offset = 0;
                     if (prev_note < note_key) {
                         channel->portamento_span = ((note & 0xFF) - channel->last_note) << 7;
-                        channel->portamento_rising = 1;
+                        channel->portamento_rising = GLIDE_UP;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (prev_note == note_key) {
                         channel->portamento_step = 0;
                         start_note = (u8)note;
                     } else {
                         channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
-                        channel->portamento_rising = 0;
+                        channel->portamento_rising = GLIDE_DOWN;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     }
                 } else {
@@ -141,14 +141,14 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                     channel->portamento_offset = 0;
                     if (previous_note < note_key) {
                         channel->portamento_span = ((note & 0xFF) - channel->last_note) << 7;
-                        channel->portamento_rising = 1;
+                        channel->portamento_rising = GLIDE_UP;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (previous_note == note_key) {
                         channel->portamento_step = 0;
                         start_note = (u8)note;
                     } else {
                         channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
-                        channel->portamento_rising = 0;
+                        channel->portamento_rising = GLIDE_DOWN;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     }
                 } else {
@@ -198,7 +198,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         if (voice_idx == VOICE_SLOT_NONE) {
                             voice_idx = 0;
                             while (1) {
-                                if (audio_voice_records[voice_idx].active == 0) {
+                                if (audio_voice_records[voice_idx].slot_state == VOICE_SLOT_FREE) {
                                     break;
                                 }
                                 if (++voice_idx >= D_80073734_late[0]) {
@@ -261,7 +261,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                 voice->note = start_note & MIDI_DATA_MASK;
                 voice->base_note = start_note & MIDI_DATA_MASK;
                 voice->channel = channel_key;
-                voice->active = 1;
+                voice->slot_state = VOICE_SLOT_IN_USE;
                 channel->vibrato_offset = 0;
                 voice->program_volume = program->mvol;
                 voice->program_pan = program->mpan;

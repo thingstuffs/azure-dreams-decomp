@@ -47,7 +47,7 @@ void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeH
 void init_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
     MenuPartCoordinate part_y;
 
-    part_y.value = y;
+    part_y.coordinate = y;
     set_widget_owner_and_target_x(widget, owner, x);
     init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, part_y);
     init_panel_content_and_positions(widget);

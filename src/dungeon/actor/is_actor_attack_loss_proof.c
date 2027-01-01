@@ -11,7 +11,7 @@ s32 is_actor_attack_loss_proof(ActorRecord *entity) {
     ActorRecord *linked_entity;
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        for (slot_index = 1; slot_index >= 0; slot_index--) {
+        for (slot_index = COLLAR_SLOT_BLUE; slot_index >= COLLAR_SLOT_RED; slot_index--) {
             linked_entity = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if ((linked_entity != NULL) && ((linked_entity->creature.talent_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
                 return 1;

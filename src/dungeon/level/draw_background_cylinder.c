@@ -271,21 +271,21 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     scratch->texture_v = texture_byte;
                     shade_u = scratch->texture_u;
                     texture_byte = texture_entry->data.texture.width;
-                    scratch->right = texture_byte;
+                    scratch->width_then_right_u = texture_byte;
                     top_v = scratch->texture_v;
                     shade_uv_or_tag_index = top_v;
-                    scratch->bottom = texture_entry->data.texture.height;
+                    scratch->height_then_packed_bottom_v = texture_entry->data.texture.height;
                     /* Turn width and height into the far edges, with V in the high byte. */
                     texture_bits = top_v;
                     shade_uv_or_tag_index <<= SPRITE_UV_COMPONENT_BITS;
                     scratch->texture_v = shade_uv_or_tag_index;
-                    shade_or_height = scratch->bottom;
-                    right_u = scratch->right + shade_u;
+                    shade_or_height = scratch->height_then_packed_bottom_v;
+                    right_u = scratch->width_then_right_u + shade_u;
                     texture_bits += shade_or_height;
                     texture_bits <<= SPRITE_UV_COMPONENT_BITS;
-                    scratch->bottom = texture_bits;
+                    scratch->height_then_packed_bottom_v = texture_bits;
                     texture_bits = scratch->texture_u;
-                    scratch->right = right_u;
+                    scratch->width_then_right_u = right_u;
                     /* The top corners carry the palette and texture page above their UVs. */
                     z_shade_or_uv = texture_entry->clut;
                     shade_uv_or_tag_index += texture_bits;
@@ -293,14 +293,14 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     shade_uv_or_tag_index |= z_shade_or_uv;
                     packet_buffer->uv0.word = shade_uv_or_tag_index;
                     z_shade_or_uv = scratch->texture_v;
-                    shade_uv_or_tag_index = scratch->right;
+                    shade_uv_or_tag_index = scratch->width_then_right_u;
                     texture_bits = (s16)texture_entry->tpage;
                     z_shade_or_uv += shade_uv_or_tag_index;
                     texture_bits <<= 16;
                     z_shade_or_uv |= texture_bits;
                     packet_buffer->uv1.word = z_shade_or_uv;
-                    packet_buffer->uv2.halves.uv = scratch->bottom + scratch->texture_u;
-                    packet_buffer->uv3.halves.uv = scratch->bottom + scratch->right;
+                    packet_buffer->uv2.halves.uv = scratch->height_then_packed_bottom_v + scratch->texture_u;
+                    packet_buffer->uv3.halves.uv = scratch->height_then_packed_bottom_v + scratch->width_then_right_u;
                     /* Trim the last column and row without borrowing across texel bytes. */
                     packet_buffer->uv1.bytes.u--;
                     packet_buffer->uv3.bytes.u--;

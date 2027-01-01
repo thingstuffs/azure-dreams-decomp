@@ -16,7 +16,7 @@ void mark_devkit_list_busy_and_remap_callbacks(s32 unused_cursor_index, s32 unus
     devkit_entry_list_busy_flag = 1;
     scale_index_and_add_offset();
     devkit_list_owner_ptr[0]->rows = devkit_scene_list_rows;
-    for (row = devkit_list_owner_ptr[0]->rows; row->flags != 0x80; row++) {
+    for (row = devkit_list_owner_ptr[0]->rows; row->flags != TOWN_SPAWN_LIST_END; row++) {
         row->callback.word = devkit_row_key_remap_table_ptr[0][row->callback.word];
     }
 }

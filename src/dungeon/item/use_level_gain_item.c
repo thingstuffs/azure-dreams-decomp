@@ -19,8 +19,8 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/audio_commands.h"
 
-/* Uses a level-up item: the player's use is deferred; another actor is fed it, and if refused it is put down, else
- * it is used up for a level below 99. */
+/* Defer player use. Try to drop a refused item, losing it if placement fails.
+ * Otherwise consume it even at level 99, but request a level gain only below 99. */
 s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_id) {
     if (entity == &dungeon_player_actor->actor) {
         dungeon_player_actor->pending_item_action = item;

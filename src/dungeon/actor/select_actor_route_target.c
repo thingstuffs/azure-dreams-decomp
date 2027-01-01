@@ -43,7 +43,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
     s8 room_index;
     s32 target_x, target_y;
     s32 match;
-    u8 excluded_dirs[8];
+    u8 excluded_dirs[DIRECTION_COUNT];
 
     if (sprite->room_index >= 0) {
         s16 angle;
@@ -52,7 +52,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
 
         target_x = (u8)actor->creature.target_tile_x;
         target_y = (u8)actor->creature.target_tile_y;
-        if (!(((target_x | target_y) != 0) && (sprite->room_index == (s16)route_room))) {
+        if ((target_x | target_y) == 0 || sprite->room_index != (s16)route_room) {
             actor->creature.target_tile_y = 0;
             actor->creature.target_tile_x = 0;
             actor->creature.route_entry_kind = 0;
@@ -138,7 +138,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
         excluded_dirs[(direction + 1) & DIRECTION_MASK] = 1;
         excluded_dirs[(direction - 1) & DIRECTION_MASK] = 1;
         for (i = 0; i < DIRECTION_COUNT; i++) {
-            if (*facing_flags & 2) {
+            if (*facing_flags & ACTION_FACING_ROUNDED_UP) {
                 direction = ((angle - actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 candidate_dir = direction;
             } else {

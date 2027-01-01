@@ -21,7 +21,8 @@ struct ObjectNodeHeader;
 
 /* Creates the reflected cast of a mirroring target: a pulse facing back that casts the active spell. Returns NULL if
  * it fails. */
-void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner) {
+ObjectNodeHeader *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state,
+                                                ActorRecord *owner) {
     u16 object_flags;
     s32 global_flags;
     SpriteFrameState *effect_sprite;
@@ -45,8 +46,8 @@ void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *sour
         effect_sprite->tile_y = position->y.w.i >> TILE_SHIFT;
         object_state = NODE_BODY(object);
         object_state->scale_ticks = 0x10;
-        object_state->ability.id = active_spell_parameters[0];
-        object_state->ability.effective_level = active_spell_parameters[1];
+        object_state->ability.id = active_spell_parameters.spell_id;
+        object_state->ability.effective_level = active_spell_parameters.effective_level;
         object_state->owner = owner;
         owner_sprite = NODE_HEADER(owner)->sprite;
         object_state->owner_tile_x = owner_sprite->tile_x;

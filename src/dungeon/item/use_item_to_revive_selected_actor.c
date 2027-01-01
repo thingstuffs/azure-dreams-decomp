@@ -60,12 +60,9 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *ite
         if (target_index < FAMILIAR_RECORD_COUNT) {
             target = familiar_record_slots[target_index];
             if (get_entity_effect_value(&target->creature, STATUS_DEFEATED) != 0) {
-                ActorRecord *update_target;
-
-                update_target = target;
                 target->creature.hp = (target->creature.max_hp >> 1) + 1;
                 target->creature.state_flags &= ~ACTOR_OUT_OF_ACTION;
-                apply_entity_effects(&update_target->creature);
+                apply_entity_effects(&target->creature);
                 target_updated = 1;
                 display_message_after_actor_name(target, revive_message);
             }

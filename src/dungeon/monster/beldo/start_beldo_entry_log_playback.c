@@ -12,5 +12,5 @@ void start_beldo_entry_log_playback(void) {
     game->log.head.repeat = 0;
     game->log.head.write_index = 0;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    game->log.data = beldo_entry_log_script_pointers[3];
+    game->log.active_entries = beldo_entry_log_script_pointers[3];
 }

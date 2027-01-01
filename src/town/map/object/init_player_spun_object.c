@@ -29,9 +29,9 @@ void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position,
     mesh->frame_entry = NULL;
     mesh->frame_index = 0;
     mesh->frame_ticks = 0;
-    mesh->color.c.r = g_game_work.view.tint.parts.r;
-    mesh->color.c.g = g_game_work.view.tint.parts.g;
-    blue = g_game_work.view.tint.parts.b;
+    mesh->color.c.r = g_game_work.view.tint.c.r;
+    mesh->color.c.g = g_game_work.view.tint.c.g;
+    blue = g_game_work.view.tint.c.b;
     mesh->mesh_index = 0x1F;
     mesh->color.c.b = blue;
     position->z.v = WORLD_UNITS(-160);

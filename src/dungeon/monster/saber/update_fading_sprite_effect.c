@@ -7,7 +7,7 @@
 /* Updates the sprite's motion and color fade, and removes it when it is less than 16 X units from its target or the
  * fade is over. */
 void update_fading_sprite_effect(FadingApproachEffectBody *effect, ObjectPosition *position) {
-    s16 next_scale;
+    s16 next_fade_level;
 
     position->x.v += effect->velocity[0];
     position->y.v += effect->velocity[1];
@@ -20,13 +20,13 @@ void update_fading_sprite_effect(FadingApproachEffectBody *effect, ObjectPositio
         NODE_MARK_REMOVE(effect);
     }
 
-    effect->out.c.r = effect->color[0] * effect->scale / 256;
-    effect->out.c.g = effect->color[1] * effect->scale / 256;
-    effect->out.c.b = effect->color[2] * effect->scale / 256;
-    next_scale = effect->scale - 8;
-    effect->scale = next_scale;
+    effect->out.c.r = effect->color[0] * effect->fade_level / 256;
+    effect->out.c.g = effect->color[1] * effect->fade_level / 256;
+    effect->out.c.b = effect->color[2] * effect->fade_level / 256;
+    next_fade_level = effect->fade_level - 8;
+    effect->fade_level = next_fade_level;
     effect->saved_out = effect->out.word;
-    if (next_scale <= 0) {
+    if (next_fade_level <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

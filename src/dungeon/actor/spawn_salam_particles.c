@@ -13,7 +13,7 @@
 
 #include "dungeon/data.h"
 
-/* Spawns two salam particles near the source with randomized positions and velocities. */
+/* Try twice to spawn a Salam particle near the source. Randomize its position and velocity only if allocation succeeds. */
 void spawn_salam_particles(ObjectNodeHeader *parent, s16 facing, s32 color) {
     s16 angle;
     s32 remaining;

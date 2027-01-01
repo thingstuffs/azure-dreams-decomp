@@ -1,6 +1,7 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/beldo_large_data.h"
-#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
+#include "dungeon/effect/sprite/ribbon_entries.h"
+#include "dungeon/effect.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -43,8 +44,10 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
             effect_pos->z.v = source_pos->z.v - 0x320000;
-            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].x * 20;
-            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].y * 20;
+            effect_pos->x.w.i +=
+                direction_offsets.table.entries[FACING_DIRECTION(source_state->creature.facing)].x * 20;
+            effect_pos->y.w.i +=
+                direction_offsets.table.entries[FACING_DIRECTION(source_state->creature.facing)].y * 20;
             sprite = effect->sprite;
             sprite->scale_x = effect_index * 0x200 + 0x1C00;
             sprite->scale_y = effect_index * 0x200 + 0x1400;

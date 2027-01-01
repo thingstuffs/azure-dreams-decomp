@@ -14,5 +14,5 @@ void init_shiela_person(TownObjectRecord *object, ObjectPosition *unused_positio
                                      town_slot_45_shared_indexed_handlers, town_slot_45_shared_animation_tables,
                                      town_slot_45_shared_descriptor);
     sprite->clut = 3;
-    object->bounds_index = 2;
+    object->bounds_index = TOWN_BOUNDS_SHIELA;
 }

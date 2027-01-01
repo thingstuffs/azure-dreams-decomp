@@ -14,7 +14,7 @@ void update_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, S
     position->y.v -= 0x15555;
     if (sprite->flags & SPRITE_OFFSCREEN) {
         set_resident_bitmap_bit(F_act_wedy);
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         clear_object_slot_and_mark_removed(object);
     }
 }

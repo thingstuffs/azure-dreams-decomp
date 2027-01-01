@@ -42,7 +42,7 @@ ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
         source_actor = NODE_BODY(source);
         config->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade = NODE_BODY(entity);
-        fade->counter = 0x10;
+        fade->ascent_clock = 0x10;
         fade->owner = source_actor;
         source_actor->creature.property_flags |= ACTOR_MOTION_HELD;
     }

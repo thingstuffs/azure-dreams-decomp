@@ -210,7 +210,7 @@ s32 card_dev_event_timeout_handler(void);
 /* card_dev_mark_node_for_removal.c */
 void card_dev_mark_node_for_removal(ObjectNodeHeader *node);
 
-/* card_dev_mark_required_node_for_removal.c */
+/* cardslot.c */
 void card_dev_mark_required_node_for_removal(ObjectNodeHeader *slot);
 
 /* card_dev_get_op_state.c */
@@ -330,7 +330,7 @@ void card_dev_set_object_value(CardSaveOperationBody *menu, struct ObjectNodeHea
 /* card_dev_set_chooser_request_and_mode.c */
 void card_dev_set_chooser_request_and_mode(CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
 
-/* card_dev_set_slot_value_checked.c */
+/* cardslot.c */
 void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection);
 
 /* card_dev_set_word.c */
@@ -424,6 +424,11 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save);
 s32 card_dev_start_info_request(s32 channel);
 
 /* card_dev_write_file_units_128.c */
+enum CardFileOpenPolicy {
+    CARD_CREATE_BEFORE_WRITE = 0,
+    CARD_WRITE_EXISTING = 1
+};
+
 s32 card_dev_write_file_units_128(const char *filename, void *buffer, s32 unit_count, s32 unit_offset, s32 skip_create);
 
 /* card_dev_write_save_via_temporary_path.c */
@@ -506,7 +511,7 @@ void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_o
 void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task);
 
 /* init_card_background_object.c */
-void *init_card_background_object(struct ObjectNodeHeader *owner, s32 *selection_flag);
+struct ObjectNodeHeader *init_card_background_object(struct ObjectNodeHeader *owner, s32 *selection_flag);
 
 /* init_card_info_object.c */
 void *init_card_info_object(struct ObjectNodeHeader *owner, s32 selected_slot);
@@ -514,7 +519,7 @@ void *init_card_info_object(struct ObjectNodeHeader *owner, s32 selected_slot);
 /* init_card_options_object.c */
 ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner);
 
-/* init_card_slot_object.c */
+/* cardslot.c */
 ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner);
 
 /* init_card_sme_object.c */

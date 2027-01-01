@@ -41,17 +41,18 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     SetSemiTrans(quad_packet, GPU_SEMITRANS_ON);
 
     depth_or_page = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
-                                  (s32 *)&screen_0, (s32 *)&screen_1, (s32 *)&screen_2, (s32 *)&screen_3,
+                                  &screen_0.projected.word, &screen_1.projected.word,
+                                  &screen_2.projected.word, &screen_3.projected.word,
                                   &depth_cue, &transform_flags);
 
-    quad_packet->x0 = screen_0.screen_x;
-    quad_packet->y0 = screen_0.screen_y;
-    quad_packet->x1 = screen_1.screen_x;
-    quad_packet->y1 = screen_1.screen_y;
-    quad_packet->x2 = screen_2.screen_x;
-    quad_packet->y2 = screen_2.screen_y;
-    quad_packet->x3 = screen_3.screen_x;
-    quad_packet->y3 = screen_3.screen_y;
+    quad_packet->x0 = screen_0.projected.point.x;
+    quad_packet->y0 = screen_0.projected.point.y;
+    quad_packet->x1 = screen_1.projected.point.x;
+    quad_packet->y1 = screen_1.projected.point.y;
+    quad_packet->x2 = screen_2.projected.point.x;
+    quad_packet->y2 = screen_2.projected.point.y;
+    quad_packet->x3 = screen_3.projected.point.x;
+    quad_packet->y3 = screen_3.projected.point.y;
 
     if (depth_or_page >= GPU_ORDER_DEPTH_COUNT) {
         depth_or_page = GPU_ORDER_LAST_DEPTH;
@@ -82,7 +83,7 @@ static __inline__ s16 offset_ring_coordinate(s16 base, s32 offset) {
 }
 
 /* Builds 16 segments between two radii around a shared center. */
-void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade) {
+void draw_fading_ring(struct ObjectPosition *center_source, s32 lit_radius, s32 black_radius, s16 shade) {
     SVECTOR center;
     SVECTOR prev_a;
     SVECTOR prev_b;
@@ -100,10 +101,10 @@ void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 ra
     copy_vertex_xyz(start_a, &center);
     start_b = &point_b;
     copy_vertex_xyz(start_b, &center);
-    point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(0), radius_a));
-    point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(0), radius_a));
-    point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(0), radius_b));
-    point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(0), radius_b));
+    point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(0), lit_radius));
+    point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(0), lit_radius));
+    point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(0), black_radius));
+    point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(0), black_radius));
     angle = 0;
     segment_count = 0;
     point_a_ptr = start_a;
@@ -115,11 +116,11 @@ void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 ra
         angle += 0x100;
         copy_vertex_xyz(point_a_ptr, &center);
         copy_vertex_xyz(point_b_ptr, &center);
-        point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(angle), radius_a));
-        point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(angle), radius_a));
-        point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(angle), radius_b));
+        point_a.vx = offset_ring_coordinate(point_a.vx, scale_trig(rsin(angle), lit_radius));
+        point_a.vy = offset_ring_coordinate(point_a.vy, scale_trig(rcos(angle), lit_radius));
+        point_b.vx = offset_ring_coordinate(point_b.vx, scale_trig(rsin(angle), black_radius));
         segment_count++;
-        point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), radius_b));
+        point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), black_radius));
         project_and_enqueue_shaded_quad(prev_a, prev_b,
                                         point_a,
                                         point_b,

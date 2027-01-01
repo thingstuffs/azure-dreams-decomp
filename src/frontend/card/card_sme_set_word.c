@@ -4,5 +4,5 @@
 
 /* Store the save destination screen that created this panel. */
 void card_sme_set_word(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner) {
-    panel->owner = owner;
+    panel->prefix.owner = owner;
 }

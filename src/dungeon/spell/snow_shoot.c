@@ -37,6 +37,11 @@ enum HomingAttackStatus {
     HOMING_ATTACK_PENDING = 1, /* Keep the screen dim until the leader finishes fading */
 };
 
+enum SnowTintDimming {
+    SNOW_DIMMING_ACTIVE = -1,
+    SNOW_DIMMING_INACTIVE = 0,
+};
+
 /* Runs Snow Shoot: after the release the view's red and green are dimmed for the homing attack, then
  * brought back. */
 void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
@@ -46,8 +51,6 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
     ActorRecord *caster;
     GameWork *game_work;
     PlayerRecord *player;
-    ActorRecord *spell_caster;
-    ActorRecord **caster_slot;
 
     game_work = &g_game_work;
     state_or_frames = transition->spell.phase;
@@ -62,11 +65,8 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         player = (PlayerRecord *)primary_actor_record;
         snow_shoot_value_cleared_at_begin = 0;
         launcher_spell_variant = cast_variant;
-        /* BYTES: Reading the caster through its slot keeps the load after launcher_spell_variant. */
-        caster_slot = &transition->spell.caster;
-        spell_caster = *caster_slot;
+        tint_transition_source = transition->spell.caster;
         player->trail_sprite_source = NULL;
-        tint_transition_source = spell_caster;
         player->actor.tail.player.attack_spell_id = transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(player);
         primary_actor_record->action_timer = 20;
@@ -81,7 +81,7 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         if (transition->launcher == NULL) {
             break;
         }
-        transition->dimming = -1;
+        transition->dimming = SNOW_DIMMING_ACTIVE;
         transition->dim_frames = 32;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         transition->spell.phase++;
@@ -95,15 +95,15 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         transition->spell.phase++;
         break;
     case LAUNCHER_SPELL_RESTORE:
-        game_work->view.tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / transition->restore_frames;
-        game_work->view.tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / transition->restore_frames;
+        game_work->view.tint.c.g +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / transition->restore_frames;
+        game_work->view.tint.c.r +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / transition->restore_frames;
         transition->restore_frames--;
         if (transition->restore_frames > 0) {
             break;
         }
-        game_work->view.tint.parts.r = game_work->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.c.r = game_work->view.tint.c.g = COLOR_NEUTRAL_LEVEL;
         transition->spell.phase++;
         break;
     case LAUNCHER_SPELL_FINISH:
@@ -118,13 +118,13 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
     }
 update_dimming:
     if (transition->dimming < 0) {
-        game_work->view.tint.parts.g +=
-            (0x20 - game_work->view.tint.parts.g) / transition->dim_frames;
-        game_work->view.tint.parts.r +=
-            (0x20 - game_work->view.tint.parts.r) / transition->dim_frames;
+        game_work->view.tint.c.g +=
+            (0x20 - game_work->view.tint.c.g) / transition->dim_frames;
+        game_work->view.tint.c.r +=
+            (0x20 - game_work->view.tint.c.r) / transition->dim_frames;
         transition->dim_frames--;
         if (transition->dim_frames <= 0) {
-            transition->dimming = 0;
+            transition->dimming = SNOW_DIMMING_INACTIVE;
         }
     }
     launcher_part_updates = 0;
@@ -580,7 +580,8 @@ static __inline__ void turn_homing_effect(LinkedHomingEffectBody *effect, s32 ai
     s32 heading = (s16)effect->heading;
 
     if (__builtin_abs(aim_angle - heading) > HOMING_TURN_STEP) {
-        effect->heading = effect->turn_direction != 0 ? heading + HOMING_TURN_STEP : heading - HOMING_TURN_STEP;
+        effect->heading =
+            effect->turn_direction != SNOW_SUBTRACT_ANGLE ? heading + HOMING_TURN_STEP : heading - HOMING_TURN_STEP;
     } else {
         effect->heading = aim_angle;
     }
@@ -777,9 +778,9 @@ void update_homing_attack_and_copies(LinkedHomingEffectBody *effect,
     parent_link = save_position_and_get_parent(effect, position);
     if (parent_link == NULL) {
         ObjectNodeHeader *hit_node;
-        s32 step;
-        s32 scale;
-        s32 red;
+        s16 speed_z;
+        u16 scale;
+        s32 growth;
 
         switch (effect->phase) {
         case LINKED_HOMING_BEGIN:
@@ -942,31 +943,25 @@ void update_homing_attack_and_copies(LinkedHomingEffectBody *effect,
             }
             /* Let update_snow_shoot_spell restore the view tint. */
             homing_attack_pending = HOMING_ATTACK_FINISHED;
-            /* BYTES: Removal without the block has the same effect but duplicates the stores. */
-            do {
-                NODE_MARK_REMOVE(effect);
-                return;
-            } while (0);
+            NODE_SET_REMOVE(effect);
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            return;
         }
 
         /* Face along the velocity, grow toward double scale and brighten toward neutral. */
         sprite->angle_z =
             compute_planar_heading(0, 0, position->velocity_x.w.i, position->velocity_y.w.i) - ANGLE_QUARTER_TURN;
-        /* BYTES: separate speed, pitch and growth give the same pose but reorder the loads. */
-        step = position->velocity_z.w.i;
+        speed_z = position->velocity_z.w.i;
         scale = sprite->scale_x;
-        red = sprite->color.c.r;
-        aim_or_pitch = step * HOMING_PITCH_PER_Z_VELOCITY;
-        step = aim_or_pitch + ANGLE_QUARTER_TURN;
-        sprite->angle_x = step;
+        aim_or_pitch = speed_z * HOMING_PITCH_PER_Z_VELOCITY;
+        sprite->angle_x = aim_or_pitch + ANGLE_QUARTER_TURN;
 
-        step = (ONE * 2 - scale) >> 2;
-        scale += step;
-        red += HOMING_BRIGHTEN_STEP;
-        sprite->color.c.r = red;
+        growth = (ONE * 2 - scale) >> 2;
+        scale += growth;
         sprite->scale_y = sprite->offset_x = sprite->scale_x = scale;
+        sprite->color.c.r += HOMING_BRIGHTEN_STEP;
 
-        if ((u8)red > COLOR_NEUTRAL_LEVEL) {
+        if (sprite->color.c.r > COLOR_NEUTRAL_LEVEL) {
             sprite->color.word = COLOR_NEUTRAL;
         } else {
             sprite->color.c.g += HOMING_BRIGHTEN_STEP;

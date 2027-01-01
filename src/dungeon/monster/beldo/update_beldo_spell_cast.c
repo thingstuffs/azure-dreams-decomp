@@ -119,7 +119,7 @@ void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
         }
         SELECT_VIEW_FRAMES(sprite, beldo_direction_frames, actor->creature.facing);
         body->action_count = 0;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         return;
 
     case BELDO_SPELL_FINISH:

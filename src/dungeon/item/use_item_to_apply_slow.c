@@ -44,7 +44,7 @@ s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if ((set_or_clear_actor_status_slot(target, STATUS_SPEED, -10) << 16) != 0) {
+    if (set_or_clear_actor_status_slot(target, STATUS_SPEED, -10) != 0) {
         play_sound_if_enabled(AUDIO_HARM);
         if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(target, slow_applied_message);

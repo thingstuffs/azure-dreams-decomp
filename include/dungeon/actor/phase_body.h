@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+enum CylinderMotion {
+    CYLINDER_ROTATE = 0,
+    CYLINDER_SUMMIT_ROTATE = 1,
+    CYLINDER_SCROLL = 2,
+    CYLINDER_ROTATE_AND_OSCILLATE = 3
+};
+
 /* Payload allocated by create_circular_segment_object and updated by update_object_phase_counters. */
 typedef struct ObjectPhaseBody {
     u16 ticks;

@@ -20,7 +20,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
     s32 phase_value;
 
     if (object->spawn_entry->active == 0) {
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
         return;

@@ -1,5 +1,6 @@
 #include "shared/object_node.h"
-#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
+#include "dungeon/effect/sprite/ribbon_entries.h"
+#include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"

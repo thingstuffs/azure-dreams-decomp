@@ -3,8 +3,8 @@
 #include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
 
-/* Draw callback: draws the sprite parts of every unflagged sprite on this callback's registration chain,
- * starting at the body the dispatcher passes and following each node header's chain_next. */
+/* Follow chain_next from the supplied body. Call draw_actor_sprite_parts for each sprite
+ * with SPRITE_HIDDEN clear. */
 s32 draw_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *chain_body = body;
     ObjectNodeHeader *node;

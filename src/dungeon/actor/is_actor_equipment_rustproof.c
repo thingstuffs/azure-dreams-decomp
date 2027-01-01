@@ -10,7 +10,7 @@ s32 is_actor_equipment_rustproof(ActorRecord *actor) {
     ActorRecord *linked_object;
 
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        for (slot_index = 1; slot_index >= 0; slot_index--) {
+        for (slot_index = COLLAR_SLOT_BLUE; slot_index >= COLLAR_SLOT_RED; slot_index--) {
             linked_object = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if ((linked_object != NULL) && (linked_object->creature.talent_flags & TALENT_RUSTPROOF)) {
                 return 1;

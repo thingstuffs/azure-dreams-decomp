@@ -5,7 +5,7 @@
 #include "common.h"
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"
-void *turn_actor_into_frog(ActorRecord *body);
+ActorRecord *turn_actor_into_frog(ActorRecord *body);
 void begin_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
                              ActorRecord *actor);
 

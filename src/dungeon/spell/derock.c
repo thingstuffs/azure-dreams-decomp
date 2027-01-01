@@ -325,22 +325,22 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, Spr
         if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
             ActorRecord *player = primary_actor_record;
 
-            body->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(player->creature.facing)];
-            body->y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(player->creature.facing)];
+            body->tile_x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(player->creature.facing)];
+            body->tile_y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(player->creature.facing)];
         } else {
-            body->x = reference_tile_object.tile_x + dir_step_x[body->direction];
-            body->y = reference_tile_object.tile_y + dir_step_y[body->direction];
+            body->tile_x = reference_tile_object.tile_x + dir_step_x[body->direction];
+            body->tile_y = reference_tile_object.tile_y + dir_step_y[body->direction];
         }
 
-        tile_coord = body->x;
+        tile_coord = body->tile_x;
         target_pos->x.w.i = tile_center(tile_coord);
-        tile_coord = body->y;
+        tile_coord = body->tile_y;
         player_actor = primary_actor_record;
         target_pos->y.w.i = tile_center(tile_coord);
         target_pos->z.w.i = player_actor->creature.ground_height - HEIGHT_STEP;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
-        body->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(body->x - 1, body->y, MAP_DIR_POS_X, &map_flags);
+        body->surface_height = target_pos->z.w.i;
+        get_offset_map_cell_value_and_flags(body->tile_x - 1, body->tile_y, MAP_DIR_POS_X, &map_flags);
         if (map_flags & TILE_OCCUPANT_COUNT_MASK) {
             fly_without_ice_wall(body, target_pos);
         } else {
@@ -435,8 +435,8 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, Spr
             break;
         }
         if (body->spawn_kind != WALL_SPAWN_NONE) {
-            ActorRecord *spawned_actor = spawn_wall_of_ice(body->spawn_kind, body->x, body->y,
-                                                           body->z);
+            ActorRecord *spawned_actor = spawn_wall_of_ice(body->spawn_kind, body->tile_x, body->tile_y,
+                                                           body->surface_height);
             s32 rolled_hp;
             s16 starting_hp;
             u32 variant;

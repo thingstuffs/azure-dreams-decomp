@@ -5,6 +5,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/object_node.h"
 #include "dungeon/item/full_recovery_circle.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/player/state.h"
 #include "shared/object_flags.h"
 #include "dungeon/item.h"
@@ -177,8 +178,8 @@ ObjectNodeHeader *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32
         object->update_callback = update_familiar_restoration_effect;
         register_node(object, draw_linked_sprites_clipped);
         position = object->position;
-        position->x.w.i = ((tile_x << 16) >> 10) + 32;
-        position->y.w.i = ((tile_y << 16) >> 10) + 32;
+        position->x.w.i = ((tile_x << 16) >> 10) + TILE_CENTER_OFFSET;
+        position->y.w.i = ((tile_y << 16) >> 10) + TILE_CENTER_OFFSET;
         position->z.w.i = z;
         render_state = object->sprite;
         render_state->source = &familiar_restore_sprite_data[0];

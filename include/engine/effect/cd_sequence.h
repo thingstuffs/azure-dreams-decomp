@@ -45,6 +45,13 @@ enum CueLineState {
     CUE_LINE_SLIDE_OUT = 6, /* Slide the sprite left eight units per tick for 48 ticks */
     CUE_LINE_HIDE = 7, /* Hide the sprite and clear its cue, counters and coordinates for reuse */
 };
+
+enum CueSequencePhase {
+    CUE_SEQUENCE_WAIT = 0,
+    CUE_SEQUENCE_ROWS = 1,
+    CUE_SEQUENCE_DRAIN = 2
+};
+
 typedef struct CdCueSequenceBody {
     struct Controller *owner; /* the cd cue controller that created the sequence (create_cd_cue_effect) */
     s16 state;

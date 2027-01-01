@@ -11,6 +11,7 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/entity_objects.h"
+#include "shared/fixed_vector.h"
 #include "town/person/object/set_direction_animations.h"
 #include "shared/town_object.h"
 #include "shared/dungeon_delay_views.h"
@@ -20,7 +21,7 @@
 /* The bicycle dispatcher passes the same Town body in its first two slots, followed by the node position and sprite. */
 
 #include "engine/object.h"
-extern s32 bike_default_position[];
+extern FixedVector3 bike_default_position;
 extern TownStateHandler bicycle_object_state_handlers[];
 extern struct CollisionBounds bicycle_collision_bounds;
 extern TownAnimationSource bicycle_slow_update_entries[];
@@ -33,7 +34,7 @@ extern TownAnimationSource *bicycle_update_entries_read_alias;
 #include "town/player/bicycle/start_player_bicycle_ride.h"
 #include "town/player.h"
 
-extern s32 bike_saved_position[];
+extern FixedVector3 bike_saved_position;
 extern SpritePartCommand *bicycle_flagged_entry_lists[];
 extern TownAnimationSource *bicycle_update_entries;
 extern TownAnimationSource *bicycle_start_entries[1];

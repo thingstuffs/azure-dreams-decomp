@@ -49,13 +49,13 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     base_sort_depth = depth - 6;
     sort_depth = base_sort_depth - depth_bias;
     matrix = &sprite_projection_matrix;
-    matrix->t[2] = depth * 4;
+    matrix->t[2] = depth * SPRITE_Z_PER_OTZ;
     scratch->sort_depth = sort_depth;
 
     if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
-        scratch->screen_origin.point.x -= 160;
-        scratch->screen_origin.point.y -= 120;
+        scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+        scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
         scratch->input.vx = render_globals->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
@@ -95,37 +95,37 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
             scaled_coord = (sprite_part->offset_x -
                             (s16)scratch->extent_x) *
-                           effect->corner0_scale_x;
+                           effect->corner[0].cosine_scale;
             scratch->vertices[0].vx = scaled_coord >> 12;
             scaled_coord = (sprite_part->offset_x -
                             (s16)scratch->extent_x) *
-                           effect->corner2_scale_x;
+                           effect->corner[2].cosine_scale;
             scratch->vertices[2].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                             scratch->uv_u_extent) *
-                           effect->corner1_scale_xy;
+                           effect->corner[1].sine_scale;
             scratch->vertices[1].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                             scratch->uv_u_extent) *
-                           effect->corner3_scale_xy;
+                           effect->corner[3].sine_scale;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
             scaled_coord = (sprite_part->offset_y -
                             (s16)scratch->extent_y) *
-                           effect->corner0_scale_y;
+                           effect->corner[0].sine_scale;
             scratch->vertices[0].vy = scaled_coord >> 12;
             scaled_coord = (sprite_part->offset_y -
                             (s16)scratch->extent_y) *
-                           effect->corner1_scale_xy;
+                           effect->corner[1].sine_scale;
             scratch->vertices[1].vy = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vy +
                             scratch->uv_v_extent) *
-                           effect->corner2_scale_y;
+                           effect->corner[2].sine_scale;
             scratch->vertices[2].vy = scaled_coord >> 12;
 
             bottom_y = scratch->vertices[0].vy +
                        scratch->uv_v_extent;
-            scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_xy) >> 12;
+            scratch->vertices[3].vy = (bottom_y * effect->corner[3].sine_scale) >> 12;
 
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],

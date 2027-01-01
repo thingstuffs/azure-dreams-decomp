@@ -151,7 +151,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += actor->creature.ground_height - floor_height;
+            body->height_offset.w.i += actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
         }
     }

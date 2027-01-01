@@ -27,7 +27,10 @@ struct ObjectPosition;
 
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
-extern u8 active_spell_parameters[];
+extern struct ActiveSpellParameters {
+    u8 spell_id;
+    u8 effective_level;
+} active_spell_parameters;
 extern u8 spell_period[];
 extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];

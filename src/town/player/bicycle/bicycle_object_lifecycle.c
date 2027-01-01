@@ -16,22 +16,15 @@
 
 #define ANGLE_QUARTER_TURN_ALIGN_MASK 0xFC00
 
-/* bike_saved_position and bike_default_position share the same coordinate order. */
-enum BikePositionIndex {
-    BIKE_POSITION_X = 0, /* Read or store the bicycle's X coordinate in fixed point */
-    BIKE_POSITION_Y = 1, /* Read or store the bicycle's Y coordinate in fixed point */
-    BIKE_POSITION_Z = 2, /* Read or store the bicycle's Z coordinate in fixed point */
-};
-
 /* Creates the player's bicycle in town if it is owned, with the speed and frames of the booster if that is owned
  * too, at its saved place or, if the height there is out of range, at the default one. */
 void create_owned_bicycle(void) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     TownObjectRecord *bicycle;
-    s32 *saved_position;
+    FixedVector3 *saved_position;
     SpriteFrameState *sprite;
-    s32 *default_position;
+    FixedVector3 *default_position;
     s32 coordinate;
     s32 default_z;
 
@@ -49,23 +42,23 @@ void create_owned_bicycle(void) {
         if (object != NULL) {
             position = object->position;
             sprite = object->sprite;
-            saved_position = bike_saved_position;
-            position->x.v = bike_saved_position[BIKE_POSITION_X];
+            saved_position = &bike_saved_position;
+            position->x.v = bike_saved_position.x.v;
             bicycle = NODE_BODY(object);
-            position->y.v = saved_position[BIKE_POSITION_Y];
-            position->z.v = saved_position[BIKE_POSITION_Z];
+            position->y.v = saved_position->y.v;
+            position->z.v = saved_position->z.v;
             position->z.w.i = query_ground_height(position);
 
             if (position->z.v < WORLD_UNITS(-48) || position->z.v > WORLD_UNITS(16)) {
-                default_position = bike_default_position;
-                coordinate = default_position[BIKE_POSITION_X];
-                bike_saved_position[BIKE_POSITION_X] = coordinate;
+                default_position = &bike_default_position;
+                coordinate = default_position->x.v;
+                bike_saved_position.x.v = coordinate;
                 position->x.v = coordinate;
-                coordinate = default_position[BIKE_POSITION_Y];
-                saved_position[BIKE_POSITION_Y] = coordinate;
+                coordinate = default_position->y.v;
+                saved_position->y.v = coordinate;
                 position->y.v = coordinate;
-                default_z = default_position[BIKE_POSITION_Z];
-                saved_position[BIKE_POSITION_Z] = default_z;
+                default_z = default_position->z.v;
+                saved_position->z.v = default_z;
                 position->z.v = default_z;
             }
 
@@ -161,16 +154,16 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
                                          ObjectPosition *position, SpriteFrameState *sprite) {
     u32 heading;
     ObjectNodeHeader *player_node;
-    s32 *saved_position;
+    FixedVector3 *saved_position;
     ObjectPosition *reference_position;
 
     player_node = &scene_object_list_anchor;
     if (player_node->update_callback != update_player_on_bicycle) {
         set_flagged_entry_values(bicycle_flagged_entry_lists, NULL);
-        *bike_saved_position = position->x.v;
-        saved_position = bike_saved_position;
-        saved_position[BIKE_POSITION_Y] = position->y.v;
-        saved_position[BIKE_POSITION_Z] = position->z.v;
+        bike_saved_position.x.v = position->x.v;
+        saved_position = &bike_saved_position;
+        saved_position->y.v = position->y.v;
+        saved_position->z.v = position->z.v;
         set_direction_animations(object, sprite, bicycle_update_entries);
         set_actor_motion_and_height_sprite(object, &same_object->collider.head, position, sprite);
         heading = (u16)object->heading;

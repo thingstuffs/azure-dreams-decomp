@@ -48,7 +48,7 @@ void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
 
     case ACTOR_HOP_AIRBORNE:
         hop_frames = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (hop_frames != 0) {
             target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - TILE_SIZE / 2;
@@ -61,10 +61,10 @@ void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_work.height =
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

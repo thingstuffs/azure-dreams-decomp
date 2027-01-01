@@ -10,7 +10,7 @@ void release_entity_and_flag_removal(ItemViewBody *view) {
     if (view) {
         release_entity_children(view);
         if (runtime_dispatch_state.mode == SCENE_CATEGORY_TOWN ||
-            release_entity_mode_callbacks[view->view_mode](view->owner, view->callback_context)) {
+            release_entity_mode_callbacks[view->view_mode](view->owner, view->return_list_position)) {
             NODE_HEADER(view)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

@@ -37,14 +37,14 @@ void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, Spr
     case ACTOR_RECOIL_SLIDE: {
         s32 velocity_x;
         s32 velocity_y;
-        u16 frames_left;
+        s16 frames_left;
 
         velocity_x = position->velocity_x.v;
         position->velocity_x.v = velocity_x - (velocity_x / 4);
         velocity_y = position->velocity_y.v;
         position->velocity_y.v = velocity_y - (velocity_y / 4);
         frames_left = --body->action_timer;
-        if ((s16)frames_left > 0) {
+        if (frames_left > 0) {
             return;
         }
         if (actor->creature.hp == 0) {

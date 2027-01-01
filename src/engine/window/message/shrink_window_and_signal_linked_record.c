@@ -12,6 +12,6 @@ void shrink_window_and_signal_linked_record(AttachedMessageWindowBody *window, O
     if (position->x.w.i < 2) {
         position->x.w.i = 2;
         window->handler = noop_after_window_shrink;
-        window->head.parent->finished[window->head.index] = 1;
+        window->head.parent->finished[window->head.index] = WINDOW_CHILD_SIGNALED;
     }
 }

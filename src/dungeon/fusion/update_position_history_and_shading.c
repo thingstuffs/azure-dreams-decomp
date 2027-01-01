@@ -52,24 +52,23 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
 
     if (linked_obj == NULL) {
         switch (obj->state) {
-        case 0:
-            direction =
-                ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
+        case FUSION_TRAIL_MOVE:
+            direction = NEAREST_DIRECTION(-g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_QUARTER_TURN);
             reference_sprite = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
 
             x_target = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
-            x_origin = obj->position.x.w.i - 32;
+            x_origin = obj->position.x.w.i - TILE_CENTER_OFFSET;
             obj->position.x.w.i += (x_target - x_origin) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
             y_target = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
-            y_origin = obj->position.y.w.i - 32;
+            y_origin = obj->position.y.w.i - TILE_CENTER_OFFSET;
             obj->position.y.w.i += (y_target - y_origin) / obj->timer;
             obj->position.z.v +=
                 (view_reference_entity.z.v - (rsin(obj->timer * 42) << 12) - obj->position.z.v) / obj->timer;
 
-            if (obj->brightness < 0x80) {
+            if (obj->brightness < COLOR_NEUTRAL_LEVEL) {
                 obj->brightness += 0x10;
             }
             shade = obj->brightness;
@@ -88,7 +87,7 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
                 obj->position.z.w.i = y_or_final_z;
             }
             break;
-        case 1:
+        case FUSION_TRAIL_SETTLE:
             if (obj->previous.x.w.i == obj->position.x.w.i && obj->previous.y.w.i == obj->position.y.w.i) {
                 previous_z = obj->previous.z.w.i;
                 current_z = obj->position.z.w.i;
@@ -106,7 +105,7 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
         z = linked_data->history[1].z;
         obj->position.z.w.i = z;
 
-        if (obj->state == 0) {
+        if (obj->state == FUSION_TRAIL_MOVE) {
             followed_sprite = obj->follow->sprite;
             raw_shade = followed_sprite->color.c.r - obj->shade_offset * 8;
             linked_shade = raw_shade;
@@ -128,7 +127,6 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
             }
         }
     }
-copy_out:
     position->x.w.i = obj->previous.x.w.i;
     position->y.w.i = obj->previous.y.w.i;
     position->z.w.i = obj->previous.z.w.i;

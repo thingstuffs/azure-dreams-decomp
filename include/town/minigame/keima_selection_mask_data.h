@@ -3,9 +3,19 @@
 
 #include "common.h"
 
-/* The race bet: one bit for each runner chosen, zero for no bet. update_race_track_bet_menu sets it,
- * update_race_track_minigame compares it with the bits of the first two finishers, and
- * randomize_race_track_payout_factors clears it when setting payouts. */
+/* Randomizing payouts clears the mask. Choosing a pair sets its two lane bits before the amount
+ * is confirmed. Refunding the tickets leaves those bits set. The race compares the mask with
+ * the first two finishers in either order. */
+enum KeimaTicketMask {
+    KEIMA_NO_SELECTION = 0x0,
+    KEIMA_TICKET_01 = 0x3,
+    KEIMA_TICKET_02 = 0x5,
+    KEIMA_TICKET_03 = 0x9,
+    KEIMA_TICKET_12 = 0x6,
+    KEIMA_TICKET_13 = 0xA,
+    KEIMA_TICKET_23 = 0xC,
+};
+
 extern s16 keima_selection_mask;
 
 #endif

@@ -8,10 +8,10 @@
  * and the packet is linked by its low 24 address bits. */
 typedef struct GradientLinePacket {
     GpuLinkTag tag;
-    SpriteColor color0;
-    int xy0;
-    SpriteColor color1;
-    int xy1;
+    struct {
+        SpriteColor color;
+        int xy;
+    } vertices[2];
 } GradientLinePacket;
 
 #endif

@@ -41,7 +41,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         return;
     }
 
-    entry = log->data + log->head.write_index;
+    entry = log->active_entries + log->head.write_index;
     direction = FACING_DIRECTION(actor->creature.facing);
     direction_byte = direction;
     direction_bits = direction_byte;

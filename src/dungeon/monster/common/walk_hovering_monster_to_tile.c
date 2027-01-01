@@ -18,10 +18,10 @@ void walk_hovering_monster_to_tile(ActorRecord *body, ObjectPosition *position, 
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_hikewne_turn;
             if (g_dungeon_status.flags & TURN_FAST) {
-                body->height_offset.parts.high = HOVER_HEIGHT;
+                body->height_offset.w.i = HOVER_HEIGHT;
             }
         }
     } else if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
     }
 }

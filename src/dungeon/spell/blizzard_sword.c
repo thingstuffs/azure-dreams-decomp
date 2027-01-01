@@ -310,9 +310,9 @@ void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *pos
 
     fading_quad_effect_updated = 1;
     effect->timer--;
-    effect->phase++;
-    if (effect->phase == 2) {
-        effect->phase = 0;
+    effect->animation_ticks++;
+    if (effect->animation_ticks == 2) {
+        effect->animation_ticks = 0;
         advance_sprite_animation_and_textures(sprite);
     }
     intensity = (effect->timer << 7) / effect->divisor;

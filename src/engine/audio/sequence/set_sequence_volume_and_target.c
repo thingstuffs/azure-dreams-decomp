@@ -8,7 +8,7 @@ void set_sequence_volume_and_target(s32 level) {
     s32 clamped_level;
 
     sound_sequence_task.fade_target = level;
-    if (sound_playback_state.flags00 & SOUND_MONO) {
+    if (sound_playback_state.playback_flags & SOUND_MONO) {
         sound_sequence_task.fade_target = level - 0x18;
     }
     clamped_level = clamp_sound_value_to_seven_bits(sound_sequence_task.fade_target);

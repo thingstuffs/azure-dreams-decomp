@@ -16,10 +16,16 @@ struct ActorRecord;
 
 extern SpritePartTexture ghosh_sprite_payload_template;
 
-/* Byte-command streams and their halfword repeat counters. */
-extern u8 *ghosh_script_cursor;
+/* Ghosh reads ghosh_script_cursor and Selfi reads ghosh_command_stream. Both stop on a zero
+ * action byte before reading the repeat limit. A limit of zero runs a nonzero command once. */
+typedef struct GhoshScriptStep {
+    u8 repeat_limit;
+    u8 action_and_facing;
+} GhoshScriptStep;
+
+extern GhoshScriptStep *ghosh_script_cursor;
 extern s16 ghosh_script_repeat_count;
-extern u8 *ghosh_command_stream;
+extern GhoshScriptStep *ghosh_command_stream;
 extern u16 ghosh_command_ticks;
 extern struct ActionLogEntry ghosh_boss_script_log_data[2];
 
@@ -120,13 +126,14 @@ void update_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
-    /* PAD: Bytes 0x00-0x2B keep the body layout. Nothing uses them after the node is cleared. */
+    /* The brighten callback leaves the cleared bytes before the template unused. */
     u8 pad_00[0x2C];
-    SpritePartTexture sprite_source;
+    SpritePartTexture sprite_data;
 } GhoshBrightenBody;
 
-void brighten_scene_tint(GhoshBrightenBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 struct GhoshFadeMessageBody;
+void brighten_scene_tint(GhoshBrightenBody *effect, ObjectPosition *unused_position,
+                         SpriteFrameState *unused_sprite);
 void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition *unused_position,
                             SpriteFrameState *unused_sprite);
 void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
@@ -189,11 +196,15 @@ extern u8 ghosh_encounter_end_script[16];
 extern u8 ghosh_player_low_hp_script[];
 /* X and Y are added to byte tile coordinates relative to reference_tile_object. */
 typedef struct GhoshActorTileOffsets {
-    u8 tile[6][2];
+    struct GhoshActorTileStep {
+        u8 dx, dy;
+    } tile[6];
 } __attribute__((packed)) GhoshActorTileOffsets;
 
 typedef struct GhoshBossTileOffsets {
-    u8 tile[12][2];
+    struct GhoshBossTileStep {
+        u8 dx, dy;
+    } tile[12];
 } GhoshBossTileOffsets;
 
 extern GhoshBossTileOffsets ghosh_boss_tile_offsets[];
@@ -203,15 +214,15 @@ extern u8 ghosh_attack_direction_frames[];
 extern u8 ghosh_spell_direction_frames[];
 extern u8 ghosh_defeat_direction_frames[];
 extern struct ActionLogEntry *ghosh_direction_log_scripts[8];
-extern u8 ghosh_default_action_script[];
-extern u8 *ghosh_encounter_action_scripts[];
-extern u8 *ghosh_direction_action_scripts[];
+extern GhoshScriptStep ghosh_default_action_script[];
+extern GhoshScriptStep *ghosh_encounter_action_scripts[];
+extern GhoshScriptStep *ghosh_direction_action_scripts[];
 extern u8 ghosh_boss_hurt_direction_frames[];
 extern u8 ghosh_command_e8_d8_frames[];
 extern SpritePartCommand ghosh_tracked_fade_sprite_source[];
 extern u8 ghosh_retreat_fade_direction_frames[9];
-extern u8 ghosh_boss_default_command_stream[];
-extern u8 *ghosh_boss_command_scripts[];
+extern GhoshScriptStep ghosh_boss_default_command_stream[];
+extern GhoshScriptStep *ghosh_boss_command_scripts[];
 
 extern SpritePartCommand ghosh_dropped_item_sprite_source;
 extern u8 dungeon_ghosh_fight_banner_message[];
@@ -233,13 +244,6 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
 s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_move);
 s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 void tick_scaled_rgb_fade(struct DampedFadeBody *fade, struct ObjectPosition *position);
-
-/* Byte offsets and stride in the Ghosh and Selfi command streams. */
-enum GhoshCommandLayout {
-    GHOSH_REPEAT_BYTE = 0, /* Read the repeat limit before advancing to the next command */
-    GHOSH_ACTION_BYTE = 1, /* Read the opcode and facing from the second byte */
-    GHOSH_COMMAND_BYTES = 2, /* Advance past the repeat limit and action byte together */
-};
 
 /* The variant argument of create_offset_sprite_by_variant selects an impact sprite table. */
 enum GhoshImpactVariant {

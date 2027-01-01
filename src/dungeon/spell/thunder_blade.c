@@ -55,7 +55,7 @@ static void create_delayed_arc_trail(ObjectNodeHeader *owner, u16 *context);
 
 static ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z,
                                                  ObjectPosition *position, struct SpritePartCommand *command,
-                                                 s16 blend_selector, ObjectPosition *anchor, s32 phase);
+                                                 s16 blend_selector, ObjectPosition *anchor, s32 segment_index);
 
 /* Start Thunder Blade's arc at the caster, animate the ellipse after release and flash the player's target green
  * and black before restoring its color. */
@@ -316,7 +316,7 @@ static void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosi
         jitter = (rand() & 0xF) - 8;
         base_value = *base_coord;
         base_coord++;
-        motion_axis->w.i = base_value + jitter * jitter_phase_amplitudes[effect->phase];
+        motion_axis->w.i = base_value + jitter * jitter_phase_amplitudes[effect->segment_index];
         motion_axis++;
     }
     next_command = sprite->source;
@@ -330,7 +330,7 @@ static void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosi
     sprite->scale_x = sprite->scale_y = (sprite->scale_y - sprite->scale_y / 24);
     fade = (u16)effect->fade;
     fade -= 8;
-    effect->fade = fade + effect->phase / 2;
+    effect->fade = fade + effect->segment_index / 2;
     brightness = effect->fade;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     if (effect->fade <= 0) {
@@ -341,7 +341,7 @@ static void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosi
 /* Create a positioned effect and set its animation and lifetime parameters. */
 static ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z,
                                                  ObjectPosition *position, struct SpritePartCommand *command,
-                                                 s16 blend_selector, ObjectPosition *anchor, s32 phase) {
+                                                 s16 blend_selector, ObjectPosition *anchor, s32 segment_index) {
     ObjectNodeHeader *node;
     ObjectPosition *effect_position;
     JitterEffectBody *jitter;
@@ -375,7 +375,7 @@ static ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32
         jitter->fade_step = 8;
         jitter->fade = 0x80;
         jitter->anchor = anchor;
-        jitter->phase = phase;
+        jitter->segment_index = segment_index;
     }
     return node;
 }

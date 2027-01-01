@@ -14,8 +14,8 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     s32 lower_y;
     s32 row;
 
-    panel->frames = 1;
-    panel->frame = 1;
+    panel->transition_frames = 1;
+    panel->transition_tick = 1;
     card_dev_bind_row_labels(panel);
     card_dev_set_centered_rectangle(panel->highlight_packets, 0x36, 0x10);
     card_dev_init_row_tables(panel);

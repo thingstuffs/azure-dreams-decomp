@@ -40,18 +40,14 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 
 /* Creates a Manoeva on a tile with the given sprite parts; the spawn flags set whether it joins the player's side.
  * Returns its record, or NULL. */
-void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
-                                   SpritePartCommand *sprite_source) {
+ActorRecord *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
+                                          SpritePartCommand *sprite_source) {
     s16 saved_tile_x;
     SpriteFrameState *sprite;
     s16 saved_height;
     ActorRecord *actor;
     s16 saved_tile_y;
     s32 spawn_side;
-    s16 familiar_side;
-    s16 is_wild;
-    s32 property_flags;
-    s32 state_flags;
     ObjectPosition *position;
     ObjectNodeHeader *obj;
     ActorRecord *spawned_actor;
@@ -70,27 +66,19 @@ void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 
         position = obj->position;
         position->z.w.i = saved_height;
         sprite = obj->sprite;
-        familiar_side = MONSTER_SPAWN_FAMILIAR;
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
         sprite->tile_x = saved_tile_x;
 
         spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
-        if (spawn_side == familiar_side) {
-            property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else {
-            is_wild = spawn_side < MONSTER_SPAWN_HELPER;
-            if (is_wild) {
-                goto post_kind;
-            }
-            property_flags = spawned_actor->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
-            state_flags = spawned_actor->creature.state_flags | ACTOR_PLAYER_SIDE;
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
-        spawned_actor->creature.property_flags = property_flags;
-        spawned_actor->creature.state_flags = state_flags;
 
-post_kind:
         place_manoeva_actor(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;

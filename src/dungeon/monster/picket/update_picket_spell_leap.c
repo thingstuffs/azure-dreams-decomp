@@ -151,7 +151,7 @@ void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_SPELL_CAST);
             create_two_effect_groups(motion, sprite, actor, 10);
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_timer = 2;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             back_x = -dir_x;

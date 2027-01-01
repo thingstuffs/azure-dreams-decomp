@@ -97,7 +97,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_kraken_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = -16;
+        actor->height_offset.w.i = -16;
         action_state_flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
         actor->action_count = 1;

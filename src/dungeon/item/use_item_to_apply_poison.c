@@ -23,8 +23,8 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Uses a poison item: poisons the target for 8 turns. The player's use is deferred (returns 0); a refused item is
- * dropped. */
+/* Try to poison the target for eight turns. The player's use is deferred (returns 0). Try to drop a refused
+ * item, losing it if placement fails. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     SpriteFrameState *sprite;
 
@@ -52,7 +52,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 16) != 0) &&
+    if ((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) != 0) &&
         (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
         display_message_after_actor_name(entity, poison_applied_message);
     }

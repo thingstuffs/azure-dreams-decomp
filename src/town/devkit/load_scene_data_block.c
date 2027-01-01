@@ -2,6 +2,7 @@
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 #include "town/data.h"
+#include "town/scene.h"
 
 /* Pick the scene's town spawn rows, or the override rows in mode 2, and translate their callback IDs in place. */
 void load_scene_data_block(s32 scene, s32 mode) {
@@ -15,7 +16,7 @@ void load_scene_data_block(s32 scene, s32 mode) {
     devkit_block_list_busy_flag = 1;
     scale_index_and_add_offset();
 
-    if (mode == 2) {
+    if (mode == SCENE_LIST_OVERRIDE) {
         devkit_scene_overlay_work.list_owner->rows = devkit_block_override_scene_rows;
     } else {
         devkit_scene_overlay_work.list_owner->rows = devkit_block_scene_row_tables[scene];

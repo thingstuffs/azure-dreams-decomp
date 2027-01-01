@@ -11,7 +11,7 @@ void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *positio
     s16 total_offset;
     u16 target_z;
 
-    load_position_history_entry(target_entries, 4);
+    load_position_history_entry(target_entries, FOLLOWER_FOUR_PUSHES_BACK);
     offset = get_map_cell_height_offset(position);
     total_offset = offset;
     offset = advance_person_sine_offset(object);
@@ -21,7 +21,7 @@ void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *positio
     position->x.w.i = (position->x.w.i + target_entries[0].w.i) / 2;
     position->y.w.i = (position->y.w.i + target_entries[1].w.i) / 2;
     position->z.w.i = (position->z.w.i + target_entries[2].w.i) / 2;
-    copy_history_entry_heading(object, 4);
+    copy_history_entry_heading(object, FOLLOWER_FOUR_PUSHES_BACK);
     if (object->work_90 >= 0x64) {
         object->state_callback = approach_person_sample;
         object->heading = 0;

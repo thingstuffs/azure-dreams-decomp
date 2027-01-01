@@ -22,13 +22,13 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
 
     effect->angle_y += 0x16;
 
-    next_timer = effect->timer + 5;
-    effect->timer = next_timer;
+    next_timer = effect->intensity_phase + 5;
+    effect->intensity_phase = next_timer;
     effect->intensity += 5;
     if (next_timer >= 255)
-        effect->timer = 255;
+        effect->intensity_phase = 255;
 
-    animation_time = effect->timer;
+    animation_time = effect->intensity_phase;
     if (animation_time < 0xC1)
         wave_value = rsin(animation_time * 5);
     else
@@ -42,18 +42,18 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     if (effect->intensity >= COLOR_CHANNEL_MAX)
         effect->intensity = COLOR_CHANNEL_MAX;
 
-    effect->extent -= 6;
-    if (effect->extent < 0)
-        effect->extent = 0;
+    effect->spin_scale -= 6;
+    if (effect->spin_scale < 0)
+        effect->spin_scale = 0;
 
     translation = &scratch->translation;
     PushMatrix();
     scratch->translation.vx = position->x.w.i;
     scratch->translation.vy = position->y.w.i;
     scratch->translation.vz = position->z.w.i - (effect->half_height / 2);
-    scratch->scale.vx = effect->extent;
-    scratch->scale.vy = effect->extent;
-    scratch->scale.vz = effect->extent;
+    scratch->scale.vx = effect->spin_scale;
+    scratch->scale.vy = effect->spin_scale;
+    scratch->scale.vz = effect->spin_scale;
 
     scratch->work_vector.vx = effect->angle_x;
     scratch->work_vector.vy = effect->angle_y;
@@ -76,7 +76,7 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     PopMatrix();
     draw_random_tinted_triangle_outlines(effect);
 
-    if (effect->extent == 0) {
+    if (effect->spin_scale == 0) {
         effect->finished = 1;
         return 1;
     }

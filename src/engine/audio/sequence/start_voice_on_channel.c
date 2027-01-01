@@ -93,7 +93,7 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             audio_voice_records[voice_index].tone_index = tone;
             audio_voice_records[voice_index].note = note_pitch >> 8;
             audio_voice_records[voice_index].channel = VOICE_EFFECT_CHANNEL;
-            audio_voice_records[voice_index].active = 1;
+            audio_voice_records[voice_index].slot_state = VOICE_SLOT_IN_USE;
             audio_voice_records[voice_index].program_volume = program_data->mvol;
             audio_voice_records[voice_index].program_pan = program_data->mpan;
             audio_voice_records[voice_index].tone_volume = tone_data->vol;

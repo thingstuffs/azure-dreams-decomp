@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/menu.h"
 #include "engine/menu/animated_panel.h"
+#include "engine/text.h"
 #include "engine/window.h"
 #include "engine/util.h"
 
@@ -13,7 +14,7 @@ void init_menu_panel(AnimatedMenuPanelBody *panel, s32 style_flags, const char *
 
     init_animated_panel_elements(panel);
     panel->style_commands = find_panel_style_commands(style_flags);
-    label = create_label_glyph_entries(label_text, 1);
+    label = create_label_glyph_entries(label_text, GLYPH_LABEL_STYLE);
     requested_size = size;
     resolved_size = requested_size;
     panel->label = label;

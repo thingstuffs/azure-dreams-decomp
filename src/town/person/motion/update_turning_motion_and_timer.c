@@ -32,11 +32,11 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     adjustment = get_box_overlap_axis(&actor->collider.head, &town_actor_control.collider);
     if (adjustment != NULL) {
         axis = adjustment->axis;
-        if (axis != 2) {
-            if (axis == 0) {
-                position->x.v -= adjustment->amount;
-            } else if (axis == 1) {
-                position->y.v -= adjustment->amount;
+        if (axis != TOWN_OVERLAP_Z) {
+            if (axis == TOWN_OVERLAP_X) {
+                position->x.v -= adjustment->penetration;
+            } else if (axis == TOWN_OVERLAP_Y) {
+                position->y.v -= adjustment->penetration;
             }
             start_random_wait_select_setup(actor, position, sprite);
             return;

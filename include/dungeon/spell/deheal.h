@@ -25,7 +25,7 @@ typedef struct TargetTravelStatusBody {
     s16 direction;
     s16 phase_ticks;
     s16 travel_ticks;
-    s16 active_children;
+    s16 child_updates;
     u8 pad_16[2];
     ObjectNodeHeader *children[32];
 } TargetTravelStatusBody;

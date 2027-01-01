@@ -42,19 +42,19 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
         position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         (ground_height = (ground_height_raw = sample_terrain_surface_height(
                               position->x.w.i, position->y.w.i, (entity_ref->creature.ground_height) - HEIGHT_STEP))) <
             TERRAIN_NO_FLOOR) {
-        if (body->height_offset.parts.high + entity_ref->creature.ground_height < ground_height) {
+        if (body->height_offset.w.i + entity_ref->creature.ground_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
             body->action_state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= entity_ref->creature.ground_height) {
-                body->height_offset.value = 0;
+                body->height_offset.v = 0;
             } else {
-                body->height_offset.parts.high = ground_height_raw - (entity_ref->creature.ground_height);
+                body->height_offset.w.i = ground_height_raw - (entity_ref->creature.ground_height);
             }
             position->velocity_z.v = 0;
             entity_ref->creature.state_flags |= ACTOR_GROUNDED;
@@ -66,21 +66,21 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
             ground_height_raw = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                               tile_center(sprite->tile_y),
                                                               (entity_ref->creature.ground_height) - HEIGHT_STEP);
-            body->height_offset.parts.high += (entity_ref->creature.ground_height) - ground_height_raw;
+            body->height_offset.w.i += (entity_ref->creature.ground_height) - ground_height_raw;
             entity_ref->creature.ground_height = ground_height_raw;
         }
     } else {
         entity_ref->creature.state_flags &= ~ACTOR_GROUNDED;
     }
     position->z.w.i = (entity_ref->creature.ground_height) +
-                      body->height_offset.parts.high;
+                      body->height_offset.w.i;
     pulse_phase = body->action_count;
     pulse_phase++;
     pulse_phase %= 96;
     body->action_count = pulse_phase;
     if (pulse_phase <= 24) {
         brightness = (rsin(pulse_phase * (ANGLE_HALF_TURN / 24)) >> 4) * 0x60;
-        brightness = (brightness >> 8) + 0x80;
+        brightness = (brightness >> 8) + COLOR_NEUTRAL_LEVEL;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     } else {
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

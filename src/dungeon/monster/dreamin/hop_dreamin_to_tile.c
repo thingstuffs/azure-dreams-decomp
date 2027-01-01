@@ -46,7 +46,7 @@ void update_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_data.halves.low;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = tile_origin(sprite->tile_x);
             origin_x = position->x.w.i - TILE_SIZE / 2;
@@ -61,13 +61,13 @@ void update_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             position->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
             body->action_work.height += position->velocity_z.v;
         }
-        height = body->height_offset.value;
+        height = body->height_offset.v;
         height_offset = body->action_work.height;
         height += height_offset;
         next_tick = --body->action_data.halves.low;
-        body->height_offset.value = height;
+        body->height_offset.v = height;
         if (next_tick < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

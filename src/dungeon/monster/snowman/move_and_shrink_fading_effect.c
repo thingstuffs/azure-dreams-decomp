@@ -116,7 +116,7 @@ s32 draw_snowman_point_chain(PointRecord *point, ObjectPosition *position, struc
 
 /* Moves and accelerates the sprite, shrinks and fades it, and removes it near the source position or on
  * timeout. */
-void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPosition *position,
+void move_and_shrink_fading_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                    SpriteFrameState *sprite) {
     s32 distance_x;
     s32 distance_y;
@@ -130,28 +130,28 @@ void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPo
     effect->velocity_y += effect->acceleration_y;
     effect->velocity_z += effect->acceleration_z;
 
-    distance_x = __builtin_abs(effect->target_x - position->x.w.i);
+    distance_x = __builtin_abs(effect->origin_x - position->x.w.i);
     if (distance_x < 16) {
-        distance_y = __builtin_abs(effect->target_y - position->y.w.i);
+        distance_y = __builtin_abs(effect->origin_y - position->y.w.i);
         if (distance_y < 16) {
             NODE_MARK_REMOVE(effect);
         }
     }
 
-    sprite->color.c.r = effect->base_color.c.r * effect->remaining / effect->duration;
-    sprite->color.c.g = effect->base_color.c.g * effect->remaining / effect->duration;
+    sprite->color.c.r = effect->color.c.r * effect->fade / effect->fade_duration;
+    sprite->color.c.g = effect->color.c.g * effect->fade / effect->fade_duration;
     sprite_size = sprite->scale_x;
     reduced_size = sprite_size - 0xC8;
     sprite_size = reduced_size;
-    sprite->color.c.b = effect->base_color.c.b * effect->remaining / effect->duration;
+    sprite->color.c.b = effect->color.c.b * effect->fade / effect->fade_duration;
     if (reduced_size < 0) {
         sprite_size = 0;
     }
     sprite->scale_x = sprite_size;
     sprite->scale_y = sprite_size;
-    effect->remaining -= 8;
+    effect->fade -= 8;
     advance_sprite_animation_and_textures(sprite);
-    if (effect->remaining <= 0) {
+    if (effect->fade <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -161,7 +161,7 @@ void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z) {
     ObjectNodeHeader *node;
-    SnowmanConvergingSpriteBody *body;
+    ReturningSpriteEffect *body;
     SpriteFrameState *sprite;
     u16 sprite_flags;
 
@@ -177,9 +177,9 @@ void create_converging_fading_sprite(
             origin->position->z.w.i + offset_z - 20;
 
         body = NODE_BODY(node);
-        body->target_x = origin->position->x.w.i;
-        body->target_y = origin->position->y.w.i;
-        body->target_z = origin->position->z.w.i;
+        body->origin_x = origin->position->x.w.i;
+        body->origin_y = origin->position->y.w.i;
+        body->origin_z = origin->position->z.w.i;
         body->velocity_x = -(offset_x << 16) / (duration / 8) / 2;
         body->velocity_y = -(offset_y << 16) / (duration / 8) / 2;
         body->velocity_z = -(offset_z << 16) / (duration / 8) / 2;
@@ -188,8 +188,8 @@ void create_converging_fading_sprite(
         body->acceleration_z = -(offset_z << 16) / (duration / 8) / 4;
 
         body->effect_id = effect_id;
-        body->remaining = duration;
-        body->duration = duration;
+        body->fade = duration;
+        body->fade_duration = duration;
         register_node(node, project_sprite_chain);
 
         sprite = node->sprite;
@@ -198,7 +198,7 @@ void create_converging_fading_sprite(
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        body->base_color.word = color;
+        body->color.word = color;
         body->initial_color = color;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
@@ -329,7 +329,7 @@ void update_snowman_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
                 SELECT_VIEW_FRAMES(sprite, snowman_idle_hop_direction_frames, actor_copy->creature.facing);
                 advance_sprite_animation_and_textures(sprite);
                 actor->action_work.parts.ticks = 6;
-                actor->height_offset.value += WORLD_UNITS(-32);
+                actor->height_offset.v += WORLD_UNITS(-32);
                 position->velocity_z.v = 0;
                 actor->fall_ticks = 0;
             }
@@ -397,20 +397,20 @@ void update_snowman_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
         position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     }
-    actor->height_offset.value += position->velocity_z.v;
+    actor->height_offset.v += position->velocity_z.v;
 
     if (!(actor->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                       actor_copy->creature.ground_height - HEIGHT_STEP));
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor_copy->creature.ground_height;
-            if (actor->height_offset.parts.high + ground_height < floor_height) {
+            if (actor->height_offset.w.i + ground_height < floor_height) {
                 actor_copy->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    actor->height_offset.value = 0;
+                    actor->height_offset.v = 0;
                 } else {
-                    actor->height_offset.parts.high = floor_height - ground_height;
+                    actor->height_offset.w.i = floor_height - ground_height;
                 }
                 position->velocity_z.v = 0;
                 actor_copy->creature.state_flags |= ACTOR_GROUNDED;
@@ -421,7 +421,7 @@ void update_snowman_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
                 actor_copy->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                               actor_copy->creature.ground_height - HEIGHT_STEP));
-                actor->height_offset.parts.high += actor_copy->creature.ground_height - floor_height;
+                actor->height_offset.w.i += actor_copy->creature.ground_height - floor_height;
                 actor_copy->creature.ground_height = floor_height;
             }
         } else {
@@ -431,7 +431,7 @@ void update_snowman_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
         actor_copy->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = actor_copy->creature.ground_height + actor->height_offset.parts.high;
+    position->z.w.i = actor_copy->creature.ground_height + actor->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -577,7 +577,7 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *position, Sp
     }
 
     if (body->action_id != ACTOR_STATE_WALK) {
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         position->velocity_z.v = 0;
         body->fall_ticks = 0;
     }
@@ -774,7 +774,7 @@ void begin_snowman_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = ACTOR_HOP_TAKE_OFF;
     SELECT_VIEW_FRAMES(sprite, snowman_hop_start_direction_frames, actor->creature.facing);
-    body->height_offset.value = 0;
+    body->height_offset.v = 0;
     position->velocity_z.v = 0;
     body->fall_ticks = 0;
 }
@@ -900,7 +900,7 @@ void walk_snowman_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite_alias, actor) > 0) {
             body->action_callback.handler = update_snowman_turn;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
         }
     }
 }
@@ -934,7 +934,7 @@ void update_snowman_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->action_count;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = position->x.w.i;
@@ -953,13 +953,13 @@ void update_snowman_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
-        height = body->height_offset.value;
+        height = body->height_offset.v;
         arc_offset = body->action_data.height;
         height += arc_offset;
         next_move_ticks = --body->action_count;
-        body->height_offset.value = height;
+        body->height_offset.v = height;
         if (next_move_ticks < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -2026,12 +2026,12 @@ void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *pos
             return;
         }
     } else {
-        game_work->view.tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / task->ticks;
-        game_work->view.tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / task->ticks;
-        game_work->view.tint.parts.b +=
-            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / task->ticks;
+        game_work->view.tint.c.r +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.r) / task->ticks;
+        game_work->view.tint.c.g +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.g) / task->ticks;
+        game_work->view.tint.c.b +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.c.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {
@@ -2060,7 +2060,7 @@ void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, Spr
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(&snowman_image_commands, snowman_image_load_done, IMAGE_QUEUE_READ);
-        body->tail.scratch.snowman.unk_AC = 0;
+        body->tail.scratch.replacement.unk_AC = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
     /* fallthrough */
@@ -2096,12 +2096,12 @@ void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        game_work->view.tint.parts.r +=
-            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
-        game_work->view.tint.parts.g +=
-            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
-        game_work->view.tint.parts.b +=
-            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.c.r +=
+            (target_color->r - game_work->view.tint.c.r) / body->action_timer;
+        game_work->view.tint.c.g +=
+            (target_color->g - game_work->view.tint.c.g) / body->action_timer;
+        game_work->view.tint.c.b +=
+            (target_color->b - game_work->view.tint.c.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;
@@ -2112,7 +2112,7 @@ void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, Spr
         }
         node->update_callback = restore_snowman_scene_tint;
         register_node(node, project_snowman_sprite_chain);
-        body->tail.scratch.snowman.tint_effect = node;
+        body->tail.scratch.replacement.tint_effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         snowman_sprite_vertex_y_offset = -2;
@@ -2139,7 +2139,7 @@ void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, Spr
                 spawn_randomized_oscillating_effect(body, position, sprite, actor);
             }
         }
-        node = body->tail.scratch.snowman.tint_effect;
+        node = body->tail.scratch.replacement.tint_effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             body->action_phase++;

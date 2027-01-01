@@ -166,7 +166,7 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
                     grid->entries[entry_index].height = 0;
                 }
                 grid->spell = body;
-                grid->stage = 0;
+                grid->stage = GRID_SURFACE_INIT;
             }
             body->ticks_left = 61;
             body->effect.phase++;
@@ -399,12 +399,12 @@ static void update_directional_grid_segments(DirectionalGridEffectBody *effect) 
 
     effect->stage_ticks--;
     switch (effect->stage) {
-    case 0:
+    case GRID_SURFACE_INIT:
         effect->stage_ticks = 0;
         effect->color = 0;
         effect->stage++;
                         /* fallthrough */
-    case 1: {
+    case GRID_SURFACE_BRIGHTEN: {
         s32 color = effect->color;
         s32 phase = effect->stage_ticks;
         color += 0xC0C0C;
@@ -417,7 +417,7 @@ static void update_directional_grid_segments(DirectionalGridEffectBody *effect) 
         }
         return;
     }
-    case 2:
+    case GRID_SURFACE_SPIN_AND_FADE:
         segment_index = GRID_INNER_RING;
         base_speed = 0xD0;
         while (segment_index >= 0) {
@@ -448,7 +448,7 @@ static void update_directional_grid_segments(DirectionalGridEffectBody *effect) 
             return;
         }
         return;
-    case 3:
+    case GRID_SURFACE_REMOVE:
         NODE_MARK_REMOVE(effect);
         return;
     default:

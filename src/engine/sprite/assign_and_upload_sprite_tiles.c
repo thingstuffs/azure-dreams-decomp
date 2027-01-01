@@ -13,10 +13,10 @@ void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle
     record = records;
     image_ref_ptr = image_ref;
     data_offset_ptr = (s32 *)record;
-    assign_position = operation_flags & 2;
-    upload_image = operation_flags & 1;
+    assign_position = operation_flags & SPRITE_TILE_PLACE;
+    upload_image = operation_flags & SPRITE_TILE_UPLOAD;
     while (1) {
-        if ((record->flags & 0x60) == 0) {
+        if ((record->flags & (SPRITE_PART_CALLBACK | SPRITE_PART_OTHER_PAGE)) == 0) {
             data_offset_ptr--;
             if (assign_position != 0) {
                 assign_sprite_pack_position(record, *image_ref_ptr);
@@ -25,7 +25,7 @@ void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle
                 upload_tile_texture(record, *image_ref_ptr, *data_offset_ptr);
             }
         }
-        if ((record->flags & 0x80) != 0) {
+        if ((record->flags & SPRITE_PART_LAST) != 0) {
             record++;
             break;
         }

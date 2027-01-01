@@ -40,7 +40,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect) {
     POLY_G4 *slot;
     DR_MODE *draw_packet;
 
-    params = effect->parameters;
+    params = effect->spawner;
     angle = params->angle;
     base_x = (u16)params->base_x;
     base_phase_x = params->camera_x;
@@ -78,7 +78,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect) {
 
         intensity = (intensity * wave_sum) / 36864;
         intensity =
-            (intensity * effect->parameters->intensity_scale) / ONE;
+            (intensity * effect->spawner->intensity_scale) / ONE;
         intensity /= 4;
 
         triangle->b1 = intensity;

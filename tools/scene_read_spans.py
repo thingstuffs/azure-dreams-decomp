@@ -455,10 +455,11 @@ SPELL_MODULE_FIRST_LBA = 0x607f
 SPELL_MODULE_BASE = 0x80024000
 SPELL_MODULE_SELECTOR = 3
 SPELL_MODULE_ENTRY_WORD = 'dungeon/D_81994800'
+# An entry word with a row of its own, or the entry routine whose file also holds the word.
 PRIMARY_SPELL_MODULE_ENTRIES = {
-    4: 'dungeon/D_81826800',
+    4: 'dungeon/func_81826804',
     10: 'dungeon/D_8184A800',
-    25: 'dungeon/D_818A4800',
+    25: 'dungeon/func_818A4FD4',
 }
 # Magic-ball item IDs whose callback is registered at the disc header's target.
 MAGIC_BALL_SPELL_ENTRIES = {
@@ -1562,8 +1563,11 @@ def check_spell_module_reads(records, executable, volume, registry, read):
         payload = read('dungeon', start, size)
         address, = struct.unpack_from('<I', payload)
         offset = address - SPELL_MODULE_BASE
+        joined = bank in words and registry.get(words[bank], {}).get('row_kind') != 'data'
         if bank in ball_entries:
             owner = ball_entries[bank]
+        elif joined:
+            owner = words[bank]
         else:
             word = registry.get(words[bank], {})
             if (word.get('kind') != 'overlay' or word.get('container') != 'dungeon'
@@ -1574,8 +1578,11 @@ def check_spell_module_reads(records, executable, volume, registry, read):
                 raise ValueError(f'Dungeon spell module entry in bank {bank} differs from its registered body')
             owner = word.get('owner')
         body = registry.get(owner)
-        if (not 4 <= offset < size or offset % 4
-                or not registered_body_matches(body, address, start + offset, size - offset)):
+        matches = registered_body_matches(body, address, start + offset, size - offset)
+        if joined and offset == 4 and not matches:
+            # The row of a routine right after the word starts at the bank and holds both.
+            matches = registered_body_matches(body, SPELL_MODULE_BASE, start, size) and body['size'] > offset
+        if not 4 <= offset < size or offset % 4 or not matches:
             raise ValueError(f'Dungeon spell module entry in bank {bank} differs from its registered body')
         if bank in ball_entries and owner in MAGIC_BALL_SPELL_ENTRY_WORDS:
             word = registry.get(MAGIC_BALL_SPELL_ENTRY_WORDS[owner], {})

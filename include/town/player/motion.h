@@ -75,7 +75,7 @@ void init_motion_action(struct TownPlayerRecord *entity, struct ObjectPosition *
 extern u8 *motion_interpolation_direction_frames[];
 extern IntVector3 player_halfway_target;
 
-/* no_op_town_player_update.c */
+/* player.c */
 void noop_update(void);
 
 #endif

@@ -180,7 +180,7 @@ void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             position->y.w.i += offset.vy;
             height_offset = offset.vz;
             body->tail.scratch.cyclone.offset = height_offset;
-            body->height_offset.parts.high =
+            body->height_offset.w.i =
                 position->z.w.i - actor->creature.ground_height +
                 height_offset / 2;
         }
@@ -197,7 +197,7 @@ void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer >= 0) {
             sprite->scale_x = sprite->scale_y = sprite->scale_y + 0x100;
-            body->height_offset.parts.high += body->tail.scratch.cyclone.offset >> 4;
+            body->height_offset.w.i += body->tail.scratch.cyclone.offset >> 4;
             return;
         }
         body->tail.scratch.cyclone.timer = 4;
@@ -250,7 +250,7 @@ void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             removal_flags = object_removal_flags;
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             child = body->action_work.effect_node;
             child_flags = child->flags | NODE_REMOVE;
             object_removal_flags = removal_flags | OBJECT_REMOVE_PENDING;

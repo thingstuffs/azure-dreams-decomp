@@ -13,7 +13,7 @@ typedef struct ExpandShrinkEffectBody {
     u8 pad_00[0x1C];
     s16 phase;
     u8 pad_1E[0x6];
-    s16 timer;
+    s16 shrink_ticks_left;
     s16 duration;
     u8 pad_28[0x18];
     ActorRecord *actor;

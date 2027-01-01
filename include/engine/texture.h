@@ -7,6 +7,8 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
+#define SPRITE_RESOURCE_PURGE 0x1
+
 /* One of the six resident sprite resource slots.  register_and_upload_three_slot_sprite_resource and register_and_upload_sprite_resource
  * store the loaded resource block (the get_sprite_resource_slot_buffer block that get_resource_block_index_from_address
  * maps back to the slot index) and its type id; the purge passes set bit 0 of flags, clear_marked_slot_entries zeroes

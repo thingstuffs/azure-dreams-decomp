@@ -60,14 +60,14 @@ void submit_script_with_registered_context(const char *text) {
     message_command_start_index = start_index;
     header_index = write_index;
     command_word = packed_opcodes;
-    script_message_command_words[write_index].word = command_word;
+    script_message_command_words[write_index].packed_script_bytes = command_word;
     message_command_write_index = header_index + 1;
     append_message_text_pointer(text);
 
     next_index = message_command_write_index;
     write_index = next_index;
     park_index = write_index;
-    script_message_command_words[park_index].word = SCRIPT_OP_PARK;
+    script_message_command_words[park_index].packed_script_bytes = SCRIPT_OP_PARK;
     next_index = write_index + 1;
     message_command_write_index = next_index;
     submit_index = message_command_start_index;
@@ -88,12 +88,12 @@ void clear_win_sw0_resident_bit(void) {
 void show_message_and_wait_button(const char *text) {
     message_command_write_index &= MESSAGE_SCRIPT_START_MASK;
     message_command_start_index = message_command_write_index;
-    script_message_command_words[message_command_write_index++].word =
+    script_message_command_words[message_command_write_index++].packed_script_bytes =
         SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     append_message_text_pointer(text);
-    script_message_command_words[message_command_write_index++].word =
+    script_message_command_words[message_command_write_index++].packed_script_bytes =
         SCRIPT_BYTES(SCRIPT_OP_WAIT_BUTTON, SCRIPT_OP_SET_FLAG, sn_win_sw0, 0);
-    script_message_command_words[message_command_write_index++].word = SCRIPT_OP_END_MESSAGE;
+    script_message_command_words[message_command_write_index++].packed_script_bytes = SCRIPT_OP_END_MESSAGE;
     set_script_record_buffer(script_message_command_words[message_command_start_index].bytes);
 }
 
@@ -199,7 +199,7 @@ void enqueue_script_message_command(void) {
     slot = &script_message_command_words[slot_index];
     message_command_write_index = slot_index;
     message_command_start_index = slot_index;
-    slot->word = 1;
+    slot->packed_script_bytes = SCRIPT_OP_END_MESSAGE;
     message_command_write_index = slot_index + 1;
     set_script_record_buffer(slot->bytes);
     request_script_reset_if_objects_present();

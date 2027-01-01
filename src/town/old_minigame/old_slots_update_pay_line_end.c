@@ -20,7 +20,7 @@ void old_slots_update_pay_line_end(IndicatorChild *control, ObjectPosition *posi
         sprite->color.word = COLOR_NEUTRAL;
     }
 
-    if (control->use_first != 0) {
+    if (control->use_first != PAY_LINE_HIGH_X) {
         position->x.w.i = source->first.vx;
         position->y.w.i = source->first.vy;
         position->z.w.i = source->first.vz;

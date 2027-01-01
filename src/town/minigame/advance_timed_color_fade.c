@@ -16,19 +16,19 @@ void update_timed_color_fade(KeimaFadeState *effect, ObjectPosition *unused_posi
     frames_left = effect->delay - 1;
     effect->delay = frames_left;
     switch (phase) {
-    case 0:
+    case KEIMA_TIMED_BRIGHTEN:
         effect->color += 0x40404;
         if ((s16)effect->delay < 0) {
             effect->delay = 270;
             effect->phase++;
         }
         break;
-    case 1:
+    case KEIMA_TIMED_HOLD:
         if (frames_left < 0) {
             effect->phase = phase_value + 1;
         }
         break;
-    case 2:
+    case KEIMA_TIMED_DIM:
         effect->color += 0xFFF7F7F8;
         if (effect->color <= 0x80808) {
             NODE_MARK_REMOVE(effect);

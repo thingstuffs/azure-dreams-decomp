@@ -44,7 +44,7 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             audio_voice_records[voice_id].tone_pan = AUDIO_PAN_CENTER;
             audio_voice_records[voice_id].left_volume = left_volume << 7;
             audio_voice_records[voice_id].index = voice_id;
-            audio_voice_records[voice_id].active = 1;
+            audio_voice_records[voice_id].slot_state = VOICE_SLOT_IN_USE;
             audio_voice_records[voice_id].center_note = center_note;
             audio_voice_records[voice_id].center_fine = center_fine;
             audio_voice_records[voice_id].note = pitch;

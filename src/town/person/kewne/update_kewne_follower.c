@@ -28,7 +28,7 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
         return;
     }
 
-    load_position_history_entry(last_position, 0);
+    load_position_history_entry(last_position, FOLLOWER_NEWEST);
     if (last_position[0].w.i != view_reference_entity.x.w.i || last_position[1].w.i != view_reference_entity.y.w.i ||
         last_position[2].w.i != view_reference_entity.z.w.i || is_runtime_script_or_map_change_pending() != 0 ||
         (work->controller.held & PAD_DIRECTIONS) != 0) {

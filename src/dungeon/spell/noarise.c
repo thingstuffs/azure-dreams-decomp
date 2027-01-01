@@ -200,13 +200,13 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
             if (effect != NULL) {
                 body = NODE_BODY(effect);
                 effect->update_callback = animate_jittering_five_point_effect;
-                body->timer48 = index;
+                body->delay_or_frame = index;
                 body->points[0].x = motion_arg->x.w.i;
                 body->points[0].y = motion_arg->y.w.i;
                 body->points[0].z = motion_arg->z.w.i;
                 body->width_divisor = 3;
                 body->owner = action;
-                body->state4A = NOARISE_JITTER_WAIT_INIT;
+                body->strip_phase = NOARISE_JITTER_WAIT_INIT;
             }
         }
         action->wait_ticks = 8;
@@ -244,7 +244,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
                     body->points[index].z = body->points[index - 1].z - ((rand() & 0x1F) + 20);
                 }
                 body->owner = action;
-                body->state4A = 0;
+                body->strip_phase = 0;
             }
         }
         action->wait_ticks--;
@@ -428,10 +428,10 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect) {
     s32 z_step;
 
     effect->owner->flags |= SPELL_PART_ALIVE;
-    switch (effect->state4A) {
+    switch (effect->strip_phase) {
     case NOARISE_JITTER_WAIT_INIT:
-        effect->timer48--;
-        if ((s16)effect->timer48 > 0) {
+        effect->delay_or_frame--;
+        if ((s16)effect->delay_or_frame > 0) {
             return;
         }
         entity_base = NODE_HEADER(effect);
@@ -443,7 +443,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect) {
         effect->clut = clut;
         effect->tex_width = effect->tex_height = EFFECT_STRIP_CELL_SPAN;
         effect->tex_u = EFFECT_STRIP_U_ORIGIN;
-        effect->timer48 = 0;
+        effect->delay_or_frame = 0;
         effect->tex_v = 0;
         effect->z_step = -0x1C;
         do {
@@ -452,11 +452,11 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect) {
             effect->points[point_index].z = effect->points[0].z + effect->z_step * point_index;
             point_index++;
         } while (point_index < NOARISE_POINT_COUNT);
-        effect->state4A++;
+        effect->strip_phase++;
         return;
     case NOARISE_JITTER_ANIMATE:
         point_index = 1;
-        if ((s16)effect->timer48 < 6) {
+        if ((s16)effect->delay_or_frame < 6) {
             do {
                 jitter_coord = effect->points[0].x + rand() % 95 - 0x30;
                 effect->points[point_index].x = jitter_coord;
@@ -473,18 +473,18 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect) {
         for (point_index = 1; point_index < NOARISE_POINT_COUNT; point_index++) {
             effect->points[point_index].z = effect->points[0].z + effect->z_step * point_index;
         }
-        jitter_coord = effect->timer48;
+        jitter_coord = effect->delay_or_frame;
         z_step = (u16)effect->z_step;
         jitter_coord++;
-        effect->timer48 = jitter_coord;
+        effect->delay_or_frame = jitter_coord;
         jitter_coord <<= 1;
         z_step -= jitter_coord;
         effect->z_step = z_step;
-        effect->tex_u = ((effect->timer48 & NOARISE_COLUMN_MASK) << 5) + EFFECT_STRIP_U_ORIGIN;
-        effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
-        if ((s16)effect->timer48 >= 8) {
+        effect->tex_u = ((effect->delay_or_frame & NOARISE_COLUMN_MASK) << 5) + EFFECT_STRIP_U_ORIGIN;
+        effect->tex_v = ((s16)effect->delay_or_frame >> 2) << 5;
+        if ((s16)effect->delay_or_frame >= 8) {
             effect->color.word = 0;
-            effect->state4A++;
+            effect->strip_phase++;
             return;
         }
         effect->color.word -= 0x101010;
@@ -504,12 +504,12 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
     owner->flags |= SPELL_PART_ALIVE;
     object->clut =
         GetClut((rand() & NOARISE_FADE_CLUT_MASK) * 0x10, EFFECT_PALETTE_ROW_Y);
-    fade_state = object->state4A;
+    fade_state = object->strip_phase;
     switch (fade_state) {
     case 0:
         if (object->color.c.r < 0x31U) {
             object->color.word = 0;
-            object->state4A++;
+            object->strip_phase++;
             return;
         }
         object->color.word -= 0x303030;

@@ -11,7 +11,8 @@ s32 count_familiars_for_strength_talent(struct ActorRecord *entity);
 struct ActorRecord;
 s32 is_actor_equipment_rustproof(struct ActorRecord *actor);
 s16 find_replaced_familiar_slot(struct ActorRecord *target_actor);
-void *choose_fusion_form_and_element(struct ActorRecord *first, struct ActorRecord *second, s16 *out_mask);
+struct ActorRecord *choose_fusion_form_and_element(struct ActorRecord *first, struct ActorRecord *second,
+                                                   s16 *out_mask);
 
 #include "shared/entity.h"
 #include "dungeon/actor/lifecycle.h"
@@ -26,7 +27,8 @@ void init_object_with_seven_tick_counter(TownObjectRecord *object, ObjectPositio
 void init_object_with_six_tick_counter(struct TownObjectRecord *object, ObjectPosition *unused_position,
                                        struct SpriteFrameState *sprite);
 
-void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, struct ActorRecord *target);
+struct ObjectNodeHeader *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index,
+                                                          struct ActorRecord *target);
 
 extern SpritePartCommand offset_sprite_object_source;
 extern TownAnimationSource short_countdown_heading_entries[];
@@ -34,7 +36,7 @@ extern TownAnimationSource long_countdown_heading_entries[];
 
 struct OffsetSpritePulseBody;
 
-void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor);
+struct ObjectNodeHeader *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor);
 
 struct ObjectPosition;
 
@@ -47,7 +49,7 @@ void reset_fur_sweeping_animations_after_countdown(struct TownObjectRecord *, st
                                                    struct SpriteFrameState *);
 void reset_mia_tables_after_countdown(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-void apply_actor_status_effect(ActorRecord *actor, s32 status_type);
+void apply_actor_status_effect(ActorRecord *actor, s16 status_type);
 
 struct TownPlayerRecord;
 void init_radial_effects_action(struct TownPlayerRecord *player, ObjectPosition *unused_position,

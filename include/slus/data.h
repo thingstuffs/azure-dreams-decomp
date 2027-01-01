@@ -80,7 +80,6 @@ extern s32 audio_sequence_task_phase;
 extern s32 audio_sequence_active_division;
 extern s8 audio_sequence_track_tag[];
 extern int audio_timer_service_state[3];
-extern u8 audio_staging_storage[];
 extern s32 audio_timer_event_handle;
 extern short audio_voice_drain_suppressed[5];
 extern u8 *mia_initial_speaker_name[];
@@ -228,7 +227,7 @@ extern s32 sequence_header_word;
 extern u8 session_default_kewne_name[10];
 extern u8 session_default_player_name[10];
 /* Two words describing the CD read for the movie overlay. */
-extern u32 resource_read_descriptors[2];
+extern CdReadCommand resource_read_descriptors;
 extern s8 movie_overlay_loaded;
 extern CdCueSequenceFrame sixteen_sprite_sequence_source[];
 extern s32 sound_ram_reserved_sizes[9];
@@ -283,7 +282,7 @@ extern s32 audio_timer_setup_guard;
 /* The timer update enable flag is one word. The padding is on purpose: without it the two functions that read the flag
  * do not match. */
 typedef struct AudioTimerUpdateEnabled {
-    s32 value;
+    s32 sequence_and_voice_updates_enabled;
     s32 pad[2];
 } AudioTimerUpdateEnabled;
 

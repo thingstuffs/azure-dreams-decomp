@@ -3,6 +3,15 @@
 
 #include "common.h"
 #include "shared/animation_views.h"
+#include "shared/vector.h"
+
+/* A tile of the map, packed in one word.
+ * UNION: update_warp_projectile_and_water_hits writes the halves of current_tile, compares both tiles as one word and then
+ * copies the halves of current_tile to previous_tile. */
+typedef union PackedTileCoords {
+    s32 word;
+    SignedPair16 parts;
+} PackedTileCoords;
 
 /* The body installed by create_linked_sprite_pieces and updated by
  * update_warp_projectile_and_water_hits. The first 0x20 bytes are animation state. */
@@ -18,15 +27,7 @@ typedef struct LinkedWarpProjectileBody {
     s16 animation_end;
     s16 animation_start;
     u8 pad_3A[0x2];
-    /* UNION: gaia_shoot.c:update_warp_projectile_and_water_hits writes the halves of current_tile, compares both tiles
-     * as one word and then copies the halves of current_tile to previous_tile. */
-    union {
-        s32 packed;
-        struct {
-            s16 x;
-            s16 y;
-        } tile;
-    } current_tile, previous_tile;
+    PackedTileCoords current_tile, previous_tile;
     u16 hit_direction;
     s16 tiles_left;
     s16 piece_index;

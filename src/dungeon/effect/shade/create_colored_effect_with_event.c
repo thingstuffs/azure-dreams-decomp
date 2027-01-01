@@ -51,7 +51,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
         sprite_entries = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, sprite_entries, 0);
-        sound = sound_id & 0xFFFF;
+        sound = sound_id;
         if (sound != 0) {
             play_sound_if_enabled(sound);
         }

@@ -1,0 +1,27 @@
+{
+  "module": "dungeon_lesleep_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "lesleep.c",
+    "module_index": 134249
+  },
+  "members": [
+    "dungeon/func_818F2800",
+    "dungeon/func_818F3098",
+    "dungeon/func_818F30EC",
+    "dungeon/func_818F333C",
+    "dungeon/func_818F336C",
+    "dungeon/func_818F33BC",
+    "dungeon/func_818F34E4",
+    "dungeon/func_818F37A4"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x1912800..0x1918800 is loaded as one unit to 0x80024000 (load record img_1913098_80024898), and its first word points to update_lesleep_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x191284C..0x1914170 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

@@ -34,7 +34,7 @@ typedef struct CachedFamiliarPrompt {
     ItemMenuDisplayLinks links;
     ItemMenuPart **parts;
     void *resources[PROMPT_RESOURCE_SLOTS];
-    void (*previous_update)();
+    void (*previous_update)(struct CachedFamiliarPrompt *prompt);
 } CachedFamiliarPrompt;
 
 /* CachedFamiliarPrompt.available_slot_mask records which collar slots can be selected. */

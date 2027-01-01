@@ -46,7 +46,7 @@ void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
         body->action_phase++;
                         /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         sprite->scale_x = ONE * 3 / 4;
         sprite->scale_y = ONE * 5 / 4;
         move_frames = body->action_count;
@@ -65,13 +65,13 @@ void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
-        height = body->height_offset.value;
+        height = body->height_offset.v;
         height_offset = body->action_data.height;
         height += height_offset;
         frame_count = --body->action_count;
-        body->height_offset.value = height;
+        body->height_offset.v = height;
         if (frame_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;

@@ -1,3 +1,4 @@
+/* Floor layout loading, random room and corridor generation, and special room placement. */
 #include "dungeon/level/room_flags.h"
 #include "script_symbols.h"
 #include "shared/dungeon_item_entries.h"
@@ -11,7 +12,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/game_state.h"
 #include "dungeon/level/tile_flags.h"
-/* Floor layout loading, random room and corridor generation, and special room placement. */
 #include "shared/dungeon_status.h"
 #include "dungeon/level/floor_object_position_entry.h"
 #include "dungeon/level/generate.h"
@@ -88,26 +88,15 @@ void clear_dungeon_room_flags(void) {
  * map's edge. */
 s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 height) {
     MapGrid *config;
-    s32 shifted_x;
-    s32 shifted_width;
     s32 row;
     s32 rows_left;
 
     row = start_y;
-    if (row <= 0) {
+    if (row <= 0 || start_x <= 0) {
         return GEN_RECT_OUT_OF_BOUNDS;
-    }
-    shifted_x = start_x << 16;
-    if ((shifted_x >> 16) <= 0) {
-        goto ret_err;
     }
     config = &g_game_work.map;
-    if (row + height >= (1 << config->shiftY)) {
-        return GEN_RECT_OUT_OF_BOUNDS;
-    }
-    shifted_width = width << 16;
-    if ((shifted_x >> 16) + (shifted_width >> 16) >= (1 << config->shiftX)) {
-ret_err:
+    if (row + height >= (1 << config->shiftY) || start_x + width >= (1 << config->shiftX)) {
         return GEN_RECT_OUT_OF_BOUNDS;
     }
     rows_left = height;
@@ -115,8 +104,8 @@ ret_err:
         s32 cols_left;
         s32 x;
 
-        cols_left = shifted_width >> 16;
-        x = shifted_x >> 16;
+        cols_left = width;
+        x = start_x;
         while (cols_left > 0) {
             DungeonGenerationCell *cell;
 
@@ -407,7 +396,7 @@ s16 count_unblocked_cells_in_generation_region(s16 entry_index) {
     return count;
 }
 
-/* Initial best_value in find_lowest_eligible_surface. */
+/* Initial best_height in find_lowest_eligible_surface. */
 #define ROOM_SAMPLE_UNSET (-512) /* No eligible surface has improved the starting height yet */
 
 /* Finds the lowest floor among a room's eligible tiles, stores that tile and returns its height, or 512 if none
@@ -1084,7 +1073,8 @@ void mark_carried_kewne_as_first_visit(void) {
     }
 }
 
-/* Loads a sound resource into the alternate buffer and optionally starts its sound set. */
+/* Return early for the current stream. Otherwise prepare the other buffer and load the sound set as needed.
+ * Activation selects its markers. Preloading restores the previous buffer index. */
 s32 load_sound_stream_into_alternate_buffer(s16 object_index, s16 sound_set_index, s16 activate) {
     s32 activate_tail_test;
     u16 saved_buffer_index = 0;
@@ -1253,10 +1243,10 @@ void fill_inactive_interior_cells(s16 value) {
     generation_cells[((s16) sy << (map)->shiftX) + (s16) sx].height = generate_random_value() & ROOM_BASE_HEIGHT_MASK; \
 }
 
-/* Side count and byte stride of each packed conn entry. */
+/* Number of sides and byte stride of each packed side_exits entry. */
 #define ROOM_SIDE_COUNT 4 /* Use one exit byte per side and try all sides before changing rooms */
 
-/* Packed initial exit allowances in conn for a newly placed room. */
+/* Initial exit allowances in side_exits for a newly placed room. */
 #define ROOM_EXITS_INITIAL 0x01010101 /* Allow one exit on each of the four sides */
 
 /* Possible lengths of either room grid axis in generate_floor_layout. */
@@ -1266,7 +1256,7 @@ enum RoomGridExtent {
     ROOM_GRID_MAX_AXIS = 4, /* Use the full grid extent on ordinary rolls */
 };
 
-/* Capacity of flags and conn in generate_floor_layout. */
+/* Capacity of slot_marks and side_exits in generate_floor_layout. */
 #define ROOM_GRID_CAPACITY 16 /* Reserve a slot for each cell of the largest room grid */
 
 /* Builds random rooms and connecting corridors, returning 1 when a corridor requires a retry. */
@@ -1548,8 +1538,8 @@ void reset_generation_link_scratch(void) {
 
 /* C89 default promotions keep the public final argument a word while this
  * definition gives the filter its original signed-halfword view. */
-/* Searches outward for an eligible unlinked room, updating direction and blocked-search limits, or
-   returns -1. */
+/* Search outward for a slot with links left and no direct link to the source room. Track blocked paths
+ * and update the facing on a side turn. Return the slot index or -1. */
 s16 search_outward_for_eligible_tile(facing, origin_x, origin_y, tiles, exits, radius, filter_arg)
 s16 *facing;
 s32 origin_x, origin_y;
@@ -1844,15 +1834,15 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
     if (is_value_within_inclusive_bounds(edge_cell->kind, CELL_KIND_ROOM_EDGE_RIGHT, CELL_KIND_ROOM_EDGE_TOP)) {
         edge_cell->kind = (inner_cell->flags >> 1) + (travel_dir / 2) * (FLOOR_STEP_COUNT / 2) + CELL_KIND_EDGE_EXIT;
         edge_cell->height = inner_cell->height - ((inner_cell->flags & 1) << 5);
-        if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
-            edge_cell->height += HOLE_DEPTH;
+        if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
+            edge_cell->height += PILLAR_BASE_DEPTH;
         }
     }
     if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_FLOOR, CELL_KIND_FLOOR_LAST)) {
         inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-    } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
+    } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
         inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-        inner_cell->height += HOLE_DEPTH;
+        inner_cell->height += PILLAR_BASE_DEPTH;
     }
 
     cursor_x = src_x + dir_step_x[(travel_dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
@@ -1863,15 +1853,15 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
     if (is_value_within_inclusive_bounds(edge_cell->kind, CELL_KIND_ROOM_EDGE_RIGHT, CELL_KIND_ROOM_EDGE_TOP)) {
         edge_cell->kind = (inner_cell->flags >> 1) + (travel_dir / 2) * (FLOOR_STEP_COUNT / 2) + CELL_KIND_EDGE_EXIT;
         edge_cell->height = inner_cell->height - ((inner_cell->flags & 1) << 5);
-        if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
-            edge_cell->height += HOLE_DEPTH;
+        if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
+            edge_cell->height += PILLAR_BASE_DEPTH;
         }
     }
     if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_FLOOR, CELL_KIND_FLOOR_LAST)) {
         inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-    } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
+    } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
         inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-        inner_cell->height += HOLE_DEPTH;
+        inner_cell->height += PILLAR_BASE_DEPTH;
     }
 
     if (dungeon_rooms[dest_idx].active) {
@@ -1887,15 +1877,15 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
             edge_cell->kind =
                 (inner_cell->flags >> 1) + (dest_out_dir / 2) * (FLOOR_STEP_COUNT / 2) + CELL_KIND_EDGE_EXIT;
             edge_cell->height = inner_cell->height - ((inner_cell->flags & 1) << 5);
-            if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
-                edge_cell->height += HOLE_DEPTH;
+            if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
+                edge_cell->height += PILLAR_BASE_DEPTH;
             }
         }
         if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_FLOOR, CELL_KIND_FLOOR_LAST)) {
             inner_cell->kind = inner_cell->flags + (dest_out_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-        } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
+        } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
             inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-            inner_cell->height += HOLE_DEPTH;
+            inner_cell->height += PILLAR_BASE_DEPTH;
         }
 
         cursor_x = dest_x + dir_step_x[(dest_out_dir - DIRECTION_QUARTER_TURN) & DIRECTION_MASK];
@@ -1907,15 +1897,15 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
             edge_cell->kind =
                 (inner_cell->flags >> 1) + (dest_out_dir / 2) * (FLOOR_STEP_COUNT / 2) + CELL_KIND_EDGE_EXIT;
             edge_cell->height = inner_cell->height - ((inner_cell->flags & 1) << 5);
-            if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
-                edge_cell->height += HOLE_DEPTH;
+            if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
+                edge_cell->height += PILLAR_BASE_DEPTH;
             }
         }
         if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_FLOOR, CELL_KIND_FLOOR_LAST)) {
             inner_cell->kind = inner_cell->flags + (dest_out_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-        } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_HOLE, CELL_KIND_HOLE_LAST)) {
+        } else if (is_value_within_inclusive_bounds(inner_cell->kind, CELL_KIND_PILLAR, CELL_KIND_PILLAR_LAST)) {
             inner_cell->kind = inner_cell->flags + (travel_dir / 2) * FLOOR_STEP_COUNT + CELL_KIND_FLOOR_EXIT;
-            inner_cell->height += HOLE_DEPTH;
+            inner_cell->height += PILLAR_BASE_DEPTH;
         }
     }
 
@@ -2053,7 +2043,7 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
     end_x_distance_or_heading -= current_x;
     dir = (u16)start->dir;
     end_x_distance_or_heading = __builtin_abs(end_x_distance_or_heading);
-    rangeX = end_x_distance_or_heading - 4;
+    rangeX = end_x_distance_or_heading - CORRIDOR_BEND_MARGIN;
     gw = &g_game_work;
     dirSlot = dir;
     dstY = dest->y;
@@ -2063,8 +2053,8 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
         rangeX = 1;
     }
     bend_x = rangeX;
-    if (bend_x >= 5) {
-        bend_x = 4;
+    if (bend_x > CORRIDOR_BEND_MARGIN) {
+        bend_x = CORRIDOR_BEND_MARGIN;
     }
     rangeX -= bend_x;
     if (rangeX <= 0) {
@@ -2072,13 +2062,13 @@ s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *de
     }
 
     dest_row = dstY;
-    rangeY = __builtin_abs(dest_row - cy) - 4;
+    rangeY = __builtin_abs(dest_row - cy) - CORRIDOR_BEND_MARGIN;
     if (rangeY <= 0) {
         rangeY = 1;
     }
     bend_y = rangeY;
-    if (bend_y >= 5) {
-        bend_y = 4;
+    if (bend_y > CORRIDOR_BEND_MARGIN) {
+        bend_y = CORRIDOR_BEND_MARGIN;
     }
     rangeY -= bend_y;
     if (rangeY <= 0) {
@@ -2368,7 +2358,7 @@ void generate_room_until_connected(DungeonRoom *region, s16 room_index) {
     mask_generation_cell_rect(region->x, region->y, region->w, region->h, GENERATION_STEP_MASK);
 }
 
-/* Changes tile kind, height, and flags at a randomly chosen coordinate parity within the room. */
+/* Stands a pillar on every second tile of every second row of the room. */
 void lower_blocked_tile_grid_in_room(DungeonRoom *rect, s32 room_index) {
     MapGrid *dungeon = &g_game_work.map;
     s32 parity;
@@ -2400,8 +2390,8 @@ void lower_blocked_tile_grid_in_room(DungeonRoom *rect, s32 room_index) {
                 do {
                     if (((x & 1) == parity) && (y_parity == parity)) {
                         tile = &generation_cells[(y << dungeon->shiftX) + x];
-                        tile->kind = (tile->flags >> 1) + CELL_KIND_HOLE;
-                        tile->height -= HOLE_DEPTH;
+                        tile->kind = (tile->flags >> 1) + CELL_KIND_PILLAR;
+                        tile->height -= PILLAR_BASE_DEPTH;
                         tile->flags |= TILE_BLOCKED;
                     }
                     x++;
@@ -2576,14 +2566,14 @@ enum RoomFeatureRoll {
     FEATURE_MONSTER_DEN = 1, /* Try to place a monster den if the floor still allows a special feature */
     FEATURE_ITEMS = 2, /* Scatter floor items if the floor still allows a special feature */
     FEATURE_TRAPS = 4, /* Place traps if the floor still allows a special feature */
-    FEATURE_HOLE_GRID_A = 5, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_B = 6, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_C = 7, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_D = 8, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_E = 9, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_F = 10, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_G = 11, /* Lower and block a grid of tiles chosen by coordinate parity */
-    FEATURE_HOLE_GRID_H = 12, /* Lower and block a grid of tiles chosen by coordinate parity */
+    FEATURE_PILLAR_GRID_A = 5, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_B = 6, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_C = 7, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_D = 8, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_E = 9, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_F = 10, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_G = 11, /* Stand a pillar on every second tile of every second row */
+    FEATURE_PILLAR_GRID_H = 12, /* Stand a pillar on every second tile of every second row */
 };
 
 /* Rolls for a special room feature or changes tile heights, allowing only one special feature. */
@@ -2621,14 +2611,14 @@ void choose_random_region_feature(DungeonRoom *region, s32 room_index) {
         region->active = ROOM_TRAPS;
         place_room_trap_records(region, saved_room_index);
         return;
-    case FEATURE_HOLE_GRID_A:
-    case FEATURE_HOLE_GRID_B:
-    case FEATURE_HOLE_GRID_C:
-    case FEATURE_HOLE_GRID_D:
-    case FEATURE_HOLE_GRID_E:
-    case FEATURE_HOLE_GRID_F:
-    case FEATURE_HOLE_GRID_G:
-    case FEATURE_HOLE_GRID_H:
+    case FEATURE_PILLAR_GRID_A:
+    case FEATURE_PILLAR_GRID_B:
+    case FEATURE_PILLAR_GRID_C:
+    case FEATURE_PILLAR_GRID_D:
+    case FEATURE_PILLAR_GRID_E:
+    case FEATURE_PILLAR_GRID_F:
+    case FEATURE_PILLAR_GRID_G:
+    case FEATURE_PILLAR_GRID_H:
         lower_blocked_tile_grid_in_room(region, saved_room_index);
     }
 }

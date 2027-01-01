@@ -35,7 +35,7 @@ void begin_multi_form_ring_script(void) {
     beldo_script_timer = 0;
     dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags = (GAME_STATE->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    GAME_STATE->log.data = beldo_directional_log_scripts_entry_2_alias[0];
+    GAME_STATE->log.active_entries = beldo_directional_log_scripts_entry_2_alias[0];
     encounter_script_cursor = multi_form_action_scripts[0];
     script_actor->tail.scratch.beldo_large.script_index = 0;
     do {

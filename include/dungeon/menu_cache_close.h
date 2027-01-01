@@ -33,6 +33,11 @@ typedef struct CachedFusionMenu {
     ObjectNodeHeader *indicator_node;
 } CachedFusionMenu;
 
+enum ItemActionSlot {
+    ITEM_ACTION_HELD = 0,
+    ITEM_ACTION_FLOOR = 1,
+};
+
 typedef struct CachedItemActionMenu {
     ObjectNodeHeader *owner;
     u8 pad_04[4];
@@ -42,13 +47,13 @@ typedef struct CachedItemActionMenu {
 } CachedItemActionMenu;
 
 void release_fusion_children(CachedFusionMenu *menu);
-void *ensure_fusion_close(CachedFusionMenu *menu);
+ObjectNodeHeader *ensure_fusion_close(CachedFusionMenu *menu);
 void start_fusion_close(CachedFusionMenu *menu);
 void finish_fusion_cleanup(CachedFusionMenu *menu);
 
 void queue_action_cleanup_message(CachedItemActionMenu *menu);
 ObjectNodeHeader *release_action_node(ObjectNodeHeader *node);
-void *ensure_action_close(CachedItemActionMenu *menu);
+ObjectNodeHeader *ensure_action_close(CachedItemActionMenu *menu);
 void start_action_close(CachedItemActionMenu *menu);
 void close_item_action_menus(ObjectNodeHeader *node);
 ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node);
@@ -86,7 +91,7 @@ typedef struct CachedStoragePanel {
     void *resources[8];
     ObjectNodeHeader *owner;
     CachedItemList *list;
-    void (*saved_update)();
+    void (*saved_update)(struct CachedStoragePanel *panel);
     CachedMenuRetryResult (*resume)(struct CachedStoragePanel *panel);
 } CachedStoragePanel;
 

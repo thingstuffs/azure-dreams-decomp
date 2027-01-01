@@ -26,13 +26,13 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
     launch = scene_snowball_target_launch_animations;
     old_minigame_advance_sprite_animation_and_textures(sprite);
     old_minigame_add_motion_deltas_to_position(position);
-    switch (obj->mode) {
+    switch (obj->target_state) {
     case SNOWBALL_TARGET_APPEARS:
         sprite->color.word += 0x101010;
         if ((u8)sprite->color.word >= 0xA0) {
             sprite->color.word = COLOR_NEUTRAL;
             sprite->flags &= ~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            obj->mode++;
+            obj->target_state++;
         }
         break;
     case SNOWBALL_TARGET_STANDS:
@@ -44,7 +44,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
                 sprite->flags |= SPRITE_FLIP_X;
             }
             position->velocity_y.v = actor_position->velocity_y.v;
-            obj->mode = SNOWBALL_TARGET_HIT;
+            obj->target_state = SNOWBALL_TARGET_HIT;
         }
         if (sequence->state == SNOWBALL_NEXT_ROUND) {
             if (old_minigame_rand() & 1) {
@@ -52,7 +52,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
             } else {
                 next_frames = scene_snowball_target_finish_frames_b;
             }
-            obj->mode = SNOWBALL_TARGET_LEAVES;
+            obj->target_state = SNOWBALL_TARGET_LEAVES;
         }
         break;
     case SNOWBALL_TARGET_HIT: {
@@ -65,11 +65,11 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
             position->velocity_z.v = -position->velocity_z.v >> 3;
         }
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            obj->timer = 10;
+            obj->hit_fade_ticks = 10;
             if (sprite->frame_entry == scene_snowball_target_terminal_hit_frames) {
                 sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                obj->mode = SNOWBALL_TARGET_HIT_FADES;
+                obj->target_state = SNOWBALL_TARGET_HIT_FADES;
                 break;
             }
             if (old_minigame_rand() & 1) {
@@ -77,7 +77,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
             } else {
                 next_frames = scene_snowball_target_rebound_frames_b;
             }
-            obj->mode++;
+            obj->target_state++;
         }
         position->velocity_x.v -= position->velocity_x.v >> 3;
         position->velocity_y.v -= position->velocity_y.v >> 3;
@@ -98,7 +98,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
         if (sprite_flags & SPRITE_ANIM_DONE) {
             sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
-            obj->mode++;
+            obj->target_state++;
         }
         break;
     }
@@ -111,20 +111,20 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
         if ((u8)sprite->color.word < 0x20) {
             sprite->color.word = 0;
         }
-        if (sequence->state == SNOWBALL_ROLLED || --obj->timer <= 0) {
-            obj->mode = SNOWBALL_TARGET_REMOVED;
+        if (sequence->state == SNOWBALL_ROLLED || --obj->hit_fade_ticks <= 0) {
+            obj->target_state = SNOWBALL_TARGET_REMOVED;
         }
         break;
     case SNOWBALL_TARGET_LEAVES:
         sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        obj->mode++;
+        obj->target_state++;
                         /* fall through */
     case SNOWBALL_TARGET_FADES:
         sprite->color.word -= 0x202020;
         if ((u8)sprite->color.word < 0x20U) {
             sprite->color.word = 0;
-            obj->mode = SNOWBALL_TARGET_REMOVED;
+            obj->target_state = SNOWBALL_TARGET_REMOVED;
         }
         break;
     case SNOWBALL_TARGET_REMOVED:

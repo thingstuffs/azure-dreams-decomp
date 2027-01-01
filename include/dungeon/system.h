@@ -56,13 +56,22 @@ s32 display_text_with_fullwidth_adjustment(s8 *text);
 s32 find_free_item_slot_and_end_list(void);
 s32 find_last_zero_entry_run_start(void);
 
-void *create_item_view_without_data_override(struct ObjectNodeHeader *owner, s32 context, s32 mode,
-                                             struct DungeonItemEntry *item);
-void *create_item_view_with_panels(struct ObjectNodeHeader *owner, s32 callback_context, s32 view_mode,
-                                   struct DungeonItemEntry *item, char *item_text);
+/* Selects the release callback outside town. */
+enum ItemViewMode {
+    ITEM_VIEW_DEFAULT = 0,
+    ITEM_VIEW_MENU_ITEM = 1,
+    ITEM_VIEW_ACTION = 2,
+    ITEM_VIEW_FAMILIAR_PROMPT = 3
+};
+
+struct ObjectNodeHeader *create_item_view_without_data_override(struct ObjectNodeHeader *owner,
+                                                                s32 return_list_position, s32 mode,
+                                                                struct DungeonItemEntry *item);
+struct ObjectNodeHeader *create_item_view_with_panels(struct ObjectNodeHeader *owner, s32 return_list_position,
+                                                      s32 view_mode, struct DungeonItemEntry *item, char *item_text);
 s32 set_music_hold_for_floor_change(void);
-void *create_item_view(struct ObjectNodeHeader *owner, s32 related_context, s32 mode, struct DungeonItemEntry *item,
-                       char *item_text);
+struct ObjectNodeHeader *create_item_view(struct ObjectNodeHeader *owner, s32 return_list_position, s32 mode,
+                                          struct DungeonItemEntry *item, char *item_text);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
 s16 player_has_item(s32 item_kind, s32 item_id);
 s32 release_familiar_and_clear_item(struct DungeonItemEntry *familiar_item, s32 extra_cleanup);
@@ -74,7 +83,7 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos);
 struct ItemViewBody;
 void call_indexed_handler_and_clear(struct ItemViewBody *view);
 extern void (*indexed_record_clear_callbacks[])(struct ObjectNodeHeader *child); /* per child index: notified before the parent callback is cleared */
-extern s32 (*release_entity_mode_callbacks[])(struct ObjectNodeHeader *owner, s32 callback_context); /* per view mode: nonzero lets the entity be flagged for removal */
+extern s32 (*release_entity_mode_callbacks[])(struct ObjectNodeHeader *owner, s32 return_list_position); /* per view mode: nonzero lets the entity be flagged for removal */
 s16 count_floor_items_at_tile(s16 tile_x, s16 tile_y);
 s16 find_ability_slot_by_group(struct ActorRecord *actor, s16 ability_id);
 s32 get_random_scaled_value(s16 input_value);

@@ -180,17 +180,17 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         position->velocity_z.v += entity->fall_ticks * FALL_SPEED_PER_TICK;
         entity->fall_ticks++;
     }
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                        entity_base->creature.ground_height - HEIGHT_STEP));
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity_base->creature.ground_height;
-            if (entity->height_offset.parts.high + base_height < ground_height) {
+            if (entity->height_offset.w.i + base_height < ground_height) {
                 entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
             } else if (ground_height >= base_height) {
-                entity->height_offset.value = 0;
+                entity->height_offset.v = 0;
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
@@ -198,7 +198,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 position->velocity_z.v = 0;
                 entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
-                entity->height_offset.parts.high = ground_height - entity_base->creature.ground_height;
+                entity->height_offset.w.i = ground_height - entity_base->creature.ground_height;
             }
 
             entity_flags = entity_base->creature.state_flags;
@@ -206,7 +206,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 entity_base->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
                 ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                                entity_base->creature.ground_height - HEIGHT_STEP));
-                entity->height_offset.parts.high +=
+                entity->height_offset.w.i +=
                     entity_base->creature.ground_height - ground_height;
                 entity_base->creature.ground_height = ground_height;
             }
@@ -217,7 +217,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.parts.high;
+    position->z.w.i = entity_base->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
@@ -774,10 +774,10 @@ void walk_grineut_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         body->action_callback.handler = &update_grineut_turn;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = 0;
+        body->height_offset.w.i = 0;
     }
 }
 
@@ -810,7 +810,7 @@ void update_grineut_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         move_ticks = body->tail.scratch.grineut.timer;
-        body->height_offset.value -= body->action_data.height;
+        body->height_offset.v -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = position->x.w.i;
@@ -829,16 +829,16 @@ void update_grineut_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->tail.scratch.grineut.timer * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
 
-        height_offset = body->height_offset.value;
+        height_offset = body->height_offset.v;
         arc_offset = body->action_data.height;
         height_offset += arc_offset;
         next_move_ticks = --body->tail.scratch.grineut.timer;
-        body->height_offset.value = height_offset;
+        body->height_offset.v = height_offset;
         if (next_move_ticks >= 0) {
             break;
         }
 
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase++;
@@ -969,7 +969,7 @@ void update_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             z_velocity += WORLD_UNITS(2);
         }
         position->velocity_z.v = z_velocity;
-        body->height_offset.value += z_velocity;
+        body->height_offset.v += z_velocity;
 
         if (body->action_timer == 17) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);

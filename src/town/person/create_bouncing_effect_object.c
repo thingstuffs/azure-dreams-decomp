@@ -13,7 +13,7 @@
 #include "town/person/falling_effect_data.h"
 
 /* Start a bouncing sprite 36 units above the supplied position with bounce index 2. */
-void *create_bouncing_effect_object(ObjectPosition *source_pos) {
+ObjectNodeHeader *create_bouncing_effect_object(ObjectPosition *source_pos) {
     ObjectPosition *position;
     TownObjectRecord *object_state;
     SpriteFrameState *render_state;

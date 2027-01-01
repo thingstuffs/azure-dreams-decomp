@@ -38,7 +38,6 @@ struct POLY_FT4;
 struct POLY_GT4;
 struct MenuSelectionBody;
 struct ColorCommand;
-struct GradientRectCommands;
 struct OutlinedGradientCommands;
 struct CdCueSequenceFrame;
 

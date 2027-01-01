@@ -31,6 +31,11 @@ ItemMenuPart *link_monster_status_display_entries(ItemMenuPart **parts);
 s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner);
 void release_item_menu_child_object(ItemMenuObjectNode *menu_node);
 
+enum ShopTransaction {
+    SHOP_TRANSACTION_BUY = 0,
+    SHOP_TRANSACTION_SELL = 1
+};
+
 void apply_shop_transaction(struct DungeonItemEntry *entries, s32 entry_mode);
 void fade_out_shop_window(struct ShopWindow *window);
 

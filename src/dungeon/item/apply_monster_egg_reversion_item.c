@@ -37,7 +37,7 @@
 s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     DungeonItemEntry spawn_data;
     void *text_buffer;
-    void *text_end;
+    u8 *text_end;
     s32 entity_index;
     DungeonItemEntry *familiar_item;
     s32 tile_mask;
@@ -103,7 +103,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
 
         familiar_item = detach_record_and_update_slot_state(entity);
         if (familiar_item != NULL) {
-            entity_index = release_familiar_and_clear_item(familiar_item, 0);
+            entity_index = release_familiar_and_clear_item(familiar_item, RELEASE_SLOT_SKIP_DETACH);
             if (entity_index < TOWN_MONSTER_COUNT) {
                 town_monster_entries = (s32 *)GAME_STATE->town_monster_entries;
                 GAME_STATE->town_monsters[entity_index].species = TOWN_SLOT_EMPTY_SPECIES;

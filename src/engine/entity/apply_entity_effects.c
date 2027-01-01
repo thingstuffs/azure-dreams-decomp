@@ -21,28 +21,19 @@ enum BoostedAbilityLimit {
 void apply_entity_effects(FamiliarRecord *creature) {
     s32 appearance_talents;
     s32 speed_effect_or_stat;
-    s32 talent_flags;
     s32 slot_index;
 
     creature->turn_speed = TURN_SPEED_NORMAL;
-    talent_flags = creature->talent_flags;
     creature->speed_scale = ACTOR_SPEED_SCALE_NORMAL;
-    if (talent_flags & TALENT_QUICK) {
-        s32 base_turn_speed;
-        u8 speed_scale;
-
-        base_turn_speed = (u16)creature->turn_speed;
-        /* BYTES: loads 32-bit word at 0x84 and shifts right 24 rather than byte load at 0x87. */
-        speed_scale = (u32)(*(s32 *)&creature->accuracy) >> 24;
-        creature->turn_speed = base_turn_speed * 2;
-        speed_scale *= 2;
-        creature->speed_scale = speed_scale;
+    if (creature->talent_flags & TALENT_QUICK) {
+        creature->turn_speed <<= 1;
+        creature->speed_scale <<= 1;
     }
 
     speed_effect_or_stat = get_entity_effect_value(creature, STATUS_SPEED);
     if (speed_effect_or_stat > 0) {
-        creature->turn_speed = (u16)creature->turn_speed * 2;
-        creature->speed_scale *= 2;
+        creature->turn_speed <<= 1;
+        creature->speed_scale <<= 1;
     } else if (speed_effect_or_stat < 0) {
         creature->turn_speed >>= 1;
         creature->speed_scale >>= 1;

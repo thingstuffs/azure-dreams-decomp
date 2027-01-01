@@ -83,7 +83,7 @@ ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_cyclone_turn;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
-        actor->height_offset.parts.high = HOVER_HEIGHT;
+        actor->height_offset.w.i = HOVER_HEIGHT;
 
         part_index = 0;
 

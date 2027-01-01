@@ -66,7 +66,7 @@ static __inline__ u16 set_flags(u16 value, u16 flags) {
 /* Body of the growing gray sprite node made by create_gray_sprite_ahead: an update counter and the
  * source actor's facing direction (0-7) that picks the tile ahead. */
 typedef struct GrowingGraySpriteBody {
-    s16 counter;
+    s16 age_ticks;
     s16 direction;
 } GrowingGraySpriteBody;
 

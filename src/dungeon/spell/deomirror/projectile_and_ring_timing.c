@@ -166,20 +166,18 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
             self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
-        if (owner->creature.target != NULL) {
-            /* BYTES: Comparing both coordinates keeps the word loads and high-half masks. */
-            if (owner->creature.target_tile_x == self->current_tile.tile.x &&
-                owner->creature.target_tile_y == self->current_tile.tile.y) {
-                u16 height;
-                position->x.w.i = tile_center(owner->creature.target_tile_x);
-                position->y.w.i = tile_center(owner->creature.target_tile_y);
-                position->z.w.i = self->target_z;
-                create_fading_trail_segment(position, sprite);
-                height = owner->creature.target->creature.ground_height;
-                self->spell.phase++;
-                particle_target_height->target_height = height;
-                break;
-            }
+        if (owner->creature.target != NULL &&
+            owner->creature.target_tile_x == self->current_tile.tile.x &&
+            owner->creature.target_tile_y == self->current_tile.tile.y) {
+            s16 height;
+            position->x.w.i = tile_center(owner->creature.target_tile_x);
+            position->y.w.i = tile_center(owner->creature.target_tile_y);
+            position->z.w.i = self->target_z;
+            create_fading_trail_segment(position, sprite);
+            height = owner->creature.target->creature.ground_height;
+            self->spell.phase++;
+            particle_target_height->target_height = height;
+            break;
         }
 
         current_tile_x = self->current_tile.tile.x;

@@ -236,7 +236,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         }
         SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->creature.facing);
         body->action_count = 0;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         return;
 
     case HIKEWNE_SPELL_FINISH:

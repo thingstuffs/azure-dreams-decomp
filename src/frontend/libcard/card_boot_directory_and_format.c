@@ -13,7 +13,7 @@ s32 count_entries_matching_search_path(void) {
     file_count = 0;
     dir_entry = boot_card_directory;
     path_ptr = boot_card_paths;
-    if (card_selected_channel_alias[0] != 0) {
+    if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
         path_ptr++;
     }
 
@@ -132,7 +132,7 @@ void card_boot_build_slot_path(char *dest, s32 suffix_index) {
     const char *const *prefix_ptr;
 
     prefix_ptr = boot_card_paths;
-    if (card_selected_channel_alias[0] != 0) {
+    if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
         prefix_ptr++;
     }
     strcpy(dest, *prefix_ptr);

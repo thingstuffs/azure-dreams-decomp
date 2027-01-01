@@ -22,7 +22,7 @@ void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, Spr
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         body->action_id = ACTOR_STATE_ASLEEP;
         body->action_callback.handler = NULL;
-        body->action_phase = 0;
+        body->action_phase = ACTOR_REST_BEGIN;
         SELECT_VIEW_FRAMES(sprite, naplass_sleep_start_direction_frames, actor->creature.facing);
         actor->creature.state_flags |= ACTOR_ASLEEP;
         set_or_clear_actor_status_slot(actor, STATUS_SLEEP, 4);

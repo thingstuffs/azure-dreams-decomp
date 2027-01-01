@@ -27,7 +27,7 @@ extern u8 gym_test_string_format[];
 /* Body of the counter node allocated by old_gym_initialize. */
 typedef struct GymTimerBody {
     u8 pad_00[2];
-    u16 counter;
+    u16 update_count;
 } GymTimerBody;
 
 extern u8 gym_timer_format[];

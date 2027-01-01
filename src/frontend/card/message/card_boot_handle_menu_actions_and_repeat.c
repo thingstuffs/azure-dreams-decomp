@@ -63,7 +63,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu) {
             card_server_SD_Call(AUDIO_CURSOR_MOVE);
             layout_index = menu->layout_index;
             selection = card_server_advance_index_with_directional_clamp(
-                menu->selection, step, card_dev_dialog_layouts[layout_index * 4 + 2]);
+                menu->selection, step, card_dev_dialog_layouts[layout_index].choice_count);
             menu->selection = selection;
             layout_last_row_item(menu);
         }

@@ -17,5 +17,5 @@ void init_save_header_buffer(CardDevSaveWork *save, int index, int mode) {
     memcpy(dest_start->header.title_and_reserved, card_dev_save_title_template, 39);
     card_server_format_fullwidth_decimal(index + 1, slot_number);
     card_server_strcat(dest_start->header.title_and_reserved, slot_number);
-    CARD_DEV_SAVE_WORK->dungeon_save_marker = (mode == 2);
+    CARD_DEV_SAVE_WORK->dungeon_save_marker = (mode == CARD_REQUEST_DUNGEON_SAVE);
 }

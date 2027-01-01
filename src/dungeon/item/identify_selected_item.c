@@ -30,7 +30,7 @@ struct DroppedObjectMotionBody;
 s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
                            struct DroppedObjectMotionBody *thrown) {
     DungeonMenuItemSelection *selection;
-    void *message_pos;
+    u8 *message_pos;
     void *saved_message_pos;
 
     if (action_type == ITEM_ACTION_THROW_HIT) {

@@ -8,7 +8,7 @@
 
 /* Starts the egg bomb effect at the actor with a copy of the item and counts a pending action. Returns the object, or
  * NULL. */
-void *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unused_dispatch_mode) {
+ObjectNodeHeader *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unused_dispatch_mode) {
     s16 coord_z;
     ObjectPosition *src_coords;
     ObjectNodeHeader *object;

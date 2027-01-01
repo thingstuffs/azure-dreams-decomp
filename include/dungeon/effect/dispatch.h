@@ -27,9 +27,7 @@ typedef struct MeshTransformScratch {
     MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
     RotatedCorner vertices[3];
     u8 pad_88[0x38];
-    s32 vertex0_depth;
-    s32 vertex1_depth;
-    s32 vertex2_depth;
+    s32 vertex_depth[3];
     s32 origin_depth;
     MATRIX composed_matrix; /* CompMatrix of the caller's matrix and local_matrix; loaded with SetRotMatrix/SetTransMatrix */
     s32 origin_screen;
@@ -81,6 +79,14 @@ typedef struct DampedParticleBurstBody {
     s16 skip_action_release;
 } DampedParticleBurstBody;
 
+enum TileItemPulseChannels {
+    TILE_PULSE_CHANNEL_RED = 0x1,
+    TILE_PULSE_CHANNEL_GREEN = 0x2,
+    TILE_PULSE_CHANNEL_BLUE = 0x4,
+    TILE_PULSE_RGB = 0x7,
+    TILE_PULSE_SUBTRACT_RGB = -1
+};
+
 /* Body of the central tile effect and of the eleven sprites around it. The central node uses the tile, the mode, the
  * countdown and the slot; a child uses its parent, its part and the fade members. */
 typedef struct CentralChildEffectState {
@@ -90,7 +96,7 @@ typedef struct CentralChildEffectState {
     s16 tile_y;
     s16 state; /* 0 grow, 1 wait for the parent, 2 fade out */
     u16 fade_ticks;
-    s16 channels; /* colour channels that pulse: 1 red, 2 green, 4 blue; negative: the sprites are subtracted */
+    s16 channels; /* The low bits select RGB. A negative value sets subtractive blending on the children. */
     s16 phase;
     s16 tile_flag_mode; /* 1: the holy beam flag of the tile is updated at the end, else flag 0x10 */
     s16 ticks_left;

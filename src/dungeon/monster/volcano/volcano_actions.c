@@ -178,21 +178,21 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         entity->fall_ticks++;
     }
 
-    entity->height_offset.value += position->velocity_z.v;
+    entity->height_offset.v += position->velocity_z.v;
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
-            if (entity->height_offset.parts.high + ground_height < floor_height) {
+            if (entity->height_offset.w.i + ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
                 entity->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    entity->height_offset.value = 0;
+                    entity->height_offset.v = 0;
                 } else {
-                    entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
+                    entity->height_offset.w.i = floor_height - actor->creature.ground_height;
                 }
 
                 position->velocity_z.v = 0;
@@ -204,7 +204,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                                                              tile_center(sprite->tile_y),
                                                              actor->creature.ground_height - HEIGHT_STEP);
-                entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                entity->height_offset.w.i += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
         } else {
@@ -215,7 +215,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     }
 
     position->z.w.i =
-        actor->creature.ground_height + entity->height_offset.parts.high;
+        actor->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 #include "dungeon/monster/volcano.h"
@@ -692,7 +692,7 @@ void begin_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 /* If a rock can go on the tile ahead and Volcano may act, starts its rock-making gesture. */
 s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite,
                                     ActorRecord *actor) {
-    s32 step_x;
+    u16 step_x;
     s32 camera_depth;
     ObjectNodeHeader *node;
     s16 next_x;   /* never assigned: read only in the arm below that never runs */
@@ -708,7 +708,7 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     short *x_delta;
     short *x_steps;
     s16 height;
-    s32 step_y;
+    u16 step_y;
     s32 follow_frames;
 
     close_path_choice(actor);
@@ -740,18 +740,17 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     direction = FACING_DIRECTION(actor->creature.facing);
     if (is_next_tile_blocked_or_without_floor(tile_origin(x), tile_origin(y), actor->creature.ground_height,
                                               direction << DIRECTION_SHIFT) != 0) {
-return_tail:
-        return rejection_code;
+        return VOLCANO_ROCK_REJECTED;
     }
 
     x_steps = dir_step_x;
     x_delta = x_steps + direction;
     y_delta = dir_step_y + direction;
-    step_x = (u16)*x_delta;
-    step_y = (u16)*y_delta;
+    step_x = *x_delta;
+    step_y = *y_delta;
     if (find_eligible_entry_at_coordinates(actor, (base_x + step_x) & 0xffff,
                                            (base_y + step_y) & 0xffff) != NULL) {
-        goto return_tail;
+        return rejection_code;
     }
 
     if (increment_bounded_counter() == 0) {
@@ -814,7 +813,7 @@ void walk_volcano_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_volcano_turn;
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
         }
     }
 }
@@ -850,7 +849,7 @@ void update_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                         /* fall through */
     case ACTOR_HOP_AIRBORNE:
         hop_frames = body->action_count;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (hop_frames != 0) {
             target_x = tile_origin(sprite->tile_x);
             current_x = position->x.w.i - TILE_SIZE / 2;
@@ -862,10 +861,10 @@ void update_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
 
-        body->height_offset.value += body->action_work.height;
+        body->height_offset.v += body->action_work.height;
         body->action_count--;
         if (body->action_count < 0) {
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
@@ -1670,8 +1669,8 @@ void update_growing_gray_sprite_effect(GrowingGraySpriteBody *body, ObjectPositi
                                        SpriteFrameState *sprite) {
     u16 scale;
 
-    body->counter++;
-    if (body->counter < 9) {
+    body->age_ticks++;
+    if (body->age_ticks < 9) {
         scale = sprite->scale_y + 0x100;
         sprite->scale_x = sprite->scale_y = scale;
     }
@@ -1697,7 +1696,7 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
 
         effect_state = NODE_BODY(effect);
         effect->update_callback = update_growing_gray_sprite_effect;
-        effect_state->counter = 0;
+        effect_state->age_ticks = 0;
         effect_state->direction = FACING_DIRECTION(actor->creature.facing);
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

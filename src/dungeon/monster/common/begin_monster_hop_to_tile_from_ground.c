@@ -15,7 +15,7 @@ void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *po
     body->action_phase = 0;
     sprite->frameTable = saber_hop_start_frames;
     select_sprite_entry(sprite, saber_hop_start_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
-    body->height_offset.value = 0;
+    body->height_offset.v = 0;
     position->velocity_z.v = 0;
     body->fall_ticks = 0;
 }

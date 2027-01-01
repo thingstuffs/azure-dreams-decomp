@@ -23,7 +23,8 @@ s32 card_dev_format_card_and_wait(s32 card_index);
 s32 card_dev_run_slot_operation(s32 slot_index);
 
 /* card_devkit_debounce_channel_status.c */
-s32 *card_devkit_debounce_channel_status(void);
+struct CardChooserPresence;
+struct CardChooserPresence *card_devkit_debounce_channel_status(void);
 
 /* card_devkit_dispatch_polled_event.c */
 s32 card_devkit_dispatch_polled_event(void);

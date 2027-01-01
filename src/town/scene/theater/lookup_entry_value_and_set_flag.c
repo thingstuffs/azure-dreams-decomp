@@ -8,5 +8,5 @@ u8 *find_entry_value_and_set_flag(ScenePositionEntry *entries, SceneObjectSet *s
 
     entry_index = find_eight_byte_entry_or_assert(entries, lookup_key);
     set_script_flag_bit(set->entry_flag);
-    return entries[entry_index].result;
+    return entries[entry_index].response;
 }

@@ -64,7 +64,7 @@ typedef struct {
  * caster and its target, the spell state it reports its end to, the target's and the caster's tiles, and its velocity. */
 typedef struct ChasingStarMotionBody {
     s16 phase;
-    s16 counter;
+    s16 phase_ticks;
     s16 steps_left;
     u8 pad_06[0x2];
     s16 has_target;

@@ -1,3 +1,4 @@
+/* Manage the familiar assignment prompt and its status panel, including the two draw orders used as the list opens. */
 #include "engine/sprite.h"
 #include "engine/util.h"
 #include "engine/texture.h"
@@ -224,8 +225,8 @@ void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDispl
     links->display = &block->fields;
     links->position = vector;
     links->draw_commands = NULL;
-    links->display->x = x.value;
-    links->display->y = y.value;
+    links->display->x = x.coordinate;
+    links->display->y = y.coordinate;
     links->display->depth = 512;
     links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
@@ -234,8 +235,8 @@ void init_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
                           ActorRecord *actor, s32 x, s32 y) {
     MenuPartCoordinate horizontal, vertical;
     init_familiar_prompt_request(prompt, owner, actor);
-    horizontal.value = x;
-    vertical.value = y;
+    horizontal.coordinate = x;
+    vertical.coordinate = y;
     configure_familiar_prompt_links(prompt, &prompt->links, &prompt->display,
                                     &prompt->position, horizontal, vertical);
     populate_familiar_prompt_parts(prompt, prompt->parts);

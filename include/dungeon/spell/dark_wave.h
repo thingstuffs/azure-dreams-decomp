@@ -56,6 +56,16 @@ typedef struct ResolvedItemProjectile {
     s32 velocity_z;
 } ResolvedItemProjectile;
 
+/* One radial spark, shared by the fade update and the linked quad renderer. */
+typedef struct RadialSparkBody {
+    SpriteColor colors[4];
+    SpriteColor original[4];
+    s16 vertices[4][3];
+    u8 pad_38[0x22];
+    s16 remaining;
+    s16 duration;
+} RadialSparkBody;
+
 extern SpritePartTexture positioned_effect_sprite_commands_template;
 
 void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *position, SpriteFrameState *sprite);

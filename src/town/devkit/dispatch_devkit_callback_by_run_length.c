@@ -28,5 +28,5 @@ s32 dispatch_devkit_callback_by_run_length(void) {
             matched_count++;
         } while (flag_ids[matched_count] != 0);
     }
-    return callbacks.callback[matched_count](matched_count);
+    return callbacks.entry[matched_count](matched_count);
 }

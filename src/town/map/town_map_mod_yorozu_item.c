@@ -147,8 +147,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         object =
             create_town_prop_graphic_object(&position, cycle_prop_animation, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
-        body->tail.sprite_prop.sources[0] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][0];
-        body->tail.sprite_prop.sources[1] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][1];
+        body->tail.sprite_prop.reset = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][0];
+        body->tail.sprite_prop.activate = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][1];
         if (object_type == 19) {
             prop_sprite = object->sprite;
             prop_sprite->tpage_abr = 0;
@@ -167,9 +167,9 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         object = create_town_prop_graphic_object(&position, cycle_prop_animation_until_done,
                                                  yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
-        body->tail.sprite_prop.sources[0] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][0];
-        body->tail.sprite_prop.sources[1] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][1];
-        body->tail.sprite_prop.sources[2] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][2];
+        body->tail.sprite_prop.reset = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][0];
+        body->tail.sprite_prop.activate = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][1];
+        body->tail.sprite_prop.after_activation = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][2];
         if (object_type == 23) {
             prop_sprite = object->sprite;
             prop_sprite->tpage_abr = BLEND_ADD;

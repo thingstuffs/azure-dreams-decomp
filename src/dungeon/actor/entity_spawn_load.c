@@ -170,7 +170,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             spawned->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
 
             state_dst->action_callback.handler = action_source->action_callback.handler;
-            state_dst->height_offset.value = action_source->height_offset.value;
+            state_dst->height_offset.v = action_source->height_offset.v;
             state_dst->sprite_direction = action_source->sprite_direction;
             state_dst->action_state_flags = action_source->action_state_flags;
             state_dst->action_id = action_source->action_id;
@@ -267,7 +267,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 status->activity_counts.parts.pending_action_count--;
                 NODE_SET_REMOVE(entity);
                 global_flags = object_flag_block.flags;
-                entity->height_offset.value = 0;
+                entity->height_offset.v = 0;
                 object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
             }
             break;

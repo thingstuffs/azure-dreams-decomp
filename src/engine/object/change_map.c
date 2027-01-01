@@ -19,7 +19,7 @@ void change_map(struct InputRecord *map_request) {
     s16 *selector;
     s32 check_result;
     TownRectangle *position_entry;
-    s16 *sound_selection;
+    TownPendingSound *sound_selection;
     MapRuntimeState *map_change;
     CdReadCommand *descriptor;
     MapChangeCallback callback;
@@ -44,8 +44,8 @@ void change_map(struct InputRecord *map_request) {
 
     sound_selection = build_town_sound_selection(map_change_state.scene_selector,
                                                  map_change_state.map_index);
-    if (sound_selection[TOWN_SOUND_STREAM] == town_saved_stream_index &&
-        sound_selection[TOWN_SOUND_SEQUENCE] == town_saved_sequence_command) {
+    if (sound_selection->stream_index == town_saved_stream_index &&
+        sound_selection->sequence_command == town_saved_sequence_command) {
         scene_music_hold = SCENE_MUSIC_HOLD;
     }
 

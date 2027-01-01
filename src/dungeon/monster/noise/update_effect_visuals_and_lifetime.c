@@ -66,7 +66,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, Object
         reference_depth =
             RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
         effect->depth_bias = effect_depth - reference_depth -
-                             (view_direction_depth_biases[VIEW_DIRECTION(body->direction)] * 2);
+                             (view_direction_depth_biases[VIEW_DIRECTION(body->source_facing_angle)] * 2);
     } else {
         effect->depth_bias = 4;
     }

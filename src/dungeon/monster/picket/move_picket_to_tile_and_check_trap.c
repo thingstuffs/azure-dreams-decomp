@@ -21,9 +21,9 @@ void walk_picket_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         body->action_callback.handler = &update_picket_turn;
-        body->height_offset.value = 0;
+        body->height_offset.v = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {
-        body->height_offset.parts.high = 0;
+        body->height_offset.w.i = 0;
     }
 }

@@ -12,7 +12,7 @@
 #include "dungeon/effect.h"
 
 /* Eases a sprite toward its moving target, advances its animation, and removes it after brightening. */
-void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_effect_toward_target(DirectionalTrailBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 current_x;
     s32 current_y;
     s32 current_z;
@@ -102,10 +102,10 @@ void animate_jittered_effect_strips(DirectionalActorEffectBody *effect) {
 
 /* The points that draw_linked_jittered_effect_strips projects. */
 enum LobindPoint {
-    /* Project the corner one tile along Y from the origin and use it for a jittered strip */
+    /* In the corner number, bit 0 adds one tile along Y and bit 1 adds one along X. */
     LOBIND_CORNER_ORIGIN = 0, /* The corner at the tile's own coordinates */
     LOBIND_CORNER_Y_EDGE = 1,
-    LOBIND_CORNER_X_EDGE = 2, /* Offset the raised corner by one tile along X */
+    LOBIND_CORNER_X_EDGE = 2, /* One tile along X, below the center as the strips grow */
     LOBIND_CORNER_OPPOSITE = 3, /* Begin the reverse corner walk at the corner offset along both axes */
     /* Use the projected tile center at the base height as the common start of the four strips */
     LOBIND_CENTER_POINT = 4,

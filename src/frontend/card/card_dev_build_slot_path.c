@@ -10,7 +10,7 @@ void card_dev_build_slot_path(char *path, s32 entry_index) {
     const char **card_path;
 
     card_path = &dev_card_paths[0];
-    if (card_selected_channel != 0) {
+    if (card_selected_channel != DEV_CARD_PORT_ONE) {
         card_path = &dev_card_paths[0] + 1;
     }
     card_server_strcpy(path, *card_path);

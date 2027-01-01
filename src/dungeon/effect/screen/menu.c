@@ -1,3 +1,4 @@
+/* Draw targeting markers, tile highlights and particle effects for the dungeon. */
 #include "shared/item_ids.h"
 #include "engine/scene.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -32,6 +33,7 @@ struct ObjectPosition;
 #include "dungeon/item/familiar_restore_sprite_data.h"
 #include "shared/game_work.h"
 #include "dungeon/menu.h"
+#include "dungeon/monster/troll/troll_moves_and_attack.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "dungeon/player.h"
 #include "dungeon/effect.h"
@@ -80,12 +82,13 @@ enum ItemTargetPart {
 typedef StripScreenPoint Position;
 
 /* Draw at the rectangle center and optionally emit a filled rectangle. */
-void draw_textured_ellipse(void *parameters, GpuRectBuffer *rect, u16 fill_rect, u16 draw_mode) {
+void draw_textured_ellipse(struct DungeonParameters *parameters, GpuRectBuffer *rect, u16 fill_rect,
+                           u16 draw_mode) {
     GpuContext *initial_state;
     GpuContext *active_state;
     GpuContext **state_slot = &g_game_work.draw_buffer;
     u32 *draw_list;
-    u8 *command_cursor;
+    DR_AREA *command_cursor;
     EllipseFillPacket *fill_packet;
     Position center;
     s32 center_y;
@@ -106,14 +109,14 @@ void draw_textured_ellipse(void *parameters, GpuRectBuffer *rect, u16 fill_rect,
         center_y -= OVERLAY_BUFFER_HEIGHT;
     }
     center.y = center_y;
-    draw_textured_ellipse_segments(&center, parameters, draw_list, draw_mode & 0xFFFF);
+    draw_textured_ellipse_segments(&center, parameters, draw_list, draw_mode);
 
-    if ((fill_rect & 0xFFFF) != ELLIPSE_KEEP_RECT) {
+    if (fill_rect != ELLIPSE_KEEP_RECT) {
         active_state = g_game_work.draw_buffer;
         fill_packet = active_state->packetCursor;
         active_state->packetCursor = fill_packet + 1;
         fill_packet->command = 0x60000000;
-        fill_packet->length = 3;
+        fill_packet->length = GPU_TILE_LENGTH;
         fill_packet->x = rect->rect.x;
         packet_y = rect->rect.y;
         if (lower_buffer) {
@@ -180,7 +183,7 @@ void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonPa
         texture_page = parameters->tpage;
         quad->tpage = texture_page;
         if (blend != ELLIPSE_OPAQUE) {
-            quad->tpage = (texture_page & (0xFFFF & ~BLEND_MASK)) | ((blend - 1) << TPAGE_BLEND_SHIFT);
+            quad->tpage = (texture_page & ~BLEND_MASK) | ((blend - 1) << TPAGE_BLEND_SHIFT);
         }
         /* BYTES: Storing the color by member changes the compiled unit. */
         *(s32 *)&quad->r0 = parameters->center_color.word;
@@ -205,7 +208,7 @@ enum ArcTrailPhase {
     ARC_TRAIL_SETUP = 0, /* Set the sprite color, scale and blending and register it for drawing */
     ARC_TRAIL_WAIT_RELEASE = 1, /* Stay at the source until the launch flag is set */
     ARC_TRAIL_FLY = 2, /* Travel to the target in nine steps and leave shrinking trail segments */
-    ARC_TRAIL_FINISHED = 3, /* The arrival flash has spawned and the sprite awaits removal */
+    ARC_TRAIL_FINISHED = 3, /* The sprite awaits removal whether or not the arrival flash could be allocated */
 };
 
 /* Follows the source position, then moves along an arc to the target and marks completion. */
@@ -432,7 +435,7 @@ void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *s
     Position *origin = screen_pos;
     GpuRectBuffer *bounds = clip_rect;
     GpuContext *context;
-    void *draw_context;
+    RECT *clip;
     u32 *ordering_table;
     DR_AREA *area_packet;
     u16 saved_clear_bg;
@@ -445,8 +448,8 @@ void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *s
     area_packet = context->packetCursor;
     ordering_table = &context->orderTag[GPU_ORDER_BEFORE_SCENE];
     context->packetCursor = area_packet + 1;
-    draw_context = g_game_work.draw_buffer;
-    SetDrawArea(area_packet, draw_context);
+    clip = &g_game_work.draw_buffer->draw.clip;
+    SetDrawArea(area_packet, clip);
     AddPrim(ordering_table, area_packet);
 
     draw_pos.x = origin->x;
@@ -466,7 +469,7 @@ void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *s
         clear_packet = context->packetCursor;
         context->packetCursor = clear_packet + 1;
         clear_packet->command = 0x60000000;
-        clear_packet->length = 3;
+        clear_packet->length = GPU_TILE_LENGTH;
         clear_packet->x = bounds->rect.x;
         y = bounds->rect.y;
         if (shift_y) {
@@ -615,7 +618,7 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *body
 
             blend_override = sprite->tpage_abr;
             if (blend_override != 0) {
-                packet->tex1.halves.attr = blend_override + (part->tpage & (0xFFFF & ~BLEND_MASK));
+                packet->tex1.halves.attr = blend_override + (part->tpage & ~BLEND_MASK);
             } else {
                 packet->tex1.halves.attr = part->tpage;
             }
@@ -698,7 +701,7 @@ void update_familiar_selection_marker(FamiliarMarkerWork *marker, ObjectPosition
                 screen_effect_target[0] = *marker->target;
             }
         } else {
-            void *fallback_target;
+            ActorRecord *fallback_target;
             u16 phase;
             marker->frames_left = 4;
             fallback_target = &dungeon_player_actor->actor;
@@ -819,7 +822,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
     if (body->timer != 0) {
         body->target_x.v += (target_pos_2->x.v - body->target_x.v) / body->timer;
         body->target_y.v += (target_pos_2->y.v - body->target_y.v) / body->timer;
-        if (body->part_index != 2) {
+        if (body->part_index != ITEM_PART_GROUND) {
             ActorRecord **actor_slot;
             s32 current_height;
             arc_sine = rsin(body->timer << 8);
@@ -842,7 +845,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
     if (--body->timer <= 0) {
         body->target_x.v = target_pos_2->x.v;
         body->target_y.v = target_pos_2->y.v;
-        if (body->part_index != 2) {
+        if (body->part_index != ITEM_PART_GROUND) {
             ActorRecord **actor_slot;
             s32 target_height;
             u8 species;
@@ -864,7 +867,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
         body->timer = 0;
     }
 
-    if (body->state == 0) {
+    if (body->state == ITEM_MARKER_SELECT) {
         if (body->timer == 0) {
             if ((game_work->controller.pressed & PAD_R2) != 0) {
                 ActorRecord *anchor_actor;
@@ -875,7 +878,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
                         anchor_actor = &dungeon_player_actor->actor;
                         body->timer = 8;
                         body->target = &anchor_actor->tail.player.familiars[COLLAR_SLOT_RED];
-                        if (body->part_index == 2) {
+                        if (body->part_index == ITEM_PART_GROUND) {
                             render->color.word = 0x00101080;
                         }
                     }
@@ -890,7 +893,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
                         anchor_actor = &dungeon_player_actor->actor;
                         body->timer = 8;
                         body->target = &anchor_actor->tail.player.familiars[COLLAR_SLOT_BLUE];
-                        if (body->part_index == 2) {
+                        if (body->part_index == ITEM_PART_GROUND) {
                             render->color.word = 0x00801010;
                         }
                     }
@@ -900,15 +903,15 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
 
         input = game_work->controller.pressed;
         if (input & PAD_CIRCLE) {
-            if (body->part_index == 0) {
+            if (body->part_index == ITEM_PART_ICON) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
             }
             NODE_MARK_REMOVE(body);
             return;
         }
         if (input & PAD_CROSS) {
-            body->state = 1;
-            if (body->part_index == 0) {
+            body->state = ITEM_MARKER_DISPATCH;
+            if (body->part_index == ITEM_PART_ICON) {
                 if ((*body->target)->creature.species == MONSTER_PLAYER) {
                     s32 action;
                     s32 item_slot;
@@ -932,7 +935,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
             }
         }
     } else {
-        if (body->part_index == 0) {
+        if (body->part_index == ITEM_PART_ICON) {
             ActorRecord **selected_slot;
             ActorRecord *target_entity;
             ObjectPosition *target_pos;
@@ -953,13 +956,13 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
     }
 
     body->ticks++;
-    if (body->part_index == 2) {
+    if (body->part_index == ITEM_PART_GROUND) {
         render->angle_z += 0x40;
     } else {
         bob_sine = rsin(body->ticks << 7);
         body->vertical_offset += bob_sine << 5;
     }
-    if (body->part_index == 0) {
+    if (body->part_index == ITEM_PART_ICON) {
         body->spin_phase &= ITEM_TARGET_SPIN_MASK;
         if (body->spin_phase < 0x10) {
             render->angle_y += 0x80;
@@ -981,7 +984,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
 #define WIDGET_ITEM_TARGET_STYLE 0x200 /* Fade the item icon and name when the player leaves item targeting */
 
 /* Creates three linked display objects for the selection and initializes their appearance. */
-void *create_item_target_selector(DungeonItemEntry *selection_data) {
+struct ObjectNodeHeader *create_item_target_selector(DungeonItemEntry *selection_data) {
     ObjectNodeHeader *objects[ITEM_TARGET_PART_COUNT];
     s32 part_index;
 
@@ -1011,7 +1014,8 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
             sprite->depth_bias = 4;
 
             if (part_index == ITEM_PART_ICON) {
-                start_camera_tracking_if_near(objects[0], transform, CAMERA_FOLLOW_FRAMES, camera_depth_target[0]);
+                start_camera_tracking_if_near(objects[ITEM_PART_ICON], transform, CAMERA_FOLLOW_FRAMES,
+                                              camera_depth_target[0]);
                 sprite->source = get_item_icon(selection_data->kind, selection_data->subtype);
             } else if (part_index == ITEM_PART_OVERLAY) {
                 sprite->source = item_target_selector_sprite_commands;
@@ -1034,14 +1038,14 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
             if (is_selectable_menu_target(dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED]) != 0) {
                 part_state->timer = 8;
                 part_state->target = &dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED];
-                if (part_state->part_index == 2) {
+                if (part_state->part_index == ITEM_PART_GROUND) {
                     sprite->color.word = 0x101080;
                 }
             } else if (is_selectable_menu_target(dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_BLUE]) !=
                        0) {
                 part_state->timer = 8;
                 part_state->target = &dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_BLUE];
-                if (part_state->part_index == 2) {
+                if (part_state->part_index == ITEM_PART_GROUND) {
                     sprite->color.word = 0x801010;
                 }
             }
@@ -1195,8 +1199,8 @@ void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *
     }
 }
 
-/* Creates an object at the tile center with the supplied Z coordinate and user data. */
-void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask) {
+/* Place a sprite at the tile center at coord_z. Each nonzero RGB byte in channel_mask enables that pulse. */
+ObjectNodeHeader *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
 
@@ -1207,8 +1211,8 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channe
         object->update_callback = update_pulsing_sprite_color;
         register_node(object, draw_linked_quad_chain);
         position = object->position;
-        position->x.w.i = tile_center(tile_x & 0xFFFFU);
-        position->y.w.i = tile_center(tile_y & 0xFFFFU);
+        position->x.w.i = tile_center(tile_x);
+        position->y.w.i = tile_center(tile_y);
         position->z.w.i = coord_z;
         body = NODE_BODY(object);
         body->channels.word = channel_mask;
@@ -1220,7 +1224,7 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channe
 /* Extract the forward reach used to highlight tiles along the caster’s heading */
 #define ACTION_FORWARD_RANGE_MASK 0x1F
 
-/* create_pulsing_tile_sprite stores user_data in PulsingTileSpriteBody.channels to select pulsing colors. */
+/* create_pulsing_tile_sprite stores channel_mask in PulsingTileSpriteBody.channels to select pulsing colors. */
 enum TilePulseChannels {
     TILE_PULSE_RED = 0xFF, /* Pulse red on attack tiles and spell targets */
     TILE_PULSE_GREEN = 0xFF00, /* Pulse green on the movement destination */
@@ -1273,24 +1277,20 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             forward_steps = 1;
             if ((entity->creature.species == MONSTER_TROLL) &&
                 (entity->creature.carried_item.subtype == ITEM_BOW_GUN)) {
-                forward_steps = 0xA;
+                forward_steps = TROLL_BOW_GUN_RANGE;
             }
-            if (forward_steps > 0) {
-                do {
-                    forward_height = height - HEIGHT_STEP;
-                    tile_x += dir_step_x[direction];
-                    tile_y += dir_step_y[direction];
-                    surface_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                                                   forward_height);
-                    height = surface_height;
-                    if (height > TERRAIN_NO_FLOOR) {
-                        break;
-                    }
-                    create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_RED);
-                    forward_steps -= 1;
-                } while (forward_steps > 0);
-            } else {
-                return;
+            while (forward_steps > 0) {
+                forward_height = height - HEIGHT_STEP;
+                tile_x += dir_step_x[direction];
+                tile_y += dir_step_y[direction];
+                surface_height =
+                    sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), forward_height);
+                height = surface_height;
+                if (height > TERRAIN_NO_FLOOR) {
+                    break;
+                }
+                create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_RED);
+                forward_steps -= 1;
             }
             return;
         }
@@ -1320,20 +1320,18 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         spell_aim = spell_definitions[entry_id].aim;
         if (spell_aim == SPELL_AIM_LINE) {
             forward_steps = action_forward_tile_ranges[entry_id] & ACTION_FORWARD_RANGE_MASK;
-            if (forward_steps > 0) {
-                do {
-                    range_height = height - HEIGHT_STEP;
-                    tile_x += dir_step_x[direction];
-                    tile_y += dir_step_y[direction];
-                    surface_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                                                   range_height);
-                    height = surface_height;
-                    if (height > TERRAIN_NO_FLOOR) {
-                        break;
-                    }
-                    create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_RED);
-                    forward_steps -= 1;
-                } while (forward_steps > 0);
+            while (forward_steps > 0) {
+                range_height = height - HEIGHT_STEP;
+                tile_x += dir_step_x[direction];
+                tile_y += dir_step_y[direction];
+                surface_height =
+                    sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), range_height);
+                height = surface_height;
+                if (height > TERRAIN_NO_FLOOR) {
+                    break;
+                }
+                create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_RED);
+                forward_steps -= 1;
             }
         } else if (spell_aim == SPELL_AIM_TARGET) {
             target = entity->creature.target;
@@ -1501,8 +1499,8 @@ void create_actor_linked_effect(ActorRecord *actor) {
     }
 }
 
-/* Spins the sprite and counts down on turns where the player acts; at the end clears the tile's flag and removes the
- * floor object. */
+/* Spin on every update until expiry. Count down only when TURN_PLAYER_ACTED is set.
+ * At zero, clear the tile flag and remove the floor object without spinning. */
 void update_timed_tile_effect(CentralChildEffectState *body, ObjectPosition *unused_position,
                               SpriteFrameState *sprite) {
     if (g_dungeon_status.flags & TURN_PLAYER_ACTED) {
@@ -1572,13 +1570,13 @@ void update_pulsing_color_fade(CentralChildEffectState *effect, ObjectPosition *
     } else {
         pulse_value = pulse_step + 0x10;
     }
-    if (effect->channels & 1) {
+    if (effect->channels & TILE_PULSE_CHANNEL_RED) {
         sprite->color.c.r = pulse_value;
     }
-    if (effect->channels & 2) {
+    if (effect->channels & TILE_PULSE_CHANNEL_GREEN) {
         sprite->color.c.g = pulse_value;
     }
-    if (effect->channels & 4) {
+    if (effect->channels & TILE_PULSE_CHANNEL_BLUE) {
         sprite->color.c.b = pulse_value;
     }
 }
@@ -1621,12 +1619,12 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rec
     } else if (fill == 0) {
         packet = draw_buffer->packetCursor;
         draw_buffer->packetCursor = packet + 1;
-        packet->endpoints.words[0] = *line_start;
-        packet->endpoints.words[1] = *line_end;
+        packet->endpoints[0].word = *line_start;
+        packet->endpoints[1].word = *line_end;
         if (lower_buffer) {
             /* In line mode the high half of each word holds an endpoint Y. */
-            packet->endpoints.rect.y -= OVERLAY_BUFFER_HEIGHT;
-            packet->endpoints.rect.h -= OVERLAY_BUFFER_HEIGHT;
+            packet->endpoints[0].parts.y -= OVERLAY_BUFFER_HEIGHT;
+            packet->endpoints[1].parts.y -= OVERLAY_BUFFER_HEIGHT;
         }
         packet->tag.len = GPU_LINE_F2_LENGTH;
         packet->color.word = 0;
@@ -1742,7 +1740,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
         base_angle += 0x333;
         if (point_progress >= 0x1F) {
             effect->point_progress[point_index] = 0x1F;
-            if (effect->phase == 0) {
+            if (effect->phase == FIVE_POINT_TRACE) {
                 if (effect->completion_routine() != 0) {
                     effect->particle_height = 288;
                     effect->phase++;
@@ -1754,7 +1752,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     }
     draw_sprite_or_fill_rect(NULL, NULL, &draw_params, 1, NULL);
     NODE_HEADER(effect)->sprite = saved_sprite;
-    if (effect->phase != 0) {
+    if (effect->phase != FIVE_POINT_TRACE) {
         effect->orbit_angle += 0x100;
         for (point_index = 0; point_index < 4; point_index++) {
             rotation = effect->orbit_angle + ANGLE_QUARTER_TURN;
@@ -1766,7 +1764,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
         if (effect->orbit_speed < 0x20) {
             effect->orbit_speed++;
         }
-        if (effect->phase == 1) {
+        if (effect->phase == FIVE_POINT_EMIT) {
             effect->phase_timer++;
             if (effect->phase_timer >= 33) {
                 effect->phase_timer = 16;
@@ -1800,8 +1798,9 @@ s32 draw_linked_five_point_sprites(FivePointEffectBody *effect, ObjectPosition *
 }
 
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, SpriteSourceEntry *sprite_sources, s16 scale,
-                               s32 particle_color, s32 (*completion_routine)(void)) {
+struct ObjectNodeHeader *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z,
+                                                  SpriteSourceEntry *sprite_sources, s16 scale,
+                                                  s32 particle_color, s32 (*completion_routine)(void)) {
     GpuRectBuffer clear_rect;
     s16 angle;
     ObjectNodeHeader *effect;
@@ -1857,8 +1856,8 @@ enum OrbitPartPhase {
 /* Updates angular motion and fades three channels in, holds them, then fades them out. */
 void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position,
                                     SpriteFrameState *sprite) {
-    position->x.w.i = body->center_x + (rcos(body->angle) >> body->shift);
-    position->y.w.i = body->center_y + (rsin(body->angle) >> body->shift);
+    position->x.w.i = body->center_x + (rcos(body->angle) >> body->orbit_radius_shift);
+    position->y.w.i = body->center_y + (rsin(body->angle) >> body->orbit_radius_shift);
     body->angle += body->angle_step;
     sprite->angle_z = body->angle + ANGLE_QUARTER_TURN;
 
@@ -1988,8 +1987,8 @@ s32 draw_shaded_quad_chain(OrbitingColorParticleBody *first_particle, ObjectPosi
 }
 
 /* Creates an object and initializes its position, angle, and state. */
-void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_step,
-                                     s32 target_color, s16 shift) {
+ObjectNodeHeader *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_step,
+                                                 s32 target_color, s16 shift) {
     SpriteFrameState *transform;
     OrbitingColorParticleBody *particle;
     ObjectNodeHeader *object;
@@ -2015,7 +2014,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
         particle->vertical_extent = vertical_extent;
         particle->target_color.word = target_color;
         particle->angle_step = angle_step;
-        particle->shift = shift;
+        particle->orbit_radius_shift = shift;
     }
     return object;
 }

@@ -6,8 +6,8 @@
 /* Body of a child effect eased toward a moving target: update_lobind_spell fills it and installs
  * move_effect_toward_target, which advances the 16.16 target by the velocity while ticks_left is positive and
  * moves the node a fifth of the way toward it each frame. */
-typedef struct TargetEasingEffectBody {
-    /* 0x00 */ void *owner; /* the parent directional effect */
+typedef struct DirectionalTrailBody {
+    /* 0x00 */ struct DirectionalEffectWork *owner; /* the parent directional effect */
     /* 0x04 */ u8 pad_04[0x2];
     /* 0x06 */ s16 unk_06;
     /* 0x08 */ u8 pad_08[0x2];
@@ -22,13 +22,9 @@ typedef struct TargetEasingEffectBody {
     /* 0x3C */ s32 vel_z;
     /* 0x40 */ u8 pad_40[0x8];
     /* 0x48 */ s16 ticks_left;
-} TargetEasingEffectBody;
-
-/* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
- * effect, and the phase after it (the impact child keeps its phase at the same offset). */
-typedef struct DirectionalTrailBody {
-    TargetEasingEffectBody motion;
-    s16 state;
+    /* 0x4A */ u8 pad_4A[2];
+    /* 0x4C */ s16 state; /* Same offset as DirectionalActorEffectBody.state. LoBind clears both,
+                             * but only the impact callback reads the state. */
 } DirectionalTrailBody;
 
 #endif

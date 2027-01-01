@@ -24,7 +24,7 @@ struct CollisionScratch;
 struct ScenePositionEntry;
 struct SpriteFrameState;
 
-/* clamp_position_y_to_bounds.c */
+/* position_bounds.c */
 void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition *position);
 
 /* advance_player_position_by_step.c */
@@ -54,10 +54,10 @@ void copy_spawn_offsets_of_home_rank(struct TownSpawnEntry *destination, Unsigne
 /* get_box_overlap_axis.c */
 struct CollisionOverlap *get_box_overlap_axis(struct SceneCollider *first_box, struct MovingCollider *second_box);
 
-/* min_sampled_position_minus_x_offset.c */
+/* position_bounds.c */
 s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
 
-/* resolve_collider_overlaps.c */
+/* collider_overlaps.c */
 void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *position);
 
 /* old_tako_tick_timed_sound.c */

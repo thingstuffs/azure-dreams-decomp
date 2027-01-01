@@ -8,9 +8,11 @@
 #include "sdk/libgte.h"
 #include "engine/node.h"
 
-/* Color and position retained by the sinking tinted sprite. */
+#include "shared/object_node.h"
+#include "shared/slus_callbacks.h"
+
+/* Color and origin saved for the falling spark. */
 typedef struct TintedSpriteEffectBody {
-    /* PAD: Bytes 0x03-0x19, 0x1C-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;
     u8 green;
     u8 blue;
@@ -21,9 +23,6 @@ typedef struct TintedSpriteEffectBody {
     s32 origin_y;
 } TintedSpriteEffectBody;
 
-#include "shared/object_node.h"
-#include "shared/slus_callbacks.h"
-
 typedef struct AngularOffsetEffectBody {
     /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;
@@ -33,7 +32,7 @@ typedef struct AngularOffsetEffectBody {
     s16 remaining_ticks;
     u8 pad_1C[0x2];
     s16 angle;
-    s16 pulse_state;
+    s16 suppress_sparks;
     u8 pad_22[0x1E];
     s32 center_x;
     s32 center_y;

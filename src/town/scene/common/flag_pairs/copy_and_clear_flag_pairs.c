@@ -15,13 +15,13 @@ u8 *copy_flag_pair_and_get_record_result(ScenePositionEntry *records, s16 *condi
                                          s32 record_selector) {
     s32 record_index = find_entry_index_or_assert(records, record_selector);
     FlagTestTargetPair16 *pairs = set->flag_pairs;
-    s16 selector = records[record_index].selector;
+    s16 selector = records[record_index].flag_row_index;
 
     copy_flag_state_to_target(pairs[selector].source_flag, pairs[selector].target_flag);
     if (condition_ids != NULL && check_all_flags_set(condition_ids) != 0) {
         set_event_flag_bit(set->entry_flag);
     }
-    return records[record_index].result;
+    return records[record_index].response;
 }
 
 /* Pass each signed 16-bit value in the input pairs to clear_event_flag_unless_flag_one in order. */

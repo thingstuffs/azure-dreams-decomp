@@ -30,7 +30,7 @@ void start_selfi_scene_and_unlink_familiars(void) {
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
     game->log.head.write_index = 0;
-    game->log.data = ghosh_boss_script_log_data;
+    game->log.active_entries = ghosh_boss_script_log_data;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
 
     for (familiar_index = 0; familiar_index < 2; familiar_index++) {

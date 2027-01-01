@@ -28,8 +28,8 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevSaveDestinationNode *owner)
         card_server_bzero(heading, 0x180);
     }
     card_dev_init_sme_menu_entries(heading, 4);
-    obj->sprite = (struct SpriteFrameState *)&heading->frame;
-    heading->frame.next = card_dev_bind_info_template(heading->entries);
+    obj->sprite = (struct SpriteFrameState *)&heading->prefix.frame;
+    heading->prefix.frame.next = card_dev_bind_info_template(heading->prefix.entries);
     card_dev_prepare_save_heading_layout(heading, owner);
     return obj;
 }

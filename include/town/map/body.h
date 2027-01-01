@@ -25,7 +25,7 @@ typedef struct TownMapBody {
     /* 0x70 */ u8 pad_70[4];
     /* 0x74 */ s32 selection;
     /* 0x78 */ s32 entry_count;
-    /* 0x7C */ u8 *entries;
+    /* 0x7C */ u8 *lot_ids;
     /* 0x80 */ u8 pad_80[0x54];
 } TownMapBody;
 

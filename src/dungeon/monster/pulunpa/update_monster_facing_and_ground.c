@@ -90,7 +90,7 @@ void update_pulunpa_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         callback(body, position, sprite, actor);
     }
 
-    if (body->action_data.bytes[3]) {
+    if (body->action_data.pulunpa.alternate_variant) {
         pulunpa_alternate_action_handlers[body->action_id](body, position, sprite, actor);
     } else {
         pulunpa_default_action_handlers[body->action_id](body, position, sprite, actor);
@@ -110,21 +110,21 @@ void update_pulunpa_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         body->fall_ticks++;
     }
 
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
-            if (body->height_offset.parts.high + ground_height < floor_height) {
+            if (body->height_offset.w.i + ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
                 body->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= ground_height) {
-                    body->height_offset.value = 0;
+                    body->height_offset.v = 0;
                 } else {
-                    body->height_offset.parts.high = floor_height - actor->creature.ground_height;
+                    body->height_offset.w.i = floor_height - actor->creature.ground_height;
                 }
 
                 position->velocity_z.v = 0;
@@ -135,7 +135,7 @@ void update_pulunpa_motion_and_facing(ActorRecord *body, ObjectPosition *positio
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                              actor->creature.ground_height - HEIGHT_STEP);
-                body->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                body->height_offset.w.i += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
         } else {
@@ -145,6 +145,6 @@ void update_pulunpa_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high;
+    position->z.w.i = actor->creature.ground_height + body->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

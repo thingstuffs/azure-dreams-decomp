@@ -77,20 +77,20 @@ CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider 
         depth_z_for_x = __builtin_abs(overlap_z);
         y_shallower_z = depth_y < depth_z_for_x;
         if (y_shallower_z || (x_shallower_z = depth_x < depth_z_for_x) != 0) {
-            box_overlap[0].axis = 0;
-            box_overlap[0].amount = overlap_x;
+            box_overlap[0].axis = TOWN_OVERLAP_X;
+            box_overlap[0].penetration = overlap_x;
             return box_overlap;
         }
     } else {
         depth_z_for_y = __builtin_abs(overlap_z);
         y_shallower_z_alt = depth_y < depth_z_for_y;
         if (y_shallower_z_alt) {
-            box_overlap[0].axis = 1;
-            box_overlap[0].amount = overlap_y;
+            box_overlap[0].axis = TOWN_OVERLAP_Y;
+            box_overlap[0].penetration = overlap_y;
             return box_overlap;
         }
     }
-    box_overlap[0].axis = 2;
-    box_overlap[0].amount = overlap_z;
+    box_overlap[0].axis = TOWN_OVERLAP_Z;
+    box_overlap[0].penetration = overlap_z;
     return box_overlap;
 }

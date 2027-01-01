@@ -14,6 +14,14 @@
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
 
+/* The last burst tick schedules removal. The shot stays live until the next update. */
+static __inline__ void advance_tako_shot_burst(TakoProjectileBody *projectile) {
+    projectile->timer--;
+    if (projectile->timer <= 0) {
+        projectile->phase = TAKO_SHOT_REMOVE;
+    }
+}
+
 /* Launch and move a Tako shot, using player distance and button timing to score hits and deflections. Handle the
  * burst effects and remove the shot. */
 void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -43,12 +51,9 @@ void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, 
         switch (target->throw_index) {
         case TAKO_THROW_RED_TRAIL:
             sprite->color.c.r = COLOR_CHANNEL_MAX;
-            remaining = 3;
-loop_0:
-            create_randomized_trail_particle(position);
-            remaining--;
-            if (remaining >= 0)
-                goto loop_0;
+            for (remaining = 3; remaining >= 0; remaining--) {
+                create_randomized_trail_particle(position);
+            }
             break;
         case TAKO_THROW_BRIEF_PARTICLES:
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -158,7 +163,8 @@ loop_0:
             create_tinted_animated_particle(TAKO_BURST_PARTICLE_COLOR, particle_x, position->y.v + 0x80000,
                                             ((rand() % 80) << 16) - (80 << 16));
         }
-        goto common_countdown;
+        advance_tako_shot_burst(projectile);
+        break;
 
     case TAKO_SHOT_DEFLECTED:
         target->flags |= TAKO_TARGET_DARKEN;
@@ -178,11 +184,7 @@ loop_0:
             burst_z = ((rand() & 0x3F) << 16) - (64 << 16);
             create_tinted_animated_particle(TAKO_BURST_PARTICLE_COLOR, burst_x, position->y.v + 0x80000, burst_z);
         }
-common_countdown:
-        projectile->timer--;
-        if (projectile->timer <= 0) {
-            projectile->phase = TAKO_SHOT_REMOVE;
-        }
+        advance_tako_shot_burst(projectile);
         break;
 
     case TAKO_SHOT_REMOVE:

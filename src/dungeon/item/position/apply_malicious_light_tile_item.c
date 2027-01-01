@@ -42,7 +42,8 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
-                                                   actor->creature.ground_height, -1, item->subtype);
+                                                   actor->creature.ground_height,
+                                                   TILE_PULSE_SUBTRACT_RGB, item->subtype);
     if (object_addr != NULL) {
         play_sound_if_enabled(AUDIO_MALICIOUS_LIGHT);
         placed_effect = NODE_BODY(object_addr);

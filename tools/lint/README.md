@@ -834,6 +834,19 @@ another caller in the same file under the same count, it does not look for a cal
 reaches at each of its places. The preflight runs it as `address-calls` with its BASE;
 `test_address_calls.py` has passing and failing cases.
 
+## One file for each spell
+
+The game loads a spell of the dungeon as one bank of 0x6000 bytes, and `python3 tools/lint/spell_files.py` refuses a bank whose rows belong
+to more than one source, that has a row without a source of its own or that has no row, a row in one of the six banks without a spell, and a
+folder below `src/dungeon/spell` that holds the one file of a spell. `spell_files_known.tsv` lists the banks that have to stay apart: bank,
+number of rows without a source, sources, reason. The check exits 1 on any other bank and on a row that no longer fits. It exits 2 and
+decides nothing when a table, the list or the base could not be read, when the banks of the loader's table are other ones, when an id stands
+twice or a row crosses the edge of a bank, and when a source is no tracked C file. `--write-known` only drops rows and lowers them, and
+writes after everything was read; `--base REV` refuses a new bank or source in the list and shows a changed reason. A base without the list
+is exit 2, unless it has no `spell_files.py` either. The check does not judge which file is the right one for a bank, and a source outside
+`src/dungeon/spell` may be it. A caller that lost its prototype when a header went is found by the two compiler checks, as a new implicit
+declaration. The preflight runs it as `spell-files` with its BASE; `test_spell_files.py` has passing and failing cases.
+
 ## Bare blocks
 
 `python3 tools/lint/bare_blocks.py --check` refuses a brace block that stands alone as a statement in `src/` or `include/`: the

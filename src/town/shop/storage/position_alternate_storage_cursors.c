@@ -10,7 +10,7 @@ void position_alternate_storage_cursors(AlternateStorageOwner *object) {
     s32 slot;
     s32 column;
 
-    slot = object->source->groups[ITEM_MOVE_MENU_ITEMS].position % ITEM_MENU_PAGE_SIZE;
+    slot = object->source->groups[ITEM_MOVE_MENU_ITEMS].selected_index % ITEM_MENU_PAGE_SIZE;
     column = slot / 5;
     object->parts[ITEM_PART_CURSOR]->position->x = (column << 7) - 56;
     object->parts[ITEM_PART_CURSOR]->position->y = ((slot - column * 5) << 4) + 8;

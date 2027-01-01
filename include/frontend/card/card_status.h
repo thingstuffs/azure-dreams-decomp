@@ -1,6 +1,12 @@
 #ifndef FRONTEND_CARD_CARD_STATUS_H
 #define FRONTEND_CARD_CARD_STATUS_H
 
+/* What each chooser reports after polling. A reset or repeated error also gives zero. */
+enum CardPresence {
+    CARD_PORT_ABSENT = 0,
+    CARD_PORT_PRESENT = 1
+};
+
 /* What the four events of a memory card tell, the same for the software and the hardware events */
 enum CardEvent {
     CARD_EVENT_NONE = 0,

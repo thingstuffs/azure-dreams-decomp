@@ -1,3 +1,4 @@
+/* Choose a turn action and target for a familiar or monster. Familiar orders and species can change the choice. */
 #include "shared/item_ids.h"
 #include "dungeon/player.h"
 #include "engine/entity.h"
@@ -202,9 +203,9 @@ static __inline__ s32 within_height_step(ActorRecord *actor, ActorRecord *target
     return abs(get_actor_height_difference(actor, target)) <= HEIGHT_STEP;
 }
 
-/* Scans on the present heading: the selector turns Golem only once the charge is chosen. The scan also sets
- * target_tile_x and _y: the tile of the target, the one behind the range when nobody is there, or negated values at a
- * blockage or the map edge. */
+/* Scan along Golem's current heading before turning for a charge. A hit within height reach saves
+ * the actor's tile. Stepping past the range saves the tile beyond it and returns the last lookup,
+ * which can be NULL or an actor outside height reach. A blocked step or map edge leaves negated coordinates. */
 static __inline__ ActorRecord *find_golem_charge_target(ActorRecord *actor, SpriteFrameState *sprite,
                                                         s16 distance) {
     return scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
@@ -262,17 +263,6 @@ static __inline__ void choose_dreamin_hypnosis(ActorRecord *actor, SpriteFrameSt
         !get_entity_effect_value(&neighbor->creature, STATUS_SLEEP)) {
         actor->action_state_flags |= DREAMIN_HYPNOSIS_CHOSEN;
     }
-}
-
-/* The tile ahead. */
-static __inline__ void compute_manoeva_front_tile(ActorRecord *actor, SpriteFrameState *sprite,
-                                                  u16 *direction, s16 *front_x, s16 *front_y) {
-    u16 forward_dir = FACING_DIRECTION(actor->creature.facing);
-
-    *direction = forward_dir;
-    /* BYTES: The same three lines in the selector itself compile to other code. */
-    *front_x = sprite->tile_x + dir_step_x[forward_dir];
-    *front_y = sprite->tile_y + dir_step_y[forward_dir];
 }
 
 /* Check immediate needs before following familiar orders or trying a species special.
@@ -528,10 +518,10 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             default_choice = TURN_CHOICE_WAIT;
             actor->creature.target = combat_target;
             if (combat_target != NULL) {
-                s32 action_code = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ATTACK);
+                s16 action_code = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ATTACK);
 
                 action_or_flags = action_code;
-                if ((s16)action_code < 0) {
+                if (action_code < 0) {
                     break;
                 }
                 actor->creature.action_flags = action_code | ACTOR_ACTION_PENDING;
@@ -688,7 +678,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         /* The high half is 1 while Stealth is already unseen. */
         if (!special_roll_won(actor, 4) ||
             !(actor->creature.state_flags & ACTOR_PLAYER_AWARE) ||
-            actor->action_data.halves.high != 0 ||
+            actor->action_data.halves.high != STEALTH_VISIBLE ||
             (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
             break;
         }
@@ -940,7 +930,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
 
     case MONSTER_PULUNPA:
         /* The top byte is set at spawn for the variant that has the special action. */
-        if (actor->action_data.bytes[3] && !actor->tail.scratch.pulunpa.recalled_slot_plus_one) {
+        if (actor->action_data.pulunpa.alternate_variant && !actor->tail.scratch.pulunpa.recalled_slot_plus_one) {
             nearby_actor = find_forward_neighbor(actor, sprite, &direction);
             if (nearby_actor != NULL && nearby_actor == &dungeon_player_actor->actor) {
                 return queue_special_facing(actor, sprite, &reference_tile_object, &action_or_flags);
@@ -952,11 +942,11 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     /* Prefer an ability even at close range. Keep the chosen angle on a move as well. */
     combat_target = choose_and_store_target(sprite, actor, ORDINARY_TARGET_LIMIT);
     if (combat_target != NULL) {
-        s32 chosen_action = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ABILITY);
+        s16 chosen_action = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ABILITY);
 
         action_or_flags = chosen_action;
         actor->creature.facing = direction;
-        if ((s16)chosen_action >= 0) {
+        if (chosen_action >= 0) {
             actor->creature.action_flags = chosen_action | ACTOR_ACTION_PENDING;
             return TURN_CHOICE_ACT;
         }
@@ -973,7 +963,9 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     }
 
     /* Keep the tile ahead for the item search even when this mode skips the actor search. */
-    compute_manoeva_front_tile(actor, sprite, &direction, &item_x_or_probe_x, &item_y_or_probe_y);
+    scan_index = direction = FACING_DIRECTION(actor->creature.facing);
+    item_x_or_probe_x = sprite->tile_x + dir_step_x[scan_index];
+    item_y_or_probe_y = sprite->tile_y + dir_step_y[scan_index];
     actor_or_item = NULL;
     if (actor->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
         actor_or_item = find_eligible_actor_at_tile_and_height(
@@ -982,7 +974,8 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             ActorRecord *candidate = actor_or_item;
             u8 candidate_species = candidate->creature.species;
 
-            if (candidate_species == 0 || candidate_species > MONSTER_MAXIMUM || candidate_species == species) {
+            if (candidate_species == MONSTER_PLAYER || candidate_species > MONSTER_MAXIMUM ||
+                candidate_species == species) {
                 actor_or_item = NULL;
             }
         }

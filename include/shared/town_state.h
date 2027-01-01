@@ -8,7 +8,7 @@
 /* The three reward amounts of the old wheel pickup, copied from bouncing_score_pickup_reward_units and picked by the
  * kind of the pickup. */
 typedef struct TownRewardValues {
-    int values[WHEEL_COIN_KIND_COUNT];
+    int reward_thousands_by_kind[WHEEL_COIN_KIND_COUNT];
 } TownRewardValues;
 
 #endif

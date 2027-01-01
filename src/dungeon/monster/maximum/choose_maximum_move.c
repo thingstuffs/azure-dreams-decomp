@@ -34,8 +34,8 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
     s16 target_x, target_y;
     s16 limit_detour = 0;
     u32 actor_flags;
-    /* BYTES: Whether an egg was found, then the turn, then the floor height. A second local compiles to other code. */
-    s16 found_turn_or_height;
+    s16 result;
+    s16 turn;
     ActorRecord *neighbor;
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
@@ -89,13 +89,15 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
             }
         }
     } else {
-        found_turn_or_height = find_nearest_floor_item_in_room(sprite, ITEM_KIND_EGG,
-                                                               &target_x, &target_y);
+        result = find_nearest_floor_item_in_room(sprite, ITEM_KIND_EGG,
+                                                 &target_x, &target_y);
 
         if (sprite->room_index >= 0 && has_holy_beam(sprite->room_index)) {
             /* Holy Beam takes priority even with an action pending. */
             choose_route_heading(body, sprite, actor);
         } else if (!action_pending(actor)) {
+            s16 found_egg;
+
             /* Check the current facing before turning toward the player. */
             neighbor = actor_ahead(actor, sprite);
             if (neighbor != NULL && (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
@@ -105,6 +107,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
                 return;
             }
 
+            found_egg = result;
             if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
                 face_player(body, sprite, actor);
                 if (beside_player(sprite) &&
@@ -115,11 +118,11 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
                     }
 
                     /* A blocked diagonal to the player leaves the egg as a fallback. */
-                    if (found_turn_or_height) {
+                    if (found_egg) {
                         CHOOSE_EGG_HEADING(body, sprite, actor, target_x, target_y);
                     }
                 }
-            } else if (found_turn_or_height) {
+            } else if (found_egg) {
                 CHOOSE_EGG_HEADING(body, sprite, actor, target_x, target_y);
             } else {
                 choose_route_heading(body, sprite, actor);
@@ -127,19 +130,19 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
         }
     }
 
-    for (found_turn_or_height = 0; found_turn_or_height < DIRECTION_COUNT;
-         found_turn_or_height++) {
+    for (turn = 0; turn < DIRECTION_COUNT; turn++) {
         s32 heading = actor->creature.facing;
         s16 trial_angle;
 
         if (rounded_up(body)) {
-            trial_angle = heading - heading_offset(found_turn_or_height);
+            trial_angle = heading - heading_offset(turn);
         } else {
-            trial_angle = heading + heading_offset(found_turn_or_height);
+            trial_angle = heading + heading_offset(turn);
         }
 
-        if (step_clearance(trial_angle, sprite, actor) > MOVE_BLOCKED) {
-            if (found_turn_or_height >= NEAR_PLAYER_OPTIONS && limit_detour) {
+        result = step_clearance(trial_angle, sprite, actor);
+        if (result > MOVE_BLOCKED) {
+            if (turn >= NEAR_PLAYER_OPTIONS && limit_detour) {
                 close_path_choice(actor);
                 return;
             }
@@ -148,19 +151,19 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
         }
 
         /* A deferred actor keeps its path open. */
-        if (found_turn_or_height == 0 && off_player_tile(sprite) &&
+        if (turn == 0 && off_player_tile(sprite) &&
             try_defer_path_choice(actor)) {
             return;
         }
     }
 
-    if (found_turn_or_height >= DIRECTION_COUNT) {
+    if (turn >= DIRECTION_COUNT) {
         finish_blocked_path(actor);
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        found_turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                                             actor->creature.ground_height - HEIGHT_STEP);
-        update_path_height(actor, found_turn_or_height);
+        result = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                               actor->creature.ground_height - HEIGHT_STEP);
+        update_path_height(actor, result);
     }
 }

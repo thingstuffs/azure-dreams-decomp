@@ -7,7 +7,7 @@
 ActionLogEntry *step_back_action_log(void) {
     ActionLog *log = &GAME_STATE->log;
     u16 cursor = log->head.cursor;
-    ActionLogEntry *entry = &log->data[cursor];
+    ActionLogEntry *entry = &log->active_entries[cursor];
 
     if (log->head.repeat == 0) {
         entry--;

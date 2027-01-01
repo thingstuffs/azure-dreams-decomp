@@ -24,14 +24,15 @@ struct DungeonItemEntry;
 #include "shared/audio_commands.h"
 #include "shared/item_ids.h"
 
-/* Uses the item that fixes a monster's appearance: a monster carrying nothing keeps it and gains that talent, else it
- * is dropped. */
+/* On feeding, an empty-handed monster with species ID at least MONSTER_KEWNE keeps the item and gains the
+ * appearance talent if it accepts the item and lacks the talent. Otherwise try to drop the item.
+ * If placement fails, the item is lost. */
 s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     s16 stored;
-    void *call_entity;
+    ActorRecord *call_entity;
     u8 *message_start;
     s32 stored_copy;
-    void *text_cursor;
+    u8 *text_cursor;
 
     stored = 0;
     if (entity == &dungeon_player_actor->actor) {

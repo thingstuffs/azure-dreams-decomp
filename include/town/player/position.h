@@ -14,6 +14,7 @@ struct SpriteFrameState;
 #include "shared/position_views.h"
 #include "shared/vector.h"
 
+struct PlayerMotionBounds;
 struct TownRectangle;
 struct TownObject;
 
@@ -31,11 +32,11 @@ void approach_linked_position_until_timeout(struct TownPlayerRecord *player, Obj
 void approach_move_target_until_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                         struct SpriteFrameState *sprite);
 
-/* clamp_coordinates_to_bounds.c */
+/* motion_bounds.c */
 s32 clamp_coordinates_to_bounds(s32 *x_ptr, s32 *y_ptr);
 
-/* expand_bounds_to_inset_rectangle.c */
-void expand_bounds_to_inset_rectangle(s32 *bounds, struct TownRectangle *rect);
+/* motion_bounds.c */
+void expand_bounds_to_inset_rectangle(struct PlayerMotionBounds *bounds, struct TownRectangle *rect);
 
 /* follow_linked_position_until_timeout.c */
 void follow_linked_position_until_timeout(struct TownPlayerRecord *player, ObjectPosition *position,

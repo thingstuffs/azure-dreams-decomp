@@ -56,10 +56,10 @@ void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFra
         position->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
     }
-    fall_offset = body->height_offset.value;
+    fall_offset = body->height_offset.v;
     fall_speed = position->velocity_z.v;
     fall_flags = body->action_state_flags;
-    body->height_offset.value = fall_offset + fall_speed;
+    body->height_offset.v = fall_offset + fall_speed;
 
     if (!(fall_flags & ACTION_NO_LANDING) &&
         (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
@@ -67,14 +67,14 @@ void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFra
             TERRAIN_NO_FLOOR) {
         base_height_u = (u16)update_obj->creature.ground_height;
         base_height = update_obj->creature.ground_height;
-        if (body->height_offset.parts.high + base_height < ground_height) {
+        if (body->height_offset.w.i + base_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
             body->action_state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (ground_height >= base_height) {
-                body->height_offset.value = 0;
+                body->height_offset.v = 0;
             } else {
-                body->height_offset.parts.high = ground_height - base_height_u;
+                body->height_offset.w.i = ground_height - base_height_u;
             }
             position->velocity_z.v = 0;
             update_obj->creature.state_flags |= ACTOR_GROUNDED;
@@ -87,14 +87,14 @@ void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFra
             center_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
             ground_height = sample_terrain_surface_height(center_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2,
                                                           (update_obj->creature.ground_height) - HEIGHT_STEP);
-            body->height_offset.parts.high += (update_obj->creature.ground_height) - ground_height;
+            body->height_offset.w.i += (update_obj->creature.ground_height) - ground_height;
             update_obj->creature.ground_height = ground_height;
         }
     } else {
         update_obj->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    position->z.w.i = (update_obj->creature.ground_height) + body->height_offset.parts.high;
+    position->z.w.i = (update_obj->creature.ground_height) + body->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     update_obj->creature.state_flags |= ACTOR_ASLEEP;
 }

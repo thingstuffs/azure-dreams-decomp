@@ -14,7 +14,7 @@
 #include "dungeon/player.h"
 
 /* Creates a sprite effect at the supplied position and links it to its owner. */
-void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos,
+void create_familiar_deployment_effect_with_owner_state(ActorRecord *owner_body, ObjectPosition *source_pos,
                                                         SpriteFrameState *source_sprite) {
     ObjectNodeHeader *owner_node = NODE_HEADER(owner_body);
     SpriteFrameState *sprite;

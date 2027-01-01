@@ -154,8 +154,8 @@ void mark_tiles_in_view_direction(void) {
         facing = DIRECTION_QUARTER_TURN - ((game_work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >>
                                            DIRECTION_SHIFT);
         clear_listed_tile_flags();
-        coord_x = (u16)direction_work->camera_position.vx >> 6;
-        coord_y = (u16)direction_work->camera_position.vy >> 6;
+        coord_x = (u16)direction_work->camera_position.vx >> TILE_SHIFT;
+        coord_y = (u16)direction_work->camera_position.vy >> TILE_SHIFT;
         direction = facing & DIRECTION_MASK;
         if (facing & DIRECTION_DIAGONAL_BIT) {
             diagonal_x = coord_x;

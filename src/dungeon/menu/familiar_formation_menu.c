@@ -70,7 +70,7 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
     owner = blink->owner;
     node_index = owner->selected_slot;
     update_counts = selection_animation_counters;
-    target_node = owner->extra[node_index];
+    target_node = owner->familiar_previews[node_index];
     target_pos = target_node->position;
     update_counts[0]++;
     if ((target_pos->x.w.i != position->x.w.i) || (target_pos->y.w.i != position->y.w.i)) {
@@ -185,7 +185,7 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
             if (input_facing != NO_INPUT_ANGLE && (game_work->controller.pressed & PAD_DIRECTIONS)) {
                 input_facing >>= DIRECTION_SHIFT;
                 direction = input_facing & DIRECTION_MASK;
-                preview = NODE_BODY(menu->extra[menu->selected_slot]);
+                preview = NODE_BODY(menu->familiar_previews[menu->selected_slot]);
                 preview_sprite = NODE_HEADER(preview)->sprite;
                 x = preview_sprite->tile_x + dir_step_x[direction];
                 y = preview_sprite->tile_y + dir_step_y[direction];
@@ -193,11 +193,13 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                     x += dir_step_x[direction];
                     y += dir_step_y[direction];
                 }
-                if (menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
-                                                                              : MENU_ACTOR_R2_FAMILIAR] != NULL) {
-                    other_sprite = menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
-                                                                                             : MENU_ACTOR_R2_FAMILIAR]
-                                       ->sprite;
+                if (menu->familiar_previews[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
+                                                                                          : MENU_ACTOR_R2_FAMILIAR] !=
+                    NULL) {
+                    other_sprite =
+                        menu->familiar_previews[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
+                                                                                              : MENU_ACTOR_R2_FAMILIAR]
+                            ->sprite;
                     if (x == other_sprite->tile_x && y == other_sprite->tile_y) {
                         x += dir_step_x[direction];
                         y += dir_step_y[direction];
@@ -213,7 +215,7 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                 play_sound_if_enabled(AUDIO_MENU_CONFIRM);
                 player = &dungeon_player_actor->actor;
                 selected_slot = menu->selected_slot;
-                preview_sprite = menu->extra[selected_slot]->sprite;
+                preview_sprite = menu->familiar_previews[selected_slot]->sprite;
                 familiar = player->tail.player.familiars[selected_slot];
                 direction = get_rounded_facing_and_rounding_flag(FORMATION_CENTER_COORD, FORMATION_CENTER_COORD,
                                                                  preview_sprite->tile_x, preview_sprite->tile_y, &y);
@@ -241,7 +243,7 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                     selection_blink_target[0] = menu->selected_slot;
                     selection_blink_timer[0] = 32 / last_frame_ticks;
                 }
-                preview = NODE_BODY(menu->extra[menu->selected_slot]);
+                preview = NODE_BODY(menu->familiar_previews[menu->selected_slot]);
                 preview->move_ticks = 1;
             }
             if (game_work->controller.pressed & PAD_R1) {
@@ -268,7 +270,7 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
         break;
     case SELECTION_MENU_WAIT_CHILDREN:
         for (i = 0; i < FORMATION_SLOT_COUNT; i++) {
-            preview_node = menu->extra[i];
+            preview_node = menu->familiar_previews[i];
             if (preview_node != NULL) {
                 preview = NODE_BODY(preview_node);
                 if (preview->move_ticks != 0) {
@@ -294,18 +296,18 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
         if (--menu->move_ticks_left <= 0) {
             NODE_HEADER(menu)->flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
-            if (menu->main != NULL) {
-                menu->main->flags |= NODE_REMOVE;
+            if (menu->player_preview != NULL) {
+                menu->player_preview->flags |= NODE_REMOVE;
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
             }
             for (i = 0; i < FORMATION_SLOT_COUNT; i++) {
-                if (menu->extra[i] != NULL) {
-                    menu->extra[i]->flags |= NODE_REMOVE;
+                if (menu->familiar_previews[i] != NULL) {
+                    menu->familiar_previews[i]->flags |= NODE_REMOVE;
                     object_removal_flags |= OBJECT_REMOVE_PENDING;
                 }
             }
-            if (menu->sprite != NULL) {
-                menu->sprite->flags |= NODE_REMOVE;
+            if (menu->blink_cursor != NULL) {
+                menu->blink_cursor->flags |= NODE_REMOVE;
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
             }
         }
@@ -494,7 +496,7 @@ void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *
         }
     }
     if (preview->property_flags & ACTOR_CAN_HOVER) {
-        preview_alias->height_offset = -32;
+        preview_alias->height_offset = HOVER_HEIGHT;
     } else {
         preview_alias->height_offset = 0;
     }
@@ -550,10 +552,10 @@ void switch_selected_preview(ObjectNodeHeader *object, s16 new_index) {
     if (old_index != new_index) {
         menu = controller->menu;
         if (menu != NULL) {
-            preview = NODE_BODY(menu->extra[old_index]);
+            preview = NODE_BODY(menu->familiar_previews[old_index]);
             preview->move_ticks = 4;
             entry_index = controller->selected;
-            sprite = controller->menu->extra[entry_index]->sprite;
+            sprite = controller->menu->familiar_previews[entry_index]->sprite;
             direction = (GAME_STATE->familiar_direction[entry_index] + DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
             sprite->tile_x = dir_step_x[direction] + FORMATION_CENTER_COORD;
             sprite->tile_y = dir_step_y[direction] + FORMATION_CENTER_COORD;
@@ -624,8 +626,8 @@ void update_selection_menu_controller(SelectionController *controller) {
     controller->menu = menu;
     menu->selected_slot = controller->selected;
 
-    menu->main = alloc_flagged_object_node(NODE_WITH_ANIMATION);
-    if (menu->main == NULL) {
+    menu->player_preview = alloc_flagged_object_node(NODE_WITH_ANIMATION);
+    if (menu->player_preview == NULL) {
         s32 global_flags;
 
         NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
@@ -634,19 +636,19 @@ void update_selection_menu_controller(SelectionController *controller) {
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         return;
     }
-    node = menu->main;
+    node = menu->player_preview;
     node->update_callback = update_directional_object_fade;
     player_preview = NODE_BODY(node);
     player_preview->owner = controller->menu;
 
-    menu->sprite = create_selection_blink_sprite(menu);
-    if (menu->sprite == NULL) {
+    menu->blink_cursor = create_selection_blink_sprite(menu);
+    if (menu->blink_cursor == NULL) {
         NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
         controller->menu = NULL;
-        menu->main->flags |= NODE_REMOVE;
+        menu->player_preview->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
-        menu->main = NULL;
+        menu->player_preview = NULL;
         return;
     }
 
@@ -679,16 +681,16 @@ void update_selection_menu_controller(SelectionController *controller) {
             NODE_HEADER(controller->menu)->flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->menu = NULL;
-            menu->main->flags |= NODE_REMOVE;
+            menu->player_preview->flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
-            menu->main = NULL;
-            menu->sprite->flags |= NODE_REMOVE;
+            menu->player_preview = NULL;
+            menu->blink_cursor->flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
-            menu->sprite = NULL;
-            if (menu->extra[COLLAR_SLOT_RED] != NULL) {
-                menu->extra[COLLAR_SLOT_RED]->flags |= NODE_REMOVE;
+            menu->blink_cursor = NULL;
+            if (menu->familiar_previews[COLLAR_SLOT_RED] != NULL) {
+                menu->familiar_previews[COLLAR_SLOT_RED]->flags |= NODE_REMOVE;
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
-                menu->extra[COLLAR_SLOT_RED] = NULL;
+                menu->familiar_previews[COLLAR_SLOT_RED] = NULL;
             }
             return;
         }
@@ -718,7 +720,7 @@ void update_selection_menu_controller(SelectionController *controller) {
 
         node = NODE_HEADER(preview_actor);
         preview = NODE_BODY(node);
-        menu->extra[slot] = node;
+        menu->familiar_previews[slot] = node;
         preview->saved_update = (void (*)())((unsigned long)node->update_callback | NODE_CALLBACK_RUNS);
         preview->owner = controller->menu;
         preview->slot = slot;
@@ -791,7 +793,7 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position)
 }
 
 /* Creates a selection menu controller, sets the initial value, and starts its message mode and script. */
-void *create_selection_menu_controller(s16 selected_slot) {
+ObjectNodeHeader *create_selection_menu_controller(s16 selected_slot) {
     ObjectNodeHeader *object;
     SelectionController *body;
 
@@ -836,19 +838,19 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
     PushMatrix();
     cell_y = -96;
     scratch = (DungeonMenuTerrainScratch *)0x1F800000;
-    scratch->scale_x = mesh->scale[0];
-    scratch->scale_y = mesh->scale[1];
-    scratch->scale_z = (mesh->scale[0] + mesh->scale[1]) >> 1;
+    scratch->scale.vx = mesh->scale[0];
+    scratch->scale.vy = mesh->scale[1];
+    scratch->scale.vz = (mesh->scale[0] + mesh->scale[1]) >> 1;
     game_work = &g_game_work;
     cells = menu_mesh_cells;
-    scratch->translation[0] = position->x.w.i;
-    scratch->translation[1] = position->y.w.i;
-    scratch->translation[2] = position->z.w.i;
-    TransMatrix(scratch->matrix, scratch->translation);
-    RotMatrix(mesh->rotation, scratch->matrix);
-    ScaleMatrix(scratch->matrix, &scratch->scale_x);
-    SetRotMatrix(scratch->matrix);
-    SetTransMatrix(scratch->matrix);
+    scratch->translation.vx = position->x.w.i;
+    scratch->translation.vy = position->y.w.i;
+    scratch->translation.vz = position->z.w.i;
+    TransMatrix(&scratch->matrix, &scratch->translation);
+    RotMatrix((SVECTOR *)&mesh->rotation[0], &scratch->matrix);
+    ScaleMatrix(&scratch->matrix, &scratch->scale);
+    SetRotMatrix(&scratch->matrix);
+    SetTransMatrix(&scratch->matrix);
     scratch->ot = &game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = game_work->draw_buffer->packetCursor;
     scratch->vertices[0].packed.xy = 0;
@@ -861,8 +863,12 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
         for (col = 0; col < FORMATION_GRID_SIDE; col++, cell_index++) {
             if (menu_mesh_cells[cell_index].face_list_index != 0) {
                 for (face = geometry->cell_faces[menu_mesh_cells[cell_index].face_list_index];; face++) {
-                    /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
-                    *(s32 *)&scratch->vertices[0].vector.vx =
+                    u32 *corner0_xy = &scratch->vertices[0].packed.xy;
+                    u32 *corner1_xy = &scratch->vertices[1].packed.xy;
+                    u32 *corner2_xy = &scratch->vertices[2].packed.xy;
+                    u32 *corner3_xy = &scratch->vertices[3].packed.xy;
+
+                    *corner0_xy =
                         (u16)(vertices[face->vertex_indices[0]].xy.parts.x + cell_x) |
                         ((cell_y + vertices[face->vertex_indices[0]].xy.parts.y) << 16);
                     xy1 = (u16)(vertices[face->vertex_indices[1]].xy.parts.x + cell_x) |
@@ -873,16 +879,13 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
                           ((cell_y + vertices[face->vertex_indices[3]].xy.parts.y) << 16);
                     scratch->vertices[0].packed.z =
                         vertices[face->vertex_indices[0]].z - menu_mesh_cells[cell_index].bias;
-                    /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
-                    *(s32 *)&scratch->vertices[1].vector.vx = xy1;
+                    *corner1_xy = xy1;
                     scratch->vertices[1].packed.z =
                         vertices[face->vertex_indices[1]].z - menu_mesh_cells[cell_index].bias;
-                    /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
-                    *(s32 *)&scratch->vertices[2].vector.vx = xy2;
+                    *corner2_xy = xy2;
                     scratch->vertices[2].packed.z =
                         vertices[face->vertex_indices[2]].z - menu_mesh_cells[cell_index].bias;
-                    /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
-                    *(s32 *)&scratch->vertices[3].vector.vx = xy3;
+                    *corner3_xy = xy3;
                     scratch->vertices[3].packed.z =
                         vertices[face->vertex_indices[3]].z - menu_mesh_cells[cell_index].bias;
                     scratch->facing = RotAverageNclip4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
@@ -892,7 +895,7 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
                     if (scratch->facing > 0) {
                         scratch->depth -= scratch->depth_base;
                         if (scratch->depth > 0 && scratch->depth < GPU_ORDER_DEPTH_COUNT) {
-                            NormalColorCol(&normals[face->normal_uv2.halves.normal_index], &game_work->view.tint.parts,
+                            NormalColorCol(&normals[face->normal_uv2.halves.normal_index], &game_work->view.tint.c,
                                            &prim->color.c);
                             prim->uv_clut.word = face->uv_clut;
                             prim->uv_page.word = face->uv_page;
@@ -933,24 +936,25 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
     game_work->view.camera_rotation.parts.camera_rotation_y = mesh->rotation[1];
     game_work->view.camera_rotation.parts.viewAngle = mesh->rotation[2];
 
-    if (formation_menu->main != NULL) {
+    if (formation_menu->player_preview != NULL) {
         scratch->vertex_y_offset = 0;
-        project_sprite_commands(NODE_BODY(formation_menu->main), formation_menu->main->position,
-                                formation_menu->main->sprite, scratch->depth_base);
-        main_node = formation_menu->main;
+        project_sprite_commands(NODE_BODY(formation_menu->player_preview), formation_menu->player_preview->position,
+                                formation_menu->player_preview->sprite, scratch->depth_base);
+        main_node = formation_menu->player_preview;
         menu_mesh_cells[FORMATION_CENTER_CELL].bias = -2;
         draw_camera_facing_sprite(main_node->position, main_node->sprite, -2, scratch->depth_base);
     }
     for (i = 0; i < FORMATION_SLOT_COUNT; i++) {
-        if (formation_menu->extra[i] != NULL) {
+        if (formation_menu->familiar_previews[i] != NULL) {
             scratch->vertex_y_offset = 0;
-            project_sprite_commands(NODE_BODY(formation_menu->extra[i]), formation_menu->extra[i]->position,
-                                    formation_menu->extra[i]->sprite, scratch->depth_base);
-            draw_camera_facing_sprite(formation_menu->extra[i]->position, formation_menu->extra[i]->sprite, 0,
-                                      scratch->depth_base);
+            project_sprite_commands(NODE_BODY(formation_menu->familiar_previews[i]),
+                                    formation_menu->familiar_previews[i]->position,
+                                    formation_menu->familiar_previews[i]->sprite, scratch->depth_base);
+            draw_camera_facing_sprite(formation_menu->familiar_previews[i]->position,
+                                      formation_menu->familiar_previews[i]->sprite, 0, scratch->depth_base);
         }
     }
-    blink_node = formation_menu->sprite;
+    blink_node = formation_menu->blink_cursor;
     if (blink_node != NULL && !(blink_node->sprite->flags & SPRITE_HIDDEN)) {
         draw_sprite_clipped(NODE_BODY(blink_node), blink_node->position, blink_node->sprite, scratch->depth_base);
     }

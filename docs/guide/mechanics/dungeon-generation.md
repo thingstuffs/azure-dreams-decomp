@@ -151,6 +151,75 @@ failed floor. This is an iterative room/link construction, not a proven
 minimum spanning tree or a guarantee that every initially proposed room
 appears in the final map.
 
+## Tile heights
+
+Verified by reading `generate_floor_layout`, `fill_region_with_random_patches`,
+`choose_random_region_feature`, `check_room_connectivity`,
+`connect_rooms_with_corridor` and `carve_corridor_toward_destination` in
+[`generate.c`](../../../src/dungeon/level/generate.c). Every height that the
+generator gives to a floor tile is a multiple of 32. This page calls 32 units one
+step; it is half the width of a tile. Prepared floors bring their heights from
+the disc.
+
+**Rooms.** Each room draws one of four levels, 0 to 3 steps, with equal chance.
+All its tiles start on that level. Then the game puts rectangles on it that
+raise or lower the tiles below them by one step.
+
+- The number of rectangles is a quarter of width plus height of the room, or a
+  sixteenth on a floor with fewer than five rooms.
+- The corner of a rectangle is a random tile of the room. Its width is half the
+  distance from there to the far side of the room, plus a random number from -4
+  to 3, and its length down the map follows the same rule. About two in three
+  rectangles come out at zero or less, more in small rooms, and change nothing.
+  That is why so many rooms are flat.
+- One draw for the whole room, with equal chance, decides whether it is a room of
+  hills or of hollows. In a room of hills each rectangle has a chance of 7 in 8 to
+  raise the floor and of 1 in 8 to lower it. In a room of hollows it is the reverse.
+- Where rectangles overlap, their steps add up. The limits are 3 steps above and
+  6 steps below the level of the room.
+
+About 1 room in 32 also gets a grid of pillars: on every second tile of every
+second row stands a solid block that nobody can walk through. It looks different
+from floor to floor, for example a rock, a bush or a carved column, and reaches up
+to 3 steps above the floor. The stored height of such a tile is 3 steps lower than
+the floor, because the model is measured from there.
+
+The room is drawn again until all its open tiles can be reached with moves that
+change the height by one step at most.
+
+**Corridors.** A corridor starts at the height of the doorway in one room and
+ends at the height of the doorway in the other, so a rectangle beside the door
+counts too. A doorway tile is one step lower than the room tile beside it when
+that tile is an odd number of steps above or below the level of the room. The generator
+divides the difference by the number of tiles on the way, adds that share at each
+tile and rounds down to a whole step. The steps are therefore spread evenly over
+the way. When there are more steps than tiles, the whole floor is drawn again.
+
+A corridor can end on an earlier corridor and then takes its height there. It can
+also cross one. If the two heights differ by one step at most, the later corridor
+writes its own height into the shared tiles, which can leave a single odd step.
+If they differ by more, the whole floor is drawn again.
+
+A corridor is two tiles wide, and each of its two lanes counts its own steps. At a
+bend one lane is longer than the other, so the lanes can change level at different
+places, and one can overwrite a tile of the other. This is the second cause of odd
+steps in corridors.
+
+Measured on 1,000 finished floors from random seeds that the game's own floor
+builder made (floors 3, 10, 20, 30 and 39 of the tower, with 6,583 rooms):
+
+| Tiles in rooms, against the level of the room | Share |
+|---|---|
+| 2 or more steps lower | 0.4 % |
+| 1 step lower | 6.6 % |
+| On the level | 84.6 % |
+| 1 step higher | 7.8 % |
+| 2 or 3 steps higher | 0.6 % |
+
+Tiles with a pillar are not in the table. About 39 % of the rooms had no raised or
+lowered floor tile. Of all pairs of corridor tiles that lie side by side, 95 % had the
+same height and 5 % differed by one step.
+
 ## Monster tables and spawning
 
 Verified by reading `load_floor_spawn_tables`, `choose_floor_layout_and_load_encounters`

@@ -18,15 +18,15 @@ void update_raised_player_move_to_target(TownPlayerRecord *player, ObjectPositio
     steps_left = --player->timer;
     if (steps_left > 0) {
         current_x = position->x.v;
-        position->x.v = current_x + (((player->target_x << 16) - current_x) / steps_left);
-        target_y = player->target_y;
+        position->x.v = current_x + (((player->target_x_or_item_subtype << 16) - current_x) / steps_left);
+        target_y = player->target_y_or_item_kind;
         current_y = position->y.v;
         remaining = player->timer;
         position->y.v = current_y + (((target_y << 16) - current_y) / remaining);
         return;
     }
-    position->x.v = player->target_x << 16;
-    position->y.v = player->target_y << 16;
+    position->x.v = player->target_x_or_item_subtype << 16;
+    position->y.v = player->target_y_or_item_kind << 16;
     clear_object_velocity((position));
     player->sub_callback = &update_falling_actor_and_handle_ground;
 }

@@ -14,6 +14,6 @@ struct Motion;
 void init_moving_object(TownObjectRecord *state_owner, TownObjectRecord *object) {
     object->collider.head.active = 1;
     state_owner->state_callback = update_actor_with_controlled_motion;
-    unlink_scene_list_node(object);
+    unlink_scene_list_node(&object->collider.head);
     append_scene_list_node(&object->collider.head);
 }

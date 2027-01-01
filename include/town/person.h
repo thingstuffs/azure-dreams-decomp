@@ -74,7 +74,7 @@ void start_weedy_exit_offscreen(TownObjectRecord *object, s32 unused, SpriteFram
 
 void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void *create_owner_following_sprite(TownObjectRecord *linked_object);
+struct ObjectNodeHeader *create_owner_following_sprite(TownObjectRecord *linked_object);
 
 #include "town/person/state_updates.h"
 
@@ -88,6 +88,9 @@ s32 advance_person_sine_offset(TownObjectRecord *object);
 void create_variant_object(s32 variant, s32 x, s32 y);
 s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions);
 s32 get_map_cell_height_offset(ObjectPosition *coordinates);
+/* The history advances only when the follower pushes another sample. */
+enum FollowerSample { FOLLOWER_NEWEST = 0, FOLLOWER_FOUR_PUSHES_BACK = 4 };
+
 void load_position_history_entry(Fixed1616 *destination, s32 entry_index);
 s32 map_angle_to_cardinal_direction(s16 angle);
 s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount);
@@ -104,7 +107,7 @@ struct ObjectNodeHeader *psn_lookable_get(s16 person_id);
 
 s32 check_town_target_and_callback(const void *object);
 
-void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index);
+struct ObjectNodeHeader *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index);
 void start_mother_event_idle_wait(TownObjectRecord *actor, struct ObjectPosition *position, SpriteFrameState *sprite);
 void set_bounce_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite);
@@ -153,7 +156,7 @@ extern TownIndexedHandler reaction_action_handlers[];
 void randomize_person_color(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position,
                             SpriteFrameState *sprite);
 void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_bouncing_effect_object(ObjectPosition *source_pos);
+struct ObjectNodeHeader *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);

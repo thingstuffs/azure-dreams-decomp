@@ -20,7 +20,7 @@ void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y) {
     entity->action_callback = invoke_object_state_callback;
     entity->sub_callback = &walk_player_to_target_point;
     entity->facing = facing & ANGLE_MASK;
-    entity->target_x = x;
-    entity->target_y = y;
+    entity->target_x_or_item_subtype = x;
+    entity->target_y_or_item_kind = y;
     entity->timer = 16;
 }

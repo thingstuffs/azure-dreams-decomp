@@ -10,9 +10,9 @@ CommandSlot *card_background_init_overlay_prims(CommandSlot *slot) {
     s32 edge_color;
 
     slot->fan.opcode = DISPLAY_SHADED_ELLIPSE;
-    slot->fan.extent = card_background_alternate_fan_defaults[0];
-    center_color = card_background_alternate_fan_defaults[2];
-    edge_color = card_background_alternate_fan_defaults[1];
+    slot->fan.extent = card_background_alternate_fan_defaults.extent;
+    center_color = card_background_alternate_fan_defaults.center_color;
+    edge_color = card_background_alternate_fan_defaults.edge_color;
     slot->fan.opcode |= GPU_CODE_SEMI_TRANS;
     slot->fan.flags |= DISPLAY_QUARTER_ELLIPSE;
     slot->fan.center_color = center_color;

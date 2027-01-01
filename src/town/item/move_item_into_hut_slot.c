@@ -36,7 +36,7 @@ void move_item_into_hut_slot(TownObjectRecord *object, struct MovingCollider *co
     object->timer--;
     if (object->timer <= 0) {
         itm_mon_koyaw_set(shop_target_entry_index, &object->item, &town_slot_snapshot, 0);
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         unlink_node_if_registered(object);
         flags = &NODE_HEADER(object)->flags;
         node_flags = *flags;

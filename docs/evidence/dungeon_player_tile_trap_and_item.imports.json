@@ -1,0 +1,47 @@
+{
+  "module": "dungeon_player_tile_trap_and_item",
+  "runtime_views": {
+    "D_80081484": {
+      "symbol": "D_80081484",
+      "kind": "runtime_data",
+      "vma": 2148013188,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_tile_trap_and_item.imports.json",
+      "declaration": "include/dungeon/player/position.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_tile_trap_and_item.imports.json",
+      "declaration": "include/dungeon/player/position.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80081484": "word_default",
+    "D_80083160": "word_default",
+    "D_80088A80": "retail_string",
+    "D_80088A84": "retail_string",
+    "D_800E0A76": "retail_string",
+    "D_800E0A83": "retail_string",
+    "D_800E0A90": "retail_string",
+    "D_800E0AA1": "retail_string",
+    "D_800E0ABC": "retail_string",
+    "D_800E0AD8": "retail_string",
+    "D_800E0AFA": "retail_string",
+    "D_800E0B07": "retail_string",
+    "D_800E3548": "word_default",
+    "D_800E3648": "word_default",
+    "D_800E36C8": "word_default"
+  },
+  "address_only_anchors": {}
+}

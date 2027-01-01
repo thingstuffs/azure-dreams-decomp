@@ -738,7 +738,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 
     owner = effect->owner;
     sphere_particle_effect_updated = 1;
-    if (owner->quad_marker == 0x37) {
+    if (owner->orbit_quad_tag == 0x37) {
         effect->vertex_x[0] = (effect->radius * rcos(effect->angle)) >> 12;
         y_factor = rsin(effect->angle);
         effect->vertex_y[0] = (effect->radius * y_factor) >> 12;
@@ -775,12 +775,12 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 const EffectDirectionOffsets textured_quad_octant_offsets = { { { 8, 0 }, { 8, 8 }, { 0, 8 }, { -8, 8 }, { -8, 0 }, { -8, -8 }, { 0, -8 }, { 8, -8 } } };
 
 static __inline__ void advance_dewall_flicker(TargetParticleStatusSpellBody *effect) {
-    if (effect->flicker_phase == 0) {
-        effect->flicker_phase = 1;
+    if (effect->flicker_phase == DEWALL_BASE_U) {
+        effect->flicker_phase = DEWALL_SHIFTED_U;
         effect->sprite_part.rect.u0 += 24;
     } else {
         effect->sprite_part.rect.u0 -= 24;
-        effect->flicker_phase = 0;
+        effect->flicker_phase = DEWALL_BASE_U;
     }
 }
 
@@ -793,13 +793,10 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
     ObjectPosition *caster_position;
     ObjectPosition *target_position;
     void *quad_or_sphere;
-    ActorRecord *target;
     SpriteFrameState *child_sprite;
     ObjectPosition *child_position;
     u32 spell_phase;
     s16 old_phase_timer;
-    s16 travel_left;
-    s32 over_gap;
     s32 trig_value;
     s32 random_bits;
     s32 i;
@@ -844,8 +841,6 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
             position->y.w.i += delta.vy;
             position->z.w.i += delta.vz;
         } else {
-L0_adjust_z:
-                                       /* This separate branch for z is written this way to match the original. */
             position->z.w.i = caster_z - 64;
         }
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
@@ -892,7 +887,7 @@ L0_adjust_z:
             ((effect->dest_z << 16) - position->z.v) /
             effect->travel_ticks;
         effect->phase_timer = 0;
-        effect->quad_marker = 55;
+        effect->orbit_quad_tag = 55;
         effect->spell.phase++;
         for (i = 0; i < 8; i++) {
             ObjectNodeHeader *spawn;
@@ -937,22 +932,23 @@ L0_adjust_z:
 
     case WATER_PROTECT_FLY:
         advance_dewall_flicker(effect);
-        over_gap = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
-                                                    position->z.w.i, caster->creature.target);
-        if (over_gap == 0) {
-            target = caster->creature.target;
-            if (target == NULL) {
-                sprite->color.c.r -= 4;
-                sprite->color.c.g -= 4;
-                sprite->color.c.b -= 4;
-                if (sprite->color.c.r == 0) {
-                    effect->travel_ticks = 1;
-                }
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
+                                             position->z.w.i, caster->creature.target) != 0) {
+            effect->spell.phase = WATER_PROTECT_FINISH;
+            effect->phase_timer = 0;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
+            return;
+        }
+
+        if (caster->creature.target == NULL) {
+            sprite->color.c.r -= 4;
+            sprite->color.c.g -= 4;
+            sprite->color.c.b -= 4;
+            if (sprite->color.c.r == 0) {
+                effect->travel_ticks = 1;
             }
-            travel_left = --effect->travel_ticks;
-            if (travel_left > 0) {
-                goto L1_calc;
-            }
+        }
+        if (--effect->travel_ticks <= 0) {
             if (caster->creature.target != NULL) {
                 effect->spell.phase = WATER_PROTECT_ARRIVE;
                 effect->phase_timer = 0;
@@ -963,23 +959,15 @@ L0_adjust_z:
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
             }
+            effect->spell.phase = WATER_PROTECT_FINISH;
+            effect->phase_timer = 0;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
+            return;
         }
-        effect->spell.phase = WATER_PROTECT_FINISH;
-        effect->phase_timer = 0;
-        sprite->color.c.b = 0;
-        sprite->color.c.g = 0;
-        sprite->color.c.r = 0;
-        return;
 
-L1_calc:
-        position->velocity_x.v =
-            ((effect->dest_x << 16) - position->x.v) / travel_left;
-        position->velocity_y.v =
-            ((effect->dest_y << 16) - position->y.v) /
-            effect->travel_ticks;
-        position->velocity_z.v =
-            ((effect->dest_z << 16) - position->z.v) /
-            effect->travel_ticks;
+        position->velocity_x.v = ((effect->dest_x << 16) - position->x.v) / effect->travel_ticks;
+        position->velocity_y.v = ((effect->dest_y << 16) - position->y.v) / effect->travel_ticks;
+        position->velocity_z.v = ((effect->dest_z << 16) - position->z.v) / effect->travel_ticks;
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;

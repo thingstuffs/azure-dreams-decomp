@@ -59,7 +59,7 @@ void run_scene_frame_with_timing(void) {
     last_frame_ticks = frame_ticks;
     if (!(log_flags & LOG_RESTORE)) {
         if (scene_skip_vsync == 0) {
-            VSync((animation_tick_scale != 1) * VSYNC_WAIT_TWO_FIELDS);
+            VSync((animation_tick_scale != ANIMATION_ONE_FIELD) * VSYNC_WAIT_TWO_FIELDS);
         }
     }
     ResetRCnt(1);

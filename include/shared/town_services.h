@@ -61,7 +61,8 @@ typedef struct TownServiceTable {
     /* 0x214 */ void (*tcame_return)(int); /* called before tcame_chase2_set in reset_town_camera_chase */
     /* 0x218 */ TownChangeMapCallback change_map;
     /* 0x21C */ void (*door_open_demo_set)();
-    /* 0x220 */ void *(*set_item_w0)(signed char item_id, signed char item_kind, signed char amount, signed char flags);
+    /* 0x220 */ struct DungeonItemEntry *(*set_item_w0)(signed char item_id, signed char item_kind, signed char amount,
+                                                        signed char flags);
     /* 0x224 */ void (*tcame_chase_fix)(struct ObjectPosition *);
     /* 0x228 */ void (*tcame_chase_fix_reset)(struct ObjectPosition *); /* the routine takes nothing; one caller hands it a position all the same */
     /* 0x22C */ unsigned char pad_22C[4];

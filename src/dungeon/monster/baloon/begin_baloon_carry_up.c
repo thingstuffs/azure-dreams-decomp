@@ -24,7 +24,7 @@ void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFr
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
             position->velocity_x.v = 0;
-            body->height_offset.parts.high += actor->creature.ground_height;
+            body->height_offset.w.i += actor->creature.ground_height;
             body->tail.scratch.baloon.saved_ground_height = actor->creature.ground_height;
             actor->creature.ground_height = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;

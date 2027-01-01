@@ -15,6 +15,7 @@
 #include "engine/message.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
+#include "shared/fixed_vector.h"
 #include "town/scene/resource_request_data.h"
 #include "town/person/object_setup.h"
 #include "shared/object_node.h"
@@ -73,9 +74,9 @@ void init_and_register_lit_mesh(TownObjectRecord *body, LitMeshSprite *mesh, s32
     mesh->clut = 0;
     mesh->flags = 0;
     mesh->tpage_abr = 0;
-    mesh->color.c.r = g_game_work.view.tint.parts.r;
-    mesh->color.c.g = g_game_work.view.tint.parts.g;
-    mesh->color.c.b = g_game_work.view.tint.parts.b;
+    mesh->color.c.r = g_game_work.view.tint.c.r;
+    mesh->color.c.g = g_game_work.view.tint.c.g;
+    mesh->color.c.b = g_game_work.view.tint.c.b;
     mesh->flags = 0;
     mesh->rotation[2] = 0;
     mesh->rotation[1] = 0;
@@ -373,7 +374,7 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
         saved_entry = entry;
     }
     body->shared_animation = 0;
-    body->bounds_index = 0;
+    body->bounds_index = TOWN_BOUNDS_STANDARD;
     body->flip_inverted = 0;
     body->heading = angle;
     body->origin_heading = angle;
@@ -646,7 +647,7 @@ void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *pos
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
     if (classify_town_object_by_flag_and_view(object, position) != TOWN_BOUNDS_KEEP) {
-        unlink_scene_list_node(object);
+        unlink_scene_list_node(&object->collider.head);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != NULL) {
             spawn_entry->active = 0;
@@ -719,7 +720,7 @@ void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *p
 
 /* Creates a town object for an inventory item at the given position, removes the item from the item list and returns
  * the object, or 0 on failure. */
-ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, Fixed1616 source_position[3],
+ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, FixedVector3 *source_position,
                                                        s32 use_alternate) {
     ObjectNodeHeader *created;
     SpriteFrameState *render_state;
@@ -734,9 +735,9 @@ ObjectNodeHeader *move_inventory_item_into_town_object(DungeonItemEntry *item, F
 
     position = created->position;
     render_state = created->sprite;
-    position->x.w.i = source_position[0].w.i;
-    position->y.w.i = source_position[1].w.i;
-    position->z.w.i = source_position[2].w.i;
+    position->x.w.i = source_position->x.w.i;
+    position->y.w.i = source_position->y.w.i;
+    position->z.w.i = source_position->z.w.i;
 
     object = NODE_BODY(created);
     render_state->scale_x = render_state->scale_y = ONE;

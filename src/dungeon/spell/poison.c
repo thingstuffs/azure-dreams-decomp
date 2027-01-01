@@ -29,7 +29,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/player/object.h"
-#include "dungeon/spell/deaheal/ring_sprites_and_fire_healing.h"
+#include "dungeon/effect/sprite/ribbon_entries.h"
+#include "sdk/rand.h"
+#include "engine/node/registration.h"
 #include "dungeon/system.h"
 #include "dungeon/system/random.h"
 #include "slus.h"
@@ -265,9 +267,9 @@ static s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFram
         scratch->vertices[LINE_TAIL].vy = effect->saved.y.w.i;
         scratch->vertices[LINE_TAIL].vz = effect->saved.z.w.i;
         angle = (i * 3 % DIRECTION_COUNT) << DIRECTION_SHIFT;
-        scratch->vertices[LINE_TIP].vx = effect->target[0].w.i + ((rsin(angle) * 2) >> 8);
-        scratch->vertices[LINE_TIP].vy = effect->target[1].w.i + ((rcos(angle) * 2) >> 8);
-        scratch->vertices[LINE_TIP].vz = effect->target[2].w.i;
+        scratch->vertices[LINE_TIP].vx = effect->target.x.w.i + ((rsin(angle) * 2) >> 8);
+        scratch->vertices[LINE_TIP].vy = effect->target.y.w.i + ((rcos(angle) * 2) >> 8);
+        scratch->vertices[LINE_TIP].vz = effect->target.z.w.i;
 
         timer = effect->timer;
         switch (timer) {
@@ -377,18 +379,18 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
             ctrl->cell_x = target_sprite->tile_x;
             ctrl->cell_y = target_sprite->tile_y;
 
-            ctrl->target[0].v = target_motion->x.v;
-            ctrl->target[1].v = target_motion->y.v;
+            ctrl->target.x.v = target_motion->x.v;
+            ctrl->target.y.v = target_motion->y.v;
             target_actor = caster->creature.target;
             ground_height = (u16)target_actor->creature.ground_height;
-            ctrl->target[2].w.frac = 0;
-            ctrl->target[2].w.i = ground_height;
+            ctrl->target.z.w.frac = 0;
+            ctrl->target.z.w.i = ground_height;
 
-            position->velocity_x.v = (ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
-            position->velocity_y.v = (ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
-            position->velocity_z.v = (ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
         } else {
-            Fixed1616 *destination_xyz;
+            FixedVector3 *destination_xyz;
 
             index = 0;
             root_sprite = root_node->sprite;
@@ -426,23 +428,23 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
                 target_cell_y[0] = cell_y;
             } while (index < SPELL_ASTRAY_TILE_LIMIT);
 
-            target_position = ctrl->target;
+            target_position = &ctrl->target;
             destination_xyz = target_position;
-            destination_xyz[2].v = 0;
-            destination_xyz[1].v = 0;
-            ctrl->target[0].v = 0;
-            destination_xyz[0].w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
-            destination_xyz[1].w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
-            destination_xyz[2].w.i = TERRAIN_FROM_TOP;
-            destination_xyz[2].w.i = sample_terrain_surface_height(
-                destination_xyz[0].w.i, destination_xyz[1].w.i, TERRAIN_FROM_TOP);
-            if (destination_xyz[2].w.i > TERRAIN_NO_FLOOR) {
-                destination_xyz[2].w.i = position->z.w.i + 32;
+            destination_xyz->z.v = 0;
+            destination_xyz->y.v = 0;
+            ctrl->target.x.v = 0;
+            destination_xyz->x.w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
+            destination_xyz->y.w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
+            destination_xyz->z.w.i = TERRAIN_FROM_TOP;
+            destination_xyz->z.w.i = sample_terrain_surface_height(
+                destination_xyz->x.w.i, destination_xyz->y.w.i, TERRAIN_FROM_TOP);
+            if (destination_xyz->z.w.i > TERRAIN_NO_FLOOR) {
+                destination_xyz->z.w.i = position->z.w.i + 32;
             }
 
-            position->velocity_x.v = (ctrl->target[0].v - position->x.v) / FLIGHT_LINE_TICKS;
-            position->velocity_y.v = (ctrl->target[1].v - position->y.v) / FLIGHT_LINE_TICKS;
-            position->velocity_z.v = (ctrl->target[2].v - position->z.v) / FLIGHT_LINE_TICKS;
+            position->velocity_x.v = (ctrl->target.x.v - position->x.v) / FLIGHT_LINE_TICKS;
+            position->velocity_y.v = (ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
+            position->velocity_z.v = (ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
             ctrl->cell_x = target_cell_x;
             ctrl->cell_y = target_cell_y[0];
         }

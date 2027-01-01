@@ -78,7 +78,7 @@ typedef struct SparkBurstEffectBody {
 } SparkBurstEffectBody;
 
 /* State for each ring particle emitted while update_deamirror_spell is active. */
-typedef struct RisingFadingEmitterBody {
+typedef struct FallingFadingEmitterBody {
     u8 pad_00[0xA];
     u16 state;
     u8 pad_0C[0x8];
@@ -88,29 +88,30 @@ typedef struct RisingFadingEmitterBody {
     s16 initial_delay;
     u8 pad_20[0x4];
     s16 direction_index;
-} RisingFadingEmitterBody;
+} FallingFadingEmitterBody;
 
 void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *projectile_sprite);
 
 void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_falling_fading_emitter(FallingFadingEmitterBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 #include "shared/dungeon_moving_views.h"
 #include "shared/fade_effect.h"
-void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, s16 direction_index);
+ObjectNodeHeader *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, s16 direction_index);
 
 extern u8 dungeon_wind_reflect_gained_tail_message[9];
 extern u16 warp_effect_palette_row[];
 extern u8 warp_effect_texture_image[];
-extern u8 warp_follower_ellipse_first_pass_parameters[12];
-extern u8 warp_follower_ellipse_second_pass_parameters[12];
+extern struct DungeonParameters warp_follower_ellipse_first_pass_parameters;
+extern struct DungeonParameters warp_follower_ellipse_second_pass_parameters;
 extern SpritePartCommand warp_follower_sprite_source[1];
-extern u8 warp_phase_ellipse_parameters[9];
+extern struct DungeonParameters warp_phase_ellipse_parameters;
 extern s8 warp_piece_effect_frames[];
 extern u8 warp_piece_link_parents[];
 extern SpritePartCommand warp_scatter_sprite_source[1];
-extern u8 condition_projectile_ellipse_parameters[];
+extern struct DungeonParameters condition_projectile_ellipse_parameters;
 extern SpritePartCommand condition_projectile_sprite_source[];
 extern s16 warp_effect_active_flag;
 

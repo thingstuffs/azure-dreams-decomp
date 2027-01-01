@@ -1,0 +1,23 @@
+{
+  "module": "dungeon_labind_spell",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "labind.c",
+    "module_index": 134246
+  },
+  "members": [
+    "dungeon/func_818DA800",
+    "dungeon/func_818DAD38",
+    "dungeon/func_818DAE84",
+    "dungeon/func_818DAF14"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Decisions 37 and 38: one file for each selector bank.",
+    "The bank 0x18FA800..0x1900800 is loaded as one unit to 0x80024000 (load record module_18fa800_80024000), and its first word points to update_labind_spell. The boundary of the original source file is not observable.",
+    "Members are the contiguous registered home rows 0x18FA820..0x18FB9A8 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

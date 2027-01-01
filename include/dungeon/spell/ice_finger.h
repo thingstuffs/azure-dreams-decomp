@@ -7,9 +7,9 @@ struct ObjectPosition;
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "shared/vector.h"
 #include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/monster/direction_offset.h"
 
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
 typedef struct LingeringBallisticSpriteBody {
@@ -77,9 +77,7 @@ typedef struct TimedRectangleChildBody {
     u8 pad_52[0x2A];
     StagedRectangleSpriteBody *owner;
 } TimedRectangleChildBody;
-typedef struct {
-    SignedPair16 steps[8];
-} StagedParticleDirectionTable;
+
 typedef struct StagedParticleSpell {
     SpellEffectHeader spell;
     s16 x;
@@ -94,14 +92,14 @@ typedef struct StagedParticleSpell {
     u8 pad1E[2];
     s16 timer;
     u8 pad22[4];
-    s16 table_index;
+    s16 facing_direction;
     u8 pad28[4];
     u16 counter;
 } StagedParticleSpell;
-extern const StagedParticleDirectionTable target_effect_direction_steps;
+extern const EffectDirectionOffsets target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;
-extern PackedVec3 staged_particle_sprite_data;
+extern PackedResource staged_particle_sprite_data;
 void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
                                        struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y,
                                        s16 offset_z);
@@ -134,7 +132,7 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
 typedef struct RandomizedPalettedSpriteBody {
     /* PAD: Bytes 0x00-0x29, 0x30-0x33, 0x36-0x8B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
-    s16 bounced;
+    s16 scattered_on_contact;
     s16 remaining_ticks;
     s16 initial_ticks;
     u8 pad_30[0x4];

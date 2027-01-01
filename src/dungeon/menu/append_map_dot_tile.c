@@ -8,21 +8,24 @@
 
 // Append a single-dot tile at the offset map position with the given color and submit it.
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submissionTarget) {
-    s32 maskedY = y & 0xFFFF;
-    s32 adjustedY = maskedY + 192;
+    struct MapDotTile {
+        u32 tag;
+        SpriteColor color;
+        s16 x, y;
+    };
+
+    u16 map_y = y;
+    s32 screen_y = map_y + 192;
     GpuContext *draw_buffer = g_game_work.draw_buffer;
-    TILE_1 *entry = draw_buffer->packetCursor;
-    s32 adjustedX = x + 768;
+    struct MapDotTile *entry = draw_buffer->packetCursor;
 
     draw_buffer->packetCursor = entry + 1;
     setlen(entry, GPU_TILE_1_LENGTH);
-    entry->x0 = adjustedX;
+    entry->x = x + 768;
     if (draw_buffer != upper_draw_context) {
-        adjustedY = maskedY - 32;
+        screen_y = map_y - 32;
     }
-    entry->y0 = adjustedY;
-    /* The color bytes and the command byte are stored as one word. */
-    /* BYTES: Storing the color by member changes the compiled unit. */
-    *(u32 *)&entry->r0 = color_data->word;
+    entry->y = screen_y;
+    entry->color = *color_data;
     AddPrim(submissionTarget, entry);
 }

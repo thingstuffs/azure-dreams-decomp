@@ -11,7 +11,7 @@
 
 /* Places the first block of the menu: x -34, or -140 for the alternate place. */
 void position_dungeon_menu_base_block(MenuTableSetup *setup, s32 alternate_position) {
-    if (alternate_position != 0) {
+    if (alternate_position != TOWER_HUD_ROTATION_SET) {
         setup->blocks->fields.x = -140;
     } else {
         setup->blocks->fields.x = -34;
@@ -49,7 +49,7 @@ static void init_nine_entry_links(MenuTableSetup *setup, s32 alternate_layout) {
     setup->vectors[8].position.offset_y = -15;
     setup->vectors[8].position.rotation_x = ANGLE_HALF_TURN;
 
-    if (alternate_layout != 0) {
+    if (alternate_layout != TOWER_HUD_ROTATION_SET) {
         return set_menu_part_rotations(setup, ANGLE_QUARTER_TURN);
     }
     set_menu_part_rotations(setup, 0);

@@ -11,7 +11,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
     default:
         return;
 
-    case 0:
+    case FUSION_GLOW_WAIT:
         effect->frames_left--;
         if (effect->frames_left <= 0) {
             effect->frames_left = 16;
@@ -19,7 +19,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
         }
         break;
 
-    case 1:
+    case FUSION_GLOW_TO_NEUTRAL:
         intensity = sprite->color.c.r;
         intensity += (COLOR_NEUTRAL_LEVEL - intensity) / effect->frames_left;
         sprite->color.c.r = intensity;

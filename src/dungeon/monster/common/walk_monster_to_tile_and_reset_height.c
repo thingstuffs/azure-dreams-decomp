@@ -17,7 +17,7 @@ void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite_alias, actor) > 0) {
             entity->action_callback.handler = saber_behavior_entry;
-            entity->height_offset.value = 0;
+            entity->height_offset.v = 0;
         }
     }
 }

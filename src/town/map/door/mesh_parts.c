@@ -31,9 +31,9 @@ struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *own
     mesh->clut = 0;
     mesh->flags = 0;
     mesh->tpage_abr = 0;
-    mesh->color.c.r = g_game_work.view.tint.parts.r;
-    mesh->color.c.g = g_game_work.view.tint.parts.g;
-    mesh->color.c.b = g_game_work.view.tint.parts.b;
+    mesh->color.c.r = g_game_work.view.tint.c.r;
+    mesh->color.c.g = g_game_work.view.tint.c.g;
+    mesh->color.c.b = g_game_work.view.tint.c.b;
     mesh->flags = 0;
     return obj;
 }

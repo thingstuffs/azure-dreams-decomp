@@ -94,7 +94,7 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *mo
 }
 
 /* Create a translucent gray sprite that follows its owner. Return the new node or null. */
-void *create_gray_sprite_following_owner(ObjectNodeHeader *owner) {
+ObjectNodeHeader *create_gray_sprite_following_owner(ObjectNodeHeader *owner) {
     SpriteFrameState *part;
     ObjectNodeHeader *object;
     GraySpriteUserBody *body;

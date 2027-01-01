@@ -34,7 +34,7 @@ void sync_and_run_message_window(MessageWindow *window) {
         }
 
         pending_script = window->controller->pending_script;
-        window->text_advance_mode = 0;
+        window->text_advance_mode = MESSAGE_TEXT_PACED;
         window->message_handler = update_message_window;
         window->returns.next = window->returns.addresses;
         window->cursor = pending_script;

@@ -63,7 +63,7 @@ ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height
         body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_kid_turn;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        body->height_offset.parts.high = HOVER_HEIGHT;
+        body->height_offset.w.i = HOVER_HEIGHT;
         body->tail.scratch.kid.bob_frame = 0;
         body->action_count = 1;
         body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */

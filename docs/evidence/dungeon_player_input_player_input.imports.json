@@ -1,0 +1,106 @@
+{
+  "module": "dungeon_player_input_player_input",
+  "runtime_views": {
+    "D_80013714": {
+      "symbol": "D_80013714",
+      "kind": "runtime_data",
+      "vma": 2147563284,
+      "view_bytes": 2,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/shared/sys_flags.h"
+    },
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    },
+    "D_80082EB0": {
+      "symbol": "D_80082EB0",
+      "kind": "runtime_data",
+      "vma": 2148019888,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    },
+    "D_80083464": {
+      "symbol": "D_80083464",
+      "kind": "runtime_data",
+      "vma": 2148021348,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_input_player_input.imports.json",
+      "declaration": "include/dungeon/player/input.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80013714": "address_only_runtime_anchor",
+    "D_8006CCD8": "word_default",
+    "D_8006CCE8": "word_default",
+    "D_80082EB0": "word_default",
+    "D_80083160": "word_default",
+    "D_80083460": "word_default",
+    "D_80083464": "word_default",
+    "D_800DCFB0": "retail_string",
+    "D_800DCFB8": "retail_string",
+    "D_800DCFC0": "retail_string",
+    "D_800DCFE8": "retail_string",
+    "D_800DD030": "retail_string",
+    "D_800DD058": "retail_string",
+    "D_800DD0D0": "retail_string",
+    "D_800DD148": "retail_string",
+    "D_800DD830": "retail_string",
+    "D_800E3544": "word_default",
+    "D_800E3CD0": "word_default",
+    "D_800E4938": "word_default"
+  },
+  "address_only_anchors": {
+    "D_80013714": {
+      "declaration": "include/shared/sys_flags.h",
+      "view_bytes": 2,
+      "review_inputs": [
+        "include/shared/sys_flags.h",
+        "docs/evidence/dungeon_dungeon_setup.imports.json"
+      ],
+      "basis": "The instructions name this address: the flag word of the resident program (GameState log.head.flags, +0x3714), bound the same way for other joined files. It lies outside the image; no storage is claimed."
+    }
+  }
+}

@@ -48,16 +48,6 @@
  * a damage guard, and a message ends the spell. The other routines are that copy, its trail, the sparks and the
  * flash. The bank's message and what stands before it are data of the disc. */
 
-/* One radial spark, shared by the fade update and the linked quad renderer. */
-typedef struct RadialSparkBody {
-    SpriteColor colors[4];
-    SpriteColor original[4];
-    s16 vertices[4][3];
-    u8 pad_38[0x22];
-    s16 remaining;
-    s16 duration;
-} RadialSparkBody;
-
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
@@ -214,8 +204,14 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
-    POLY_G4 *packet;
-    u8 *texture;
+    struct {
+        GpuLinkTag tag;
+        struct {
+            SpriteColor color;
+            PackedScreenPoint xy;
+        } vertex[RADIAL_SPARK_CORNERS];
+    } *packet;
+    const u8 *source_bytes;
     s32 ot_index;
     u16 render_flags;
     u8 prim_code;
@@ -241,7 +237,7 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = render_state->source;
+    source_bytes = render_state->source;
     scratch->render_flags = render_state->flags;
 
     mode = g_game_work.draw_buffer->packetCursor;
@@ -267,18 +263,20 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
     scratch->vertices[3].vz = quad->vertices[3][2];
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                           (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                           &packet->vertex[0].xy.word, &packet->vertex[1].xy.word,
+                           &packet->vertex[2].xy.word, &packet->vertex[3].xy.word,
                            &scratch->depth_cue, &scratch->gte_flag) -
                depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
-        if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-            SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-            SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-            SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+        if (SPRITE_ON_SCREEN(packet->vertex[0].xy.parts.x, packet->vertex[0].xy.parts.y) |
+            SPRITE_ON_SCREEN(packet->vertex[1].xy.parts.x, packet->vertex[1].xy.parts.y) |
+            SPRITE_ON_SCREEN(packet->vertex[2].xy.parts.x, packet->vertex[2].xy.parts.y) |
+            SPRITE_ON_SCREEN(packet->vertex[3].xy.parts.x, packet->vertex[3].xy.parts.y)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
-            prim_code = texture[SPRITE_PART_CODE_OFFSET];
+            /* The spark leaves source zero. This reads byte 1 even for an untextured quad. */
+            prim_code = source_bytes[SPRITE_PART_CODE_OFFSET];
             render_state->color.c.cd = prim_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
@@ -286,16 +284,12 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
                                                                               : (prim_code & GPU_CODE_CLEAR_SEMI_TRANS);
             }
 
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red0 = quad->colors[0].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red1 = quad->colors[1].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red2 = quad->colors[2].word;
-            /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red3 = quad->colors[3].word;
+            packet->vertex[0].color = quad->colors[0];
+            packet->vertex[1].color = quad->colors[1];
+            packet->vertex[2].color = quad->colors[2];
+            packet->vertex[3].color = quad->colors[3];
             setlen(packet, GPU_POLY_G4_LENGTH);
-            packet->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
+            packet->vertex[0].color.c.cd = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 

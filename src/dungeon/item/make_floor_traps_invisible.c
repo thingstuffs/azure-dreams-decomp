@@ -29,7 +29,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 
     DungeonGlobalStatus *dungeon_status;
     u16 *pending_count;
     void *message_buf;
-    void *message_end;
+    u8 *message_end;
     s32 slot_index;
 
     if (action_type == ITEM_ACTION_THROW_HIT) {

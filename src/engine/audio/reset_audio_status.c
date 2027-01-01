@@ -19,9 +19,9 @@ void init_audio_ramp_defaults(SoundTask *task) {
 /* Clears the playback status, sets the volume scales to full and gives the sequence and the CD stream task
  * their defaults, volume callback, levels and steps. */
 void reset_audio_status(void) {
-    sound_playback_state.flags00 = 0;
-    sound_playback_state.flags04 = 0;
-    sound_playback_state.flags00 = SOUND_STEREO;
+    sound_playback_state.playback_flags = 0;
+    sound_playback_state.pending_flags = 0;
+    sound_playback_state.playback_flags = SOUND_STEREO;
     sound_playback_state.unk_1E = 0x5A;
     sound_playback_state.pending_selection = SOUND_SELECTION_NONE;
 
@@ -37,9 +37,9 @@ void reset_audio_status(void) {
     sound_playback_state.sequence_slot = 0;
     sound_playback_state.bank_index = 0;
 
-    g_volume_scale[0] = VOLUME_SCALE_UNITY;
-    g_volume_scale[1] = VOLUME_SCALE_UNITY;
-    g_volume_scale[2] = VOLUME_SCALE_UNITY;
+    g_volume_scale.effects = VOLUME_SCALE_UNITY;
+    g_volume_scale.sequence = VOLUME_SCALE_UNITY;
+    g_volume_scale.stream = VOLUME_SCALE_UNITY;
 
     audio_queue_drain_count[0] = 0;
     init_audio_ramp_defaults(&sound_sequence_task);

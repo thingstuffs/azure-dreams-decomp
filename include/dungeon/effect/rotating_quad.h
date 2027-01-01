@@ -17,7 +17,7 @@ typedef struct RotatingFadeQuadBody {
     s16 frames_left;
     u8 pad_1C[0x18];
     RotatingQuadVertex vertices[4];
-    SpriteColor colors[2];
+    SpriteColor edge_01, edge_23;
 } RotatingFadeQuadBody;
 
 #endif

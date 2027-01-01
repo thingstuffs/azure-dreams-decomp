@@ -10,7 +10,7 @@
 #include "dungeon/actor/effect.h"
 
 /* Creates a sprite object at the given position with a source-dependent Z offset. */
-void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor) {
+struct ObjectNodeHeader *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;

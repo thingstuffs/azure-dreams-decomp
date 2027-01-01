@@ -3,5 +3,5 @@
 #include "common.h"
 /* The tile finder uses only the low halfwords of the coordinates and height, but the arguments are declared
  * as words, as the original passes them. This is another declaration of the same function. */
-void *tile_finder_words(void *node, s32 x, s32 y, s32 height) __asm__("func_8009B25C");
+struct ActorRecord *tile_finder_words(struct ActorRecord *actor, s32 x, s32 y, s32 height) __asm__("func_8009B25C");
 #endif

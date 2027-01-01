@@ -11,10 +11,10 @@
 #include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
 
-/* Creates the teleport effect on the owner and holds the owner still; familiar_slot sets the start angle, effect_mode the
+/* The teleport effect moves the owner while normal motion is held. familiar_slot sets the start angle, effect_mode the
  * delay and how it ends. Returns the node.
  */
-void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode) {
+ObjectNodeHeader *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode) {
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     ObjectPosition *source;

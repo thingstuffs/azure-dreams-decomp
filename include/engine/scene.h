@@ -19,12 +19,18 @@ struct SpritePartCommand;
 struct ActorRecord;
 struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
 
+enum DeferredTransitionPhase {
+    DEFERRED_FADE_IN = 0,
+    DEFERRED_FADE_OUT_AND_DISPATCH = 1,
+    DEFERRED_WAIT_FOR_SIGNAL = 2
+};
+
 /* Coordinates fades with loading and retries dispatch until the next screen has a node. */
 typedef struct ScheduleDeferredResourceTransitionBody {
     /* 0x00 */ ObjectNodeHeader *(*load_or_dispatch)(); /* called with the resource; each handler declares the body it takes and returns the node of the next screen, or null */
-    /* 0x04 */ void *resource; /* state 1: the argument of load_or_dispatch; state 2: the address of the byte that says the load is done */
+    /* 0x04 */ void *resource; /* Passed to the handler, or polled as a byte in DEFERRED_WAIT_FOR_SIGNAL. */
     /* 0x08 */ s16 slot_index;
-    /* 0x0A */ s16 state;
+    /* 0x0A */ s16 state; /* enum DeferredTransitionPhase */
     /* 0x0C */ s16 fade_frames;
 } ScheduleDeferredResourceTransitionBody;
 
@@ -50,7 +56,7 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_fr
                                                            void *resource);
 
 /* gauge_selection_menu.c */
-void *create_selection_menu_object(s32 selection);
+ObjectNodeHeader *create_selection_menu_object(s32 selection);
 
 /* clear_town_monster_taken_from_hut_flags.c */
 void clear_town_monster_taken_from_hut_flags(void);
@@ -210,16 +216,11 @@ void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, VECT
 
 /* Default records copied by the scene session reset. */
 typedef struct {
-    s32 word;
-    s8 byte4;
-    s8 byte5;
+    u8 player_name_bytes[6];
 } __attribute__((packed)) SessionResetDefaultPair;
 
 typedef struct {
-    s32 word0;
-    s32 word4;
-    s8 byte8;
-    s8 byte9;
+    u8 kewne_name_bytes[10];
 } __attribute__((packed)) SessionResetDefaults;
 
 #endif

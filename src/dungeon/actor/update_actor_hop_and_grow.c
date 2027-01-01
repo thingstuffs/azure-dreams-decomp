@@ -54,7 +54,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *position, Sprit
         }
         if (body->action_timer != 0) {
             position->velocity_z.v = ((-(rsin(body->action_timer << 6) >> 4) -
-                                       (height_offset = body->height_offset.parts.high - HOVER_HEIGHT))
+                                       (height_offset = body->height_offset.w.i - HOVER_HEIGHT))
                                       << 16) /
                                      body->action_timer;
         }
@@ -65,7 +65,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->action_timer < 0) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            body->height_offset.parts.high = HOVER_HEIGHT;
+            body->height_offset.w.i = HOVER_HEIGHT;
             body->action_phase++;
         }
         return 0;

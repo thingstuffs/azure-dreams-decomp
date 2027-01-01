@@ -63,7 +63,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/monster/u_boat/choose_and_execute_actor_step.c	choose_u_boat_move	possible misuse of comma operator here	2	158,158
 -Wcomma	src/dungeon/monster/u_boat/surface_u_boat.c	update_u_boat_surface	possible misuse of comma operator here	1	45
 -Wcomma	src/dungeon/player/check_familiar_deployment_placement.c	check_familiar_deployment_placement	possible misuse of comma operator here	5	46,48,48,50,52
--Wcomma	src/dungeon/player/motion/try_move_player.c	move_player_forward	possible misuse of comma operator here	2	133,134
+-Wcomma	src/dungeon/player/input/player_input.c	move_player_forward	possible misuse of comma operator here	2	133,134
 -Wcomma	src/dungeon/player/object/can_entity_gain_level.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985
 -Wcomma	src/dungeon/player/item/animate_and_display_item_use.c	animate_and_display_item_use	possible misuse of comma operator here	2	161,162
 -Wcomma	src/dungeon/player/update_player_random_warp.c	update_player_random_warp	possible misuse of comma operator here	1	61
@@ -119,7 +119,7 @@ class	file	function	message	sites	lines
 -Wtautological-bitwise-compare	src/dungeon/spell/dearock.c	update_dearock_spell	bitwise comparison always evaluates to false	1	526
 -Wtautological-bitwise-compare	src/dungeon/spell/dearock.c	update_dearock_spell	bitwise comparison always evaluates to true	1	490
 -Wtautological-bitwise-compare	src/dungeon/spell/derock.c	update_derock_spell	bitwise comparison always evaluates to true	2	325,378
--Wtautological-bitwise-compare	src/dungeon/spell/deorock/update_deorock_spell.c	update_deorock_spell	bitwise comparison always evaluates to true	2	87,122
+-Wtautological-bitwise-compare	src/dungeon/spell/deorock.c	update_deorock_spell	bitwise comparison always evaluates to true	2	87,122
 -Wtautological-bitwise-compare	src/dungeon/monster/cyclone/update_cyclone_appetite_no_effect.c	update_cyclone_appetite_no_effect	bitwise comparison always evaluates to false	1	59
 -Wuninitialized	src/dungeon/spell/poison.c	draw_animated_shaded_lines	variable 'fixed_delta' is uninitialized when used here	1	133
 -Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_volcano_rock_creation	variable 'next_x' is uninitialized when used here	1	921

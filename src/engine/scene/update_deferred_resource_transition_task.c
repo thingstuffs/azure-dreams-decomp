@@ -15,7 +15,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
     s16 state = controller->state;
     ObjectNodeHeader *node;
 
-    if (state == 2) {
+    if (state == DEFERRED_WAIT_FOR_SIGNAL) {
         u8 *loaded = controller->resource;
 
         if (*loaded != 0) {
@@ -25,20 +25,20 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
             }
             unflag_all_active_nodes();
             node_update_mode = NODE_UPDATE_NORMAL;
-            controller->state = 0;
+            controller->state = DEFERRED_FADE_IN;
         }
         return;
     }
     if (runtime_transition_slots[controller->slot_index].type != SCREEN_FADE_FREE) {
         return;
     }
-    if (state != 0) {
+    if (state != DEFERRED_FADE_IN) {
         node = controller->load_or_dispatch(controller->resource);
         if (node == NULL) {
             runtime_transition_slots[controller->slot_index].type = SCREEN_FADE_OUT;
             runtime_transition_slots[controller->slot_index].elapsed_frames = 1;
             runtime_transition_slots[controller->slot_index].duration = 1;
-            runtime_transition_slots[controller->slot_index].blend_mode = 0;
+            runtime_transition_slots[controller->slot_index].blend_mode = SCREEN_FADE_SUBTRACT;
             return;
         }
         flag_all_active_nodes();

@@ -17,10 +17,10 @@ s32 card_advance_selected_operation(void) {
             s32 *completion_flag;
 
             completion_flag = &card_slot_completion_flags[0];
-            if (card_selected_channel_alias[0] != 0) {
+            if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
                 completion_flag = &card_slot_completion_flags[1];
             }
-            if (*completion_flag != 0) {
+            if (*completion_flag != BOOT_CARD_LOAD_NEEDED) {
                 status = CARD_STATUS_READY;
                 card_operation_state[0] = CARD_OPERATION_NONE;
             } else if ((_card_status(0) & 1) != 0 || (_card_status(1) & 1) != 0) {
@@ -39,11 +39,11 @@ s32 card_advance_selected_operation(void) {
             s32 *completion_flag;
 
             completion_flag = &card_slot_completion_flags[0];
-            if (card_selected_channel_alias[0] != 0) {
+            if (card_selected_channel_alias[0] != BOOT_CARD_PORT_ONE) {
                 completion_flag = &card_slot_completion_flags[1];
             }
             status = CARD_STATUS_CHANGED;
-            *completion_flag = 1;
+            *completion_flag = BOOT_CARD_LOAD_DONE;
             card_operation_state[0] = CARD_OPERATION_NONE;
         } break;
         default:

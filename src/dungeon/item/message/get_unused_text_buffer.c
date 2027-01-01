@@ -11,7 +11,7 @@ void *get_unused_text_buffer(void) {
     void *buffer;
 
     buffer_index = battle_message_buffer_cursor[0] = (battle_message_buffer_cursor[0] + 1) % 6;
-    buffer = (buffer_index * 0x138) + battle_message_buffers;
+    buffer = battle_message_buffers[buffer_index];
     for (entry_index = 10; entry_index < 15; entry_index++) {
         if (script_address_from_word(runtime_script_state.script_data.variables[entry_index]) == buffer) {
             return get_unused_text_buffer();

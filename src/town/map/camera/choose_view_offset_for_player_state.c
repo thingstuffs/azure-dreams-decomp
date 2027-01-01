@@ -21,7 +21,7 @@ void choose_view_offset_for_player_state(MapSecondaryCallbackState *view_state) 
     if ((player_node->update_callback == update_player_on_bicycle) &&
         ((player->action_callback == update_camera_steered_bicycle) ||
          (player->action_callback == update_object_view_transition))) {
-        view_state->target_y = 128;
+        view_state->target_xy.parts.y = 128;
         view_state->target_z = 768;
         view_state->update_view_target = restore_view_offset_after_player_action;
         return;

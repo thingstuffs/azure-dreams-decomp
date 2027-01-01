@@ -67,7 +67,7 @@ void baken_uriba(void) {
     screen.box.panel.blend_mode = BLEND_RATE_SUBTRACT;
     screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
     screen.box.panel.color = 0x00606060;
-    screen.box.state = 0;
+    screen.box.state = KEIMA_PANEL_WAIT_CLOSE;
     screen.box.owner = menu;
     create_menu_line_object(fade_keima_panel_when_menu_closes, &screen.box);
 

@@ -145,7 +145,7 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
     SpriteFrameState *target_sprite;
     GameWork *global_state = &g_game_work;
 
-    if (effect->phase == 0) {
+    if (effect->phase == ELLIPSE_PULSE_BRIGHTEN) {
         if (global_state->frame_counter & 1) {
             brightness = effect->brightness >> 1;
         } else {
@@ -875,13 +875,13 @@ void *create_pulsing_effect_object(void) {
         label = &node->body;
         position->x.w.i = 60;
         position->y.w.i = 64;
-        label->projection_mode = 1;
+        label->batch.projection_mode = 1;
         sprite_state->scale_x = sprite_state->scale_y = ONE * 3 / 2;
         node->header.update_callback = update_sine_pulse_color;
         register_node(&node->header, transform_linked_quad_batches);
         glyphs = label->glyphs;
-        label->commands = label->command_list;
-        label->tints = &label->glyph_color;
+        label->batch.commands = label->command_list;
+        label->batch.tints = &label->glyph_color;
         glyph_start = decode_fullwidth_text(glyphs, pulsing_effect_text, GLYPH_BASE_STYLE);
         node->body.command_list[0] = COMMAND_SLOT_WITH_NOTICE(glyph_start);
         offset_record_coordinates(glyphs, 168, (s16)((0 - glyphs->offset_y) + 8));

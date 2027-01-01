@@ -40,24 +40,24 @@ enum SlotCoinPlace {
 
 static __inline__ void update_slot_bet_repeat(SlotMachineBody *machine, u32 buttons) {
     if (buttons & (PAD_UP | PAD_DOWN)) {
-        if (machine->ticks-- < 0) {
-            machine->ticks = 0;
+        if (machine->ticks_or_reel_index-- < 0) {
+            machine->ticks_or_reel_index = 0;
         }
     } else {
-        machine->ticks = SLOTS_REPEAT_DELAY;
+        machine->ticks_or_reel_index = SLOTS_REPEAT_DELAY;
     }
 }
 
 static __inline__ void begin_slot_close(SlotMachineBody *machine) {
-    machine->ticks = SLOTS_CLOSE_DELAY;
+    machine->ticks_or_reel_index = SLOTS_CLOSE_DELAY;
     machine->state = SLOTS_CLOSE;
 }
 
-/* During the spin, ticks counts how many reels have received stop requests. */
+/* During the spin, ticks_or_reel_index counts how many reels have received stop requests. */
 static __inline__ void stop_next_slot_reel(SlotMachineBody *machine) {
-    machine->reels[machine->ticks]->body.state = SLOT_REEL_STOPS;
+    machine->reels[machine->ticks_or_reel_index]->body.state = SLOT_REEL_STOPS;
     machine->stop_delay = SLOTS_STOP_DELAY;
-    machine->ticks++;
+    machine->ticks_or_reel_index++;
 }
 
 static __inline__ void pay_slot_line(SlotMachineBody *machine, const s16 *payouts,
@@ -75,7 +75,8 @@ static __inline__ void pay_slot_line(SlotMachineBody *machine, const s16 *payout
 
 static __inline__ void score_slot_row(SlotMachineBody *machine, const s16 *payouts,
                                       const s32 symbols[][SLOTS_ROWS], u16 line, s32 row) {
-    if (symbols[0][row] != symbols[1][row] || symbols[0][row] != symbols[2][row]) {
+    if (symbols[SLOT_REEL_LEFT][row] != symbols[SLOT_REEL_CENTER][row] ||
+        symbols[SLOT_REEL_LEFT][row] != symbols[SLOT_REEL_RIGHT][row]) {
         return;
     }
 
@@ -85,12 +86,12 @@ static __inline__ void score_slot_row(SlotMachineBody *machine, const s16 *payou
         s32 line_value;
         s32 symbol_value;
 
-        symbol_value = payouts[symbols[0][row]] * SLOTS_CREDIT;
+        symbol_value = payouts[symbols[SLOT_REEL_LEFT][row]] * SLOTS_CREDIT;
         line_value = machine->bet * symbol_value;
         flags = machine->win_flags;
         machine->win_flags = flags | SLOTS_LINE_MIDDLE;
         machine->payout += line_value;
-        if (symbols[1][row] == SLOTS_JACKPOT_SYMBOL) {
+        if (symbols[SLOT_REEL_CENTER][row] == SLOTS_JACKPOT_SYMBOL) {
             machine->win_flags = flags | (SLOTS_LINE_MIDDLE | SLOTS_JACKPOT);
         }
         return;
@@ -104,8 +105,9 @@ static __inline__ void score_slot_row(SlotMachineBody *machine, const s16 *payou
 static __inline__ void score_slot_diagonal(SlotMachineBody *machine, const s16 *payouts,
                                            const s32 symbols[][SLOTS_ROWS], u16 line,
                                            s32 left, s32 middle, s32 right) {
-    if (symbols[0][left] == symbols[1][middle] && symbols[2][right] == symbols[0][left]) {
-        pay_slot_line(machine, payouts, symbols, 1, middle, line);
+    if (symbols[SLOT_REEL_LEFT][left] == symbols[SLOT_REEL_CENTER][middle] &&
+        symbols[SLOT_REEL_RIGHT][right] == symbols[SLOT_REEL_LEFT][left]) {
+        pay_slot_line(machine, payouts, symbols, SLOT_REEL_CENTER, middle, line);
     }
 }
 

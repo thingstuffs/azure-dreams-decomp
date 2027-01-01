@@ -12,13 +12,16 @@ struct ItemMenuPart;
 #include "sdk/memory.h"
 #include "sdk/strcpy.h"
 
+/* The player name uses the familiar layout too. */
+enum EditorNameLayout { EDITOR_ITEM_NAME_LAYOUT = 0, EDITOR_FAMILIAR_NAME_LAYOUT = 1 };
+
 /* The selection editor embeds its display head and owns a separate four-part pool. */
 typedef struct TextEditorChild {
     s32 open_step;
     s32 repeat_ticks;
     s32 selection;
     s32 item_category;
-    s32 list_index;
+    s32 list_index; /* EditorNameLayout */
     char *text;
     u8 pad_18[4];
     ObjectNodeHeader *parent;

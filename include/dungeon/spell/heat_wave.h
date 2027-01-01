@@ -70,7 +70,7 @@ typedef struct EffectWithEndpointsBody {
     MATRIX transform;
     SVECTOR direction;
     s16 ticks;
-    u16 phase;
+    u16 initial_orbit_angle;
     u16 radius;
 } EffectWithEndpointsBody;
 

@@ -18,13 +18,13 @@ void save_shop_script_state(ShopMenu *shop) {
 void restore_shop_script_state(ShopMenu *shop) {
     runtime_script_state.script_start = shop->resume_script;
     runtime_script_state.window.cursor = shop->resume_script;
-    runtime_script_state.window.text_advance_mode = 0;
+    runtime_script_state.window.text_advance_mode = MESSAGE_TEXT_PACED;
     runtime_script_state.window.message_handler = NULL;
     runtime_script_state.window.returns = shop->returns;
 }
 
 /* open_shop: Allocate and initialize the shop and its resources, cleaning up if either resource fails. */
-ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, DungeonItemEntry *items) {
+ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 multi_select_mode, DungeonItemEntry *items) {
     ObjectNodeHeader *money_widget;
     ShopMenu *shop_state;
     ObjectNodeHeader *shop;
@@ -34,7 +34,7 @@ ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, Dunge
         shop_state = NODE_BODY(shop);
         shop_state->grid.entry_base = items;
         shop_state->grid.price_mode = price_mode;
-        shop_state->grid.dispatch_mode = dispatch_mode;
+        shop_state->grid.multi_select_mode = multi_select_mode;
         shop_state->grid.repeat_ticks = 6;
         refresh_paged_selection_state(&shop_state->grid);
         shop->update_callback = &update_shop_input_delay;

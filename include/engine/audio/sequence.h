@@ -26,6 +26,9 @@ enum SequenceSlotState {
     SEQUENCE_SLOT_PAUSED = 4
 };
 
+/* AudioChannelControl.sustain_hold and the copy in SoundVoiceRecord. */
+enum SequenceSustain { SEQUENCE_PEDAL_UP = 0, SEQUENCE_PEDAL_DOWN = 1 };
+
 /* Shared 0x9C-byte entry of audio_channel_controls. The modulation loop passes
  * each entry to sound_step_clamped_signed_ramp; start_channel_note uses the
  * same table for note settings. */
@@ -95,6 +98,8 @@ typedef struct AudioChannelControl {
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
 
+enum ChannelGlideDirection { GLIDE_DOWN = 0, GLIDE_UP = 1 };
+
 /* AudioChannelControl.reverb overrides the tone setting for new notes. */
 enum ChannelReverb {
     CHANNEL_REVERB_USE_TONE = 0, /* Follow the reverb bit in the selected tone */
@@ -107,6 +112,12 @@ enum ChannelReverb {
 extern AudioChannelControl audio_channel_controls[AUDIO_CHANNEL_COUNT];
 
 void apply_tone_parameter_command(AudioChannelControl *command);
+
+enum VoiceSlotState {
+    VOICE_SLOT_FREE = 0,
+    VOICE_SLOT_IN_USE = 1,
+    VOICE_SLOT_ENV_OFF_SEEN = 2
+};
 
 /* One of the 24 sound voices of audio_voice_records (0x78 bytes): start_voice_on_channel, start_channel_note,
  * audio_configure_explicit_voice and start_sound_effect_program_voices fill it when a note sounds, the volume
@@ -128,7 +139,7 @@ typedef struct SoundVoiceRecord {
     /* 0x16 */ u8 program_pan;
     /* 0x17 */ u8 tone_pan;
     /* 0x18 */ s16 pan;
-    /* 0x1A */ u16 active; /* set to 1 at key-on and 0 once the voice is keyed off; counts up while the envelope has run out */
+    /* 0x1A */ u16 slot_state; /* enum VoiceSlotState. A second silent envelope check frees the slot. */
     /* 0x1C */ u8 velocity_flags;
     /* 0x1D */ u8 sustain_hold;
     /* 0x1E */ u8 pad_1E[0x2];
@@ -174,6 +185,9 @@ typedef struct SoundVoiceRecord {
     /* 0x70 */ s32 last_pitch_bend;
     /* 0x74 */ s32 pitch_bend; /* the pitch bend of the channel when the note starts; copied, not read */
 } SoundVoiceRecord;
+
+/* audio_sequence_note_off sets this bit in velocity_flags for pedal release to test. */
+#define VOICE_NOTE_OFF_PENDING 0x80
 
 /* SoundVoiceRecord.last_pitch_bend caches the channel bend or marks it unknown. */
 enum PitchBend {
@@ -283,7 +297,7 @@ typedef struct AudioSelectionRecord {
 typedef struct SoundSequenceSlot {
     /* 0x00 */ s16 bank_slot; /* -1 marks a free entry */
     /* 0x02 */ s16 state;
-    /* 0x04 */ SequenceData *data; /* recognized sequence header retained by this slot */
+    /* 0x04 */ SequenceData *sequence_start; /* recognized sequence header retained by this slot */
     /* 0x08 */ s16 left_gain;
     /* 0x0A */ s16 right_gain;
 } SoundSequenceSlot;

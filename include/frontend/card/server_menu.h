@@ -14,7 +14,7 @@ typedef MenuDisplayBlock CardDevMenuPrimitive;
 
 /* The devkit save destination screen creates this four-entry heading. Its factory clears 0x180 bytes on reuse and
  * fills the pointer table at +0xF0. */
-typedef struct CardDevMenu4 {
+typedef struct CardDevMenu4Prefix {
     struct CardDevSaveDestinationNode *owner;
     u8 first_payload[0x78];
     u8 label_payload[0x3C];
@@ -23,6 +23,10 @@ typedef struct CardDevMenu4 {
     s32 settings[3];
     CardDevMenuEntry frame;
     CardDevMenuEntry *entries[4];
+} CardDevMenu4Prefix;
+
+typedef struct CardDevMenu4 {
+    CardDevMenu4Prefix prefix;
     CardDevMenuEntry entry_blocks[4];
     CardDevMenuPrimitive primitives[4];
 } CardDevMenu4;
@@ -36,10 +40,10 @@ typedef struct CardDevMenu10 {
     struct ObjectNodeHeader *owner;
     u8 title_text[0x48];
     u8 label_text[0x0C];
-    u8 option_text[0x24];
-    u8 value_text[0x30];
+    u8 saved_mode_label_glyphs[0x24];
+    u8 tower_count_glyphs[0x30];
     u8 slot_packets[0x78];
-    u8 option_packets[0x78];
+    u8 saved_mode_panel_packets[0x78];
     MenuDisplayBlock frame_block;
     s32 frame_position[3];
     s32 settings[3];

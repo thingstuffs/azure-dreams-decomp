@@ -69,7 +69,7 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
     } else {
         body->fall_ticks = 0;
     }
-    body->height_offset.value += position->velocity_z.v;
+    body->height_offset.v += position->velocity_z.v;
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
@@ -115,11 +115,11 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
             floor_offset = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                if (floor_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high -= HOVER_STEP;
+                if (floor_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i -= HOVER_STEP;
                 } else {
-                    if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
-                        body->height_offset.parts.high += HOVER_STEP;
+                    if (body->height_offset.w.i < HOVER_HEIGHT - HOVER_BAND) {
+                        body->height_offset.w.i += HOVER_STEP;
                     }
                 }
             }
@@ -127,13 +127,13 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
             s32 bob_offset = body->action_work.height;
             body->action_count = 0;
             body->action_work.height = 0;
-            body->height_offset.value -= bob_offset;
+            body->height_offset.v -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              creature->ground_height - HEIGHT_STEP) -
                                creature->ground_height;
-                if (floor_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = floor_offset;
+                if (floor_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i = floor_offset;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     creature->state_flags |= ACTOR_GROUNDED;
@@ -153,13 +153,13 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
             s32 bob_offset = body->action_work.height;
             body->action_count = 0;
             body->action_work.height = 0;
-            body->height_offset.value -= bob_offset;
+            body->height_offset.v -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                              creature->ground_height - HEIGHT_STEP) -
                                creature->ground_height;
-                if (floor_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = floor_offset;
+                if (floor_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i = floor_offset;
                     body->fall_ticks = 0;
                     position->velocity_z.v = 0;
                     creature->state_flags |= ACTOR_GROUNDED;
@@ -175,16 +175,16 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
             floor_offset = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                if (floor_offset < body->height_offset.parts.high) {
-                    body->height_offset.parts.high -= HOVER_STEP;
-                } else if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
-                    body->height_offset.parts.high += HOVER_STEP;
+                if (floor_offset < body->height_offset.w.i) {
+                    body->height_offset.w.i -= HOVER_STEP;
+                } else if (body->height_offset.w.i < HOVER_HEIGHT - HOVER_BAND) {
+                    body->height_offset.w.i += HOVER_STEP;
                 }
             }
         }
 
         if (body->tail.scratch.u_boat.submerged != U_BOAT_SURFACED) {
-            body->height_offset.parts.high = 0;
+            body->height_offset.w.i = 0;
         }
     }
 
@@ -196,12 +196,12 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
         tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                                     creature->ground_height - HEIGHT_STEP);
         if (tile_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += creature->ground_height - tile_height;
+            body->height_offset.w.i += creature->ground_height - tile_height;
             creature->ground_height = tile_height;
         }
     }
 
     position->z.w.i = creature->ground_height +
-                      body->height_offset.parts.high - body->action_work.parts.high;
+                      body->height_offset.w.i - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

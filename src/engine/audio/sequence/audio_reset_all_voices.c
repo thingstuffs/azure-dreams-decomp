@@ -17,7 +17,7 @@ void audio_reset_all_voices(void) {
     all_voice_mask = 0;
     for (slot = 0; slot < audio_voice_count; slot++) {
         audio_voice_records[slot].index = slot;
-        audio_voice_records[slot].active = 0;
+        audio_voice_records[slot].slot_state = VOICE_SLOT_FREE;
         audio_voice_records[slot].pan = AUDIO_PAN_CENTER;
         audio_voice_records[slot].last_pitch_bend = PITCH_BEND_CENTER;
         audio_voice_records[slot].pitch_bend = PITCH_BEND_CENTER;
@@ -30,7 +30,7 @@ void audio_reset_all_voices(void) {
     channel = &audio_channel_controls[11];
     channel->volume = AUDIO_LEVEL_MAX;
     channel->pan = AUDIO_PAN_CENTER;
-    channel->sustain_hold = 0;
+    channel->sustain_hold = SEQUENCE_PEDAL_UP;
     channel->pitch_bend = PITCH_BEND_CENTER;
     channel->expression = AUDIO_LEVEL_MAX;
     channel->f20 = 0x7F;

@@ -15,7 +15,7 @@ typedef struct GridMenuObject {
     /* counts six updates down before the input starts, then the repeat while a direction is held */
     /* 0x14 */ s32 repeat_ticks;
     /* 0x18 */ s32 price_mode;
-    /* 0x1C */ s32 dispatch_mode;
+    /* 0x1C */ s32 multi_select_mode;
     /* 0x20 */ DungeonItemEntry *entry_base;
     /* 0x24 */ u8 pad_24[4];
     /* 0x28 */ ObjectNodeHeader *window_node;

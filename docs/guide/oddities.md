@@ -243,7 +243,7 @@ place of `&`. The result is always true, or in two files always false, so the
 mark is never really tested. In play: some effects always use the direction of
 Koh, even when they were meant to use their own.
 [Travel effects](../../src/dungeon/spell/derock.c),
-[transformation spell](../../src/dungeon/spell/deorock/update_deorock_spell.c),
+[transformation spell](../../src/dungeon/spell/deorock.c),
 [particles](../../src/dungeon/spell/dearock.c),
 [Cyclone](../../src/dungeon/monster/cyclone/update_cyclone_appetite_no_effect.c)
 
@@ -251,7 +251,7 @@ Koh, even when they were meant to use their own.
 is calculated from the X position for both axes. In play: nothing. Without a
 target the wrong value goes only into a height that is not used again. The trail
 of sparks and its length come from the right tile.
-[Source](../../src/dungeon/spell/sled/update_sled_spell.c)
+[Source](../../src/dungeon/spell/sled.c)
 
 **30. A step back of the wrong length.** When some flying effects hit a wall, the
 code takes back the next step and not the last one. In most of them, as in the

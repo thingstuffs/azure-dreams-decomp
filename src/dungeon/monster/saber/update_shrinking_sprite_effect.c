@@ -15,12 +15,12 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     s16 reduced_size;
     u16 sprite_size;
 
-    position->x.v += effect->step[0];
-    position->y.v += effect->step[1];
-    position->z.v += effect->step[2];
-    effect->step[0] += effect->step_delta[0];
-    effect->step[1] += effect->step_delta[1];
-    effect->step[2] += effect->step_delta[2];
+    position->x.v += effect->velocity_x;
+    position->y.v += effect->velocity_y;
+    position->z.v += effect->velocity_z;
+    effect->velocity_x += effect->acceleration_x;
+    effect->velocity_y += effect->acceleration_y;
+    effect->velocity_z += effect->acceleration_z;
 
     distance_x = __builtin_abs(effect->origin_x - position->x.w.i);
     if (distance_x < 16) {

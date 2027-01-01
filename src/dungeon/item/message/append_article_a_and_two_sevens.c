@@ -8,7 +8,7 @@
 u8 *append_article_a_and_two_sevens(u8 *dst) {
     *dst++ = indefinite_article_a_text[0];
     *dst++ = indefinite_article_a_text[1];
-    *dst++ = 7;
-    *dst++ = 7;
+    *dst++ = SCRIPT_OP_NOP_07;
+    *dst++ = SCRIPT_OP_NOP_07;
     return dst;
 }

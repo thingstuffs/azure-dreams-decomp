@@ -26,7 +26,7 @@ void load_record_list_by_index(s32 list_index, s32 argument);
 s32 prepend_scene_list_node(SceneCollider *collider);
 void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position,
                           struct CollisionBounds *bounds);
-void unlink_scene_list_node(void *node_record);
+void unlink_scene_list_node(SceneCollider *node_record);
 void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPosition *position,
                             struct CollisionBounds *bounds);
 

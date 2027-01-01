@@ -61,7 +61,7 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase++;
         break;
     case GARUDA_TILE_FLIGHT_TAKE_OFF:
-        body->height_offset.value += 0xC0000;
+        body->height_offset.v += WORLD_UNITS(12);
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -73,12 +73,12 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
         body->action_work.height = 0;
-        body->height_offset.value -= 0x400000;
+        body->height_offset.v -= WORLD_UNITS(64);
         body->action_phase++;
                         /* fall through */
     case GARUDA_TILE_FLIGHT_FLY:
         move_ticks = body->tail.scratch.garuda.move_ticks;
-        body->height_offset.value -= body->action_work.height;
+        body->height_offset.v -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             adjusted_x = position->x.w.i;
@@ -96,14 +96,14 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_work.height = arc_base + (arc_base >> 1);
         }
 
-        height_offset = body->height_offset.value;
+        height_offset = body->height_offset.v;
         arc_offset = body->action_work.height;
         height_offset += arc_offset;
         next_move_ticks = --body->tail.scratch.garuda.move_ticks;
-        body->height_offset.value = height_offset;
+        body->height_offset.v = height_offset;
         if (next_move_ticks < 0) {
 
-            body->height_offset.value = 0;
+            body->height_offset.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             sprite->frameTable = garuda_tile_move_landing_frames;

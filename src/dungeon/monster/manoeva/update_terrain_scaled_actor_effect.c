@@ -102,28 +102,28 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
 
         owner_action = *effect->owner_action;
         if (owner_action == ACTOR_STATE_WALK) {
-            effect->corner0_scale_x =
+            effect->corner[0].cosine_scale =
                 (rcos(effect->wobble_phase << 8) >> 3) + ONE;
-            effect->corner0_scale_y =
+            effect->corner[0].sine_scale =
                 (rsin(effect->wobble_phase << 8) >> 3) + ONE;
-            effect->corner1_scale_x =
+            effect->corner[1].cosine_scale =
                 (rcos((effect->wobble_phase << 8) + ANGLE_STEP) >> 3) + ONE;
-            effect->corner1_scale_xy =
+            effect->corner[1].sine_scale =
                 (rsin((effect->wobble_phase << 8) + ANGLE_STEP) >> 3) + ONE;
-            effect->corner2_scale_x =
+            effect->corner[2].cosine_scale =
                 (rcos((effect->wobble_phase << 8) + ANGLE_QUARTER_TURN) >> 3) + ONE;
-            effect->corner2_scale_y =
+            effect->corner[2].sine_scale =
                 (rsin((effect->wobble_phase << 8) + ANGLE_QUARTER_TURN) >> 3) + ONE;
-            effect->corner3_scale_x =
+            effect->corner[3].cosine_scale =
                 (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + ONE;
-            effect->corner3_scale_xy =
+            effect->corner[3].sine_scale =
                 (rsin((effect->wobble_phase << 8) + 0x600) >> 3) + ONE;
         } else if (owner_action == ACTOR_STATE_ARRIVE) {
             effect->base_scale = 0;
         } else {
-            effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =
-                effect->corner1_scale_xy = effect->corner2_scale_x = effect->corner2_scale_y =
-                    effect->corner3_scale_x = effect->corner3_scale_xy = ONE;
+            effect->corner[0].cosine_scale = effect->corner[0].sine_scale = effect->corner[1].cosine_scale =
+                effect->corner[1].sine_scale = effect->corner[2].cosine_scale = effect->corner[2].sine_scale =
+                    effect->corner[3].cosine_scale = effect->corner[3].sine_scale = ONE;
         }
     } else {
         sprite->scale_x += 0x100;

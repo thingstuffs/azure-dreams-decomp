@@ -106,10 +106,10 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
             s16 height_delta;
 
             begin_carried_actor_state(body, position, sprite, actor);
-            height_delta = body->height_offset.parts.high - body->action_work.parts.high;
+            height_delta = body->height_offset.w.i - body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = height_delta;
+            body->height_offset.w.i = height_delta;
             update_carried_u_boat(body, position, sprite, actor);
             return;
         }

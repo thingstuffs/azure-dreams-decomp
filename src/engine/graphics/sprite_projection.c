@@ -80,15 +80,15 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
     scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue,
                                        &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
-    sprite_projection_matrix.t[2] = scratch->sort_depth * 4;
+    sprite_projection_matrix.t[2] = scratch->sort_depth * SPRITE_Z_PER_OTZ;
     base_depth = scratch->sort_depth - 10;
     sort_depth = base_depth - depth_bias;
     scratch->sort_depth = sort_depth;
     if (sort_depth < 470U) {
         PushMatrix();
 
-        scratch->screen_origin.point.x -= 160;
-        scratch->screen_origin.point.y -= 120;
+        scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+        scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
         scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;

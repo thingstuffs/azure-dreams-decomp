@@ -15,15 +15,15 @@ void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosi
     switch (anim->transition) {
     case STRIP_SCROLL_STEADY:
         if (anim->resource_index == STRIP_WAVE_ADD) {
-            next_offset = (s16)(anim->offset + 0x1BC0);
-            anim->phase += 2;
+            next_offset = (s16)(anim->strip_z_offset + 0x1BC0);
+            anim->strip_angle += 2;
             next_offset %= 0x1C00;
-            anim->offset = next_offset;
+            anim->strip_z_offset = next_offset;
         } else {
-            next_offset = (s16)(anim->offset + 0x1B71);
-            anim->phase += 1;
+            next_offset = (s16)(anim->strip_z_offset + 0x1B71);
+            anim->strip_angle += 1;
             next_offset %= 0x1C00;
-            anim->offset = next_offset;
+            anim->strip_z_offset = next_offset;
         }
         anim->frame++;
         watched = NODE_BODY(town_menu_watched_actor);
@@ -36,8 +36,8 @@ void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosi
         if (offset < -0x1FFF) {
             town_strip_display_offset_y = -0x2000;
         } else {
-            anim->step -= 0x20;
-            offset = town_strip_display_offset_y + anim->step;
+            anim->display_y_delta -= 0x20;
+            offset = town_strip_display_offset_y + anim->display_y_delta;
             town_strip_display_offset_y = offset;
             if (offset < -0x1FFF) {
                 town_strip_display_offset_y = -0x2000;
@@ -47,20 +47,20 @@ void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosi
             anim->strip_scroll_step += 0x20;
         }
         if (anim->resource_index == STRIP_WAVE_ADD) {
-            next_offset = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step);
-            anim->phase += 2;
+            next_offset = (s16)(anim->strip_z_offset + 0x1C00 - anim->strip_scroll_step);
+            anim->strip_angle += 2;
             next_offset %= 0x1C00;
-            anim->offset = next_offset;
+            anim->strip_z_offset = next_offset;
         } else {
-            next_offset = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step * 2);
-            anim->phase += 1;
+            next_offset = (s16)(anim->strip_z_offset + 0x1C00 - anim->strip_scroll_step * 2);
+            anim->strip_angle += 1;
             next_offset %= 0x1C00;
-            anim->offset = next_offset;
+            anim->strip_z_offset = next_offset;
         }
         anim->frame++;
         break;
     }
 
 finish:
-    anim->base_shade = (s16)anim->offset / 0x200 + 0x10;
+    anim->base_shade = (s16)anim->strip_z_offset / 0x200 + 0x10;
 }

@@ -116,7 +116,9 @@ void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, Obj
                                            SpriteFrameState *sprite);
 
 /* create_gym_mesh_object.c */
-void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
+void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index,
+                            void (*update)(GymMeshWork *, ObjectPosition *, LitMeshSprite *),
+                            struct GymState *parent);
 
 /* create_text_sprite_object.c */
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TextGlyphBody *init_data);

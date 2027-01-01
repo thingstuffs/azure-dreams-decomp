@@ -16,7 +16,6 @@ callback	include/dungeon/effect/particle.h	spawn_alternating_tick_effects	1	prot
 callback	include/dungeon/effect/particle.h	update_animated_textured_ribbon	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/screen.h	queue_linked_visible_rectangle_copies	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/sprite.h	create_radial_effect_segments	1	prototype; the routine keeps its names
-callback	include/dungeon/effect/sprite.h	draw_linked_shaded_tiles	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/trap.h	update_go_up_trap_sequence	1	prototype; the routine keeps its names
 callback	include/dungeon/effect/travel.h	update_deamirror_spell	1	prototype; the routine keeps its names
 callback	include/dungeon/menu/familiar_formation_menu.h	update_preview_monster_fade	1	prototype; the routine keeps its names
@@ -85,14 +84,14 @@ callback	include/town/menu/object.h	create_timed_effect_object	1	prototype; the 
 callback	include/town/menu/object.h	update_door_projection_sprite	1	prototype; the routine keeps its names
 callback	include/town/minigame.h	update_pool_cleaning_effect	1	prototype; the routine keeps its names
 callback	src/dungeon/actor/advance_go_up_trap_sequence.c	update_go_up_trap_sequence	1	the routine has another position
-callback	src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	1	the routine has another position
+callback	src/dungeon/spell/losleep.c	draw_linked_brightness_points	1	the routine has another position
 callback	src/dungeon/effect/particle/spawn_alternating_tick_effects.c	spawn_alternating_tick_effects	1	the routine has another position
 callback	src/dungeon/effect/particle/spawn_odd_tick_emitter_effects.c	spawn_odd_tick_emitter_effects	1	the routine has another position
 callback	src/dungeon/effect/particle/spawn_young_emitter_particles.c	spawn_young_emitter_particles	1	the routine has another position
 callback	src/dungeon/effect/particle/update_interpolated_ribbon.c	update_interpolated_ribbon	1	the routine has another sprite
 callback	src/dungeon/effect/screen/transform_shade_and_queue_model_quads.c	queue_linked_visible_rectangle_copies	1	the routine has another position
 callback	src/dungeon/effect/sprite/create_radial_effect_segments.c	create_radial_effect_segments	1	the routine has another position and another sprite
-callback	src/dungeon/effect/travel/tint_and_advance_effect.c	update_deamirror_spell	1	the routine has another position
+callback	src/dungeon/spell/deamirror.c	update_deamirror_spell	1	the routine has another position
 callback	src/dungeon/fusion/advance_effect_positions_and_fade.c	update_effect_positions_and_fade	1	the name says that it points at the first of several
 callback	src/dungeon/menu/familiar_formation_menu.c	update_preview_monster_fade	1	the routine has another position and another sprite
 callback	src/dungeon/menu/panel.c	update_floating_number_widget_fade	1	the routine has another sprite
@@ -172,7 +171,7 @@ callback	src/dungeon/spell/ice_finger.c	draw_linked_points_by_brightness	1	the r
 callback	src/dungeon/spell/ice_finger.c	update_ice_finger_spell	1	the routine has another sprite
 callback	src/dungeon/spell/ladown/mirrored_sprites_and_target_fade.c	create_owner_linked_mirrored_sprite	1	the routine has another position and another sprite
 callback	src/dungeon/spell/ledown.c	draw_linked_brightness_points	1	the routine has another position
-callback	src/dungeon/spell/lesleep/bolt_and_particle_rendering.c	draw_linked_shaded_tiles	1	the routine has another position
+callback	src/dungeon/spell/lesleep.c	draw_linked_shaded_tiles	1	the routine has another position
 callback	src/dungeon/spell/lodown.c	draw_dimmed_height_effect_points	1	the routine has another position
 callback	src/dungeon/spell/neabreath.c	draw_shaded_point_chain	1	the routine has another position
 callback	src/dungeon/spell/noabrid.c	update_noabrid_spell	1	the routine has another sprite
